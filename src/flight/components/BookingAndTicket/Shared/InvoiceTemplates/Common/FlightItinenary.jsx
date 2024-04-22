@@ -4,7 +4,7 @@ import FlightArrowIcon from '../../../../../../images/report/flight_arrow_v2.png
 
 const FlightItinenary = ({ flightList = [] }) => {
   return (
-    <div className="flight-itinenary-container table-first-cell-dashed-border">
+    <div className="invoice-secondary-table-container table-first-cell-dashed-border">
       <Table>
         <thead>
           <tr>

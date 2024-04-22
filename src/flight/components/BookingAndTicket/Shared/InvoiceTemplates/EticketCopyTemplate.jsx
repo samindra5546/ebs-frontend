@@ -2,6 +2,7 @@ import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
 import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
 import PassengerInfo from './Common/PassengerInfo';
@@ -64,6 +65,9 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
         {/* Flight Itinenary */}
         <SectionHeader headerText="Itinenary" />
         <FlightItinenary flightList={ticketData?.eTicketFlightDetailsReport} />
+
+        {/* Baggage Allowence */}
+        <BaggageAllowence flightList={ticketData?.eTicketFlightDetailsReport} />
       </div>
     ),
     [ticketData]

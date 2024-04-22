@@ -2,8 +2,8 @@ import React from 'react';
 
 const SectionHeader = ({ headerText = '' }) => {
   return headerText ? (
-    <div className="mt-4">
-      <h4 className="text-accent fw-bold">{headerText}</h4>
+    <div className="break-avoid mt-4">
+      <h4 className="text-accent fw-bold ps-3">{headerText}</h4>
     </div>
   ) : null;
 };

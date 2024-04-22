@@ -2,7 +2,7 @@
   padding: 30px;
   // min-width: 800px;
   width: 800px;
-  font-size: 13px;
+  font-size: 11px;
 
   $border-radius: 6px;
 
@@ -18,7 +18,6 @@
 
   @media print {
     width: 100% !important;
-    font-size: 11px;
 
     html,
     body {
@@ -76,7 +75,7 @@
     }
   }
 
-  .flight-itinenary-container {
+  .invoice-secondary-table-container {
     background-color: rgba(128, 128, 128, 0.1);
     border-radius: $border-radius;
 
@@ -87,7 +86,8 @@
       thead {
         tr > th {
           border: unset !important;
-          padding: auto 0 !important;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
         }
       }
 
@@ -109,25 +109,28 @@
               border-bottom-right-radius: $border-radius;
             }
 
+            img {
+              width: 100%;
+              height: 100%;
+            }
+
             .airline-logo {
               height: 5rem;
               width: 5rem;
               margin-bottom: 5px;
-
-              img {
-                width: 100%;
-                height: 100%;
-              }
+              display: flex;
+              align-items: center;
+              justify-content: center;
             }
 
             .flight-arrow-icon {
               width: 8rem;
               margin-bottom: 5px;
+            }
 
-              img {
-                width: 100%;
-                height: 100%;
-              }
+            .flight-icon-container {
+              width: 1.5rem;
+              height: 1.5rem;
             }
           }
         }

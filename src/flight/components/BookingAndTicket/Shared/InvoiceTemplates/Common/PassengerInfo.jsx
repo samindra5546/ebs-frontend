@@ -4,7 +4,7 @@ import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 
 const PassengerInfo = ({ passengerList = [] }) => {
   return (
-    <div className="invoice-table-container table-first-cell-dashed-border">
+    <div className="break-avoid invoice-table-container table-first-cell-dashed-border">
       <Table>
         <thead>
           <tr>
