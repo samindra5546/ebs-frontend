@@ -6,6 +6,7 @@ import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import DocumentDetails from './Common/DocumentDetails';
 import FlightItinenary from './Common/FlightItinenary';
+import NoticeForTravellers from './Common/NoticeForTravellers';
 import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
 
@@ -73,6 +74,8 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
         {/* Document Details */}
         <SectionHeader headerText="Document Details" />
         <DocumentDetails flightList={ticketData?.eTicketFlightDetailsReport} />
+
+        <NoticeForTravellers />
       </div>
     ),
     [ticketData]
