@@ -4,6 +4,7 @@ import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.pn
 import { prettyDateTime } from '../../../../../utilities/dateFormatter';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
+import DocumentDetails from './Common/DocumentDetails';
 import FlightItinenary from './Common/FlightItinenary';
 import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
@@ -68,6 +69,10 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
 
         {/* Baggage Allowence */}
         <BaggageAllowence flightList={ticketData?.eTicketFlightDetailsReport} />
+
+        {/* Document Details */}
+        <SectionHeader headerText="Document Details" />
+        <DocumentDetails flightList={ticketData?.eTicketFlightDetailsReport} />
       </div>
     ),
     [ticketData]
