@@ -4,11 +4,9 @@ import { Modal, Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
-import { exportPdfAndSaveAsync } from '../../../../utilities/exportPdfUtils';
 import { BsFiletypePdf } from 'react-icons/bs';
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
-import { defaultStyles } from 'react-json-view-lite';
 
 function transactionDetailsPDF({
   transactionNo,
