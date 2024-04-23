@@ -170,10 +170,6 @@ export const visaBookingSchema = yup.object({
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
     .min(0, 'Minimum value should be 0')
-    // .when("grossMargin", {
-    //   is: (v) => v < 0,
-    //   then:
-    // })
     .test(
       'min-gross-margin-check',
       `Gross margin should not be negative value by discount`,
