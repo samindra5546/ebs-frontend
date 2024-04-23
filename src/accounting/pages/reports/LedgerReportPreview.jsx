@@ -13,24 +13,28 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
 //pdfMake
 //importing pdfmake to generate our PDF file
-import pdfMake from 'pdfmake/build/pdfmake';
+// import pdfMake from 'pdfmake/build/pdfmake';
 //importing the fonts whichever present inside vfs_fonts file
-import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing custom fonts 
-import { poppinsRegular, poppinsBold } from './customFont';
+// import pdfFonts from 'pdfmake/build/vfs_fonts';
+//importing custom fonts
+// import { poppinsRegular, poppinsBold } from './customFont';
 
-pdfMake.vfs = pdfFonts.pdfMake.vfs;
-window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
-window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+// pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
-pdfMake.fonts = {
-  poppins: {
-    normal: 'poppinsRegular',
-    bold: 'poppinsBold'
-  }
-};
+// window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
+// window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+
+// pdfMake.fonts = {
+//   poppins: {
+//     normal: 'poppinsRegular',
+//     bold: 'poppinsBold'
+//   }
+// };
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -350,14 +354,17 @@ const LedgerReportPreview = () => {
           // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
-    ],
-    defaultStyle: {
-      font: 'poppins'
-    }
+    ]
+    // defaultStyle: {
+    //   font: 'poppins'
+    // }
   };
 
   const printPDF = (content, fileName) => {
-    pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   return (
