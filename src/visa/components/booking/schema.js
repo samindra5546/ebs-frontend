@@ -182,7 +182,7 @@ export const visaBookingSchema = yup.object({
     .number()
     .typeError('Net service amount must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
-    .min(0, 'Service amount must be getter then or equal to 0')
+    .min(0, 'Service amount must be greater than or equal to 0')
     .optional(),
   totalPaid: yup
     .number()
