@@ -6,7 +6,12 @@ import CustomLoading from '../../SharedLayouts/CustomLoading';
 const CustomInvoice = lazy(() => import('./Invoices/CustomInvoice'));
 const RefundCreditNote = lazy(() => import('./Invoices/RefundCreditNote'));
 const ReissueInvoice = lazy(() => import('./Invoices/ReissueInvoice'));
-const TicketInvoice = lazy(() => import('./Invoices/TicketInvoice'));
+const TicketIssueInvoiceTemplate = lazy(
+  () =>
+    import(
+      '../../BookingAndTicket/Shared/InvoiceTemplates/TicketIssueInvoiceTemplate'
+    )
+);
 
 // Id	Name
 // 1	TicketIssue
@@ -36,7 +41,7 @@ const getApiEndpointByType = (type) => {
 const getInvoiceByType = (type) => {
   switch (type) {
     case 1:
-      return TicketInvoice;
+      return TicketIssueInvoiceTemplate;
 
     case 2:
       return ReissueInvoice;

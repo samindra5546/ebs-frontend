@@ -4,10 +4,7 @@ const PDF_OPTIONS = {
   margin: [35, -3, 0, 0],
   image: { type: 'jpeg', quality: 0.7 },
   html2canvas: {
-    scale: 4,
-    letterRendering: true,
-    useCORS: true,
-    compress: true
+    scale: 4
   },
   jsPDF: {
     unit: 'pt',
