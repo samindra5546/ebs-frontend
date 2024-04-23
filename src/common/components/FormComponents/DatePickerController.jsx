@@ -127,15 +127,18 @@ const DatePickerController = ({
                   ? new Date(currentValue.toISOString().slice(0, -1))
                   : null
               }
-              onChange={(value) =>
+              onChange={(value) => {
                 fieldOnChange(
                   value
                     ? new Date(
                         value.getTime() - value.getTimezoneOffset() * 60000
                       )
+                        .toISOString()
+                        .slice(0, 19)
+                        .concat('Z')
                     : null
-                )
-              }
+                );
+              }}
             />
 
             {error && <p className="text-danger m-0">{error?.message}</p>}
