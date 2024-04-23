@@ -74,13 +74,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       chequeAmount: data?.totalAmount?.totalCrAmount
     };
 
-    // console.log(payload);
-
     try {
-      const chequeAddResp = await accountingAxiosInstance.post(
-        API.ADD_CHEQUE,
-        payload
-      );
+      const { bankId, bankBranchId, banKAccountId, party, chequeNo, passDate, expireDate } = payload;
+
+      if (bankId && bankBranchId && banKAccountId && party && chequeNo && passDate && expireDate) {
+        await accountingAxiosInstance.post(
+          API.ADD_CHEQUE,
+          payload
+        );
+      }
 
       // console.log(chequeAddResp);
     } catch (error) {
@@ -231,11 +233,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
       toast.error('Error! Total amount must be more than zero.');
+      setIsMutationLoading(false)
       return;
     }
 
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
+      setIsMutationLoading(false)
       return;
     }
 
