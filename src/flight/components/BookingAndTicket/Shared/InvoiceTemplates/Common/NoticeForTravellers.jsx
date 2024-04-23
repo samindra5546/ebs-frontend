@@ -31,8 +31,8 @@ const NoticeForTravellers = () => {
       </div>
       {noticeData.map((notice, index) => (
         <div key={notice?.header + index} className="mb-2">
-          <p className="fw-bold lh-sm">{notice?.header}</p>
-          <p className="lh-sm">{notice?.content}</p>
+          <p className="fw-bold lh-base">{notice?.header}</p>
+          <p className="lh-base">{notice?.content}</p>
         </div>
       ))}
     </div>

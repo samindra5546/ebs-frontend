@@ -11,6 +11,7 @@ const BaggageAllowence = ({ flightList = [] }) => {
             <th>
               <p className="fw-bold">Baggage Allowence</p>
             </th>
+            <th colSpan={3}></th>
           </tr>
         </thead>
         <tbody>

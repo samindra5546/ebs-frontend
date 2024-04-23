@@ -1,12 +1,17 @@
 import html2pdf from 'html2pdf.js';
 
 const PDF_OPTIONS = {
-  margin: [10, -3, 0, 0],
-  image: { type: 'jpeg', quality: 0.9 },
-  html2canvas: { scale: 4, letterRendering: true },
+  margin: [35, -3, 0, 0],
+  image: { type: 'jpeg', quality: 0.7 },
+  html2canvas: {
+    scale: 4,
+    letterRendering: true,
+    useCORS: true,
+    compress: true
+  },
   jsPDF: {
     unit: 'pt',
-    format: 'a4',
+    format: [650, 920],
     orientation: 'portrait'
   },
   pagebreak: {
@@ -31,21 +36,28 @@ export const exportPdfToBase64Async = async (printRef = null) => {
   );
 };
 
-export const exportPdfAndSaveAsync = async (printRef = null, fileName) => {
+export const exportPdfAndSaveAsync = async (
+  printRef = null,
+  fileName = 'FastTrip_Document'
+) => {
   if (!printRef?.current) return;
 
-  const element = printRef?.current;
-
-  await html2pdf()
-    .set({
-      ...PDF_OPTIONS,
-      filename: fileName ?? 'FastTrip_Document',
-      marginTop: 10
-    })
-    .from(element)
-    .toPdf()
-    .save();
+  const element = printRef.current;
+  try {
+    await html2pdf()
+      .set({
+        ...PDF_OPTIONS,
+        filename: fileName
+        // margin: [21, 14]
+      })
+      .from(element)
+      .toPdf()
+      .save();
+  } catch (error) {
+    console.log(error);
+  }
 };
+
 export const exportPdfAndSaveAsync2 = async (
   printRef = null,
   anotherRef = null,
