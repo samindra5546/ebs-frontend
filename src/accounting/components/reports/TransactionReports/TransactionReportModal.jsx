@@ -5,10 +5,9 @@ import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import pdfMake from "pdfmake/build/pdfmake";
-import * as pdfFonts from "pdfmake/build/vfs_fonts";
 
-pdfMake.vfs = pdfFonts.pdfMake.vfs;
+import * as pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 
 function transactionDetailsPDF({
   transactionNo,
@@ -107,7 +106,10 @@ function transactionDetailsPDF({
     ]
   };
 
-  pdfMake.createPdf(documentDefinition).download('Transaction Report');
+  // pdfMake.createPdf(documentDefinition).download('Transaction Report');
+  pdfMake
+      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+      .download(`Transaction Report`);
 } 
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
