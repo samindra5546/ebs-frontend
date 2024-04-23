@@ -9,6 +9,13 @@ import { BsFiletypePdf } from 'react-icons/bs';
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
+
 function transactionDetailsPDF({
   transactionNo,
     branchCode,
@@ -47,7 +54,8 @@ function transactionDetailsPDF({
   const documentDefinition = {
     pageSize: 'A4',
     defaultStyle: {
-      fontSize: 10
+      fontSize: 10,
+      font: 'poppins'
     },
     styles: {
       title: {
