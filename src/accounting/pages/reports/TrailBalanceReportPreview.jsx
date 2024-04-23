@@ -16,7 +16,7 @@ import TableDataLoader from '../../components/common/TableDataLoader';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
-import pdfFonts from 'pdfmake/build/vfs_fonts';
+import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
 const formatter = new Intl.NumberFormat('en-US', {

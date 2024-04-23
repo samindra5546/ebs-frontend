@@ -6,7 +6,8 @@ import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyM
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import pdfMake from "pdfmake/build/pdfmake";
-import pdfFonts from "pdfmake/build/vfs_fonts";
+import * as pdfFonts from "pdfmake/build/vfs_fonts";
+pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
 function transactionDetailsPDF({
   transactionNo,
@@ -24,7 +25,6 @@ function transactionDetailsPDF({
     postedDate,
     total
 }) {
-  pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
   const tableColumns = [
     {text: 'Account No', style: 'header'},

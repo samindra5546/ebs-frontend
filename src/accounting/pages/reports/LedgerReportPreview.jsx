@@ -17,7 +17,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 //importing pdfmake to generate our PDF file
 import pdfMake from 'pdfmake/build/pdfmake';
 //importing the fonts whichever present inside vfs_fonts file
-import pdfFonts from 'pdfmake/build/vfs_fonts';
+import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
 const formatter = new Intl.NumberFormat('en-US', {
