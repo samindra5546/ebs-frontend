@@ -15,7 +15,7 @@ const SubParentGlValidationSchema = yup
       .min(3, 'Enter exact 3 numbers'),
     accName: yup.string().trim().required('GL name is required'),
     branchConsolidation: yup.string().trim().required('GL type is required'),
-    cfsparentId: yup.number().required('Cash flow caption is required'),
+    cfsparentId: yup.number().transform((value) => (isNaN(value) ? undefined : value)).required('Cash flow caption is required'),
     accStatus: yup.boolean(),
     accParent: yup
       .string()
@@ -24,9 +24,9 @@ const SubParentGlValidationSchema = yup
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
     accParentId: yup.number(),
-    accTypeId: yup.number(),
+    accTypeId: yup.number().transform((value) => (isNaN(value) ? undefined : value)),
     accCurrCode: yup.string(),
-    accountCategoryId: yup.number()
+    accountCategoryId: yup.number().transform((value) => (isNaN(value) ? undefined : value))
   })
   .required();
 

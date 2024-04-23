@@ -31,7 +31,8 @@ const STATUS_CODE = {
   Rejected: 3,
   SentBack: 4,
   SendForApproval: 5,
-  PartiallyApproved: 6,
+  // PartiallyApproved: 6,
+  Drafted: 6,
   PartiallyRjected: 7
 };
 
@@ -248,7 +249,7 @@ function RequisitionDashboard() {
       disableHandler: (item) => {
         if (
           item?.requestedBy === userData?.id &&
-          (item?.status === STATUS_CODE['Pending'] ||
+          (item?.status === STATUS_CODE['Drafted'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
           return false;
@@ -259,7 +260,7 @@ function RequisitionDashboard() {
       isShow: (item) => {
         if (
           item?.requestedBy === userData?.id &&
-          (item?.status === STATUS_CODE['Pending'] ||
+          (item?.status === STATUS_CODE['Drafted'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
           return true;

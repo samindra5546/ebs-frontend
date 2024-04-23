@@ -44,7 +44,10 @@ export const BREADCRUMB_TEXT = {
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
-    WEEKEND_CREATE_TXT: 'Weekend / Create'
+    WEEKEND_CREATE_TXT: 'Weekend / Create',
+
+    MOTHER_MENU: 'User Branch',
+    USER_BRANCH_LIST:'User Branch List'
   },
 
   // ota integration
