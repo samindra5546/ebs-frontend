@@ -4,8 +4,113 @@ import { Modal, Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
-import { exportPdfAndSaveAsync } from '../../../../utilities/exportPdfUtils';
 import { BsFiletypePdf } from 'react-icons/bs';
+
+import * as pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
+
+function transactionDetailsPDF({
+  transactionNo,
+    branchCode,
+    branchName,
+    transDate,
+    clearingDate,
+    transactionDetails,
+    genParticular,
+    genAdditionalInfo,
+    postingStatus,
+    entryBy,
+    postingBy,
+    entryDate,
+    postedDate,
+    total
+}) {
+
+  const tableColumns = [
+    {text: 'Account No', style: 'header'},
+    {text: 'Account Name', style: 'header'},
+    {text: 'Dr. Amount (Tk)', style: 'header'},
+    {text: 'Cr. Amount (Tk)', style: 'header'},
+    {text: 'Particulars', style: 'header'},
+  ]
+
+  const transformedData = transactionDetails?.map((item) => ({
+    accNo: {text: item?.accountNo, style: 'tableData'},
+    accName: {text: item?.chartofAccountAccName, style: 'tableData'},
+    drAmount: {text: item?.drCrAmount > 0 ? item?.drCrAmount : 0, style: 'number'},
+    crAmount: {text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0, style: 'number'},
+    accountParticular: item?.accountParticular
+  }))
+  
+  const tableBody = transformedData.map((obj) => Object.values(obj));
+
+  const documentDefinition = {
+    pageSize: 'A4',
+    defaultStyle: {
+      fontSize: 10
+    },
+    styles: {
+      title: {
+        fontSize: 14,
+        bold: true,
+        alignment: 'center',
+        margin: [2, 8]
+      },
+      tableData: {
+        bold: false,
+      },
+      header: {
+        fontSize: 11,
+        bold: true,
+        alignment: 'center',
+      },
+      number: {
+        alignment: 'right'
+      }
+    },
+    content: [
+      {
+        margin: [0, 20],
+        table: {
+          widths: ['47%','53%',],
+          body: [
+            [{text: "Transaction Summary", style: 'title', colSpan: 2}, {}],
+            [ `Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
+            [`Transaction No: ${transactionNo}`, `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`],
+          ]
+        }
+      },
+      {
+        table: {
+          widths: ['*','*','*','*','*',],
+          headerRows: 1,
+          body: [
+            tableColumns,
+            ...tableBody,
+            [{text: 'Total Amount: ', style: 'number', colSpan: 2}, {} , {text: total ?? '', style: 'number'}, {text: total ?? '', style: 'number'}, '']
+          ]
+        }
+      },
+      { 
+        margin: [0, 20, 0, 0],
+        table: {
+          widths: ['*','*','*',],
+          body: [
+            [{text: `General Particulars: ${genParticular ?? "N/A"}`, colSpan: 3}, {}, {}],
+            [{text: `Additional Advice: ${genAdditionalInfo ?? "N/A"}`, colSpan: 3}, {}, {}],
+            [`Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`, `Entry User: ${entryBy}`, `Posting User: ${postingBy ?? 'N/A'}`],
+            ['', `Entry Date : ${dateFormatter(entryDate)}`, `Posting Date : ${dateFormatter(postedDate)}`],
+          ]
+        }
+      },
+    ]
+  };
+
+  // pdfMake.createPdf(documentDefinition).download('Transaction Report');
+  pdfMake
+      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+      .download(`Transaction Report`);
+} 
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
   const reportRef = useRef();
@@ -40,6 +145,9 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
     total
   } = transactionReportDetailsData[0] ?? {};
 
+  // console.log(transactionDetails?.map((obj) => Object.values(obj)));
+  // console.log('d: ', transactionDetails);
+
   return (
     <Modal
       show={show}
@@ -64,9 +172,22 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 type='button'
-                onClick={() =>
-                  exportPdfAndSaveAsync(reportRef, 'Transaction Report')
-                }
+                  onClick={() => transactionDetailsPDF({
+                    transactionNo,
+                    branchCode,
+                    branchName,
+                    transDate,
+                    clearingDate,
+                    transactionDetails,
+                    genParticular,
+                    genAdditionalInfo,
+                    postingStatus,
+                    entryBy,
+                    postingBy,
+                    entryDate,
+                    postedDate,
+                    total
+                  })}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsFiletypePdf className="fs-3" />
