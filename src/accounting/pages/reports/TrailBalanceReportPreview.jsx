@@ -5,7 +5,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
@@ -17,7 +17,18 @@ import TableDataLoader from '../../components/common/TableDataLoader';
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
+import { poppinsRegular, poppinsBold } from './customFont';
+
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
+window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
+window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -34,9 +45,11 @@ const TrailBalanceReportPreview = () => {
   // Access search parameters from the location object
   const searchParams = new URLSearchParams(location.search);
   const queryParams = {};
+
   for (const [key, value] of searchParams.entries()) {
     queryParams[key] = value;
   }
+
   const {
     data,
     isLoading: trialBalanceDataLoading,
@@ -245,40 +258,21 @@ const TrailBalanceReportPreview = () => {
       },
       { text: '.', color: '#fff' },
       {
-        // layout: 'lightHorizontalLines', // optional
         fontSize: 10,
         table: {
           headerRows: 1,
           widths: ['*', 70, 70],
-          // heights: [20, 50, 70],
-
           body: tableBody
         },
         layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
           hLineColor: 'gray',
           vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
-    ]
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
   };
 
   const printPDF = (content, fileName) => {
@@ -299,7 +293,7 @@ const TrailBalanceReportPreview = () => {
             <button
               onClick={() =>
                 // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                printPDF(docDef, 'Trail Balance Preview')
+                printPDF(docDef, 'Trail Balance Report')
               }
               className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || trialBalanceDataLoading}>

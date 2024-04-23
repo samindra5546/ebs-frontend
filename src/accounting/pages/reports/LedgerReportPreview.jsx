@@ -5,7 +5,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -18,7 +18,19 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import pdfMake from 'pdfmake/build/pdfmake';
 //importing the fonts whichever present inside vfs_fonts file
 import pdfFonts from 'pdfmake/build/vfs_fonts';
+//importing custom fonts 
+import { poppinsRegular, poppinsBold } from './customFont';
+
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
+window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
+window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -229,7 +241,7 @@ const LedgerReportPreview = () => {
     },
     content: [
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
           widths: [70, 70, '*', '*', '*', 60, 60, 60],
           body: [
@@ -306,7 +318,7 @@ const LedgerReportPreview = () => {
       { text: '.', color: '#fff' },
       {
         // layout: 'lightHorizontalLines', // optional
-        fontSize: 10,
+        fontSize: 8,
         table: {
           headerRows: 1,
           widths: [70, 70, '*', 'auto', '*', 60, 60, 60],
@@ -338,7 +350,10 @@ const LedgerReportPreview = () => {
           // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
-    ]
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
   };
 
   const printPDF = (content, fileName) => {
