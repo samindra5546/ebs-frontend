@@ -66,10 +66,6 @@ const PaymentReceivedAll = () => {
       }
     },
     {
-      name: 'BookingOrRequestID',
-      label: 'Booking/Request ID'
-    },
-    {
       label: 'Service',
       name: 'serviceId',
       controller: ReactSelectInputController,
@@ -95,6 +91,10 @@ const PaymentReceivedAll = () => {
         options: usersData,
         isClearable: true
       }
+    },
+    {
+      name: 'BookingOrRequestID',
+      label: 'Booking/Request ID'
     }
   ];
 
