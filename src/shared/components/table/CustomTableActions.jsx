@@ -1,7 +1,7 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { useDeleteMutation } from '../../api/Mutations';
 import Swal from 'sweetalert2';
+import { useDeleteMutation } from '../../api/Mutations';
 import deleteConfirmation from '../../utils/swal/delete-confirmation';
 import ActionButton from '../button/ActionButton';
 
@@ -24,7 +24,7 @@ export const BookingAction = ({ onCLick }) => {
   return <ActionButton type="booking" onCLick={onCLick} />;
 };
 export const DeclineAction = ({ onCLick }) => {
-  return <ActionButton type="decline" label='Decline' onCLick={onCLick} />;
+  return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
@@ -121,7 +121,7 @@ export const CreateOrBackToList = ({
           navigate(path);
           refetch && refetch();
         }}>
-        {type === 'create' ? 'Create New' : 'Back To List'}
+        {type === 'create' ? 'Create' : 'Back To List'}
       </button>
     </div>
   );

@@ -335,14 +335,9 @@ export const VisaInquirySetup = () => {
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="mt-3 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: primaryColor }}>
-              Visa Service Inquiry Registration
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
-              <AppCardHeader title="Visa Service Inquiry Info" />
+              <AppCardHeader title="Visa Service Inquiry Registration" />
 
               <div className="card-body">
                 <div className="row">
@@ -667,7 +662,7 @@ export const VisaInquirySetup = () => {
             <div className="form-group">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
+                  {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
                   type="reset"

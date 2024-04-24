@@ -297,12 +297,7 @@ export const TravellerStatusSetup = () => {
 
       <div>
         <div className="row">
-          <div className="mt-2 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Traveler Wise Status Update
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
               <AppCardHeader title="Search Info" />
 

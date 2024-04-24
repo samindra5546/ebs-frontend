@@ -476,8 +476,7 @@ const VisaBookingSetup = () => {
   return (
     <Fragment>
       <PageTitle activeMenu="Visa Service Booking" motherMenu="Visa Service" />
-      <div className="d-flex justify-content-between align-items-center">
-        <h2>Visa Service Booking</h2>
+      <div className="d-flex justify-content-end align-items-center">
         <CreateOrBackToList path="/visa-booking-list" type={'list'} />
       </div>
 

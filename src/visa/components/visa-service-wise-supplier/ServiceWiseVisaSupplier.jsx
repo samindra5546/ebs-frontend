@@ -88,10 +88,6 @@ export const ServiceWiseVisaSupplier = () => {
         pageContent="Service Wise Supplier List"
       />
 
-      <div className="px-2">
-        <h2 className="">Service Wise Supplier</h2>
-      </div>
-
       <Fragment>
         <div ref={inputFormRef} />
         <form onSubmit={handleSubmit(onSubmit)}>

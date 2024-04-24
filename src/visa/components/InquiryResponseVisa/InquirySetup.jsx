@@ -219,12 +219,6 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="mt-2 mb-4">
-        <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-          Visa Inquiry Request Response
-        </h1>
-      </div>
-
       <Fragment>
         <div ref={inputFormRef} />
 
@@ -232,7 +226,7 @@ const InquirySetup = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <AppCardHeader title="Visa Service Inquiry Info">
+                <AppCardHeader title="Visa Inquiry Request Response">
                   {urlPath && (
                     <CreateOrBackToList
                       path={
@@ -620,7 +614,7 @@ const InquirySetup = () => {
                                         marginRight: '5px'
                                       }}
                                       className="btn">
-                                      Save Response
+                                      Save
                                     </button>
                                   ) : (
                                     <button

@@ -435,7 +435,6 @@ const StepFour = ({
       <form
         className="form-valide"
         onSubmit={handleSubmit(onSubmit)}
-        // Update by Shourov. noValidate disables browser validation, so fraction inputs get accepted by the browser.
         noValidate>
         <div className="card">
           <AppCardHeader title="Policy Setup" />
