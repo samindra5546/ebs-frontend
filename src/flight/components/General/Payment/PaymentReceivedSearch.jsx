@@ -40,14 +40,14 @@ const PaymentReceivedSearch = ({
         <div className="col-xl-5">
           <div className="form-group mb-3 row">
             <label className="col-lg-4 col-form-label" htmlFor="val-email">
-              Booking/Request
+              Booking ID
               <span className="text-danger">&nbsp;*</span>
             </label>
             <div className="col-lg-8">
               <TextInputController
                 control={control}
                 name="BookingOrRequestID"
-                placeholder="Booking/Request Id"
+                placeholder="Enter Booking ID"
               />
             </div>
           </div>
