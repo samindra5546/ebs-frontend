@@ -239,9 +239,7 @@ export const PackageCategorySetup = () => {
         }
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Package Category Setup</h2>
-
+      <div className="d-flex justify-content-end align-items-center p-1">
         <CreateOrBackToList
           path={'/package-category-list'}
           type={'list'}

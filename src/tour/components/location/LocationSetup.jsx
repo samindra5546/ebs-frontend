@@ -349,9 +349,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Location Setup</h2>
-
+      <div className="d-flex justify-content-end align-items-center p-1">
         <CreateOrBackToList path="/location-list" type={'list'} />
       </div>
 

@@ -246,9 +246,7 @@ export const RefundPolicy = () => {
         pageContent="Refund Policy"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Refund Policy Setup</h2>
-
+      <div className="d-flex justify-content-end align-items-center p-1">
         <CreateOrBackToList path={'/refund-policy-list'} type={'list'} />
       </div>
 
