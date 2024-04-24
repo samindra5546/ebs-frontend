@@ -20,7 +20,7 @@ const PassengerInfo = ({ passengerList = [] }) => {
             return (
               <tr key={index}>
                 <td>{passenger?.name || 'N/A'}</td>
-                <td>{passenger?.type || 'N/A'}</td>
+                <td>{passenger?.passengerType || 'N/A'}</td>
                 <td>{passenger?.status || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>

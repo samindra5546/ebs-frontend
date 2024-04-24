@@ -15,10 +15,10 @@ const ContactUser = ({ contactUser = {} }) => {
         </thead>
         <tbody>
           <tr>
-            <td>{contactUser?.name || 'N/A'}</td>
+            <td>{contactUser?.name?.trim() || 'N/A'}</td>
             <td>{contactUser?.userId || 'N/A'}</td>
             <td>{contactUser?.email || 'N/A'}</td>
-            <td>{contactUser?.phone || 'N/A'}</td>
+            <td>{contactUser?.contactNumber?.trim() || 'N/A'}</td>
           </tr>
         </tbody>
       </Table>

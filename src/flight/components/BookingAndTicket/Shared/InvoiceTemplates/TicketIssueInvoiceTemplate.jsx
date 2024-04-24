@@ -10,9 +10,7 @@ import NoticeForTravellers from './Common/NoticeForTravellers';
 import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
 
-const TicketIssueInvoiceTemplate = ({ invoiceData = {} }, ref) => {
-  console.log(invoiceData);
-
+const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
   return useMemo(
     () => (
       <div className="ticket-invoice-template-container" ref={ref}>
@@ -25,16 +23,16 @@ const TicketIssueInvoiceTemplate = ({ invoiceData = {} }, ref) => {
               <tbody>
                 <tr>
                   <td className="fw-bold">Booking ID</td>
-                  <td className="ps-3">{invoiceData?.bookingId || 'N/A'}</td>
+                  <td className="ps-3">{ticketData?.bookingId || 'N/A'}</td>
                 </tr>
                 <tr>
                   <td className="fw-bold">Document ID</td>
-                  <td className="ps-3">{invoiceData?.docId || 'N/A'}</td>
+                  <td className="ps-3">{ticketData?.documentId || 'N/A'}</td>
                 </tr>
                 <tr>
                   <td className="fw-bold">Date</td>
                   <td className="ps-3">
-                    {prettyDateTime(new Date().toISOString(), true)}
+                    {prettyDateTime(ticketData?.bookingDate, true)}
                   </td>
                 </tr>
               </tbody>
@@ -45,7 +43,7 @@ const TicketIssueInvoiceTemplate = ({ invoiceData = {} }, ref) => {
             <div className="airline-pnr-container d-flex align-items-end">
               <h6 className="fw-bold">PNR</h6>
               <Barcode
-                value={invoiceData?.airlinePNR ?? 'N/A'}
+                value={ticketData?.pnr ?? 'N/A'}
                 height={35}
                 width={1}
                 marginRight={-1}
@@ -57,33 +55,63 @@ const TicketIssueInvoiceTemplate = ({ invoiceData = {} }, ref) => {
         </div>
 
         {/* Passenger Info */}
-        <SectionHeader headerText="Passenger Info" />
-        <PassengerInfo
-          passengerList={invoiceData?.eTicketPassengerInfoReport}
-        />
+        {!!ticketData?.passengerInfos?.length && (
+          <>
+            <SectionHeader headerText="Passenger Info" />
+            <PassengerInfo passengerList={ticketData?.passengerInfos} />
+          </>
+        )}
 
         {/* B2C User contact */}
-        <SectionHeader headerText="Contact" />
-        <ContactUser />
+        {!!ticketData?.contact?.email && (
+          <>
+            <SectionHeader headerText="Contact" />
+            <ContactUser contactUser={ticketData?.contact} />
+          </>
+        )}
 
         {/* Flight Itinenary */}
         <SectionHeader headerText="Itinenary" />
-        <FlightItinenary flightList={invoiceData?.eTicketFlightDetailsReport} />
+        {/* Departing */}
+        {!!ticketData?.itinerary?.depatureAirportCode && (
+          <FlightItinenary
+            segmentName="Departing"
+            segmentRoute={ticketData?.itinerary?.depatureAirportCode}
+            segmentDuration={ticketData?.itinerary?.depatureTravelTime}
+            flightList={ticketData?.itinerary?.depatureSegments}
+          />
+        )}
+
+        {/* Returning */}
+        {!!ticketData?.itinerary?.returnAirportCode && (
+          <div className="mt-4">
+            <FlightItinenary
+              segmentName="Returning"
+              segmentRoute={ticketData?.itinerary?.returnAirportCode}
+              segmentDuration={ticketData?.itinerary?.returnTravelTime}
+              flightList={ticketData?.itinerary?.returnSegments}
+            />
+          </div>
+        )}
 
         {/* Baggage Allowence */}
-        <BaggageAllowence
-          flightList={invoiceData?.eTicketFlightDetailsReport}
-        />
+        {!!ticketData?.baggageAllowences?.length && (
+          <BaggageAllowence flightList={ticketData?.baggageAllowences} />
+        )}
 
         {/* Document Details */}
-        <SectionHeader headerText="Document Details" />
-        <DocumentDetails flightList={invoiceData?.eTicketFlightDetailsReport} />
+        {ticketData?.documentDetail && (
+          <>
+            <SectionHeader headerText="Document Details" />
+            <DocumentDetails flightList={ticketData?.documentDetail} />
+          </>
+        )}
 
         {/* Notice For Travellers */}
         <NoticeForTravellers />
       </div>
     ),
-    [invoiceData]
+    [ticketData]
   );
 };
 

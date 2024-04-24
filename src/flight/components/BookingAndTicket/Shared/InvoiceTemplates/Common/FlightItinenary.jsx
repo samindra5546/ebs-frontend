@@ -1,26 +1,36 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import FlightArrowIcon from '../../../../../../images/report/flight_arrow_v2.png';
+import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 
-const FlightItinenary = ({ flightList = [] }) => {
+const FlightItinenary = ({
+  flightList = [],
+  segmentName = '',
+  segmentRoute = '',
+  segmentDuration = ''
+}) => {
+  const [fromAirport, toAirport] = segmentRoute.split('-');
+
   return (
     <div className="invoice-secondary-table-container table-first-cell-dashed-border">
       <Table>
         <thead>
           <tr>
             <th>
-              <p className="fw-bold">Departing</p>
+              <p className="fw-bold">{segmentName}</p>
             </th>
             <th>
-              <p className="fw-bold">DAC &#8640; DXB</p>
+              <p className="fw-bold">
+                {fromAirport} &#8640; {toAirport}
+              </p>
             </th>
             <th colSpan={2}>
-              <p className="text-end">Total Journey Time: 1h 00m</p>
+              <p className="text-end">Total Journey Time: {segmentDuration}</p>
             </th>
           </tr>
         </thead>
         <tbody>
-          {flightList.map((passenger, index) => {
+          {flightList.map((flightData, index) => {
             return (
               <tr key={index}>
                 <td>
@@ -28,22 +38,33 @@ const FlightItinenary = ({ flightList = [] }) => {
                     <div className="airline-logo">
                       <img src="https://placehold.co/400" alt="" />
                     </div>
-                    <h5 className="fw-bold lh-sm m-0">BG-386</h5>
-                    <h6>Boeing 738</h6>
+                    <h5 className="fw-bold lh-sm m-0">
+                      {flightData?.airlineCode}-{flightData?.flightNumber}
+                    </h5>
+                    <h6>{flightData?.airlineModel}</h6>
                   </div>
                 </td>
                 <td>
                   <div className="w-100">
                     <p>
-                      <small>Dhaka</small>
+                      <small>{flightData?.originCity}</small>
                     </p>
-                    <p className="text-wrap">
-                      <strong>DAC- Shahjalal International Airport </strong>
+                    <p className="text-wrap lh-sm">
+                      <strong>
+                        {flightData?.originAirportCode}-{' '}
+                        {flightData?.originAirportName}
+                      </strong>
                     </p>
                     <p className="lh-sm mt-2">
-                      <small>10:00am, 12 Jul 2023</small>
+                      <small>
+                        {prettyDateTime(flightData?.depatureDate, true)}
+                      </small>
                       <br />
-                      <small>Terminal 1</small>
+                      {!!flightData?.originTerminal && (
+                        <small>
+                          <small>Terminal {flightData?.originTerminal}</small>
+                        </small>
+                      )}
                     </p>
                   </div>
                 </td>
@@ -52,21 +73,32 @@ const FlightItinenary = ({ flightList = [] }) => {
                     <div className="flight-arrow-icon">
                       <img src={FlightArrowIcon} alt="" />
                     </div>
-                    <p>Economy (S)</p>
+                    <p>
+                      {flightData?.cabinClass} ({flightData?.bookingClass})
+                    </p>
                   </div>
                 </td>
                 <td>
-                  <div>
+                  <div className="w-100">
                     <p>
-                      <small>Dubai</small>
+                      <small>{flightData?.destinationCity}</small>
                     </p>
-                    <p className="text-wrap">
-                      <strong>DXB- Dubai International Airport </strong>
+                    <p className="text-wrap lh-sm">
+                      <strong>
+                        {flightData?.destinationAirportCode}-{' '}
+                        {flightData?.destinationAirportName}
+                      </strong>
                     </p>
                     <p className="lh-sm mt-2">
-                      <small>10:00am, 12 Jul 2023</small>
+                      <small>
+                        {prettyDateTime(flightData?.arivalDate, true)}
+                      </small>
                       <br />
-                      <small>Terminal 1</small>
+                      {!!flightData?.destinationTerminal && (
+                        <small>
+                          Terminal {flightData?.destinationTerminal}
+                        </small>
+                      )}
                     </p>
                   </div>
                 </td>
