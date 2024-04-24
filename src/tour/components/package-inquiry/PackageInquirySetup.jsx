@@ -14,7 +14,6 @@ import {
 } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { DevTool } from '@hookform/devtools';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 
@@ -282,7 +281,6 @@ export const PackageInquirySetup = () => {
         action="#"
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
-        <DevTool control={control} placement="bottom-right" />
         <div className="row">
           <div className="mt-2 mb-4">
             <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
