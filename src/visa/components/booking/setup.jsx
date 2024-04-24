@@ -22,6 +22,7 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { DevTool } from '@hookform/devtools';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -360,7 +361,7 @@ const VisaBookingSetup = () => {
       setValue('totalDue', netAmount - defaultState.totalPaid);
     }
     setValue('grossMargin', netAmount - supplier);
-    trigger('discountInAmount');
+    trigger('grossMargin');
   }, [
     totalVisaFeeBooking,
     totalServiceChargeBooking,
@@ -863,6 +864,12 @@ const VisaBookingSetup = () => {
                         formattedValueOptions: { method: 'NA' }
                       }}
                       isFormattedValue
+                    />
+
+                    <DevTool
+                      control={control}
+                      placement="bottom-left"
+                      styles={{ zIndex: 5695665555 }}
                     />
                   </div>
                 </div>
