@@ -1,15 +1,20 @@
-import  useHookForm  from '../../../shared/hooks/useHookForm';
-import React, { Fragment, useRef, useState } from 'react';
-import {  useWatch } from 'react-hook-form';
-import * as yup from 'yup';
-import ReportTable from './ReportTable';
 import moment from 'moment';
+import React, { Fragment, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
+import * as yup from 'yup';
+import {
+  useGetQuery,
+  usePostFileMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import ReportTable from './ReportTable';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -80,25 +85,27 @@ const VisaPackageReport = () => {
     }
   );
   // detail report create mutation
-  const { mutate: visaDetailReportMutate , isLoading : detailReportLoading } = usePostMutation(
-    `/visaReport/visaBookingDetailsReport`,
+  const { mutate: visaDetailReportMutate, isLoading: detailReportLoading } =
+    usePostMutation(
+      `/visaReport/visaBookingDetailsReport`,
 
-    {
-      onSuccess: (data) => {
-        setDetailsReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setDetailsReportData(data?.data);
+        }
       }
-    }
-  );
+    );
   // summary report create mutation
-  const { mutate: visaSummaryReportMutate, isLoading : summaryReportLoading } = usePostMutation(
-    `/visaReport/visaBookingSummaryReport`,
+  const { mutate: visaSummaryReportMutate, isLoading: summaryReportLoading } =
+    usePostMutation(
+      `/visaReport/visaBookingSummaryReport`,
 
-    {
-      onSuccess: (data) => {
-        setSummaryReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setSummaryReportData(data?.data);
+        }
       }
-    }
-  );
+    );
   // Details Report Excel download
   const {
     mutate: detailReportExcelMutate,
@@ -168,9 +175,7 @@ const VisaPackageReport = () => {
         <form className="form-valide" onSubmit={handleSubmit(onSearch)}>
           <Fragment>
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Visa Package Report</h4>
-              </div>
+              <AppCardHeader title="Visa Package Report" />
 
               <div className="col-lg-12 d-flex justify-content-center align-items-center my-5 ps-5">
                 <div>
@@ -352,7 +357,7 @@ const VisaPackageReport = () => {
 
       <Fragment>
         <ReportTable
-        isLoading={summaryReportLoading || detailReportLoading}
+          isLoading={summaryReportLoading || detailReportLoading}
           reportValue={getValues('reportType')}
           data={
             getValues('reportType') == '1'
@@ -366,3 +371,4 @@ const VisaPackageReport = () => {
 };
 
 export default VisaPackageReport;
+

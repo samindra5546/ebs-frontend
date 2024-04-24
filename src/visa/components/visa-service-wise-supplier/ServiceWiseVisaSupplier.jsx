@@ -1,10 +1,11 @@
 import React, { Fragment, useRef, useState } from 'react';
 import Select from 'react-select';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import * as yup from 'yup';
-import { VisaSupplierListComponent } from './VisaSupplierListComponent';
-import { usePostMutation, useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { VisaSupplierListComponent } from './VisaSupplierListComponent';
 
 export const ServiceWiseVisaSupplier = () => {
   const inputFormRef = useRef(null);
@@ -97,9 +98,7 @@ export const ServiceWiseVisaSupplier = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Add Service Wise Supplier</h4>
-                </div>
+                <AppCardHeader title="Add Service Wise Supplier" />
 
                 <div className="card-body">
                   <div className="form-validation">
@@ -212,3 +211,4 @@ export const ServiceWiseVisaSupplier = () => {
     </>
   );
 };
+
