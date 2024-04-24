@@ -2,12 +2,13 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { PolicyTypeTable } from './PolicyTypeTable';
 import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { PolicyTypeTable } from './PolicyTypeTable';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -255,11 +256,9 @@ export const RefundPolicy = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h1
-                className="card-title fw-bold fs-24"
-                style={{ color: '#362465' }}>
-                {refundPolicyId ? 'Update' : 'Create'} Refund Policy
-              </h1>
+              <AppCardTitle
+                text={`${refundPolicyId ? 'Update' : 'Create'} Refund Policy`}
+              />
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -408,3 +407,4 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
+

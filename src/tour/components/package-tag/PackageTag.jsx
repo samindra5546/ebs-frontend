@@ -1,15 +1,16 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import * as yup from 'yup';
 import { useLocation, useNavigate } from 'react-router-dom';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import * as yup from 'yup';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -203,6 +204,12 @@ export const PackageTag = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
+            <div className="card-header">
+              <AppCardTitle
+                text={`${packageTagId ? 'Update' : 'Create'} Package Tag`}
+              />
+            </div>
+
             <div className="card-body">
               <div className="form-validation">
                 <form
@@ -445,3 +452,4 @@ export const PackageTag = () => {
     </Fragment>
   );
 };
+
