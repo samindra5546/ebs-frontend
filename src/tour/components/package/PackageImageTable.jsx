@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { ImageItem } from './ImageItem';
@@ -42,12 +42,9 @@ function PackageImageTable({
 
   return (
     <div className="card mb-0">
-      <div className="card-header">
-        <AppCardTitle
-          text={sectionTitle ? sectionTitle : 'Package Image Upload'}
-          hasSeparator
-        />
-      </div>
+      <AppCardHeader
+        title={sectionTitle ? sectionTitle : 'Package Image Upload'}
+      />
       <div className="card-body">
         {fields?.map((item, index) => {
           return (

@@ -2,7 +2,7 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
   CustomDatePicker,
   CustomInput,
@@ -79,7 +79,7 @@ const StepOne = ({
     }
   );
 
-  const { data: dataLocationList, refetch: refetchLocation } = useGetQuery(
+  const { data: dataLocationList } = useGetQuery(
     'location_list',
     `/locations/locationDropdown`
   );
@@ -126,9 +126,7 @@ const StepOne = ({
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="Package Details" />
-
+          <AppCardHeader title="Package Details">
             <div className="form-group d-flex align-items-center gap-2">
               <FormLabel title="Hajj/Umrah" />
               <div className="form-check form-switch mb-1">
@@ -160,7 +158,8 @@ const StepOne = ({
                 />
               </div>
             </div>
-          </div>
+          </AppCardHeader>
+
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
@@ -327,9 +326,7 @@ const StepOne = ({
         </div>
 
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="Validity Period" />
-          </div>
+          <AppCardHeader title="Validity Period" />
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
@@ -559,9 +556,7 @@ const StepOne = ({
         </div>
 
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="Brochure & Video" />
-          </div>
+          <AppCardHeader title="Brochure & Video" />
 
           <div className="card-body position-relative">
             {loadingContent?.stepOne?.brochure ? (

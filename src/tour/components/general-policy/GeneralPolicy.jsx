@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
@@ -156,9 +156,8 @@ const GeneralPolicy = () => {
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="General Policy Setup" hasSeparator />
-          </div>
+          <AppCardHeader title="General Policy Setup" />
+
           <div className="card-body" style={{ paddingTop: '10px' }}>
             <div className="form-validation">
               <form

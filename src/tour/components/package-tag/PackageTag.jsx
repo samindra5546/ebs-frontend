@@ -6,7 +6,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -204,11 +204,9 @@ export const PackageTag = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <AppCardTitle
-                text={`${packageTagId ? 'Update' : 'Create'} Package Tag`}
-              />
-            </div>
+            <AppCardHeader
+              title={`${packageTagId ? 'Update' : 'Create'} Package Tag`}
+            />
 
             <div className="card-body">
               <div className="form-validation">

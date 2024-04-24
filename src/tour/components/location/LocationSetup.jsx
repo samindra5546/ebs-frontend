@@ -8,7 +8,7 @@ import {
   usePostMutation,
   usePutFormData
 } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
@@ -362,11 +362,9 @@ export const LocationSetup = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <div className="card-header">
-                  <AppCardTitle
-                    text={`${locationSetupId ? 'Update' : 'Create'} Location Info`}
-                  />
-                </div>
+                <AppCardHeader
+                  title={`${locationSetupId ? 'Update' : 'Create'} Location Info`}
+                />
 
                 <div className="card-body">
                   <div className="form-validation">
@@ -688,11 +686,10 @@ export const LocationSetup = () => {
               <CustomLoader />
             ) : (
               <Fragment>
-                <div className="card-header">
-                  <AppCardTitle
-                    text={`${locationSetupId ? 'Update' : 'Upload'} Location Image`}
-                  />
-                </div>
+                <AppCardHeader
+                  title={`${locationSetupId ? 'Update' : 'Upload'} Location Image`}
+                />
+
                 <div className="py-2 px-4">
                   <LocationImageTable
                     register={register}
@@ -713,11 +710,8 @@ export const LocationSetup = () => {
           <div ref={inputFormRef} />
 
           <div className="card">
-            <div className="card-header">
-              <AppCardTitle
-                text={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}
-              />
-
+            <AppCardHeader
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
               <div className="form-check form-switch">
                 <input
                   onChange={poiToggleHandler}
@@ -728,7 +722,7 @@ export const LocationSetup = () => {
                   checked={togglePointOfInterest}
                 />
               </div>
-            </div>
+            </AppCardHeader>
 
             {/* fragment for points of interest */}
 

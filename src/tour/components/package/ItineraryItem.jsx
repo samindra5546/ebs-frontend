@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../common/FormLabel';
 import { CustomInput, CustomSelect } from '../hook-form-components/index';
 import PackageImageTable from './PackageImageTable';
@@ -22,17 +22,17 @@ const ItineraryItem = ({
   }, [itineraryElements]);
   return (
     <section className={`card shadow-sm rounded ${index ? 'my-5' : 'mb-5'}`}>
-      <div className="card-header p-3">
-        <AppCardTitle
-          text={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}
-        />
+      <AppCardHeader
+        className="p-3"
+        title={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}>
         <button
           className="btn btn-danger"
           disabled={fieldsLength === 1}
           onClick={() => remove(index)}>
           <i className="fa fa-trash"></i>
         </button>
-      </div>
+      </AppCardHeader>
+
       <div className="card-body p-3 mt-3">
         <div className="row mb-3">
           <div className="col-lg-6">

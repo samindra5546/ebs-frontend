@@ -3,7 +3,7 @@ import React from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { configs } from '../../tour-configs/config';
 import FormLabel from '../common/FormLabel';
 import { CustomEditor, CustomInput } from '../hook-form-components';
@@ -118,9 +118,7 @@ const StepTwo = ({
     <>
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="Package Details" />
-          </div>
+          <AppCardHeader title="Package Details" />
 
           <div className="card-body">
             <div className="row">
@@ -256,9 +254,7 @@ const StepTwo = ({
         </div>
 
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="More Information" />
-          </div>
+          <AppCardHeader title="More Information" />
           <div className="card-body">
             <div className="row">
               <div className="col-lg-4">

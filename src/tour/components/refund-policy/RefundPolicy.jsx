@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
@@ -255,11 +255,10 @@ export const RefundPolicy = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <AppCardTitle
-                text={`${refundPolicyId ? 'Update' : 'Create'} Refund Policy`}
-              />
-            </div>
+            <AppCardHeader
+              title={`${refundPolicyId ? 'Update' : 'Create'} Refund Policy`}
+            />
+
             <div className="card-body">
               <div className="form-validation">
                 <form

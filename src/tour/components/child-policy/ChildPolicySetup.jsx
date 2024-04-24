@@ -6,7 +6,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -189,9 +189,10 @@ export const ChildPolicySetup = () => {
           onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
-                <AppCardTitle text="Child Policy Setup" />
-              </div>
+              <AppCardHeader
+                title={`${childPolicyId ? 'Update' : 'Create'} Child Policy`}
+              />
+
               <div className="card-body">
                 <div className="form-validation">
                   <div className="row">

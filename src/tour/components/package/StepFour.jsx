@@ -8,7 +8,7 @@ import {
   usePostMutation,
   usePutFormData
 } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomAmountInput,
@@ -438,9 +438,8 @@ const StepFour = ({
         // Update by Shourov. noValidate disables browser validation, so fraction inputs get accepted by the browser.
         noValidate>
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="Policy Setup" />
-          </div>
+          <AppCardHeader title="Policy Setup" />
+
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
@@ -509,9 +508,8 @@ const StepFour = ({
               <div className="row justify-content-end">
                 <div className="offset-lg-5 col-lg-5 card border p-3"> */}
         <div className="card">
-          <div className="card-header">
-            <AppCardTitle text="Payment Details" />
-          </div>
+          <AppCardHeader title="Payment Details" />
+
           <div className="card-body">
             <div
               className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"

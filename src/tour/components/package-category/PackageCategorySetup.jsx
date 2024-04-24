@@ -6,7 +6,7 @@ import {
   usePostMutation,
   usePutFormData
 } from '../../../shared/api/Mutations';
-import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -252,11 +252,9 @@ export const PackageCategorySetup = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <AppCardTitle
-                text={`${packageCategoryId ? 'Update' : 'Create'} Package Category`}
-              />
-            </div>
+            <AppCardHeader
+              title={`${packageCategoryId ? 'Update' : 'Create'} Package Category`}
+            />
 
             <div className="card-body">
               <div className="form-validation">
