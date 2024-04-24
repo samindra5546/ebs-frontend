@@ -38,7 +38,7 @@ const CabinClassInformation = ({ control }) => {
   const formInputs = [
     {
       name: 'cabinClassId',
-      label: 'Class',
+      label: 'Class Name',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {

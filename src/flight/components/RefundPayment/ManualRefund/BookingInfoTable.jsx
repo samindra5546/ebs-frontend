@@ -1,6 +1,9 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../../utilities/dateFormatter';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 
 const BookingInfoTable = ({ bookingData = {} }) => {
@@ -18,16 +21,19 @@ const BookingInfoTable = ({ bookingData = {} }) => {
             Customer Name
           </th>
           <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+            Booking Date
+          </th>
+          <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+            Booking Cancel Date
+          </th>
+          <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
             Total Service Amount
           </th>
           <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-            Total Paid
+            Total Received
           </th>
           <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-            Total Due
-          </th>
-          <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-            Last payment date
+            Refund Amount
           </th>
         </tr>
       </thead>
@@ -43,14 +49,15 @@ const BookingInfoTable = ({ bookingData = {} }) => {
             </td>
             <td className="">{bookingData?.createdBy ?? 'N/A'}</td>
             <td className="">{bookingData?.customerName ?? 'N/A'}</td>
+            <td className="">
+              {prettyDateTime(bookingData?.requestDate, true) ?? 'N/A'}
+            </td>
+            <td className="">
+              {prettyDateTime(bookingData?.canceledDate, true) ?? 'N/A'}
+            </td>
             <td className="">{bookingData?.netInvoiceAmount ?? 'N/A'}</td>
             <td className="">{bookingData?.totalPaidAmount ?? 'N/A'}</td>
-            <td className="">{bookingData?.totalDueAmount ?? 'N/A'}</td>
-            <td className="">
-              {bookingData?.lastPaymentDate
-                ? dateFormatter(bookingData?.lastPaymentDate)
-                : 'N/A'}
-            </td>
+            <td className="">{bookingData?.totalPaidAmount ?? 'N/A'}</td>
           </tr>
         )}
       </tbody>
