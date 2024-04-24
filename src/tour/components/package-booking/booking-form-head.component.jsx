@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { PACKAGE_BOOKING } from '../../constants/constants';
-import  {useDebounce}  from '../../../shared/hooks/useDebounce';
-import { SearchableSelect } from '../common/searchable-select.component';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { PACKAGE_BOOKING } from '../../constants/constants';
+import { SearchableSelect } from '../common/searchable-select.component';
 
 export const BookingFormHead = ({
   bookingId,
@@ -222,8 +223,8 @@ export const BookingFormHead = ({
             bookingData?.id
               ? '/booked-package'
               : inquiryData?.inquiryType === 1
-              ? '/general-inquiry'
-              : '/tour-package-inquiry'
+                ? '/general-inquiry'
+                : '/tour-package-inquiry'
           }>
           Back to List View
         </Link>
@@ -233,9 +234,8 @@ export const BookingFormHead = ({
 
       {/* Search Info Section */}
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Search Info</h4>
-        </div>
+        <AppCardHeader title="Search Info" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">

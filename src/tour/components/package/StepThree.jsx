@@ -172,7 +172,7 @@ const StepThree = ({
     <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
       <div className="card">
         <AppCardHeader
-          className={`card-header ${!isItineraryShown ? 'border-bottom-0' : ''}`}
+          className={!isItineraryShown ? 'border-bottom-0' : ''}
           title="Itinerary">
           <div className="form-check form-switch">
             <input
