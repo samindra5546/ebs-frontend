@@ -34,28 +34,18 @@ const ToBeRefund = () => {
   ]);
 
   const { data: { data: paymentDateSelectionOptions = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetPaymentDateSelection'
+    '/api/ManualRefund/GetPaymentDateSelection'
   ]);
 
   const toBeRefundSearchSchema = yup.object({
     fromDate: yup
       .string()
-      .transform((value) =>
-        value
-          ? moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
-          : ''
-      )
       .required('From date is required')
       .test('minToday', 'From date can not greter than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     toDate: yup
       .string()
-      .transform((value) =>
-        value
-          ? moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
-          : ''
-      )
       .required('To date is required')
       .test(
         'minFromDate',
