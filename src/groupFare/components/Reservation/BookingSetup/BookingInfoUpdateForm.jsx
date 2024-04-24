@@ -66,7 +66,21 @@ const BookingInfoUpdateForm = ({
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .min(1, 'Cannot be less than 1.'),
+        .min(1, 'Cannot be less than 1.')
+        .test({
+          name: 'Travelers-equal-to-tickets',
+          message: 'Travelers must be equal to total tickets',
+          test: (value, schema) => {
+            const totalPassengers = value || 0;
+            const totalNumberOfTickets =
+              schema?.parent?.bookingClassDetails?.reduce(
+                (total, booking) => total + booking?.numberOfTickets || 0,
+                0
+              );
+
+            return totalNumberOfTickets === totalPassengers;
+          }
+        }),
       serviceDescription: yup
         .string()
         .max(2000, 'Service description cannot be more than 2000 characters')
@@ -162,23 +176,19 @@ const BookingInfoUpdateForm = ({
         .test({
           name: 'is-duplicate-cabin-class',
           message: 'No duplicate cabin class is allowed',
-          test: (value = []) => {
-            const cabinClassIds = value.map(
-              ({ cabinClassId = 0 }) => cabinClassId
-            );
-            return cabinClassIds.length === new Set(cabinClassIds).size;
-          }
-        })
-        .test({
-          name: 'total-tickets-equal-to-passenger',
-          message: 'Total tickets must be equal to number of passengers',
-          test: (value, schema) => {
-            const totalNumberOfTickets = value.reduce(
-              (total, booking) => total + booking?.numberOfTickets || 0,
-              0
-            );
-
-            return schema?.parent?.numberOfTravelers === totalNumberOfTickets;
+          test: (value = [], schema) => {
+            const seen = new Set();
+            for (let i = 0; i < value.length; i++) {
+              const cabinClassId = value[i].cabinClassId || 0;
+              if (seen.has(cabinClassId)) {
+                return schema.createError({
+                  path: `bookingClassDetails.${i}.cabinClassId`,
+                  message: 'No duplicate cabin class is allowed'
+                });
+              }
+              seen.add(cabinClassId);
+            }
+            return true;
           }
         })
     })
