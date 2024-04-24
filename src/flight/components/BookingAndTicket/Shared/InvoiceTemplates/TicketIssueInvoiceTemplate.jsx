@@ -7,6 +7,7 @@ import ContactUser from './Common/ContactUser';
 import DocumentDetails from './Common/DocumentDetails';
 import FlightItinenary from './Common/FlightItinenary';
 import NoticeForTravellers from './Common/NoticeForTravellers';
+import OrderForTicketIssue from './Common/OrderForTicketIssue';
 import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
 
@@ -56,43 +57,45 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
 
         {/* Passenger Info */}
         {!!ticketData?.passengerInfos?.length && (
-          <>
+          <div className="break-avoid">
             <SectionHeader headerText="Passenger Info" />
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
-          </>
+          </div>
         )}
 
         {/* B2C User contact */}
         {!!ticketData?.contact?.email && (
-          <>
+          <div className="break-avoid">
             <SectionHeader headerText="Contact" />
             <ContactUser contactUser={ticketData?.contact} />
-          </>
+          </div>
         )}
 
         {/* Flight Itinenary */}
-        <SectionHeader headerText="Itinenary" />
-        {/* Departing */}
-        {!!ticketData?.itinerary?.depatureAirportCode && (
-          <FlightItinenary
-            segmentName="Departing"
-            segmentRoute={ticketData?.itinerary?.depatureAirportCode}
-            segmentDuration={ticketData?.itinerary?.depatureTravelTime}
-            flightList={ticketData?.itinerary?.depatureSegments}
-          />
-        )}
-
-        {/* Returning */}
-        {!!ticketData?.itinerary?.returnAirportCode && (
-          <div className="mt-4">
+        <div className="break-avoid">
+          <SectionHeader headerText="Itinenary" />
+          {/* Departing */}
+          {!!ticketData?.itinerary?.depatureAirportCode && (
             <FlightItinenary
-              segmentName="Returning"
-              segmentRoute={ticketData?.itinerary?.returnAirportCode}
-              segmentDuration={ticketData?.itinerary?.returnTravelTime}
-              flightList={ticketData?.itinerary?.returnSegments}
+              segmentName="Departing"
+              segmentRoute={ticketData?.itinerary?.depatureAirportCode}
+              segmentDuration={ticketData?.itinerary?.depatureTravelTime}
+              flightList={ticketData?.itinerary?.depatureSegments}
             />
-          </div>
-        )}
+          )}
+
+          {/* Returning */}
+          {!!ticketData?.itinerary?.returnAirportCode && (
+            <div className="mt-4">
+              <FlightItinenary
+                segmentName="Returning"
+                segmentRoute={ticketData?.itinerary?.returnAirportCode}
+                segmentDuration={ticketData?.itinerary?.returnTravelTime}
+                flightList={ticketData?.itinerary?.returnSegments}
+              />
+            </div>
+          )}
+        </div>
 
         {/* Baggage Allowence */}
         {!!ticketData?.baggageAllowences?.length && (
@@ -101,11 +104,17 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
 
         {/* Document Details */}
         {ticketData?.documentDetail && (
-          <>
+          <div className="break-avoid">
             <SectionHeader headerText="Document Details" />
             <DocumentDetails flightList={ticketData?.documentDetail} />
-          </>
+          </div>
         )}
+
+        {/* Order Details */}
+        <div className="break-avoid">
+          <SectionHeader headerText="Order Details" />
+          <OrderForTicketIssue orderDetails={ticketData?.orderDetails} />
+        </div>
 
         {/* Notice For Travellers */}
         <NoticeForTravellers />

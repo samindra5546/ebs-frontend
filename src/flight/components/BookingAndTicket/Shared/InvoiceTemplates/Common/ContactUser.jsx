@@ -7,10 +7,10 @@ const ContactUser = ({ contactUser = {} }) => {
       <Table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>User ID</th>
-            <th>Email Address</th>
-            <th>Contact Number</th>
+            <th className="fw-bold">Name</th>
+            <th className="fw-bold">User ID</th>
+            <th className="fw-bold">Email Address</th>
+            <th className="fw-bold">Contact Number</th>
           </tr>
         </thead>
         <tbody>

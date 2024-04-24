@@ -139,8 +139,8 @@
             }
 
             .airline-logo {
-              height: 5rem;
-              width: 5rem;
+              height: 4rem;
+              width: 4rem;
               margin-bottom: 0.5rem;
               display: flex;
               align-items: center;
@@ -185,6 +185,17 @@
 
       tbody {
         background-color: #f5f0fb;
+      }
+    }
+  }
+
+  .order-details-container {
+    .table {
+      tbody {
+        background-image: url('@images/report/order_body_background.svg');
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center center;
       }
     }
   }

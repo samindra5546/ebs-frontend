@@ -36,7 +36,10 @@ const FlightItinenary = ({
                 <td>
                   <div className="d-flex flex-column align-items-center justify-content-center">
                     <div className="airline-logo">
-                      <img src="https://placehold.co/400" alt="" />
+                      <img
+                        src={`https://fstuploaddocument.s3.ap-southeast-1.amazonaws.com/AirlineLogosV2/${flightData?.airlineCode}.svg`}
+                        alt={flightData?.airlineCode}
+                      />
                     </div>
                     <h5 className="fw-bold lh-sm m-0">
                       {flightData?.airlineCode}-{flightData?.flightNumber}

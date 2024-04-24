@@ -1,6 +1,6 @@
+import moment from 'moment';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 
 const PassengerInfo = ({ passengerList = [] }) => {
   return (
@@ -8,11 +8,11 @@ const PassengerInfo = ({ passengerList = [] }) => {
       <Table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Passenger Type</th>
-            <th>Status</th>
-            <th>Ticket Number</th>
-            <th>Date of Issues</th>
+            <th className="fw-bold">Name</th>
+            <th className="fw-bold">Passenger Type</th>
+            <th className="fw-bold">Status</th>
+            <th className="fw-bold">Ticket Number</th>
+            <th className="fw-bold">Date of Issues</th>
           </tr>
         </thead>
         <tbody>
@@ -24,7 +24,11 @@ const PassengerInfo = ({ passengerList = [] }) => {
                 <td>{passenger?.status || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>
-                  {prettyDateTime(passenger?.ticketIssueDate, true) || 'N/A'}
+                  {passenger?.ticketIssueDate
+                    ? moment(passenger?.ticketIssueDate).format(
+                        'DD-MM-YYYY, ddd'
+                      )
+                    : 'N/A'}
                 </td>
               </tr>
             );
