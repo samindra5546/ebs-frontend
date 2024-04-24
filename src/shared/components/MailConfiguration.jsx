@@ -21,7 +21,12 @@ const MailConfiguration = ({
   onSubmit = () => {},
   onClose = () => {}
 }) => {
-  const { control, handleSubmit, setValue, formState } = useHookForm({
+  const {
+    control,
+    handleSubmit: handleEmailSubmit,
+    setValue,
+    formState
+  } = useHookForm({
     defaultValues: {
       toMailAddress: [],
       ccMail: [],
@@ -89,7 +94,7 @@ const MailConfiguration = ({
   };
 
   return (
-    <form className="form-valide" onSubmit={handleSubmit(handleEmailSend)}>
+    <form className="form-valide" onSubmit={handleEmailSubmit(handleEmailSend)}>
       <div className="form-validation m-4">
         <div className="row">
           <div className="col-xl-12">
