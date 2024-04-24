@@ -403,14 +403,14 @@ export const PackageTag = () => {
                         {!packageTagId ? (
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-secondary"
                             disabled={packageTagCreateLoading}>
-                            {packageTagCreateLoading ? `Saving...` : 'Save Tag'}
+                            {packageTagCreateLoading ? `Saving...` : 'Save'}
                           </button>
                         ) : (
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-secondary"
                             disabled={packageTagUpdateLoading}>
                             {packageTagUpdateLoading ? 'Updating...' : 'Update'}
                           </button>

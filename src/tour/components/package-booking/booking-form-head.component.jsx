@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { PACKAGE_BOOKING } from '../../constants/constants';
@@ -207,29 +208,17 @@ export const BookingFormHead = ({
 
   return (
     <div>
-      <div className="d-flex justify-content-between my-4">
-        <h4 className="fs-2">Package Booking</h4>
-        <Link
-          style={{
-            backgroundColor: '#EAE0FF',
-            height: '2.5rem',
-            width: '8rem',
-            fontSize: '0.8rem',
-            border: '2px solid #362465',
-            borderRadius: '5px'
-          }}
-          className="d-flex justify-content-center align-items-center"
-          to={
+      <div className="d-flex justify-content-end my-4">
+        <CreateOrBackToList
+          type="back-to-list"
+          path={
             bookingData?.id
               ? '/booked-package'
               : inquiryData?.inquiryType === 1
                 ? '/general-inquiry'
                 : '/tour-package-inquiry'
-          }>
-          Back to List View
-        </Link>
-        {/* {inquiryData?.tourInquiryId || bookingData?.id ? (
-        ) : null} */}
+          }
+        />
       </div>
 
       {/* Search Info Section */}

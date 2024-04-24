@@ -353,14 +353,14 @@ export const RefundPolicy = () => {
                           {!refundPolicyId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-secondary"
                               disabled={createLoading}>
                               {createLoading ? `Saving` : `Save`}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-secondary"
                               disabled={updateLoading}>
                               {updateLoading ? 'Updating' : 'Update'}
                             </button>

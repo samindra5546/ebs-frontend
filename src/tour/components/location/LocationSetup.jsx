@@ -753,7 +753,7 @@ export const LocationSetup = () => {
                 type="submit"
                 className="btn"
                 style={{ backgroundColor: '#362465', color: 'white' }}>
-                Save Location
+                Save
               </button>
             ) : (
               <button

@@ -222,10 +222,6 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2">
-        <h2 className="">Package Inquiry Response</h2>
-      </div>
-
       <Fragment>
         <div ref={inputFormRef} />
 
@@ -233,7 +229,7 @@ const InquirySetup = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <AppCardHeader title="Package Inquiry Info">
+                <AppCardHeader title="Package Inquiry Response">
                   {urlPath && (
                     <CreateOrBackToList
                       path={
@@ -549,7 +545,7 @@ const InquirySetup = () => {
                                       marginRight: '5px'
                                     }}
                                     className="btn">
-                                    Save Response
+                                    Save
                                   </button>
                                 ) : (
                                   <button
@@ -560,7 +556,7 @@ const InquirySetup = () => {
                                       marginRight: '5px'
                                     }}
                                     className="btn">
-                                    Update Response
+                                    Update
                                   </button>
                                 )}
                               </div>

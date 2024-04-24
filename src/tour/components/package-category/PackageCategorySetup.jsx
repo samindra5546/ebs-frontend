@@ -365,16 +365,14 @@ export const PackageCategorySetup = () => {
                           {!packageCategoryId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-secondary"
                               disabled={addPackageCategoryLoading}>
-                              {addPackageCategoryLoading
-                                ? `Saving...`
-                                : 'Save Category'}
+                              {addPackageCategoryLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-secondary"
                               disabled={packageCategoryUpdateLoading}>
                               {packageCategoryUpdateLoading
                                 ? 'Updating...'

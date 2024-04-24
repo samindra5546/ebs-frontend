@@ -386,8 +386,8 @@ const GeneralPolicy = () => {
                   <div className="row">
                     <div className="form-group mt-2">
                       <div className="col-lg-12 p-0 text-end">
-                        <button type="submit" className="btn btn-primary">
-                          Save Policy
+                        <button type="submit" className="btn btn-secondary">
+                          Save
                         </button>
                       </div>
                     </div>

@@ -321,14 +321,14 @@ export const ChildPolicySetup = () => {
                     type="submit"
                     className="btn btn-secondary me-3"
                     disabled={cpLoading}>
-                    {cpLoading ? `Saving...` : 'Save Policy'}
+                    {cpLoading ? `Saving...` : 'Save'}
                   </button>
                 ) : (
                   <button
                     type="submit"
                     className="btn btn-secondary me-3"
                     disabled={cpUpdateLoading}>
-                    {cpUpdateLoading ? 'Updating...' : 'Update Policy'}
+                    {cpUpdateLoading ? 'Updating...' : 'Update'}
                   </button>
                 )}
                 <button

@@ -280,12 +280,7 @@ export const PackageInquirySetup = () => {
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="mt-2 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Package Inquiry
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
               <AppCardHeader title="Customer Information" />
               <div className="card-body">
@@ -799,7 +794,7 @@ export const PackageInquirySetup = () => {
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
+                  {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
                   type="reset"
