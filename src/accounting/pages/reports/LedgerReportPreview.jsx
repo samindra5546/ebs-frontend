@@ -29,12 +29,12 @@ import { vfs_fonts } from './vfs_fonts';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-// pdfMake.fonts = {
-//   poppins: {
-//     normal: 'poppinsRegular',
-//     bold: 'poppinsBold'
-//   }
-// };
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -354,10 +354,10 @@ const LedgerReportPreview = () => {
           // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
-    ]
-    // defaultStyle: {
-    //   font: 'poppins'
-    // }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
   };
 
   const printPDF = (content, fileName) => {
