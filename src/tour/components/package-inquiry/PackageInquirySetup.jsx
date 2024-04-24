@@ -7,9 +7,16 @@ import * as yup from 'yup';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { DevTool } from '@hookform/devtools';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -35,7 +42,8 @@ export const PackageInquirySetup = () => {
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
-  const emailAddressPattern = /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+  const emailAddressPattern =
+    /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -75,7 +83,7 @@ export const PackageInquirySetup = () => {
         .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
-      journeyDate: yup.string().required('Date is required'),
+      journeyDate: yup.date().required('Date is required'),
       inquiryType: yup.string().trim(),
       packageId: yup
         .string()
@@ -179,6 +187,7 @@ export const PackageInquirySetup = () => {
     }
   );
 
+  console.log({ errors });
   const onSubmit = (data) => {
     if (inquiryType === '2') {
       data.locationId = locationId;
@@ -207,16 +216,18 @@ export const PackageInquirySetup = () => {
     `/tourPackages/packagesForInquiry`
   );
 
-  const tourPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === false)
+  const tourPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === false)
     .map((item) => ({
       label: item.packageNameCode,
-      value: item,
+      value: item
     }));
 
-  const hajjPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === true)
+  const hajjPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === true)
     .map((item) => ({
       label: item.packageNameCode,
-      value: item,
+      value: item
     }));
 
   const handleDropdownChange = (selectedPackage) => {
@@ -271,6 +282,7 @@ export const PackageInquirySetup = () => {
         action="#"
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
+        <DevTool control={control} placement="bottom-right" />
         <div className="row">
           <div className="mt-2 mb-4">
             <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
@@ -367,12 +379,15 @@ export const PackageInquirySetup = () => {
                             setTravelerAddPanelOpenStatus((prev) => !prev)
                           }>
                           <span>
-                            {`${nonInputVariables?.noOfAdults} Adult${nonInputVariables?.noOfAdults > 1 ? 's' : ''
-                              }`}
-                            {` ${nonInputVariables?.noOfChilds} Child${nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
-                              }`}
-                            {`${nonInputVariables?.noOfInfants} Infant${nonInputVariables?.noOfInfants > 1 ? 's' : ''
-                              }`}
+                            {`${nonInputVariables?.noOfAdults} Adult${
+                              nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                            }`}
+                            {` ${nonInputVariables?.noOfChilds} Child${
+                              nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                            }`}
+                            {`${nonInputVariables?.noOfInfants} Infant${
+                              nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                            }`}
                           </span>
                           <i className="fa-solid fa-chevron-down"></i>
                         </div>
@@ -455,10 +470,11 @@ export const PackageInquirySetup = () => {
                                               })
                                             )}
                                             placeholderFn={() => {
-                                              return `Child ${index + 1 > 0 && index + 1 < 10
-                                                ? `0${index + 1}`
-                                                : index + 1
-                                                }`;
+                                              return `Child ${
+                                                index + 1 > 0 && index + 1 < 10
+                                                  ? `0${index + 1}`
+                                                  : index + 1
+                                              }`;
                                             }}
                                             fieldName="childAges"
                                             indexNumber={index}
@@ -579,12 +595,19 @@ export const PackageInquirySetup = () => {
                   <div className="col-xl-8">
                     {isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="packageId"
+                            required
+                            title="Package Name/Code"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="packageId">
                           Package Name/Code
                           <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <Select
                             ref={selectRef}
@@ -593,8 +616,13 @@ export const PackageInquirySetup = () => {
                             isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              watch('isHajjUmrah') ? (hajjPackageDropdownList ? hajjPackageDropdownList : []) :
-                                (tourPackageDropdownList ? tourPackageDropdownList : [])
+                              watch('isHajjUmrah')
+                                ? hajjPackageDropdownList
+                                  ? hajjPackageDropdownList
+                                  : []
+                                : tourPackageDropdownList
+                                  ? tourPackageDropdownList
+                                  : []
                             }
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
@@ -609,11 +637,14 @@ export const PackageInquirySetup = () => {
                     )}
 
                     <div className="form-group mb-3 row">
-                      <label
+                      <div className="col-lg-4">
+                        <FormLabel id="inquiryNumber" title="Inquiry ID" />
+                      </div>
+                      {/* <label
                         className="col-lg-4 col-form-label"
                         htmlFor="inquiryNumber">
                         Inquiry ID
-                      </label>
+                      </label> */}
                       <div className="col-lg-8">
                         <input
                           ref={inquiryNumberRef}
@@ -629,12 +660,19 @@ export const PackageInquirySetup = () => {
 
                     {isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="locationId"
+                            required
+                            title="Location"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="locationId">
                           Location
                           <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -651,7 +689,19 @@ export const PackageInquirySetup = () => {
                       </div>
                     )}
 
-                    <div className="form-group mb-3 row">
+                    <div className="mb-3">
+                      <CustomDatePicker
+                        control={control}
+                        name="journeyDate"
+                        format="dd-MMM-yyyy"
+                        isRequired
+                        label="When you want to go"
+                        otherProps={{ style: { width: '100%' } }}
+                        separator="center"
+                      />
+                    </div>
+
+                    {/* <div className="form-group mb-3 row">
                       <label
                         className="col-lg-4 col-form-label"
                         htmlFor="journeyDate">
@@ -663,17 +713,18 @@ export const PackageInquirySetup = () => {
                           <Controller
                             control={control}
                             name="journeyDate"
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <DatePicker
                                 {...field}
                                 autoComplete="off"
                                 isClearable={false}
                                 showPopperArrow={false}
-                                selected={selectedJourneyDate}
+                                selected={field.value}
                                 minDate={new Date()}
                                 onChange={(date) => {
-                                  clearErrors('journeyDate');
-                                  setValue('journeyDate', date);
+                                  // clearErrors('journeyDate');
+                                  field.onChange(date);
+                                  // setValue('journeyDate', date);
                                   setSelectedJourneyDate(date);
                                 }}
                                 wrapperClassName="d-block"
@@ -684,11 +735,17 @@ export const PackageInquirySetup = () => {
                             )}
                           />
 
-                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', color: '#c1c1c1' }}>
+                          <span
+                            className=" position-absolute"
+                            style={{
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              right: '15px',
+                              color: '#c1c1c1'
+                            }}>
                             <i
                               className="fa-solid fa-calendar-days "
-                              style={{ color: '#c1c1c1' }}
-                            ></i>
+                              style={{ color: '#c1c1c1' }}></i>
                           </span>
                         </div>
                         {errors && (
@@ -697,15 +754,22 @@ export const PackageInquirySetup = () => {
                           </p>
                         )}
                       </div>
-                    </div>
+                    </div> */}
 
                     {!isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="journeySource"
+                            required
+                            title="Where you leaving from"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="journeySource">
                           Where you leaving from
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -724,12 +788,19 @@ export const PackageInquirySetup = () => {
 
                     {!isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="journeyDestination"
+                            required
+                            title="Location"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="journeyDestination">
                           Location
                           <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -747,11 +818,17 @@ export const PackageInquirySetup = () => {
                     )}
 
                     <div className="form-group mb-3 row">
-                      <label
+                      <div className="col-lg-4">
+                        <FormLabel
+                          id="customerNeed"
+                          title="Customer need in brief"
+                        />
+                      </div>
+                      {/* <label
                         className="col-lg-4 col-form-label"
                         htmlFor="customerNeed">
                         Customer need in brief
-                      </label>
+                      </label> */}
                       <div className="col-lg-8">
                         <textarea
                           type="text"
@@ -777,9 +854,7 @@ export const PackageInquirySetup = () => {
           <div className="row">
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
-                <button
-                  type="submit"
-                  className="btn btn-secondary me-3">
+                <button type="submit" className="btn btn-secondary me-3">
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
