@@ -34,7 +34,7 @@ const ToBeRefund = () => {
   ]);
 
   const { data: { data: paymentDateSelectionOptions = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetPaymentDateSelection'
+    '/api/ManualRefund/GetPaymentDateSelection'
   ]);
 
   const toBeRefundSearchSchema = yup.object({
