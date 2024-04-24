@@ -2,15 +2,35 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 
 const OrderForTicketIssue = ({ orderDetails = [] }) => {
+  const { subTotal, convenienceCharge, discountTotal, totalPax } =
+    orderDetails.reduce(
+      (acc, item) => {
+        const totalSellingPrice = item?.totalSellingPrice || 0;
+        const itemConvenienceCharge = item?.convenienceCharge || 0;
+        const discountPrice = item?.discountPrice || 0;
+        const totalPax = item?.count || 0;
+
+        return {
+          subTotal: acc.subTotal + totalSellingPrice,
+          convenienceCharge: acc.convenienceCharge + itemConvenienceCharge,
+          discountTotal: acc.discountTotal + discountPrice,
+          totalPax: acc.totalPax + totalPax
+        };
+      },
+      { subTotal: 0, convenienceCharge: 0, discountTotal: 0, totalPax: 0 }
+    );
+
+  const totalPayable = subTotal + convenienceCharge - discountTotal;
+  const totalSavings = totalPayable - subTotal;
+
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
       <Table>
         <thead>
           <tr>
             <th className="fw-bold">Product/ Services</th>
-            <th colSpan={2} className="text-end pe-5 fw-bold">
-              Order Summery
-            </th>
+            <th></th>
+            <th className="fw-bold">Order Summery</th>
             <th className="text-end pe-5 fw-bold">Amount (BDT)</th>
           </tr>
         </thead>
@@ -18,7 +38,8 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
           {orderDetails.map((item) => (
             <tr key={item.id}>
               <td></td>
-              <td colSpan={2} className="text-end pe-5">
+              <td></td>
+              <td className="">
                 <h6 className="fw-bold m-0">
                   {item?.passengerType} x {item?.count} Traveler
                 </h6>
@@ -42,27 +63,16 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
 
           <tr>
             <td></td>
-            <td colSpan={2} className="text-end pe-5">
+            <td></td>
+            <td className="">
               <p>Sub Total</p>
               <p>Convenience Charge</p>
               <p>Offer</p>
             </td>
             <td className="text-end pe-5">
-              <p>
-                {orderDetails
-                  ?.reduce((acc, item) => acc + item?.totalSellingPrice || 0, 0)
-                  ?.toLocaleString('en-US')}
-              </p>
-              <p>
-                {orderDetails
-                  ?.reduce((acc, item) => acc + item?.convenienceCharge || 0, 0)
-                  ?.toLocaleString('en-US')}
-              </p>
-              <p>
-                {orderDetails
-                  ?.reduce((acc, item) => acc + item?.discountPrice || 0, 0)
-                  ?.toLocaleString('en-US')}
-              </p>
+              <p>{subTotal?.toLocaleString('en-US')}</p>
+              <p>{convenienceCharge?.toLocaleString('en-US')}</p>
+              <p>{discountTotal?.toLocaleString('en-US')}</p>
             </td>
           </tr>
 
@@ -71,24 +81,18 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
               <p className="fw-bold">Form of Payment</p>
             </td>
             <td>Online</td>
-            <td className="text-end pe-5">
-              <p className="fw-bold">
-                You pay (for{' '}
-                {orderDetails?.reduce((acc, item) => acc + item?.count || 0, 0)}{' '}
-                traveller)
+            <td className="pe-0">
+              <p className="fw-bold colored-cell">
+                You pay (for {totalPax} traveller)
               </p>
               <p className="text-success">You Save</p>
             </td>
-            <td className="text-end pe-5">
-              <p className="fw-bold">
-                {orderDetails
-                  ?.reduce((acc, item) => acc + item?.totalSellingPrice || 0, 0)
-                  ?.toLocaleString('en-US')}
+            <td className="text-end ps-0 pe-4">
+              <p className="fw-bold colored-cell pe-4">
+                {totalPayable?.toLocaleString('en-US')}
               </p>
-              <p className="text-success">
-                {orderDetails
-                  ?.reduce((acc, item) => acc + item?.discountPrice || 0, 0)
-                  ?.toLocaleString('en-US')}
+              <p className="text-success pe-4">
+                {totalSavings?.toLocaleString('en-US')}
               </p>
             </td>
           </tr>

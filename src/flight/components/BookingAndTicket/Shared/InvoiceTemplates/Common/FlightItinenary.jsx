@@ -39,6 +39,7 @@ const FlightItinenary = ({
                       <img
                         src={`https://fstuploaddocument.s3.ap-southeast-1.amazonaws.com/AirlineLogosV2/${flightData?.airlineCode}.svg`}
                         alt={flightData?.airlineCode}
+                        crossOrigin="anonymous"
                       />
                     </div>
                     <h5 className="fw-bold lh-sm m-0">

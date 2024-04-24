@@ -139,8 +139,8 @@
             }
 
             .airline-logo {
-              height: 4rem;
-              width: 4rem;
+              height: 2.5rem;
+              width: 2.5rem;
               margin-bottom: 0.5rem;
               display: flex;
               align-items: center;
@@ -193,9 +193,13 @@
     .table {
       tbody {
         background-image: url('@images/report/order_body_background.svg');
-        background-size: cover;
         background-repeat: no-repeat;
-        background-position: center center;
+        background-position: center;
+        background-size: 100% 100%;
+
+        .colored-cell {
+          background-color: #f1e8f9;
+        }
       }
     }
   }
