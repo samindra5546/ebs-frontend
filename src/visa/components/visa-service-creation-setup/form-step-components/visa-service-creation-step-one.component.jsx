@@ -228,7 +228,7 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Inherit From - Visa Service Name"
                   label="Inherit From - Visa Service Name"
                   options={inheritFromVisaNameList}
-                  handleChange={handleInheritFrom}
+                  onChange={handleInheritFrom}
                   handleSearch={(value, action) => setInheritFromText(value)}
                 />
               </div>
