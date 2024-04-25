@@ -55,7 +55,7 @@ const CashFlowReportPreview = () => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const tableData = data?.data?.data ??  [];
+  const tableData = data?.data?.result ??  [];
 
   const transactionDate = formatDatewithMonth(data?.data?.previousYear);
 
