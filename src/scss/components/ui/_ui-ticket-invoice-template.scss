@@ -187,13 +187,29 @@
   .order-details-container {
     .table {
       tbody {
-        background-image: url('@images/report/order_body_background.svg');
+        background-image: url('@images/report/order_body_background.png');
         background-repeat: no-repeat;
         background-position: center;
         background-size: 100% 100%;
 
         .colored-cell {
           background-color: #f1e8f9;
+        }
+
+        .paid-invoice-icon {
+          position: relative;
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: 0px;
+            height: 6rem;
+            width: 8rem;
+            background-image: url('@images/report/order_paid_icon.png');
+            background-size: 100%;
+            background-repeat: no-repeat;
+          }
         }
       }
     }

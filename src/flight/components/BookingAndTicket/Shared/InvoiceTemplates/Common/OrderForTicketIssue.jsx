@@ -81,7 +81,7 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
             <td>
               <p className="fw-bold">Form of Payment</p>
             </td>
-            <td>Online</td>
+            <td className="paid-invoice-icon">Online</td>
             <td className="pe-0">
               <p className="fw-bold colored-cell">
                 You pay (for {totalPax} traveller)
