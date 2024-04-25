@@ -191,7 +191,7 @@ const FinancialReportPreview = () => {
       border: [false, false, false, false]
     },
     {
-      text: 'Amount()',
+      text: `Amount(${transactionDate})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -199,7 +199,7 @@ const FinancialReportPreview = () => {
       border: [false, false, false, false]
     },
     {
-      text: 'Amount()',
+      text: `Amount(${lastYearDate})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -210,24 +210,26 @@ const FinancialReportPreview = () => {
 
   const dataArr = data?.data?.chartofAccountTree || [];
 
-  const tableRows = dataArr?.map(
-    ({
-      accountName,
-      accountNo,
-      parentAccountBalance,
-      preParentAccountBalance
-    }) => ({
-      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-      pAmount:
-        parentAccountBalance > 0
-          ? formatter.format(parentAccountBalance)
-          : formatter.format(Math.abs(parentAccountBalance)) || '',
-      preAmount:
-        preParentAccountBalance > 0
-          ? formatter.format(preParentAccountBalance)
-          : formatter.format(Math.abs(preParentAccountBalance)) || ''
-    })
-  );
+  const tableRows = dataArr
+    ?.filter((item) => item?.isParent.toUpperCase() !== 'C')
+    ?.map(
+      ({
+        accountName,
+        accountNo,
+        parentAccountBalance,
+        preParentAccountBalance
+      }) => ({
+        accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+        pAmount:
+          parentAccountBalance > 0
+            ? formatter.format(parentAccountBalance)
+            : `(${formatter.format(Math.abs(parentAccountBalance))})`,
+        preAmount:
+          preParentAccountBalance > 0
+            ? formatter.format(preParentAccountBalance)
+            : `(${formatter.format(Math.abs(preParentAccountBalance))})`
+      })
+    );
 
   // console.log(tableRows.map((item) => Object.values(item)));
 
@@ -288,7 +290,12 @@ const FinancialReportPreview = () => {
           body: [
             [
               {
-                text: 'Statement of Financial Position As on',
+                text: `${
+                  (queryParams?.reportType === 'BS'
+                    ? 'Statement of Financial Position As on '
+                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                  transactionDate
+                }`,
                 colSpan: 3,
                 alignment: 'center',
                 style: 'header'
