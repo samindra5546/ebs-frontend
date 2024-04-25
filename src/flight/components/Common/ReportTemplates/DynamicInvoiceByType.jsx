@@ -4,7 +4,12 @@ import { Suspense, forwardRef } from 'react';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 
 const CustomInvoice = lazy(() => import('./Invoices/CustomInvoice'));
-const RefundCreditNote = lazy(() => import('./Invoices/RefundCreditNote'));
+const TicketRefundInvoiceTemplate = lazy(
+  () =>
+    import(
+      '../../BookingAndTicket/Shared/InvoiceTemplates/TicketRefundInvoiceTemplate'
+    )
+);
 const TicketReIssueInvoiceTemplate = lazy(
   () =>
     import(
@@ -33,7 +38,7 @@ const getApiEndpointByType = (type) => {
       return '/api/CustomerReport/GetBookingReIssueInfo';
 
     case 3:
-      return '/api/AllTicket/GetCancelledInvoiceInfoForReport';
+      return '/api/CustomerReport/GetBookingRefundInfo';
 
     case 4:
       return '/api/AllTicket/GetCustomInvoiceInfoForReport';
@@ -52,7 +57,7 @@ const getInvoiceByType = (type) => {
       return TicketReIssueInvoiceTemplate;
 
     case 3:
-      return RefundCreditNote;
+      return TicketRefundInvoiceTemplate;
 
     case 4:
       return CustomInvoice;
