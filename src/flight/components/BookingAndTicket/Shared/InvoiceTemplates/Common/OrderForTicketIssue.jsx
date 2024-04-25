@@ -1,7 +1,11 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 
-const OrderForTicketIssue = ({ orderDetails = [] }) => {
+const OrderForTicketIssue = ({
+  orderDetails = [],
+  paymentMode = '',
+  isPaid = false
+}) => {
   const { subTotal, convenienceCharge, discountTotal, totalPax } =
     orderDetails.reduce(
       (acc, item) => {
@@ -36,9 +40,9 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
           </tr>
         </thead>
         <tbody>
-          {orderDetails.map((item) => (
+          {orderDetails.map((item, index) => (
             <tr key={item.id}>
-              <td></td>
+              <td>{index === 0 && <p className="fw-bold">1. Flight(s)</p>}</td>
               <td></td>
               <td className="">
                 <h6 className="fw-bold m-0">
@@ -81,12 +85,12 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
             <td>
               <p className="fw-bold">Form of Payment</p>
             </td>
-            <td className="paid-invoice-icon">Online</td>
+            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell">
+              <p className="fw-bold colored-cell ps-1">
                 You pay (for {totalPax} traveller)
               </p>
-              <p className="text-success">You Save</p>
+              <p className="text-success ps-1">You Save</p>
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">

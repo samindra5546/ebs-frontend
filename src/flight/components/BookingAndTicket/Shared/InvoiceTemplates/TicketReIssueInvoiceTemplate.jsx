@@ -7,7 +7,7 @@ import ContactUser from './Common/ContactUser';
 import DocumentDetails from './Common/DocumentDetails';
 import FlightItinenary from './Common/FlightItinenary';
 import NoticeForTravellers from './Common/NoticeForTravellers';
-import OrderForTicketIssue from './Common/OrderForTicketIssue';
+import OrderForTicketReIssue from './Common/OrderForTicketReIssue';
 import PassengerInfo from './Common/PassengerInfo';
 import SectionHeader from './Common/SectionHeader';
 
@@ -98,8 +98,8 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
 
         {/* Baggage Allowence */}
-        {!!ticketData?.baggageAllowences?.length && (
-          <BaggageAllowence flightList={ticketData?.baggageAllowences} />
+        {!!ticketData?.itinerary && (
+          <BaggageAllowence flightSegmentData={ticketData?.itinerary} />
         )}
 
         {/* Document Details */}
@@ -113,7 +113,11 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />
-          <OrderForTicketIssue orderDetails={ticketData?.orderDetails} />
+          <OrderForTicketReIssue
+            orderDetails={ticketData?.orderDetails}
+            isPaid={ticketData?.isPaid}
+            paymentMode={ticketData?.paymentMode}
+          />
         </div>
 
         {/* Notice For Travellers */}

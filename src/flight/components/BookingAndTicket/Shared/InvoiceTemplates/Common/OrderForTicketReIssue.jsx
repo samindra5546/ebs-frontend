@@ -1,28 +1,11 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 
-const OrderForTicketReIssue = ({ orderDetails = [] }) => {
-  const { subTotal, convenienceCharge, discountTotal, totalPax } =
-    orderDetails.reduce(
-      (acc, item) => {
-        const totalSellingPrice = item?.totalSellingPrice || 0;
-        const itemConvenienceCharge = item?.convenienceCharge || 0;
-        const discountPrice = item?.discountPrice || 0;
-        const totalPax = item?.count || 0;
-
-        return {
-          subTotal: acc.subTotal + totalSellingPrice,
-          convenienceCharge: acc.convenienceCharge + itemConvenienceCharge,
-          discountTotal: acc.discountTotal + discountPrice,
-          totalPax: acc.totalPax + totalPax
-        };
-      },
-      { subTotal: 0, convenienceCharge: 0, discountTotal: 0, totalPax: 0 }
-    );
-
-  const totalPayable = subTotal + convenienceCharge - discountTotal;
-  const totalSavings = totalPayable - subTotal;
-
+const OrderForTicketReIssue = ({
+  orderDetails = {},
+  paymentMode = '',
+  isPaid = false
+}) => {
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
       <Table>
@@ -35,44 +18,50 @@ const OrderForTicketReIssue = ({ orderDetails = [] }) => {
           </tr>
         </thead>
         <tbody>
-          {orderDetails.map((item) => (
-            <tr key={item.id}>
-              <td></td>
-              <td></td>
-              <td className="">
-                <h6 className="fw-bold m-0">
-                  {item?.passengerType} x {item?.count} Traveler
-                </h6>
-                <p>
-                  Base Fare ({item?.count} X{' '}
-                  {item?.baseSellingPrice?.toLocaleString('en-US')})
-                </p>
-                <p>
-                  Tax ({item?.count} X{' '}
-                  {item?.taxSellingPrice?.toLocaleString('en-US')})
-                </p>
-              </td>
-              <td className="text-end pe-5">
-                <p className="mt-3">
-                  {item?.totalSellingPrice?.toLocaleString('en-US')}
-                </p>
-                <p>{item?.totalTaxSellingPrice?.toLocaleString('en-US')}</p>
-              </td>
-            </tr>
-          ))}
+          <tr>
+            <td>
+              <p className="fw-bold">1. Flight(s)</p>
+            </td>
+            <td></td>
+            <td>
+              <p className="fw-bold">Price Adjustment for Reissue</p>
+              <p>Booking ID {orderDetails?.bookingId}</p>
+            </td>
+            <td className="text-end pe-5">
+              {orderDetails?.adjustmentPrice?.toLocaleString('en-US')}
+            </td>
+          </tr>
 
           <tr>
             <td></td>
             <td></td>
-            <td className="">
-              <p>Sub Total</p>
-              <p>Convenience Charge</p>
-              <p>Offer</p>
+            <td>
+              <p className="fw-bold">Reissue Penalty</p>
             </td>
             <td className="text-end pe-5">
-              <p>{subTotal?.toLocaleString('en-US')}</p>
-              <p>{convenienceCharge?.toLocaleString('en-US')}</p>
-              <p>{discountTotal?.toLocaleString('en-US')}</p>
+              {orderDetails?.reIssuePenalty?.toLocaleString('en-US')}
+            </td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td>
+              <p className="fw-bold">FirstTrip Service Charge</p>
+            </td>
+            <td className="text-end pe-5">
+              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-US')}
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <p className="fw-bold">2. Seat Selection</p>
+            </td>
+            <td></td>
+            <td>Charge</td>
+            <td className="text-end pe-5">
+              {orderDetails?.charge?.toLocaleString('en-US')}
             </td>
           </tr>
 
@@ -80,19 +69,13 @@ const OrderForTicketReIssue = ({ orderDetails = [] }) => {
             <td>
               <p className="fw-bold">Form of Payment</p>
             </td>
-            <td>Online</td>
+            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell">
-                You pay (for {totalPax} traveller)
-              </p>
-              <p className="text-success">You Save</p>
+              <p className="fw-bold colored-cell ps-1">You pay</p>
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
-                {totalPayable?.toLocaleString('en-US')}
-              </p>
-              <p className="text-success pe-4">
-                {totalSavings?.toLocaleString('en-US')}
+                {orderDetails?.reIssueAmount?.toLocaleString('en-US')}
               </p>
             </td>
           </tr>

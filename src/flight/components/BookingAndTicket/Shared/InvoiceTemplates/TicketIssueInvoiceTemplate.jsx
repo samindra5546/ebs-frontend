@@ -113,7 +113,11 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />
-          <OrderForTicketIssue orderDetails={ticketData?.orderDetails} />
+          <OrderForTicketIssue
+            orderDetails={ticketData?.orderDetails}
+            isPaid={ticketData?.isPaid}
+            paymentMode={ticketData?.paymentMode}
+          />
         </div>
 
         {/* Notice For Travellers */}
