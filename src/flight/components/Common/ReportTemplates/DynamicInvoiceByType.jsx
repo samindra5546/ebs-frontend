@@ -29,19 +29,19 @@ const TicketIssueInvoiceTemplate = lazy(
 // 3	CreditNote
 // 4	Custom
 
-const getApiEndpointByType = (type) => {
+const getApiEndpointByType = (type, bookingInvoiceId) => {
   switch (type) {
     case 1:
-      return '/api/CustomerReport/GetBookingIssueInfo';
+      return `/api/CustomerReport/GetBookingIssueInfo?InvoiceId=${bookingInvoiceId}`;
 
     case 2:
-      return '/api/CustomerReport/GetBookingReIssueInfo';
+      return `/api/CustomerReport/GetBookingReIssueInfo?InvoiceId=${bookingInvoiceId}`;
 
     case 3:
-      return '/api/CustomerReport/GetBookingRefundInfo';
+      return `/api/CustomerReport/GetBookingRefundInfo?InvoiceId=${bookingInvoiceId}`;
 
     case 4:
-      return '/api/AllTicket/GetCustomInvoiceInfoForReport';
+      return `/api/AllTicket/GetCustomInvoiceInfoForReport/${bookingInvoiceId}`;
 
     default:
       return '';
@@ -74,12 +74,9 @@ const DynamicInvoiceByType = (
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
-  } = useQuery(
-    [`${getApiEndpointByType(invoiceTypeId)}?InvoiceId=${bookingInvoiceId}`],
-    {
-      enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
-    }
-  );
+  } = useQuery([getApiEndpointByType(invoiceTypeId, bookingInvoiceId)], {
+    enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
+  });
 
   const InvoiceComponent = getInvoiceByType(invoiceTypeId);
 
@@ -88,7 +85,9 @@ const DynamicInvoiceByType = (
       {invoiceDataLoading ? (
         <CustomLoading />
       ) : (
-        <div ref={ref}>{<InvoiceComponent ticketData={invoiceData} />}</div>
+        <div ref={ref}>
+          <InvoiceComponent ticketData={invoiceData} />
+        </div>
       )}
     </Suspense>
   );
