@@ -124,7 +124,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   }
       
   pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-  .open();
+  .download(`Transaction Master Details Report`);
 
   // pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
   // .download(`Transaction Master Details Report`);

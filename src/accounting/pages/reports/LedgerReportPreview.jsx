@@ -29,6 +29,7 @@ import { vfs_fonts } from './vfs_fonts';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+// eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -55,6 +56,9 @@ const LedgerReportPreview = () => {
   for (const [key, value] of searchParams.entries()) {
     queryParams[key] = value;
   }
+
+  const currentUrl = new URLSearchParams(window.location.search);
+  const urlAccountNumber = currentUrl?.get('accountNumber');
 
   const {
     data,
@@ -272,7 +276,7 @@ const LedgerReportPreview = () => {
               },
               {},
               {
-                text: `Account No: ${data?.data[0]?.accountNo || ''}`,
+                text: `Account No: ${urlAccountNumber || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -414,7 +418,7 @@ const LedgerReportPreview = () => {
                   Branch Code: {data?.data[0]?.branchCode}
                 </td>
                 <td className="p-2  text-center ml-2">
-                  Account No: {data?.data[0]?.accountNo}{' '}
+                  Account No: {urlAccountNumber}{' '}
                 </td>
                 <td className="p-2  text-end">
                   {' '}
