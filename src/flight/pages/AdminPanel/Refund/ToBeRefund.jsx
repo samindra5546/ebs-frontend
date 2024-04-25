@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
@@ -90,9 +91,10 @@ const ToBeRefund = () => {
     {
       label: 'Service Type',
       name: 'ServiceId',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: serviceOptions
+        options: serviceOptions,
+        isClearable: true
       }
     },
     {
