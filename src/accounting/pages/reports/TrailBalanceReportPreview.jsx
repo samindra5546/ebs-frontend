@@ -5,7 +5,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
@@ -13,6 +13,24 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import TableDataLoader from '../../components/common/TableDataLoader';
+
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+//pdfMake
+// import pdfMake from 'pdfmake/build/pdfmake';
+// import pdfFonts from 'pdfmake/build/vfs_fonts';
+// import { poppinsRegular, poppinsBold } from './customFont';
+
+// pdfMake.vfs = pdfFonts.pdfMake.vfs;
+// window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
+// window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+
+// pdfMake.fonts = {
+//   poppins: {
+//     normal: 'poppinsRegular',
+//     bold: 'poppinsBold'
+//   }
+// };
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -29,9 +47,11 @@ const TrailBalanceReportPreview = () => {
   // Access search parameters from the location object
   const searchParams = new URLSearchParams(location.search);
   const queryParams = {};
+
   for (const [key, value] of searchParams.entries()) {
     queryParams[key] = value;
   }
+
   const {
     data,
     isLoading: trialBalanceDataLoading,
@@ -49,7 +69,7 @@ const TrailBalanceReportPreview = () => {
       items?.length > 0 &&
       items?.map((item) => {
         return (
-          <React.Fragment key={item.accountNo}>
+          <React.Fragment key={item.accountNo + Math.random()}>
             <tr
               style={{
                 background: `${level === 0 ? '#e1e1e3' : 'none'} `
@@ -133,6 +153,138 @@ const TrailBalanceReportPreview = () => {
     [data?.data?.chartofAccountTree]
   );
 
+  const tableColumns = [
+    {
+      text: 'Account Information',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Dr Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cr Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const dataArr = data?.data?.chartofAccountTree || [];
+
+  const tableRows = dataArr?.map(
+    ({ accountName, accountNo, parentAccountBalance }) => ({
+      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+      drAmount:
+        parentAccountBalance > 0 ? formatter.format(parentAccountBalance) : 0,
+      crAmount:
+        parentAccountBalance < 0
+          ? formatter.format(Math.abs(parentAccountBalance))
+          : 0
+    })
+  );
+
+  // console.log(tableRows.map((item) => Object.values(item)));
+
+  const tableBody = [
+    tableColumns,
+    ...tableRows.map((item) => Object.values(item)),
+    [
+      { text: `Total Amount`, alignment: 'right', bold: true },
+      {
+        text: `${data?.data?.crAmmount || ''}`,
+        alignment: 'right',
+        bold: true
+      },
+      { text: `${data?.data?.drAmmount || ''}`, alignment: 'right', bold: true }
+    ]
+  ];
+
+  // console.log(tableBody);
+
+  var docDef = {
+    pageSize: 'A4',
+    // pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: ['*', 70, 70],
+          body: [
+            [
+              {
+                text: 'Trail Balance Report',
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header'
+              },
+              {},
+              {}
+            ],
+            [
+              {
+                text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+                colSpan: 3,
+                alignment: 'center'
+              },
+              {},
+              {}
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: ['*', 70, 70],
+          body: tableBody
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      }
+    ]
+    // defaultStyle: {
+    //   font: 'poppins'
+    // }
+  };
+
+  const printPDF = (content, fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
   return (
     <div>
       <PageTitle
@@ -146,7 +298,8 @@ const TrailBalanceReportPreview = () => {
           <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                printPDF(docDef, 'Trail Balance Report')
               }
               className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || trialBalanceDataLoading}>
@@ -191,7 +344,7 @@ const TrailBalanceReportPreview = () => {
             </thead>
 
             <tbody>
-              {trialBalanceDataLoading && <TableDataLoader/>}
+              {trialBalanceDataLoading && <TableDataLoader />}
               {renderRows(
                 queryParams?.accType === 'c'
                   ? filteredBySubGlList
@@ -199,21 +352,20 @@ const TrailBalanceReportPreview = () => {
                 queryParams?.accType === 'c' ? 1 : 0
               )}
               {data?.data?.chartofAccountTree &&
-                !data?.data?.chartofAccountTree.length && (
-                  <TableNoDataFound/>
-                )}
-              {!trialBalanceDataLoading &&  data?.data?.chartofAccountTree &&
-              (<tr>
-                <td className="text-end fw-bold" colSpan={1}>
-                  Total Amount
-                </td>
-                <td className="p-2 text-end fw-bold">
-                  {formatter.format(data?.data?.drAmmount ?? 0)}
-                </td>
-                <td className="p-2 text-end fw-bold">
-                  {formatter.format(data?.data?.crAmmount ?? 0)}
-                </td>
-              </tr>)}
+                !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
+              {!trialBalanceDataLoading && data?.data?.chartofAccountTree && (
+                <tr>
+                  <td className="text-end fw-bold" colSpan={1}>
+                    Total Amount
+                  </td>
+                  <td className="p-2 text-end fw-bold">
+                    {formatter.format(data?.data?.drAmmount ?? 0)}
+                  </td>
+                  <td className="p-2 text-end fw-bold">
+                    {formatter.format(data?.data?.crAmmount ?? 0)}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </Table>
         </div>
@@ -223,3 +375,4 @@ const TrailBalanceReportPreview = () => {
 };
 
 export default TrailBalanceReportPreview;
+

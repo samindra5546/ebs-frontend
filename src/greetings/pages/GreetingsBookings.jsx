@@ -162,6 +162,11 @@ const GreetingsBookings = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
+      field: 'refundStatusName',
+      headerName: 'Refund Status',
+      renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'N/A')
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',

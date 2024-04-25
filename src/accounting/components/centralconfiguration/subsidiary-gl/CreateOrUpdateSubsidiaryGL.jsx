@@ -325,7 +325,7 @@ const fields = [
     name: 'accountCategoryId',
     type: 'dropdown',
     placeholder: 'Account Category',
-    required: true,
+    required: false,
     asyncOptionsUrl: API.DropdownForAccount,
     dataLabel: 'name',
     dataValue: 'id'
@@ -343,7 +343,7 @@ const fields = [
     name: 'cfsparentId',
     type: 'dropdown',
     placeholder: 'Select Cash Flow',
-    required: false,
+    required: true,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
     dataLabel: 'name',
     dataValue: 'id'
