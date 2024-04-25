@@ -906,15 +906,17 @@ const VisaBookingSetup = () => {
             </section>
           )}
         </section>
-        <section className="d-flex justify-content-end align-items-center">
-          <Button
-            variant="secondary"
-            className="px-5"
-            type="submit"
-            disabled={!inquiryNumber?.editable}>
-            {!!bookingId ? 'Update' : 'Save'}
-          </Button>
-        </section>
+        {activeTab !== 'payment' && (
+          <section className="d-flex justify-content-end align-items-center">
+            <Button
+              variant="secondary"
+              className="px-5"
+              type="submit"
+              disabled={!inquiryNumber?.editable}>
+              {bookingId ? 'Update' : 'Save'}
+            </Button>
+          </section>
+        )}
       </form>
       {activeTab === 'payment' && (
         <VisaBookingPaymentTabBody
