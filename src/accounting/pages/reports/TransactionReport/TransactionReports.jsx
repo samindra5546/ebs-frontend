@@ -23,8 +23,6 @@ pdfMake.fonts = {
 
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
-  console.log('from print val: ', showInSinglePage);
-  console.log({pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid' });
   const documentDefinition = {
     pageSize: 'A4',
     defaultStyle: {
@@ -90,8 +88,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               ...tableBody,
               [{ text: 'Total Amount: ', style: 'number', colSpan: 2 }, {}, { text: master?.total ?? '', style: 'number' }, { text: master?.total ?? '', style: 'number' }, '']
             ],
-            lineWidth: 0.5,
-            lineHeight: 0.5,
+            lineWidth: 0.2,
+            lineHeight: 0.2,
           },
         };
 
@@ -164,8 +162,6 @@ const TransactionReports = () => {
     isError,
     error,
     refetch } = useGET(API.GetTransactionReport, {PostingStatus: 'pv', PageNumber: 1, PageSize: 10})
-    
-    console.log('t-data: ', data);
     
   return (
     <>
