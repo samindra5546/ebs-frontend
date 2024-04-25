@@ -1,8 +1,9 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
-import ImageTableRows from './image-table-rows.component';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import ImageTableRows from './image-table-rows.component';
 
 function ImageTable({
   errors,
@@ -41,11 +42,7 @@ function ImageTable({
 
   return (
     <div>
-      <div className="card-header  mb-2">
-        <h4 className="card-title ">
-          Upload Image <span className="text-danger">*</span>
-        </h4>
-      </div>
+      <AppCardHeader className="mb-2" title="Upload Image" isRequired />
 
       <div className="px-3 mb-2">
         {fields?.map((item, index, arr) => {
@@ -87,3 +84,4 @@ function ImageTable({
 }
 
 export default ImageTable;
+
