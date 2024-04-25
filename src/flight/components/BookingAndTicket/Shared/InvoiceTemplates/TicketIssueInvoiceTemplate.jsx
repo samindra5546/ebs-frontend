@@ -40,7 +40,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             </table>
           </div>
           <div className="col-6 d-flex flex-column justify-content-between align-items-end">
-            <p>www.firsttrip.com</p>
+            <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
+              www.firsttrip.com
+            </a>
             <div className="airline-pnr-container d-flex align-items-end">
               <h6 className="fw-bold">PNR</h6>
               <Barcode
