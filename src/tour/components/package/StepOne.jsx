@@ -572,7 +572,7 @@ const StepOne = ({
 
             <div className="row align-items-center">
               <div className="col-lg-6">
-                <div className="row align-items-center">
+                <div className="row justify-content-between">
                   <div className="col-lg-4">
                     <FormLabel title="Brochure Upload" required />
                   </div>
