@@ -1,15 +1,8 @@
 import moment from 'moment';
-import React, {
-  Fragment,
-  useContext,
-  useEffect,
-  useRef,
-  useState
-} from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import { ModuleContext } from '../../../shared/contexts/ModuleContext';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
@@ -392,17 +385,12 @@ const CreateOrEditPackage = () => {
 
       <div ref={inputFormRef} />
 
-      <div className="d-flex justify-content-between mb-3 gap-3">
-        <div>
-          <h2>Package Creation</h2>
-        </div>
+      <div className="d-flex justify-content-end mb-5 gap-3">
         <StepCountComponent
           stepData={stepData}
           step={step}
           setStep={setStep}
           COLOR_CODE={COLOR_CODE}
-          // BugFix #40232 Shourov
-          // isEditMode={!!packageId}
         />
       </div>
       <div className="jodit-react-container">
@@ -414,20 +402,11 @@ const CreateOrEditPackage = () => {
 
 export default CreateOrEditPackage;
 
-const StepCountComponent = ({
-  stepData,
-  step,
-  setStep,
-  COLOR_CODE
-  // BugFix #40232 Shourov
-  // isEditMode
-}) => {
+const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        // BugFix #40232 Shourov
-        // const isActive = isEditMode || item.id <= step;
         const isActive = item.id <= step;
         return (
           <div
