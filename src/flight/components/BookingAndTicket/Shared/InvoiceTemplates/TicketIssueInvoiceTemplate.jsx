@@ -98,8 +98,8 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
 
         {/* Baggage Allowence */}
-        {!!ticketData?.baggageAllowences?.length && (
-          <BaggageAllowence flightList={ticketData?.baggageAllowences} />
+        {!!ticketData?.itinerary && (
+          <BaggageAllowence flightSegmentData={ticketData?.itinerary} />
         )}
 
         {/* Document Details */}

@@ -6,12 +6,13 @@ const OrderForTicketIssue = ({ orderDetails = [] }) => {
     orderDetails.reduce(
       (acc, item) => {
         const totalSellingPrice = item?.totalSellingPrice || 0;
+        const totalTaxPrice = item?.totalTaxSellingPrice || 0;
         const itemConvenienceCharge = item?.convenienceCharge || 0;
         const discountPrice = item?.discountPrice || 0;
         const totalPax = item?.count || 0;
 
         return {
-          subTotal: acc.subTotal + totalSellingPrice,
+          subTotal: acc.subTotal + totalSellingPrice + totalTaxPrice,
           convenienceCharge: acc.convenienceCharge + itemConvenienceCharge,
           discountTotal: acc.discountTotal + discountPrice,
           totalPax: acc.totalPax + totalPax
