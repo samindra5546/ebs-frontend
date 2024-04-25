@@ -20,7 +20,7 @@
   padding: 1rem 3rem;
   min-width: 800px;
   // width: 800px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 
   $border-radius: 0.5rem;
   $border-color: #d1d1d1;
@@ -190,7 +190,7 @@
         background-image: url('@images/report/order_body_background.png');
         background-repeat: no-repeat;
         background-position: center;
-        background-size: 100% 100%;
+        background-size: 100% auto;
 
         .colored-cell {
           background-color: #f1e8f9;
