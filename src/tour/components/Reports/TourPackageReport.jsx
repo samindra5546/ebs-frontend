@@ -172,7 +172,7 @@ const TourPackageReport = () => {
 
     const reqBody = {
       fromDate: formattedDate(data?.fromDate),
-      toDate: formattedDate(data?.toDate),
+      toDate: formattedDate(moment(data?.toDate).add(1, 'days').toDate()),
       isBookingDate: data?.isBookingDate,
       tourPackageIds: reportPackageList,
       locationIds: reportLocationList,

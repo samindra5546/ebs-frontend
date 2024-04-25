@@ -168,7 +168,7 @@ const VisaBookingSetup = () => {
   );
 
   const {
-    handleSubmit,
+    handleSubmit: handleSetupSubmit,
     setValue,
     control,
     getValues,
@@ -373,7 +373,7 @@ const VisaBookingSetup = () => {
     defaultState?.totalPaid
   ]);
 
-  const onSubmit = (data) => {
+  const handleSetupSave = (data) => {
     if (!inquiryNumber?.editable) return;
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
@@ -480,7 +480,9 @@ const VisaBookingSetup = () => {
         <CreateOrBackToList path="/visa-booking-list" type={'list'} />
       </div>
 
-      <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="form-validate"
+        onSubmit={handleSetupSubmit(handleSetupSave)}>
         {activeTab === 'booking' && (
           <section>
             <div className="card">
@@ -903,16 +905,6 @@ const VisaBookingSetup = () => {
               </div>
             </section>
           )}
-          {activeTab === 'payment' && (
-            <VisaBookingPaymentTabBody
-              paymentData={payments}
-              isPaymentsLoading={isPaymentsLoading}
-              country={inquiryNumber?.countryName}
-              claimData={claimData}
-              setClaimData={setClaimData}
-              claimPayment={handleClaimPayment}
-            />
-          )}
         </section>
         <section className="d-flex justify-content-end align-items-center">
           <Button
@@ -924,9 +916,18 @@ const VisaBookingSetup = () => {
           </Button>
         </section>
       </form>
+      {activeTab === 'payment' && (
+        <VisaBookingPaymentTabBody
+          paymentData={payments}
+          isPaymentsLoading={isPaymentsLoading}
+          country={inquiryNumber?.countryName}
+          claimData={claimData}
+          setClaimData={setClaimData}
+          claimPayment={handleClaimPayment}
+        />
+      )}
     </Fragment>
   );
 };
 
 export default VisaBookingSetup;
-
