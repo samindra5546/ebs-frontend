@@ -1,11 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import Select from 'react-select';
-import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
-import CountryTagSorts from './CountryTagSorts';
+import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 
 export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
   const [specialOffers, setSpecialOffers] = useState('');
@@ -65,7 +65,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
       countryTagSorts: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
-          displayPosition: yup.string().nonNullable("Select a sort order")
+          displayPosition: yup.string().nonNullable('Select a sort order')
         })
       ),
 
@@ -349,6 +349,8 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
       <div>
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
+            <AppCardHeader title="Country Setup" />
+
             <div className="card-body">
               <div className="row">
                 <div className="col-md-3">

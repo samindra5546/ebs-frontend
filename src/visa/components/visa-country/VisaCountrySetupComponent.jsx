@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { StepOne } from './StepOne';
-import StepTwo from './StepTwo';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-
+import { StepOne } from './StepOne';
+import StepTwo from './StepTwo';
 
 const COLOR_CODE = '#362465';
 const defaultValue = {
@@ -202,14 +201,9 @@ export const VisaCountrySetupComponent = () => {
         }
       />
       <div>
-        <CreateOrBackToList
-          path={'/visa-country-list'}
-          type={'list'}
-        />
+        <CreateOrBackToList path={'/visa-country-list'} type={'list'} />
       </div>
-      <div className="d-flex justify-content-between mb-4">
-        <h2>Service Providing Country Setup</h2>
-
+      <div className="d-flex justify-content-end mb-5">
         <StepCountComponent
           stepData={stepData}
           step={step}
@@ -224,3 +218,4 @@ export const VisaCountrySetupComponent = () => {
     </div>
   );
 };
+

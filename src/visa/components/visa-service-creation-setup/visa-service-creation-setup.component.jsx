@@ -1,10 +1,10 @@
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import  PageTitle  from '../../../shared/components/Pagetitle';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
-import { useLocation } from 'react-router-dom';
 
 const COLOR_CODE = '#362465';
 const stepData = [
@@ -80,10 +80,7 @@ export const VisaServiceCreationSetup = () => {
         <CreateOrBackToList path="/visa-service-list" type={'list'} />
       </div>
 
-      <div className="d-flex justify-content-between mb-3 gap-3">
-        <div>
-          <h2>Country Wise Visa Service Creation</h2>
-        </div>
+      <div className="d-flex justify-content-end mb-5">
         <StepCountComponent
           stepData={stepData}
           step={step}
@@ -154,3 +151,4 @@ const StepCountComponent = ({
     </div>
   );
 };
+

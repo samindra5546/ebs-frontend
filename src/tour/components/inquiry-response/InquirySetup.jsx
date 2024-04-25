@@ -4,14 +4,19 @@ import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import InquiryHistoryListComponent from './InquiryHistoryListComponent';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -88,8 +93,7 @@ const InquirySetup = () => {
     watch,
     formState: { errors }
   } = useHookForm({
- 
-    schema: inquiryResponseSchema,
+    schema: inquiryResponseSchema
     // defaultValues: initialFormData,
   });
 
@@ -165,19 +169,22 @@ const InquirySetup = () => {
 
   // updtae 1sr row history data
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
-    usePutMutation(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
-      onSuccess: () => {
-        responseHistoryRefetch();
-        setValue('responseText', '');
-        setValue('nextReminderDate', null);
-        setLatestResponseRow('');
-        if (watch('inquiryStatus') == 4) {
-          setIsClosed(true);
-        } else {
-          setIsClosed(false);
+    usePutMutation(
+      `/tourInquiryResponses/inquiryResponse/${latestResponseRow}`,
+      {
+        onSuccess: () => {
+          responseHistoryRefetch();
+          setValue('responseText', '');
+          setValue('nextReminderDate', null);
+          setLatestResponseRow('');
+          if (watch('inquiryStatus') == 4) {
+            setIsClosed(true);
+          } else {
+            setIsClosed(false);
+          }
         }
       }
-    });
+    );
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 4) {
@@ -215,10 +222,6 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2">
-        <h2 className="">Package Inquiry Response</h2>
-      </div>
-
       <Fragment>
         <div ref={inputFormRef} />
 
@@ -226,8 +229,7 @@ const InquirySetup = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Package Inquiry Info</h4>
+                <AppCardHeader title="Package Inquiry Response">
                   {urlPath && (
                     <CreateOrBackToList
                       path={
@@ -240,7 +242,7 @@ const InquirySetup = () => {
                       type="list"
                     />
                   )}
-                </div>
+                </AppCardHeader>
 
                 <div className="card-body">
                   <div className="form-validation">
@@ -543,7 +545,7 @@ const InquirySetup = () => {
                                       marginRight: '5px'
                                     }}
                                     className="btn">
-                                    Save Response
+                                    Save
                                   </button>
                                 ) : (
                                   <button
@@ -554,7 +556,7 @@ const InquirySetup = () => {
                                       marginRight: '5px'
                                     }}
                                     className="btn">
-                                    Update Response
+                                    Update
                                   </button>
                                 )}
                               </div>

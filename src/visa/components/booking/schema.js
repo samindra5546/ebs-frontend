@@ -170,10 +170,6 @@ export const visaBookingSchema = yup.object({
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
     .min(0, 'Minimum value should be 0')
-    // .when("grossMargin", {
-    //   is: (v) => v < 0,
-    //   then:
-    // })
     .test(
       'min-gross-margin-check',
       `Gross margin should not be negative value by discount`,
@@ -186,7 +182,7 @@ export const visaBookingSchema = yup.object({
     .number()
     .typeError('Net service amount must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
-    .min(0, 'Service amount must be getter then or equal to 0')
+    .min(0, 'Service amount must be greater than or equal to 0')
     .optional(),
   totalPaid: yup
     .number()

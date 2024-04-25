@@ -1,10 +1,11 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import useHookForm from '../../../shared/hooks/useHookForm';
-import * as yup from 'yup';
 import { useLocation, useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const VisaTypeSetupComponent = () => {
   const navigate = useNavigate();
@@ -101,14 +102,17 @@ export const VisaTypeSetupComponent = () => {
         motherMenu="Visa Service Configurations"
         pageContent={'Visa'}
       />
-      <div className="d-flex justify-content-between mb-4">
-        <h2>Visa Type Setup</h2>
+      <div className="d-flex justify-content-end mb-4">
         <CreateOrBackToList path={'/visa-type-list'} type={'list'} />
       </div>
 
       <div>
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
+            <AppCardHeader
+              title={`${visaTypeId ? 'Update' : 'Create'} Visa Type`}
+            />
+
             <div className="card-body">
               <div className="row">
                 <div className="col-md-3">
@@ -183,7 +187,7 @@ export const VisaTypeSetupComponent = () => {
 
           <div className="float-end">
             <button className="btn btn-secondary btn-sm">
-              {visaTypeId ? 'Update' : 'Save'} Visa Type
+              {visaTypeId ? 'Update' : 'Save'}
             </button>
 
             <button
@@ -200,3 +204,4 @@ export const VisaTypeSetupComponent = () => {
     </Fragment>
   );
 };
+
