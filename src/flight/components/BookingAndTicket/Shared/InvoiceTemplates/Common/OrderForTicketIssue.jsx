@@ -26,7 +26,6 @@ const OrderForTicketIssue = ({
     );
 
   const totalPayable = subTotal + convenienceCharge - discountTotal;
-  const totalSavings = totalPayable - subTotal;
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
@@ -50,18 +49,18 @@ const OrderForTicketIssue = ({
                 </h6>
                 <p>
                   Base Fare ({item?.count} X{' '}
-                  {item?.baseSellingPrice?.toLocaleString('en-US')})
+                  {item?.baseSellingPrice?.toLocaleString('en-IN')})
                 </p>
                 <p>
                   Tax ({item?.count} X{' '}
-                  {item?.taxSellingPrice?.toLocaleString('en-US')})
+                  {item?.taxSellingPrice?.toLocaleString('en-IN')})
                 </p>
               </td>
               <td className="text-end pe-5">
                 <p className="mt-3">
-                  {item?.totalSellingPrice?.toLocaleString('en-US')}
+                  {item?.totalSellingPrice?.toLocaleString('en-IN')}
                 </p>
-                <p>{item?.totalTaxSellingPrice?.toLocaleString('en-US')}</p>
+                <p>{item?.totalTaxSellingPrice?.toLocaleString('en-IN')}</p>
               </td>
             </tr>
           ))}
@@ -75,9 +74,9 @@ const OrderForTicketIssue = ({
               <p>Offer</p>
             </td>
             <td className="text-end pe-5">
-              <p>{subTotal?.toLocaleString('en-US')}</p>
-              <p>{convenienceCharge?.toLocaleString('en-US')}</p>
-              <p>{discountTotal?.toLocaleString('en-US')}</p>
+              <p>{subTotal?.toLocaleString('en-IN')}</p>
+              <p>{convenienceCharge?.toLocaleString('en-IN')}</p>
+              <p>{discountTotal?.toLocaleString('en-IN')}</p>
             </td>
           </tr>
 
@@ -94,10 +93,10 @@ const OrderForTicketIssue = ({
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
-                {totalPayable?.toLocaleString('en-US')}
+                {totalPayable?.toLocaleString('en-IN')}
               </p>
               <p className="text-success pe-4">
-                {totalSavings?.toLocaleString('en-US')}
+                {discountTotal?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>

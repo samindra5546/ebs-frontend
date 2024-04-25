@@ -91,7 +91,7 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               </td>
               <td className="w-5">
                 <div className="d-flex justify-content-center align-items-center">
-                  <RiInformationFill className="fs-4" />
+                  <RiInformationFill className="fs-4 text-accent" />
                 </div>
               </td>
             </tr>

@@ -30,7 +30,7 @@ const OrderForTicketRefund = ({
               <p>Booking ID {orderDetails?.bookingId}</p>
             </td>
             <td className="text-end pe-5 colored-refund-text">
-              -{orderDetails?.originalTicketPrice?.toLocaleString('en-US')}
+              -{orderDetails?.originalTicketPrice?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -41,7 +41,7 @@ const OrderForTicketRefund = ({
               <p className="fw-bold">Refund Penalty</p>
             </td>
             <td className="text-end pe-5">
-              {orderDetails?.refundPenalty?.toLocaleString('en-US')}
+              {orderDetails?.refundPenalty?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -52,7 +52,7 @@ const OrderForTicketRefund = ({
               <p className="fw-bold">FirstTrip Service Charge</p>
             </td>
             <td className="text-end pe-5">
-              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-US')}
+              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -63,7 +63,7 @@ const OrderForTicketRefund = ({
             <td></td>
             <td>Charge</td>
             <td className="text-end pe-5 colored-refund-text">
-              -{orderDetails?.charge?.toLocaleString('en-US')}
+              -{orderDetails?.charge?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -77,7 +77,7 @@ const OrderForTicketRefund = ({
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-refund-bg pe-4">
-                -{orderDetails?.refundAmount?.toLocaleString('en-US')}
+                -{orderDetails?.refundAmount?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>

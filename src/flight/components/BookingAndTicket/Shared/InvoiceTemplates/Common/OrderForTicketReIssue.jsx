@@ -28,7 +28,7 @@ const OrderForTicketReIssue = ({
               <p>Booking ID {orderDetails?.bookingId}</p>
             </td>
             <td className="text-end pe-5">
-              {orderDetails?.adjustmentPrice?.toLocaleString('en-US')}
+              {orderDetails?.adjustmentPrice?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -39,7 +39,7 @@ const OrderForTicketReIssue = ({
               <p className="fw-bold">Reissue Penalty</p>
             </td>
             <td className="text-end pe-5">
-              {orderDetails?.reIssuePenalty?.toLocaleString('en-US')}
+              {orderDetails?.reIssuePenalty?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -50,7 +50,7 @@ const OrderForTicketReIssue = ({
               <p className="fw-bold">FirstTrip Service Charge</p>
             </td>
             <td className="text-end pe-5">
-              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-US')}
+              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -61,7 +61,7 @@ const OrderForTicketReIssue = ({
             <td></td>
             <td>Charge</td>
             <td className="text-end pe-5">
-              {orderDetails?.charge?.toLocaleString('en-US')}
+              {orderDetails?.charge?.toLocaleString('en-IN')}
             </td>
           </tr>
 
@@ -75,7 +75,7 @@ const OrderForTicketReIssue = ({
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
-                {orderDetails?.reIssueAmount?.toLocaleString('en-US')}
+                {orderDetails?.reIssueAmount?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>
