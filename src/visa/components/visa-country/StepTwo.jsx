@@ -1,8 +1,9 @@
 import React, { Fragment } from 'react';
-import * as yup from 'yup';
 import { useFieldArray } from 'react-hook-form';
-import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
+import * as yup from 'yup';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
 const StepTwo = ({
   prevStep,
@@ -100,6 +101,8 @@ const StepTwo = ({
       <div>
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
+            <AppCardHeader title="Questions and Answers" />
+
             <div className="card-body">
               {fields.map((field, index) => (
                 <Fragment key={index}>
@@ -222,3 +225,4 @@ const StepTwo = ({
 };
 
 export default StepTwo;
+

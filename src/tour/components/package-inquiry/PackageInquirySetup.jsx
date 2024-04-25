@@ -4,12 +4,17 @@ import DatePicker from 'react-datepicker';
 import { Controller, useFieldArray } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
-import PageTitle from '../../../shared/components/Pagetitle';
-import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -35,7 +40,8 @@ export const PackageInquirySetup = () => {
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
-  const emailAddressPattern = /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+  const emailAddressPattern =
+    /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -207,16 +213,18 @@ export const PackageInquirySetup = () => {
     `/tourPackages/packagesForInquiry`
   );
 
-  const tourPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === false)
+  const tourPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === false)
     .map((item) => ({
       label: item.packageNameCode,
-      value: item,
+      value: item
     }));
 
-  const hajjPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === true)
+  const hajjPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === true)
     .map((item) => ({
       label: item.packageNameCode,
-      value: item,
+      value: item
     }));
 
   const handleDropdownChange = (selectedPackage) => {
@@ -272,16 +280,9 @@ export const PackageInquirySetup = () => {
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="mt-2 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Package Inquiry
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Customer Information</h4>
-              </div>
+              <AppCardHeader title="Customer Information" />
               <div className="card-body">
                 <div className="row">
                   <div className="col-xl-8">
@@ -367,12 +368,15 @@ export const PackageInquirySetup = () => {
                             setTravelerAddPanelOpenStatus((prev) => !prev)
                           }>
                           <span>
-                            {`${nonInputVariables?.noOfAdults} Adult${nonInputVariables?.noOfAdults > 1 ? 's' : ''
-                              }`}
-                            {` ${nonInputVariables?.noOfChilds} Child${nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
-                              }`}
-                            {`${nonInputVariables?.noOfInfants} Infant${nonInputVariables?.noOfInfants > 1 ? 's' : ''
-                              }`}
+                            {`${nonInputVariables?.noOfAdults} Adult${
+                              nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                            }`}
+                            {` ${nonInputVariables?.noOfChilds} Child${
+                              nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                            }`}
+                            {`${nonInputVariables?.noOfInfants} Infant${
+                              nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                            }`}
                           </span>
                           <i className="fa-solid fa-chevron-down"></i>
                         </div>
@@ -455,10 +459,11 @@ export const PackageInquirySetup = () => {
                                               })
                                             )}
                                             placeholderFn={() => {
-                                              return `Child ${index + 1 > 0 && index + 1 < 10
-                                                ? `0${index + 1}`
-                                                : index + 1
-                                                }`;
+                                              return `Child ${
+                                                index + 1 > 0 && index + 1 < 10
+                                                  ? `0${index + 1}`
+                                                  : index + 1
+                                              }`;
                                             }}
                                             fieldName="childAges"
                                             indexNumber={index}
@@ -569,11 +574,11 @@ export const PackageInquirySetup = () => {
         <div className="row">
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">
-                  {isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'}
-                </h4>
-              </div>
+              <AppCardHeader
+                title={
+                  isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'
+                }
+              />
               <div className="card-body">
                 <div className="row">
                   <div className="col-xl-8">
@@ -593,8 +598,13 @@ export const PackageInquirySetup = () => {
                             isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              watch('isHajjUmrah') ? (hajjPackageDropdownList ? hajjPackageDropdownList : []) :
-                                (tourPackageDropdownList ? tourPackageDropdownList : [])
+                              watch('isHajjUmrah')
+                                ? hajjPackageDropdownList
+                                  ? hajjPackageDropdownList
+                                  : []
+                                : tourPackageDropdownList
+                                  ? tourPackageDropdownList
+                                  : []
                             }
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
@@ -684,11 +694,17 @@ export const PackageInquirySetup = () => {
                             )}
                           />
 
-                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', color: '#c1c1c1' }}>
+                          <span
+                            className=" position-absolute"
+                            style={{
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              right: '15px',
+                              color: '#c1c1c1'
+                            }}>
                             <i
                               className="fa-solid fa-calendar-days "
-                              style={{ color: '#c1c1c1' }}
-                            ></i>
+                              style={{ color: '#c1c1c1' }}></i>
                           </span>
                         </div>
                         {errors && (
@@ -777,10 +793,8 @@ export const PackageInquirySetup = () => {
           <div className="row">
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
-                <button
-                  type="submit"
-                  className="btn btn-secondary me-3">
-                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
+                <button type="submit" className="btn btn-secondary me-3">
+                  {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
                   type="reset"

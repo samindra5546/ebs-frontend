@@ -3,18 +3,6 @@ import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
-import {
-  CustomAdvanceSelect,
-  CustomAmountInput,
-  CustomInput,
-  CustomSelect
-} from '../../../shared/hook-form-components';
-import { useDebounce } from '../../../shared/hooks/useDebounce';
-import VisaBookingPaymentTabBody from './payment-tab-body';
-import { visaBookingSchema } from './schema';
-import TravelerInformation from './traveler-information';
 import { toast } from 'react-toastify';
 import {
   useGetQuery,
@@ -22,6 +10,19 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import {
+  CustomAdvanceSelect,
+  CustomAmountInput,
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
+import VisaBookingPaymentTabBody from './payment-tab-body';
+import { visaBookingSchema } from './schema';
+import TravelerInformation from './traveler-information';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -167,7 +168,7 @@ const VisaBookingSetup = () => {
   );
 
   const {
-    handleSubmit,
+    handleSubmit: handleSetupSubmit,
     setValue,
     control,
     getValues,
@@ -372,7 +373,7 @@ const VisaBookingSetup = () => {
     defaultState?.totalPaid
   ]);
 
-  const onSubmit = (data) => {
+  const handleSetupSave = (data) => {
     if (!inquiryNumber?.editable) return;
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
@@ -475,18 +476,18 @@ const VisaBookingSetup = () => {
   return (
     <Fragment>
       <PageTitle activeMenu="Visa Service Booking" motherMenu="Visa Service" />
-      <div className="d-flex justify-content-between align-items-center">
-        <h2>Visa Service Booking</h2>
+      <div className="d-flex justify-content-end align-items-center">
         <CreateOrBackToList path="/visa-booking-list" type={'list'} />
       </div>
 
-      <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="form-validate"
+        onSubmit={handleSetupSubmit(handleSetupSave)}>
         {activeTab === 'booking' && (
           <section>
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Search Info</h4>
-              </div>
+              <AppCardHeader title="Search Info" />
+
               <div className="card-body">
                 <div className="row justify-content-lg-between">
                   <div className="col-lg-6">
@@ -557,9 +558,8 @@ const VisaBookingSetup = () => {
           {activeTab === 'booking' && (
             <section>
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Visa Service Booking Info</h4>
-                </div>
+                <AppCardHeader title="Visa Service Booking Info" />
+
                 <div className="card-body">
                   <div className="row justify-content-lg-between gy-3">
                     <div className="col-lg-6">
@@ -646,9 +646,8 @@ const VisaBookingSetup = () => {
                 </div>
               </div>
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Booking Customer Info</h4>
-                </div>
+                <AppCardHeader title="Booking Customer Info" />
+
                 <div className="card-body">
                   <div className="row justify-content-lg-between gy-3">
                     <div className="col-lg-6">
@@ -743,9 +742,8 @@ const VisaBookingSetup = () => {
                 </div>
               </div>
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Payment Details</h4>
-                </div>
+                <AppCardHeader title="Payment Details" />
+
                 <div className="card-body">
                   <div
                     className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
@@ -868,9 +866,8 @@ const VisaBookingSetup = () => {
                 </div>
               </div>
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Travelers Information</h4>
-                </div>
+                <AppCardHeader title="Travelers Information" />
+
                 <div className="card-body">
                   {fields?.length > 0 &&
                     fields.map((item, index) => (
@@ -908,16 +905,6 @@ const VisaBookingSetup = () => {
               </div>
             </section>
           )}
-          {activeTab === 'payment' && (
-            <VisaBookingPaymentTabBody
-              paymentData={payments}
-              isPaymentsLoading={isPaymentsLoading}
-              country={inquiryNumber?.countryName}
-              claimData={claimData}
-              setClaimData={setClaimData}
-              claimPayment={handleClaimPayment}
-            />
-          )}
         </section>
         <section className="d-flex justify-content-end align-items-center">
           <Button
@@ -929,9 +916,18 @@ const VisaBookingSetup = () => {
           </Button>
         </section>
       </form>
+      {activeTab === 'payment' && (
+        <VisaBookingPaymentTabBody
+          paymentData={payments}
+          isPaymentsLoading={isPaymentsLoading}
+          country={inquiryNumber?.countryName}
+          claimData={claimData}
+          setClaimData={setClaimData}
+          claimPayment={handleClaimPayment}
+        />
+      )}
     </Fragment>
   );
 };
 
 export default VisaBookingSetup;
-

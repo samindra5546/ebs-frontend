@@ -1,9 +1,9 @@
 import React, { Fragment, useEffect, useState } from 'react';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
@@ -21,7 +21,7 @@ const ListPackage = () => {
 
   useEffect(() => {
     const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
-    setHajjUmrahPackage(JSON.parse(isHajjMood));
+    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
   }, []);
 
   return (

@@ -1,4 +1,3 @@
-import { Fragment, useState } from 'react';
 import { closestCenter, DndContext } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -7,14 +6,18 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useNavigate } from 'react-router-dom';
-import { Table } from 'react-bootstrap';
-import { useEffect } from 'react';
-import { RxDragHandleHorizontal } from 'react-icons/rx';
 import axios from 'axios';
-import { DeleteAction, EditAction } from '../../../shared/components/table/CustomTableActions';
+import { Fragment, useEffect, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { RxDragHandleHorizontal } from 'react-icons/rx';
+import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
+import {
+  DeleteAction,
+  EditAction
+} from '../../../shared/components/table/CustomTableActions';
 
 const vvbu = import.meta.env.VITE_VISA_BASE_URL;
 
@@ -184,11 +187,8 @@ export const VisaCountryDndComponent = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <div className="card-header d-flex justify-content-between gap-2">
-                  <h4 className="card-title">
-                    {'Service Providing Country Setup List'}
-                  </h4>
-                </div>
+                <AppCardHeader title="Service Providing Country List" />
+
                 <div className="card-body" style={{ paddingTop: '10px' }}>
                   <div className="custom-tour-table-container">
                     <Table className="primary-table-bordered table-bordered">
@@ -235,3 +235,4 @@ export const VisaCountryDndComponent = () => {
     </>
   );
 };
+
