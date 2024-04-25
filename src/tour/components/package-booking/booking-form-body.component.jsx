@@ -7,6 +7,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -97,9 +98,6 @@ export const BookingFormBody = ({
     inquiryLocation,
     discountType,
     travelerInformation,
-    // adultInformation,
-    // childInformation,
-    // infantInformation,
     defaultMarkupType,
     currentMarkupType
   ] = useWatch({
@@ -113,9 +111,6 @@ export const BookingFormBody = ({
       'inquiryLocation',
       'discountType',
       'travelerInformation',
-      // 'adultInformation',
-      // 'childInformation',
-      // 'infantInformation',
       'defaultMarkupType',
       'currentMarkupType'
     ]
@@ -395,7 +390,6 @@ export const BookingFormBody = ({
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: data?.bookingDate,
-      // bookingDate: dateFormatter(data?.bookingDate),
       email: data?.bookingEmail,
       address: data?.invoiceAddress,
       packageName: data?.tourName,
@@ -411,7 +405,6 @@ export const BookingFormBody = ({
       travelMode: data?.travelMode,
       audienceId: data?.packageFor,
       journeyDate: data?.journeyDate,
-      // journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
@@ -736,6 +729,8 @@ export const BookingFormBody = ({
         } else {
           appendTraveler({}, { shouldFocus: false });
         }
+      } else {
+        appendTraveler({}, { shouldFocus: false });
       }
     }
   };
@@ -755,9 +750,8 @@ export const BookingFormBody = ({
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Customer Info</h4>
-        </div>
+        <AppCardHeader title="Booking Customer Info" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -818,8 +812,7 @@ export const BookingFormBody = ({
       </div>
 
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Information</h4>
+        <AppCardHeader title="Booking Information">
           <div className="text-nowrap d-flex align-items-center gap-3">
             <label
               className="col-form-label user-select-none"
@@ -836,7 +829,8 @@ export const BookingFormBody = ({
               />
             </div>
           </div>
-        </div>
+        </AppCardHeader>
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -1246,8 +1240,7 @@ export const BookingFormBody = ({
             ? { height: 'auto' }
             : { height: '74px' })
         }}>
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Travelers Information</h4>
+        <AppCardHeader title="Travelers Information">
           <div className="form-check form-switch">
             <input
               defaultChecked={travelerInfoPanelOpenStatus}
@@ -1257,7 +1250,7 @@ export const BookingFormBody = ({
               onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
             />
           </div>
-        </div>
+        </AppCardHeader>
 
         {travelers?.map((traveler, index) => (
           <Fragment key={traveler.id}>
@@ -1352,9 +1345,8 @@ export const BookingFormBody = ({
       </div>
 
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Booking Policy</h4>
-        </div>
+        <AppCardHeader title="Booking Policy" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -1427,9 +1419,8 @@ export const BookingFormBody = ({
       </div>
 
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Payment Details</h4>
-        </div>
+        <AppCardHeader title="Payment Details" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -1820,7 +1811,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
+

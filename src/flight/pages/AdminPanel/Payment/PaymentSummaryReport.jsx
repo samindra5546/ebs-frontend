@@ -4,6 +4,7 @@ import DatePickerController from '../../../../common/components/FormComponents/D
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import CustomTable from '../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
@@ -97,7 +98,8 @@ const PaymentSummaryReport = () => {
     },
     {
       field: 'paymentstatus',
-      headerName: 'Status'
+      headerName: 'Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
     }
   ];
 

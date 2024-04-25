@@ -30,6 +30,9 @@ const ReportTable = ({ data, reportValue = '1', isLoading }) => {
     columnHelper.accessor('preferredJourneyDate', {
       header: () => <span>Estimated Journey Date</span>
     }),
+    columnHelper.accessor('bookingDate', {
+      header: () => <span>Booking Date</span>
+    }),
     columnHelper.accessor('noOfTravellers', {
       header: () => <span>Number of Travellers</span>
     }),

@@ -1,17 +1,18 @@
-import FormLabel from '../common/FormLabel';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import {
+  CustomDatePicker,
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import FormLabel from '../common/FormLabel';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
-import {
-  CustomInput,
-  CustomSelect,
-  CustomDatePicker
-} from '../../../shared/hook-form-components/index';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { useGetQuery } from '../../../shared/api/Mutations';
-import useHookForm from '../../../shared/hooks/useHookForm';
 
 const StepOne = ({
   nextStep,
@@ -31,8 +32,6 @@ const StepOne = ({
     setValue,
     watch,
     control,
-    getValues,
-    reset,
     formState: { errors },
     trigger
   } = useHookForm({
@@ -80,7 +79,7 @@ const StepOne = ({
     }
   );
 
-  const { data: dataLocationList, refetch: refetchLocation } = useGetQuery(
+  const { data: dataLocationList } = useGetQuery(
     'location_list',
     `/locations/locationDropdown`
   );
@@ -127,44 +126,41 @@ const StepOne = ({
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-body">
-            <div className="d-flex justify-content-between align-items-center">
-              <h3>Package Details</h3>
-
-              <div className="form-group d-flex align-items-center gap-2 mb-3">
-                <FormLabel title="Hajj/Umrah" />
-                <div className="form-check form-switch mb-1">
-                  <Controller
-                    name="isHajjUmrahPackage"
-                    control={control}
-                    defaultValue={stepOneData?.isHajjUmrahPackage}
-                    render={({ field }) => (
-                      <>
-                        <input
-                          {...field}
-                          onChange={(e) =>
-                            handleIsHajjUmrahToggle(e, field.onChange)
-                          }
-                          style={{ marginLeft: '-20px' }}
-                          className="form-check-input"
-                          type="checkbox"
-                          role="switch"
-                          id="isHajjUmrahPackage"
-                          defaultChecked={stepOneData?.isHajjUmrahPackage}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.isHajjUmrahPackage?.message}
-                          </p>
-                        )}
-                      </>
-                    )}
-                  />
-                </div>
+          <AppCardHeader title="Package Details">
+            <div className="form-group d-flex align-items-center gap-2">
+              <FormLabel title="Hajj/Umrah" />
+              <div className="form-check form-switch mb-1">
+                <Controller
+                  name="isHajjUmrahPackage"
+                  control={control}
+                  defaultValue={stepOneData?.isHajjUmrahPackage}
+                  render={({ field }) => (
+                    <>
+                      <input
+                        {...field}
+                        onChange={(e) =>
+                          handleIsHajjUmrahToggle(e, field.onChange)
+                        }
+                        style={{ marginLeft: '-20px' }}
+                        className="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="isHajjUmrahPackage"
+                        defaultChecked={stepOneData?.isHajjUmrahPackage}
+                      />
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.isHajjUmrahPackage?.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
               </div>
             </div>
+          </AppCardHeader>
 
-            <hr />
+          <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomInput
@@ -330,10 +326,8 @@ const StepOne = ({
         </div>
 
         <div className="card">
+          <AppCardHeader title="Validity Period" />
           <div className="card-body">
-            <h3>Validity Period</h3>
-            <hr />
-
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomSelect
@@ -562,6 +556,8 @@ const StepOne = ({
         </div>
 
         <div className="card">
+          <AppCardHeader title="Brochure & Video" />
+
           <div className="card-body position-relative">
             {loadingContent?.stepOne?.brochure ? (
               <div
@@ -574,11 +570,9 @@ const StepOne = ({
               </div>
             ) : null}
 
-            <h3>Brochure & Video</h3>
-            <hr />
             <div className="row align-items-center">
               <div className="col-lg-6">
-                <div className="row align-items-center">
+                <div className="row justify-content-between">
                   <div className="col-lg-4">
                     <FormLabel title="Brochure Upload" required />
                   </div>
@@ -605,32 +599,32 @@ const StepOne = ({
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-body position-relative">
-            {loadingContent?.stepOne?.images ? (
+        {loadingContent?.stepOne?.images ? (
+          <div className="card">
+            <div className="card-body position-relative">
               <Loader />
-            ) : (
-              <div>
-                <PackageImageTable
-                  control={control}
-                  setValue={setValue}
-                  watch={watch}
-                  name="image"
-                  errors={errors}
-                  isEditMode={false}
-                  trigger={trigger}
-                />
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.image?.message || errors.image?.root?.message}
-                  </p>
-                )}
-              </div>
-            )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <>
+            <PackageImageTable
+              control={control}
+              setValue={setValue}
+              watch={watch}
+              name="image"
+              errors={errors}
+              isEditMode={false}
+              trigger={trigger}
+            />
+            {errors && (
+              <p className="text-danger m-0">
+                {errors.image?.message || errors.image?.root?.message}
+              </p>
+            )}
+          </>
+        )}
 
-        <div className="d-flex justify-content-end align-items-center gap-2">
+        <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
           <button type="submit" className="btn btn-secondary float-end px-5">
             Continue
           </button>
@@ -641,3 +635,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

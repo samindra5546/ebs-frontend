@@ -5,4 +5,3 @@ export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://18.138.20.165:6003';
 export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://18.138.20.165:6004';
 export const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:6005';
 export const PROD_AUTH_ADMIN_BASE_URL = 'http://18.138.20.165:6006';
-

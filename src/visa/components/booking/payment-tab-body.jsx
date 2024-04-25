@@ -1,14 +1,12 @@
-import React, { Fragment, useState } from 'react';
-import { CustomInput } from '../../../tour/components/hook-form-components';
-import { ClaimTable } from '../../../tour/components/package-booking/claim-table.component';
-import { PaymentHistoryTable } from '../../../tour/components/package-booking/payment-history-table.component';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import { CustomInput } from '../../../tour/components/hook-form-components';
+import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingPaymentClaimTable } from './payment-claim-table';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
-import { useVisaPost } from '../../visa-api/visaQueryClient';
-import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 
 const VisaBookingPaymentTabBody = ({
   paymentData,
@@ -45,9 +43,8 @@ const VisaBookingPaymentTabBody = ({
   return (
     <Fragment>
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Payment Claim</h4>
-        </div>
+        <AppCardHeader title="Payment Claim" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -80,20 +77,20 @@ const VisaBookingPaymentTabBody = ({
             />
             <div className="d-flex justify-content-end align-items-center gap-2">
               <button
-              className='btn btn-outline-secondary'
-                onClick={() => setClaimData({amount: null, id: null, error: ""})}
-              >
+                type="reset"
+                className="btn btn-outline-secondary"
+                onClick={() =>
+                  setClaimData({ amount: null, id: null, error: '' })
+                }>
                 Reset
               </button>
-            <button
-              className="btn btn-primary d-block"
-              type="button"
-              onClick={claimPayment}
-              disabled={false}>
-              {claimData.id ? "Update" : "Save"}
-            </button>
-
-
+              <button
+                className="btn btn-primary d-block"
+                type="button"
+                onClick={claimPayment}
+                disabled={false}>
+                {claimData.id ? 'Update' : 'Save'}
+              </button>
             </div>
           </div>
         </div>

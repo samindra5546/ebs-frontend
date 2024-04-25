@@ -1,15 +1,16 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import * as yup from 'yup';
 import { useLocation, useNavigate } from 'react-router-dom';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import * as yup from 'yup';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -38,9 +39,9 @@ export const PackageTag = () => {
     usePostMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
-        setPackageTagId(response?.data?.id);
-        setSinglePackageTag(response?.data);
-        setFormValues(response?.data);
+        setPackageTagId(response?.data?.data?.id);
+        setSinglePackageTag(response?.data?.data);
+        setFormValues(response?.data?.data);
       }
     });
 
@@ -49,9 +50,9 @@ export const PackageTag = () => {
     usePutMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
-        setPackageTagId(response?.data?.id);
-        setSinglePackageTag(response?.data);
-        setFormValues(response?.data);
+        setPackageTagId(response?.data?.data?.id);
+        setSinglePackageTag(response?.data?.data);
+        setFormValues(response?.data?.data);
       }
     });
 
@@ -194,15 +195,17 @@ export const PackageTag = () => {
         }
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Package Tag Setup</h2>
-
+      <div className="d-flex justify-content-end align-items-center p-1">
         <CreateOrBackToList path={'/package-tag-list'} type={'list'} />
       </div>
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
+            <AppCardHeader
+              title={`${packageTagId ? 'Update' : 'Create'} Package Tag`}
+            />
+
             <div className="card-body">
               <div className="form-validation">
                 <form
@@ -400,14 +403,14 @@ export const PackageTag = () => {
                         {!packageTagId ? (
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-secondary"
                             disabled={packageTagCreateLoading}>
-                            {packageTagCreateLoading ? `Saving...` : 'Save Tag'}
+                            {packageTagCreateLoading ? `Saving...` : 'Save'}
                           </button>
                         ) : (
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-secondary"
                             disabled={packageTagUpdateLoading}>
                             {packageTagUpdateLoading ? 'Updating...' : 'Update'}
                           </button>
@@ -445,3 +448,4 @@ export const PackageTag = () => {
     </Fragment>
   );
 };
+

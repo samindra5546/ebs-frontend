@@ -3,8 +3,9 @@ import { Table } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
-import useHookForm from '../../../shared/hooks/useHookForm'
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const GeneralPolicy = () => {
   const [generalPolicyId, setGeneralPolicyId] = useState(null);
@@ -16,7 +17,7 @@ const GeneralPolicy = () => {
         .number()
         .required('Default markup is required')
         .typeError('Must be a number')
-        .min(0.01, 'Cannot be less than 0')
+        .min(0, 'Cannot be less than 0')
         .when(['markupType'], {
           is: (markupType) => markupType === 2,
           then: (schema) => schema.max(100, 'Maximum 100')
@@ -24,6 +25,7 @@ const GeneralPolicy = () => {
         .transform((val, orig) => (orig == '' ? undefined : val)),
       priceRange1: yup
         .number()
+        .required('Price Range 1 is required')
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -37,6 +39,7 @@ const GeneralPolicy = () => {
         ),
       priceRange2: yup
         .number()
+        .required('Price Range 2 is required')
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -51,6 +54,7 @@ const GeneralPolicy = () => {
         ),
       priceRange3: yup
         .number()
+        .required('Price Range 3 is required')
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -146,13 +150,15 @@ const GeneralPolicy = () => {
         pageContent="General Policy"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
+      {/* <div className="d-flex justify-content-between align-items-center p-1">
         <h2>General Policy Setup</h2>
-      </div>
+      </div> */}
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-body">
+          <AppCardHeader title="General Policy Setup" />
+
+          <div className="card-body" style={{ paddingTop: '10px' }}>
             <div className="form-validation">
               <form
                 className="form-valide"
@@ -181,14 +187,15 @@ const GeneralPolicy = () => {
                         <td>
                           <label
                             htmlFor="defaultMarkup"
-                            className="m-0 p-0 d-flex align-items-center gap-3">
+                            className="m-0 p-0 d-flex align-items-center">
+                            <span className="text-danger pe-1">*</span>
                             Default Markup :
                             <Controller
                               control={control}
                               name="markupType"
                               render={({ field }) => {
                                 return (
-                                  <div className="d-flex flex-column flex-md-row gap-2">
+                                  <div className="d-flex flex-column flex-md-row gap-3 ms-3">
                                     <div className="d-flex gap-2 align-items-center">
                                       <input
                                         type="radio"
@@ -287,7 +294,10 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>2</td>
-                        <td>Price Range 1 For Package Filtering</td>
+                        <td>
+                          <span className="text-danger pe-1">*</span>Price Range
+                          1 For Package Filtering
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -313,7 +323,10 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>3</td>
-                        <td>Price Range 2 For Package Filtering</td>
+                        <td>
+                          <span className="text-danger pe-1">*</span>Price Range
+                          2 For Package Filtering
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -339,7 +352,10 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>4</td>
-                        <td>Price Range 3 For Package Filtering</td>
+                        <td>
+                          <span className="text-danger pe-1">*</span>Price Range
+                          3 For Package Filtering{' '}
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -370,8 +386,8 @@ const GeneralPolicy = () => {
                   <div className="row">
                     <div className="form-group mt-2">
                       <div className="col-lg-12 p-0 text-end">
-                        <button type="submit" className="btn btn-primary">
-                          Save Policy
+                        <button type="submit" className="btn btn-secondary">
+                          Save
                         </button>
                       </div>
                     </div>
@@ -387,3 +403,4 @@ const GeneralPolicy = () => {
 };
 
 export default GeneralPolicy;
+

@@ -33,8 +33,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
-  const [ setRequisitionNo] = useState('');
+  const [reqNo, setRequisitionNo] = useState('');
   const [templateId, setTemplateId] = useState('');
+  const [selectedVoucherCategoryCode, setSelectedVoucherCategoryCode] =
+    useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
   const [deletedIds, setDeletedIds] = useState(['']);
 
@@ -72,13 +74,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       chequeAmount: data?.totalAmount?.totalCrAmount
     };
 
-    // console.log(payload);
-
     try {
-      const chequeAddResp = await accountingAxiosInstance.post(
-        API.ADD_CHEQUE,
-        payload
-      );
+      const { bankId, bankBranchId, banKAccountId, party, chequeNo, passDate, expireDate } = payload;
+
+      if (bankId && bankBranchId && banKAccountId && party && chequeNo && passDate && expireDate) {
+        await accountingAxiosInstance.post(
+          API.ADD_CHEQUE,
+          payload
+        );
+      }
 
       // console.log(chequeAddResp);
     } catch (error) {
@@ -229,21 +233,24 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
       toast.error('Error! Total amount must be more than zero.');
+      setIsMutationLoading(false)
       return;
     }
 
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
+      setIsMutationLoading(false)
       return;
     }
 
     //adding validation check for cheque
-    if (
-      data.voucherCategoryId === '7' ||
-      data.voucherCategoryId === '8' ||
-      data.voucherCategoryId === '9'
-    ) {
-      console.log(data)
+    // if (
+    //   data.voucherCategoryId === '7' ||
+    //   data.voucherCategoryId === '8' ||
+    //   data.voucherCategoryId === '9'
+    // )
+    if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
+      console.log(data);
       if (
         !data.bankId ||
         !data.bankBranchId ||
@@ -652,7 +659,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   // Function to check if a date is weekend
   const isWeekend = (date, weekend) => {
     const abbreviatedDayName = format(date, 'EEE');
-    return !weekend.includes(abbreviatedDayName);
+    return !weekend?.includes(abbreviatedDayName);
   };
 
   useEffect(() => {
@@ -684,7 +691,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
     label: voucherType?.name,
-    value: voucherType?.id
+    value: voucherType?.id,
+    code: voucherType?.code
   }));
 
   const sections = [
@@ -792,16 +800,16 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           placeholder: 'Enter General Particulars',
           style: { minHeight: '100px' },
           required: true
-        },
-        {
-          label: 'Additional Info',
-          name: 'additionalInfo',
-          type: 'textarea',
-          rows: 4,
-          cols: 4,
-          style: { minHeight: '200px' },
-          placeholder: 'Enter Additional Info'
         }
+        // {
+        //   label: 'Additional Info',
+        //   name: 'additionalInfo',
+        //   type: 'textarea',
+        //   rows: 4,
+        //   cols: 4,
+        //   style: { minHeight: '200px' },
+        //   placeholder: 'Enter Additional Info'
+        // }
       ]
     },
     {
@@ -897,7 +905,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (watch('template')) {
       setTemplateId(watch('template'));
     }
-  }, [watch('template')]);
+
+    if (watch('voucherCategoryId')) {
+      const filtered = voucherCategoryType?.filter(
+        (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
+      );
+      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
+      console.log(selectedVoucherCategoryCode);
+
+      setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
+    }
+  }, [watch('template'), watch('voucherCategoryId')]);
 
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
@@ -913,7 +931,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const sectionsToShow = sections.filter((section) => {
     if (section.id === 5) {
       // Show section with id 5 only if voucherCategoryId is 7, 8, or 9
-      return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
+      // return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
+      return ['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode);
     }
     return true;
   });

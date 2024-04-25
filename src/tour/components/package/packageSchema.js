@@ -68,6 +68,7 @@ export const packageStepOneSchema = yup
     noOfDays: yup
       .number()
       .nullable()
+      .transform((val, orig) => (orig == '' ? 0 : val))
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
@@ -173,7 +174,10 @@ export const packageStepOneSchema = yup
             )
             .required('Image required'),
           isActive: yup.boolean().nullable(),
-          position: yup.string().required('Image position is required')
+          position: yup.string().when('file', {
+            is: (v) => v !== '',
+            then: (schema) => schema.required('Image position is required')
+          })
         })
       )
       // .test(

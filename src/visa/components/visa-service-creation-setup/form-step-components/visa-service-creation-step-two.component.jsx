@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { stepTwoSchema } from './step-two-form-options';
 import { Button } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import useHookForm from '../../../../shared/hooks/useHookForm';
-import { usePostMutation, usePutMutation } from '../../../../shared/api/Mutations';
+import {
+  usePostMutation,
+  usePutMutation
+} from '../../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
 import FormLabel from '../../../../shared/components/FormLabel';
 import MyJoditEditor from '../../../../shared/hook-form-components/MyJoditEditor';
+import useHookForm from '../../../../shared/hooks/useHookForm';
+import { stepTwoSchema } from './step-two-form-options';
 
 export const VisaServiceCreationStepTwo = ({
   formData,
@@ -72,9 +76,8 @@ export const VisaServiceCreationStepTwo = ({
 
   return (
     <div className="card">
-      <div className="card-header">
-        <h4 className="card-title">Visa Guidelines</h4>
-      </div>
+      <AppCardHeader title="Visa Guidelines" />
+
       <form onSubmit={handleSubmit((data) => onSubmit(data))}>
         <div className="card-body">
           <div className="form-validation">
@@ -200,3 +203,4 @@ export const VisaServiceCreationStepTwo = ({
     </div>
   );
 };
+

@@ -14,6 +14,24 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import TableDataLoader from '../../components/common/TableDataLoader';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+//pdfMake
+// import pdfMake from 'pdfmake/build/pdfmake';
+// import pdfFonts from 'pdfmake/build/vfs_fonts';
+// import { poppinsRegular, poppinsBold } from './customFont';
+
+// pdfMake.vfs = pdfFonts.pdfMake.vfs;
+// window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
+// window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+
+// pdfMake.fonts = {
+//   poppins: {
+//     normal: 'poppinsRegular',
+//     bold: 'poppinsBold'
+//   }
+// };
+
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
   currency: 'BDT'
@@ -121,6 +139,7 @@ const FinancialReportPreview = () => {
   //     ),
   //   [data?.data?.chartofAccountTree],
   // );
+
   const filteredByParentGlList = useCallback((arr) => {
     return (
       arr?.length > 0 &&
@@ -161,6 +180,159 @@ const FinancialReportPreview = () => {
     );
   };
 
+  const tableColumns = [
+    {
+      text: 'Account Information',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Amount()',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Amount()',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const dataArr = data?.data?.chartofAccountTree || [];
+
+  const tableRows = dataArr?.map(
+    ({
+      accountName,
+      accountNo,
+      parentAccountBalance,
+      preParentAccountBalance
+    }) => ({
+      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+      pAmount:
+        parentAccountBalance > 0
+          ? formatter.format(parentAccountBalance)
+          : formatter.format(Math.abs(parentAccountBalance)) || '',
+      preAmount:
+        preParentAccountBalance > 0
+          ? formatter.format(preParentAccountBalance)
+          : formatter.format(Math.abs(preParentAccountBalance)) || ''
+    })
+  );
+
+  // console.log(tableRows.map((item) => Object.values(item)));
+
+  const tableBody = [
+    tableColumns,
+    ...tableRows.map((item) => Object.values(item)),
+    [
+      {
+        text: `${
+          queryParams?.reportType === 'BS'
+            ? 'Equity :'
+            : data?.data?.difference > 0
+              ? 'Net Profit :'
+              : 'Net Loss :'
+        }`,
+        alignment: 'right',
+        bold: true
+      },
+      {
+        text: `${
+          data?.data?.presentDifference > 0
+            ? formatter.format(data?.data?.presentDifference ?? 0)
+            : `(${formatter.format(
+                Math.abs(data?.data?.presentDifference ?? 0)
+              )})`
+        }`,
+        alignment: 'right',
+        bold: true
+      },
+      {
+        text: `${
+          data?.data?.pastDifference > 0
+            ? formatter.format(data?.data?.pastDifference ?? 0)
+            : `(${formatter.format(Math.abs(data?.data?.pastDifference) ?? 0)})`
+        }`,
+        alignment: 'right',
+        bold: true
+      }
+    ]
+  ];
+
+  // console.log(tableBody);
+
+  var docDef = {
+    pageSize: 'A4',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: ['*', 70, 70],
+          body: [
+            [
+              {
+                text: 'Statement of Financial Position As on',
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header'
+              },
+              {},
+              {}
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: ['*', 70, 70],
+          body: tableBody
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      }
+    ]
+    // defaultStyle: {
+    //   font: 'poppins'
+    // }
+  };
+
+  const printPDF = (content, fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
   return (
     <div>
       <PageTitle
@@ -174,7 +346,8 @@ const FinancialReportPreview = () => {
           <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, 'Financial Report')
+                // exportPdfAndSaveAsync(reportRef, 'Financial Report')
+                printPDF(docDef, 'Financial Report')
               }
               className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || financialDataLoading}>
@@ -219,40 +392,39 @@ const FinancialReportPreview = () => {
             </thead>
 
             <tbody>
-              {financialDataLoading && <TableDataLoader/>}
-              {!financialDataLoading && renderRows(
-                filteredByParentGlList(data?.data?.chartofAccountTree)
-              )}
-              {data?.data?.chartofAccountTree &&
-                !data?.data?.chartofAccountTree.length && (
-                  <TableNoDataFound />
+              {financialDataLoading && <TableDataLoader />}
+              {!financialDataLoading &&
+                renderRows(
+                  filteredByParentGlList(data?.data?.chartofAccountTree)
                 )}
-                
-               {!financialDataLoading && 
-               data?.data?.chartofAccountTree &&
-               <tr>
-                <td className="text-end fw-bold" colSpan={1}>
-                  {queryParams?.reportType === "BS"
-                    ? "Equity :"
-                    : data?.data?.difference > 0
-                    ? "Net Profit :"
-                    : "Net Loss :"}
-                </td>
-                <td colSpan={1} className="p-2 text-end fw-bold">
-                  {data?.data?.presentDifference > 0
-                    ? formatter.format(data?.data?.presentDifference ?? 0)
-                    : `(${formatter.format(
-                        Math.abs(data?.data?.presentDifference ?? 0),
-                      )})`}
-                </td>
-                <td colSpan={2} className="p-2 text-end fw-bold">
-                  {data?.data?.pastDifference > 0
-                    ? formatter.format(data?.data?.pastDifference ?? 0)
-                    : `(${formatter.format(
-                        Math.abs(data?.data?.pastDifference) ?? 0,
-                      )})`}
-                </td>
-              </tr>}
+              {data?.data?.chartofAccountTree &&
+                !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
+
+              {!financialDataLoading && data?.data?.chartofAccountTree && (
+                <tr>
+                  <td className="text-end fw-bold" colSpan={1}>
+                    {queryParams?.reportType === 'BS'
+                      ? 'Equity :'
+                      : data?.data?.difference > 0
+                        ? 'Net Profit :'
+                        : 'Net Loss :'}
+                  </td>
+                  <td colSpan={1} className="p-2 text-end fw-bold">
+                    {data?.data?.presentDifference > 0
+                      ? formatter.format(data?.data?.presentDifference ?? 0)
+                      : `(${formatter.format(
+                          Math.abs(data?.data?.presentDifference ?? 0)
+                        )})`}
+                  </td>
+                  <td colSpan={2} className="p-2 text-end fw-bold">
+                    {data?.data?.pastDifference > 0
+                      ? formatter.format(data?.data?.pastDifference ?? 0)
+                      : `(${formatter.format(
+                          Math.abs(data?.data?.pastDifference) ?? 0
+                        )})`}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </Table>
         </div>
@@ -262,3 +434,4 @@ const FinancialReportPreview = () => {
 };
 
 export default FinancialReportPreview;
+
