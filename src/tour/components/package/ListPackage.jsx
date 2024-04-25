@@ -21,7 +21,7 @@ const ListPackage = () => {
 
   useEffect(() => {
     const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
-    setHajjUmrahPackage(JSON.parse(isHajjMood));
+    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
   }, []);
 
   return (
