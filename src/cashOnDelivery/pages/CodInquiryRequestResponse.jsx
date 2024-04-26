@@ -18,6 +18,7 @@ import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
   getCurrentDateTime,
+  getCurrentUTCMinDate,
   prettyDateTime
 } from '../../utilities/dateFormatter';
 import { validateDate } from '../../utilities/validationUtils';
@@ -98,7 +99,7 @@ const CodInquiryRequestResponse = () => {
                 ? validateDate()
                     .required('Next reminder date is required')
                     .min(
-                      getCurrentDateTime(),
+                      getCurrentUTCMinDate(),
                       'Must be greater than current date time'
                     )
                 : schema.notRequired()

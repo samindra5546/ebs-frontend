@@ -115,8 +115,7 @@ const Modules = () => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
 
   const moduleDeleteHandler = (id) => {

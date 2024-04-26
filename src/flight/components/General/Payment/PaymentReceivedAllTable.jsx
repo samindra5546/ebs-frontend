@@ -25,11 +25,11 @@ const PaymentReceivedAllTable = ({
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'requestCode',
+      field: 'requestcode',
       headerName: 'Request Id'
     },
     {
-      field: 'requestDate',
+      field: 'requestdate',
       headerName: 'Request Date',
       renderCell: ({ value }) => (
         <>
@@ -39,19 +39,19 @@ const PaymentReceivedAllTable = ({
     },
 
     {
-      field: 'serviceName',
+      field: 'servicename',
       headerName: 'Service Name',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'customerName'
+      field: 'customername'
     },
     {
       field: 'phone',
       headerName: 'Booking Contact No '
     },
     {
-      field: 'bookingDate',
+      field: 'bookingdate',
       headerName: 'Booking Date',
       renderCell: ({ value }) => (
         <>
@@ -60,7 +60,7 @@ const PaymentReceivedAllTable = ({
       )
     },
     {
-      field: 'paymentDate',
+      field: 'paymentdate',
       headerName: 'Payment Date',
       renderCell: ({ value }) => (
         <>
@@ -68,9 +68,9 @@ const PaymentReceivedAllTable = ({
         </>
       )
     },
-    { field: 'paymentMethodName', headerName: 'Payment Mode' },
-    { field: 'paymentAmount', headerName: 'Payment Amount' },
-    { field: 'paymentReference', headerName: 'Payment Reference' },
+    { field: 'paymentmethodname', headerName: 'Payment Mode' },
+    { field: 'paymentamount', headerName: 'Payment Amount' },
+    { field: 'paymentreference', headerName: 'Payment Reference' },
     { field: 'remarks', headerName: 'Remarks' },
     {
       field: 'action',

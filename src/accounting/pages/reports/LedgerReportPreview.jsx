@@ -29,6 +29,7 @@ import { vfs_fonts } from './vfs_fonts';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+// eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -272,7 +273,7 @@ const LedgerReportPreview = () => {
               },
               {},
               {
-                text: `Account No: ${data?.data[0]?.accountNo || ''}`,
+                text: `Account No: ${queryParams?.['accountNumber'] || '' }`,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -294,7 +295,7 @@ const LedgerReportPreview = () => {
               },
               {},
               {
-                text: `Account Name: ${data?.data[0]?.accName || ''}`,
+                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -414,7 +415,7 @@ const LedgerReportPreview = () => {
                   Branch Code: {data?.data[0]?.branchCode}
                 </td>
                 <td className="p-2  text-center ml-2">
-                  Account No: {data?.data[0]?.accountNo}{' '}
+                  Account No: {queryParams?.['accountNumber']}{' '}
                 </td>
                 <td className="p-2  text-end">
                   {' '}
@@ -430,7 +431,7 @@ const LedgerReportPreview = () => {
                   Branch Name: {data?.data[0]?.branchName}
                 </td>
                 <td className="p-2  text-center">
-                  Account Name: {data?.data[0]?.accName}
+                  Account Name: {queryParams?.['accountName'] || ''}
                 </td>
                 <td className="p-2 text-end ">
                   Date Range: {queryParams?.fromDate}-{queryParams?.toDate}
