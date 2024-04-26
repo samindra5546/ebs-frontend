@@ -223,7 +223,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                                     `?isActive=true&glCode=`,
                                   getSelectedValue:
                                     getSelectedValueParentGlName,
-                                  onKeyPress: allowOnlyIntegerNumber
                                 }
                               : null)}
                     />

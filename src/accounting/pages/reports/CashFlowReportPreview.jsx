@@ -8,7 +8,7 @@ import {
   dateFormatter,
   formatDatewithMonth
 } from '../../../utilities/dateFormatter';
-import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
@@ -17,6 +17,17 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import { FORM_TEXTS } from '../../utils/formText';
 import TableDataLoader from '../../components/common/TableDataLoader';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
+
+//pdfMake
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -55,12 +66,12 @@ const CashFlowReportPreview = () => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const tableData = data?.data?.data ??  [];
+  const tableData = data?.data?.result ?? [];
 
   const transactionDate = formatDatewithMonth(data?.data?.previousYear);
 
   const lastYearDate = formatDatewithMonth(data?.data?.presentYear);
- 
+
   const fnRenderRows = (tData) => {
     const fnCheckIsHeading = (status) => {
       if (status === 'H') {
@@ -138,9 +149,7 @@ const CashFlowReportPreview = () => {
         )
       );
     } else {
-      return (
-        <TableNoDataFound/>
-      );
+      return <TableNoDataFound />;
     }
   };
 
@@ -185,6 +194,153 @@ const CashFlowReportPreview = () => {
     );
   };
 
+  const tableColumns = [
+    {
+      text: 'Account Information',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: `Amount\n(${transactionDate})`,
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: `Amount\n(${lastYearDate})`,
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const tableRows = tableData.flatMap((item) => {
+    const column1 = {
+      text: item?.description,
+      bold: item?.status === 'H' || item?.status === 'T',
+      margin: item?.status === 'H' ? [0, 0, 0, 0] : [10, 0, 0, 0],
+      fillColor: item?.status === 'H' && '#e1e1e3',
+      colSpan: item?.status === 'H' ? 3 : 1
+    };
+
+    const column2 =
+      item?.status === 'H'
+        ? {}
+        : {
+            text: `${
+              item?.previousYearAmt > 0
+                ? formatter.format(item?.previousYearAmt)
+                : `(${formatter.format(Math.abs(item?.previousYearAmt))})`
+            }`,
+            alignment: 'right',
+            bold: item?.status === 'T',
+            fillColor: item?.status === 'H' && '#e1e1e3'
+          };
+
+    const column3 =
+      item?.status === 'H'
+        ? {}
+        : {
+            text: `${
+              item?.presentYearAmt > 0
+                ? formatter.format(item?.presentYearAmt)
+                : `(${formatter.format(Math.abs(item?.presentYearAmt))})`
+            }`,
+            alignment: 'right',
+            bold: item?.status === 'T',
+            fillColor: item?.status === 'H' && '#e1e1e3'
+          };
+
+    const commonRow = [column1, column2, column3];
+    const extraRow = [{ text: '.', color: '#fff', colSpan: 3 }, {}, {}];
+
+    if (item.status === 'T') return [commonRow, extraRow];
+    else return [commonRow];
+  });
+
+  const tableBody = [tableColumns, ...tableRows];
+  // console.log(tableBody);
+
+  var docDef = {
+    pageSize: 'A4',
+    // pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: ['*', 70, 70],
+          body: [
+            [
+              {
+                text: 'Statement of Cash Flow',
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header'
+              },
+              {},
+              {}
+            ],
+            [
+              {
+                text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+                colSpan: 3,
+                alignment: 'center'
+              },
+              {},
+              {}
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: ['*', 80, 80],
+          body: tableBody
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
+  };
+
+  const printPDF = (content, fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
   return (
     <div>
       <PageTitle
@@ -198,7 +354,8 @@ const CashFlowReportPreview = () => {
           <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, CASHFLOW_REPORT_TXT)
+                // exportPdfAndSaveAsync(reportRef, CASHFLOW_REPORT_TXT)
+                printPDF(docDef, CASHFLOW_REPORT_TXT)
               }
               className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || cashFlowDataLoading}>
@@ -238,9 +395,9 @@ const CashFlowReportPreview = () => {
                 <th className="p-2 text-end">Amount ({lastYearDate})</th>
               </tr>
             </thead>
-            
+
             <tbody>
-              {cashFlowDataLoading && <TableDataLoader/>}
+              {cashFlowDataLoading && <TableDataLoader />}
               {!cashFlowDataLoading && fnRenderRows(tableData)}
             </tbody>
           </Table>
@@ -251,3 +408,4 @@ const CashFlowReportPreview = () => {
 };
 
 export default CashFlowReportPreview;
+
