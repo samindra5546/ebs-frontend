@@ -127,10 +127,10 @@ function RequisitionApproval() {
       required: true,
       disabled: true
     },
-    // NotifyTo
+    // ApprovedBy
     {
-      label: 'Notify To',
-      name: 'notifyTo',
+      label: 'Approve By',
+      name: 'approvedBy',
       type: 'dropdown',
       options: users,
       dataLabel: 'name',
@@ -139,10 +139,10 @@ function RequisitionApproval() {
       required: true,
       disabled: true
     },
-    // ApprovedBy
+    // NotifyTo
     {
-      label: 'Approver',
-      name: 'approvedBy',
+      label: 'Notify To',
+      name: 'notifyTo',
       type: 'dropdown',
       options: users,
       dataLabel: 'name',

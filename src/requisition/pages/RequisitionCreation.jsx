@@ -133,10 +133,10 @@ function RequisitionCreation() {
       placeholder: 'Department',
       required: true
     },
-    // NotifyTo
+    // ApprovedBy
     {
-      label: 'Notify To',
-      name: 'notifyTo',
+      label: 'Approve By',
+      name: 'approvedBy',
       type: 'dropdown',
       options: users,
       dataLabel: 'name',
@@ -144,10 +144,10 @@ function RequisitionCreation() {
       placeholder: 'Enter Email',
       required: true
     },
-    // ApprovedBy
+    // NotifyTo
     {
-      label: 'Approver',
-      name: 'approvedBy',
+      label: 'Notify To',
+      name: 'notifyTo',
       type: 'dropdown',
       options: users,
       dataLabel: 'name',

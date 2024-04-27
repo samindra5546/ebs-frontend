@@ -71,6 +71,7 @@ function RequisitionView({
     register,
     control,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
@@ -85,6 +86,8 @@ function RequisitionView({
         requisitionDetails: [
           {
             itemDescription: '',
+            quantity: '',
+            unitPrice: '',
             amount: 0,
             currencyInformationId: 1
           }
@@ -97,6 +100,8 @@ function RequisitionView({
         requisitionDetails: [
           {
             itemDescription: '',
+            quantity: '',
+            unitPrice: '',
             amount: 0,
             currencyInformationId: 1
           }
@@ -126,6 +131,14 @@ function RequisitionView({
     );
 
     return totalAmount ?? 0;
+  }
+
+  function getItemCost(index) {
+    const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
+    const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
+    const amount = quantity * unitPrice;
+    setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
+    return amount ?? 0;
   }
 
   return (
@@ -288,8 +301,10 @@ function RequisitionView({
                   <tr className="bg-primary">
                     <th>SL</th>
                     <th>Item Description</th>
-                    <th>Amount</th>
-                    <th style={{ width: '200px' }}>Currency</th>
+                    <th style={{ width: '150px' }}>Qty.</th>
+                    <th style={{ width: '180px' }}>Unit Price</th>
+                    <th style={{ width: '200px' }}>Amount</th>
+                    <th style={{ width: '180px' }}>Currency</th>
                   </tr>
                 </thead>
 
@@ -327,6 +342,42 @@ function RequisitionView({
                           )}
                         </td>
 
+                        {/* quantity */}
+                      <td className="">
+                        <CommonInputFields
+                          control={control}
+                          type={'number'}
+                          name={`requisitionDetails.${index}.quantity`}
+                          errors={errors}
+                          onKeyPress={allowOnlyIntegerNumber}
+                          // onChangeCustom={fnFixTwoDecimal}
+                        />
+
+                        {errors?.requisitionDetails && (
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.quantity?.message}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* unit cost */}
+                      <td className="">
+                        <CommonInputFields
+                          control={control}
+                          type={'number'}
+                          name={`requisitionDetails.${index}.unitPrice`}
+                          errors={errors}
+                          onKeyPress={allowOnlyIntegerNumber}
+                          // onChangeCustom={fnFixTwoDecimal}
+                        />
+
+                        {errors?.requisitionDetails && (
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.unitPrice?.message}
+                          </div>
+                        )}
+                      </td>
+
                         {/* amount */}
                         <td className="">
                           <CommonInputFields
@@ -336,6 +387,7 @@ function RequisitionView({
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             disabled={true}
+                            value = {getItemCost(index)}
                           />
 
                           {errors?.requisitionDetails && (
@@ -368,7 +420,7 @@ function RequisitionView({
                   {/* total amount row */}
                   <tr className="item-center">
                     {/* total amount title */}
-                    <td colSpan={2} className="text-end">
+                    <td colSpan={4} className="text-end">
                       <p className="fs-4 fw-medium p-1">Total Amount:</p>
                     </td>
 
