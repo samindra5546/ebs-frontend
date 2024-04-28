@@ -62,11 +62,21 @@ const OrderForTicketIssue = ({
               )}
               {!!totalDiscountOfferAmount && (
                 <p>
-                  Offer <strong className="offer-code">EID2024</strong>
+                  Offer{' '}
+                  <strong className="offer-code">
+                    {orderDetailsInfo?.discountCode ||
+                      orderDetailsInfo?.couponCode ||
+                      ''}
+                  </strong>
                 </p>
               )}
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
-                <p>Insurance Charge</p>
+                <p>
+                  Special Coupon{' '}
+                  <strong className="offer-code">
+                    {orderDetailsInfo?.specialCouponCode || ''}
+                  </strong>
+                </p>
               )}
             </td>
             <td className="text-end pe-5">
