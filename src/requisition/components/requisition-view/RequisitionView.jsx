@@ -133,13 +133,13 @@ function RequisitionView({
     return totalAmount ?? 0;
   }
 
-  function getItemCost(index) {
-    const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
-    const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
-    const amount = quantity * unitPrice;
-    setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
-    return amount ?? 0;
-  }
+  // function getItemCost(index) {
+  //   const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
+  //   const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
+  //   const amount = quantity * unitPrice;
+  //   setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
+  //   return amount ?? 0;
+  // }
 
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
@@ -351,6 +351,7 @@ function RequisitionView({
                           errors={errors}
                           onKeyPress={allowOnlyIntegerNumber}
                           // onChangeCustom={fnFixTwoDecimal}
+                          disabled={true}
                         />
 
                         {errors?.requisitionDetails && (
@@ -369,6 +370,7 @@ function RequisitionView({
                           errors={errors}
                           onKeyPress={allowOnlyIntegerNumber}
                           // onChangeCustom={fnFixTwoDecimal}
+                          disabled={true}
                         />
 
                         {errors?.requisitionDetails && (
@@ -387,7 +389,7 @@ function RequisitionView({
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             disabled={true}
-                            value = {getItemCost(index)}
+                            // value = {getItemCost(index)}
                           />
 
                           {errors?.requisitionDetails && (

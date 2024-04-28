@@ -187,7 +187,16 @@ export default function RequisitionApprovalCreate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: "BDT"
+      totalAmountCurrency: "BDT",
+      requisitionDetails: [
+        {
+          itemDescription: '',
+          quantity: '',
+          unitPrice: '',
+          amount: '',
+          currencyInformationId: 1
+        }
+      ]
     });
   }
 
@@ -445,6 +454,7 @@ export default function RequisitionApprovalCreate({
                           errors={errors}
                           onKeyPress={allowOnlyIntegerNumber}
                           // onChangeCustom={fnFixTwoDecimal}
+                          disabled={true}
                         />
 
                         {errors?.requisitionDetails && (
@@ -463,6 +473,7 @@ export default function RequisitionApprovalCreate({
                           errors={errors}
                           onKeyPress={allowOnlyIntegerNumber}
                           // onChangeCustom={fnFixTwoDecimal}
+                          disabled={true}
                         />
 
                         {errors?.requisitionDetails && (
@@ -481,7 +492,7 @@ export default function RequisitionApprovalCreate({
                           errors={errors}
                           onKeyPress={allowOnlyIntegerNumber}
                           disabled={true}
-                          value = {getItemCost(index)}
+                          // value = {getItemCost(index)}
                         />
 
                         {errors?.requisitionDetails && (
