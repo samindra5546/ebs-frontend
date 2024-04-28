@@ -98,6 +98,7 @@ const PaymentReceivedDetails = ({
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
+        defaultValue: getCurrentDate(),
         max: getCurrentDate()
       }
     },
