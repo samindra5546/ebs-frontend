@@ -2,30 +2,16 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 
 const OrderForTicketIssue = ({
-  orderDetails = [],
+  orderDetailsInfo = {},
   paymentMode = '',
   isPaid = false
 }) => {
-  const { subTotal, convenienceCharge, discountTotal, totalPax } =
-    orderDetails.reduce(
-      (acc, item) => {
-        const totalSellingPrice = item?.totalSellingPrice || 0;
-        const totalTaxPrice = item?.totalTaxSellingPrice || 0;
-        const itemConvenienceCharge = item?.convenienceCharge || 0;
-        const discountPrice = item?.discountPrice || 0;
-        const totalPax = item?.count || 0;
-
-        return {
-          subTotal: acc.subTotal + totalSellingPrice + totalTaxPrice,
-          convenienceCharge: acc.convenienceCharge + itemConvenienceCharge,
-          discountTotal: acc.discountTotal + discountPrice,
-          totalPax: acc.totalPax + totalPax
-        };
-      },
-      { subTotal: 0, convenienceCharge: 0, discountTotal: 0, totalPax: 0 }
-    );
-
-  const totalPayable = subTotal + convenienceCharge - discountTotal;
+  const totalDiscountOfferAmount =
+    orderDetailsInfo?.totalDiscountAmount ||
+    0 + orderDetailsInfo?.totalCouponAmount ||
+    0;
+  const totalSavingAmount =
+    totalDiscountOfferAmount + orderDetailsInfo?.totalSpecialCouponAmount || 0;
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
@@ -39,7 +25,7 @@ const OrderForTicketIssue = ({
           </tr>
         </thead>
         <tbody>
-          {orderDetails.map((item, index) => (
+          {orderDetailsInfo?.orderDetails?.map((item, index) => (
             <tr key={item.id}>
               <td>{index === 0 && <p className="fw-bold">1. Flight(s)</p>}</td>
               <td></td>
@@ -71,12 +57,42 @@ const OrderForTicketIssue = ({
             <td className="">
               <p>Sub Total</p>
               <p>Convenience Charge</p>
-              <p>Offer</p>
+              {!!orderDetailsInfo?.totalInsuranceAmount && (
+                <p>Insurance Charge</p>
+              )}
+              {!!totalDiscountOfferAmount && (
+                <p>
+                  Offer <strong className="offer-code">EID2024</strong>
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalSpecialCouponAmount && (
+                <p>Insurance Charge</p>
+              )}
             </td>
             <td className="text-end pe-5">
-              <p>{subTotal?.toLocaleString('en-IN')}</p>
-              <p>{convenienceCharge?.toLocaleString('en-IN')}</p>
-              <p>{discountTotal?.toLocaleString('en-IN')}</p>
+              <p>{orderDetailsInfo?.subTotal?.toLocaleString('en-IN')}</p>
+              <p>
+                {orderDetailsInfo?.totalPlatformFeesAmount?.toLocaleString(
+                  'en-IN'
+                )}
+              </p>
+              {!!orderDetailsInfo?.totalInsuranceAmount && (
+                <p>
+                  {orderDetailsInfo?.totalInsuranceAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+              {!!totalDiscountOfferAmount && (
+                <p>{totalDiscountOfferAmount?.toLocaleString('en-IN')}</p>
+              )}
+              {!!orderDetailsInfo?.totalSpecialCouponAmount && (
+                <p>
+                  {orderDetailsInfo?.totalSpecialCouponAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
             </td>
           </tr>
 
@@ -87,17 +103,26 @@ const OrderForTicketIssue = ({
             <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
               <p className="fw-bold colored-cell ps-1">
-                You pay (for {totalPax} traveller)
+                You pay (for{' '}
+                {orderDetailsInfo?.orderDetails?.reduce(
+                  (acc, item) => acc + item?.count || 0,
+                  0
+                )}{' '}
+                traveller)
               </p>
-              <p className="text-success ps-1">You Save</p>
+              {!!totalSavingAmount && (
+                <p className="text-success ps-1">You Save</p>
+              )}
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
-                {totalPayable?.toLocaleString('en-IN')}
+                {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
               </p>
-              <p className="text-success pe-4">
-                {discountTotal?.toLocaleString('en-IN')}
-              </p>
+              {!!totalSavingAmount && (
+                <p className="text-success pe-4">
+                  {totalSavingAmount?.toLocaleString('en-IN')}
+                </p>
+              )}
             </td>
           </tr>
         </tbody>
