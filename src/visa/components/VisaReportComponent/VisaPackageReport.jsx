@@ -9,26 +9,46 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostFileMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
   const [summaryReportData, setSummaryReportData] = useState('');
   const isDownloadDisabledRef = useRef(true);
 
-  const visaReportSchema = yup
-    .object({
-      fromDate: yup
-        .date()
-        .required('Select a start date')
-        .typeError('Please provide a valid start date'),
-      toDate: yup
-        .date()
-        .required('Select an end date')
-        .min(yup.ref('fromDate'), 'End date must be after start date')
-        .typeError('Please provide a valid end date')
-    })
-    .required();
+  const visaReportSchema = yup.object({
+    isBookingDate: yup.boolean(),
+    reportType: yup.number().required(),
+    countryId: yup.string(),
+    visaPackageId: yup.string(),
+    fromDate: yup
+      .date()
+      .required('Select a start date')
+      .typeError('Please provide a valid start date'),
+    toDate: yup
+      .date()
+      .when('isBookingDate', {
+        is: true,
+        then: () =>
+          yup
+            .date()
+            .required('Select an end date')
+            .min(yup.ref('fromDate'), 'End date must be after start date')
+            .max(new Date(), 'End date cannot be in the future')
+            .typeError('Please provide a valid end date'),
+        otherwise: () =>
+          yup
+            .date()
+            .required('Select an end date')
+            .min(yup.ref('fromDate'), 'End date must be after start date')
+            .typeError('Please provide a valid end date')
+      })
+      .required()
+  });
 
   const initialValues = {
     reportType: 1,
@@ -80,25 +100,27 @@ const VisaPackageReport = () => {
     }
   );
   // detail report create mutation
-  const { mutate: visaDetailReportMutate , isLoading : detailReportLoading } = usePostMutation(
-    `/visaReport/visaBookingDetailsReport`,
+  const { mutate: visaDetailReportMutate, isLoading: detailReportLoading } =
+    usePostMutation(
+      `/visaReport/visaBookingDetailsReport`,
 
-    {
-      onSuccess: (data) => {
-        setDetailsReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setDetailsReportData(data?.data);
+        }
       }
-    }
-  );
+    );
   // summary report create mutation
-  const { mutate: visaSummaryReportMutate, isLoading : summaryReportLoading } = usePostMutation(
-    `/visaReport/visaBookingSummaryReport`,
+  const { mutate: visaSummaryReportMutate, isLoading: summaryReportLoading } =
+    usePostMutation(
+      `/visaReport/visaBookingSummaryReport`,
 
-    {
-      onSuccess: (data) => {
-        setSummaryReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setSummaryReportData(data?.data);
+        }
       }
-    }
-  );
+    );
   // Details Report Excel download
   const {
     mutate: detailReportExcelMutate,
@@ -110,16 +132,16 @@ const VisaPackageReport = () => {
     isLoading: summaryReportExcelLoading
   } = usePostFileMutation(`/visaReport/visaBookingSummaryReportExcel`);
 
- const formattedDate = (date) => {
-   // Get the time zone offset in minutes
-   const offset = new Date().getTimezoneOffset();
+  const formattedDate = (date) => {
+    // Get the time zone offset in minutes
+    const offset = new Date().getTimezoneOffset();
 
-   // Add the offset to the UTC date
-   const adjustedDate = moment.utc(date).add(offset, 'minutes');
+    // Add the offset to the UTC date
+    const adjustedDate = moment.utc(date).add(offset, 'minutes');
 
-   // Format the adjusted date
-   return adjustedDate.format('YYYY-MM-DD');
- };
+    // Format the adjusted date
+    return adjustedDate.format('YYYY-MM-DD');
+  };
   // Calculate min and max based on selected dates
   const minFromDate = toDate
     ? moment(toDate).subtract(3, 'months').toDate()
@@ -360,7 +382,7 @@ const VisaPackageReport = () => {
 
       <Fragment>
         <ReportTable
-        isLoading={summaryReportLoading || detailReportLoading}
+          isLoading={summaryReportLoading || detailReportLoading}
           reportValue={getValues('reportType')}
           data={
             getValues('reportType') == '1'
