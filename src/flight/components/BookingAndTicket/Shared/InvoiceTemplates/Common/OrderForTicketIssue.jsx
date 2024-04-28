@@ -26,7 +26,7 @@ const OrderForTicketIssue = ({
         </thead>
         <tbody>
           {orderDetailsInfo?.orderDetails?.map((item, index) => (
-            <tr key={item.id}>
+            <tr key={item?.passengerType}>
               <td>{index === 0 && <p className="fw-bold">1. Flight(s)</p>}</td>
               <td></td>
               <td className="">
