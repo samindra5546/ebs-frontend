@@ -54,8 +54,8 @@ function RequisitionCreation() {
   });
 
   const { data: requisitionData } = useGET({
-    apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`
-    // isEnable: requisitionId ? true : false
+    apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
+    isEnable: requisitionId ? true : false
   });
 
   const users = userDropdownData?.data

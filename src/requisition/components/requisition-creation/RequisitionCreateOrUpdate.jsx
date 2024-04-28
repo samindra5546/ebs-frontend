@@ -358,7 +358,16 @@ export default function RequisitionCreateOrUpdate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: "BDT"
+      totalAmountCurrency: "BDT",
+      requisitionDetails: [
+        {
+          itemDescription: '',
+          quantity: '',
+          unitPrice: '',
+          amount: '',
+          currencyInformationId: 1
+        }
+      ]
     });
   }
 
