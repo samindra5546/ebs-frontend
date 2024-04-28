@@ -13,6 +13,7 @@ const isSameHour = (date1, date2) =>
 const DatePickerController = ({
   name = '',
   control = {},
+  defaultValue = null,
   min,
   max,
   readOnly = false,
@@ -102,7 +103,7 @@ const DatePickerController = ({
     <Controller
       name={name}
       control={control}
-      defaultValue={null}
+      defaultValue={defaultValue}
       render={({
         field: { value: fieldValue, onChange: fieldOnChange },
         fieldState: { error }
