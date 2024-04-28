@@ -30,7 +30,7 @@ const ReportDetails = () => {
 
     const tdElements = doc.querySelectorAll('td');
 
-    tdElements.forEach(td => {
+    tdElements.forEach((td) => {
       const existingStyle = td.getAttribute('style') || '';
 
       td.setAttribute('style', existingStyle + ';' + customAttribute);
@@ -43,26 +43,31 @@ const ReportDetails = () => {
 
   function renderHTMLContent(remarks) {
     if (remarks) {
-      if (remarks?.includes("<td")) {
+      if (remarks?.includes('<td')) {
         const originalHtmlString = remarks;
 
-        const modifiedHtmlString = addCustomAttributeToTd(originalHtmlString, 'border: 1px solid rgba(0, 0, 0, 0.1)');
+        const modifiedHtmlString = addCustomAttributeToTd(
+          originalHtmlString,
+          'border: 1px solid rgba(0, 0, 0, 0.1)'
+        );
 
-        return <div
-          dangerouslySetInnerHTML={{
-            __html: modifiedHtmlString
-          }}>
-        </div>
+        return (
+          <div
+            dangerouslySetInnerHTML={{
+              __html: modifiedHtmlString
+            }}></div>
+        );
       }
 
-      return <div
-        dangerouslySetInnerHTML={{
-          __html: remarks
-        }}>
-      </div>
+      return (
+        <div
+          dangerouslySetInnerHTML={{
+            __html: remarks
+          }}></div>
+      );
     }
 
-    return <p className="text-center">No Details</p>
+    return <p className="text-center">No Details</p>;
   }
 
   return (
@@ -118,11 +123,11 @@ const ReportDetails = () => {
                         <span className="fw-bolder">Approved By :</span>{' '}
                         {item.requisitionApprovers?.length > 0
                           ? item.requisitionApprovers
-                            .map(
-                              (approver) =>
-                                `${approver.approverName} <${approver.approverMail}>`
-                            )
-                            .join(', ')
+                              .map(
+                                (approver) =>
+                                  `${approver.approverName} <${approver.approverMail}>`
+                              )
+                              .join(', ')
                           : ''}
                       </td>
                       <td className="p-2">
@@ -155,7 +160,7 @@ const ReportDetails = () => {
                   <thead>
                     <tr>
                       <td className="p-2">
-                        {renderHTMLContent(item?.remarks ?? "")}
+                        {renderHTMLContent(item?.remarks ?? '')}
                       </td>
                     </tr>
                   </thead>
