@@ -49,12 +49,12 @@ export default function RequisitionCreateOrUpdate({
   const [isEditing] = useState(requisitionId ? true : false);
   const [deletedIds, setDeletedIds] = useState(['']);
 
-  const storeDeletedIds = (newDeletId) => {
+  const storeDeletedIds = (newDeleteId) => {
     setDeletedIds((prevState) => {
-      if (prevState?.includes(newDeletId)) {
+      if (prevState?.includes(newDeleteId)) {
         return [...prevState];
       } else {
-        return [...prevState, newDeletId];
+        return [...prevState, newDeleteId];
       }
     });
   };
