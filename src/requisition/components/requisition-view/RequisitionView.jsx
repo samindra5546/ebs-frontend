@@ -47,10 +47,14 @@ function RequisitionView({
   });
 
   const selectedApprovedByList = usersList?.filter((user) => {
-    if (requisitionData?.requisitionApprovers?.some((ap) => ap?.approverId === user?.id)) {
+    if (
+      requisitionData?.requisitionApprovers?.some(
+        (ap) => ap?.approverId === user?.id
+      )
+    ) {
       return user;
     }
-  })
+  });
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
     (item) => {
@@ -58,11 +62,26 @@ function RequisitionView({
     }
   );
 
+  // console.log(_selectedNotifyList)
+
+  const convertToString = (data) => {
+    const concatenatedLabels = data?.reduce(
+      (accumulator, currentValue, index) => {
+        if (index !== 0) {
+          accumulator += ',\n ';
+        }
+        return accumulator + currentValue?.label;
+      },
+      ''
+    );
+    return concatenatedLabels;
+  };
+
   const _requisitionData = {
     ...requisitionData,
     id: requisitionId,
-    notifyTo: _selectedNotifyList,
-    approvedBy: selectedApprovedByList,
+    notifyTo: convertToString(_selectedNotifyList),
+    approvedBy: convertToString(selectedApprovedByList),
     requisitionDetails: selectedRequisitionDetails
   };
 
@@ -71,38 +90,44 @@ function RequisitionView({
     register,
     control,
     watch,
+    setValue,
+    getValues,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
     defaultValues: isEditing
       ? _requisitionData
       : {
-        requisitionDate: formatDate(new Date()),
-        approverRemarks: '',
-        remarks: '',
-        subject: '',
-        department: '',
-        requisitionDetails: [
-          {
-            itemDescription: '',
-            amount: 0,
-            currencyInformationId: 1
-          }
-        ],
-        totalAmountCurrency: "BDT"
-      },
+          requisitionDate: formatDate(new Date()),
+          approverRemarks: '',
+          remarks: '',
+          subject: '',
+          department: '',
+          requisitionDetails: [
+            {
+              itemDescription: '',
+              quantity: '',
+              unitPrice: '',
+              amount: 0,
+              currencyInformationId: 1
+            }
+          ],
+          totalAmountCurrency: 'BDT'
+        },
     values: isEditing
       ? _requisitionData
       : {
-        requisitionDetails: [
-          {
-            itemDescription: '',
-            amount: 0,
-            currencyInformationId: 1
-          }
-        ],
-        totalAmountCurrency: "BDT"
-      }
+          requisitionDetails: [
+            {
+              itemDescription: '',
+              quantity: '',
+              unitPrice: '',
+              amount: 0,
+              currencyInformationId: 1
+            }
+          ],
+          totalAmountCurrency: 'BDT'
+        }
   });
 
   const { fields } = useFieldArray({
@@ -128,6 +153,14 @@ function RequisitionView({
     return totalAmount ?? 0;
   }
 
+  // function getItemCost(index) {
+  //   const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
+  //   const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
+  //   const amount = quantity * unitPrice;
+  //   setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
+  //   return amount ?? 0;
+  // }
+
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
@@ -138,17 +171,19 @@ function RequisitionView({
                 key={formField?.name}
                 className={
                   formField?.name === 'attachment' ||
-                    formField?.name === 'subject' ||
-                    formField?.name === 'remarks'
+                  formField?.name === 'subject' ||
+                  // formField?.name === 'approvedBy' ||
+                  // formField?.name === 'notifyTo' ||
+                  formField?.name === 'remarks'
                     ? 'col-xs-12'
                     : 'col-xs-12 col-lg-6'
                 }>
                 <div className="">
                   {formField?.name === 'approvedBy' ||
-                    formField?.name === 'notifyTo' ? (
+                  formField?.name === 'notifyTo' ? (
                     <div className="form-group mb-3 row mb-3">
                       <label
-                        className="col-lg-4 col-form-label mt-0"
+                        className="col-lg-4 col-form-label mt-0 fs-5"
                         htmlFor={formField?.name}>
                         {formField?.label}
 
@@ -156,7 +191,7 @@ function RequisitionView({
                       </label>
 
                       <div className="col-lg-8">
-                        <Controller
+                        {/* <Controller
                           className="form-control"
                           style={{
                             border: '1px solid #FFFFFF'
@@ -180,7 +215,17 @@ function RequisitionView({
                         />
                         {errors?.[formField?.name] && (
                           <p className="text-danger m-0">Please Select User</p>
-                        )}
+                        )} */}
+
+                        <textarea
+                          type="text"
+                          disabled
+                          className="form-control"
+                          id="val-subject"
+                          name="val-subject"
+                          placeholder="Specify Subject"
+                          {...register(formField?.name)}
+                        />
                       </div>
                     </div>
                   ) : formField?.name === 'subject' ? (
@@ -192,7 +237,7 @@ function RequisitionView({
                       <div className="col-xl-12">
                         <div className="form-group row">
                           <label
-                            className="col-lg-2 col-form-label"
+                            className="col-lg-2 col-form-label fs-5"
                             htmlFor={formField?.name}>
                             Subject
                           </label>
@@ -225,15 +270,26 @@ function RequisitionView({
                         {/* contentBody */}
                         <div className="form-group mb-3 row">
                           <label
-                            className="col-lg-2 col-form-label"
+                            className="col-lg-2 col-form-label fs-5"
                             htmlFor={formField?.name}>
                             Details
                           </label>
                           <div className="col-xl-10">
-                            <RichTextEditorController
+                            {/* <RichTextEditorController
                               control={control}
                               name={formField?.name}
                               isReadOnly
+                            /> */}
+                            <div
+                              dangerouslySetInnerHTML={{
+                                __html: getValues(formField?.name)
+                              }}
+                              className="p-3"
+                              style={{
+                                border: '1px solid #9568ff',
+                                borderRadius: '0.625rem',
+                                backgroundColor: '#e9ecef'
+                              }}
                             />
                           </div>
                         </div>
@@ -243,7 +299,7 @@ function RequisitionView({
                     <div
                       className={`form-group mb-3 row mb-3 ${requisitionData?.requisitionAttachments?.length > 0 ? 'd-block' : 'd-none'}`}
                       style={{
-                        isolation: 'isolate',
+                        isolation: 'isolate'
                       }}>
                       <label
                         className="col-lg-2 col-form-label mt-0"
@@ -277,9 +333,10 @@ function RequisitionView({
             ))}
           </div>
 
-          <div className={"row mx-0"}>
+          <div className={'row mx-0'}>
             {/* ----- start requisition details table ----- */}
-            <div className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
+            <div
+              className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
               <h5 className="mt-2"># Requisition Details</h5>
               <Table
                 responsive
@@ -288,8 +345,10 @@ function RequisitionView({
                   <tr className="bg-primary">
                     <th>SL</th>
                     <th>Item Description</th>
-                    <th>Amount</th>
-                    <th style={{ width: '200px' }}>Currency</th>
+                    <th style={{ width: '150px' }}>Qty.</th>
+                    <th style={{ width: '180px' }}>Unit Price</th>
+                    <th style={{ width: '200px' }}>Amount</th>
+                    <th style={{ width: '180px' }}>Currency</th>
                   </tr>
                 </thead>
 
@@ -320,7 +379,51 @@ function RequisitionView({
                           {errors?.requisitionDetails && (
                             <div className="text-danger">
                               {
-                                errors?.requisitionDetails[index]?.itemDescription
+                                errors?.requisitionDetails[index]
+                                  ?.itemDescription?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* quantity */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'number'}
+                            name={`requisitionDetails.${index}.quantity`}
+                            errors={errors}
+                            onKeyPress={allowOnlyIntegerNumber}
+                            // onChangeCustom={fnFixTwoDecimal}
+                            disabled={true}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]?.quantity
+                                  ?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* unit cost */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'number'}
+                            name={`requisitionDetails.${index}.unitPrice`}
+                            errors={errors}
+                            onKeyPress={allowOnlyIntegerNumber}
+                            // onChangeCustom={fnFixTwoDecimal}
+                            disabled={true}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]?.unitPrice
                                   ?.message
                               }
                             </div>
@@ -336,11 +439,15 @@ function RequisitionView({
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             disabled={true}
+                            // value = {getItemCost(index)}
                           />
 
                           {errors?.requisitionDetails && (
                             <div className="text-danger">
-                              {errors?.requisitionDetails[index]?.amount?.message}
+                              {
+                                errors?.requisitionDetails[index]?.amount
+                                  ?.message
+                              }
                             </div>
                           )}
                         </td>
@@ -351,7 +458,7 @@ function RequisitionView({
                             className="form-control"
                             type="text"
                             disabled
-                            value={"BDT"}
+                            value={'BDT'}
                             style={{
                               transform: 'translateY(-8px)'
                             }}
@@ -368,7 +475,7 @@ function RequisitionView({
                   {/* total amount row */}
                   <tr className="item-center">
                     {/* total amount title */}
-                    <td colSpan={2} className="text-end">
+                    <td colSpan={4} className="text-end">
                       <p className="fs-4 fw-medium p-1">Total Amount:</p>
                     </td>
 
@@ -390,7 +497,7 @@ function RequisitionView({
                         className="form-control"
                         type="text"
                         disabled
-                        value={"BDT"}
+                        value={'BDT'}
                         style={{
                           transform: 'translateY(-8px)'
                         }}
@@ -437,3 +544,4 @@ function RequisitionView({
 }
 
 export default RequisitionView;
+
