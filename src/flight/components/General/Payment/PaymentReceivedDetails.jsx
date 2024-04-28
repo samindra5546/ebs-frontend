@@ -126,7 +126,7 @@ const PaymentReceivedDetails = ({
   const additionalInputFields = [
     {
       name: 'chartOfAccountId',
-      label: 'Chart of accounts',
+      label: 'Recon GL',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
