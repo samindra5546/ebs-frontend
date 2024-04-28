@@ -4,7 +4,6 @@ import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.pn
 import { prettyDateTime } from '../../../../../utilities/dateFormatter';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
-import DocumentDetails from './Common/DocumentDetails';
 import FlightItinenary from './Common/FlightItinenary';
 import NoticeForTravellers from './Common/NoticeForTravellers';
 import OrderForTicketRefund from './Common/OrderForTicketRefund';
@@ -105,12 +104,12 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
         )}
 
         {/* Document Details */}
-        {ticketData?.documentDetail && (
+        {/* {ticketData?.documentDetail && (
           <div className="break-avoid">
             <SectionHeader headerText="Document Details" />
             <DocumentDetails flightList={ticketData?.documentDetail} />
           </div>
-        )}
+        )} */}
 
         {/* Order Details */}
         <div className="break-avoid">
