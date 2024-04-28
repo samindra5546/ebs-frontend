@@ -16,6 +16,7 @@ import TableDataLoader from '../../components/common/TableDataLoader';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
 // import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -25,12 +26,12 @@ import { vfs_fonts } from './vfs_fonts';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-// pdfMake.fonts = {
-//   poppins: {
-//     normal: 'poppinsRegular',
-//     bold: 'poppinsBold'
-//   }
-// };
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -271,10 +272,10 @@ const TrailBalanceReportPreview = () => {
           vLineColor: 'gray'
         }
       }
-    ]
-    // defaultStyle: {
-    //   font: 'poppins'
-    // }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
   };
 
   const printPDF = (content, fileName) => {
