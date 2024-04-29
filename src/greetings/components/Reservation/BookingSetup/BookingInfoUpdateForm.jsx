@@ -60,16 +60,28 @@ const BookingInfoUpdateForm = ({
           'Total Supplier Cost can not more than 16 digit'
         ),
       totalSellingPrice: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(
-          yup.ref('totalSupplierCost'),
-          'Cannot be less than total supplier cost'
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
         )
-        .max(
-          10000000000000000n,
-          'Total Selling Pricecan not more than 16 digit'
+        .test(
+          'minValue',
+          'Cannot be less than total supplier cost',
+          function (value) {
+            const totalSupplierCost = this.resolve(
+              yup.ref('totalSupplierCost')
+            );
+            return parseFloat(value) >= parseFloat(totalSupplierCost);
+          }
+        )
+        .test(
+          'maxValue',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => BigInt(value) <= 9999999999999999n
         ),
       totalDiscount: yup
         .number('The field cannot be left blank.')

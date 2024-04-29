@@ -3,16 +3,16 @@ import CustomerInfo from '../Components/CustomerInfo';
 import HeaderInfo from '../Components/HeaderInfo';
 import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
-const CustomInvoice = ({ invoiceData = {} }) => {
+const CustomInvoice = ({ ticketData = {} }) => {
   return (
     <div className="py-3 ticket-invoice-container px-3">
-      <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
+      <HeaderInfo reportName="Invoice" invoiceData={ticketData} />
 
       <div className="ticket-dash-line"></div>
 
       <InvoiceTitleHeader buttonName="Customer Info" />
 
-      <CustomerInfo invoiceData={invoiceData} />
+      <CustomerInfo invoiceData={ticketData} />
 
       <div className="ticket-dash-line"></div>
 
@@ -52,10 +52,10 @@ const CustomInvoice = ({ invoiceData = {} }) => {
               </thead>
               <tbody>
                 <tr>
-                  <td>{invoiceData?.remarks}</td>
+                  <td>{ticketData?.remarks}</td>
                   <td className="text-end">
                     <p className="mb-0">
-                      {invoiceData?.otherCharge?.toLocaleString('en-IN') ?? 0}
+                      {ticketData?.otherCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
@@ -68,7 +68,7 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                       </p>
                       <p className="m-0">
                         <strong>
-                          {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
+                          {ticketData?.ammount?.toLocaleString('en-IN') ?? 0}
                         </strong>
                       </p>
                     </div>
