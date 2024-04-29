@@ -22,7 +22,9 @@ const InvoiceRegistry = () => {
     data: { data: ticketData = {} } = {},
     isLoading: ticketDataLoading,
     refetch: refetchTicketReportInfo
-  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
+  } = useQuery([
+    `/api/CustomerReport/GetBookingIssueInfo?BookingId=${bookingId}`
+  ]);
 
   const {
     data: { data: ticketHistory = [] } = {},
