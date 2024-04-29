@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useWatch } from 'react-hook-form';
+import { useGetQuery } from '../../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
 import {
   CustomAdvanceSelect,
   CustomAmountInput,
   CustomInput,
   CustomSelect
 } from '../../../../shared/hook-form-components/index';
-import { Button } from 'react-bootstrap';
-import { schema } from './step-one-form-options';
-import { useGetQuery } from '../../../../shared/api/Mutations';
 import { useDebounce } from '../../../../shared/hooks/useDebounce';
 import useHookForm from '../../../../shared/hooks/useHookForm';
+import { schema } from './step-one-form-options';
 
 export const VisaServiceCreationStepOne = ({
   formData,
@@ -119,13 +120,9 @@ export const VisaServiceCreationStepOne = ({
     data: entryTypeList,
     isLoading: entryTypeLoading,
     refetch: entryTypeRefetch
-  } = useGetQuery(
-    [`entry-type`],
-    `countryWiseVisaService/entryType/dropDown`,
-    {
-      onSuccess: (data) => {}
-    }
-  );
+  } = useGetQuery([`entry-type`], `countryWiseVisaService/entryType/dropDown`, {
+    onSuccess: (data) => {}
+  });
   //visa type
   const {
     data: visaTypeList,
@@ -203,9 +200,8 @@ export const VisaServiceCreationStepOne = ({
     <div>
       <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-header">
-            <h4 className="fw-bold">Visa Service Setup</h4>
-          </div>
+          <AppCardHeader title="Visa Service Setup" />
+
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6 mb-sm-3">
@@ -376,9 +372,8 @@ export const VisaServiceCreationStepOne = ({
         </div>
 
         <div className="card">
-          <div className="card-header">
-            <h4 className="fw-bold">Payment Details</h4>
-          </div>
+          <AppCardHeader title="Payment Details" />
+
           <div className="card-body">
             <div
               className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
@@ -431,3 +426,4 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
+

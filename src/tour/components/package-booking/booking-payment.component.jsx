@@ -1,10 +1,11 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 // import { BookingPaymentInvoiceContainer } from './booking-payment-invoice-container.component';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { ClaimTable } from './claim-table.component';
 import { PaymentHistoryTable } from './payment-history-table.component';
-import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 
 export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
   const [rowId, setRowID] = useState(false);
@@ -49,9 +50,8 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
   return (
     <Fragment>
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Payment Claim</h4>
-        </div>
+        <AppCardHeader title="Payment Claim" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -104,3 +104,4 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
     </Fragment>
   );
 };
+

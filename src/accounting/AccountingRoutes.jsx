@@ -67,6 +67,9 @@ const GlCodeMapping = lazy(
 const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
+const UserBranch = lazy(
+  () => import('./pages/centralconfiguration/UserBranch')
+);
 
 // ota integration
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
@@ -220,6 +223,10 @@ const AccountingRoutes = [
   {
     path: 'cash-flow-caption',
     element: <CashFlowStatement />
+  },
+  {
+    path: 'user-branch',
+    element: <UserBranch />
   },
 
   // ota integration

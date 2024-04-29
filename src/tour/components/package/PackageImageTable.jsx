@@ -1,5 +1,6 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { ImageItem } from './ImageItem';
@@ -40,26 +41,29 @@ function PackageImageTable({
   );
 
   return (
-    <div>
-      <h3>{sectionTitle ? sectionTitle : 'Package Image Upload'}</h3>
-      <hr />
-      {fields?.map((item, index) => {
-        return (
-          <ImageItem
-            key={item.id}
-            name={name}
-            control={control}
-            index={index}
-            handleRemove={handleRemove}
-            append={append}
-            setValue={setValue}
-            allImagePosition={allImagePosition}
-            fieldsLength={fields?.length}
-            isEditMode={isEditMode}
-            trigger={trigger}
-          />
-        );
-      })}
+    <div className="card mb-0">
+      <AppCardHeader
+        title={sectionTitle ? sectionTitle : 'Package Image Upload'}
+      />
+      <div className="card-body">
+        {fields?.map((item, index) => {
+          return (
+            <ImageItem
+              key={item.id}
+              name={name}
+              control={control}
+              index={index}
+              handleRemove={handleRemove}
+              append={append}
+              setValue={setValue}
+              allImagePosition={allImagePosition}
+              fieldsLength={fields?.length}
+              isEditMode={isEditMode}
+              trigger={trigger}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

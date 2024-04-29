@@ -1,19 +1,20 @@
-import  useHookForm  from '../../../shared/hooks/useHookForm';
-import React, { Fragment, useRef, useState } from 'react';
-import {  useWatch } from 'react-hook-form';
-import * as yup from 'yup';
-import ReportTable from './ReportTable';
 import moment from 'moment';
-import {
-  CustomDatePicker,
-  CustomSelect
-} from '../../../shared/hook-form-components';
-import PageTitle from '../../../shared/components/Pagetitle';
+import React, { Fragment, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
+import * as yup from 'yup';
 import {
   useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import PageTitle from '../../../shared/components/Pagetitle';
+import {
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import ReportTable from './ReportTable';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -198,9 +199,7 @@ const VisaPackageReport = () => {
         <form className="form-valide" onSubmit={handleSubmit(onSearch)}>
           <Fragment>
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Visa Package Report</h4>
-              </div>
+              <AppCardHeader title="Visa Package Report" />
 
               <div className="col-lg-12 d-flex justify-content-center align-items-center my-5 ps-5">
                 <div>
@@ -235,145 +234,145 @@ const VisaPackageReport = () => {
           </Fragment>
           <Fragment>
             <div className="card">
+              <AppCardHeader title="Report Filtering Criteria" />
+
               <div className="card-body">
-                <h4>Report Filtering Criteria</h4>
-              </div>
+                <div className="row mb-3">
+                  <div className="col-lg-6 ">
+                    <div className="form-group mx-3 row mb-3">
+                      <CustomSelect
+                        control={control}
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        name="reportCountryList"
+                        label="Country"
+                        options={reportCountryList}
+                        // isRequired
+                        isMultiSelect
+                      />
 
-              <div className="row mb-3">
-                <div className="col-lg-6 ">
-                  <div className="form-group mx-3 row mb-3">
-                    <CustomSelect
-                      control={control}
-                      labelCls="col-lg-4"
-                      fieldCls="col-lg-8"
-                      name="reportCountryList"
-                      label="Country"
-                      options={reportCountryList}
-                      // isRequired
-                      isMultiSelect
-                    />
-
-                    {/* {errors && (
+                      {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
+                    </div>
                   </div>
-                </div>
-                <div className="col-lg-6">
-                  <div className="form-group mx-3 row mb-3">
-                    <CustomSelect
-                      control={control}
-                      labelCls="col-lg-4"
-                      fieldCls="col-lg-8"
-                      name="packagesNameList"
-                      label="Visa Package name"
-                      options={packagesNameList}
-                      // isRequired
-                      isMultiSelect
-                    />
+                  <div className="col-lg-6">
+                    <div className="form-group mx-3 row mb-3">
+                      <CustomSelect
+                        control={control}
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        name="packagesNameList"
+                        label="Visa Package name"
+                        options={packagesNameList}
+                        // isRequired
+                        isMultiSelect
+                      />
 
-                    {/* {errors && (
+                      {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
-                  </div>
-                </div>
-              </div>
-              <div className="row mb-4">
-                <div className="col-lg-6 mb-3">
-                  <div className="form-group mx-3 row ">
-                    <CustomDatePicker
-                      isRequired
-                      labelCls="col-lg-4"
-                      fieldCls="col-lg-8"
-                      label="From"
-                      dateOnly
-                      id="fromDate"
-                      name={'fromDate'}
-                      control={control}
-                      min={minFromDate}
-                      max={maxFromDate}
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
-                <div className="col-lg-6 mb-3">
-                  <div className="form-group mx-3 row">
-                    <CustomDatePicker
-                      isRequired
-                      labelCls="col-lg-4"
-                      fieldCls="col-lg-8"
-                      label="To"
-                      dateOnly
-                      id="toDate"
-                      name={'toDate'}
-                      control={control}
-                      min={minToDate}
-                      max={maxToDate}
-                      autoComplete="off"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="row mb-4">
-                <div className="col-xl-7">
-                  <div className="form-group mx-3 row">
-                    <label
-                      htmlFor="inquiry_list"
-                      className="col-lg-4 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
-                      Date Range
-                      <span className="text-danger ps-1">*</span>
-                    </label>
-                    <div className="col-lg-7 d-flex align-items-center ">
-                      <p className="d-inline-block mb-0 ">
-                        <input
-                          type="radio"
-                          defaultChecked
-                          value={true}
-                          className="form-check-input me-0"
-                          {...register('isBookingDate')}
-                        />
-                        <span className="px-2">Booking Date</span>
-                      </p>
-                      <p className="d-inline-block mb-0 mx-3">
-                        <input
-                          type="radio"
-                          value={false}
-                          className="form-check-input me-0 "
-                          {...register('isBookingDate')}
-                        />
-                        <span className="px-2">Estimated Journey Date</span>
-                      </p>
                     </div>
                   </div>
                 </div>
-              </div>
+                <div className="row mb-4">
+                  <div className="col-lg-6 mb-3">
+                    <div className="form-group mx-3 row ">
+                      <CustomDatePicker
+                        isRequired
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        label="From"
+                        dateOnly
+                        id="fromDate"
+                        name={'fromDate'}
+                        control={control}
+                        min={minFromDate}
+                        max={maxFromDate}
+                        autoComplete="off"
+                      />
+                    </div>
+                  </div>
+                  <div className="col-lg-6 mb-3">
+                    <div className="form-group mx-3 row">
+                      <CustomDatePicker
+                        isRequired
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        label="To"
+                        dateOnly
+                        id="toDate"
+                        name={'toDate'}
+                        control={control}
+                        min={minToDate}
+                        max={maxToDate}
+                        autoComplete="off"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="row mb-4">
+                  <div className="col-lg-6">
+                    <div className="form-group mx-3 row">
+                      <label
+                        htmlFor="inquiry_list"
+                        className="col-lg-4 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
+                        Date Range
+                        <span className="text-danger ps-1">*</span>
+                      </label>
+                      <div className="col-lg-8 d-flex align-items-center ">
+                        <p className="d-flex align-items-center m-0">
+                          <input
+                            type="radio"
+                            defaultChecked
+                            value={true}
+                            className="form-check-input m-0"
+                            {...register('isBookingDate')}
+                          />
+                          <span className="px-2">Booking Date</span>
+                        </p>
+                        <p className="d-flex align-items-center m-0">
+                          <input
+                            type="radio"
+                            value={false}
+                            className="form-check-input m-0 "
+                            {...register('isBookingDate')}
+                          />
+                          <span className="px-2">Estimated Journey Date</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-              <div className="d-flex justify-content-center gap-3 card-body">
-                <button
-                  className="btn btn-success"
-                  type="button"
-                  disabled={isDownloadDisabledRef.current}
-                  onClick={() => {
-                    exportToExcel();
-                  }}>
-                  {detailReportExcelLoading || summaryReportExcelLoading
-                    ? 'Downloading...'
-                    : 'Download'}
-                </button>
-                <button className="btn btn-primary" type="submit">
-                  Search
-                </button>
-                <button
-                  className="btn btn-info"
-                  type="reset"
-                  onClick={(e) => {
-                    reset();
-                  }}>
-                  Reset
-                </button>
+                <div className="d-flex justify-content-center gap-3 py-3">
+                  <button
+                    className="btn btn-success"
+                    type="button"
+                    disabled={isDownloadDisabledRef.current}
+                    onClick={() => {
+                      exportToExcel();
+                    }}>
+                    {detailReportExcelLoading || summaryReportExcelLoading
+                      ? 'Downloading...'
+                      : 'Download'}
+                  </button>
+                  <button className="btn btn-primary" type="submit">
+                    Search
+                  </button>
+                  <button
+                    className="btn btn-info"
+                    type="reset"
+                    onClick={(e) => {
+                      reset();
+                    }}>
+                    Reset
+                  </button>
+                </div>
               </div>
             </div>
           </Fragment>
@@ -396,3 +395,4 @@ const VisaPackageReport = () => {
 };
 
 export default VisaPackageReport;
+

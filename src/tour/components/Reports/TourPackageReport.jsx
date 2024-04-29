@@ -1,13 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useRef, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
-import * as yup from 'yup';
-import ReportTable from './ReportTable';
 import moment from 'moment';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
-import { CustomSelect } from '../../../shared/hook-form-components';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import * as yup from 'yup';
+import {
+  useGetQuery,
+  usePostFileMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import ReportTable from './ReportTable';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -39,12 +44,11 @@ const TourPackageReport = () => {
     packageType: ''
   };
 
-  const { control, handleSubmit, reset, register, getValues } =
-    useForm({
-      mode: 'all',
-      defaultValues: initialValues,
-      resolver: yupResolver(tourReportSchema)
-    });
+  const { control, handleSubmit, reset, register, getValues } = useForm({
+    mode: 'all',
+    defaultValues: initialValues,
+    resolver: yupResolver(tourReportSchema)
+  });
 
   const [fromDate, toDate] = useWatch({
     name: ['fromDate', 'toDate'],
@@ -122,15 +126,16 @@ const TourPackageReport = () => {
       }
     );
   // summary report create mutation
-  const { mutate: tourSummaryReportMutate , isLoading  : summaryReportLoading} = usePostMutation(
-    `/tourReports/packageDetailsSummaryReport`,
+  const { mutate: tourSummaryReportMutate, isLoading: summaryReportLoading } =
+    usePostMutation(
+      `/tourReports/packageDetailsSummaryReport`,
 
-    {
-      onSuccess: (data) => {
-        setSummaryReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setSummaryReportData(data?.data);
+        }
       }
-    }
-  );
+    );
   // Details Report Excel download
   const {
     mutate: detailReportExcelMutate,
@@ -205,9 +210,7 @@ const TourPackageReport = () => {
         <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
           <Fragment>
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Package Inquiry Info</h4>
-              </div>
+              <AppCardHeader title="Package Inquiry Info" />
 
               <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
                 <div>
@@ -424,3 +427,4 @@ const TourPackageReport = () => {
 };
 
 export default TourPackageReport;
+

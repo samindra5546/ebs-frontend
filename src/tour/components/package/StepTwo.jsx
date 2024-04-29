@@ -1,11 +1,12 @@
-import FormLabel from '../common/FormLabel';
-import { CustomEditor, CustomInput } from '../hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { configs } from '../../tour-configs/config';
+import FormLabel from '../common/FormLabel';
+import { CustomEditor, CustomInput } from '../hook-form-components';
 
 const StepTwo = ({
   nextStep,
@@ -117,9 +118,9 @@ const StepTwo = ({
     <>
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
+          <AppCardHeader title="Package Details" />
+
           <div className="card-body">
-            <h3>Package Details</h3>
-            <hr />
             <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
@@ -253,9 +254,8 @@ const StepTwo = ({
         </div>
 
         <div className="card">
+          <AppCardHeader title="More Information" />
           <div className="card-body">
-            <h3>More Information</h3>
-            <hr />
             <div className="row">
               <div className="col-lg-4">
                 <div className="form-group mb-3">

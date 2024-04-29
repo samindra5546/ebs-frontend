@@ -84,7 +84,7 @@ const HotDeals = () => {
         .mixed()
         .oneOf(serviceCodesData ?? [], 'Choose a service code')
         .required(),
-      webUrl: yup
+      resourcePath: yup
         .string()
         .required('Blog Resource Path is required')
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
@@ -123,14 +123,10 @@ const HotDeals = () => {
         .mixed()
         .oneOf(serviceCodesData ?? [], 'Choose a service code')
         .required(),
-      webUrl: yup
+      resourcePath: yup
         .string()
-        .matches(
-          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-          'Enter correct Blog resource Path!'
-        )
-        .max(2000, 'Blog resource Path should be less than 2000 characters')
-        .required('Blog resource Path required'),
+        .required('Blog Resource Path is required')
+        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -224,7 +220,7 @@ const HotDeals = () => {
     clearErrors();
     setValue('name', data.name);
     setValue('description', data.description);
-    setValue('webUrl', data.webUrl);
+    setValue('resourcePath', data.resourcePath);
     setValue('image', data.imageUrl);
     setValue('platformType', `${data.platformType}`);
     setValue('serviceCode', `${data.serviceCode}`);
@@ -278,7 +274,7 @@ const HotDeals = () => {
       }
     },
     {
-      name: 'webUrl',
+      name: 'resourcePath',
       label: 'Blog Resource Path',
       required: true
     },

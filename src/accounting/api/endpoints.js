@@ -3,6 +3,7 @@ const ApiPrefix = 'api';
 export const API = {
   //User dropdown
   GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
+
   // Financial Year
   GetAllFiscalYear: `${ApiPrefix}/FinancialYear/GetAll?`, // get
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
@@ -163,9 +164,9 @@ export const API = {
 
   // ota integration
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
-  ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`, 
-  ADD_PARTICULAR_GL_CREATE_AND_MAP_API: `${ApiPrefix}/Mapping/Add`, 
-  DEL_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/Delete`, 
+  ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`,
+  ADD_PARTICULAR_GL_CREATE_AND_MAP_API: `${ApiPrefix}/Mapping/Add`,
+  DEL_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/Delete`,
   UPDATE_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/UpdateMap`,
   ALL_INTEGRATED_DATA: `${ApiPrefix}/Mapping/GetIntegratedData`,
 
@@ -248,6 +249,14 @@ export const API = {
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
   VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
-  DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`
+  DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
+
+  //-------------------------------- Central Configuration --------------------------------
+
+  //User Branch
+  ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
+  USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
+  DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
+  UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`
 };
 
