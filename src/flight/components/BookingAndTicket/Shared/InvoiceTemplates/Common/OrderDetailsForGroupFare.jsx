@@ -1,0 +1,98 @@
+import React from 'react';
+import { Table } from 'react-bootstrap';
+
+export default function OrderDetailsForGroupFare({
+  orderDetails = {},
+  paymentMode = 'Cash',
+  isPaid = true
+}) {
+  console.log(orderDetails);
+
+  return (
+    <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
+      <Table>
+        <thead>
+          <tr>
+            <th className="fw-bold">Product/ Services</th>
+            <th></th>
+            <th className="fw-bold">Order Summery</th>
+            <th className="text-end pe-5 fw-bold">Amount (BDT)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>
+              <p className="fw-bold">Group Fare</p>
+            </td>
+            <td></td>
+            <td></td>
+            <td className="text-end pe-5 colored-refund-text"></td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td className="text-end pe-5"></td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td className='fw-bold'>Total Selling Price</td>
+            <td className="fw-bold text-end pe-5">{54355123?.toLocaleString('en-IN')}</td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td>Discount</td>
+            <td className="text-end pe-5">{123?.toLocaleString('en-IN')}</td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td className="pe-0">
+              <p className="fw-bold colored-cell ps-1">Grand Total</p>
+            </td>
+            <td className="text-end ps-0 pe-4">
+              <p className="fw-bold colored-cell pe-4">
+                {66856?.toLocaleString('en-IN')}
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+            <p className="fw-bold">Form of Payment</p>
+            </td>
+            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
+            <td className="pe-0">
+              <p className="ps-1">Total Paid Amount</p>
+            </td>
+            <td className="text-end ps-0 pe-4">
+              <p className="pe-4">
+                {66856?.toLocaleString('en-IN')}
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td></td>
+            <td></td>
+            <td className="pe-0">
+              <p className="fw-bold ps-1">Total Due Amount</p>
+            </td>
+            <td className="text-end ps-0 pe-4">
+              <p className="fw-bold pe-4">
+                {66856?.toLocaleString('en-IN')}
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </Table>
+    </div>
+  );
+}
