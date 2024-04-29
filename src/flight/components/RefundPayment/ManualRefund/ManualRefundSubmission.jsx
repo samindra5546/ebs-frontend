@@ -65,8 +65,15 @@ const ManualRefundSubmission = ({
           );
         }
       ),
-    refundReason: yup.string().required('The field cannot be left blank.'),
-    refundDate: validateDate().required('This is required')
+    refundReason: yup
+      .string()
+      .required('The field cannot be left blank.')
+      .max(500, 'The field cannot be more than 500 characters.'),
+    refundDate: validateDate().required('This is required'),
+    transactionReferenceNumber: yup
+      .string()
+      .notRequired()
+      .max(20, 'The field cannot be more than 20 characters.')
   });
 
   const { control, handleSubmit, reset } = useForm({
