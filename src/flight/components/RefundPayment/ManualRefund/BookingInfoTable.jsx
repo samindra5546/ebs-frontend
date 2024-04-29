@@ -30,7 +30,7 @@ const BookingInfoTable = ({ bookingData = {} }) => {
             Total Service Amount
           </th>
           <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-            Total Received
+            Receive Amount
           </th>
           <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
             Refund Amount
@@ -56,8 +56,8 @@ const BookingInfoTable = ({ bookingData = {} }) => {
               {prettyDateTime(bookingData?.canceledDate, true) ?? 'N/A'}
             </td>
             <td className="">{bookingData?.netInvoiceAmount ?? 'N/A'}</td>
-            <td className="">{bookingData?.totalPaidAmount ?? 'N/A'}</td>
-            <td className="">{bookingData?.totalPaidAmount ?? 'N/A'}</td>
+            <td className="">{bookingData?.receiveAmount ?? 'N/A'}</td>
+            <td className="">{bookingData?.refundAmount ?? 'N/A'}</td>
           </tr>
         )}
       </tbody>
