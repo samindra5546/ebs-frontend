@@ -20,37 +20,35 @@ const sizeOfFile = (bytes) => {
 
 function ItemContainer({ children, onDrop, onChange, value, item }) {
   return (
-    <div
-      className={`position-relative h-100 ${styles['item-container']}`}
-    >
+    <div className={`position-relative h-100 ${styles['item-container']}`}>
       {children}
 
       <button
-        type='button'
+        type="button"
         className={`bg-white ${styles['remove-item-btn']}`}
         onClick={() => {
           const _files = value?.filter((file) => file?.path !== item?.path);
-          onDrop(_files, onChange)
+          onDrop(_files, onChange);
         }}>
-
         <i
           type={'button'}
-          className={`material-icons ${styles['material-icons--ad']}`}>close</i>
+          className={`material-icons ${styles['material-icons--ad']}`}>
+          close
+        </i>
       </button>
     </div>
-  )
+  );
 }
 
 const CustomAttachment = ({
   control,
-  lenghtInfo,
+  lengthInfo,
   widthInfo,
   aspectRatioInfo,
   registerName,
   multiple,
   disableClearAddBtn = false
 }) => {
-
   let prevFiles;
 
   function onDrop(files, onChange) {
@@ -62,15 +60,17 @@ const CustomAttachment = ({
     if (prevFiles) {
       const newFiles = [...prevFiles, ...files];
 
-      const _finalFiles = Array?.from(newFiles.reduce((uniqueSet, currentObject) => {
-        const key = currentObject.path;
+      const _finalFiles = Array?.from(
+        newFiles.reduce((uniqueSet, currentObject) => {
+          const key = currentObject.path;
 
-        if (!uniqueSet.has(key)) {
-          uniqueSet.add(key);
-        }
+          if (!uniqueSet.has(key)) {
+            uniqueSet.add(key);
+          }
 
-        return uniqueSet;
-      }, new Set())).map(key => newFiles.find(obj => obj.path === key));
+          return uniqueSet;
+        }, new Set())
+      ).map((key) => newFiles.find((obj) => obj.path === key));
 
       onChange(_finalFiles);
       prevFiles = [];
@@ -91,13 +91,20 @@ const CustomAttachment = ({
             onDrop={(files) => onDrop(files, onChange)}
             noClick
             accept={{
-              "image/*": [".png", ".gif", ".jpeg", ".jpg", '.svg', ".pdf"],
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-              'application/vnd.ms-excel': ['.xls', '.xlt', '.xlm', '.xla', '.xlc', '.xlw'],
+              'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+                ['.xlsx'],
+              'application/vnd.ms-excel': [
+                '.xls',
+                '.xlt',
+                '.xlm',
+                '.xla',
+                '.xlc',
+                '.xlw'
+              ],
               'text/csv': ['.csv', '.tsv']
             }}
-            multiple={multiple ?? false}
-          >
+            multiple={multiple ?? false}>
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
@@ -105,110 +112,133 @@ const CustomAttachment = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    maxHeight: 200
+                    maxHeight: 100
                   }
                 })}>
                 <input {...getInputProps()} />
 
-                {!value ? (
-                  <div className="dropzone__selector" style={{
+                {/* {!value ? ( */}
+                <div
+                  className="dropzone__selector"
+                  style={{
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
-                    <p className="text-primary ">
-                      Drag and drop your image/pdf/excel here...
-                    </p>
-                    <p
-                      className="text-primary "
-                      style={{
-                        fontSize: '.75rem',
-                        fontStyle: 'italic'
-                      }}>
-                      {lenghtInfo}
-                      <br />
-                      <span className="px-4">Use Only Image or PDF or Excel</span>
-                    </p>
+                  <p className="text-primary ">
+                    Drag and drop your image/pdf/excel here...
+                  </p>
+                  <p
+                    className="text-primary "
+                    style={{
+                      fontSize: '.75rem',
+                      fontStyle: 'italic'
+                    }}>
+                    {lengthInfo}
+                    <br />
+                    <span className="px-4">Use Only Image or PDF or Excel</span>
+                  </p>
 
-                    <button
-                      disabled={disableClearAddBtn}
-                      type="button"
-                      onClick={open}
-                      className="btn btn-primary mt-2 choose-image-dzone-btn">
-                      Choose [ Image/PDF/Excel ]
-                    </button>
-                  </div>
-                ) : (
-                    <div className="dropzone__preview ">
-                      <div className="d-flex p-2 w-100 h-100 overflow-auto align-items-start gap-2">
-                        {value?.map((item, index) => (
-                          <Fragment key={index}>
-                            <ItemContainer
-                              onDrop={onDrop}
-                              onChange={onChange}
-                              value={value}
-                              item={item}
-                            >
-                              {item?.type?.startsWith('image/')
-                                ? <img
-                                  key={index}
-                                  className={`${styles['img-sizing']} position-relative bg-white border shadow`}
-                                  src={URL.createObjectURL(item)}
-                                  alt={item?.name ?? ""}
-                                  style={{ aspectRatio: aspectRatioInfo }}
-                                />
-                                : <h5 className={`d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow justify-content-center ${styles['word-break']} ${item?.type?.startsWith('application/pdf') ? styles['pdf-bg'] : styles['xlc-bg']}`}>{ item?.name}</h5>}
-                            </ItemContainer>
-                          </Fragment>
-                        ))}
-                      </div>
+                  <button
+                    disabled={disableClearAddBtn}
+                    type="button"
+                    onClick={open}
+                    className="btn btn-primary mt-2 choose-image-dzone-btn">
+                    Choose [ Image/PDF/Excel ]
+                  </button>
+                </div>
+                {/* ) : (
+                  <div className="dropzone__preview ">
+                    <div className="d-flex p-2 w-100 h-100 overflow-auto align-items-start gap-2">
+                      {value?.map((item, index) => (
+                        <Fragment key={index}>
+                          <ItemContainer
+                            onDrop={onDrop}
+                            onChange={onChange}
+                            value={value}
+                            item={item}>
+                            {item?.type?.startsWith('image/') ? (
+                              <img
+                                key={index}
+                                className={`${styles['img-sizing']} position-relative bg-white border shadow`}
+                                src={URL.createObjectURL(item)}
+                                alt={item?.name ?? ''}
+                                style={{ aspectRatio: aspectRatioInfo }}
+                              />
+                            ) : (
+                              <h5
+                                className={`d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow justify-content-center ${styles['word-break']} ${item?.type?.startsWith('application/pdf') ? styles['pdf-bg'] : styles['xlc-bg']}`}>
+                                {item?.name}
+                              </h5>
+                            )}
+                          </ItemContainer>
+                        </Fragment>
+                      ))}
                     </div>
-                )}
+                  </div>
+                )} */}
 
                 {/* clear all  */}
-                {
-                  !disableClearAddBtn ?
-                    (value) && (
+                {!disableClearAddBtn
+                  ? value && (
                       <button
-                        type='button'
+                        type="button"
                         className={`${styles['clear-all-btn']} dropzone__preview__remove border border-danger px-2 py-1`}
                         onClick={() => {
                           prevFiles = null;
-                          onChange(null)
-                        }
-                        }
-                      >
+                          onChange(null);
+                        }}>
                         Clear All
                         {/* <i className="material-icons">close</i> */}
                       </button>
-                    ) : null
-                }
+                    )
+                  : null}
                 {/* add more */}
-                {
-                  !disableClearAddBtn ?
-                    (value) && (
+                {!disableClearAddBtn
+                  ? value && (
                       <button
-                        type='button'
+                        type="button"
                         className={`${styles['add-more-btn']} dropzone__preview__remove px-2 py-1 border border-primary`}
                         onClick={() => {
                           prevFiles = value;
-                          open()
-                        }}
-                      >
+                          open();
+                        }}>
                         Add More
                       </button>
-                    ) : null
-                }
+                    )
+                  : null}
               </div>
             )}
-
           </Dropzone>
 
-          {!!value && (typeof value !== 'string') &&
-            (value?.map((val, index) => (
-              <p key={index} className="m-0 fs-12">
-                {index + 1}. {val?.name} ({sizeOfFile(val?.size)}) {val?.type.startsWith('image/') ? "🖼️" : "📄"}
-              </p>)
-            ))
-          }
+          <div className="mt-3">
+            {!!value &&
+              typeof value !== 'string' &&
+              value?.map((val, index) => (
+                <div
+                  className={`position-relative p-1 mt-2`}
+                  style={{
+                    backgroundColor: 'hsl(0, 0%, 90%)',
+                    borderRadius: '0.525rem'
+                  }}>
+                  <p key={index} className="m-0 fs-6 ps-2">
+                    {index + 1}. {val?.name} ({sizeOfFile(val?.size)}){' '}
+                    {val?.type.startsWith('image/') ? '🖼️' : '📄'}
+                  </p>
+                  <button
+                    type="button"
+                    className={`${styles['material-icons__sm']}`}
+                    onClick={() => {
+                      const _files = value?.filter(
+                        (file) => file?.path !== val?.path
+                      );
+                      onDrop(_files, onChange);
+                    }}>
+                    <i type={'button'} className={`material-icons`}>
+                      close
+                    </i>
+                  </button>
+                </div>
+              ))}
+          </div>
           {!!errors && (
             <p className="text-danger m-0">{errors[registerName]?.message}</p>
           )}
@@ -218,4 +248,5 @@ const CustomAttachment = ({
   );
 };
 
-export default React.memo(CustomAttachment)
+export default React.memo(CustomAttachment);
+
