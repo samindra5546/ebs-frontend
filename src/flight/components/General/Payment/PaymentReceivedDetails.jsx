@@ -19,6 +19,7 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
+  minPaymentDate = null,
   refetch = () => {}
 }) => {
   //.........getting payment Method Data.........//
@@ -102,7 +103,8 @@ const PaymentReceivedDetails = ({
       inputProps: {
         dateOnly: true,
         defaultValue: getCurrentDate(),
-        max: getCurrentDate()
+        max: getCurrentDate(),
+        min: minPaymentDate
       }
     },
     {
