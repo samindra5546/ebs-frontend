@@ -11,6 +11,7 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { useWatch } from 'react-hook-form';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -123,6 +124,7 @@ export const PackageTag = () => {
     clearErrors,
     reset,
     watch,
+    control,
     formState: { errors }
   } = useHookForm({
     schema: packageTagSchema,
@@ -171,6 +173,11 @@ export const PackageTag = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const [colorcode, textColorCode] = useWatch({
+    control,
+    name: ['colorCode', 'textColorCode']
+  });
 
   useEffect(() => {
     if (state) {
@@ -395,6 +402,18 @@ export const PackageTag = () => {
                           )}
                         </div>
                       </div>
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive">
+                          Preview 
+                        </label>
+                        <div className="col-lg-6 px-2">
+                          <div className="form-check px-2">
+                            <button style={{ background : colorcode , color : textColorCode , padding : "0.6rem 1.5rem" , borderRadius : "20px"}}> hello</button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div className="row">
@@ -448,4 +467,3 @@ export const PackageTag = () => {
     </Fragment>
   );
 };
-
