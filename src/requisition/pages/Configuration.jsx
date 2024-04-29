@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { MdModeEditOutline, MdDelete, MdClose } from 'react-icons/md';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
+import {
+  notifySuccess,
+  notifyError
+} from '../../flight/components/SharedLayouts/Toaster';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 
@@ -18,7 +21,6 @@ import * as yup from 'yup';
 //CRUD HOOKS
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
-import usePost from '../hooks/usePost';
 import requisitionAPI from '../helpers/requisitionAPI';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
 
@@ -47,11 +49,14 @@ const Configuration = () => {
   };
 
   //Delete Map
-  //   const userBranchDeleteEndpoint = API.DEL_USER_BRANCH_LIST;
-  //   const { mutate: DeleteAccount } = useDelete(
-  //     userBranchDeleteEndpoint,
-  //     onSuccess
-  //   );
+  const deleteMap = async (id) => {
+    try {
+      const resp = await requisitionAPI.delete(`${API.DELETE_MAP}/${id}`);
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
 
   const modalClose = () => {
     setIsAdd(false);
@@ -65,8 +70,7 @@ const Configuration = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          //   DeleteAccount(id);
-          console.log('delete: ', id);
+          deleteMap(id);
         }
       });
     }
@@ -75,23 +79,28 @@ const Configuration = () => {
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get user branch list
+  const allCategories = [
+    {
+      name: 'Approver',
+      id: 1
+    },
+    {
+      name: 'NotifyTo',
+      id: 2
+    }
+  ];
+
+  // Get map list
   const { data, isLoading, refetch } = useGET({
     apiEndpoint:
-      API?.USER_BRANCH_LIST +
+      API.GET_ALL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    queryParams: searchValues
   });
-
-  // Get all branch dropdown list
-  const { data: branchDropdown } = useGET({
-    apiEndpoint: `${API?.GetBranchesByCompanyId}?includeHeadOffice=true&IsActive=true`
-  });
-  const branches = branchDropdown?.data;
 
   // Get all user dropdown list
   const { data: userDropdown } = useGET({
-    apiEndpoint: API?.GetDropdownForUsers
+    apiEndpoint: API?.GET_USER_DROPDOWN__URL
   });
 
   const users = userDropdown?.data
@@ -105,7 +114,7 @@ const Configuration = () => {
   const UserBranchUpdateMapSchema = yup
     .object({
       userId: yup.string().trim().required('User is required'),
-      branchId: yup.string().trim().required('Branch is required')
+      userType: yup.string().trim().required('Category is required')
     })
     .required();
 
@@ -120,7 +129,7 @@ const Configuration = () => {
         .of(userSchema)
         .min(1, 'At least one User is required')
         .required('User is required'),
-      branchId: yup.string().trim().required('Branch is required')
+      userType: yup.string().trim().required('Category is required')
     })
     .required();
 
@@ -137,34 +146,37 @@ const Configuration = () => {
     reset({ userId: null });
   };
 
-  //Create Bank
-  //   const addEndPint = API.ADD_USER_BRANCH_LIST;
-  //   const { mutate: CreateMap, isLoading: mapCreationInProgress } = usePost(
-  //     addEndPint,
-  //     onSuccess
-  //   );
+  //Create Map
+  const createMap = async (payload) => {
+    try {
+      const resp = await requisitionAPI.post(`${API.ADD_NEW_MAP}`, payload);
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
 
   //Update Map
-  //   const mapUpdateEndpoint = API.UPDATE_USER_BRANCH_LIST;
-  //   const { mutate: UpdateMap, isLoading: updateMapInProgress } = usePut(
-  //     mapUpdateEndpoint,
-  //     onSuccess
-  //   );
+  const updateMap = async (payload) => {
+    try {
+      const resp = await requisitionAPI.put(`${API.UPDATE_MAP}`, payload);
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
 
   const onSubmit = (data) => {
     if (isUpdating) {
       data.id = editableItem?.id;
-      //   UpdateMap(data);
+      updateMap(data);
       console.log('update: ', data);
     } else {
       const payload = data?.userId?.map((user) => ({
-        branchId: parseInt(data?.branchId),
+        userType: parseInt(data?.userType),
         userId: parseInt(user?.id)
       }));
-
-      console.log('create: ', payload);
-
-      //   CreateMap(payload);
+      createMap(payload);
     }
   };
 
@@ -180,18 +192,18 @@ const Configuration = () => {
   const handleEdit = (data) => {
     setEditableItem({
       userId: data?.userId,
-      branchId: data?.branchId,
+      userType: data?.userType,
       id: data?.id
     });
     updateSetVal('userId', data?.userId);
-    updateSetVal('branchId', data?.branchId);
+    updateSetVal('userType', data?.userType);
     setIsUpdating(true);
   };
 
   const headings = [
     { label: 'User Name', className: '', key: 'userName' },
     { label: 'User Email', className: '', key: 'userEmail' },
-    { label: 'Category', className: '', key: 'branchName' }
+    { label: 'Category', className: '', key: 'userTypeName' }
   ];
 
   const actionIcons = [
@@ -215,11 +227,11 @@ const Configuration = () => {
       placeholder: 'Select Category',
       dataLabel: 'name',
       dataValue: 'id',
-      name: 'BranchId',
+      name: 'UserType',
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK,
-      options: [{ name: 'Test', id: 1 }],
-    //   isSearchable: true
+      options: allCategories
+      //   isSearchable: true
     },
     {
       label: 'User Name',
@@ -229,7 +241,7 @@ const Configuration = () => {
       name: 'UserId',
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
-      options: [{ label: 'Test', value: 1 }],
+      options: users,
       isSearchable: true
     }
   ];
@@ -274,31 +286,31 @@ const Configuration = () => {
                           <div className="form-group mb-2 row">
                             <label
                               className="col-lg-12 col-form-label"
-                              htmlFor="val-branchId">
+                              htmlFor="val-userType">
                               Select Category
                               <span className="text-danger">&nbsp;*</span>
                             </label>
                             <div className="col-lg-12">
                               <Controller
                                 control={control}
-                                name="branchId"
+                                name="userType"
                                 defaultValue={null}
                                 render={({
                                   field: { onChange, value, ref }
                                 }) => {
-                                  const selectedBankBranch = branches?.find(
+                                  const selectedCategory = allCategories?.find(
                                     (e) => value === e?.id
                                   );
 
                                   return (
                                     <Select
                                       inputRef={ref}
-                                      inputId="val-branchId"
-                                      options={branches}
+                                      inputId="val-userType"
+                                      options={allCategories}
                                       getOptionLabel={(option) => option?.name}
                                       getOptionValue={(option) => option?.id}
                                       onChange={(e) => onChange(e.id)}
-                                      value={selectedBankBranch ?? null}
+                                      value={selectedCategory ?? null}
                                       classNamePrefix="select"
                                       placeholder="Select a Category"
                                       style={{
@@ -312,7 +324,7 @@ const Configuration = () => {
                               />
                               {errors && (
                                 <p className="text-danger m-0">
-                                  {errors.branchId?.message}
+                                  {errors.userType?.message}
                                 </p>
                               )}
                             </div>
@@ -357,17 +369,11 @@ const Configuration = () => {
                             <button
                               type="button"
                               className="btn btn-danger"
-                              onClick={handleReset}
-                              //   disabled={mapCreationInProgress}
-                            >
+                              onClick={handleReset}>
                               Reset
                             </button>
 
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              //   disabled={mapCreationInProgress}
-                            >
+                            <button type="submit" className="btn btn-primary">
                               Save
                             </button>
                           </div>
@@ -399,7 +405,7 @@ const Configuration = () => {
                           <div className="form-group mb-2 row">
                             <label
                               className="col-lg-12 col-form-label"
-                              htmlFor="val-branchId">
+                              htmlFor="val-userType">
                               Select Category
                               <span className="text-danger">&nbsp;*</span>
                             </label>
@@ -407,24 +413,24 @@ const Configuration = () => {
                             <div className="col-lg-12">
                               <Controller
                                 control={updateControl}
-                                name="branchId"
+                                name="userType"
                                 defaultValue={null}
                                 render={({
                                   field: { onChange, value, ref }
                                 }) => {
-                                  const selectedBankBranch = branches?.find(
+                                  const selectedCategory = allCategories?.find(
                                     (e) => value === e?.id
                                   );
 
                                   return (
                                     <Select
                                       inputRef={ref}
-                                      inputId="val-branchId"
-                                      options={branches}
+                                      inputId="val-userType"
+                                      options={allCategories}
                                       getOptionLabel={(option) => option?.name}
                                       getOptionValue={(option) => option?.id}
                                       onChange={(e) => onChange(e.id)}
-                                      value={selectedBankBranch ?? null}
+                                      value={selectedCategory ?? null}
                                       classNamePrefix="select"
                                       placeholder="Select a Category"
                                       style={{
@@ -438,7 +444,7 @@ const Configuration = () => {
                               />
                               {updateError && (
                                 <p className="text-danger m-0">
-                                  {updateError.branchId?.message}
+                                  {updateError.userType?.message}
                                 </p>
                               )}
                             </div>
