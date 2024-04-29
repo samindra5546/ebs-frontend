@@ -422,7 +422,7 @@ export default function RequisitionCreateOrUpdate({
                     formField?.name === 'notifyTo' ? (
                     <div className="form-group mb-3 row mb-3">
                       <label
-                        className="col-lg-4 col-form-label mt-0"
+                        className="col-lg-4 col-form-label mt-0 fs-5"
                         htmlFor={formField?.name}>
                         {formField?.label}
 
@@ -465,7 +465,7 @@ export default function RequisitionCreateOrUpdate({
                       <div className="col-xl-12">
                         <div className="form-group row">
                           <label
-                            className="col-lg-2 col-form-label"
+                            className="col-lg-2 col-form-label fs-5"
                             htmlFor={formField?.name}>
                             Subject <span className="text-danger">&nbsp;*</span>
                           </label>
@@ -497,7 +497,7 @@ export default function RequisitionCreateOrUpdate({
                         {/* contentBody */}
                         <div className="form-group mb-3 row">
                           <label
-                            className="col-lg-2 col-form-label"
+                            className="col-lg-2 col-form-label fs-5"
                             htmlFor={formField?.name}>
                             Details
                           </label>
@@ -517,7 +517,7 @@ export default function RequisitionCreateOrUpdate({
                         isolation: 'isolate'
                       }}>
                       <label
-                        className="col-lg-2 col-form-label mt-0"
+                        className="col-lg-2 col-form-label mt-0 fs-5"
                         htmlFor={formField?.name}>
                         {formField?.label}
                       </label>
@@ -526,10 +526,10 @@ export default function RequisitionCreateOrUpdate({
                         <CustomAttachment
                           control={control}
                           multiple={true}
-                          lenghtInfo={`(Width: 250px X Height: 250px)`}
+                          lengthInfo={`(Width: 250px X Height: 250px)`}
                           aspectRatioInfo={'100/100'}
                           registerName={'files'}
-                          registerpath={(v) => setValue(`files.path`, v?.path)}
+                          // registerPath={(v) => setValue(`files.path`, v?.path)}
                         />
 
                         {/* previews_files */}

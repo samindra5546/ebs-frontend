@@ -18,6 +18,16 @@
   border: 1px solid rgba(255, 0, 0, 0.4);
 }
 
+.material-icons__sm{
+  position: absolute;
+  top: 2px;
+  right: 7px;
+  height: 26px;
+  background-color: transparent;
+  border-radius: 100px;
+  transition: all .3s ease-in-out ;
+}
+
 .item-container {
   min-width: 200px !important;
   flex-basis: 200px;
