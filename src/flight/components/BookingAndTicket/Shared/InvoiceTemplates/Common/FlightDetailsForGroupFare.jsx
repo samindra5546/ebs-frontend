@@ -78,7 +78,7 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
 
             <td>
               <strong>
-                {originAirportCode} - {originAirportName}
+                {originAirportCode} - <span className="text-wrap">{originAirportName}</span>
               </strong>
             </td>
 
@@ -90,7 +90,7 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
             </td>
 
             <td>
-              <strong>{destinationAirportCode}- {destinationAirportName}</strong>
+              <strong>{destinationAirportCode}- <span className="text-wrap">{destinationAirportName}</span></strong>
             </td>
           </tr>
 
@@ -99,19 +99,18 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
               {/* dsd */}
             </td>
             <td colSpan={3} className="text-dark">
-              <div className="sit-info d-flex justify-content-center align-items-center gap-5">
+              <div className="sit-info row justify-content-center align-items-center w-100">
                 {bookingClassDetails?.map((bcd, index) => (
-                  <div key={index} className="text-end">
-                    <p>{bcd?.cabinClassName || ''}</p>
-                  </div>
-                ))}
-                {
-                  bookingClassDetails?.map((bcd, index) => (
-                    <div key={index} className="text-start">
+                  <div key={index + new Date()} className="row">
+                    <div key={index} className="col-6 text-end">
+                      <p>{bcd?.cabinClassName || ''}</p>
+                    </div>
+
+                    <div key={index} className="col-6">
                       <p>{bcd?.numberOfTickets || 0} PAX</p>
                     </div>
-                  ))
-                }
+                  </div>
+                ))}
               </div>
             </td>
           </tr>
