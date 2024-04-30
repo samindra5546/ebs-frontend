@@ -2,11 +2,15 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 
 export default function OrderDetailsForGroupFare({
-  orderDetails = {},
-  paymentMode = 'Cash',
+  orderDetailsData = {},
   isPaid = true
 }) {
-  console.log(orderDetails);
+  const { totalSellingPrice,
+    totalDiscount,
+    netInvoiceAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    paymentMethod,} = orderDetailsData;
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
@@ -41,14 +45,14 @@ export default function OrderDetailsForGroupFare({
             <td></td>
             <td></td>
             <td className='fw-bold'>Total Selling Price</td>
-            <td className="fw-bold text-end pe-5">{54355123?.toLocaleString('en-IN')}</td>
+            <td className="fw-bold text-end pe-5">{totalSellingPrice?.toLocaleString('en-IN')}</td>
           </tr>
 
           <tr>
             <td></td>
             <td></td>
             <td>Discount</td>
-            <td className="text-end pe-5">{123?.toLocaleString('en-IN')}</td>
+            <td className="text-end pe-5">{totalDiscount?.toLocaleString('en-IN')}</td>
           </tr>
 
           <tr>
@@ -59,7 +63,7 @@ export default function OrderDetailsForGroupFare({
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
-                {66856?.toLocaleString('en-IN')}
+                {netInvoiceAmount?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>
@@ -68,13 +72,13 @@ export default function OrderDetailsForGroupFare({
             <td>
             <p className="fw-bold">Form of Payment</p>
             </td>
-            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
+            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
             <td className="pe-0">
               <p className="ps-1">Total Paid Amount</p>
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="pe-4">
-                {66856?.toLocaleString('en-IN')}
+                {totalPaidAmount?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>
@@ -87,7 +91,7 @@ export default function OrderDetailsForGroupFare({
             </td>
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold pe-4">
-                {66856?.toLocaleString('en-IN')}
+                {totalDueAmount?.toLocaleString('en-IN')}
               </p>
             </td>
           </tr>

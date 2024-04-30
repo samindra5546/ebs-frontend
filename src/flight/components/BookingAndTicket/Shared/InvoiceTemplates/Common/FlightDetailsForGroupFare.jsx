@@ -1,9 +1,20 @@
 import { Table } from "react-bootstrap";
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
-import { dateFormatter, prettyDateTime } from "../../../../../../utilities/dateFormatter";
+import { dateFormatter } from "../../../../../../utilities/dateFormatter";
 
 export default function FlightDetailsForGroupFare({flightData = {}}) {
-  const {originAirportCode, originAirportName, destinationAirportCode, destinationAirportName, journeyDate, returnDate} = flightData;
+  const {
+    originAirportCode, 
+    originAirportName,
+    originCityName,
+    destinationAirportCode, 
+    destinationAirportName,
+    destinationCityName, 
+    journeyDate, 
+    returnDate,
+    serviceDescription,
+    bookingClassDetails
+  } = flightData;
 
   return (
     <div className="table-first-cell-dashed-border flight-details-container">
@@ -15,12 +26,12 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
             </th>
             <th>
               <p className="fw-bold d-inline-flex gap-1">
-                <div>{originAirportCode || 'N/A'}</div>
-                <div className="poisition-relative arrow-container">
+                <span>{originAirportCode || 'N/A'}</span>
+                <span className="poisition-relative arrow-container">
                   <span>&#8640;</span>
                   <span className="position-absolute second-arrow d-inline-block">&#8640;</span>
-                </div>
-                <div>{destinationAirportCode || 'N/A'}</div>
+                </span>
+                <span>{destinationAirportCode || 'N/A'}</span>
               </p>
             </th>
             <th colSpan={2}>
@@ -45,9 +56,9 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
               </div>
             </td>
 
-            <td className="align-bottom">Dhaka</td>
+            <td className="align-bottom">{originCityName}</td>
             <td></td>
-            <td className="align-bottom">Dubai</td>
+            <td className="align-bottom">{destinationCityName}</td>
           </tr>
 
           <tr>
@@ -67,8 +78,7 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
 
             <td>
               <strong>
-                DAC- Shahjalal
-                International Airport
+                {originAirportCode} - {originAirportName}
               </strong>
             </td>
 
@@ -80,8 +90,7 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
             </td>
 
             <td>
-              <strong>DXB- Dubai
-                International Airport</strong>
+              <strong>{destinationAirportCode}- {destinationAirportName}</strong>
             </td>
           </tr>
 
@@ -91,15 +100,18 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
             </td>
             <td colSpan={3} className="text-dark">
               <div className="sit-info d-flex justify-content-center align-items-center gap-5">
-                <div className="item-1 text-end">
-                  <p>Economy (S)</p>
-                  <p>Premium Economy (F)</p>
-                </div>
-                
-                <div className="item-2 text-start">
-                <p>12 Infants</p>
-                <p>14 Infants</p>
-                </div>
+                {bookingClassDetails?.map((bcd, index) => (
+                  <div key={index} className="text-end">
+                    <p>{bcd?.cabinClassName || ''}</p>
+                  </div>
+                ))}
+                {
+                  bookingClassDetails?.map((bcd, index) => (
+                    <div key={index} className="text-start">
+                      <p>{bcd?.numberOfTickets || 0} PAX</p>
+                    </div>
+                  ))
+                }
               </div>
             </td>
           </tr>
@@ -110,22 +122,9 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
               <strong className="d-inline-block">Flight Info</strong>
             </td>
 
-            {/* <td colSpan={3}>
-              <div>
-                dd
-              </div>
-            </td> */}
-
             <td colSpan={3}>
               <div className="addition-flight-info">
-                <p className="p-0 m-0">
-                  Carrier: Air Astra | PNR: 005ZXX
-                </p>
-                <p className="p-0 m-0">
-                  Departing Flight: 2A-441 | Time: 08:00 - 09:05 | 12 Pax
-                </p>
-                <p className="p-0 m-0">
-                  Returning Flight: 2A-443 | Time: 08:00 - 09:05 | 14 Pax</p>
+                <p className="pre-wrap">{serviceDescription || ''}</p>
               </div>
             </td>
           </tr>

@@ -34,7 +34,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
     netInvoiceAmount: 8888888888888888,
     totalPaidAmount: 0,
     totalDueAmount: 8888888888888888,
-    paymentMethod: "",
+    paymentMethod: "Cash",
     bookingClassDetails: [
       {
         bookingId: 30452,
@@ -45,27 +45,67 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
     ]
   };
 
+  const { 
+    customerName,
+    userId, 
+    email, 
+    phone, 
+    bookingCode, 
+    originAirportCode, 
+    originAirportName, 
+    originCityName,
+    destinationAirportCode, 
+    destinationAirportName,
+    destinationCityName,
+    tripTypeName,
+    journeyDate,
+    returnDate,
+    serviceDescription,
+    bookingClassDetails,
+    totalSellingPrice,
+    totalDiscount,
+    netInvoiceAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    paymentMethod
+  } = data ?? {};
+
   const customerList = {
-    name: data?.customerName,
-    userId: data?.userId,
-    email: data?.email,
-    contactNumber: data?.phone
+    name: customerName,
+    userId,
+    email,
+    contactNumber: phone
   };
 
+  console.log({customerList});
+
   const flightData = {
-    bookingCode: data?.bookingCode,
-    originAirportCode: data?.originAirportCode,
-    originAirportName: data?.originAirportName,
-    destinationAirportCode: data?.destinationAirportCode,
-    destinationAirportName: data?.destinationAirportName,
-    tripTypeName: data?.tripTypeName,
-    journeyDate: data?.journeyDate,
-    returnDate: data?.returnDate,
+    bookingCode,
+    originAirportCode,
+    originAirportName,
+    originCityName,
+    destinationAirportCode,
+    destinationAirportName,
+    destinationCityName,
+    tripTypeName,
+    journeyDate,
+    returnDate,
+    serviceDescription,
+    bookingClassDetails
   }
 
-  // orderDetailsData = {
+  console.log({flightData});
 
-  // }
+  const orderDetailsData = {
+    totalSellingPrice,
+    totalDiscount,
+    netInvoiceAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    paymentMethod,
+  }
+
+  console.log({orderDetailsData});
 
   return (
     <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5">
@@ -114,7 +154,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
       {/* order-details */}
       <div className="break-avoid">
         <SectionHeader headerText='Order Details' />
-        <OrderDetailsForGroupFare/>
+        <OrderDetailsForGroupFare isPaid={false} orderDetailsData={orderDetailsData}/>
       </div>
 
       {/* Notice For Travellers */}

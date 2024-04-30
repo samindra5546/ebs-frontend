@@ -392,6 +392,9 @@
             p {
               color: grey;
             }
+            p.pre-wrap {
+              white-space: pre-wrap;
+            }
           }
 
           .between-lines {
