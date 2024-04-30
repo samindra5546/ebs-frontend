@@ -174,9 +174,9 @@ export const PackageTag = () => {
     });
   };
 
-  const [colorcode, textColorCode] = useWatch({
+  const [tagName, colorcode, textColorCode] = useWatch({
     control,
-    name: ['colorCode', 'textColorCode']
+    name: ['tagName', 'colorCode', 'textColorCode']
   });
 
   useEffect(() => {
@@ -292,15 +292,15 @@ export const PackageTag = () => {
                     </div>
                   </div>
                   <div className="row">
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3 row">
+                    <div className="col-lg-6">
+                      <div className=" form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-8 col-form-label"
                           htmlFor="val-colorCode">
                           Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-8">
+                        <div className="col-lg-4">
                           <input
                             type="color"
                             className="form-control"
@@ -320,12 +320,12 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-8 col-form-label"
                           htmlFor="val-textColorCode">
                           Text Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
-                        <div className="col-lg-8">
+                        <div className="col-lg-4">
                           <input
                             type="color"
                             defaultValue={'#fff'}
@@ -346,13 +346,28 @@ export const PackageTag = () => {
                           )}
                         </div>
                       </div>
+                    </div>
+                    <div className="col-lg-6">
+                      <div className="form-check px-2 card border-green-700 d-flex align-items-center justify-content-center">
+                        <button type='button'
+                          style={{
+                            background: colorcode,
+                            color: textColorCode,
+                            padding: '0.6rem 1.5rem',
+                            borderRadius: '20px'
+                          }}>
+                          {tagName || 'Preview'}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="row">
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-hajjUmrah">
                           Is Hajj/Umrah
                         </label>
-                        <div className="col-lg-6">
+                        <div className="col-lg-6 mx-lg-3">
                           <div className="form-check form-switch">
                             <input
                               id="val-hajjUmrah"
@@ -380,7 +395,7 @@ export const PackageTag = () => {
                           htmlFor="val-isActive">
                           Status
                         </label>
-                        <div className="col-lg-6">
+                        <div className="col-lg-6 mx-lg-3">
                           <div className="form-check form-switch">
                             <input
                               id="val-isActive"
@@ -400,18 +415,6 @@ export const PackageTag = () => {
                               {errors.isActive?.message}
                             </p>
                           )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Preview 
-                        </label>
-                        <div className="col-lg-6 px-2">
-                          <div className="form-check px-2">
-                            <button style={{ background : colorcode , color : textColorCode , padding : "0.6rem 1.5rem" , borderRadius : "20px"}}> hello</button>
-                          </div>
                         </div>
                       </div>
                     </div>
