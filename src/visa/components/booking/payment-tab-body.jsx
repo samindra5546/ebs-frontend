@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CustomInput } from '../../../tour/components/hook-form-components';
 import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingPaymentClaimTable } from './payment-claim-table';
@@ -42,9 +43,8 @@ const VisaBookingPaymentTabBody = ({
   return (
     <Fragment>
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Payment Claim</h4>
-        </div>
+        <AppCardHeader title="Payment Claim" />
+
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -123,3 +123,4 @@ const VisaBookingPaymentTabBody = ({
 };
 
 export default VisaBookingPaymentTabBody;
+

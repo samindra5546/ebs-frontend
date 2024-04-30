@@ -1,10 +1,11 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { TravellerStatusTable } from './TravellerStatusTable';
 import { useLocation } from 'react-router-dom';
 import CreatableSelect from 'react-select/creatable';
 import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { TravellerStatusTable } from './TravellerStatusTable';
 
 export const TravellerStatusSetup = () => {
   const { state } = useLocation();
@@ -255,15 +256,15 @@ export const TravellerStatusSetup = () => {
     setCurrentTravellerStatus(new Map(initialTravellerStatus));
   };
 
-//   const prepareMailData = () => {
-//     if (fetchedMailData) {
-//       mailData.toMail = [fetchedMailData?.toEmail];
-//       mailData.ccMail = [fetchedMailData?.ccEmail];
-//       mailData.subject = fetchedMailData?.subject;
-//       mailData.body = fetchedMailData?.body;
-//       mailData.remarks = customerRemarksRef.current.value;
-//     }
-//   };
+  //   const prepareMailData = () => {
+  //     if (fetchedMailData) {
+  //       mailData.toMail = [fetchedMailData?.toEmail];
+  //       mailData.ccMail = [fetchedMailData?.ccEmail];
+  //       mailData.subject = fetchedMailData?.subject;
+  //       mailData.body = fetchedMailData?.body;
+  //       mailData.remarks = customerRemarksRef.current.value;
+  //     }
+  //   };
 
   const handleInquiryNumberSearch = (value) => {
     if (inquiryNumbers.findIndex((item) => item.label === value) === -1) {
@@ -296,16 +297,10 @@ export const TravellerStatusSetup = () => {
 
       <div>
         <div className="row">
-          <div className="mt-2 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Traveler Wise Status Update
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Search Info</h4>
-              </div>
+              <AppCardHeader title="Search Info" />
+
               <div className="card-body">
                 <div className="row justify-content-md-center">
                   <div className="col col-6 form-group mb-3">
@@ -357,9 +352,8 @@ export const TravellerStatusSetup = () => {
 
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Visa Service Info</h4>
-              </div>
+              <AppCardHeader title="Visa Service Info" />
+
               <div className="card-body">
                 <div className="row justify-content-md-center">
                   <div className="col col-6 form-group mb-3">
@@ -420,9 +414,8 @@ export const TravellerStatusSetup = () => {
 
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Booking Customer Info</h4>
-              </div>
+              <AppCardHeader title="Booking Customer Info" />
+
               <div className="card-body">
                 <div className="row justify-content-md-center">
                   <div className="col col-6 form-group mb-3">
@@ -543,7 +536,7 @@ export const TravellerStatusSetup = () => {
               bookingId={bookingId}
               bookingStatusList={bookingStatusList}
               mailData={mailData}
-            //   prepareMailData={prepareMailData}
+              //   prepareMailData={prepareMailData}
               initialBookingStatus={initialBookingStatus}
               mailEligibleStatusCode={mailEligibleStatusCode}
               selectedInquiryNumber={selectedInquiryNumber}
@@ -561,3 +554,4 @@ export const TravellerStatusSetup = () => {
     </Fragment>
   );
 };
+

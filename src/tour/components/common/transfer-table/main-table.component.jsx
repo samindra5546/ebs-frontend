@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
+import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
 import TableEmptyMessage from '../table/TableEmptyMessage';
 import TableLoaderSkeleton from '../table/TableLoaderSkeleton';
 
@@ -27,9 +28,8 @@ export const MainTable = ({
 
   return (
     <div className="card">
-      <div className="card-header d-flex justify-content-between gap-2">
-        <h4 className="card-title">{tableTitle}</h4>
-      </div>
+      <AppCardHeader title={tableTitle} />
+
       <div className="card-body" style={{ paddingTop: '10px' }}>
         <div
           className="custom-tour-table-container"
@@ -173,3 +173,4 @@ export const MainTable = ({
     </div>
   );
 };
+

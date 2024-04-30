@@ -1,15 +1,16 @@
-import {
-  MAX_IMAGE_SIZE,
-  isValidFileType
-} from '../../../shared/utils/validation';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
-import ItineraryItem from './ItineraryItem';
-import { configs } from '../../tour-configs/config';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import {
+  MAX_IMAGE_SIZE,
+  isValidFileType
+} from '../../../shared/utils/validation';
+import { configs } from '../../tour-configs/config';
+import ItineraryItem from './ItineraryItem';
 
 const StepThree = ({
   nextStep,
@@ -168,89 +169,78 @@ const StepThree = ({
   };
 
   return (
-    <>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-        <div className="card">
-          <div className="card-body">
-            <div className="d-flex justify-content-between">
-              <div>
-                <h3>Itinerary</h3>
-              </div>
-              <div>
-                <div className=" form-check form-switch">
-                  <input
-                    style={{ marginLeft: '-20px' }}
-                    className="form-check-input"
-                    type="checkbox"
-                    role="switch"
-                    checked={isItineraryShown}
-                    onChange={checkboxHandler}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {isItineraryShown ? (
-              <div>
-                <hr />
-                {fields.length > 0 &&
-                  fields.map((item, index) => (
-                    <Fragment key={item.id}>
-                      <ItineraryItem
-                        key={item.id}
-                        control={control}
-                        register={register}
-                        setValue={setValue}
-                        totalDays={totalDays}
-                        watch={watch}
-                        itineraryElements={itineraryElements}
-                        fieldsLength={fields?.length}
-                        index={index}
-                        remove={remove}
-                        isLoadingContent={loadingContent.stepThree}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {
-                            errors.itineraries?.[index]?.itineraryContents
-                              ?.message
-                          }
-                        </p>
-                      )}
-                    </Fragment>
-                  ))}
-
-                <div className="d-flex justify-content-end">
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    onClick={() => append({ itineraryContents: [{}] })}>
-                    Add Itinerary
-                  </button>
-                </div>
-              </div>
-            ) : null}
+    <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+      <div className="card">
+        <AppCardHeader
+          className={!isItineraryShown ? 'border-bottom-0' : ''}
+          title="Itinerary">
+          <div className="form-check form-switch">
+            <input
+              style={{ marginLeft: '-20px' }}
+              className="form-check-input"
+              type="checkbox"
+              role="switch"
+              checked={isItineraryShown}
+              onChange={checkboxHandler}
+            />
           </div>
-        </div>
+        </AppCardHeader>
 
-        <div className="d-flex gap-3 float-end">
-          <Button
-            variant="outline-secondary"
-            onClick={handlePrevious}
-            className="px-5">
-            Previous
-          </Button>
+        {isItineraryShown ? (
+          <div className="card-body">
+            {fields.length > 0 &&
+              fields.map((item, index) => (
+                <Fragment key={item.id}>
+                  <ItineraryItem
+                    key={item.id}
+                    control={control}
+                    register={register}
+                    setValue={setValue}
+                    totalDays={totalDays}
+                    watch={watch}
+                    itineraryElements={itineraryElements}
+                    fieldsLength={fields?.length}
+                    index={index}
+                    remove={remove}
+                    isLoadingContent={loadingContent.stepThree}
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.itineraries?.[index]?.itineraryContents?.message}
+                    </p>
+                  )}
+                </Fragment>
+              ))}
 
-          <Button
-            variant="secondary"
-            type="submit"
-            className="px-5"
-            disabled={loadingContent?.stepThree}>
-            Continue
-          </Button>
-        </div>
-      </form>
-    </>
+            <div className="d-flex justify-content-end">
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={() => append({ itineraryContents: [{}] })}>
+                Add Itinerary
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="d-flex gap-3 float-end">
+        <Button
+          variant="outline-secondary"
+          onClick={handlePrevious}
+          className="px-5">
+          Previous
+        </Button>
+
+        <Button
+          variant="secondary"
+          type="submit"
+          className="px-5"
+          disabled={loadingContent?.stepThree}>
+          Continue
+        </Button>
+      </div>
+    </form>
   );
 };
 

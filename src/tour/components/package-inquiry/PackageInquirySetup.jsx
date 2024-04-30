@@ -4,18 +4,17 @@ import DatePicker from 'react-datepicker';
 import { Controller, useFieldArray } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
-import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import { childAgesList } from '../package-booking/staticData/staticData';
-import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { CustomDatePicker } from '../../../shared/hook-form-components';
-import FormLabel from '../../../shared/components/FormLabel';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import { childAgesList } from '../package-booking/staticData/staticData';
+import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -282,16 +281,9 @@ export const PackageInquirySetup = () => {
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="mt-2 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Package Inquiry
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Customer Information</h4>
-              </div>
+              <AppCardHeader title="Customer Information" />
               <div className="card-body">
                 <div className="row">
                   <div className="col-xl-8">
@@ -583,11 +575,11 @@ export const PackageInquirySetup = () => {
         <div className="row">
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">
-                  {isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'}
-                </h4>
-              </div>
+              <AppCardHeader
+                title={
+                  isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'
+                }
+              />
               <div className="card-body">
                 <div className="row">
                   <div className="col-xl-8">
@@ -853,7 +845,7 @@ export const PackageInquirySetup = () => {
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
+                  {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
                   type="reset"

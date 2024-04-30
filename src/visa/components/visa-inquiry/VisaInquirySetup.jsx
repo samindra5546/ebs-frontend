@@ -1,8 +1,10 @@
-import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
-import React, { Fragment, useRef, useState } from 'react';
-import useHookForm from '../../../shared/hooks/useHookForm';
+import moment from 'moment';
+import React, { useRef, useState } from 'react';
 import Select from 'react-select';
 import * as yup from 'yup';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import {
   useGetQuery,
   usePostMutation,
@@ -10,7 +12,6 @@ import {
 } from './../../../shared/api/Mutations';
 import PageTitle from './../../../shared/components/Pagetitle';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
-import moment from 'moment';
 
 export const VisaInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -334,16 +335,10 @@ export const VisaInquirySetup = () => {
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="mt-3 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: primaryColor }}>
-              Visa Service Inquiry Registration
-            </h1>
-          </div>
-          <div className="col-lg-12">
+          <div className="col">
             <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">Visa Service Inquiry Info</h4>
-              </div>
+              <AppCardHeader title="Visa Service Inquiry Registration" />
+
               <div className="card-body">
                 <div className="row">
                   <div className="col-xl-8">
@@ -667,7 +662,7 @@ export const VisaInquirySetup = () => {
             <div className="form-group">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
+                  {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
                   type="reset"
@@ -700,3 +695,4 @@ export const VisaInquirySetup = () => {
     </>
   );
 };
+

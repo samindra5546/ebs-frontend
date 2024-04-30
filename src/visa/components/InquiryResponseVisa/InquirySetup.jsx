@@ -1,22 +1,23 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
 import CustomInput from '../../../shared/hook-form-components/CustomInput';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -218,12 +219,6 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="mt-2 mb-4">
-        <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-          Visa Inquiry Request Response
-        </h1>
-      </div>
-
       <Fragment>
         <div ref={inputFormRef} />
 
@@ -231,8 +226,7 @@ const InquirySetup = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Visa Service Inquiry Info</h4>
+                <AppCardHeader title="Visa Inquiry Request Response">
                   {urlPath && (
                     <CreateOrBackToList
                       path={
@@ -243,7 +237,7 @@ const InquirySetup = () => {
                       type="list"
                     />
                   )}
-                </div>
+                </AppCardHeader>
 
                 <div className="card-body">
                   <div className="form-validation">
@@ -620,7 +614,7 @@ const InquirySetup = () => {
                                         marginRight: '5px'
                                       }}
                                       className="btn">
-                                      Save Response
+                                      Save
                                     </button>
                                   ) : (
                                     <button
@@ -696,3 +690,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+

@@ -1,10 +1,7 @@
-import FormLabel from '../common/FormLabel';
-import {
-  CustomEditor,
-  CustomInput,
-  CustomSelect
-} from '../hook-form-components/index';
 import React, { useEffect } from 'react';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../common/FormLabel';
+import { CustomInput, CustomSelect } from '../hook-form-components/index';
 import PackageImageTable from './PackageImageTable';
 
 const ItineraryItem = ({
@@ -24,17 +21,19 @@ const ItineraryItem = ({
     setValue(`itineraries.${index}.itineraryElementId`, defaultData);
   }, [itineraryElements]);
   return (
-    <section className="card shadow-sm rounded my-5">
-      <div className="d-flex justify-content-between align-items-center p-2">
-        <h3>Itinerary {index + 1 < 10 ? `0${index + 1}` : index + 1}</h3>
+    <section className={`card shadow-sm rounded ${index ? 'my-5' : 'mb-5'}`}>
+      <AppCardHeader
+        className="p-3"
+        title={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}>
         <button
           className="btn btn-danger"
           disabled={fieldsLength === 1}
           onClick={() => remove(index)}>
           <i className="fa fa-trash"></i>
         </button>
-      </div>
-      <div className="p-2">
+      </AppCardHeader>
+
+      <div className="card-body p-3 mt-3">
         <div className="row mb-3">
           <div className="col-lg-6">
             <CustomSelect
@@ -54,7 +53,7 @@ const ItineraryItem = ({
               name={`itineraries.${index}.itineraryTitle`}
               control={control}
               placeholder="Enter Tour Code"
-              label="Itinerary Tittle"
+              label="Itinerary Title"
               isRequired
             />
           </div>
@@ -115,7 +114,7 @@ const ItineraryItem = ({
           conditions={{ rows: 2 }}
         />
       </div>
-      <div className="mt-5 relative">
+      <div className="mt-4 relative">
         {isLoadingContent && (
           <div
             className="absolute top-1 left-0 w-100 h-100 text-white"
