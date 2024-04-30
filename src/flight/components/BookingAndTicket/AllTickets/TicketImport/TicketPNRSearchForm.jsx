@@ -2,9 +2,11 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 
 const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
+  const { state: routerState } = useLocation();
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
   ]);
@@ -23,7 +25,11 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
 
   const { control, handleSubmit } = useForm({
     mode: 'all',
-    resolver: yupResolver(ticketInfoQuery_schema)
+    resolver: yupResolver(ticketInfoQuery_schema),
+    defaultValues: {
+      SupplierPnr: routerState?.supplierPnr,
+      SupplierId: routerState?.supplierId
+    }
   });
 
   const handleSearchSubmit = (data) => {
