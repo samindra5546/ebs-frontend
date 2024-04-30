@@ -1,149 +1,124 @@
 import React from 'react';
-import { Table } from 'react-bootstrap';
-import InvoiceCustomerInfo from './InvoicePreviewFragments/InvoiceCustomerInfo';
-import InvoiceHeaderInfo from './InvoicePreviewFragments/InvoiceHeaderInfo';
+import FirstTripLogo from '../../../../images/ticket/FirstTrip_Ticket_Logo.png';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
+import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
+import NoticeForTravellers from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
+import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
 const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
+  const data = {
+    bookingId: 30452,
+    bookingCode: "GF250420240RLIK",
+    bookingDate: "2024-04-25T12:16:56.85694Z",
+    customerName: "Omar Faruque Shamim",
+    userId: "FT-00020120",
+    email: "omar.shamim@technonext.com",
+    phone: "1740210517",
+    tripTypeName: "RoundTrip",
+    originCountryName: "Bangladesh",
+    destinationCountryName: "United States",
+    originAirportCode: "DAC",
+    originAirportName: "Hazrat Shahjalal International Airport",
+    destinationAirportCode: "JFK",
+    destinationAirportName: "John F Kennedy Intl",
+    originCityName: "Dhaka",
+    destinationCityName: "New York",
+    journeyDate: "2024-04-30T11:44:09Z",
+    returnDate: "2024-05-10T11:48:24Z",
+    serviceDescription: "3 Adult Passenger's",
+    numberOfTravelers: 3,
+    totalSellingPrice: 10000000000000000,
+    totalDiscount: 1111111111111111,
+    netInvoiceAmount: 8888888888888888,
+    totalPaidAmount: 0,
+    totalDueAmount: 8888888888888888,
+    paymentMethod: "Online",
+    bookingClassDetails: [
+      {
+        bookingId: 30452,
+        cabinClassId: 1,
+        cabinClassName: "Economy",
+        numberOfTickets: 3
+      }
+    ]
+  };
+
+  const {
+    customerName,
+    userId,
+    email,
+    phone,
+    totalSellingPrice,
+    totalDiscount,
+    netInvoiceAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    paymentMethod
+  } = data ?? {};
+
+  const customerList = {
+    name: customerName,
+    userId,
+    email,
+    contactNumber: phone
+  };
+
+  const orderDetailsData = {
+    totalSellingPrice,
+    totalDiscount,
+    netInvoiceAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    paymentMethod,
+  }
+
   return (
-    <div className="py-3 ticket-invoice-container px-3">
-      <InvoiceHeaderInfo invoiceData={invoiceData} />
-
-      <div className="ticket-dash-line"></div>
-
-      <div>
-        <button className="common-button">Customer Info</button>
-      </div>
-
-      <InvoiceCustomerInfo invoiceData={invoiceData} />
-
-      <div className="ticket-dash-line"></div>
-
-      <div>
-        <button className="common-button">Cost Components</button>
-      </div>
-
-      <div className="mt-3 fare-table-container">
-        <div className="row">
-          <div className="col-md-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
-            <Table borderless>
-              <thead>
-                <tr>
-                  <th>
-                    <b>Item:</b>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Greetings Processing</td>
-                </tr>
-              </tbody>
-            </Table>
+    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5">
+      {/* page title section */}
+      <div className="row">
+        <div className="col-6 d-flex flex-column justify-content-between align-items-start">
+          <div className="brand-logo-container">
+            <img className="w-100" src={FirstTripLogo} alt="brand-logo" />
           </div>
+          <table className="mt-3">
+            <tbody>
+              <tr>
+                <td className="fw-bold">Booking ID</td>
+                <td className="ps-3">{(invoiceData?.bookingId ?? 30452) || 'N/A'}</td>
+              </tr>
+              <tr>
+                <td className="fw-bold">Date</td>
+                <td className="ps-3">
+                  {prettyDateTime(invoiceData?.bookingDate ?? '2024-04-25T12:16:56.85694Z', true)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-          <div className="col-md-8">
-            <Table borderless>
-              <thead>
-                <tr>
-                  <th className="text-center">
-                    <b>Item Description</b>
-                  </th>
-                  <th className="text-end">
-                    <b>Total (৳)</b>
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr>
-                  <td>
-                    <p className="m-0 mb-1">Request ID INVFLA2307070068</p>
-                    <p className="m-0 mb-1">
-                      Multiple Greetings - United Arab Emirates
-                    </p>
-                    <p className="m-0 mb-1">2 Adults, 1 Child</p>
-                  </td>
-                  <td>
-                    <p className="m-0 text-end">
-                      {'110000'.toLocaleString('en-IN') ?? 0}
-                    </p>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td></td>
-                  <td className="fare-table-header right-only d-flex justify-content-between">
-                    <p className="m-0">Sub Total</p>
-                    <p className="m-0 text-center">
-                      {'110000'.toLocaleString('en-IN') ?? 0}
-                    </p>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td></td>
-                  <td className="d-flex justify-content-between">
-                    <p className="m-0">Discount</p>
-                    <p className="m-0 text-center">
-                      {'110000'.toLocaleString('en-IN') ?? 0}
-                    </p>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td></td>
-                  <td className="fare-table-header right-only d-flex justify-content-between">
-                    <p className="m-0">Grand Total</p>
-                    <p className="m-0 text-center">
-                      {'110000'.toLocaleString('en-IN') ?? 0}
-                    </p>
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
+        <div className="col-6 d-flex flex-column justify-content-between align-items-end">
+            <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
+              www.firsttrip.com
+            </a>
+            <h3 className="fw-bold text-accent">Meet and Greet</h3>
           </div>
-        </div>
       </div>
 
-      <div className="ticket-invoice-container">
-        <div className="mt-4 break-avoid">
-          <p className="notice-header ps-4">Terms & Conditions:</p>
-        </div>
-
-        <div className="mt-2 break-avoid d-flex">
-          <p className="notice-text ps-4">-</p>
-          <p className="notice-text ps-2">
-            Flight and Package prices are subjected to availability.
-          </p>
-        </div>
-        <div className="mt-2 break-avoid d-flex">
-          <p className="notice-text ps-4">-</p>
-          <p className="notice-text ps-2">
-            Air India (the selected carrier may require you to self-check in the
-            luggage during transit.)
-          </p>
-        </div>
-        <div className="mt-2 break-avoid d-flex">
-          <p className="notice-text ps-4">-</p>
-          <p className="notice-text ps-2">
-            Rate quoted is subject to change in review of fluctuating exchange
-            rate
-          </p>
-        </div>
-        <div className="mt-2 break-avoid d-flex">
-          <p className="notice-text ps-4">-</p>
-          <p className="notice-text ps-2">
-            We are not holding any reservations for air seats & hotel rooms etc.
-          </p>
-        </div>
-        <div className="mt-2 break-avoid d-flex">
-          <p className="notice-text ps-4">-</p>
-          <p className="notice-text ps-2">
-            FirstTrip Ltd. reserves the right to change any of the above details
-            if deemed necessary without prior notice
-          </p>
-        </div>
+      {/* customer-details */}
+      <div className="break-avoid">
+        <SectionHeader headerText="Customer Details" />
+        <ContactUser contactUser={customerList} />
       </div>
+
+      {/* order-details */}
+      <div className="break-avoid">
+        <SectionHeader headerText='Order Details' />
+        <OrderDetailsForMeetNGreet isPaid={true} orderDetailsData={orderDetailsData}/>
+      </div>
+
+      {/* Notice For Travellers */}
+        <NoticeForTravellers />
     </div>
   );
 };

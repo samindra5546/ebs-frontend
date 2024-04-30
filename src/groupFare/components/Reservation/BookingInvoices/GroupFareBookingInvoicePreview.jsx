@@ -77,8 +77,6 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
     contactNumber: phone
   };
 
-  console.log({customerList});
-
   const flightData = {
     bookingCode,
     originAirportCode,
@@ -94,8 +92,6 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
     bookingClassDetails
   }
 
-  console.log({flightData});
-
   const orderDetailsData = {
     totalSellingPrice,
     totalDiscount,
@@ -104,8 +100,6 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
     totalDueAmount,
     paymentMethod,
   }
-
-  console.log({orderDetailsData});
 
   return (
     <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5">
