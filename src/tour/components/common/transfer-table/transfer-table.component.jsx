@@ -133,12 +133,13 @@ export const TransferTable = ({
             onClick={() => {
               onSubmit(secondaryList);
             }}
-            className="btn btn-success shadow btn-sm sharp me-1"
+            className="btn btn-secondary shadow btn-sm sharp me-1"
             disabled={submitLoading || !submitValid}>
-            Submit
+            Save
           </button>
         </div>
       </div>
     </div>
   );
 };
+

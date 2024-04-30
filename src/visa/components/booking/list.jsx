@@ -18,6 +18,7 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import moment from 'moment';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -125,7 +126,12 @@ const VisaBookingList = () => {
       formData.customerName = data?.customerName?.name;
     if (data?.fromDate)
       formData.fromDate = new Date(data?.fromDate).toISOString();
-    if (data?.toDate) formData.toDate = new Date(data?.toDate).toISOString();
+
+    if (data?.toDate)
+      formData.toDate = new Date(
+        moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+      );
+
     if (data?.status) formData.paymentStatus = data?.status;
     if (
       typeof data?.isBookingDate === 'boolean' &&

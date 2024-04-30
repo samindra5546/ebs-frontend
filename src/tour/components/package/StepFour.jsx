@@ -3,12 +3,12 @@ import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
 import * as yup from 'yup';
-import { configs } from '../../tour-configs/config';
 import {
   useGetQuery,
   usePostMutation,
   usePutFormData
 } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomAmountInput,
@@ -17,6 +17,7 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import { configs } from '../../tour-configs/config';
 
 const dateFormat = 'YYYY-MM-DD';
 
@@ -434,12 +435,11 @@ const StepFour = ({
       <form
         className="form-valide"
         onSubmit={handleSubmit(onSubmit)}
-        // Update by Shourov. noValidate disables browser validation, so fraction inputs get accepted by the browser.
         noValidate>
         <div className="card">
+          <AppCardHeader title="Policy Setup" />
+
           <div className="card-body">
-            <h4 className="mt-3 fw-bold fs-3">Policy Setup</h4>
-            <hr />
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomSelect
@@ -507,9 +507,8 @@ const StepFour = ({
               <div className="row justify-content-end">
                 <div className="offset-lg-5 col-lg-5 card border p-3"> */}
         <div className="card">
-          <div className="card-header">
-            <h4 className="card-title">Payment Details</h4>
-          </div>
+          <AppCardHeader title="Payment Details" />
+
           <div className="card-body">
             <div
               className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
@@ -719,11 +718,10 @@ const StepFour = ({
             {packageId ? 'Update' : 'Confirm'}
           </Button>
         </div>
-        {/* </div>
-        </div> */}
       </form>
     </>
   );
 };
 
 export default StepFour;
+

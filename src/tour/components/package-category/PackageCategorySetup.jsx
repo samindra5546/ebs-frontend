@@ -1,15 +1,16 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import * as yup from 'yup';
 import { useLocation, useNavigate } from 'react-router-dom';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import * as yup from 'yup';
 import {
   useGetQuery,
   usePostMutation,
   usePutFormData
 } from '../../../shared/api/Mutations';
-import useHookForm from '../../../shared/hooks/useHookForm';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageImageDropZone } from './PackageImageDropZone';
 
 export const PackageCategorySetup = () => {
@@ -238,9 +239,7 @@ export const PackageCategorySetup = () => {
         }
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Package Category Setup</h2>
-
+      <div className="d-flex justify-content-end align-items-center p-1">
         <CreateOrBackToList
           path={'/package-category-list'}
           type={'list'}
@@ -251,6 +250,10 @@ export const PackageCategorySetup = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
+            <AppCardHeader
+              title={`${packageCategoryId ? 'Update' : 'Create'} Package Category`}
+            />
+
             <div className="card-body">
               <div className="form-validation">
                 <form
@@ -362,16 +365,14 @@ export const PackageCategorySetup = () => {
                           {!packageCategoryId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-secondary"
                               disabled={addPackageCategoryLoading}>
-                              {addPackageCategoryLoading
-                                ? `Saving...`
-                                : 'Save Category'}
+                              {addPackageCategoryLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-secondary"
                               disabled={packageCategoryUpdateLoading}>
                               {packageCategoryUpdateLoading
                                 ? 'Updating...'
@@ -435,3 +436,4 @@ export const PackageCategorySetup = () => {
     </Fragment>
   );
 };
+

@@ -3,18 +3,18 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutFormData
+} from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutFormData,
-  usePutMutation
-} from '../../../shared/api/Mutations';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -46,9 +46,12 @@ export const LocationSetup = () => {
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutFormData({apiEndPoint : `/locations/${locationSetupId}`, options:{
-      onSuccess: (data) => {}
-    }});
+    usePutFormData({
+      apiEndPoint: `/locations/${locationSetupId}`,
+      options: {
+        onSuccess: (data) => {}
+      }
+    });
 
   const { data: tagIdentifierResponse, refetch } = useGetQuery(
     ['tag_identifier'],
@@ -346,9 +349,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Location Setup</h2>
-
+      <div className="d-flex justify-content-end align-items-center p-1">
         <CreateOrBackToList path="/location-list" type={'list'} />
       </div>
 
@@ -359,11 +360,9 @@ export const LocationSetup = () => {
           <div className="row">
             <div className="col-lg-12">
               <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">
-                    {locationSetupId ? 'Update' : 'Create'} Location Info
-                  </h4>
-                </div>
+                <AppCardHeader
+                  title={`${locationSetupId ? 'Update' : 'Create'} Location Info`}
+                />
 
                 <div className="card-body">
                   <div className="form-validation">
@@ -685,11 +684,10 @@ export const LocationSetup = () => {
               <CustomLoader />
             ) : (
               <Fragment>
-                <div className="card-header">
-                  <h4 className="card-title">
-                    {locationSetupId ? 'Update' : 'Upload'} Location Image
-                  </h4>
-                </div>
+                <AppCardHeader
+                  title={`${locationSetupId ? 'Update' : 'Upload'} Location Image`}
+                />
+
                 <div className="py-2 px-4">
                   <LocationImageTable
                     register={register}
@@ -710,11 +708,8 @@ export const LocationSetup = () => {
           <div ref={inputFormRef} />
 
           <div className="card">
-            <div className="card-header">
-              <h4 className="fs-3 fst-normal">
-                {locationSetupId ? 'Update' : 'Create'} Point of Interest
-              </h4>
-
+            <AppCardHeader
+              title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
               <div className="form-check form-switch">
                 <input
                   onChange={poiToggleHandler}
@@ -725,7 +720,7 @@ export const LocationSetup = () => {
                   checked={togglePointOfInterest}
                 />
               </div>
-            </div>
+            </AppCardHeader>
 
             {/* fragment for points of interest */}
 
@@ -758,7 +753,7 @@ export const LocationSetup = () => {
                 type="submit"
                 className="btn"
                 style={{ backgroundColor: '#362465', color: 'white' }}>
-                Save Location
+                Save
               </button>
             ) : (
               <button
@@ -794,3 +789,4 @@ export const LocationSetup = () => {
     </>
   );
 };
+

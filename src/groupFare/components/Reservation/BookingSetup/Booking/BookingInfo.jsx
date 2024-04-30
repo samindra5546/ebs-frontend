@@ -17,16 +17,6 @@ const BookingInfo = ({ control }) => {
     '/api/Common/DropdownForAirports'
   ]);
 
-  const { data: { data: cabinClasses = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForCabinClasses'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonDropdown/DropdownForCabinClasses'
-      );
-      return data;
-    }
-  );
-
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
   ]);
@@ -100,15 +90,6 @@ const BookingInfo = ({ control }) => {
       inputProps: {
         options: airports,
         valueKey: 'code'
-      }
-    },
-    {
-      name: 'cabinClassId',
-      label: 'Class',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: cabinClasses
       }
     },
     {
