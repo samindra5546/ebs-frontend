@@ -103,7 +103,7 @@ const GreetingsInquiryRequestResponse = () => {
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    '/api/Common/DropdownForAirports'
+    '/api/Common/GetDropdownForMappedAirports'
   ]);
 
   const formInputs = [
