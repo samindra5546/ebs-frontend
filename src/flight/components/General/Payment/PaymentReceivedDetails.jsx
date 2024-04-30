@@ -10,7 +10,6 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import { saveConfirmation } from '../../../helpers/swalConfirmations';
@@ -102,8 +101,8 @@ const PaymentReceivedDetails = ({
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        defaultValue: getCurrentDate(),
-        max: getCurrentDate(),
+        defaultValue: new Date(),
+        max: new Date(),
         min: minPaymentDate
       }
     },

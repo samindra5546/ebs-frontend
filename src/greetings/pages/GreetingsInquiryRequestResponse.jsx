@@ -17,8 +17,6 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
-  getCurrentDate,
-  getCurrentDateTime,
   getCurrentUTCMinDate,
   prettyDateTime
 } from '../../utilities/dateFormatter';
@@ -106,6 +104,8 @@ const GreetingsInquiryRequestResponse = () => {
     '/api/Common/GetDropdownForMappedAirports'
   ]);
 
+  const flightFormDate = watch('inquiryRegistration.flightDate');
+
   const formInputs = [
     {
       name: 'inquiryRegistration.customerName',
@@ -141,12 +141,12 @@ const GreetingsInquiryRequestResponse = () => {
     {
       name: 'inquiryRegistration.flightDate',
       label: 'Flight Date',
+      controller: DatePickerController,
       required: true,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
-      },
-      controller: DatePickerController
+        min: new Date()
+      }
     },
     {
       name: 'inquiryRegistration.airportCode',
@@ -173,8 +173,10 @@ const GreetingsInquiryRequestResponse = () => {
         watch('inquiryResponse.inquiryStatus') !== `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
-        min: getCurrentDateTime(),
-        max: watch('inquiryRegistration.flightDate'),
+        min: new Date(),
+        max: flightFormDate
+          ? new Date(flightFormDate).setHours(23, 59, 59)
+          : null,
         readOnly:
           watch('inquiryResponse.inquiryStatus') === `${INQUIRY_CLOSED_STATUS}`
       }

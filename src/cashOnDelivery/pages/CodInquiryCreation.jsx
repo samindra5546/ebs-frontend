@@ -10,7 +10,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { getCurrentDate, prettyDateTime } from '../../utilities/dateFormatter';
+import { prettyDateTime } from '../../utilities/dateFormatter';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useCodCreate from '../hooks/useCodCreate';
@@ -157,7 +157,7 @@ const CodInquiryCreation = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: new Date()
       }
     },
     {
