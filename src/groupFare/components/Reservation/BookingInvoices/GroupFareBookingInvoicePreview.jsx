@@ -13,7 +13,8 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     userId, 
     email, 
     phone, 
-    bookingCode, 
+    bookingCode,
+    bookingDate,
     originAirportCode, 
     originAirportName, 
     originCityName,
@@ -76,12 +77,12 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
             <tbody>
               <tr>
                 <td className="fw-bold">Booking ID</td>
-                <td className="ps-3">{(invoiceData?.bookingId ?? 30452) || 'N/A'}</td>
+                <td className="ps-3">{bookingCode || 'N/A'}</td>
               </tr>
               <tr>
                 <td className="fw-bold">Date</td>
                 <td className="ps-3">
-                  {prettyDateTime(invoiceData?.bookingDate ?? '2024-04-25T12:16:56.85694Z', true)}
+                  {prettyDateTime(bookingDate, true)}
                 </td>
               </tr>
             </tbody>
