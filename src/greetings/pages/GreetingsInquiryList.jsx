@@ -148,11 +148,17 @@ const GreetingsInquiryList = () => {
     },
     {
       name: 'FromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date()
+      }
     },
     {
       name: 'ToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
     },
     {
       name: 'InquiryStatus',
