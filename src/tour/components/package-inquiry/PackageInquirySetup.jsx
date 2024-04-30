@@ -81,7 +81,7 @@ export const PackageInquirySetup = () => {
         .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
-      journeyDate: yup.string().required('Date is required'),
+      journeyDate: yup.date().required('Date is required'),
       inquiryType: yup.string().trim(),
       packageId: yup
         .string()
@@ -185,6 +185,7 @@ export const PackageInquirySetup = () => {
     }
   );
 
+  console.log({ errors });
   const onSubmit = (data) => {
     if (inquiryType === '2') {
       data.locationId = locationId;
@@ -584,12 +585,19 @@ export const PackageInquirySetup = () => {
                   <div className="col-xl-8">
                     {isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="packageId"
+                            required
+                            title="Package Name/Code"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="packageId">
                           Package Name/Code
                           <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <Select
                             ref={selectRef}
@@ -619,11 +627,14 @@ export const PackageInquirySetup = () => {
                     )}
 
                     <div className="form-group mb-3 row">
-                      <label
+                      <div className="col-lg-4">
+                        <FormLabel id="inquiryNumber" title="Inquiry ID" />
+                      </div>
+                      {/* <label
                         className="col-lg-4 col-form-label"
                         htmlFor="inquiryNumber">
                         Inquiry ID
-                      </label>
+                      </label> */}
                       <div className="col-lg-8">
                         <input
                           ref={inquiryNumberRef}
@@ -639,12 +650,19 @@ export const PackageInquirySetup = () => {
 
                     {isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="locationId"
+                            required
+                            title="Location"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="locationId">
                           Location
                           <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -661,7 +679,19 @@ export const PackageInquirySetup = () => {
                       </div>
                     )}
 
-                    <div className="form-group mb-3 row">
+                    <div className="mb-3">
+                      <CustomDatePicker
+                        control={control}
+                        name="journeyDate"
+                        format="dd-MMM-yyyy"
+                        isRequired
+                        label="When you want to go"
+                        otherProps={{ style: { width: '100%' } }}
+                        separator="center"
+                      />
+                    </div>
+
+                    {/* <div className="form-group mb-3 row">
                       <label
                         className="col-lg-4 col-form-label"
                         htmlFor="journeyDate">
@@ -673,17 +703,18 @@ export const PackageInquirySetup = () => {
                           <Controller
                             control={control}
                             name="journeyDate"
-                            render={({ field, fieldState: { error } }) => (
+                            render={({ field }) => (
                               <DatePicker
                                 {...field}
                                 autoComplete="off"
                                 isClearable={false}
                                 showPopperArrow={false}
-                                selected={selectedJourneyDate}
+                                selected={field.value}
                                 minDate={new Date()}
                                 onChange={(date) => {
-                                  clearErrors('journeyDate');
-                                  setValue('journeyDate', date);
+                                  // clearErrors('journeyDate');
+                                  field.onChange(date);
+                                  // setValue('journeyDate', date);
                                   setSelectedJourneyDate(date);
                                 }}
                                 wrapperClassName="d-block"
@@ -713,15 +744,22 @@ export const PackageInquirySetup = () => {
                           </p>
                         )}
                       </div>
-                    </div>
+                    </div> */}
 
                     {!isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="journeySource"
+                            required
+                            title="Where you leaving from"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="journeySource">
                           Where you leaving from
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -740,12 +778,19 @@ export const PackageInquirySetup = () => {
 
                     {!isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
-                        <label
+                        <div className="col-lg-4">
+                          <FormLabel
+                            id="journeyDestination"
+                            required
+                            title="Location"
+                          />
+                        </div>
+                        {/* <label
                           className="col-lg-4 col-form-label"
                           htmlFor="journeyDestination">
                           Location
                           <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        </label> */}
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -763,11 +808,17 @@ export const PackageInquirySetup = () => {
                     )}
 
                     <div className="form-group mb-3 row">
-                      <label
+                      <div className="col-lg-4">
+                        <FormLabel
+                          id="customerNeed"
+                          title="Customer need in brief"
+                        />
+                      </div>
+                      {/* <label
                         className="col-lg-4 col-form-label"
                         htmlFor="customerNeed">
                         Customer need in brief
-                      </label>
+                      </label> */}
                       <div className="col-lg-8">
                         <textarea
                           type="text"
