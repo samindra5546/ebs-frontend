@@ -203,7 +203,9 @@ const VisaInquiryList = () => {
       ? (params.status = data?.status?.map((item) => item?.value))
       : (params.status = null);
     data?.fromDate
-      ? (params.startDate = new Date(data?.fromDate).toISOString())
+      ? (params.startDate = new Date(
+          moment(data?.fromDate).startOf('day').toISOString()
+        ))
       : (params.startDate = null);
     data?.toDate
       ? (params.endDate = new Date(
