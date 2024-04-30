@@ -347,9 +347,12 @@ export const PackageTag = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-lg-6">
-                      <div className="form-check px-2 card border-green-700 d-flex align-items-center justify-content-center">
-                        <button type='button'
+                    <div className="col-lg-3 offset-1 d-flex flex-column justify-content-center">
+                      <div
+                        style={{ border: '1px solid #9568FF' }}
+                        className=" px-2 card m-0 d-flex align-items-center justify-content-center">
+                        <button
+                          type="button"
                           style={{
                             background: colorcode,
                             color: textColorCode,
@@ -359,6 +362,7 @@ export const PackageTag = () => {
                           {tagName || 'Preview'}
                         </button>
                       </div>
+                      <span className="m-auto">Preview Tag</span>
                     </div>
                     <div className="row">
                       <div className="form-group mb-3 row align-items-center">
