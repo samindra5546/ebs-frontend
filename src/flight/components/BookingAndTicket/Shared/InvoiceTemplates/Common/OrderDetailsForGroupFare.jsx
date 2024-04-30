@@ -31,27 +31,29 @@ export default function OrderDetailsForGroupFare({
             </td>
             <td></td>
             <td></td>
-            <td className="text-end pe-5 colored-refund-text"></td>
+            <td className="fw-bold text-end pe-5">{totalSellingPrice?.toLocaleString('en-IN')}</td>
           </tr>
 
-          <tr>
+          {/* <tr>
             <td></td>
             <td></td>
             <td></td>
             <td className="text-end pe-5"></td>
-          </tr>
+          </tr> */}
 
-          <tr>
+          {/* <tr>
             <td></td>
             <td></td>
             <td className='fw-bold'>Total Selling Price</td>
             <td className="fw-bold text-end pe-5">{totalSellingPrice?.toLocaleString('en-IN')}</td>
-          </tr>
+          </tr> */}
 
           <tr>
             <td></td>
             <td></td>
-            <td>Discount</td>
+            <td className="pe-0">
+              <p className="ps-1">Discount</p>
+            </td>
             <td className="text-end pe-5">{totalDiscount?.toLocaleString('en-IN')}</td>
           </tr>
 
