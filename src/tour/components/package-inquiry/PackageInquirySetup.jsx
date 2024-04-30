@@ -1,7 +1,6 @@
 import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
-import DatePicker from 'react-datepicker';
-import { Controller, useFieldArray } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import {
@@ -10,7 +9,9 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
