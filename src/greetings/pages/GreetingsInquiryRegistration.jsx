@@ -20,7 +20,7 @@ const GreetingsInquiryRegistration = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    '/api/Common/DropdownForAirports'
+    '/api/Common/GetDropdownForMappedAirports'
   ]);
 
   const inquiryCreationSchema = yup
