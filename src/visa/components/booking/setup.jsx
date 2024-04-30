@@ -862,12 +862,6 @@ const VisaBookingSetup = () => {
                       }}
                       isFormattedValue
                     />
-
-                    <DevTool
-                      control={control}
-                      placement="bottom-left"
-                      styles={{ zIndex: 5695665555 }}
-                    />
                   </div>
                 </div>
               </div>
