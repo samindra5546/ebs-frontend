@@ -17,11 +17,22 @@ import {
 } from '../utils/routePathName';
 import { useUserContext } from '../../context/UserProvider';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
-import { BsEyeFill } from 'react-icons/bs';
+import { BsEyeFill, BsFiletypePdf } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import styles from '../../accounting/pages/chequeManagement/common.module.css';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
+
+//pdfMake
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../helpers/vfs_fonts';
+import getDefinition from '../helpers/pdfDocumentDefinition';
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
 
@@ -38,7 +49,7 @@ const STATUS_CODE = {
 
 function RequisitionDashboard() {
   const { userData } = useUserContext();
-  const {id: userId, email: userEmail} = userData ?? {}
+  const { id: userId, email: userEmail } = userData ?? {};
 
   // states
   const [searchLayout, setSearchLayout] = useState(false);
@@ -73,26 +84,33 @@ function RequisitionDashboard() {
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
-      if ((searchStatus?.statusCode === STATUS_CODE_REF?.sendForApproval) && (searchStatus?.statusName === STATUS_NAME_REF?.notified)) {
-        return `&status=${searchStatus?.statusCode}&NotifyTo=${userEmail}`
-        // pending checking 
-      } else if ((STATUS_CODE_REF?.sendForApproval === 5) && searchStatus?.statusName === STATUS_NAME_REF?.pending) {
-        return `&status=5&ApprovedBy=${userId}`
+      if (
+        searchStatus?.statusCode === STATUS_CODE_REF?.sendForApproval &&
+        searchStatus?.statusName === STATUS_NAME_REF?.notified
+      ) {
+        return `&status=${searchStatus?.statusCode}&NotifyTo=${userEmail}`;
+        // pending checking
+      } else if (
+        STATUS_CODE_REF?.sendForApproval === 5 &&
+        searchStatus?.statusName === STATUS_NAME_REF?.pending
+      ) {
+        return `&status=5&ApprovedBy=${userId}`;
       }
 
-      return `&status=${searchStatus?.statusCode}&CreatedBy=${userId}`
+      return `&status=${searchStatus?.statusCode}&CreatedBy=${userId}`;
     }
 
-    return `&CreatedBy=${userId}`
-  }
+    return `&CreatedBy=${userId}`;
+  };
 
   const {
     data: allRequisitionData,
     isLoading: loadingRequisionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${(isSearching || searchStatus?.statusCode) ? searchPage : pageNo
-      }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
+      isSearching || searchStatus?.statusCode ? searchPage : pageNo
+    }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues
   });
 
@@ -236,6 +254,25 @@ function RequisitionDashboard() {
     }
   ];
 
+  const printPDF = (content, fileName) => {
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
+
+  const convertToString = (data) => {
+    const concatenatedLabels = data?.reduce(
+      (accumulator, currentValue, index) => {
+        if (index !== 0) {
+          accumulator += ',\n ';
+        }
+        return accumulator + `${currentValue?.name} <${currentValue?.email}>`;
+      },
+      ''
+    );
+    return concatenatedLabels;
+  };
+
   // actions
   const actionIcons = [
     {
@@ -301,6 +338,43 @@ function RequisitionDashboard() {
       handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
       bgColor: 'btn-info',
       tooltip: 'View',
+      isShow: () => true
+    },
+    {
+      icon: <BsFiletypePdf size={16} />,
+      handler: (item) => {
+        const selectedNotifyList = item?.notifyTo?.split(',');
+        const _selectedNotifyList = userDropdownData?.data?.filter((user) => {
+          if (selectedNotifyList?.includes(user?.email)) {
+            return user;
+          }
+        });
+
+        const selectedApprovedByList = userDropdownData?.data?.filter(
+          (user) => {
+            if (
+              item?.requisitionApprovers?.some(
+                (ap) => ap?.approverId === user?.id
+              )
+            ) {
+              return user;
+            }
+          }
+        );
+
+        const modifiedApproversAndNotify = {
+          ...item,
+          notifyTo: convertToString(_selectedNotifyList),
+          approvedBy: convertToString(selectedApprovedByList)
+        };
+
+        printPDF(
+          getDefinition(modifiedApproversAndNotify),
+          `Requisition Details_${item.requisitionCode ?? ''}`
+        );
+      },
+      bgColor: 'btn-success',
+      tooltip: 'PDF',
       isShow: () => true
     }
   ];
