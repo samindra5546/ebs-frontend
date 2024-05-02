@@ -24,8 +24,8 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
     .required('Name is required')
     .max(200, 'Name can not be more than 200 characters'),
   suppliers: yup.array().min(1, 'Suppliers are required'),
-  tripTypes: yup.array().notRequired(),
-  cabinClasses: yup.array().notRequired(),
+  tripTypes: yup.array().min(1, 'Trip types are required'),
+  cabinClasses: yup.array().min(1, 'Cabin classes are required'),
   airlineFlag: yup
     .string()
     .oneOf(FLAG_TYPES)

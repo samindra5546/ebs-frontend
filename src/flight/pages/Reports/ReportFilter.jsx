@@ -28,7 +28,7 @@ const ReportFilter = ({
         return moment(value).isSameOrBefore(moment(), 'day');
       })
       .transform((value) =>
-        moment(value).format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+        moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
       ),
     toDate: yup
       .string()
@@ -42,7 +42,7 @@ const ReportFilter = ({
         }
       )
       .transform((value) =>
-        moment(value).format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+        moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
       )
   });
 

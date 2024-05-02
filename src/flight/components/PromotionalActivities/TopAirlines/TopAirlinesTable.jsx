@@ -4,13 +4,13 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import TopAirlinesDraggableItem from './TopAirlinesDraggableItem';
 
@@ -23,28 +23,22 @@ const TopAirlinesTable = ({
   reset,
   setTopAirlineId
 }) => {
-  const [airlineId, setAirlineId] = useState('');
-
   // Delete mutation
-  const { mutate: airlineDeleteMutation } = useMutation(
-    () => flightAPI.delete(`/api/TopAirline/Delete/${airlineId}`),
-    {
-      onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
-        refetch();
-        reset();
-        setTopAirlineId(null);
-      },
-      onError: handleOnErrorValidationMessage
+  const { mutate: airlineDeleteMutation } = useFlightDelete({
+    endpoint: '/api/TopAirline/Delete',
+    onSuccess: (response) => {
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
+      refetch();
+      reset();
+      setTopAirlineId(null);
     }
-  );
+  });
 
   const topAirlineDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setAirlineId(id);
-          airlineDeleteMutation();
+          airlineDeleteMutation(id);
         }
       });
     }
