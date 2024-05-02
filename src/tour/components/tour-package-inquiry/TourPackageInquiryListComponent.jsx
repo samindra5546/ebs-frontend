@@ -231,6 +231,8 @@ const TourPackageInquiryListComponent = () => {
       }
     }
   );
+
+  //TODO:: change dateTime to date only
   const onSubmit = (data) => {
     const params = {};
     data?.inquiryNumber && data?.inquiryNumber?.length > 0
