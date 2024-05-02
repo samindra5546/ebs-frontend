@@ -286,14 +286,15 @@ const getDefinition = (apiData) => {
   const headerSection = {
     fontSize: 8,
     table: {
-      widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'],
+      widths: ['*', '*', 'auto', 'auto', 'auto', 'auto', '*', '*', 'auto', 'auto', 'auto', 'auto'],
       body: [
         [
           {
             text: 'Requisition Details',
             colSpan: 12,
             alignment: 'center',
-            style: 'header'
+            style: 'header',
+            noWrap: true
           },
           {},
           {},
@@ -311,7 +312,8 @@ const getDefinition = (apiData) => {
           {
             text: `Requisition Code`,
             alignment: 'left',
-            colSpan: 2
+            colSpan: 2,
+            noWrap: true
           },
           {},
           {
@@ -325,7 +327,8 @@ const getDefinition = (apiData) => {
           {
             text: `Requisition Date`,
             alignment: 'left',
-            colSpan: 2
+            colSpan: 2,
+            noWrap: true
           },
           {},
           {
@@ -341,7 +344,8 @@ const getDefinition = (apiData) => {
           {
             text: `Subject`,
             alignment: 'left',
-            colSpan: 2
+            colSpan: 2,
+            noWrap: true
           },
           {},
           {
@@ -363,7 +367,8 @@ const getDefinition = (apiData) => {
           {
             text: `Requisition Type`,
             alignment: 'left',
-            colSpan: 2
+            colSpan: 2,
+            noWrap: true
           },
           {},
           {
@@ -377,7 +382,8 @@ const getDefinition = (apiData) => {
           {
             text: `Priority`,
             alignment: 'left',
-            colSpan: 2
+            colSpan: 2,
+            noWrap: true
           },
           {},
           {
@@ -393,7 +399,8 @@ const getDefinition = (apiData) => {
           {
             text: `Required Date`,
             alignment: 'left',
-            colSpan: 2
+            colSpan: 2,
+            noWrap: true
           },
           {},
           {
