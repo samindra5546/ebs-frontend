@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import FirstTripLogo from '../../../../images/ticket/FirstTrip_Ticket_Logo.png';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
@@ -6,7 +6,7 @@ import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/I
 import NoticeForTravellers from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
-const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {  
+const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {  
   const {
     customerName,
     userId,
@@ -24,7 +24,8 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
     airportCode,
     flightNumber,
     flightDate,
-    numberOfTravelers
+    numberOfTravelers,
+    paymentStatus,
   } = invoiceData ?? {};
 
   const customerList = {
@@ -45,11 +46,12 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
     airportCode,
     flightNumber,
     flightDate,
-    numberOfTravelers
+    numberOfTravelers,
+    paymentStatus
   }
 
   return (
-    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5">
+    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5" ref={ref}>
       {/* page title section */}
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
@@ -89,7 +91,7 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
       {/* order-details */}
       <div className="break-avoid">
         <SectionHeader headerText='Order Details' />
-        <OrderDetailsForMeetNGreet isPaid={true} orderDetailsData={orderDetailsData}/>
+        <OrderDetailsForMeetNGreet orderDetailsData={orderDetailsData}/>
       </div>
 
       {/* Notice For Travellers */}
@@ -98,4 +100,4 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
   );
 };
 
-export default GreetingsBookingInvoicePreview;
+export default forwardRef(GreetingsBookingInvoicePreview);
