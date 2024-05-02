@@ -477,7 +477,10 @@ const VisaBookingSetup = () => {
     <Fragment>
       <PageTitle activeMenu="Visa Service Booking" motherMenu="Visa Service" />
       <div className="d-flex justify-content-end align-items-center">
-        <CreateOrBackToList path="/visa-booking-list" type={'list'} />
+        <CreateOrBackToList
+          path={bookingId ? '/visa-booking-list' : '/visa-inquiry-list'}
+          type={'list'}
+        />
       </div>
 
       <form
