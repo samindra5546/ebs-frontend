@@ -66,7 +66,6 @@ const SendPaymentClaimEmail = ({
   } = useQuery(
     [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingID}`]
   );
-  console.log('in: ', invoiceData);
 
   const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
     endpoint: '/api/Email/SendEmail',
