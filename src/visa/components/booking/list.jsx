@@ -45,10 +45,6 @@ const VisaBookingList = () => {
     defaultValues: advanceSearchDefault
   });
 
-  //
-
-  //
-
   //pagination
   const { page, size, setPagination } = useUrlPagination();
 
@@ -144,12 +140,10 @@ const VisaBookingList = () => {
     if (data?.customerName?.name)
       formData.customerName = data?.customerName?.name;
 
-    //
 
     if (data?.bookingStatus)
       formData.bookingStatus = data?.bookingStatus?.map((item) => item?.id);
 
-    //
 
     if (data?.fromDate)
       formData.fromDate = new Date(data?.fromDate).toISOString();
