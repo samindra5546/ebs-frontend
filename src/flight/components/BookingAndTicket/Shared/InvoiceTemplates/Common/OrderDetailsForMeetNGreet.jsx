@@ -1,11 +1,18 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
+import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 
 export default function OrderDetailsForMeetNGreet({
   orderDetailsData = {},
   isPaid = true
 }) {
-  const { totalSellingPrice,
+  const {
+    destinationCityName,
+    airportCode,
+    flightNumber,
+    flightDate,
+    numberOfTravelers,
+    totalSellingPrice,
     totalDiscount,
     netInvoiceAmount,
     totalPaidAmount,
@@ -29,11 +36,11 @@ export default function OrderDetailsForMeetNGreet({
             <td></td>
             <td></td>
             <td>
-              <div className="d-flex flex-column align-items-start justify-content-start">
-                <span className='fw-bold'>DHAKA (DAC)</span>
-                <span>BG-386</span>
-                <span>23-01-2024, Sun</span>
-                <span>2 Persons</span>
+              <div className="d-flex flex-column align-items-start justify-content-start ps-1">
+                <span className='fw-bold'>{destinationCityName} ({airportCode})</span>
+                <span>{flightNumber}</span>
+                <span>{prettyDateTime(flightDate, true)}</span>
+                <span>{numberOfTravelers} Persons</span>
               </div>
             </td>
             <td className="text-end pe-5 align-top">{1380?.toLocaleString('en-IN')}</td>
@@ -49,14 +56,18 @@ export default function OrderDetailsForMeetNGreet({
           <tr>
             <td></td>
             <td></td>
-            <td className='fw-bold'>Total Selling Price</td>
-            <td className="fw-bold text-end pe-5">{totalSellingPrice?.toLocaleString('en-IN')}</td>
+            <td className='fw-bold py-0'>
+              <span className='ps-1'>Total Selling Price</span>
+            </td>
+            <td className="fw-bold text-end pe-5 py-0">{totalSellingPrice?.toLocaleString('en-IN')}</td>
           </tr>
 
           <tr>
             <td></td>
             <td></td>
-            <td>Discount</td>
+            <td className='pt-0'>
+              <span className='ps-1'>Discount</span>
+            </td>
             <td className="text-end pe-5">{totalDiscount?.toLocaleString('en-IN')}</td>
           </tr>
 
@@ -74,11 +85,11 @@ export default function OrderDetailsForMeetNGreet({
           </tr>
 
           <tr>
-            <td>
+            <td className='py-0'>
             <p className="fw-bold">Form of Payment</p>
             </td>
             <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
-            <td className="pe-0">
+            <td className="pe-0 pb-0">
               <p className="ps-1">Total Paid Amount</p>
             </td>
             <td className="text-end ps-0 pe-4">
@@ -91,7 +102,7 @@ export default function OrderDetailsForMeetNGreet({
           <tr>
             <td></td>
             <td></td>
-            <td className="pe-0">
+            <td className="pe-0 pt-0">
               <p className="fw-bold ps-1">Total Due Amount</p>
             </td>
             <td className="text-end ps-0 pe-4">

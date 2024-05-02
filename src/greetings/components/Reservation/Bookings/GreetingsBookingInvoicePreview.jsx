@@ -6,44 +6,7 @@ import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/I
 import NoticeForTravellers from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
-const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
-  const data = {
-    bookingId: 30452,
-    bookingCode: "GF250420240RLIK",
-    bookingDate: "2024-04-25T12:16:56.85694Z",
-    customerName: "Omar Faruque Shamim",
-    userId: "FT-00020120",
-    email: "omar.shamim@technonext.com",
-    phone: "1740210517",
-    tripTypeName: "RoundTrip",
-    originCountryName: "Bangladesh",
-    destinationCountryName: "United States",
-    originAirportCode: "DAC",
-    originAirportName: "Hazrat Shahjalal International Airport",
-    destinationAirportCode: "JFK",
-    destinationAirportName: "John F Kennedy Intl",
-    originCityName: "Dhaka",
-    destinationCityName: "New York",
-    journeyDate: "2024-04-30T11:44:09Z",
-    returnDate: "2024-05-10T11:48:24Z",
-    serviceDescription: "3 Adult Passenger's",
-    numberOfTravelers: 3,
-    totalSellingPrice: 10000000000000000,
-    totalDiscount: 1111111111111111,
-    netInvoiceAmount: 8888888888888888,
-    totalPaidAmount: 0,
-    totalDueAmount: 8888888888888888,
-    paymentMethod: "Online",
-    bookingClassDetails: [
-      {
-        bookingId: 30452,
-        cabinClassId: 1,
-        cabinClassName: "Economy",
-        numberOfTickets: 3
-      }
-    ]
-  };
-
+const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {  
   const {
     customerName,
     userId,
@@ -54,8 +17,15 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
     netInvoiceAmount,
     totalPaidAmount,
     totalDueAmount,
-    paymentMethod
-  } = data ?? {};
+    paymentMethod,
+    bookingCode,
+    bookingDate,
+    destinationCityName,
+    airportCode,
+    flightNumber,
+    flightDate,
+    numberOfTravelers
+  } = invoiceData ?? {};
 
   const customerList = {
     name: customerName,
@@ -71,6 +41,11 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
     totalPaidAmount,
     totalDueAmount,
     paymentMethod,
+    destinationCityName,
+    airportCode,
+    flightNumber,
+    flightDate,
+    numberOfTravelers
   }
 
   return (
@@ -85,12 +60,12 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }) => {
             <tbody>
               <tr>
                 <td className="fw-bold">Booking ID</td>
-                <td className="ps-3">{(invoiceData?.bookingId ?? 30452) || 'N/A'}</td>
+                <td className="ps-3">{bookingCode  || 'N/A'}</td>
               </tr>
               <tr>
                 <td className="fw-bold">Date</td>
                 <td className="ps-3">
-                  {prettyDateTime(invoiceData?.bookingDate ?? '2024-04-25T12:16:56.85694Z', true)}
+                  {prettyDateTime(bookingDate, true)}
                 </td>
               </tr>
             </tbody>

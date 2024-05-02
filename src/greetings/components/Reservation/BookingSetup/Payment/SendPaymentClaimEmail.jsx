@@ -54,6 +54,18 @@ const SendPaymentClaimEmail = ({
     }
   );
 
+  const url = window.location.href;
+  const parts = url.split('/');
+  const bookingID = parts.pop().split('?')[0];
+
+  const {
+    data: {data: invoiceData = {} } = {},
+    error: invoiceDataError = {},
+    isLoading: invoiceDataLoading 
+  } = useQuery(
+    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingID}`]
+  );
+
   const { mutateAsync: emailEticketMutationAsync } = useGreetingsCreate({
     endpoint: '/api/Email/SendEmail',
     isMultiPart: true,
@@ -133,7 +145,7 @@ const SendPaymentClaimEmail = ({
               </Tab.Pane>
               <Tab.Pane eventKey={'ticket'}>
                 <div className="d-flex justify-content-center modal-eticket-container">
-                  <GreetingsBookingInvoicePreview />
+                  <GreetingsBookingInvoicePreview invoiceData={invoiceData} />
                 </div>
               </Tab.Pane>
             </Tab.Content>
