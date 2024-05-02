@@ -163,30 +163,29 @@ export const PackageInquirySetup = () => {
   });
 
   const { mutate: piCreateMutation } = usePostMutation(`/packageInquiries`, {
-    onSuccess: (response) => {
+    onSuccess: ({ data }) => {
       setNonInputVariables(nonInputVariablesInitial);
       setShowZeroTravelerError(false);
 
-      setFormValues(response.data);
+      setFormValues(data);
       setIsCreate(false);
-      setSavedInquiryId(response.data.id);
+      setSavedInquiryId(data?.id);
     }
   });
 
   const { mutate: piUpdateMutate } = usePutMutation(
     `/packageInquiries/${savedInquiryId}`,
     {
-      onSuccess: (response) => {
+      onSuccess: ({ data }) => {
         setNonInputVariables(nonInputVariablesInitial);
         setShowZeroTravelerError(false);
 
-        setFormValues(response.data);
+        setFormValues(data?.data);
         setIsCreate(false);
       }
     }
   );
 
-  console.log({ errors });
   const onSubmit = (data) => {
     if (inquiryType === '2') {
       data.locationId = locationId;
