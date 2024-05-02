@@ -21,12 +21,14 @@ import { BsEyeFill, BsFiletypePdf } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import styles from '../../accounting/pages/chequeManagement/common.module.css';
+import st from './common.module.css';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
+import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -388,6 +390,22 @@ function RequisitionDashboard() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Requisition Code', className: '', key: 'requisitionCode' },
+    {
+      label: 'Subject',
+      className: '',
+      key: 'subject',
+      render: (value) =>
+        value?.length > 20 ? (
+          <div className={`${st['change-opacity']}`}>
+            {value?.substring(0, 15) + '. . .'}
+            <div className={`${st['subject-tooltip']}`}>
+              <span>{value}</span>
+            </div>
+          </div>
+        ) : (
+          value
+        )
+    },
     { label: 'Requested By', className: '', key: 'requestedUser' },
     { label: 'Department', className: '', key: 'department' },
     {
@@ -396,12 +414,12 @@ function RequisitionDashboard() {
       key: 'requisitionApprovers',
       render: (value) => value?.map((val) => val?.approverName).join(', ')
     },
-    {
-      label: 'Approver Email',
-      className: '',
-      key: 'requisitionApprovers',
-      render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
-    },
+    // {
+    //   label: 'Approver Email',
+    //   className: '',
+    //   key: 'requisitionApprovers',
+    //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
+    // },
     { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
     { label: 'Priority', className: '', key: 'priorityName' },
     {
