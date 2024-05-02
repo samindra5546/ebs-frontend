@@ -21,7 +21,6 @@ pdfMake.fonts = {
   }
 };
 
-
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   const documentDefinition = {
     pageSize: 'A4',
@@ -37,12 +36,12 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
         margin: [2, 8]
       },
       tableData: {
-        bold: false,
+        bold: false
       },
       header: {
         fontSize: 9,
         bold: true,
-        alignment: 'center',
+        alignment: 'center'
       },
       number: {
         alignment: 'right'
@@ -53,11 +52,24 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
         const titleContent = {
           margin: [0, 20, 0, 10],
           table: {
-            widths: ['47%', '53%',],
+            widths: ['47%', '53%'],
             body: [
-              [{ text: "Transaction Master Details Report", style: 'title', colSpan: 2 }, {}],
-              [`Branch Code: ${master?.branchCode}`, `Branch Name: ${master?.branchName}`],
-              [`Transaction No: ${master?.transactionNo}`, `Txn Date: ${dateFormatter(master?.transDate)} | Value Date: ${dateFormatter(master?.clearingDate)}`],
+              [
+                {
+                  text: 'Transaction Master Details Report',
+                  style: 'title',
+                  colSpan: 2
+                },
+                {}
+              ],
+              [
+                `Branch Code: ${master?.branchCode}`,
+                `Branch Name: ${master?.branchName}`
+              ],
+              [
+                `Transaction No: ${master?.transactionNo}`,
+                `Txn Date: ${dateFormatter(master?.transDate)} | Value Date: ${dateFormatter(master?.clearingDate)}`
+              ]
             ]
           }
         };
@@ -66,16 +78,22 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
         const transformedData = master?.transactionDetails?.map((item) => ({
           accNo: { text: item?.accountNo, style: 'tableData' },
           accName: { text: item?.chartofAccountAccName, style: 'tableData' },
-          drAmount: { text: item?.drCrAmount > 0 ? item?.drCrAmount : 0, style: 'number' },
-          crAmount: { text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0, style: 'number' },
+          drAmount: {
+            text: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            style: 'number'
+          },
+          crAmount: {
+            text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0,
+            style: 'number'
+          },
           accountParticular: item?.accountParticular
-        }))
+        }));
 
         const tableBody = transformedData?.map((obj) => Object.values(obj));
 
         const mainContent = {
           table: {
-            widths: ['*', '*', 60, 60, '*',],
+            widths: ['*', '*', 60, 60, '*'],
             headerRows: 1,
             body: [
               [
@@ -83,36 +101,60 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 { text: 'Account Name', style: 'header' },
                 { text: 'Dr.(Tk)', style: 'header' },
                 { text: 'Cr.(Tk)', style: 'header' },
-                { text: 'Particulars', style: 'header' },
+                { text: 'Particulars', style: 'header' }
               ],
               ...tableBody,
-              [{ text: 'Total Amount: ', style: 'number', colSpan: 2 }, {}, { text: master?.total ?? '', style: 'number' }, { text: master?.total ?? '', style: 'number' }, '']
+              [
+                { text: 'Total Amount: ', style: 'number', colSpan: 2 },
+                {},
+                { text: master?.total ?? '', style: 'number' },
+                { text: master?.total ?? '', style: 'number' },
+                ''
+              ]
             ],
             lineWidth: 0.2,
-            lineHeight: 0.2,
-          },
+            lineHeight: 0.2
+          }
         };
 
         const footerContent = {
           margin: [0, 10, 0, 0],
           table: {
-            widths: ['*', '*', '*',],
+            widths: ['*', '*', '*'],
             body: [
-              [{ text: `General Particulars: ${master?.genParticular ?? "N/A"}`, colSpan: 3 }, {}, {}],
-              [{ text: `Additional Advice: ${master?.genAdditionalInfo ?? "N/A"}`, colSpan: 3 }, {}, {}],
-              [`Posting Status: ${master?.postingStatus ? 'Posted' : 'Unposted'}`, `Entry User: ${master?.entryBy}`, `Posting User: ${master?.postingBy ?? 'N/A'}`],
-              [`Print Date: ${dateFormatter(new Date())}` , `Entry Date : ${dateFormatter(master?.entryDate)}`, `Posting Date : ${dateFormatter(master?.postedDate)}`],
-            ],
+              [
+                {
+                  text: `General Particulars: ${master?.genParticular ?? 'N/A'}`,
+                  colSpan: 3
+                },
+                {},
+                {}
+              ],
+              [
+                {
+                  text: `Additional Advice: ${master?.genAdditionalInfo ?? 'N/A'}`,
+                  colSpan: 3
+                },
+                {},
+                {}
+              ],
+              [
+                `Posting Status: ${master?.postingStatus ? 'Posted' : 'Unposted'}`,
+                `Entry User: ${master?.entryBy}`,
+                `Posting User: ${master?.postingBy ?? 'N/A'}`
+              ],
+              [
+                `Print Date: ${dateFormatter(new Date())}`,
+                `Entry Date : ${dateFormatter(master?.entryDate)}`,
+                `Posting Date : ${dateFormatter(master?.postedDate)}`
+              ]
+            ]
           },
           pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid'
         };
 
-        return [
-          titleContent,
-          mainContent,
-          footerContent,
-        ];
-      }),
+        return [titleContent, mainContent, footerContent];
+      })
     ],
     footer: function (currentPage, pageCount) {
       return {
@@ -121,10 +163,11 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
         margin: [0, 0, 40, 0]
       };
     }
-  }
-      
-  pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-  .download(`Transaction Master Details Report`);
+  };
+
+  pdfMake
+    .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+    .download(`Transaction Master Details Report`);
 
   // pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
   // .download(`Transaction Master Details Report`);
@@ -132,7 +175,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState('PostingStatus=both');
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -156,13 +199,19 @@ const TransactionReports = () => {
     }
   );
 
-  // get transaction data 
-  const { data,
+  // get transaction data
+  const {
+    data,
     isLoading: transactionDataLoading,
     isError,
     error,
-    refetch } = useGET(API.GetTransactionReport, {PostingStatus: 'pv', PageNumber: 1, PageSize: 10})
-    
+    refetch
+  } = useGET(API.GetTransactionReport, {
+    PostingStatus: 'pv',
+    PageNumber: 1,
+    PageSize: 10
+  });
+
   return (
     <>
       <PageTitle
@@ -175,7 +224,7 @@ const TransactionReports = () => {
           <div className="card">
             <div className="card-header">
               <div className="w-100 d-flex justify-content-between gap-3">
-              <h4 className="card-title">Transaction Report</h4>
+                <h4 className="card-title">Transaction Report</h4>
               </div>
             </div>
             <div className="card-body">
@@ -193,30 +242,32 @@ const TransactionReports = () => {
                     className="form-select"
                     id="is-all-content-in-single-page"
                     name="is-all-content-in-single-page"
-                    onChange={(e) => 
-                      setShowInSinglePage(e?.target?.value)
-                    }
+                    onChange={(e) => setShowInSinglePage(e?.target?.value)}
                     value={showInSinglePage}
+                    // disabled
                   >
-                    <option value={'yes'}>
-                      On Separate Page
-                    </option>
+                    <option value={'yes'}>One report per page</option>
 
                     <option value={'no'} selected>
-                      On Same Page
+                      Multiple report per page
                     </option>
                   </select>
 
-                  {console.log('v: ', showInSinglePage)}
+                  {/* {console.log('v: ', showInSinglePage)} */}
 
-                  <CommonTooltip text={'PDF'}>
+                  <CommonTooltip text={'All'}>
                     <button
-                      onClick={() =>
-                        generateTransactionMasterDetailsReport(data?.data, showInSinglePage)
+                      onClick={
+                        () =>
+                          generateTransactionMasterDetailsReport(
+                            data?.data,
+                            showInSinglePage
+                          )
                         // printPDF(docDef, LEDGER_TXT)
                       }
                       className={`btn btn-success shadow sharp me-1`}
-                      disabled={false}>
+                      // disabled
+                    >
                       <BsFiletypePdf className="fs-3" />
                     </button>
                   </CommonTooltip>
@@ -249,3 +300,4 @@ const TransactionReports = () => {
 };
 
 export default TransactionReports;
+
