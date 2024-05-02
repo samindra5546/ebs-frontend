@@ -1,31 +1,31 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
-import { PACKAGE_BOOKING } from '../../constants/constants';
-import CustomMailModal from '../common/CustomMailModal';
 import * as yup from 'yup';
-import { Button } from 'react-bootstrap';
-import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
-import { actionableStatusMapping } from '../common/CommonTypes';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { cancelConfirmation } from '../../../shared/utils/swal';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   CancelAction,
   EditAction,
   MailAction
 } from '../../../shared/components/table/CustomTableActions';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { cancelConfirmation } from '../../../shared/utils/swal';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { PACKAGE_BOOKING } from '../../constants/constants';
+import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
+import { actionableStatusMapping } from '../common/CommonTypes';
+import CustomMailModal from '../common/CustomMailModal';
+import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -471,12 +471,11 @@ const BookedPackageListComponent = () => {
     }),
     columnHelper.accessor('bookingDate', {
       header: () => <span>Date of Booking</span>,
+      accessorFn: (data) => dateFormatter(data?.bookingDate),
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
-        </>
+        <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('bookingNumber', {
@@ -504,11 +503,8 @@ const BookedPackageListComponent = () => {
     //
     columnHelper.accessor('journeyDate', {
       header: () => <span>Date of Travel</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break">{dateFormatter(p.getValue())}</div>
-        </>
-      )
+      accessorFn: (data) => dateFormatter(data?.journeyDate),
+      cell: (p) => <div className="text-break">{p.getValue()}</div>
     }),
 
     columnHelper.accessor('customerTypes', {
@@ -684,3 +680,4 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
+
