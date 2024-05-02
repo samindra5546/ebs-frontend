@@ -9,6 +9,7 @@ import EmailConfigurations from '../../../../../flight/components/BookingAndTick
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useGreetingsCreate from '../../../../hooks/useGreetingsCreate';
 import GreetingsBookingInvoicePreview from './../../Bookings/GreetingsBookingInvoicePreview';
+import { useParams } from 'react-router-dom';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -16,6 +17,7 @@ const SendPaymentClaimEmail = ({
   paymentHistory
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
+  const { bookingId } = useParams();
 
   // validation schema
   const validationSchema = yup
@@ -52,18 +54,14 @@ const SendPaymentClaimEmail = ({
         }
       }
     }
-  );
-
-  const url = window.location.href;
-  const parts = url.split('/');
-  const bookingID = parts.pop().split('?')[0];
+  );  
 
   const {
     data: {data: invoiceData = {} } = {},
     error: invoiceDataError = {},
     isLoading: invoiceDataLoading 
   } = useQuery(
-    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingID}`]
+    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`]
   );
 
   const { mutateAsync: emailEticketMutationAsync } = useGreetingsCreate({
