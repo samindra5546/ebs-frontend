@@ -44,9 +44,10 @@ const PaymentReceivedDetails = ({
       .string()
       .required('The field cannot be left blank.')
       .matches(
-        /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
+        /^\d{1,16}(?:\.\d{0,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
+
     paymentDate: validateDate().required('The field cannot be left blank.'),
     transactionReferenceNumber: yup
       .string()
