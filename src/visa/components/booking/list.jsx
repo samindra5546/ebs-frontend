@@ -1,3 +1,4 @@
+import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
@@ -5,20 +6,19 @@ import { CiFilter } from 'react-icons/ci';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { useDebounce } from '../../../shared/hooks/useDebounce';
-import { VisaBookingListColumns } from './list-table';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import {
   CustomAdvanceSelect,
   CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components/index';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import moment from 'moment';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { VisaBookingListColumns } from './list-table';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -27,7 +27,15 @@ const VisaBookingList = () => {
   // const [queries, setQueries] = useState();
 
   const advanceSearchDefault = {
-    isBookingDate: false
+    isBookingDate: false,
+    mode: '',
+    inquiryNumber: '',
+    service: '',
+    country: '',
+    customerName: '',
+    status: '',
+    fromDate: '',
+    toDate: ''
   };
   const advanceSearchSchema = yup.object().shape({});
 
@@ -461,3 +469,4 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
+
