@@ -50,7 +50,10 @@ const PaymentReceivedDetails = ({
     paymentDate: validateDate().required('The field cannot be left blank.'),
     transactionReferenceNumber: yup
       .string()
-      .max(20, 'The field cannot be more than 20 characters.')
+      .max(20, 'The field cannot be more than 20 characters.'),
+    remarks: yup
+      .string()
+      .max(200, 'The field cannot be more than 200 characters.')
   });
 
   // Hook Form Initalize
