@@ -38,7 +38,7 @@ const VisaPackageReport = () => {
           yup
             .date()
             .required('Select an end date')
-            .min(yup.ref('fromDate'), 'End date must be after start date')
+            
             .max(new Date(), 'End date cannot be in the future')
             .typeError('Please provide a valid end date'),
         otherwise: () =>
