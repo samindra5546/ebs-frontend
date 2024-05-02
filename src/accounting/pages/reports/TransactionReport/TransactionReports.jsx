@@ -206,11 +206,7 @@ const TransactionReports = () => {
     isError,
     error,
     refetch
-  } = useGET(API.GetTransactionReport, {
-    PostingStatus: 'pv',
-    PageNumber: 1,
-    PageSize: 10
-  });
+  } = useGET(`${API.GetTransactionReport}?${query}`);
 
   return (
     <>
