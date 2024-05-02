@@ -29,6 +29,7 @@ import {
 } from '../../../shared/api/Mutations';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import moment from 'moment';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -230,6 +231,8 @@ const TourPackageInquiryListComponent = () => {
       }
     }
   );
+
+  //TODO:: change dateTime to date only
   const onSubmit = (data) => {
     const params = {};
     data?.inquiryNumber && data?.inquiryNumber?.length > 0
@@ -250,11 +253,15 @@ const TourPackageInquiryListComponent = () => {
     data?.status && data?.status?.length > 0
       ? (params.status = data?.status?.map((item) => item?.value))
       : (params.status = null);
-    data?.fromDate
-      ? (params.startDate = new Date(data?.fromDate).toISOString())
-      : (params.startDate = null);
+     data?.fromDate
+       ? (params.startDate = new Date(
+           moment(data?.fromDate).startOf('days').toISOString()
+         ))
+       : (params.startDate = null);
     data?.toDate
-      ? (params.endDate = new Date(data?.toDate).toISOString())
+      ? (params.endDate = new Date(
+          moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+        ))
       : (params.endDate = null);
     setIsSearchOn(true);
     setSearchParam(params);
