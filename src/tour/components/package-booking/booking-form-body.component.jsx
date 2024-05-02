@@ -656,7 +656,7 @@ export const BookingFormBody = ({
   );
 
   useEffect(() => {
-    if (dataGeneralPolicy?.defaultMarkup) {
+    if (dataGeneralPolicy?.defaultMarkup >= 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
         defaultMarkup:
