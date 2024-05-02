@@ -122,17 +122,18 @@ export const VisaBookingPaymentClaimTable = ({
                           const amount = e.target.value;
                           setClaimData((prevState) => ({
                             ...prevState,
+                            amount,
                             error:
                               amount > totalDue
                                 ? 'Claim amount must be less than or equal to total due'
                                 : Number(amount) == 0
-                                ? 'Claim amount must be a positive number'
-                                : ''
+                                  ? 'Claim amount must be a positive number'
+                                  : ''
                           }));
-                          setClaimData((prevState) => ({
-                            ...prevState,
-                            amount: amount
-                          }));
+                          // setClaimData((prevState) => ({
+                          //   ...prevState,
+                          //   amount: amount
+                          // }));
                         }}
                       />
                       {claimData.error && (
