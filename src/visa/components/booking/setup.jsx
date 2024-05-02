@@ -822,7 +822,11 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Net Service Amount :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
                       isFormattedValue
                     />
                     <hr />
