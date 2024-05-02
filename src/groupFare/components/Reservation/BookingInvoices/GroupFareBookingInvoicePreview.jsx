@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import FirstTripLogo from '../../../../images/ticket/FirstTrip_Ticket_Logo.png';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
@@ -7,50 +7,14 @@ import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndT
 import NoticeForTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 
-const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
-  const data = {
-    bookingId: 30452,
-    bookingCode: "GF250420240RLIK",
-    bookingDate: "2024-04-25T12:16:56.85694Z",
-    customerName: "Omar Faruque Shamim",
-    userId: "FT-00020120",
-    email: "omar.shamim@technonext.com",
-    phone: "1740210517",
-    tripTypeName: "RoundTrip",
-    originCountryName: "Bangladesh",
-    destinationCountryName: "United States",
-    originAirportCode: "DAC",
-    originAirportName: "Hazrat Shahjalal International Airport",
-    destinationAirportCode: "JFK",
-    destinationAirportName: "John F Kennedy Intl",
-    originCityName: "Dhaka",
-    destinationCityName: "New York",
-    journeyDate: "2024-04-30T11:44:09Z",
-    returnDate: "2024-05-10T11:48:24Z",
-    serviceDescription: "3 Adult Passenger's",
-    numberOfTravelers: 3,
-    totalSellingPrice: 10000000000000000,
-    totalDiscount: 1111111111111111,
-    netInvoiceAmount: 8888888888888888,
-    totalPaidAmount: 0,
-    totalDueAmount: 8888888888888888,
-    paymentMethod: "Cash",
-    bookingClassDetails: [
-      {
-        bookingId: 30452,
-        cabinClassId: 1,
-        cabinClassName: "Economy",
-        numberOfTickets: 3
-      }
-    ]
-  };
-
+const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
   const { 
     customerName,
     userId, 
     email, 
     phone, 
-    bookingCode, 
+    bookingCode,
+    bookingDate,
     originAirportCode, 
     originAirportName, 
     originCityName,
@@ -68,7 +32,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
     totalPaidAmount,
     totalDueAmount,
     paymentMethod
-  } = data ?? {};
+  } = invoiceData ?? {};
 
   const customerList = {
     name: customerName,
@@ -102,7 +66,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
   }
 
   return (
-    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5">
+    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5" ref={ref}>
       {/* page title section */}
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
@@ -113,12 +77,12 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
             <tbody>
               <tr>
                 <td className="fw-bold">Booking ID</td>
-                <td className="ps-3">{(invoiceData?.bookingId ?? 30452) || 'N/A'}</td>
+                <td className="ps-3">{bookingCode || 'N/A'}</td>
               </tr>
               <tr>
                 <td className="fw-bold">Date</td>
                 <td className="ps-3">
-                  {prettyDateTime(invoiceData?.bookingDate ?? '2024-04-25T12:16:56.85694Z', true)}
+                  {prettyDateTime(bookingDate, true)}
                 </td>
               </tr>
             </tbody>
@@ -157,4 +121,4 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }) => {
   );
 };
 
-export default GroupFareBookingInvoicePreview;
+export default forwardRef(GroupFareBookingInvoicePreview);
