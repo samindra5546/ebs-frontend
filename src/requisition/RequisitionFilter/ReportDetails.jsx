@@ -12,7 +12,9 @@ import PageTitle from '../components/PageTitle';
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
-import getDefinition from '../helpers/pdfDocumentDefinition';
+import getDefinition, {
+  getMultipleDefinition
+} from '../helpers/pdfDocumentDefinition';
 
 pdfMake.fonts = {
   poppins: {
@@ -94,6 +96,21 @@ const ReportDetails = () => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const downloadMultiplePdf = (isSinglePagePerReport) => {
+    // console.log(data?.data);
+
+    pdfMake
+      .createPdf(
+        getMultipleDefinition(data?.data ?? [], isSinglePagePerReport),
+        undefined,
+        undefined,
+        vfs_fonts
+      )
+      .download(`Bulk Requisition Report_${Date.now()}.pdf`);
+
+    // console.log();
+  };
+
   return (
     <>
       <PageTitle
@@ -101,7 +118,7 @@ const ReportDetails = () => {
         motherMenu={REQUISITION_TITLE__TXT}
         subMenus={['Results']}
         isPdf
-        downloadPdf={() => console.log('Working header')}
+        downloadPdf={downloadMultiplePdf}
       />
 
       <div className="row">

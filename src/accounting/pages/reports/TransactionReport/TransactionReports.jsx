@@ -244,13 +244,9 @@ const TransactionReports = () => {
                     name="is-all-content-in-single-page"
                     onChange={(e) => setShowInSinglePage(e?.target?.value)}
                     value={showInSinglePage}
-                    // disabled
-                  >
+                    disabled={!data?.data?.length > 0}>
                     <option value={'yes'}>One report per page</option>
-
-                    <option value={'no'} selected>
-                      Multiple report per page
-                    </option>
+                    <option value={'no'}>Multiple report per page</option>
                   </select>
 
                   {/* {console.log('v: ', showInSinglePage)} */}
@@ -266,8 +262,7 @@ const TransactionReports = () => {
                         // printPDF(docDef, LEDGER_TXT)
                       }
                       className={`btn btn-success shadow sharp me-1`}
-                      // disabled
-                    >
+                      disabled={!data?.data?.length > 0}>
                       <BsFiletypePdf className="fs-3" />
                     </button>
                   </CommonTooltip>

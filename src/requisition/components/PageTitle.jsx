@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 import { BsFiletypePdf } from 'react-icons/bs';
@@ -15,6 +15,7 @@ const PageTitle = ({
 }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
+  const [showInSinglePage, setShowInSinglePage] = useState('yes');
 
   if (subMenus?.length) {
     subMenus?.reverse()?.forEach((menu) => {
@@ -48,13 +49,29 @@ const PageTitle = ({
 
           <div className="d-flex gap-3">
             {isPdf && (
-              <CommonTooltip text={'PDF'}>
-                <BsFiletypePdf
-                  className="text-primary cursor-pointer"
-                  style={{ fontSize: '26px', cursor: 'pointer' }}
-                  onClick={() => downloadPdf()}
-                />
-              </CommonTooltip>
+              <>
+                <div className="d-flex justify-content-between gap-2">
+                  <select
+                    className="form-select"
+                    id="is-all-content-in-single-page"
+                    name="is-all-content-in-single-page"
+                    onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                    value={showInSinglePage}
+                    // disabled
+                  >
+                    <option value={'yes'}>One report per page</option>
+                    <option value={'no'}>Multiple report per page</option>
+                  </select>
+                </div>
+
+                <CommonTooltip text={'PDF'}>
+                  <BsFiletypePdf
+                    className="text-primary cursor-pointer"
+                    style={{ fontSize: '28px', cursor: 'pointer' }}
+                    onClick={() => downloadPdf(showInSinglePage)}
+                  />
+                </CommonTooltip>
+              </>
             )}
 
             {isBack && (
