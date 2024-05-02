@@ -39,8 +39,8 @@ export const LocationSetup = () => {
 
   // location create mutation
   const { mutate: locationCreateMutate } = usePostMutation('/locations', {
-    onSuccess: (data) => {
-      setLocationSetupId(data?.data?.id);
+    onSuccess: (res) => {
+      setLocationSetupId(res?.data?.data?.id);
     }
   });
 
@@ -49,7 +49,10 @@ export const LocationSetup = () => {
     usePutFormData({
       apiEndPoint: `/locations/${locationSetupId}`,
       options: {
-        onSuccess: (data) => {}
+        onSuccess: (res) => {
+
+          console.log({res})
+        }
       }
     });
 
@@ -789,4 +792,3 @@ export const LocationSetup = () => {
     </>
   );
 };
-
