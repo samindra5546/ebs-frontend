@@ -444,22 +444,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     if (currAccTypeId === 1 || currAccTypeId === 4) {
       if (_currentBalance >= 0) {
-        return <span>c.b: {_currentBalance || 0}</span>;
+        return <span>C.B. : {_currentBalance || 0}</span>;
       }
       return (
         <span className="text-danger">
-          c.b: ({Math.abs(_currentBalance) || 0})
+          C.B. : ({Math.abs(_currentBalance) || 0})
         </span>
       );
     } else {
       if (_currentBalance >= 0) {
         return (
           <span className="text-danger">
-            c.b: {Math.abs(_currentBalance || 0)}
+            C.B. : {Math.abs(_currentBalance || 0)}
           </span>
         );
       }
-      return <span>c.b: ({Math.abs(_currentBalance || 0)})</span>;
+      return <span>C.B. : ({Math.abs(_currentBalance || 0)})</span>;
     }
   }
 
@@ -1031,7 +1031,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               </div>
 
                               {/* current balance information */}
-                              <div style={{ transform: 'translateY(-15px)' }}>
+                              <div style={{ transform: 'translateY(-15px)' }} className='mt-4'>
                                 {transactionDetailsGlobalsList?.[index]
                                   ?.currentAccTypeId &&
                                   getCurrentBalance(index)}

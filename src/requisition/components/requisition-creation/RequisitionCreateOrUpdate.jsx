@@ -477,6 +477,7 @@ export default function RequisitionCreateOrUpdate({
                               name="val-subject"
                               placeholder="Specify Subject"
                               {...register('subject')}
+                              maxLength={100}
                             />
                             {errors && (
                               <p className="text-danger m-0">

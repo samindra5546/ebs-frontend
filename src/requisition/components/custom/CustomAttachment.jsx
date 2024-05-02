@@ -112,7 +112,7 @@ const CustomAttachment = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    maxHeight: 100
+                    maxHeight: 150
                   }
                 })}>
                 <input {...getInputProps()} />

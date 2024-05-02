@@ -321,7 +321,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                 setTransactionId('');
                 setTransactionList([]);
                 setSubsidiaryGlCodeIdList([]);
-                setQuery('');
+                setQuery('PostingStatus=both');
                 setPage('1');
               }}>
               Reset
@@ -334,3 +334,4 @@ const TransactionReportFilter = ({ setQuery }) => {
 };
 
 export default TransactionReportFilter;
+
