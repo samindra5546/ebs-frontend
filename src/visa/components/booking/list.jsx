@@ -46,24 +46,7 @@ const VisaBookingList = () => {
   });
 
   //
-  const bookingStatuses = [
-    {
-      displayName: 'Pending',
-      id: 1
-    },
-    {
-      displayName: 'Cancelled',
-      id: 6
-    },
-    {
-      displayName: 'zxczxc',
-      id: 2
-    },
-    {
-      displayName: 'Pendqweing',
-      id: 3
-    }
-  ];
+
   //
 
   //pagination
@@ -119,6 +102,10 @@ const VisaBookingList = () => {
       enabled: isModalOpen
     }
   );
+  const { data: bookingStatuses, isLoading: isbookingStatuseLoading } =
+    useGetQuery(['bookingStatuses'], '/visaBooking/bookingStatusDropdown', {
+      enabled: isModalOpen
+    });
   const { data: customerNames, isLoading: isCustomerNamesLoading } =
     useGetQuery(
       ['customer-names', debouncedCustomerNameSearchTerm],
@@ -189,6 +176,7 @@ const VisaBookingList = () => {
       return formData;
     });
   };
+
 
   const refetchVisaBookingList = () => mutate(queries);
 
@@ -290,7 +278,10 @@ const VisaBookingList = () => {
                     control={control}
                     name="bookingStatus"
                     label="Visa Booking Status"
-                    options={bookingStatuses}
+                    options={bookingStatuses?.map((option) => ({
+                      displayName: option.name,
+                      id: option.value
+                    }))}
                     inlineLabel={false}
                     isMultiSelect
                     conditions={{
