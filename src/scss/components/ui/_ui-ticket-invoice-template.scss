@@ -295,15 +295,9 @@
   }
 
   .flight-details-container {
-    background-color: $background-color;
-    border-radius: $border-radius;
-    padding: 0.05rem 0;
+    @extend .baggage-details-container;
 
     .table {
-      border-collapse: unset;
-      border-spacing: unset;
-      margin-bottom: 0.8rem;
-
       thead {
         tr>th {
           border: unset !important;
@@ -326,47 +320,6 @@
 
       tbody {
         tr {
-          td {
-            background-color: white;
-            border-color: $border-color !important;
-            border-radius: unset;
-
-            &:first-child {
-              border-left: $invoice-common-border;
-            }
-
-            &:last-child {
-              border-right: $invoice-common-border;
-            }
-          }
-
-          &:first-child {
-            td {
-              border-top: $invoice-common-border;
-
-              &:first-child {
-                border-top-left-radius: $border-radius;
-              }
-
-              &:last-child {
-                border-top-right-radius: $border-radius;
-              }
-            }
-          }
-
-          &:last-child {
-            td {
-              border-bottom: $invoice-common-border;
-
-              &:first-child {
-                border-bottom-left-radius: $border-radius;
-              }
-
-              &:last-child {
-                border-bottom-right-radius: $border-radius;
-              }
-            }
-          }
 
           .flight-icon-container {
             width: 1.5rem;

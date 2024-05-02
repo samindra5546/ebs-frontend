@@ -99,7 +99,7 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
               {/* dsd */}
             </td>
             <td colSpan={3} className="text-dark">
-              <div className="sit-info row justify-content-center align-items-center w-100">
+              <div className="sit-info row justify-content-center align-items-center w-100 mx-0">
                 {bookingClassDetails?.map((bcd, index) => (
                   <div key={index + new Date()} className="row">
                     <div key={index} className="col-6 text-end">
