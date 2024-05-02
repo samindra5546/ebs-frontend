@@ -4,13 +4,27 @@ import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import Select from 'react-select';
+// import Select from 'react-select';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
-import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+// import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
+import { BsFiletypePdf } from 'react-icons/bs';
+import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+
+//pdfMake
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../helpers/vfs_fonts';
+import getDefinition from '../../helpers/pdfDocumentDefinition';
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const headings = [
   {
@@ -61,8 +75,6 @@ function RequisitionView({
       return item;
     }
   );
-
-  // console.log(_selectedNotifyList)
 
   const convertToString = (data) => {
     const concatenatedLabels = data?.reduce(
@@ -153,16 +165,32 @@ function RequisitionView({
     return totalAmount ?? 0;
   }
 
-  // function getItemCost(index) {
-  //   const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
-  //   const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
-  //   const amount = quantity * unitPrice;
-  //   setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
-  //   return amount ?? 0;
-  // }
+  const printPDF = (content, fileName) => {
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
 
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
+      <div className="d-flex justify-content-end p-3">
+        <CommonTooltip text={'PDF'}>
+          <button
+            onClick={
+              () =>
+                printPDF(
+                  getDefinition(_requisitionData),
+                  `Requisition Details_${_requisitionData.requisitionCode ?? ''}`
+                )
+              // console.log('Working')
+            }
+            className={`btn btn-success shadow sharp me-1`}
+            // disabled={isLoading || ledgerDataLoading}
+          >
+            <BsFiletypePdf className="fs-3" />
+          </button>
+        </CommonTooltip>
+      </div>
       <div className="form-validation">
         <form>
           <div className="row p-0 m-0">

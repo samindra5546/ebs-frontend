@@ -274,14 +274,13 @@ function VoucherReview() {
       <PageTitle
         activeMenu={VOUCHER_REVIEW_TXT}
         motherMenu={VOUCHER_TITLE_TXT}
-        pageContent={VOUCHER_REVIEW_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Review & Posting List'}
+              title={VOUCHER_REVIEW_TXT}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
               addbtn={addbtn}
@@ -358,7 +357,7 @@ function VoucherReview() {
                       refetch={refetch}
                     />
                   </Tab>
-                  <Tab eventKey="reviewedTab" title="Reviewed List">
+                  {/* <Tab eventKey="reviewedTab" title="Reviewed List">
                     <CommonTable
                       headings={reviewHeadings}
                       data={data?.data}
@@ -370,7 +369,7 @@ function VoucherReview() {
                       setSize={setSize}
                       refetch={refetch}
                     />
-                  </Tab>
+                  </Tab> */}
                 </Tabs>
               </div>
             </div>
