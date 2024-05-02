@@ -35,7 +35,8 @@ const VisaBookingList = () => {
     customerName: '',
     status: '',
     fromDate: '',
-    toDate: ''
+    toDate: '',
+    bookingStatus: ''
   };
   const advanceSearchSchema = yup.object().shape({});
 
@@ -43,6 +44,27 @@ const VisaBookingList = () => {
     schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
+
+  //
+  const bookingStatuses = [
+    {
+      displayName: 'Pending',
+      id: 1
+    },
+    {
+      displayName: 'Cancelled',
+      id: 6
+    },
+    {
+      displayName: 'zxczxc',
+      id: 2
+    },
+    {
+      displayName: 'Pendqweing',
+      id: 3
+    }
+  ];
+  //
 
   //pagination
   const { page, size, setPagination } = useUrlPagination();
@@ -127,14 +149,23 @@ const VisaBookingList = () => {
       formData.requestId = data?.inquiryNumber?.map((item) => item?.bookingId);
     if (data?.service)
       formData.visaServiceName = data?.service?.map((item) => item?.id);
+
     if (data?.mode) formData.visaModeId = data?.mode?.map((item) => item?.id);
+
     if (data?.country)
       formData.countryId = data?.country?.map((item) => item?.id);
     if (data?.customerName?.name)
       formData.customerName = data?.customerName?.name;
+
+    //
+
+    if (data?.bookingStatus)
+      formData.bookingStatus = data?.bookingStatus?.map((item) => item?.id);
+
+    //
+
     if (data?.fromDate)
       formData.fromDate = new Date(data?.fromDate).toISOString();
-
     if (data?.toDate)
       formData.toDate = new Date(
         moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
@@ -245,6 +276,21 @@ const VisaBookingList = () => {
                     name="service"
                     label="Visa Service Name"
                     options={services}
+                    inlineLabel={false}
+                    isMultiSelect
+                    conditions={{
+                      getOptionLabel: (option) => option?.displayName,
+                      getOptionValue: (option) => option?.id,
+                      isClearable: true
+                    }}
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <CustomSelect
+                    control={control}
+                    name="bookingStatus"
+                    label="Visa Booking Status"
+                    options={bookingStatuses}
                     inlineLabel={false}
                     isMultiSelect
                     conditions={{
@@ -469,4 +515,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-
