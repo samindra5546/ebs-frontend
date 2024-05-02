@@ -80,7 +80,7 @@ const VisaBookingPaymentTabBody = ({
                 type="reset"
                 className="btn btn-outline-secondary"
                 onClick={() =>
-                  setClaimData({ amount: null, id: null, error: '' })
+                  setClaimData({ amount: '', id: null, error: '' })
                 }>
                 Reset
               </button>
@@ -88,7 +88,7 @@ const VisaBookingPaymentTabBody = ({
                 className="btn btn-primary d-block"
                 type="button"
                 onClick={claimPayment}
-                disabled={false}>
+                disabled={!claimData?.amount || claimData?.error}>
                 {claimData.id ? 'Update' : 'Save'}
               </button>
             </div>
