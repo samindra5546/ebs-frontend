@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
@@ -15,7 +16,6 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 import groupFareAPI from '../helpers/groupFareAPI';
 import useGroupFareCreate from '../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 
 const INQUIRY_DECLINED_STATUS = 2;
 const INQUIRY_CLOSED_STATUS = 4;
@@ -183,19 +183,31 @@ const GroupFareInquiryList = () => {
     },
     {
       name: 'JourneyFromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date()
+      }
     },
     {
       name: 'JourneyToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
     },
     {
       name: 'ReturnFromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date()
+      }
     },
     {
       name: 'ReturnToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
     },
     {
       name: 'inquiryStatus',
@@ -342,4 +354,3 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
