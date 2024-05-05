@@ -24,6 +24,7 @@ const PaymentClaimForm = ({
           bookingInfo?.totalDueAmount,
           'The field cannot be more than total due amount.'
         )
+        .max(99999999, 'The field cannot be more than 8 digit.')
         .required('The field cannot be left blank.')
     })
     .required();
@@ -125,4 +126,3 @@ const PaymentClaimForm = ({
 };
 
 export default PaymentClaimForm;
-
