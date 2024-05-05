@@ -9,7 +9,6 @@ import { MdFileDownload } from 'react-icons/md';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
@@ -176,7 +175,7 @@ const RBDWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            max={getCurrentDateTime()}
+                            max={new Date()}
                           />
                         </div>
                       </div>
@@ -195,7 +194,7 @@ const RBDWiseSalesReport = () => {
                             name="toDate"
                             control={control}
                             min={watch('fromDate')}
-                            max={getCurrentDateTime()}
+                            max={new Date().setHours(23, 59, 59, 999)}
                           />
                         </div>
                       </div>
@@ -540,4 +539,3 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
-
