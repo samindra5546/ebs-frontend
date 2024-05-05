@@ -49,8 +49,19 @@ function RequisitionCreation() {
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
 
-  const { data: userDropdownData, isLoading: isUserDropdownLoading } = useGET({
+  //get all users
+  const { data: allUsers } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
+  });
+
+  //get all approvers
+  const { data: approversData } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
+  });
+
+  //get all notify to
+  const { data: notifyToData } = useGET({
+    apiEndpoint: API.GET_NOTIFY_TO_USERS
   });
 
   const { data: requisitionData } = useGET({
@@ -58,7 +69,23 @@ function RequisitionCreation() {
     isEnable: requisitionId ? true : false
   });
 
-  const users = userDropdownData?.data
+  const allApprovers = approversData?.data
+    ?.map((user) => ({
+      ...user,
+      label: `${user?.name} <${user?.email}>`,
+      value: user?.id
+    }))
+    ?.filter((item) => item?.value !== userData?.id);
+
+  const allNotifyTo = notifyToData?.data
+    ?.map((user) => ({
+      ...user,
+      label: `${user?.name} <${user?.email}>`,
+      value: user?.id
+    }))
+    ?.filter((item) => item?.value !== userData?.id);
+
+  const users = allUsers?.data
     ?.map((user) => ({
       ...user,
       label: `${user?.name} <${user?.email}>`,
@@ -104,7 +131,6 @@ function RequisitionCreation() {
       dataValue: 'id',
       required: true
     },
-
     // Priority
     {
       name: 'priority',
@@ -138,7 +164,7 @@ function RequisitionCreation() {
       label: 'Approve By',
       name: 'approvedBy',
       type: 'dropdown',
-      options: users,
+      options: allApprovers,
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Email',
@@ -149,7 +175,7 @@ function RequisitionCreation() {
       label: 'Notify To',
       name: 'notifyTo',
       type: 'dropdown',
-      options: users,
+      options: allNotifyTo,
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Email',

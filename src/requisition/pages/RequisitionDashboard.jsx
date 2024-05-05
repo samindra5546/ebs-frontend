@@ -355,7 +355,7 @@ function RequisitionDashboard() {
         const selectedApprovedByList = userDropdownData?.data?.filter(
           (user) => {
             if (
-              item?.requisitionApprovers?.some(
+              item?.requisitionApproverRemarks?.some(
                 (ap) => ap?.approverId === user?.id
               )
             ) {
@@ -411,13 +411,13 @@ function RequisitionDashboard() {
     {
       label: 'Approved By',
       className: '',
-      key: 'requisitionApprovers',
+      key: 'requisitionApproverRemarks',
       render: (value) => value?.map((val) => val?.approverName).join(', ')
     },
     // {
     //   label: 'Approver Email',
     //   className: '',
-    //   key: 'requisitionApprovers',
+    //   key: 'requisitionApproverRemarks',
     //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
     // },
     { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
@@ -435,7 +435,7 @@ function RequisitionDashboard() {
             }}
             onClick={() => {
               setApproversListModal(true);
-              setApprovers(item?.requisitionApprovers);
+              setApprovers(item?.requisitionApproverRemarks);
             }}>
             {item?.statusName ?? 'N/A'}
           </div>
@@ -445,9 +445,10 @@ function RequisitionDashboard() {
   ];
 
   const approversHeadings = [
-    { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-    { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-    { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+    { label: 'Approver Name', className: '', key: 'approverName' },
+    { label: 'Approver Mail', className: '', key: 'approverMail' },
+    { label: 'Remarks', className: '', key: 'approverRemarks' },
+    { label: 'Approval Status', className: '', key: 'approverStatusName' }
   ];
 
   function handleDashboardItemClick(status) {

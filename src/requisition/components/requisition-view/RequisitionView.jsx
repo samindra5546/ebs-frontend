@@ -29,19 +29,21 @@ pdfMake.fonts = {
 const headings = [
   {
     label: 'Review Date',
-    className: 'w-33',
+    // className: 'w-33',
     key: 'createdDate',
     render: (value) => formatDatewithMonth(value)
   },
-  { label: 'Remarks', className: 'w-33', key: 'approverRemarks' },
-  { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
+  { label: 'Name', className: '', key: 'approverName' },
+  { label: 'Mail', className: '', key: 'approverMail' },
+  { label: 'Remarks', className: '', key: 'approverRemarks' },
+  { label: 'Status', className: '', key: 'approverStatusName' }
 ];
 
-const approversHeadings = [
-  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
-];
+// const approversHeadings = [
+//   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+//   { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
+//   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+// ];
 
 function RequisitionView({
   formFields,
@@ -62,7 +64,7 @@ function RequisitionView({
 
   const selectedApprovedByList = usersList?.filter((user) => {
     if (
-      requisitionData?.requisitionApprovers?.some(
+      requisitionData?.requisitionApproverRemarks?.some(
         (ap) => ap?.approverId === user?.id
       )
     ) {
@@ -538,17 +540,17 @@ function RequisitionView({
             {/* ----- end requisition details table ----- */}
 
             {/* ----------------- approval list table -----------------*/}
-            {requisitionData?.requisitionApprovers?.length > 0 ? (
+            {/* {requisitionData?.requisitionApproverRemarks?.length > 0 ? (
               <Fragment>
                 <h5 className="mt-5"># Requisition Approvers Details</h5>
                 <CommonTable
                   headings={approversHeadings}
-                  data={requisitionData?.requisitionApprovers}
+                  data={requisitionData?.requisitionApproverRemarks}
                   page={0}
                   size={0}
                 />
               </Fragment>
-            ) : null}
+            ) : null} */}
 
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}
