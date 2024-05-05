@@ -9,11 +9,19 @@ export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
+  const path = state?.path;
 
-  return <BookingForm key={key} inquiryId={inquiryId} bookingId={bookingId} />;
+  return (
+    <BookingForm
+      key={key}
+      inquiryId={inquiryId}
+      bookingId={bookingId}
+      path={path}
+    />
+  );
 };
 
-const BookingForm = ({ inquiryId, bookingId }) => {
+const BookingForm = ({ inquiryId, bookingId, path }) => {
   const [activeTab, setActiveTab] = useState('setup');
   const [fetchedFormData, setFetchedFormData] = useState({});
 
@@ -41,6 +49,7 @@ const BookingForm = ({ inquiryId, bookingId }) => {
           bookingId={bookingId}
           setSelectedPackage={setSelectedPackage}
           fetchedFormData={fetchedFormData}
+          path={path}
         />
       ) : (
         <BookingPayment
