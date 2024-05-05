@@ -18,6 +18,18 @@ import {
 
 const columnHelper = createColumnHelper();
 
+export const actionableStatus = Object.freeze({
+  Draft: 'Draft',
+  Processing: 'Processing',
+  Submitted: 'Submitted'
+});
+
+export const nonActionableStatus = Object.freeze({
+  Rejected: 'Rejected',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled'
+});
+
 const VisaBookingActionColumn = (props) => {
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
@@ -61,43 +73,48 @@ const VisaBookingActionColumn = (props) => {
       }
     });
   };
-  return (
-    <Fragment>
-      <div className="d-flex gap-2">
-        <EditAction
-          onCLick={() => {
-            navigate('/visa-booking-list/create', {
-              state: {
-                bookingId: props.getValue()
-              }
-            });
-          }}
-        />
-        <CancelAction onCLick={() => handleCancel({})} />
-        <UpdateAction
-          onCLick={() => {
-            navigate('/traveller-status', {
-              state: {
-                inquiryNumber: props?.row?.getValue('inquiryNumber')
-              }
-            });
-          }}
-        />
-      </div>
-      {showCancellationMailModal && (
-        <CustomMailModal
-          mailData={mailData}
-          showModal={showCancellationMailModal}
-          // setShowModal={setShowCancellationMailModal}
-          onSubmit={(formData) => sendMailMutate(formData)}
-          onClose={() => {
-            setShowCancellationMailModal(false);
-            setShouldGetCancellationEmail(false);
-          }}
-        />
-      )}
-    </Fragment>
-  );
+  return Object.keys(actionableStatus)?.includes(
+    props.original?.visaBookingStatus
+  ) ? (
+    <>
+      <Fragment>
+        <div className="d-flex gap-2">
+          <EditAction
+            onCLick={() => {
+              navigate('/visa-booking-list/create', {
+                state: {
+                  bookingId: props.getValue()
+                }
+              });
+            }}
+          />
+          <CancelAction onCLick={() => handleCancel({})} />
+          <UpdateAction
+            onCLick={() => {
+              navigate('/traveller-status', {
+                state: {
+                  inquiryNumber: props?.row?.getValue('inquiryNumber')
+                }
+              });
+            }}
+          />
+        </div>
+        {showCancellationMailModal && (
+          <CustomMailModal
+            mailData={mailData}
+            showModal={showCancellationMailModal}
+            // setShowModal={setShowCancellationMailModal}
+            onSubmit={(formData) => sendMailMutate(formData)}
+            onClose={() => {
+              setShowCancellationMailModal(false);
+              setShouldGetCancellationEmail(false);
+            }}
+          />
+        )}
+      </Fragment>
+    </>
+  ) : null;
+  
 };
 
 export const VisaBookingListColumns = [
@@ -164,6 +181,6 @@ export const VisaBookingListColumns = [
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: VisaBookingActionColumn
+    cell : ({row}) => VisaBookingActionColumn(row)
   })
 ];
