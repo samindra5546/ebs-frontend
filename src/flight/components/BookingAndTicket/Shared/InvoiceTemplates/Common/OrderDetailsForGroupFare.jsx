@@ -10,7 +10,9 @@ export default function OrderDetailsForGroupFare({
     netInvoiceAmount,
     totalPaidAmount,
     totalDueAmount,
-    paymentMethod,} = orderDetailsData;
+    paymentMethod,
+    paymentStatus
+  } = orderDetailsData;
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
@@ -74,7 +76,7 @@ export default function OrderDetailsForGroupFare({
             <td className="py-0">
             <p className="fw-bold">Form of Payment</p>
             </td>
-            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
+            <td className={paymentStatus?.toLowerCase() === 'paid' ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
             <td className="pe-0 py-0">
               <p className="ps-1">Total Paid Amount</p>
             </td>
