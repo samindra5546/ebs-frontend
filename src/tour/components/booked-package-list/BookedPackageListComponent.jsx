@@ -543,7 +543,9 @@ const BookedPackageListComponent = () => {
     columnHelper.accessor('bookingStatus', {
       header: () => <span>Booking Status</span>
     }),
-
+    columnHelper.accessor('refundStatus', {
+      header: () => <span>Refund Status</span>
+    }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
       cell: ({ row }) => tourPackageInquiryActionFn(row)
