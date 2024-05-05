@@ -155,8 +155,12 @@ export const VisaBookingListColumns = [
     header: () => <span>Total Due</span>,
     cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
+  columnHelper.accessor('paymentStatus', {
+    header: () => <span>Payment Status</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
+  }),
   columnHelper.accessor('visaBookingStatus', {
-    header: () => <span>Status</span>
+    header: () => <span>Booking Status</span>
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
