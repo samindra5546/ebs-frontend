@@ -1,5 +1,4 @@
 import { lazy } from '@loadable/component';
-import GreetingsBookingSetup from './pages/GreetingsBookingSetup';
 
 /**
 Always convert imports to lazy imports
@@ -8,6 +7,9 @@ Always convert imports to lazy imports
 
 // -- Admin
 const GreetingsAssignee = lazy(() => import('./pages/GreetingsAssignee'));
+const GreetingsAirportMapping = lazy(
+  () => import('./pages/GreetingsAirportMapping')
+);
 
 // -- Reservation
 const GreetingsInquiryList = lazy(() => import('./pages/GreetingsInquiryList'));
@@ -18,6 +20,9 @@ const GreetingsInquiryRegistration = lazy(
   () => import('./pages/GreetingsInquiryRegistration')
 );
 const GreetingsBookings = lazy(() => import('./pages/GreetingsBookings'));
+const GreetingsBookingSetup = lazy(
+  () => import('./pages/GreetingsBookingSetup')
+);
 
 //#endregion
 
@@ -25,6 +30,10 @@ const GreetingsRoutes = [
   {
     path: 'greetings-assignee',
     element: <GreetingsAssignee />
+  },
+  {
+    path: 'greetings-airport',
+    element: <GreetingsAirportMapping />
   },
   {
     path: 'greetings-inquiry-list',

@@ -11,7 +11,7 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../flight/helpers/flightAPI';
-import { getCurrentDate, prettyDateTime } from '../../utilities/dateFormatter';
+import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
@@ -166,7 +166,7 @@ const GroupFareInquiryCreation = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: new Date()
       }
     },
     {
