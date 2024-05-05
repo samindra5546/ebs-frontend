@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -10,6 +10,7 @@ import CustomLoading from '../../../../../flight/components/SharedLayouts/Custom
 import useGreetingsCreate from '../../../../hooks/useGreetingsCreate';
 import GreetingsBookingInvoicePreview from './../../Bookings/GreetingsBookingInvoicePreview';
 import { useParams } from 'react-router-dom';
+import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -18,6 +19,7 @@ const SendPaymentClaimEmail = ({
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const { bookingId } = useParams();
+  const printRef = useRef();
 
   // validation schema
   const validationSchema = yup
@@ -74,6 +76,8 @@ const SendPaymentClaimEmail = ({
     setIsMailSending(true);
     data['to'] = data?.to?.map((e) => e?.value);
     data['cc'] = data?.cc?.map((e) => e?.value);
+    data['base64Data'] = await exportPdfToBase64Async(printRef);
+    data['base64FileName'] = 'Greetings Invoice';
     try {
       await emailEticketMutationAsync(
         toFormData(data, {
@@ -143,7 +147,7 @@ const SendPaymentClaimEmail = ({
               </Tab.Pane>
               <Tab.Pane eventKey={'ticket'}>
                 <div className="d-flex justify-content-center modal-eticket-container">
-                  <GreetingsBookingInvoicePreview invoiceData={invoiceData} />
+                  <GreetingsBookingInvoicePreview ref={printRef} invoiceData={invoiceData} />
                 </div>
               </Tab.Pane>
             </Tab.Content>

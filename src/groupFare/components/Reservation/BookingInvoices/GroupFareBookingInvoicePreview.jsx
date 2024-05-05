@@ -31,7 +31,8 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     netInvoiceAmount,
     totalPaidAmount,
     totalDueAmount,
-    paymentMethod
+    paymentMethod,
+    paymentStatus
   } = invoiceData ?? {};
 
   const customerList = {
@@ -63,6 +64,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     totalPaidAmount,
     totalDueAmount,
     paymentMethod,
+    paymentStatus
   }
 
   return (
@@ -112,7 +114,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       {/* order-details */}
       <div className="break-avoid">
         <SectionHeader headerText='Order Details' />
-        <OrderDetailsForGroupFare isPaid={false} orderDetailsData={orderDetailsData}/>
+        <OrderDetailsForGroupFare orderDetailsData={orderDetailsData}/>
       </div>
 
       {/* Notice For Travellers */}
