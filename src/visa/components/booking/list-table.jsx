@@ -31,7 +31,6 @@ export const nonActionableStatus = Object.freeze({
 });
 
 const VisaBookingActionColumn = (props) => {
-  console.log({props})
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
