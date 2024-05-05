@@ -485,7 +485,10 @@ const VisaBookingSetup = () => {
     <Fragment>
       <PageTitle activeMenu="Visa Service Booking" motherMenu="Visa Service" />
       <div className="d-flex justify-content-end align-items-center">
-        <CreateOrBackToList path="/visa-booking-list" type={'list'} />
+        <CreateOrBackToList
+          path={bookingId ? '/visa-booking-list' : '/visa-inquiry-list'}
+          type={'list'}
+        />
       </div>
 
       <form
@@ -827,7 +830,11 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Net Service Amount :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
                       isFormattedValue
                     />
                     <hr />
