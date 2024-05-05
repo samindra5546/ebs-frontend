@@ -12,7 +12,13 @@ const FilterFormBuilder = ({
   defaultValues = {},
   filterButtonText = 'Filter',
   disableButtons = false,
-  validationSchema = null
+  validationSchema = null,
+  submitActionButtons = [
+    {
+      title: filterButtonText,
+      className: 'btn btn-primary px-3'
+    }
+  ]
 }) => {
   if (!searchFields?.length) {
     return;
@@ -89,17 +95,21 @@ const FilterFormBuilder = ({
           </div>
 
           <div className="form-group my-2">
-            <button
-              type="submit"
-              className="btn btn-primary px-3"
-              disabled={disableButtons}>
-              {filterButtonText}
-            </button>
+            {submitActionButtons?.map(({ title, className, icon }) => (
+              <button
+                key={title}
+                type="submit"
+                className={`${className} me-2`}
+                disabled={disableButtons}>
+                {icon}
+                {title}
+              </button>
+            ))}
             <button
               type="button"
               disabled={disableButtons}
               onClick={onFormReset}
-              className="btn btn-danger ms-2 px-3">
+              className="btn btn-danger px-3">
               Reset
             </button>
           </div>
