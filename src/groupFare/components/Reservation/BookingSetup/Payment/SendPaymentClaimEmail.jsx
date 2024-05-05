@@ -10,6 +10,7 @@ import CustomLoading from '../../../../../flight/components/SharedLayouts/Custom
 import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
 import GroupFareBookingInvoicePreview from '../../BookingInvoices/GroupFareBookingInvoicePreview';
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
+import { useParams } from 'react-router-dom';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -18,6 +19,7 @@ const SendPaymentClaimEmail = ({
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
+  const {bookingId} = useParams();
 
   // validation schema
   const validationSchema = yup
@@ -55,18 +57,13 @@ const SendPaymentClaimEmail = ({
     }
   );
 
-  const url = window.location.href;
-  const parts = url.split('/');
-  const bookingID = parts.pop().split('?')[0];
-
   const {
     data: {data: invoiceData = {} } = {},
     error: invoiceDataError = {},
     isLoading: invoiceDataLoading 
   } = useQuery(
-    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingID}`]
+    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`]
   );
-  console.log('in: ', invoiceData);
 
   const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
     endpoint: '/api/Email/SendEmail',

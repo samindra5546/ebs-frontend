@@ -10,7 +10,9 @@ export default function OrderDetailsForGroupFare({
     netInvoiceAmount,
     totalPaidAmount,
     totalDueAmount,
-    paymentMethod,} = orderDetailsData;
+    paymentMethod,
+    paymentStatus
+  } = orderDetailsData;
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
@@ -26,12 +28,12 @@ export default function OrderDetailsForGroupFare({
 
         <tbody>
           <tr>
-            <td>
+            <td className="pb-0">
               <p className="fw-bold">Group Fare</p>
             </td>
             <td></td>
             <td></td>
-            <td className="fw-bold text-end pe-5">{totalSellingPrice?.toLocaleString('en-IN')}</td>
+            <td className="fw-bold text-end pe-5 pb-0">{totalSellingPrice?.toLocaleString('en-IN')}</td>
           </tr>
 
           {/* <tr>
@@ -51,10 +53,10 @@ export default function OrderDetailsForGroupFare({
           <tr>
             <td></td>
             <td></td>
-            <td className="pe-0">
+            <td className="pe-0 pt-0">
               <p className="ps-1">Discount</p>
             </td>
-            <td className="text-end pe-5">{totalDiscount?.toLocaleString('en-IN')}</td>
+            <td className="text-end pe-5 pt-0">{totalDiscount?.toLocaleString('en-IN')}</td>
           </tr>
 
           <tr>
@@ -71,14 +73,14 @@ export default function OrderDetailsForGroupFare({
           </tr>
 
           <tr>
-            <td>
+            <td className="py-0">
             <p className="fw-bold">Form of Payment</p>
             </td>
-            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
-            <td className="pe-0">
+            <td className={paymentStatus?.toLowerCase() === 'paid' ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
+            <td className="pe-0 py-0">
               <p className="ps-1">Total Paid Amount</p>
             </td>
-            <td className="text-end ps-0 pe-4">
+            <td className="text-end ps-0 pe-4 py-0">
               <p className="pe-4">
                 {totalPaidAmount?.toLocaleString('en-IN')}
               </p>
@@ -88,10 +90,10 @@ export default function OrderDetailsForGroupFare({
           <tr>
             <td></td>
             <td></td>
-            <td className="pe-0">
+            <td className="pe-0 pt-0">
               <p className="fw-bold ps-1">Total Due Amount</p>
             </td>
-            <td className="text-end ps-0 pe-4">
+            <td className="text-end ps-0 pe-4 pt-0">
               <p className="fw-bold pe-4">
                 {totalDueAmount?.toLocaleString('en-IN')}
               </p>
