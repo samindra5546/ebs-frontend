@@ -70,3 +70,9 @@ export const formatDatewithTime = (date) => {
   // Use the desired format string to format the date
   return moment(date).format('DD MMM, YYYY, T-HH:MM');
 };
+export const formatDateWithTime12H = (date) => {
+  if (!date) return '';
+
+  // Use the desired format string to format the date
+  return moment().format('LLL');
+};

@@ -7,7 +7,7 @@ import { Table } from 'react-bootstrap';
 // import Select from 'react-select';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 // import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
@@ -31,7 +31,7 @@ const headings = [
     label: 'Review Date',
     // className: 'w-33',
     key: 'createdDate',
-    render: (value) => formatDatewithMonth(value)
+    render: (value) => formatDateWithTime12H(value)
   },
   { label: 'Name', className: '', key: 'approverName' },
   { label: 'Mail', className: '', key: 'approverMail' },
@@ -375,9 +375,9 @@ function RequisitionView({
                   <tr className="bg-primary">
                     <th>SL</th>
                     <th>Item Description</th>
-                    <th style={{ width: '150px' }}>Qty.</th>
+                    <th style={{ width: '150px' }}>Quantity</th>
                     <th style={{ width: '180px' }}>Unit Price</th>
-                    <th style={{ width: '200px' }}>Amount</th>
+                    <th style={{ width: '200px' }}>Total Price</th>
                     <th style={{ width: '180px' }}>Currency</th>
                   </tr>
                 </thead>
@@ -506,7 +506,7 @@ function RequisitionView({
                   <tr className="item-center">
                     {/* total amount title */}
                     <td colSpan={4} className="text-end">
-                      <p className="fs-4 fw-medium p-1">Total Amount:</p>
+                      <p className="fs-4 fw-medium p-1">Grand Total:</p>
                     </td>
 
                     {/* total amount */}
