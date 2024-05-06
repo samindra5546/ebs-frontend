@@ -1,20 +1,20 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import {
+  CancelAction,
+  EditAction,
+  UpdateAction
+} from '../../../shared/components/table/CustomTableActions';
+import CustomMailModal from '../../../tour/components/common/CustomMailModal';
+import { cancelConfirmation } from '../../../tour/tour-utils/swal';
 import {
   useVisaPost,
   useVisaPut,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
 import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
-import { Fragment, useState } from 'react';
-import Swal from 'sweetalert2';
-import CustomMailModal from '../../../tour/components/common/CustomMailModal';
-import { cancelConfirmation } from '../../../tour/tour-utils/swal';
-import {
-  CancelAction,
-  EditAction,
-  UpdateAction
-} from '../../../shared/components/table/CustomTableActions';
 
 const columnHelper = createColumnHelper();
 
@@ -114,7 +114,6 @@ const VisaBookingActionColumn = (props) => {
       </Fragment>
     </>
   ) : null;
-  
 };
 
 export const VisaBookingListColumns = [
@@ -179,8 +178,11 @@ export const VisaBookingListColumns = [
   columnHelper.accessor('visaBookingStatus', {
     header: () => <span>Booking Status</span>
   }),
+  columnHelper.accessor('refundStatus', {
+    header: () => <span>Refund Status</span>
+  }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell : ({row}) => VisaBookingActionColumn(row)
+    cell: ({ row }) => VisaBookingActionColumn(row)
   })
 ];
