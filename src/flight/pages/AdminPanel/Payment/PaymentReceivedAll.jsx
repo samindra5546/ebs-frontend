@@ -89,7 +89,8 @@ const PaymentReceivedAll = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: usersData,
-        isClearable: true
+        isClearable: true,
+        isMulti: true
       }
     },
     {
