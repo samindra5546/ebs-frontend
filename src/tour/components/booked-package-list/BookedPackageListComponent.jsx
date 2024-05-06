@@ -33,7 +33,7 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
-  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
+  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
@@ -369,10 +369,7 @@ const BookedPackageListComponent = () => {
     }
   });
 
-  const handleRadioChange = (value) => {
-    setHajjUmrahPackage(value);
-    resetForm();
-  };
+ 
 
   // decline mutate
   const {
@@ -444,6 +441,17 @@ const BookedPackageListComponent = () => {
       </>
     ) : null;
   };
+
+    const handleHajjUmrahMood = (value) => {
+      localStorage.setItem('__tour_package_hajj_mood__', value);
+
+      setHajjUmrahPackage(value);
+    };
+
+    useEffect(() => {
+      const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+      setHajjUmrahPackage(!!JSON.parse(isHajjMood));
+    }, []);
 
   const BookedPackageColumns = [
     columnHelper.accessor('inquiryNumber', {
@@ -571,12 +579,9 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onClick={() => {
-                    if (hajjUmrahPackage) {
-                      handleRadioChange(false);
-                    }
-                  }}
-                  defaultChecked={!state}
+                 
+                  onChange={() => handleHajjUmrahMood(false)}
+                  checked={!hajjUmrahPackage}
                   style={{
                     height: '20px',
                     width: '20px',
@@ -593,12 +598,9 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onClick={() => {
-                    if (!hajjUmrahPackage) {
-                      handleRadioChange(true);
-                    }
-                  }}
-                  defaultChecked={!!state}
+                  
+                  onChange={() => handleHajjUmrahMood(true)}
+                  checked={hajjUmrahPackage}
                   style={{
                     height: '20px',
                     width: '20px',

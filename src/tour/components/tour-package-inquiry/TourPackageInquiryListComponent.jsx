@@ -37,7 +37,7 @@ const TourPackageInquiryListComponent = () => {
 
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
+  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const {
@@ -277,11 +277,6 @@ const TourPackageInquiryListComponent = () => {
     refetchTourPackageInquiryList();
   }, [page, size, isSearchOn, hajjUmrahPackage]);
 
-  const handleRadioChange = () => {
-    setHajjUmrahPackage((state) => !state);
-    resetForm();
-  };
-
   // decline mutate
   const {
     mutate: tourPackageInquiryDeclineMutate,
@@ -307,6 +302,17 @@ const TourPackageInquiryListComponent = () => {
       });
     }
   };
+
+      const handleHajjUmrahMood = (value) => {
+        localStorage.setItem('__tour_package_hajj_mood__', value);
+
+        setHajjUmrahPackage(value);
+      };
+
+      useEffect(() => {
+        const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+        setHajjUmrahPackage(!!JSON.parse(isHajjMood));
+      }, []);
 
   //action function
   const tourPackageInquiryActionFn = (row) => {
@@ -467,9 +473,9 @@ const TourPackageInquiryListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onChange={handleRadioChange}
-                  defaultChecked={!state}
-                  // checked={!hajjUmrahPackage}
+        
+                  onChange={() => handleHajjUmrahMood(false)}
+                  checked={!hajjUmrahPackage}
                   style={{ height: '20px', width: '20px' }}
                 />
                 <label htmlFor="tour" className="ms-2 me-3">
@@ -482,8 +488,8 @@ const TourPackageInquiryListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onChange={handleRadioChange}
-                  defaultChecked={!!state}
+                  onChange={() => handleHajjUmrahMood(true)}
+                  checked={hajjUmrahPackage}
                   style={{ height: '20px', width: '20px' }}
                 />
                 <label htmlFor="hajj" className="ms-2">
