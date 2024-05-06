@@ -129,7 +129,7 @@ function RequisitionView() {
     },
     // ApprovedBy
     {
-      label: 'Approve By',
+      label: 'Approved By',
       name: 'approvedBy',
       type: 'dropdown',
       options: users,

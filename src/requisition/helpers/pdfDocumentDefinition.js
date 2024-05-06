@@ -1,4 +1,4 @@
-import { dateFormatter } from '../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../utilities/dateFormatter';
 
 const htmlToText = (html) => {
   const doc = new DOMParser().parseFromString(html ?? '', 'text/html');
@@ -62,7 +62,7 @@ const getDefinition = (apiData) => {
     },
     {},
     {
-      text: 'Amount',
+      text: 'Total Price',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -204,6 +204,7 @@ const getDefinition = (apiData) => {
   //   ) ?? [];
 
   // requisition approvers remarks
+
   const approverRemarksColumns = [
     // {
     //   text: 'SL',
@@ -285,7 +286,7 @@ const getDefinition = (apiData) => {
         //   colSpan: 1
         // },
         {
-          text: dateFormatter(createdDate) ?? '',
+          text: formatDateWithTime12H(createdDate) ?? '',
           colSpan: 2
         },
         {},
@@ -376,7 +377,7 @@ const getDefinition = (apiData) => {
           },
           {},
           {
-            text: dateFormatter(dataArr?.requisitionDate) ?? '',
+            text: formatDateWithTime12H(dataArr?.requisitionDate) ?? '',
             alignment: 'center',
             colSpan: 4
           },
@@ -448,7 +449,7 @@ const getDefinition = (apiData) => {
           },
           {},
           {
-            text: dateFormatter(dataArr?.requiredDate) ?? '',
+            text: formatDateWithTime12H(dataArr?.requiredDate) ?? '',
             alignment: 'center',
             colSpan: 4
           },
@@ -472,7 +473,7 @@ const getDefinition = (apiData) => {
         ],
         [
           {
-            text: `Approve By`,
+            text: `Approved By`,
             alignment: 'left',
             colSpan: 2
           },
@@ -578,7 +579,7 @@ const getDefinition = (apiData) => {
                 itemColumns,
                 ...itemRows,
                 [
-                  { text: 'Total Amount:', colSpan: 9, alignment: 'right' },
+                  { text: 'Grand Total:', colSpan: 9, alignment: 'right' },
                   {},
                   {},
                   {},
@@ -748,7 +749,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
         },
         {},
         {
-          text: 'Amount',
+          text: 'Total Price',
           bold: true,
           alignment: 'center',
           color: '#fff',
@@ -819,6 +820,117 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           ]
         ) ?? [];
 
+      // remarks
+      const approverRemarksColumns = [
+        // {
+        //   text: 'SL',
+        //   bold: true,
+        //   alignment: 'center',
+        //   color: '#fff',
+        //   colSpan: 1,
+        //   fillColor: '#9568ff',
+        //   border: [false, false, false, false]
+        // },
+        {
+          text: 'Review Date',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 2,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {
+          text: 'Name',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 3,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {},
+        {
+          text: 'Mail',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 2,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {
+          text: 'Remarks',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 3,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {},
+        {
+          text: 'Status',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 2,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {}
+      ];
+
+      const approverRemarksRows =
+        dataArr?.requisitionApproverRemarks?.map(
+          (
+            {
+              approverRemarks,
+              approverName,
+              createdDate,
+              approverMail,
+              approverStatusName
+            },
+            index
+          ) => [
+            // {
+            //   text: index + 1,
+            //   colSpan: 1
+            // },
+            {
+              text: formatDateWithTime12H(createdDate) ?? '',
+              colSpan: 2
+            },
+            {},
+            {
+              text: approverName ?? '',
+              colSpan: 3
+            },
+            {},
+            {},
+            {
+              text: approverMail ?? '',
+              colSpan: 2
+            },
+            {},
+            {
+              text: approverRemarks ?? '',
+              colSpan: 3
+            },
+            {},
+            {},
+            {
+              text: approverStatusName ?? '',
+              colSpan: 2
+            },
+            {}
+          ]
+        ) ?? [];
+
       const headerSection = {
         fontSize: 8,
         table: {
@@ -881,7 +993,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               },
               {},
               {
-                text: dateFormatter(dataArr?.requisitionDate) ?? '',
+                text: formatDateWithTime12H(dataArr?.requisitionDate) ?? '',
                 alignment: 'center',
                 colSpan: 4
               },
@@ -953,7 +1065,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               },
               {},
               {
-                text: dateFormatter(dataArr?.requiredDate) ?? '',
+                text: formatDateWithTime12H(dataArr?.requiredDate) ?? '',
                 alignment: 'center',
                 colSpan: 4
               },
@@ -977,7 +1089,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             ],
             [
               {
-                text: `Approve By`,
+                text: `Approved By`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -1096,7 +1208,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                     itemColumns,
                     ...itemRows,
                     [
-                      { text: 'Total Amount:', colSpan: 9, alignment: 'right' },
+                      { text: 'Grand Total:', colSpan: 9, alignment: 'right' },
                       {},
                       {},
                       {},
@@ -1124,6 +1236,39 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                   ]
                 : [[]]
           },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+          }
+        }
+      ];
+
+      const remarksSection = [
+        { text: '.', color: '#fff' },
+        { text: '# Remarks List', color: '#374557' },
+        {
+          fontSize: 8,
+          table: {
+            headerRows: 1,
+            widths: [
+              'auto',
+              'auto',
+              '*',
+              'auto',
+              'auto',
+              'auto',
+              'auto',
+              '*',
+              'auto',
+              'auto',
+              'auto',
+              'auto'
+            ],
+            body:
+              dataArr?.requisitionApproverRemarks?.length > 0
+                ? [approverRemarksColumns, ...approverRemarksRows]
+                : [[]]
+          },
           pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid',
           layout: {
             hLineColor: 'gray',
@@ -1136,15 +1281,10 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
         headerSection,
         ...(dataArr?.requisitionDetails?.length > 0
           ? itemSection
-          : [
-              { text: '.', color: '#fff' },
-              {
-                text: 'No data',
-                color: '#374557',
-                alignment: 'center',
-                pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid'
-              }
-            ]),
+          : [{ text: '.', color: '#fff' }]),
+        ...(dataArr?.requisitionApproverRemarks?.length > 0
+          ? remarksSection
+          : [{ text: '.', color: '#fff' }]),
         { text: '.', color: '#fff' },
         { text: '.', color: '#fff' },
         { text: '.', color: '#fff' }
