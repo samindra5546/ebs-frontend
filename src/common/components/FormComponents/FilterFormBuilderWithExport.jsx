@@ -1,0 +1,143 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import TextInputController from './TextInputController';
+import { MdFileDownload } from 'react-icons/md';
+import { FaEye } from 'react-icons/fa';
+
+const FilterFormBuilderWithExport = ({
+  show = false,
+  searchFields = [],
+  setQueryFilters = () => {},
+  defaultValues = {},
+  filterButtonText = 'Filter',
+  disableButtons = false,
+  validationSchema = null,
+  disableExcelExport = false,
+  disableCSVExport = false,
+  reportDonwloadhandler,
+}) => {
+  if (!searchFields?.length) {
+    return;
+  }
+
+  const { control, handleSubmit, reset, setValue } = useForm({
+    resolver: validationSchema ? yupResolver(validationSchema) : null
+  });
+
+  const { setPage } = useUrlPagination();
+
+  const onFormSubmit = (data, e) => {
+    const submitter = e?.nativeEvent?.submitter;
+
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (submitter?.name === 'excel') {
+      reportDonwloadhandler('excel', searchQuery);
+      return;
+    }
+
+    if (submitter?.name === 'csv') {
+      reportDonwloadhandler('csv', searchQuery);
+      return;
+    }
+
+    setQueryFilters(searchQuery);
+    setPage(1);
+  };
+
+  const onFormReset = () => {
+    reset(defaultValues);
+    setQueryFilters('');
+  };
+
+  useEffect(() => {
+    if (typeof defaultValues === 'object') {
+      Object.entries(defaultValues)?.map(([key, value]) => {
+        setValue(key, value);
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    !show && onFormReset();
+  }, [show]);
+
+  return (
+    <div className={`collapsible ${show ? 'open' : ''}`}>
+      <hr />
+      <div className="form-validation">
+        <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
+          <div className="form-group row">
+            {searchFields?.map(
+              ({
+                name = '',
+                label = '',
+                required = false,
+                controller: InputController = TextInputController,
+                inputProps = {}
+              }) => (
+                <div className={'form-group mb-3 col-xl-3'} key={name}>
+                  <div>
+                    <label className="fs-5" htmlFor={`input-${name}`}>
+                      {`${label || convertToTitleCase(name)}:`}
+                      {required ? (
+                        <span className="text-danger ms-1">*</span>
+                      ) : (
+                        ''
+                      )}
+                    </label>
+                  </div>
+                  <div>
+                    <InputController
+                      control={control}
+                      name={name}
+                      {...inputProps}
+                    />
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+
+          <div className="form-group my-2 d-flex gap-2">
+            <button
+              type="submit"
+              name={"view"}
+              className={"btn btn-primary px-3"}
+              disabled={disableButtons}>
+              <FaEye
+                style={{ fontSize: '16px', marginTop: -3, marginRight: 3 }}
+              />
+              {filterButtonText}
+            </button>
+
+            {!disableExcelExport && (<button type="submit" name="excel" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
+            </button>)}
+            
+            {!disableCSVExport && (<button type="submit" name="csv" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              CSV
+            </button>)}
+
+            <button
+              type="button"
+              disabled={disableButtons}
+              onClick={onFormReset}
+              className="btn btn-danger px-3">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default FilterFormBuilderWithExport;

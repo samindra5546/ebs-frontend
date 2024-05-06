@@ -1,13 +1,43 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
 import { useQuery } from '@tanstack/react-query';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
+import { crmDownloadExcelCsvFileGet } from './../../../utilities/helper/crmDownloadExelCsvFile';
 
 const CRMAllCustomers = () => {
+  const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
+
   const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =
     useUrlPagination();
+    
+  const searchFields = [
+    {
+      name: 'customerId'
+    },
+    {
+      name: 'customerName'
+    },
+    {
+      name: 'phone',
+      label: "Phone Number"
+    },
+  ];
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
+  
   //GET All data
   const {
     data: { data: allCustomersData = {} } = {},
@@ -15,7 +45,7 @@ const CRMAllCustomers = () => {
     refetch: refetchallCustomers
   } = useQuery(
     [
-      `/api/Report/GetAllCustomer?Email=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Report/GetAllCustomer?Email=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -23,14 +53,54 @@ const CRMAllCustomers = () => {
       }
     }
   );
+
+  // download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType, searchQuery) => {
+    const keyValuePairs = searchQuery.split('&');
+    const resultObject = {};
+    keyValuePairs.forEach((pair) => {
+      const [key, value] = pair.split('=');
+      resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
+    });
+
+    crmDownloadExcelCsvFileGet({
+      payload: { ...resultObject, type: downloadType },
+      apiEndoint: `/api/Report/GetAllCustomerExport?Type=${downloadType}&${searchQuery}`,
+      fileName: 'Customer Report',
+      type: downloadType
+    });
+  };
+
   return (
     <>
       <PageTitle activeMenu="All Customers" motherMenu="Support Reports" />
+
       <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">All Customers List</h4>
-          <TableSearchBar placeholderText="Enter Email" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">All Customers List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Enter Email" />
+              <button
+                className={`action-btn-rounded ${show ? 'bg-danger' : 'bg-primary'
+                  }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${show ? 'fa-times' : 'fa-filter'
+                    } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <FilterFormBuilderWithExport
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+            reportDonwloadhandler={reportDonwloadhandler}
+          />
         </div>
+
         <div className="card-body table-container">
           <CRMCustomerTable
             data={allCustomersData}
