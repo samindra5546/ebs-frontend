@@ -16,7 +16,7 @@ import {
 } from '../../../flight/components/SharedLayouts/Toaster';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
@@ -27,29 +27,33 @@ import { useUserContext } from '../../../context/UserProvider';
 const headings = [
   {
     label: 'Review Date',
-    className: 'w-33',
+    // className: 'w-33',
     key: 'createdDate',
-    render: (value) => formatDatewithMonth(value)
+    render: (value) => formatDateWithTime12H(value)
   },
-  { label: 'Remarks', className: 'w-33', key: 'approverRemarks' },
-  { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
+  { label: 'Name', className: '', key: 'approverName' },
+  { label: 'Mail', className: '', key: 'approverMail' },
+  { label: 'Remarks', className: '', key: 'approverRemarks' },
+  { label: 'Status', className: '', key: 'approverStatusName' }
 ];
 
-const approversHeadings = [
-  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
-];
+// const approversHeadings = [
+//   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+//   { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
+//   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+// ];
 
 // main component
 export default function RequisitionApprovalCreate({
   formFields,
   requisitionId,
   requisitionData,
-  usersList
+  approversList,
+  notifyToList
 }) {
   const createUpdateCardHeaderRef = useRef(null);
-  const { userData } = useUserContext()
+  const { userData } = useUserContext();
+  const { id: userId } = userData ?? '';
 
   const [isEditing] = useState(requisitionId ? true : false);
   const [isCreateLoading, setIsCreateLoading] = useState(false);
@@ -67,17 +71,21 @@ export default function RequisitionApprovalCreate({
   const navigate = useNavigate();
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
-  const _selectedNotifyList = usersList?.filter((user) => {
+  const _selectedNotifyList = notifyToList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((user) => {
-    if (requisitionData?.requisitionApprovers?.some((ap) => ap?.approverId === user?.id)) {
+  const selectedApprovedByList = approversList?.filter((user) => {
+    if (
+      requisitionData?.requisitionApproverRemarks?.some(
+        (ap) => ap?.approverId === user?.id
+      )
+    ) {
       return user;
     }
-  })
+  });
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
     (item) => {
@@ -107,36 +115,36 @@ export default function RequisitionApprovalCreate({
     defaultValues: isEditing
       ? _requisitionData
       : {
-        requisitionDate: formatDate(new Date()),
-        approverRemarks: '',
-        remarks: '',
-        subject: '',
-        department: '',
-        requisitionDetails: [
-          {
-            itemDescription: '',
-            quantity: '',
-            unitPrice: '',
-            amount: 0,
-            currencyInformationId: 1
-          }
-        ],
-        totalAmountCurrency: "BDT"
-      },
+          requisitionDate: formatDate(new Date()),
+          approverRemarks: '',
+          remarks: '',
+          subject: '',
+          department: '',
+          requisitionDetails: [
+            {
+              itemDescription: '',
+              quantity: '',
+              unitPrice: '',
+              amount: 0,
+              currencyInformationId: 1
+            }
+          ],
+          totalAmountCurrency: 'BDT'
+        },
     values: isEditing
       ? _requisitionData
       : {
-        requisitionDetails: [
-          {
-            itemDescription: '',
-            quantity: '',
-            unitPrice: '',
-            amount: 0,
-            currencyInformationId: 1
-          }
-        ],
-        totalAmountCurrency: "BDT"
-      }
+          requisitionDetails: [
+            {
+              itemDescription: '',
+              quantity: '',
+              unitPrice: '',
+              amount: 0,
+              currencyInformationId: 1
+            }
+          ],
+          totalAmountCurrency: 'BDT'
+        }
   });
 
   // submit form
@@ -151,34 +159,42 @@ export default function RequisitionApprovalCreate({
       return;
     }
     setIsCreateLoading(true);
-    
-    try {
-      const userInputData = {
-        requisitionId: parseInt(data?.id),
-        status: approvalStatus,
-        remarks: data?.approverRemarks || 'Approved'
-      };
 
-      await requisitionAPI.put(
-        API.APPROVE_STATUS_REQUISITION__URL,
-        userInputData
-      );
+    const approverRemarksID = data?.requisitionApproverRemarks?.filter(
+      (item) => item?.approverId === userId
+    )[0]?.id;
 
-      if (approvalStatus === 3) {
-        notifySuccess('Requisition is Rejected');
-      } else if (approvalStatus === 4) {
-        notifySuccess('Requisition is successfully Sent Back');
-      } else {
-        notifySuccess('Requisition is successfully Approved');
+    // console.log(approverRemarksID);
+    if (approverRemarksID > 0) {
+      try {
+        const userInputData = {
+          requisitionId: parseInt(data?.id),
+          status: approvalStatus,
+          remarks: data?.approverRemarks || 'Approved',
+          id: parseInt(approverRemarksID)
+        };
+
+        await requisitionAPI.put(
+          API.APPROVE_STATUS_REQUISITION__URL,
+          userInputData
+        );
+
+        if (approvalStatus === 3) {
+          notifySuccess('Requisition is Rejected');
+        } else if (approvalStatus === 4) {
+          notifySuccess('Requisition is successfully Sent Back');
+        } else {
+          notifySuccess('Requisition is successfully Approved');
+        }
+
+        handleReset();
+        setIsCreateLoading(false);
+        navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
+      } catch (error) {
+        setIsCreateLoading(false);
+        axiosErrorHandler(error);
       }
-
-      handleReset();
-      setIsCreateLoading(false);
-      navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
-    } catch (error) {
-      setIsCreateLoading(false);
-      axiosErrorHandler(error);
-    }
+    } else notifyError('You are not a valid approver!');
   }
 
   // reset form
@@ -187,7 +203,7 @@ export default function RequisitionApprovalCreate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: "BDT",
+      totalAmountCurrency: 'BDT',
       requisitionDetails: [
         {
           itemDescription: '',
@@ -224,20 +240,21 @@ export default function RequisitionApprovalCreate({
   }
 
   function getItemCost(index) {
-    const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
-    const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
+    const quantity = Number(watchRequisitionDetails[index]?.quantity ?? 0);
+    const unitPrice = Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
     const amount = quantity * unitPrice;
-    setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
+    setValue(`requisitionDetails[${index}].amount`, amount ?? 0);
     return amount ?? 0;
   }
 
-  function isAccessableForStatus() {
-    const { requisitionApprovers } = requisitionData ?? {};
-    const {id: userId} = userData ?? ""; 
+  function isAccessibleForStatus() {
+    const { requisitionApproverRemarks } = requisitionData ?? {};
 
-    const currrentApprover = requisitionApprovers?.find((item) => item?.approverId === userId)
+    const currentApprover = requisitionApproverRemarks?.find(
+      (item) => item?.approverId === userId
+    );
 
-    if (currrentApprover?.approverStatus === 1) {
+    if (currentApprover?.approverStatus === 1) {
       return false;
     }
 
@@ -254,14 +271,14 @@ export default function RequisitionApprovalCreate({
                 key={formField?.name}
                 className={
                   formField?.name === 'attachment' ||
-                    formField?.name === 'subject' ||
-                    formField?.name === 'remarks'
+                  formField?.name === 'subject' ||
+                  formField?.name === 'remarks'
                     ? 'col-xs-12'
                     : 'col-xs-12 col-lg-6'
                 }>
                 <div className="">
                   {formField?.name === 'approvedBy' ||
-                    formField?.name === 'notifyTo' ? (
+                  formField?.name === 'notifyTo' ? (
                     <div className="form-group mb-3 row mb-3">
                       <label
                         className="col-lg-4 col-form-label mt-0"
@@ -395,187 +412,197 @@ export default function RequisitionApprovalCreate({
 
           <div className="row mx-0 ">
             {/* ----- start requisition details table ----- */}
-            <div className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
-            <h5 className="mt-2"># Requisition Details</h5>
-            <Table
-              responsive
-              className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5">
-              <thead className="thead-primary">
-                <tr className="bg-primary">
-                  <th>SL</th>
-                  <th>Item Description</th>
-                  <th style={{ width: '150px' }}>Qty.</th>
-                  <th style={{ width: '180px' }}>Unit Price</th>
-                  <th style={{ width: '200px' }}>Amount</th>
-                  <th style={{ width: '180px' }}>Currency</th>
-                </tr>
-              </thead>
+            <div
+              className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
+              <h5 className="mt-2"># Requisition Details</h5>
+              <Table
+                responsive
+                className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5">
+                <thead className="thead-primary">
+                  <tr className="bg-primary">
+                    <th>SL</th>
+                    <th>Item Description</th>
+                    <th style={{ width: '150px' }}>Quantity</th>
+                    <th style={{ width: '180px' }}>Unit Price</th>
+                    <th style={{ width: '200px' }}>Total Price</th>
+                    <th style={{ width: '180px' }}>Currency</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {fields.map((item, index) => {
-                  return (
-                    <tr key={item.id}>
-                      <td
-                        style={{
-                          maxWidth: '3rem',
-                          whiteSpace: 'nowrap',
-                          marginTop: '-20px',
-                          transform: 'translateY(-8px)'
-                        }}>
-                        {index + 1}
-                      </td>
-
-                      {/* item description */}
-                      <td>
-                        <CommonInputFields
-                          disabled={true}
-                          control={control}
-                          type={'text'}
-                          name={`requisitionDetails.${index}.itemDescription`}
-                          errors={errors}
-                        />
-
-                        {errors?.requisitionDetails && (
-                          <div className="text-danger">
-                            {
-                              errors?.requisitionDetails[index]?.itemDescription
-                                ?.message
-                            }
-                          </div>
-                        )}
-                      </td>
-
-                      {/* quantity */}
-                      <td className="">
-                        <CommonInputFields
-                          control={control}
-                          type={'number'}
-                          name={`requisitionDetails.${index}.quantity`}
-                          errors={errors}
-                          onKeyPress={allowOnlyIntegerNumber}
-                          // onChangeCustom={fnFixTwoDecimal}
-                          disabled={true}
-                        />
-
-                        {errors?.requisitionDetails && (
-                          <div className="text-danger">
-                            {errors?.requisitionDetails[index]?.quantity?.message}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* unit cost */}
-                      <td className="">
-                        <CommonInputFields
-                          control={control}
-                          type={'number'}
-                          name={`requisitionDetails.${index}.unitPrice`}
-                          errors={errors}
-                          onKeyPress={allowOnlyIntegerNumber}
-                          // onChangeCustom={fnFixTwoDecimal}
-                          disabled={true}
-                        />
-
-                        {errors?.requisitionDetails && (
-                          <div className="text-danger">
-                            {errors?.requisitionDetails[index]?.unitPrice?.message}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* amount */}
-                      <td className="">
-                        <CommonInputFields
-                          control={control}
-                          type={'number'}
-                          name={`requisitionDetails.${index}.amount`}
-                          errors={errors}
-                          onKeyPress={allowOnlyIntegerNumber}
-                          disabled={true}
-                          // value = {getItemCost(index)}
-                        />
-
-                        {errors?.requisitionDetails && (
-                          <div className="text-danger">
-                            {errors?.requisitionDetails[index]?.amount?.message}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* currency */}
-                      <td style={{ width: '200px' }}>
-                        <input
-                          className="form-control"
-                          type="text"
-                          disabled
-                          value={"BDT"}
+                <tbody>
+                  {fields.map((item, index) => {
+                    return (
+                      <tr key={item.id}>
+                        <td
                           style={{
+                            maxWidth: '3rem',
+                            whiteSpace: 'nowrap',
+                            marginTop: '-20px',
                             transform: 'translateY(-8px)'
-                          }}
-                        />
-                        <input
-                          name={`requisitionDetails.${index}.currencyInformationId`}
-                          value={1}
-                          type="hidden"
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-                {/* total amount row */}
-                <tr className="item-center">
-                  {/* total amount title */}
-                  <td colSpan={4} className="text-end">
-                    <p className="fs-4 fw-medium p-1">Total Amount:</p>
-                  </td>
+                          }}>
+                          {index + 1}
+                        </td>
 
-                  {/* total amount */}
-                  <td>
-                    <CommonInputFields
-                      errors={errors}
-                      type={'number'}
-                      name={`totalAmount`}
-                      control={control}
-                      disabled={true}
-                      value={getTotalAmount()?.toFixed(2)}
-                    />
-                  </td>
+                        {/* item description */}
+                        <td>
+                          <CommonInputFields
+                            disabled={true}
+                            control={control}
+                            type={'text'}
+                            name={`requisitionDetails.${index}.itemDescription`}
+                            errors={errors}
+                          />
 
-                  {/* total amount currency */}
-                  <td>
-                    <input
-                      className="form-control"
-                      type="text"
-                      disabled
-                      value={"BDT"}
-                      style={{
-                        transform: 'translateY(-8px)'
-                      }}
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]
+                                  ?.itemDescription?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* quantity */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'number'}
+                            name={`requisitionDetails.${index}.quantity`}
+                            errors={errors}
+                            onKeyPress={allowOnlyIntegerNumber}
+                            // onChangeCustom={fnFixTwoDecimal}
+                            disabled={true}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]?.quantity
+                                  ?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* unit cost */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'number'}
+                            name={`requisitionDetails.${index}.unitPrice`}
+                            errors={errors}
+                            onKeyPress={allowOnlyIntegerNumber}
+                            // onChangeCustom={fnFixTwoDecimal}
+                            disabled={true}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]?.unitPrice
+                                  ?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* amount */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'number'}
+                            name={`requisitionDetails.${index}.amount`}
+                            errors={errors}
+                            onKeyPress={allowOnlyIntegerNumber}
+                            disabled={true}
+                            // value = {getItemCost(index)}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]?.amount
+                                  ?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* currency */}
+                        <td style={{ width: '200px' }}>
+                          <input
+                            className="form-control"
+                            type="text"
+                            disabled
+                            value={'BDT'}
+                            style={{
+                              transform: 'translateY(-8px)'
+                            }}
+                          />
+                          <input
+                            name={`requisitionDetails.${index}.currencyInformationId`}
+                            value={1}
+                            type="hidden"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {/* total amount row */}
+                  <tr className="item-center">
+                    {/* total amount title */}
+                    <td colSpan={4} className="text-end">
+                      <p className="fs-4 fw-medium p-1">Grand Total:</p>
+                    </td>
+
+                    {/* total amount */}
+                    <td>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`totalAmount`}
+                        control={control}
+                        disabled={true}
+                        value={getTotalAmount()?.toFixed(2)}
+                      />
+                    </td>
+
+                    {/* total amount currency */}
+                    <td>
+                      <input
+                        className="form-control"
+                        type="text"
+                        disabled
+                        value={'BDT'}
+                        style={{
+                          transform: 'translateY(-8px)'
+                        }}
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </Table>
             </div>
             {/* ----- end requisition details table ----- */}
 
             {/* ----------------- approval list table -----------------*/}
-            {requisitionData?.requisitionApprovers?.length > 0 ? (
+            {/* {requisitionData?.requisitionApproverRemarks?.length > 0 ? (
               <Fragment>
                 <h5 className="mt-5"># Requisition Approvers Details</h5>
                 <CommonTable
                   headings={approversHeadings}
-                  data={requisitionData?.requisitionApprovers}
+                  data={requisitionData?.requisitionApproverRemarks}
                   page={0}
                   size={0}
                 />
               </Fragment>
-            ) : null}
+            ) : null} */}
 
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}
             {isEditing &&
-              requisitionData?.requisitionApproverRemarks?.length > 0 ? (
+            requisitionData?.requisitionApproverRemarks?.length > 0 ? (
               <Fragment>
                 <h5 className="mt-5"># Remarks List</h5>
                 <CommonTable
@@ -607,7 +634,7 @@ export default function RequisitionApprovalCreate({
               <button
                 type="submit"
                 className="btn btn-danger mt-2"
-                disabled={isCreateLoading || isAccessableForStatus()}
+                disabled={isCreateLoading || isAccessibleForStatus()}
                 onClick={() => setApprovalStatus(status_code?.rejected)}>
                 {'Reject'}
               </button>
@@ -615,7 +642,7 @@ export default function RequisitionApprovalCreate({
               <button
                 type="submit"
                 className="btn btn-secondary mt-2"
-                disabled={isCreateLoading || isAccessableForStatus()}
+                disabled={isCreateLoading || isAccessibleForStatus()}
                 onClick={() => setApprovalStatus(status_code?.sendBack)}>
                 {'Send Back'}
               </button>
@@ -623,7 +650,7 @@ export default function RequisitionApprovalCreate({
               <button
                 type="submit"
                 className="btn btn-primary mt-2"
-                disabled={isCreateLoading || isAccessableForStatus()}
+                disabled={isCreateLoading || isAccessibleForStatus()}
                 onClick={() => setApprovalStatus(status_code?.approved)}>
                 {'Approve'}
               </button>
@@ -634,3 +661,4 @@ export default function RequisitionApprovalCreate({
     </div>
   );
 }
+
