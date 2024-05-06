@@ -44,7 +44,8 @@ export default function RequisitionCreateOrUpdate({
   formFields,
   requisitionId,
   requisitionData,
-  usersList
+  approversList,
+  notifyByList
 }) {
   const [isEditing] = useState(requisitionId ? true : false);
   const [deletedIds, setDeletedIds] = useState(['']);
@@ -70,14 +71,14 @@ export default function RequisitionCreateOrUpdate({
   const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
-  
-  const _selectedNotifyList = usersList?.filter((user) => {
+
+  const _selectedNotifyList = notifyByList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((user) => {
+  const selectedApprovedByList = approversList?.filter((user) => {
     if (
       requisitionData?.requisitionApproverRemarks?.some(
         (ap) => ap?.approverId === user?.id
