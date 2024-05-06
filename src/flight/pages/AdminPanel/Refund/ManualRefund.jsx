@@ -70,7 +70,7 @@ const ManualRefund = () => {
             bookingOrRequestID={bookingId}
             successCallback={clearBookingServiceIds}
             disableActions={!bookingId || !bookingData?.id}
-            maxRefundAmount={bookingData?.totalPaidAmount}
+            maxRefundAmount={bookingData?.receiveAmount}
           />
         </div>
       </div>

@@ -9,7 +9,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { getCurrentDate, prettyDateTime } from '../../utilities/dateFormatter';
+import { prettyDateTime } from '../../utilities/dateFormatter';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
@@ -20,7 +20,7 @@ const GreetingsInquiryRegistration = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    '/api/Common/DropdownForAirports'
+    '/api/Common/GetDropdownForMappedAirports'
   ]);
 
   const inquiryCreationSchema = yup
@@ -73,7 +73,7 @@ const GreetingsInquiryRegistration = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: new Date()
       }
     },
     {

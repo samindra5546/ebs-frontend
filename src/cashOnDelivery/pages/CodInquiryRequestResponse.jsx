@@ -17,7 +17,6 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
-  getCurrentDateTime,
   getCurrentUTCMinDate,
   prettyDateTime
 } from '../../utilities/dateFormatter';
@@ -226,7 +225,7 @@ const CodInquiryRequestResponse = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDateTime()
+        min: new Date()
       }
     },
     {
@@ -234,7 +233,7 @@ const CodInquiryRequestResponse = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDateTime()
+        min: new Date()
       }
     },
     {
@@ -252,7 +251,7 @@ const CodInquiryRequestResponse = () => {
         `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
-        min: getCurrentDateTime(),
+        min: new Date(),
         max: watch('returnDate'),
         readOnly:
           watch('cashOnDeliveryInquiryResponses.inquiryStatus') ===
