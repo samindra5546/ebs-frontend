@@ -19,7 +19,6 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../flight/helpers/flightAPI';
 import {
   dateFormatter,
-  getCurrentDate,
   getCurrentUTCMinDate
 } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
@@ -162,6 +161,8 @@ const GroupFareInquiryRequestResponse = () => {
     '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
 
+  const journeyFormDate = watch('journeyDate');
+
   const formInputs = [
     {
       name: 'customerName',
@@ -222,7 +223,7 @@ const GroupFareInquiryRequestResponse = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: new Date()
       }
     },
     {
@@ -231,7 +232,7 @@ const GroupFareInquiryRequestResponse = () => {
       required: Boolean(`${tripType}` !== '1'),
       inputProps: {
         dateOnly: true,
-        min: watch('journeyDate'),
+        min: journeyFormDate,
         readOnly: `${tripType}` === '1'
       }
     },
@@ -260,8 +261,10 @@ const GroupFareInquiryRequestResponse = () => {
         `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
-        min: getCurrentDate(),
-        max: watch('journeyDate'),
+        min: new Date(),
+        max: journeyFormDate
+          ? new Date(journeyFormDate).setHours(23, 59, 59)
+          : null,
         readOnly:
           watch('inquiryResponseDto.inquiryStatus') ===
           `${INQUIRY_CLOSED_STATUS}`

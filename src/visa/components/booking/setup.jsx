@@ -29,7 +29,7 @@ const VisaBookingSetup = () => {
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
   const [claimData, setClaimData] = useState({
-    amount: null,
+    amount: '',
     error: '',
     id: null
   });
@@ -141,6 +141,7 @@ const VisaBookingSetup = () => {
   );
   const { mutate: claimPayment } = usePostMutation('/visaClaimGeneration', {
     onSuccess: () => {
+      setClaimData({ amount: '', error: '', id: null });
       refetchPayments();
     }
   });
@@ -149,7 +150,7 @@ const VisaBookingSetup = () => {
     `/visaClaimGeneration/${claimData.id}`,
     {
       onSuccess: () => {
-        setClaimData({ amount: null, error: '', id: null });
+        setClaimData({ amount: '', error: '', id: null });
         refetchPayments();
       }
     }
@@ -258,10 +259,17 @@ const VisaBookingSetup = () => {
 
   const handleClaimPayment = () => {
     if (claimData.error) return;
-    if (Number(claimData.amount) < 0.01) {
+
+    if (claimData.amount === '') {
+      toast.error('Please input claim amount');
+      return;
+    }
+
+    if (Number(claimData.amount) <= 0) {
       toast.error('Claim amount must be a positive number');
       return;
     }
+
     if (!claimData.id) {
       const payload = {
         visaBookingId: bookingId,
@@ -361,7 +369,7 @@ const VisaBookingSetup = () => {
       setValue('totalDue', netAmount - defaultState.totalPaid);
     }
     setValue('grossMargin', netAmount - supplier);
-    trigger('discountInAmount');
+    trigger('grossMargin');
   }, [
     totalVisaFeeBooking,
     totalServiceChargeBooking,

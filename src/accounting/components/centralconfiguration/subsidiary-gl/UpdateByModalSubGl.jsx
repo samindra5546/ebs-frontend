@@ -178,7 +178,7 @@ const fields = [
     name: 'accName',
     type: 'text',
     placeholder: 'GL name',
-    disabled: true,
+    disabled: false,
     required: false
   },
   {

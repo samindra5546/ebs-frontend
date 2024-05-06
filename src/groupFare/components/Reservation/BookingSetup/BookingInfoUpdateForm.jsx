@@ -94,51 +94,68 @@ const BookingInfoUpdateForm = ({
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       totalSupplierCost: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(1, 'Cannot be less than or equal to 0')
-        .max(
-          10000000000000000n,
-          'Total Supplier Cost can not more than 16 digit'
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
+        )
+        .test(
+          'minValue',
+          'Cannot be less than total supplier cost',
+          function (value) {
+            const totalSupplierCost = this.resolve(
+              yup.ref('totalSupplierCost')
+            );
+            return parseFloat(value) >= parseFloat(totalSupplierCost);
+          }
         ),
       totalSellingPrice: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(
-          yup.ref('totalSupplierCost'),
-          'Cannot be less than total supplier cost'
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
         )
-        .max(
-          10000000000000000n,
-          'Total Selling Price can not more than 16 digit'
+        .test(
+          'minValue',
+          'Cannot be less than total supplier cost',
+          function (value) {
+            const totalSupplierCost = this.resolve(
+              yup.ref('totalSupplierCost')
+            );
+            return parseFloat(value) >= parseFloat(totalSupplierCost);
+          }
         ),
       totalDiscount: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(0, 'Cannot be less than 0')
-        .max(
-          10000000000000000n,
-          'Total Discount Price can not more than 16 digit'
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
         )
         .test(
           'is-profitable',
           'Discount must be less than profit',
-          function (value, { parent }) {
+          function (value, { parent, createError }) {
             const profit =
-              (parent?.totalSellingPrice || 0) -
-              (parent?.totalSupplierCost || 0);
+              BigInt(parent?.totalSellingPrice || 0) -
+              BigInt(parent?.totalSupplierCost || 0);
 
-            if (value > profit) {
-              throw this.createError({
+            if (BigInt(value || 0) > profit) {
+              return createError({
                 path: 'totalDiscount',
-                message: `Discount must be less than or equal ${profit}`
+                message: `Discount must be less than or equal to ${profit?.toString()}`
               });
+            } else {
+              return true;
             }
-
-            return true;
           }
         ),
       bookingPassengers: yup

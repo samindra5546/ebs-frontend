@@ -16,6 +16,7 @@ import TableNoDataFound from '../../components/common/TableNoDataFound';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
 // import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -25,12 +26,12 @@ import { vfs_fonts } from './vfs_fonts';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-// pdfMake.fonts = {
-//   poppins: {
-//     normal: 'poppinsRegular',
-//     bold: 'poppinsBold'
-//   }
-// };
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -190,7 +191,7 @@ const FinancialReportPreview = () => {
       border: [false, false, false, false]
     },
     {
-      text: 'Amount()',
+      text: `Amount(${transactionDate})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -198,7 +199,7 @@ const FinancialReportPreview = () => {
       border: [false, false, false, false]
     },
     {
-      text: 'Amount()',
+      text: `Amount(${lastYearDate})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -209,24 +210,26 @@ const FinancialReportPreview = () => {
 
   const dataArr = data?.data?.chartofAccountTree || [];
 
-  const tableRows = dataArr?.map(
-    ({
-      accountName,
-      accountNo,
-      parentAccountBalance,
-      preParentAccountBalance
-    }) => ({
-      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-      pAmount:
-        parentAccountBalance > 0
-          ? formatter.format(parentAccountBalance)
-          : formatter.format(Math.abs(parentAccountBalance)) || '',
-      preAmount:
-        preParentAccountBalance > 0
-          ? formatter.format(preParentAccountBalance)
-          : formatter.format(Math.abs(preParentAccountBalance)) || ''
-    })
-  );
+  const tableRows = dataArr
+    ?.filter((item) => item?.isParent.toUpperCase() !== 'C')
+    ?.map(
+      ({
+        accountName,
+        accountNo,
+        parentAccountBalance,
+        preParentAccountBalance
+      }) => ({
+        accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+        pAmount:
+          parentAccountBalance > 0
+            ? formatter.format(parentAccountBalance)
+            : `(${formatter.format(Math.abs(parentAccountBalance))})`,
+        preAmount:
+          preParentAccountBalance > 0
+            ? formatter.format(preParentAccountBalance)
+            : `(${formatter.format(Math.abs(preParentAccountBalance))})`
+      })
+    );
 
   // console.log(tableRows.map((item) => Object.values(item)));
 
@@ -287,7 +290,12 @@ const FinancialReportPreview = () => {
           body: [
             [
               {
-                text: 'Statement of Financial Position As on',
+                text: `${
+                  (queryParams?.reportType === 'BS'
+                    ? 'Statement of Financial Position As on '
+                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                  transactionDate
+                }`,
                 colSpan: 3,
                 alignment: 'center',
                 style: 'header'
@@ -319,10 +327,10 @@ const FinancialReportPreview = () => {
           vLineColor: 'gray'
         }
       }
-    ]
-    // defaultStyle: {
-    //   font: 'poppins'
-    // }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
   };
 
   const printPDF = (content, fileName) => {

@@ -14,6 +14,14 @@ const requisitionDetailsSchema = yup.object().shape({
   amount: yup.number()
     .min(1, "Amount must be greater than 0")
     .transform((value) => (isNaN(value) ? undefined : value))
+    .notRequired(),
+  quantity: yup.number()
+    .min(1, "Quantity must be greater than 0")
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .notRequired(),
+  unitPrice: yup.number()
+    .min(1, "Unit Price must be greater than 0")
+    .transform((value) => (isNaN(value) ? undefined : value))
     .notRequired()
 })
 

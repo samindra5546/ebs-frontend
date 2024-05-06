@@ -49,12 +49,12 @@ export default function RequisitionCreateOrUpdate({
   const [isEditing] = useState(requisitionId ? true : false);
   const [deletedIds, setDeletedIds] = useState(['']);
 
-  const storeDeletedIds = (newDeletId) => {
+  const storeDeletedIds = (newDeleteId) => {
     setDeletedIds((prevState) => {
-      if (prevState?.includes(newDeletId)) {
+      if (prevState?.includes(newDeleteId)) {
         return [...prevState];
       } else {
-        return [...prevState, newDeletId];
+        return [...prevState, newDeleteId];
       }
     });
   };
@@ -112,6 +112,8 @@ export default function RequisitionCreateOrUpdate({
         ..._requisitionData, requisitionDetails: [
           {
             itemDescription: '',
+            quantity: '',
+            unitPrice: '',
             amount: '',
             currencyInformationId: 1
           }
@@ -125,6 +127,8 @@ export default function RequisitionCreateOrUpdate({
         requisitionDetails: [
           {
             itemDescription: '',
+            quantity: '',
+            unitPrice: '',
             amount: '',
             currencyInformationId: 1
           }
@@ -136,6 +140,8 @@ export default function RequisitionCreateOrUpdate({
         ..._requisitionData, requisitionDetails: [
           {
             itemDescription: '',
+            quantity: '',
+            unitPrice: '',
             amount: '',
             currencyInformationId: 1
           }
@@ -147,6 +153,8 @@ export default function RequisitionCreateOrUpdate({
         requisitionDetails: [
           {
             itemDescription: '',
+            quantity: '',
+            unitPrice: '',
             amount: '',
             currencyInformationId: 1
           }
@@ -350,7 +358,16 @@ export default function RequisitionCreateOrUpdate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: "BDT"
+      totalAmountCurrency: "BDT",
+      requisitionDetails: [
+        {
+          itemDescription: '',
+          quantity: '',
+          unitPrice: '',
+          amount: '',
+          currencyInformationId: 1
+        }
+      ]
     });
   }
 
@@ -377,6 +394,14 @@ export default function RequisitionCreateOrUpdate({
     return totalAmount ?? 0;
   }
 
+  function getItemCost(index) {
+    const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
+    const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
+    const amount = quantity * unitPrice;
+    setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
+    return amount ?? 0;
+  }
+
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
@@ -397,7 +422,7 @@ export default function RequisitionCreateOrUpdate({
                     formField?.name === 'notifyTo' ? (
                     <div className="form-group mb-3 row mb-3">
                       <label
-                        className="col-lg-4 col-form-label mt-0"
+                        className="col-lg-4 col-form-label mt-0 fs-5"
                         htmlFor={formField?.name}>
                         {formField?.label}
 
@@ -440,7 +465,7 @@ export default function RequisitionCreateOrUpdate({
                       <div className="col-xl-12">
                         <div className="form-group row">
                           <label
-                            className="col-lg-2 col-form-label"
+                            className="col-lg-2 col-form-label fs-5"
                             htmlFor={formField?.name}>
                             Subject <span className="text-danger">&nbsp;*</span>
                           </label>
@@ -452,6 +477,7 @@ export default function RequisitionCreateOrUpdate({
                               name="val-subject"
                               placeholder="Specify Subject"
                               {...register('subject')}
+                              maxLength={100}
                             />
                             {errors && (
                               <p className="text-danger m-0">
@@ -472,7 +498,7 @@ export default function RequisitionCreateOrUpdate({
                         {/* contentBody */}
                         <div className="form-group mb-3 row">
                           <label
-                            className="col-lg-2 col-form-label"
+                            className="col-lg-2 col-form-label fs-5"
                             htmlFor={formField?.name}>
                             Details
                           </label>
@@ -492,7 +518,7 @@ export default function RequisitionCreateOrUpdate({
                         isolation: 'isolate'
                       }}>
                       <label
-                        className="col-lg-2 col-form-label mt-0"
+                        className="col-lg-2 col-form-label mt-0 fs-5"
                         htmlFor={formField?.name}>
                         {formField?.label}
                       </label>
@@ -501,10 +527,10 @@ export default function RequisitionCreateOrUpdate({
                         <CustomAttachment
                           control={control}
                           multiple={true}
-                          lenghtInfo={`(Width: 250px X Height: 250px)`}
+                          lengthInfo={`(Width: 250px X Height: 250px)`}
                           aspectRatioInfo={'100/100'}
                           registerName={'files'}
-                          registerpath={(v) => setValue(`files.path`, v?.path)}
+                          // registerPath={(v) => setValue(`files.path`, v?.path)}
                         />
 
                         {/* previews_files */}
@@ -559,11 +585,10 @@ export default function RequisitionCreateOrUpdate({
                 <tr className="bg-primary">
                   <th>SL</th>
                   <th>Item Description</th>
-                  <th>Amount</th>
-                  <th style={{ width: '200px' }}>Currency</th>
-                  <th className="text-center" style={{ width: '100px' }}>
-                    Action
-                  </th>
+                  <th style={{ width: '150px' }}>Qty.</th>
+                  <th style={{ width: '180px' }}>Unit Price</th>
+                  <th style={{ width: '200px' }}>Amount</th>
+                  <th style={{ width: '180px' }}>Currency</th>
                 </tr>
               </thead>
 
@@ -600,6 +625,42 @@ export default function RequisitionCreateOrUpdate({
                         )}
                       </td>
 
+                      {/* quantity */}
+                      <td className="">
+                        <CommonInputFields
+                          control={control}
+                          type={'number'}
+                          name={`requisitionDetails.${index}.quantity`}
+                          errors={errors}
+                          onKeyPress={allowOnlyNumber}
+                          onChangeCustom={fnFixTwoDecimal}
+                        />
+
+                        {errors?.requisitionDetails && (
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.quantity?.message}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* unit cost */}
+                      <td className="">
+                        <CommonInputFields
+                          control={control}
+                          type={'number'}
+                          name={`requisitionDetails.${index}.unitPrice`}
+                          errors={errors}
+                          onKeyPress={allowOnlyNumber}
+                          onChangeCustom={fnFixTwoDecimal}
+                        />
+
+                        {errors?.requisitionDetails && (
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.unitPrice?.message}
+                          </div>
+                        )}
+                      </td>
+
                       {/* amount */}
                       <td className="">
                         <CommonInputFields
@@ -609,6 +670,8 @@ export default function RequisitionCreateOrUpdate({
                           errors={errors}
                           onKeyPress={allowOnlyNumber}
                           onChangeCustom={fnFixTwoDecimal}
+                          disabled
+                          value = {getItemCost(index)}
                         />
 
                         {errors?.requisitionDetails && (
@@ -683,7 +746,7 @@ export default function RequisitionCreateOrUpdate({
                 {/* total amount row */}
                 <tr className="item-center">
                   {/* total amount title */}
-                  <td colSpan={2} className="text-end">
+                  <td colSpan={4} className="text-end">
                     <p className="fs-4 fw-medium p-1">Total Amount:</p>
                   </td>
 

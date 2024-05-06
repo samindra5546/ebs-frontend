@@ -40,7 +40,11 @@ const ManualRefund = () => {
 
   return (
     <>
-      <PageTitle activeMenu="Manual Refund" motherMenu="Refund" />
+      <PageTitle
+        activeMenu="Manual Refund"
+        motherMenu="Refund"
+        isBack={requestIdFromUrl && serviceIdFromUrl}
+      />
 
       <div className="card">
         <div className="card-header d-block pb-0">
@@ -66,7 +70,7 @@ const ManualRefund = () => {
             bookingOrRequestID={bookingId}
             successCallback={clearBookingServiceIds}
             disableActions={!bookingId || !bookingData?.id}
-            maxRefundAmount={bookingData?.totalPaidAmount}
+            maxRefundAmount={bookingData?.receiveAmount}
           />
         </div>
       </div>

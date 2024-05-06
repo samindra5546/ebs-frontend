@@ -170,13 +170,13 @@ export const visaBookingSchema = yup.object({
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
     .min(0, 'Minimum value should be 0')
-    .test(
-      'min-gross-margin-check',
-      `Gross margin should not be negative value by discount`,
-      function (value) {
-        return this.parent.grossMargin >= 0;
-      }
-    )
+    // .test(
+    //   'min-gross-margin-check',
+    //   `Gross margin should not be negative value by discount`,
+    //   function (value) {
+    //     return this.parent.grossMargin >= 0;
+    //   }
+    // )
     .optional(),
   netServiceAmountAfterDiscBooking: yup
     .number()

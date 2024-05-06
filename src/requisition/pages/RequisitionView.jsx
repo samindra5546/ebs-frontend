@@ -47,8 +47,8 @@ function RequisitionView() {
   });
 
   const { data: requisitionData } = useGET({
-    apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`
-    // isEnable: requisitionId ? true : false
+    apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
+    isEnable: requisitionId ? true : false
   });
 
   const users = userDropdownData?.data?.map((user) => ({
@@ -127,10 +127,10 @@ function RequisitionView() {
       required: true,
       disabled: true
     },
-    // NotifyTo
+    // ApprovedBy
     {
-      label: 'Notify To',
-      name: 'notifyTo',
+      label: 'Approve By',
+      name: 'approvedBy',
       type: 'dropdown',
       options: users,
       dataLabel: 'name',
@@ -139,10 +139,10 @@ function RequisitionView() {
       required: true,
       disabled: true
     },
-    // ApprovedBy
+    // NotifyTo
     {
-      label: 'Approver',
-      name: 'approvedBy',
+      label: 'Notify To',
+      name: 'notifyTo',
       type: 'dropdown',
       options: users,
       dataLabel: 'name',

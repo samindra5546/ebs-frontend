@@ -9,7 +9,6 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import { saveConfirmation } from '../../../helpers/swalConfirmations';
@@ -65,8 +64,15 @@ const ManualRefundSubmission = ({
           );
         }
       ),
-    refundReason: yup.string().required('The field cannot be left blank.'),
-    refundDate: validateDate().required('This is required')
+    refundReason: yup
+      .string()
+      .required('The field cannot be left blank.')
+      .max(500, 'The field cannot be more than 500 characters.'),
+    refundDate: validateDate().required('This is required'),
+    transactionReferenceNumber: yup
+      .string()
+      .notRequired()
+      .max(20, 'The field cannot be more than 20 characters.')
   });
 
   const { control, handleSubmit, reset } = useForm({
@@ -100,7 +106,7 @@ const ManualRefundSubmission = ({
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        max: getCurrentDate()
+        max: new Date()
       }
     },
     {
