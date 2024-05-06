@@ -3,9 +3,10 @@ import {
   REQUISITION_APPROVAL__ROUTE_PATH,
   REQUISITION_CREATION__ROUTE_PATH,
   REQUISITION_DASHBOARD__ROUTE_PATH,
-  REQUISITION_UPDATE__ROUTE_PATH,
+  // REQUISITION_UPDATE__ROUTE_PATH,
   REQUISITION_VIEW__ROUTE_PATH,
-  REQUISITION_REPORTS
+  REQUISITION_REPORTS,
+  REQUISITION_CONFIG
 } from './utils/routePathName';
 
 const RequisitionDashboard = lazy(() => import('./pages/RequisitionDashboard'));
@@ -14,6 +15,7 @@ const RequisitionApproval = lazy(() => import('./pages/RequisitionApproval'));
 const RequisitionView = lazy(() => import('./pages/RequisitionView'));
 const RequisitionReports = lazy(() => import('./pages/RequisitionReports'));
 const ReportDetails = lazy(() => import('./RequisitionFilter/ReportDetails'));
+const Configuration = lazy(() => import('./pages/Configuration'));
 
 const RequisitionRoutes = [
   {
@@ -47,6 +49,10 @@ const RequisitionRoutes = [
   {
     path: `${REQUISITION_REPORTS}/preview`,
     element: <ReportDetails />
+  },
+  {
+    path: `${REQUISITION_CONFIG}`,
+    element: <Configuration />
   }
 ];
 
