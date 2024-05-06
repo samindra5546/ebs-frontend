@@ -23,6 +23,8 @@ import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -728,15 +730,22 @@ const VisaBookingSetup = () => {
                         position="2"
                       />
                     </div>
-                    <div className="col-lg-12">
-                      <CustomInput
-                        control={control}
-                        name="termsAndCondition"
-                        label="Terms and Conditions"
-                        placeholder="Write terms and conditions here"
-                        position="2"
-                        isMultiline
-                      />
+
+                    <div className="col-lg-12 row my-3">
+                      <div className="col-lg-2">
+                        <FormLabel title="Terms and Conditions" />
+                      </div>
+                      <div className="col-lg-10">
+                        <MyJoditEditor
+                          control={control}
+                          name="termsAndCondition"
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.termsAndCondition?.message}
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <div className="col-lg-12">
                       <CustomInput
@@ -948,4 +957,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-
