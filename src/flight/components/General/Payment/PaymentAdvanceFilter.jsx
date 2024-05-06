@@ -19,6 +19,9 @@ const PaymentAdvanceFilter = ({
     paymentDateSelection: yup
       .string()
       .required('Payment date type is required'),
+    createBy: yup
+      .mixed()
+      .transform((value = []) => value?.map((e) => e?.id)?.join(',')),
     fromDate: yup
       .string()
       .required('From date is required')
