@@ -69,8 +69,8 @@ const CRMAllLeads = () => {
 
     crmDownloadExcelCsvFileGet({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: `/api/Report/GetAllTravelerExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'Travelers Report',
+      apiEndoint: `/api/Lead/GetAllLeadsExport?Type=${downloadType}&${searchQuery}`,
+      fileName: 'Leads Report',
       type: downloadType,
       setIsLoading
     });
