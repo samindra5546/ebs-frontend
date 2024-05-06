@@ -61,7 +61,7 @@ export const visaBookingSchema = yup.object({
     .required('No of travellers is required'),
   termsAndCondition: yup
     .string()
-    .max(300, 'Terms and conditions not more than 300 character')
+    .max(300, 'Terms and conditions cannot be more than 300 character')
     .nullable(),
   remarks: yup
     .string()
