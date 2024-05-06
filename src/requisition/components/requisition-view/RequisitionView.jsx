@@ -49,20 +49,21 @@ function RequisitionView({
   formFields,
   requisitionId,
   requisitionData,
-  usersList
+  approverList,
+  notifyToList,
 }) {
   const createUpdateCardHeaderRef = useRef(null);
 
   const [isEditing] = useState(requisitionId ? true : false);
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
-  const _selectedNotifyList = usersList?.filter((user) => {
+  const _selectedNotifyList = notifyToList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((user) => {
+  const selectedApprovedByList = approverList?.filter((user) => {
     if (
       requisitionData?.requisitionApproverRemarks?.some(
         (ap) => ap?.approverId === user?.id

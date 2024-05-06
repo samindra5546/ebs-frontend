@@ -49,11 +49,6 @@ function RequisitionCreation() {
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
 
-  //get all users
-  const { data: allUsers } = useGET({
-    apiEndpoint: API.GET_USER_DROPDOWN__URL
-  });
-
   //get all approvers
   const { data: approversData } = useGET({
     apiEndpoint: API.GET_APPROVER_USERS
@@ -78,14 +73,6 @@ function RequisitionCreation() {
     ?.filter((item) => item?.value !== userData?.id);
 
   const allNotifyTo = notifyToData?.data
-    ?.map((user) => ({
-      ...user,
-      label: `${user?.name} <${user?.email}>`,
-      value: user?.id
-    }))
-    ?.filter((item) => item?.value !== userData?.id);
-
-  const users = allUsers?.data
     ?.map((user) => ({
       ...user,
       label: `${user?.name} <${user?.email}>`,
@@ -228,7 +215,8 @@ function RequisitionCreation() {
               requisitionId={requisitionId}
               requisitionData={requisitionData?.data}
               requisitionDropdownList={requisitionDropdownList}
-              usersList={users}
+              approversList={allApprovers}
+              notifyByList={allNotifyTo}
               setRequisitionId={setRequisitionId}
               setEditReqId={setEditReqId}
             />

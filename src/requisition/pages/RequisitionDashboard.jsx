@@ -163,6 +163,16 @@ function RequisitionDashboard() {
     apiEndpoint: API.GET_USER_DROPDOWN__URL
   });
 
+  // -- approvers dropdown data
+  const { data: approversDropdownData } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
+  });
+
+  // -- notify to dropdown data
+  const { data: notifyToDropdownData } = useGET({
+    apiEndpoint: API.GET_NOTIFY_TO_USERS
+  });
+
   // start filtering & table-action
   const searchFields = [
     // request code
@@ -209,7 +219,7 @@ function RequisitionDashboard() {
       label: 'Approved By',
       name: 'approvedBy',
       type: 'dropdown',
-      options: userDropdownData?.data,
+      options: approversDropdownData?.data,
       isSearchable: true,
       dataLabel: 'name',
       dataValue: 'id',
@@ -346,13 +356,13 @@ function RequisitionDashboard() {
       icon: <BsFiletypePdf size={16} />,
       handler: (item) => {
         const selectedNotifyList = item?.notifyTo?.split(',');
-        const _selectedNotifyList = userDropdownData?.data?.filter((user) => {
+        const _selectedNotifyList = notifyToDropdownData?.data?.filter((user) => {
           if (selectedNotifyList?.includes(user?.email)) {
             return user;
           }
         });
 
-        const selectedApprovedByList = userDropdownData?.data?.filter(
+        const selectedApprovedByList = approversDropdownData?.data?.filter(
           (user) => {
             if (
               item?.requisitionApproverRemarks?.some(

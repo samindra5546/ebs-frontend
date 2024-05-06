@@ -48,7 +48,8 @@ export default function RequisitionApprovalCreate({
   formFields,
   requisitionId,
   requisitionData,
-  usersList
+  approversList,
+  notifyToList
 }) {
   const createUpdateCardHeaderRef = useRef(null);
   const { userData } = useUserContext();
@@ -70,13 +71,13 @@ export default function RequisitionApprovalCreate({
   const navigate = useNavigate();
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
-  const _selectedNotifyList = usersList?.filter((user) => {
+  const _selectedNotifyList = notifyToList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((user) => {
+  const selectedApprovedByList = approversList?.filter((user) => {
     if (
       requisitionData?.requisitionApproverRemarks?.some(
         (ap) => ap?.approverId === user?.id

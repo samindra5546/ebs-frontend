@@ -86,6 +86,11 @@ const RequisitionFilter = () => {
     apiEndpoint: API.GET_USER_DROPDOWN__URL
   });
 
+  // Approver list
+  const { data: userApprovers } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
+  });
+
   // Status list
   const { data: statusDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_STATUS_DROPDOWN__URL
@@ -139,7 +144,7 @@ const RequisitionFilter = () => {
                 isClearable={true}
                 control={control}
                 options={
-                  userDropdownData?.data?.map((item) => ({
+                  userApprovers?.data?.map((item) => ({
                     id: item.id,
                     name: `${item.name}<${item.email}>`
                   })) ?? []
@@ -372,7 +377,7 @@ const RequisitionFilter = () => {
               </div>
             </div>
           </div>
-          
+
           {/* Requisition Type */}
           <div className="col-xl-6 form-group mb-3 row">
             <div className="col-xl-4">
