@@ -24,8 +24,6 @@ import {
 Always convert imports to lazy imports
 **/
 
-//#region Components Lazy Imports
-
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
 const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
