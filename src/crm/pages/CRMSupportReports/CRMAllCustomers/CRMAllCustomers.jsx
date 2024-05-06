@@ -10,6 +10,7 @@ import { crmDownloadExcelCsvFileGet } from './../../../utilities/helper/crmDownl
 const CRMAllCustomers = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =
     useUrlPagination();
@@ -67,7 +68,8 @@ const CRMAllCustomers = () => {
       payload: { ...resultObject, type: downloadType },
       apiEndoint: `/api/Report/GetAllCustomerExport?Type=${downloadType}&${searchQuery}`,
       fileName: 'Customer Report',
-      type: downloadType
+      type: downloadType,
+      setIsLoading
     });
   };
 

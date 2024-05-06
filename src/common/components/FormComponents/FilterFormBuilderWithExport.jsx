@@ -117,11 +117,11 @@ const FilterFormBuilderWithExport = ({
               {filterButtonText}
             </button>
 
-            {!disableExcelExport && (<button type="submit" name="excel" className="btn btn-success px-3">
+            {!disableExcelExport && (<button disabled={disableButtons} type="submit" name="excel" className="btn btn-success px-3">
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
             </button>)}
             
-            {!disableCSVExport && (<button type="submit" name="csv" className="btn btn-success px-3">
+            {!disableCSVExport && (<button disabled={disableButtons} type="submit" name="csv" className="btn btn-success px-3">
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
               CSV
             </button>)}
