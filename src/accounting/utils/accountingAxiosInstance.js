@@ -11,7 +11,7 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const ACCOUNTING_BASE_URL__FALLBACK = 'http://192.168.61.26:5300';
+const ACCOUNTING_BASE_URL__FALLBACK = 'http://18.138.20.165:6300';
 
 export const ACCOUNTING_BASE_URL =
   import.meta.env.VITE_ACCOUNTING_BASE_URL ??
