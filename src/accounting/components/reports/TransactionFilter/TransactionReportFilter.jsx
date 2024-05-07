@@ -251,7 +251,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                 control={control}
                 placeholder="Select from date"
                 name={'FromDate'}
-                maxDate={new Date()}
+                // maxDate={new Date()}
               />
             </div>
           </div>
@@ -270,7 +270,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                 control={control}
                 placeholder="Select to date"
                 name={'ToDate'}
-                maxDate={new Date()}
+                // maxDate={new Date()}
                 minDate={new Date(watch('FromDate'))}
               />
             </div>

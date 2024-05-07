@@ -16,8 +16,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
-  
-  const {data: branchData} = useGET(API.Branchdropdownyear);
+
+  const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -27,6 +27,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
     reset,
     clearErrors,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(TrailBalanceReportSchema),
@@ -78,7 +79,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
       const defaultBranch = branchData?.data?.[0];
       getSelectedValue(defaultBranch);
     }
-  }, [branchData])
+  }, [branchData]);
 
   return (
     <div className="card-body">
@@ -133,6 +134,11 @@ const CreateTrailbalanceReport = ({ fields }) => {
                             name={field?.name}
                             control={control}
                             {...field}
+                            minDate={
+                              field.name === 'toDate'
+                                ? new Date(watch('fromDate'))
+                                : ''
+                            }
                           />
                         </div>
                       ))}
@@ -200,3 +206,4 @@ const CreateTrailbalanceReport = ({ fields }) => {
 };
 
 export default CreateTrailbalanceReport;
+

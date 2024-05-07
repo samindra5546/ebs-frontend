@@ -143,6 +143,11 @@ const CreateLedgerReport = ({ fields }) => {
                               name={field?.name}
                               control={control}
                               {...field}
+                              minDate={
+                                field.name === 'toDate'
+                                  ? new Date(watch('fromDate'))
+                                  : ''
+                              }
                             />
                           </div>
                         ))}
