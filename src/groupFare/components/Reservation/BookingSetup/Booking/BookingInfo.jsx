@@ -8,24 +8,12 @@ import SelectInputController from '../../../../../common/components/FormComponen
 import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import flightAPI from '../../../../../flight/helpers/flightAPI';
-import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/DropdownForAirports'
   ]);
-
-  const { data: { data: cabinClasses = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForCabinClasses'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonDropdown/DropdownForCabinClasses'
-      );
-      return data;
-    }
-  );
 
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
@@ -69,7 +57,7 @@ const BookingInfo = ({ control }) => {
       required: true,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: new Date()
       }
     },
     {
@@ -100,15 +88,6 @@ const BookingInfo = ({ control }) => {
       inputProps: {
         options: airports,
         valueKey: 'code'
-      }
-    },
-    {
-      name: 'cabinClassId',
-      label: 'Class',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: cabinClasses
       }
     },
     {

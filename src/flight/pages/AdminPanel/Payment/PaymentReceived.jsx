@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import PaymentReceivedHeader from '../../../components/General/Payment/PaymentReceivedHeader';
-import PaymentReceivedDetails from '../../../components/General/Payment/PaymentReceivedDetails';
 import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
 import { toast } from 'react-toastify';
+import PaymentReceivedDetails from '../../../components/General/Payment/PaymentReceivedDetails';
+import PaymentReceivedHeader from '../../../components/General/Payment/PaymentReceivedHeader';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const PaymentReceived = () => {
   const [serviceId, setServiceId] = useState('');
@@ -24,6 +24,7 @@ const PaymentReceived = () => {
       toast.error(error.response.data.message);
     }
   });
+
   return (
     <>
       <PageTitle activeMenu="Payment Received" motherMenu="Payment" />
@@ -49,6 +50,7 @@ const PaymentReceived = () => {
           <PaymentReceivedDetails
             serviceId={serviceId}
             bookingOrRequestID={bookingId}
+            minPaymentDate={paymentReceivedInfoData?.bookingDate?.slice(0, 19)}
             setServiceId={setServiceId}
             setBookingId={setBookingId}
             setQuery={setQuery}

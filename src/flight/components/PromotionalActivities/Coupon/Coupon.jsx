@@ -9,6 +9,7 @@ import SimpleFormBuilder from '../../../../common/components/FormComponents/Simp
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { isBeforeCurrentDateTime } from '../../../../utilities/dateFormatter';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
@@ -43,7 +44,7 @@ const Coupon = () => {
   );
 
   //.........getting single coupon data.........//
-  const { data: { data: couponSingleData = {} } = {} } = useQuery(
+  const { data: { data: couponForUpdate = {} } = {} } = useQuery(
     [`/api/Coupon/Get/${couponId}`],
     {
       enabled: !!couponId,
@@ -147,7 +148,7 @@ const Coupon = () => {
 
   const couponSchemaWithDate = validAndActivationValidationSchemaInject(
     couponSchema,
-    couponSingleData
+    couponForUpdate
   );
 
   const defaultValues = {
@@ -171,6 +172,7 @@ const Coupon = () => {
     setFocus,
     control,
     reset,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -267,8 +269,12 @@ const Coupon = () => {
           Valid From <small className="fs-12"> (Flight Date)</small>
         </>
       ),
+      required: true,
       controller: DatePickerController,
-      required: true
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(couponForUpdate?.validFrom),
+        min: new Date()
+      }
     },
     {
       name: 'discountRate',
@@ -282,8 +288,12 @@ const Coupon = () => {
           Valid To <small className="fs-12"> (Flight Date)</small>
         </>
       ),
+      required: true,
       controller: DatePickerController,
-      required: true
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(couponForUpdate?.validTo),
+        min: watch('validFrom') || new Date()
+      }
     },
     {
       name: 'maximumDiscountAmount',
@@ -297,7 +307,14 @@ const Coupon = () => {
           Activation Start <small className="fs-12"> (Search Date)</small>
         </>
       ),
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(
+          couponForUpdate?.activationStart ?? couponForUpdate?.validFrom
+        ),
+        min: new Date(),
+        max: watch('validFrom')
+      }
     },
     {
       name: 'defaultPaymentMethodId',
@@ -312,10 +329,17 @@ const Coupon = () => {
       name: 'activationEnd',
       label: (
         <>
-          Activation End <small className="fs-12"> (Flight Date)</small>
+          Activation End <small className="fs-12"> (Search Date)</small>
         </>
       ),
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(
+          couponForUpdate?.activationEnd ?? couponForUpdate?.validTo
+        ),
+        min: watch('activationStart') || new Date(),
+        max: watch('validTo')
+      }
     },
     {
       name: 'flightType',
@@ -402,7 +426,7 @@ const Coupon = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(couponSingleData);
+                                setFormValues(couponForUpdate);
                               }}
                               className="btn btn-info">
                               Reset

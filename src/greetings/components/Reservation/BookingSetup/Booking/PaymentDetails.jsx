@@ -1,22 +1,23 @@
 import React from 'react';
 import { useWatch } from 'react-hook-form';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 
 const PaymentDetails = ({ control }) => {
   const bookingInfo = useWatch({ control });
+
   const totalSupplierCost = !isNaN(bookingInfo?.totalSupplierCost)
-    ? bookingInfo?.totalSupplierCost
+    ? BigInt(bookingInfo?.totalSupplierCost)
     : 0;
   const totalSellingPrice = !isNaN(bookingInfo?.totalSellingPrice)
-    ? bookingInfo?.totalSellingPrice
+    ? BigInt(bookingInfo?.totalSellingPrice)
     : 0;
   const totalDiscount = !isNaN(bookingInfo?.totalDiscount)
-    ? bookingInfo?.totalDiscount
+    ? BigInt(bookingInfo?.totalDiscount)
     : 0;
   const totalPaidAmount = !isNaN(bookingInfo?.totalPaidAmount)
-    ? bookingInfo?.totalPaidAmount
+    ? BigInt(bookingInfo?.totalPaidAmount)
     : 0;
 
   const formInputs = [
@@ -108,7 +109,7 @@ const PaymentDetails = ({ control }) => {
                 <input
                   className="form-control"
                   id={`input-${name}`}
-                  value={value}
+                  value={value?.toString() ?? ''}
                   onChange={() => {}}
                   readOnly
                 />

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import CustomTable from '../Common/TableComponents/CustomTable';
 import TablePagination from '../Common/TableComponents/TablePagination';
 import Loader from '../SharedLayouts/Loader';
-import CustomTable from '../Common/TableComponents/CustomTable';
-import useFlightDelete from '../../hooks/useFlightDelete';
 
 const SpecialCouponTable = ({
   data,
@@ -66,19 +67,23 @@ const SpecialCouponTable = ({
     },
     {
       field: 'validFrom',
-      headerName: 'Valid From'
+      headerName: 'Valid From',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'validTo',
-      headerName: 'Valid To'
+      headerName: 'Valid To',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'activationStart',
-      headerName: 'Activation Start'
+      headerName: 'Activation Start',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'activationEnd',
-      headerName: 'Activation End'
+      headerName: 'Activation End',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
 
     {

@@ -13,6 +13,7 @@ const isSameHour = (date1, date2) =>
 const DatePickerController = ({
   name = '',
   control = {},
+  defaultValue = null,
   min,
   max,
   readOnly = false,
@@ -102,7 +103,7 @@ const DatePickerController = ({
     <Controller
       name={name}
       control={control}
-      defaultValue={null}
+      defaultValue={defaultValue}
       render={({
         field: { value: fieldValue, onChange: fieldOnChange },
         fieldState: { error }
@@ -127,15 +128,18 @@ const DatePickerController = ({
                   ? new Date(currentValue.toISOString().slice(0, -1))
                   : null
               }
-              onChange={(value) =>
+              onChange={(value) => {
                 fieldOnChange(
                   value
                     ? new Date(
                         value.getTime() - value.getTimezoneOffset() * 60000
                       )
+                        .toISOString()
+                        .slice(0, 19)
+                        .concat('Z')
                     : null
-                )
-              }
+                );
+              }}
             />
 
             {error && <p className="text-danger m-0">{error?.message}</p>}
