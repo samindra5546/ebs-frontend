@@ -81,6 +81,12 @@ const CreateTrailbalanceReport = ({ fields }) => {
     }
   }, [branchData]);
 
+  useEffect(() => {
+    if (watch('fromDate')) {
+      setValue('toDate', null);
+    }
+  }, [watch('fromDate')]);
+
   return (
     <div className="card-body">
       <div className="form-validation ">

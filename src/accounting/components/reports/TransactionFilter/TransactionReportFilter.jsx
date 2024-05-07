@@ -116,6 +116,12 @@ const TransactionReportFilter = ({ setQuery }) => {
     }
   }, [watch('AccountId')]);
 
+  useEffect(() => {
+    if (watch('FromDate')) {
+      setValue('ToDate', null);
+    }
+  }, [watch('FromDate')]);
+
   return (
     <div className="form-validation">
       <form className="form-valide row " onSubmit={handleSubmit(onSubmit)}>

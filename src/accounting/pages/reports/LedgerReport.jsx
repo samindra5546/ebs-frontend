@@ -78,7 +78,8 @@ const fields = [
         inputDisable: true,
         dataLabel: 'accountNo',
         dataValue: 'accountNo',
-        required: true
+        required: true,
+        onPasteAutoFill: true
       },
       {
         label: 'Account Name',
