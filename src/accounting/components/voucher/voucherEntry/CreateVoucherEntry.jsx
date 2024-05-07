@@ -444,22 +444,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     if (currAccTypeId === 1 || currAccTypeId === 4) {
       if (_currentBalance >= 0) {
-        return <span>C.B. : {_currentBalance || 0}</span>;
+        return <span>C.B. : {_currentBalance ?? 0}</span>;
       }
       return (
         <span className="text-danger">
-          C.B. : ({Math.abs(_currentBalance) || 0})
+          C.B. : ({Math.abs(_currentBalance) ?? 0})
         </span>
       );
     } else {
       if (_currentBalance >= 0) {
         return (
           <span className="text-danger">
-            C.B. : {Math.abs(_currentBalance || 0)}
+            C.B. : {Math.abs(_currentBalance ?? 0)}
           </span>
         );
       }
-      return <span>C.B. : ({Math.abs(_currentBalance || 0)})</span>;
+      return <span>C.B. : ({Math.abs(_currentBalance ?? 0)})</span>;
     }
   }
 
