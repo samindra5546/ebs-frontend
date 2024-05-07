@@ -66,6 +66,12 @@ const CreateLedgerReport = ({ fields }) => {
     setValue('accountName', '');
   }, [GLType]);
 
+  useEffect(() => {
+    if (watch('fromDate')) {
+      setValue('toDate', null);
+    }
+  }, [watch('fromDate')]);
+
   return (
     <div>
       <div className="card-body">
@@ -143,6 +149,11 @@ const CreateLedgerReport = ({ fields }) => {
                               name={field?.name}
                               control={control}
                               {...field}
+                              minDate={
+                                field.name === 'toDate'
+                                  ? new Date(watch('fromDate'))
+                                  : ''
+                              }
                             />
                           </div>
                         ))}
@@ -195,3 +206,4 @@ const CreateLedgerReport = ({ fields }) => {
 };
 
 export default CreateLedgerReport;
+
