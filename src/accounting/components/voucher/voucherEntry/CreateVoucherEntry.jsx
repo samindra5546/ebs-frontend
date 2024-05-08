@@ -75,13 +75,26 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     };
 
     try {
-      const { bankId, bankBranchId, banKAccountId, party, chequeNo, passDate, expireDate } = payload;
+      const {
+        bankId,
+        bankBranchId,
+        banKAccountId,
+        party,
+        chequeNo,
+        passDate,
+        expireDate
+      } = payload;
 
-      if (bankId && bankBranchId && banKAccountId && party && chequeNo && passDate && expireDate) {
-        await accountingAxiosInstance.post(
-          API.ADD_CHEQUE,
-          payload
-        );
+      if (
+        bankId &&
+        bankBranchId &&
+        banKAccountId &&
+        party &&
+        chequeNo &&
+        passDate &&
+        expireDate
+      ) {
+        await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       }
 
       // console.log(chequeAddResp);
@@ -233,13 +246,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
       toast.error('Error! Total amount must be more than zero.');
-      setIsMutationLoading(false)
+      setIsMutationLoading(false);
       return;
     }
 
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
-      setIsMutationLoading(false)
+      setIsMutationLoading(false);
       return;
     }
 
@@ -482,9 +495,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const selectedTempId = watch('template');
 
   const fetchTempData = async (id) => {
-    if(id){
+    if (id) {
       try {
-
         const response = await accountingAxiosInstance.get(
           API.GetAccountingTemplateById + `Id=${id}`
         );
@@ -498,17 +510,23 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             accountNo: item?.accountNo,
             chartofAccountId: 0,
             drAmount:
-              parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : 0,
             crAmount:
-              parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(item?.drCrAmount)
+                : 0,
             accountParticular: item?.accParticular
           }));
-        setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
+        setValue(
+          'transactionDetailsGlobals',
+          transformAccountingTemplateDetails
+        );
       } catch (error) {
         throw new Error('Error fetching data from API');
       }
     }
-
   };
 
   const _handleChangeTemplate = (tempInfo) => {
@@ -682,7 +700,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           : ''
       );
   }, [transDate?.data?.lastOpenDate]);
-  
+
   const {
     data: transectiondate,
     isLoading: IsLoading,
@@ -794,7 +812,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         },
         {
           label: 'Attachments:',
-          name: 'fiels',
+          name: 'files',
           type: 'attachments'
         },
         {
@@ -948,9 +966,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             <div
               className="border rounded"
               style={{ marginBottom: '2%', paddingLeft: '2%' }}
-              key={item?.id}
-              >
-                
+              key={item?.id}>
               <legend className="float-none w-auto fs-4 fw-bold">
                 {item?.title}
               </legend>
@@ -990,7 +1006,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                     <div className="row">
                       {fields.map((item, index) => {
                         return (
-                          <div key={item?.name} className="row mt-2">
+                          <div key={index} className="row mt-2">
                             <div
                               className=""
                               style={{
@@ -1036,7 +1052,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               </div>
 
                               {/* current balance information */}
-                              <div style={{ transform: 'translateY(-15px)' }} className='mt-4'>
+                              <div
+                                style={{ transform: 'translateY(-15px)' }}
+                                className="mt-4">
                                 {transactionDetailsGlobalsList?.[index]
                                   ?.currentAccTypeId &&
                                   getCurrentBalance(index)}
@@ -1256,61 +1274,61 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               )}
 
               {item?.name === 'templateInfo' ? (
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'template' ? (
-                          <Col
-                            xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
-                            {field?.type === 'templateSaveButton' && (
-                              <Button onClick={_handleSaveTemplate}>
-                                {tempId ? 'Update Template' : field?.label}
-                              </Button>
-                            )}
+                <Row key={item?.name}>
+                  {item?.fields?.map((field, fieldIndex) => (
+                    <Fragment key={fieldIndex}>
+                      {field?.name === 'template' ? (
+                        <Col
+                          xs={12}
+                          sm={field?.type === 'templateSaveButton' ? 2 : 5}>
+                          {field?.type === 'templateSaveButton' && (
+                            <Button onClick={_handleSaveTemplate}>
+                              {tempId ? 'Update Template' : field?.label}
+                            </Button>
+                          )}
 
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={'Select Template: '} />
-                              </div>
-
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={tempDropOptions}
-                                  name={'template'}
-                                  onInputChange={setTemplateId}
-                                />
-                              </div>
+                          <div className="row">
+                            <div className="col-12 col-lg-4 col-xl-4">
+                              <Label label={'Select Template: '} />
                             </div>
-                          </Col>
-                        ) : (
-                          <Col
-                            xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
-                            {field?.type === 'templateSaveButton' && (
-                              <Button onClick={_handleSaveTemplate}>
-                                {tempId ? 'Update Template' : field?.label}
-                              </Button>
-                            )}
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                              getSelectedValue={_handleChangeTemplate}
-                              placeholder={fnSetTemplatePlaceholder(field)}
-                              // {...(field?.name === 'template' && {
-                              //   getSelectedValue: _handleChangeTemplate,
-                              // })}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
+
+                            <div className="col-12 col-lg-8 col-xl-8">
+                              <AccReactSelectInputController
+                                control={control}
+                                options={tempDropOptions}
+                                name={'template'}
+                                onInputChange={setTemplateId}
+                              />
+                            </div>
+                          </div>
+                        </Col>
+                      ) : (
+                        <Col
+                          xs={12}
+                          sm={field?.type === 'templateSaveButton' ? 2 : 5}>
+                          {field?.type === 'templateSaveButton' && (
+                            <Button onClick={_handleSaveTemplate}>
+                              {tempId ? 'Update Template' : field?.label}
+                            </Button>
+                          )}
+                          <CommonInputFields
+                            label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...field}
+                            // getSelectedValue={_handleChangeTemplate}
+                            placeholder={fnSetTemplatePlaceholder(field)}
+                            {...(field?.type === 'dropdown' && {
+                              getSelectedValue: _handleChangeTemplate
+                            })}
+                          />
+                        </Col>
+                      )}
+                    </Fragment>
+                  ))}
+                </Row>
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1428,43 +1446,43 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               ) : item?.name === 'chequeInfo' ? (
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'bankId' ||
-                        field?.name === 'bankBranchId' ||
-                        field?.name === 'banKAccountId' ? (
-                          <Col lg={6} md={12} xs={12} className="mb-3">
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={field?.label} required />
-                              </div>
-
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={field?.options}
-                                  name={field?.name}
-                                  // onInputChange={setTemplateId}
-                                />
-                              </div>
+                <Row key={item?.name}>
+                  {item?.fields?.map((field) => (
+                    <Fragment key={field?.name}>
+                      {field?.name === 'bankId' ||
+                      field?.name === 'bankBranchId' ||
+                      field?.name === 'banKAccountId' ? (
+                        <Col lg={6} md={12} xs={12} className="mb-3">
+                          <div className="row">
+                            <div className="col-12 col-lg-4 col-xl-4">
+                              <Label label={field?.label} required />
                             </div>
-                          </Col>
-                        ) : (
-                          <Col lg={6} md={12} xs={12}>
-                            <CommonInputFields
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              errors={errors}
-                              control={control}
-                              {...field}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
+
+                            <div className="col-12 col-lg-8 col-xl-8">
+                              <AccReactSelectInputController
+                                control={control}
+                                options={field?.options}
+                                name={field?.name}
+                                // onInputChange={setTemplateId}
+                              />
+                            </div>
+                          </div>
+                        </Col>
+                      ) : (
+                        <Col lg={6} md={12} xs={12}>
+                          <CommonInputFields
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            errors={errors}
+                            control={control}
+                            {...field}
+                          />
+                        </Col>
+                      )}
+                    </Fragment>
+                  ))}
+                </Row>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
