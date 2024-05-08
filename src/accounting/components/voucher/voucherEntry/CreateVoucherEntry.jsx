@@ -381,28 +381,54 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   //
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
+  // const totalDrCrAmount = () => {
+  //   let totalDrAmount = 0;
+  //   let totalCrAmount = 0;
+
+  //   transactionDetailsGlobalsList?.map((item) => {
+  //     if (!item?.drAmount && !item?.crAmount) {
+  //       return;
+  //     }
+  //     totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
+  //     totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
+  //   });
+
+  //   if (totalDrAmount || totalCrAmount) {
+  //     return {
+  //       totalDrAmount,
+  //       totalCrAmount
+  //     };
+  //   }
+
+  //   return {
+  //     totalDrAmount: 0,
+  //     totalCrAmount: 0
+  //   };
+  // };
+
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
-    transactionDetailsGlobalsList?.map((item) => {
-      if (!item?.drAmount && !item?.crAmount) {
-        return;
+    transactionDetailsGlobalsList?.forEach((item) => {
+      const drAmount = parseFloat(item?.drAmount);
+      const crAmount = parseFloat(item?.crAmount);
+
+      if (!isNaN(drAmount)) {
+        totalDrAmount += drAmount;
       }
-      totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
-      totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
+
+      if (!isNaN(crAmount)) {
+        totalCrAmount += crAmount;
+      }
     });
 
-    if (totalDrAmount || totalCrAmount) {
-      return {
-        totalDrAmount,
-        totalCrAmount
-      };
-    }
+    totalDrAmount = totalDrAmount.toFixed(2);
+    totalCrAmount = totalCrAmount.toFixed(2);
 
     return {
-      totalDrAmount: 0,
-      totalCrAmount: 0
+      totalDrAmount,
+      totalCrAmount
     };
   };
 
@@ -1095,16 +1121,25 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
                                 onChangeCustom={(e) => {
-                                  const input = e.target.value;
-                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
-
-                                  if (!decimalRegex.test(input)) {
-                                    // If the input doesn't match the pattern, remove the last character
-                                    e.target.value = input.slice(
-                                      0,
-                                      input.length - 1
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
                                     );
+
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
                                   }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
                                 }}
                               />
                             </div>
@@ -1122,16 +1157,25 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
                                 onChangeCustom={(e) => {
-                                  const input = e.target.value;
-                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
-
-                                  if (!decimalRegex.test(input)) {
-                                    // If the input doesn't match the pattern, remove the last character
-                                    e.target.value = input.slice(
-                                      0,
-                                      input.length - 1
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
                                     );
+
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
                                   }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
                                 }}
                               />
                             </div>
@@ -1183,7 +1227,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`totalDrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount?.toFixed(2)}
+                          value={totalDrCrAmount()?.totalDrAmount}
                         />
                       </div>
 
@@ -1196,7 +1240,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`totalCrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount?.toFixed(2)}
+                          value={totalDrCrAmount()?.totalCrAmount}
                         />
                       </div>
                     </div>
@@ -1216,9 +1260,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingDrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount?.toFixed(
-                            2
-                          )}
+                          value={remainingCrDrAmount()?.remainingDrAmount}
                         />
                       </div>
 
@@ -1231,9 +1273,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingCrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount?.toFixed(
-                            2
-                          )}
+                          value={remainingCrDrAmount()?.remainingCrAmount}
                         />
                       </div>
                       <div className="position-relative">
