@@ -100,6 +100,7 @@ const CRMAllCustomers = () => {
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
             reportDonwloadhandler={reportDonwloadhandler}
+            disableButtons={isLoading}
           />
         </div>
 
