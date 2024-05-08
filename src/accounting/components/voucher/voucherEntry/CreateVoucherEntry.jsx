@@ -482,29 +482,33 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const selectedTempId = watch('template');
 
   const fetchTempData = async (id) => {
-    try {
-      const response = await accountingAxiosInstance.get(
-        API.GetAccountingTemplateById + `Id=${id}`
-      );
-      const temp = response?.data?.data;
-      setValue('templateName', temp?.templateName);
-      setValue('genParticular', temp?.genParticular);
-      setValue('additionalInfo', temp?.additionalInfo);
-      const transformAccountingTemplateDetails =
-        temp?.accountingTemplateDetails?.map((item) => ({
-          serialNo: item?.serialNo,
-          accountNo: item?.accountNo,
-          chartofAccountId: 0,
-          drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
-          crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
-          accountParticular: item?.accParticular
-        }));
-      setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
-    } catch (error) {
-      throw new Error('Error fetching data from API');
+    if(id){
+      try {
+
+        const response = await accountingAxiosInstance.get(
+          API.GetAccountingTemplateById + `Id=${id}`
+        );
+        const temp = response?.data?.data;
+        setValue('templateName', temp?.templateName);
+        setValue('genParticular', temp?.genParticular);
+        setValue('additionalInfo', temp?.additionalInfo);
+        const transformAccountingTemplateDetails =
+          temp?.accountingTemplateDetails?.map((item) => ({
+            serialNo: item?.serialNo,
+            accountNo: item?.accountNo,
+            chartofAccountId: 0,
+            drAmount:
+              parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
+            crAmount:
+              parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
+            accountParticular: item?.accParticular
+          }));
+        setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
+      } catch (error) {
+        throw new Error('Error fetching data from API');
+      }
     }
+
   };
 
   const _handleChangeTemplate = (tempInfo) => {
@@ -678,7 +682,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           : ''
       );
   }, [transDate?.data?.lastOpenDate]);
-
+  
   const {
     data: transectiondate,
     isLoading: IsLoading,
@@ -936,16 +940,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
     return true;
   });
-
   return (
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
-          {sectionsToShow?.map((item, index) => (
-            <fieldset
-              key={index}
+          {sectionsToShow?.map((item) => (
+            <div
               className="border rounded"
-              style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+              style={{ marginBottom: '2%', paddingLeft: '2%' }}
+              key={item?.id}
+              >
+                
               <legend className="float-none w-auto fs-4 fw-bold">
                 {item?.title}
               </legend>
@@ -985,7 +990,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                     <div className="row">
                       {fields.map((item, index) => {
                         return (
-                          <div key={item.id} className="row mt-2">
+                          <div key={item?.name} className="row mt-2">
                             <div
                               className=""
                               style={{
@@ -1251,7 +1256,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               )}
 
               {item?.name === 'templateInfo' ? (
-                <form>
                   <Row key={item?.name}>
                     {item?.fields?.map((field) => (
                       <Fragment key={field?.name}>
@@ -1307,7 +1311,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       </Fragment>
                     ))}
                   </Row>
-                </form>
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1425,7 +1428,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               ) : item?.name === 'chequeInfo' ? (
-                <form>
                   <Row key={item?.name}>
                     {item?.fields?.map((field) => (
                       <Fragment key={field?.name}>
@@ -1463,7 +1465,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       </Fragment>
                     ))}
                   </Row>
-                </form>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1497,7 +1498,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               )}
-            </fieldset>
+            </div>
           ))}
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
