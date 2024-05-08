@@ -9,13 +9,15 @@ import TablePagination from '../../../components/Common/TableComponents/TablePag
 import { useQuery } from '@tanstack/react-query';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import B2CUserUpdateModal from '../../../components/B2CUser/B2CUserUpdateModal';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ImageInputController from '../../../../common/components/FormComponents/ImageInputController';
+import { notifyError } from '../../../components/SharedLayouts/Toaster';
+import useFlightCreate from './../../../hooks/useFlightCreate';
+import { toFormData } from 'multipart-object';
 
 export default function B2CUserList() {
   // #region defination 
@@ -23,7 +25,7 @@ export default function B2CUserList() {
   const [queryFilters, setQueryFilters] = useState('');
   const [show, setShow] = useState(false);
   const [openUserUpdateModal, setOpenUserUpdateModal] = useState(false);
-  
+
   const { page, size, searchParam } = useUrlPagination();
   const navigate = useNavigate();
 
@@ -90,7 +92,7 @@ export default function B2CUserList() {
         );
       }
     },
-    
+
     {
       field: 'action',
       headerName: 'Action',
@@ -102,10 +104,13 @@ export default function B2CUserList() {
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit User Info"
-              onClick={handleOpenUserUpdateModal}>
+              onClick={() => {
+                setUserId(row?.id);
+                handleOpenUserUpdateModal();
+              }}>
               <i className="fas fa-edit"></i>
             </button>
-            
+
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Change Password"
@@ -123,7 +128,7 @@ export default function B2CUserList() {
       }
     }
   ];
-  
+
   // search column
   const searchFields = [
     {
@@ -160,35 +165,47 @@ export default function B2CUserList() {
     setOpenUserUpdateModal(false)
     handleFormReset();
   };
- 
+
   const setFormValues = (data) => {
     reset();
-    // setSupplierId(data?.id);
     setValue('firstName', data.firstName);
     setValue('lastName', data.lastName);
-    setValue('DateOfBirth', data.DateOfBirth);
-    setValue('Gender', `${data.Gender}`);
-    setValue('Nationality', data.Nationality);
-    setValue('PassportNumber', data.PassportNumber);
-    setValue('PassportExpiryDate', data.PassportExpiryDate);
-    setValue('PassportImageUrl', data.PassportExpiryDate);
+    setValue('dateOfBirth', data.dateOfBirth);
+    setValue('gender', data?.gender);
+    setValue('nationality', data?.nationality);
+    setValue('passportNumber', data.passportNumber);
+    setValue('passportExpiryDate', data.passportExpiryDate);
+    setValue('passportImageUrl', data.passportImageUrl);
   };
 
   const handleFormReset = () => {
     reset();
-    setUserId(null);
   };
 
   // #endregion
 
-  
   // #region query
-  const { data: { data: nationality = [] } = {} } = useQuery(
-    [`/api/Country/DropdownForNationalities`],
+  const { data: { data: nationalityOptions = [] } = {} } = useQuery(
+    [`/api/Country/DropdownForNationality`],
   );
-  
+
   const { data: { data: genderType = [] } = {} } = useQuery(
     [`/api/CommonDropdown/GetDropdownForGender`],
+  );
+
+  const { refetch: userInfoRefetch, isLoading: userInfoLoading } = useQuery(
+    [`/api/B2CUser/GetB2CUserInformationById?userId=${userId}`],
+
+    {
+      enabled: !!userId,
+      cacheTime: 0,
+      onError: (error) => {
+        notifyError(`Can't Fetch User Information: ${error?.response?.data?.message}`);
+      },
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
   );
 
   const {
@@ -205,50 +222,53 @@ export default function B2CUserList() {
     {
       name: 'firstName',
       required: false
-    }, 
+    },
     {
       name: 'lastName',
       required: false
-    }, 
+    },
     {
       name: 'dateOfBirth',
       controller: DatePickerController,
       inputProps: {
-        max: new Date()
+        max: new Date(),
+        dateOnly: true
       },
       required: true
-    }, 
+    },
     {
-      name: 'Gender',
+      name: 'gender',
       controller: SelectInputController,
       inputProps: {
         options: genderType,
       },
       required: false,
-    }, 
+    },
     {
-      name: 'Nationality',
+      name: 'nationality',
       controller: SelectInputController,
       inputProps: {
-        options: nationality,
+        options: nationalityOptions
       },
-    }, 
+      required: false,
+    },
     {
-      name: 'PassportNumber',
-      inputProps: {
-        type: 'number',
-      },
+      name: 'passportNumber',
       required: false
-    }, 
+    },
     {
-      name: 'PassportExpiryDate',
+      name: 'passportExpiryDate',
       controller: DatePickerController,
+      inputProps: {
+        min: new Date(),
+        dateOnly: true
+      },
       required: false
-    }, 
+    },
     {
-      name: 'PassportImageUrl',
+      name: 'passportImageUrl',
       controller: ImageInputController,
-      required: false
+      required: false,
     },
   ];
 
@@ -264,59 +284,43 @@ export default function B2CUserList() {
       .string()
       .trim()
       .max(200, 'Last name should be less than 200 characters'),
-    dateOfBirth: yup
-    .date()
-    .required("Date of birth is required"),
-    PassportNumber: yup
-      .number()
-      .transform((value, originalValue) => {
-        return isNaN(value) ? undefined : Number(originalValue)
-      })
-      .positive()
-      .notRequired(),
-    PassportExpiryDate: yup
-      .date()
-      .notRequired(),
+    dateOfBirth: yup.string().required("Date of birth is required"),
+    passportExpiryDate: yup.string().nullable()
+    ,
   });
 
   // #region mutation 
   // Module submit form
-  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
+  const { handleSubmit, setValue, reset, control } = useForm({
     resolver: yupResolver(userSchema)
   });
 
   // mutation
-  const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
-    useFlightUpdate({
-      endpoint: '/api/Supplier/Update',
+  const { mutate: userInfoUpdateMutation, isLoading: userInfoUpdateLoading } =
+    useFlightCreate({
+      endpoint: '/api/B2CUser/UpdateB2CUserInfo',
       onSuccess: () => {
+        reset();
         b2cUsersListRefetch();
-      }
+        handleCloseUserUpdateModal();
+        userInfoRefetch();
+      },
+      isMultiPart: true
     });
 
   const onSubmit = (data) => {
-    console.log('s: data, ', data);
-    return;
-    // if (userId) {
-    //   // data.id = userId;
-    //   // user(
-    //   //   watch('supplierTypeId') === aggreator
-    //   //     ? {
-    //   //         ...data,
-    //   //         supplierTypeId: parseInt(data.supplierTypeId)
-    //   //       }
-    //   //     : {
-    //   //         ...data,
-    //   //         supplierTypeId: parseInt(data.supplierTypeId),
-    //   //         feesType: '',
-    //   //         feesValue: 0
-    //   //       }
-    //   // );
-    // }
+    data['UserId'] = userId;
+    data['passportImageFileName'] = data.passportImageUrl;
+
+    data.passportImageUrl = typeof data.passportImageUrl === "object" ? data?.passportImageUrl : null;
+
+    userInfoUpdateMutation(
+      typeof data.passportImageUrl === "object" ? toFormData(data, { separator: 'bracket' }) : data
+    )
   };
   // #endregion
 
-  // #region presentation 
+  // #region presentation
   return (
     <div>
       <PageTitle activeMenu="B2C User List" motherMenu="User Management" />
@@ -328,14 +332,12 @@ export default function B2CUserList() {
             <div className="d-flex gap-2 align-items-center">
               <TableSearchBar placeholderText="Enter Customer Name" />
               <button
-                className={`action-btn-rounded ${
-                  show ? 'bg-danger' : 'bg-primary'
-                }`}
+                className={`action-btn-rounded ${show ? 'bg-danger' : 'bg-primary'
+                  }`}
                 onClick={toggleFilterMenu}>
                 <i
-                  className={`fa ${
-                    show ? 'fa-times' : 'fa-filter'
-                  } text-white fs-5 d-block`}
+                  className={`fa ${show ? 'fa-times' : 'fa-filter'
+                    } text-white fs-5 d-block`}
                 />
               </button>
             </div>
@@ -366,8 +368,9 @@ export default function B2CUserList() {
         show={openUserUpdateModal}
         handleClose={handleCloseUserUpdateModal}
         setFormValues={setFormValues}
-        dataLoading={b2cUsersListLoading}
-        refetch={b2cUsersListRefetch}
+        dataLoading={userInfoLoading}
+        updateLoading={userInfoUpdateLoading}
+        refetch={userInfoRefetch}
         handleFormReset={handleFormReset}
         handleSubmit={handleSubmit}
         onSubmit={onSubmit}
