@@ -30,6 +30,7 @@ import {
 import { declineConfirmation } from '../../../shared/utils/swal';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import moment from 'moment';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -158,8 +159,8 @@ const TourPackageInquiryListComponent = () => {
             });
           }
         } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
           if (fromDate > toDate) {
             return schema.createError({
               path: 'fromDate',

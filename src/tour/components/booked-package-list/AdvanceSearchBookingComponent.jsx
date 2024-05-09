@@ -2,7 +2,10 @@ import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { Controller } from 'react-hook-form';
-import { CustomDatePicker, CustomSelect } from '../../../shared/hook-form-components/index';
+import {
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
 import FormLabel from '../../../shared/components/FormLabel';
 
 export const AdvanceSearchBookingComponent = ({
@@ -37,6 +40,8 @@ export const AdvanceSearchBookingComponent = ({
       };
     });
   };
+
+  console.log({ errors });
 
   return (
     <Modal
@@ -180,7 +185,10 @@ export const AdvanceSearchBookingComponent = ({
                   <Controller
                     name="isBookingDate"
                     control={control}
-                    render={({ field: { onChange } }) => (
+                    render={({
+                      field: { onChange },
+                      fieldState: { error }
+                    }) => (
                       <div>
                         <div className="form-check form-check-inline cursor-pointer">
                           <input
@@ -189,9 +197,9 @@ export const AdvanceSearchBookingComponent = ({
                             checked={inquiryDateSelected}
                             onChange={() => {
                               onChange(false);
-                              setIsDateSelected(true);
-                              setInquiryDateSelected(true);
-                              setBookingDateSelected(false);
+                              setIsDateSelected(() => true);
+                              setInquiryDateSelected(() => true);
+                              setBookingDateSelected(() => false);
                             }}
                             id="isBookingDate1"
                           />
@@ -208,9 +216,9 @@ export const AdvanceSearchBookingComponent = ({
                             checked={bookingDateSelected}
                             onChange={() => {
                               onChange(true);
-                              setIsDateSelected(true);
-                              setBookingDateSelected(true);
-                              setInquiryDateSelected(false);
+                              setIsDateSelected(() => true);
+                              setBookingDateSelected(() => true);
+                              setInquiryDateSelected(() => false);
                             }}
                             id="isBookingDate2"
                           />
@@ -220,6 +228,11 @@ export const AdvanceSearchBookingComponent = ({
                             Booking Date
                           </label>
                         </div>
+                        {error && (
+                          <div className="col-lg-6 mb-2">
+                            <p className="text-danger m-0">{error?.message}</p>
+                          </div>
+                        )}
                       </div>
                     )}
                   />
