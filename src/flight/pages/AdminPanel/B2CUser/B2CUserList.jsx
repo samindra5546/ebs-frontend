@@ -77,10 +77,10 @@ export default function B2CUserList() {
     {
       field: 'passportImageUrl',
       headerName: <>Passport Image</>,
-      renderCell: ({ value }) => {
+      renderCell: ({ value, row }) => {
         return value ? (
           <a
-            href={value}
+            href={`${value}/${row?.passportImageFileName}`}
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
@@ -173,7 +173,7 @@ export default function B2CUserList() {
     setValue('dateOfBirth', data.dateOfBirth);
     setValue('gender', data?.gender);
     setValue('nationality', data?.nationality);
-    setValue('passportNumber', data.passportNumber);
+    setValue('passport', data.passportNumber);
     setValue('passportExpiryDate', data.passportExpiryDate);
     setValue('passportImageUrl', data.passportImageUrl);
   };
@@ -253,7 +253,8 @@ export default function B2CUserList() {
       required: false,
     },
     {
-      name: 'passportNumber',
+      name: 'passport',
+      label: "Passport Number",
       required: false
     },
     {
@@ -279,10 +280,12 @@ export default function B2CUserList() {
     firstName: yup
       .string()
       .trim()
+      .min(1, "First name can't be empty")
       .max(200, 'First name should be less than 200 characters'),
     lastName: yup
       .string()
       .trim()
+      .min(1, "Last name can't be empty")
       .max(200, 'Last name should be less than 200 characters'),
     dateOfBirth: yup.string().required("Date of birth is required"),
     passportExpiryDate: yup.string().nullable()
