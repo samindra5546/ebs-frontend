@@ -123,9 +123,18 @@ export default function B2CUserList() {
             </button>
 
             <button
-              className="btn btn-info shadow btn-xs sharp"
-              title="Switch">
-              <i className="fas fa-toggle-on"></i>
+              className={`btn ${row?.isActive ? 'btn-info' : 'btn-danger'} shadow btn-xs sharp`}
+              title="Switch"
+              onClick={() => statusMutationHandler({
+                userId: row?.id,
+                userName: `${row?.firstName || ''} ${row?.lastName || ''}`,
+                currentStatus: row?.isActive
+              })}
+              >
+              {row?.isActive
+                ? <i className="fas fa-toggle-on"></i>
+                : <i className="fas fa-toggle-off"></i>
+              }
             </button>
           </div>
         );
@@ -308,7 +317,7 @@ export default function B2CUserList() {
   });
 
   // mutation
-  const { mutate: resetPasswordMutation, isLoading: resetPasswordLoading } =
+  const { mutate: resetPasswordMutation } =
     useFlightCreate({
       endpoint: '/api/B2CUser/ResetPassword',
       onSuccess: () => {},
@@ -326,6 +335,13 @@ export default function B2CUserList() {
       isMultiPart: true
     });
 
+  const { mutate: userStatusMutation } = useFlightCreate({
+    endpoint: `/api/B2CUser/UpdateB2CUserStatus?UserId=${userId}`,
+    onSuccess: () => {
+      b2cUsersListRefetch();
+    }
+  })
+
   const onSubmit = (data) => {
     data['UserId'] = userId;
 
@@ -336,7 +352,7 @@ export default function B2CUserList() {
     )
   };
   
-  const passwordResetHandler = async ({email, userName}) => {
+  async function passwordResetHandler ({email, userName}) {
     if (email) {
       const { isConfirmed } = await Swal.fire({
         title: `Reset Password ${!!userName && 'for ' + userName}?`,
@@ -352,7 +368,27 @@ export default function B2CUserList() {
         resetPasswordMutation({email});
       }
     }
-  };
+  }
+
+  async function statusMutationHandler({userId, userName, currentStatus }) {
+    setUserId(userId)
+
+    if (userId) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Set Status ${currentStatus ? "In-Active" : "Active"} ${!!userName && 'for ' + userName}?`,
+        text: `Are you sure to change the status from ${currentStatus ? "Active" : "Inactive"} to ${currentStatus ? "Inactive" : "Active"} ?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, change it!'
+      });
+
+      if(isConfirmed) {
+        userStatusMutation({userId})
+      }
+    }
+  } 
   // #endregion
 
   // #region presentation
