@@ -41,7 +41,6 @@ export const AdvanceSearchBookingComponent = ({
     });
   };
 
-  console.log({ errors });
 
   return (
     <Modal
