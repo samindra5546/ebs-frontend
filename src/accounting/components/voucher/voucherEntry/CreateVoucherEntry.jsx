@@ -820,6 +820,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           placeholder: 'Total Amount In Words',
           disabled: true
         },
+          {
+          label: 'Attachments:',
+          name: 'files',
+          type: 'attachments'
+        },
         {
           label: 'Requisition No ',
           name: 'requisitionNo',
@@ -828,11 +833,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           placeholder: 'Select Requisition No',
           disabled: false
         },
-        {
-          label: 'Attachments:',
-          name: 'files',
-          type: 'attachments'
-        },
+      
         {
           label: 'General Particulars',
           name: 'genParticular',
@@ -1306,9 +1307,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               )}
 
               {item?.name === 'templateInfo' ? (
-                <Row key={item?.name}>
+                <Row>
                   {item?.fields?.map((field) => (
-                    <Fragment key={field?.name}>
+                    <Fragment key={field?.type}>
                       {field?.name === 'template' ? (
                         <Col
                           xs={12}
@@ -1365,31 +1366,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                 <Row>
                   {item?.fields?.map((field) => (
                     <Col
-                      xs={12}
-                      lg={
-                        field?.name === 'amountInWords'
-                          ? 9
-                          : field?.name === 'requisitionNo'
-                            ? 3
-                            : 12
-                      }
-                      xxl={
-                        field?.name === 'amountInWords'
-                          ? 10
-                          : field?.name === 'requisitionNo'
-                            ? 2
-                            : 12
-                      }
+                      xs={(field?.type === 'attachments' || field?.type === 'searchableDropdown') ? 6 : 12}
+                      // lg={
+                      //   field?.name === 'amountInWords'
+                      //     ? 9
+                      //     : field?.name === 'requisitionNo'
+                      //       ? 3
+                      //       : 12
+                      // }
+                      // xxl={
+                      //   field?.name === 'amountInWords'
+                      //     ? 10
+                      //     : field?.name === 'requisitionNo'
+                      //       ? 2
+                      //       : 12
+                      // }
                       key={field?.name}>
                       {field?.name === 'amountInWords' ? (
-                        <div className="mb-3">
+                        <Row>
+                          <Col xs={12} lg={2}>
                           <Label
                             label={field?.label}
                             required={field?.required}
                             className={'w-auto mb-3'}
                             style={{ transform: 'translateY(10px)' }}
                           />
-                          <div className="w-100">
+                          </Col>
+                        
+                          <Col xs={12} lg={10}>
                             <Controller
                               name={field?.name}
                               control={control}
@@ -1405,37 +1409,23 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 />
                               )}
                             />
-                          </div>
+                          </Col>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.field?.name?.message}
                             </p>
                           )}
-                        </div>
-                      ) : field?.type === 'searchableDropdown' ? (
+                        </Row>
+                      ) : 
+                      field?.type === 'attachments' ? (
                         <div className="row mb-3">
-                          <label
-                            className="col-form-label mt-0"
-                            htmlFor={field?.name}>
-                            {field?.label}
-                          </label>
-
-                          <AccReactSelectInputController
-                            control={control}
-                            options={_requisitionList}
-                            name="requisitionNo"
-                            onInputChange={setRequisitionNo}
-                          />
-                        </div>
-                      ) : field?.type === 'attachments' ? (
-                        <div className="row mb-3 ">
-                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
+                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
                             <Label
                               label={field?.label}
                               required={field?.required}
                             />
                           </div>
-                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-12">
                             <CustomAttachment
                               control={control}
                               multiple={true}
@@ -1454,6 +1444,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               files={editItem?.voucherAttachments}
                             />
                           </div>
+                        </div>
+                      )
+                      :field?.type === 'searchableDropdown' ? (
+                        <div className="row mb-3">
+                          <label
+                            className="col-form-label mt-0"
+                            htmlFor={field?.name}>
+                            {field?.label}
+                          </label>
+
+                          <AccReactSelectInputController
+                            control={control}
+                            options={_requisitionList}
+                            name="requisitionNo"
+                            onInputChange={setRequisitionNo}
+                          />
                         </div>
                       ) : (
                         <Fragment>
