@@ -13,7 +13,6 @@ import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { BsFiletypePdf } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
