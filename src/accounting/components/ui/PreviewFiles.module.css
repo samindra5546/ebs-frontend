@@ -39,6 +39,12 @@
   width: 100%;
 }
 
+.modal-pdf {
+  /* object-fit: contain; */
+  height: 85vh;
+  width: 100%;
+}
+
 .close-btn {
   position: absolute;
   top: 5px;

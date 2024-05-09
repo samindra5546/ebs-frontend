@@ -13,7 +13,7 @@ import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { BsFiletypePdf } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import styles from './itemDescription.module.css';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -50,7 +50,7 @@ function RequisitionView({
   requisitionId,
   requisitionData,
   approverList,
-  notifyToList,
+  notifyToList
 }) {
   const createUpdateCardHeaderRef = useRef(null);
 
@@ -389,17 +389,17 @@ function RequisitionView({
                       <tr key={item.id}>
                         <td
                           style={{
-                            maxWidth: '3rem',
+                            maxWidth: '2rem',
                             whiteSpace: 'nowrap',
                             marginTop: '-20px',
-                            transform: 'translateY(-8px)'
+                            // transform: 'translateY(-8px)'
                           }}>
                           {index + 1}
                         </td>
 
                         {/* item description */}
                         <td>
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             disabled={true}
                             control={control}
                             type={'text'}
@@ -414,12 +414,34 @@ function RequisitionView({
                                   ?.itemDescription?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div className={`${styles['__custom-form-control']}`}>
+                            {getValues(
+                              `requisitionDetails.${index}.itemDescription`
+                            )?.length > 50 ? (
+                              <div className={`${styles['change-opacity']}`}>
+                                {getValues(
+                                  `requisitionDetails.${index}.itemDescription`
+                                )?.substring(0, 80) + '. . .'}
+                                <div className={`${styles['subject-tooltip']}`}>
+                                  <span>
+                                    {getValues(
+                                      `requisitionDetails.${index}.itemDescription`
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+                            ) : (
+                              getValues(
+                                `requisitionDetails.${index}.itemDescription`
+                              )
+                            )}
+                          </div>
                         </td>
 
                         {/* quantity */}
                         <td className="">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             control={control}
                             type={'number'}
                             name={`requisitionDetails.${index}.quantity`}
@@ -436,12 +458,17 @@ function RequisitionView({
                                   ?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(`requisitionDetails.${index}.quantity`)}
+                          </div>
                         </td>
 
                         {/* unit cost */}
                         <td className="">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             control={control}
                             type={'number'}
                             name={`requisitionDetails.${index}.unitPrice`}
@@ -458,12 +485,17 @@ function RequisitionView({
                                   ?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(`requisitionDetails.${index}.unitPrice`)}
+                          </div>
                         </td>
 
                         {/* amount */}
                         <td className="">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             control={control}
                             type={'number'}
                             name={`requisitionDetails.${index}.amount`}
@@ -480,12 +512,17 @@ function RequisitionView({
                                   ?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(`requisitionDetails.${index}.amount`)}
+                          </div>
                         </td>
 
                         {/* currency */}
                         <td style={{ width: '200px' }}>
-                          <input
+                          {/* <input
                             className="form-control"
                             type="text"
                             disabled
@@ -498,7 +535,10 @@ function RequisitionView({
                             name={`requisitionDetails.${index}.currencyInformationId`}
                             value={1}
                             type="hidden"
-                          />
+                          /> */}
+                          <div className={`${styles['__custom-form-control']}`}>
+                            BDT
+                          </div>
                         </td>
                       </tr>
                     );

@@ -212,7 +212,7 @@ const AccountingRoutes = [
   },
   {
     path: 'voucher-review-and-posting',
-    element: <VoucherReview />
+    element: <VoucherEntryList />
   },
   {
     path: 'branch-wise-gl-code-mapping',
