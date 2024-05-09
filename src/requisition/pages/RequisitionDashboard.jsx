@@ -416,7 +416,7 @@ function RequisitionDashboard() {
           value
         )
     },
-    { label: 'Requested By', className: '', key: 'requestedUser' },
+    // { label: 'Requested By', className: '', key: 'requestedUser' },
     { label: 'Department', className: '', key: 'department' },
     {
       label: 'Approved By',
