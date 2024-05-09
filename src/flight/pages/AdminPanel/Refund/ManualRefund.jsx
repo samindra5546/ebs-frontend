@@ -50,6 +50,7 @@ const ManualRefund = () => {
         <div className="card-header d-block pb-0">
           <h4 className="card-title">Manual Refund</h4>
           <BookingSearchForm
+            clearBookingService={clearBookingServiceIds}
             setServiceId={setServiceId}
             setBookingId={setBookingId}
             disableActions={bookingId && isBookingDataLoading}

@@ -9,7 +9,8 @@ import useValidatedForm from '../../../../common/hooks/useValidatedForm';
 const BookingSearchForm = ({
   setBookingId,
   setServiceId,
-  disableActions = false
+  disableActions = false,
+  clearBookingService = () => {}
 }) => {
   const [searchParam] = useSearchParams();
   const serviceIdFromUrl = searchParam.get('serviceId') || '';
@@ -29,9 +30,11 @@ const BookingSearchForm = ({
   ]);
 
   const handleFormReset = () => {
-    reset();
-    setServiceId('');
-    setBookingId('');
+    reset({
+      ServiceId: "",
+      BookingOrRequestID: ""
+    });
+    clearBookingService();
   };
 
   const handleFormSubmit = (data) => {
