@@ -8,7 +8,7 @@ import { MdApproval, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
-import { formatDatewithMonth } from '../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
@@ -397,7 +397,7 @@ function RequisitionDashboard() {
       label: 'Requisition Date',
       className: '',
       key: 'requisitionDate',
-      render: (value) => formatDatewithMonth(value)
+      render: (value) => formatDateWithTime12H(value)
     },
     { label: 'Requisition Code', className: '', key: 'requisitionCode' },
     {
@@ -416,7 +416,7 @@ function RequisitionDashboard() {
           value
         )
     },
-    { label: 'Requested By', className: '', key: 'requestedUser' },
+    // { label: 'Requested By', className: '', key: 'requestedUser' },
     { label: 'Department', className: '', key: 'department' },
     {
       label: 'Approved By',
