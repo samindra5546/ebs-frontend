@@ -18,6 +18,7 @@ import ImageInputController from '../../../../common/components/FormComponents/I
 import { notifyError } from '../../../components/SharedLayouts/Toaster';
 import useFlightCreate from './../../../hooks/useFlightCreate';
 import { toFormData } from 'multipart-object';
+import Swal from 'sweetalert2';
 
 export default function B2CUserList() {
   // #region defination 
@@ -78,7 +79,7 @@ export default function B2CUserList() {
       field: 'passportImageUrl',
       headerName: <>Passport Image</>,
       renderCell: ({ value, row }) => {
-        return value ? (
+        return (!!value && !!row?.passportImageFileName) ? (
           <a
             href={`${value}/${row?.passportImageFileName}`}
             target="_blank"
@@ -113,8 +114,11 @@ export default function B2CUserList() {
 
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
-              title="Change Password"
-              onClick={() => navigate(`#`)}>
+              title="Reset Password"
+              onClick={() => passwordResetHandler({
+                email: row?.email || '',
+                userName: `${row?.firstName || ''} ${row?.lastName || ''}`
+              })}>
               <i className="fas fa-key"></i>
             </button>
 
@@ -173,14 +177,13 @@ export default function B2CUserList() {
     setValue('dateOfBirth', data.dateOfBirth);
     setValue('gender', data?.gender);
     setValue('nationality', data?.nationality);
-    setValue('passport', data.passportNumber);
+    setValue('passport', data.passportNumber || '');
     setValue('passportExpiryDate', data.passportExpiryDate);
     setValue('passportImageUrl', data.passportImageUrl);
+    setValue('passportImageFileName', null);
   };
 
-  const handleFormReset = () => {
-    reset();
-  };
+  const handleFormReset = () => reset();
 
   // #endregion
 
@@ -270,6 +273,12 @@ export default function B2CUserList() {
       name: 'passportImageUrl',
       controller: ImageInputController,
       required: false,
+      hideField: true,
+    },
+    {
+      name: 'passportImageFileName',
+      controller: ImageInputController,
+      required: false,
     },
   ];
 
@@ -299,6 +308,12 @@ export default function B2CUserList() {
   });
 
   // mutation
+  const { mutate: resetPasswordMutation, isLoading: resetPasswordLoading } =
+    useFlightCreate({
+      endpoint: '/api/B2CUser/ResetPassword',
+      onSuccess: () => {},
+    });
+
   const { mutate: userInfoUpdateMutation, isLoading: userInfoUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/B2CUser/UpdateB2CUserInfo',
@@ -313,13 +328,30 @@ export default function B2CUserList() {
 
   const onSubmit = (data) => {
     data['UserId'] = userId;
-    data['passportImageFileName'] = data.passportImageUrl;
 
-    data.passportImageUrl = typeof data.passportImageUrl === "object" ? data?.passportImageUrl : null;
+    data.passportImageUrl = typeof data.passportImageFileName === "object" ? data?.passportImageUrl : null;
 
     userInfoUpdateMutation(
-      typeof data.passportImageUrl === "object" ? toFormData(data, { separator: 'bracket' }) : data
+      typeof data.passportImageFileName === "object" ? toFormData(data, { separator: 'bracket' }) : data
     )
+  };
+  
+  const passwordResetHandler = async ({email, userName}) => {
+    if (email) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Reset Password ${!!userName && 'for ' + userName}?`,
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, reset it!'
+      });
+
+      if (isConfirmed) {
+        resetPasswordMutation({email});
+      }
+    }
   };
   // #endregion
 
