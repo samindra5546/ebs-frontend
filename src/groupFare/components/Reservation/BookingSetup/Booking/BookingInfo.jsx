@@ -8,8 +8,6 @@ import SelectInputController from '../../../../../common/components/FormComponen
 import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import flightAPI from '../../../../../flight/helpers/flightAPI';
-import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
@@ -59,7 +57,7 @@ const BookingInfo = ({ control }) => {
       required: true,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: new Date()
       }
     },
     {

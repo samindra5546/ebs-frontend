@@ -1,7 +1,6 @@
-import moment from 'moment';
 import { Controller } from 'react-hook-form';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { isBeforeCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
   return (
@@ -18,8 +17,8 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-validFrom"
               name={'validFrom'}
               control={control}
-              readOnly={moment(updateHanderData?.validFrom).isBefore(moment())}
-              min={getCurrentDateTime()}
+              readOnly={isBeforeCurrentDateTime(updateHanderData?.validFrom)}
+              min={new Date()}
             />
           </div>
         </div>
@@ -34,8 +33,8 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-validTo"
               name={'validTo'}
               control={control}
-              readOnly={moment(updateHanderData?.validTo).isBefore(moment())}
-              min={watch('validFrom') || getCurrentDateTime()}
+              readOnly={isBeforeCurrentDateTime(updateHanderData?.validTo)}
+              min={watch('validFrom') || new Date()}
             />
           </div>
         </div>
@@ -52,10 +51,10 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-activationStart"
               name={'activationStart'}
               control={control}
-              readOnly={moment(
+              readOnly={isBeforeCurrentDateTime(
                 updateHanderData?.activationStart ?? updateHanderData?.validFrom
-              ).isBefore(moment())}
-              min={getCurrentDateTime()}
+              )}
+              min={new Date()}
               max={watch('validFrom')}
             />
           </div>
@@ -72,10 +71,10 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-activationEnd"
               name={'activationEnd'}
               control={control}
-              readOnly={moment(
+              readOnly={isBeforeCurrentDateTime(
                 updateHanderData?.activationEnd ?? updateHanderData?.validTo
-              ).isBefore(moment())}
-              min={watch('activationStart') || getCurrentDateTime()}
+              )}
+              min={watch('activationStart') || new Date()}
               max={watch('validTo')}
             />
           </div>

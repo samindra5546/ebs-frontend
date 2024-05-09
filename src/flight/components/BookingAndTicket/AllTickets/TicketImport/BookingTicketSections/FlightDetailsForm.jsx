@@ -6,7 +6,6 @@ import FormInputLabel from '../../../../../../common/components/FormComponents/F
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
@@ -75,14 +74,14 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'depatureDate',
       controller: DatePickerController,
       props: {
-        min: getCurrentDateTime()
+        min: new Date()
       }
     },
     {
       name: 'arivalDate',
       controller: DatePickerController,
       props: {
-        min: getCurrentDateTime()
+        min: new Date()
       }
     },
     {

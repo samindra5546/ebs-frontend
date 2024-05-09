@@ -111,11 +111,6 @@ const BookingInfoUpdateForm = ({
             );
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
-        )
-        .test(
-          'maxValue',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => BigInt(value) <= 9999999999999999n
         ),
       totalSellingPrice: yup
         .string()
@@ -135,11 +130,6 @@ const BookingInfoUpdateForm = ({
             );
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
-        )
-        .test(
-          'maxValue',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => BigInt(value) <= 9999999999999999n
         ),
       totalDiscount: yup
         .string()
@@ -151,36 +141,21 @@ const BookingInfoUpdateForm = ({
           (value) => value.length <= 16
         )
         .test(
-          'minValue',
-          'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
-            return parseFloat(value) >= parseFloat(totalSupplierCost);
-          }
-        )
-        .test(
-          'maxValue',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => BigInt(value) <= 9999999999999999n
-        )
-        .test(
           'is-profitable',
           'Discount must be less than profit',
-          function (value, { parent }) {
+          function (value, { parent, createError }) {
             const profit =
-              parseFloat(parent?.totalSellingPrice || 0) -
-              parseFloat(parent?.totalSupplierCost || 0);
+              BigInt(parent?.totalSellingPrice || 0) -
+              BigInt(parent?.totalSupplierCost || 0);
 
-            if (parseFloat(value) > profit) {
-              throw this.createError({
+            if (BigInt(value || 0) > profit) {
+              return createError({
                 path: 'totalDiscount',
-                message: `Discount must be less than or equal ${profit}`
+                message: `Discount must be less than or equal to ${profit?.toString()}`
               });
+            } else {
+              return true;
             }
-
-            return true;
           }
         ),
       bookingPassengers: yup

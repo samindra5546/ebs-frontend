@@ -1,10 +1,9 @@
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
-import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 
 const TravellersInformation = ({ control }) => {
   const {
@@ -34,7 +33,7 @@ const TravellersInformation = ({ control }) => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        max: getCurrentDate()
+        max: new Date()
       }
     },
     {

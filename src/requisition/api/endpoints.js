@@ -11,6 +11,11 @@ export const API = {
   // -- currency --
   GET_CURRENCY_INFORMATION_DROPDOWN__URL: `${CURRENCY_INFORMATION__BASE_API_URL}/GetDropdownForCurrency`,
 
+  // -- configuration --
+  ADD_NEW_MAP: `${ApiPrefix}/ApproverUser/Add`,
+  GET_ALL_MAP_LIST: `${ApiPrefix}/ApproverUser/GetAll`,
+  UPDATE_MAP: `${ApiPrefix}/ApproverUser/Update`,
+  DELETE_MAP: `${ApiPrefix}/ApproverUser/Delete`,
 
   // -- requisition --
   GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
@@ -22,20 +27,23 @@ export const API = {
   // create new
   CREATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Add`,
   SEND_FOR_APPROVAL__URL: `${REQUISITION__BASE_API_URL}/SendForApporval`,
+
   // get dropdown api's start ** // 
   GET_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Get`, // get by id
   GET_REQUISITION_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/GetDropDownForRequisition`,
   GET_REQUISITION_STATUS_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForStatusType`,
   // get dropdown api's end ** //
+
   // get all requisition data
   GET_ALL_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/GetAll`, 
   GET_DASHBOARD_STATUS_COUNT: `${REQUISITION__BASE_API_URL}/GetRequistionStatusCount`,
-  // update requisiton
+  // update requisition
   UPDATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Update`,
-  // -- attachemnt --
+
+  // -- attachment --
   // create attachment
   CREATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/AddRequisitionAttachments`,
-  // udpate attachment
+  // update attachment
   UPDATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
   // approve status for requisition
   APPROVE_STATUS_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionStatus`,

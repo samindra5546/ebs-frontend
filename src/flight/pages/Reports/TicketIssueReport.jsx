@@ -1,11 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
-  getCurrentDateTime,
   reportDateFormatter,
   timeFormatter
 } from '../../../utilities/dateFormatter';
@@ -55,7 +53,7 @@ const TicketIssueReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: getCurrentDateTime()
+        max: new Date()
       }
     },
     {
@@ -63,7 +61,7 @@ const TicketIssueReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: moment().format('YYYY-MM-DD 23:59')
+        max: new Date().setHours(23, 59, 59, 999)
       }
     },
     {

@@ -1,13 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import React, { useState } from 'react';
-import { Modal } from 'react-bootstrap';
+import React, { useRef, useState } from 'react';
+import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useGreetingsCreate from '../../../../hooks/useGreetingsCreate';
+import GreetingsBookingInvoicePreview from './../../Bookings/GreetingsBookingInvoicePreview';
+import { useParams } from 'react-router-dom';
+import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -15,6 +18,8 @@ const SendPaymentClaimEmail = ({
   paymentHistory
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
+  const { bookingId } = useParams();
+  const printRef = useRef();
 
   // validation schema
   const validationSchema = yup
@@ -51,6 +56,14 @@ const SendPaymentClaimEmail = ({
         }
       }
     }
+  );  
+
+  const {
+    data: {data: invoiceData = {} } = {},
+    error: invoiceDataError = {},
+    isLoading: invoiceDataLoading 
+  } = useQuery(
+    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`]
   );
 
   const { mutateAsync: emailEticketMutationAsync } = useGreetingsCreate({
@@ -63,6 +76,8 @@ const SendPaymentClaimEmail = ({
     setIsMailSending(true);
     data['to'] = data?.to?.map((e) => e?.value);
     data['cc'] = data?.cc?.map((e) => e?.value);
+    data['base64Data'] = await exportPdfToBase64Async(printRef);
+    data['base64FileName'] = 'Greetings Invoice';
     try {
       await emailEticketMutationAsync(
         toFormData(data, {
@@ -93,27 +108,50 @@ const SendPaymentClaimEmail = ({
         {emailConfigsLoading ? (
           <CustomLoading />
         ) : (
-          <div>
-            {emailConfigs?.subject ? (
-              <form
-                className="form-valide"
-                onSubmit={handleSubmit(handleEmailSend)}>
-                <EmailConfigurations
-                  reset={reset}
-                  control={control}
-                  isLoading={isMailSending}
-                />
-              </form>
-            ) : (
-              <div className="text-center mt-5">
-                <h4>
-                  <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
-                  {emailError?.response?.data?.message ??
-                    'Email template not found, Please set the template.'}
-                </h4>
-              </div>
-            )}
-          </div>
+          <Tab.Container defaultActiveKey={''}>
+            <Nav as="ul" className="nav-tabs">
+              <Nav.Item as="li">
+                <Nav.Link eventKey={''}>
+                  <i className="material-icons">mail</i>
+                  Email Configuration
+                </Nav.Link>
+              </Nav.Item>
+              <Nav.Item as="li">
+                <Nav.Link eventKey={'ticket'}>
+                  <i className="material-icons">confirmation_number</i>
+                  E-Ticket Preview
+                </Nav.Link>
+              </Nav.Item>
+            </Nav>
+            <Tab.Content>
+              <Tab.Pane eventKey={''}>
+                {emailConfigs?.subject ? (
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleEmailSend)}>
+                    <EmailConfigurations
+                      reset={reset}
+                      control={control}
+                      isLoading={isMailSending}
+                    />
+                  </form>
+                ) : (
+                  <div className="text-center mt-5">
+                    <h4>
+                      <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+                      {emailError?.response?.data?.message ??
+                        'Email template not found, Please set the template.'}
+                    </h4>
+                  </div>
+                )}
+              </Tab.Pane>
+              <Tab.Pane eventKey={'ticket'}>
+                <div className="d-flex justify-content-center modal-eticket-container">
+                  <GreetingsBookingInvoicePreview ref={printRef} invoiceData={invoiceData} />
+                </div>
+              </Tab.Pane>
+            </Tab.Content>
+          </Tab.Container>
         )}
       </Modal.Body>
     </Modal>
