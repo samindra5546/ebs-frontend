@@ -75,13 +75,26 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     };
 
     try {
-      const { bankId, bankBranchId, banKAccountId, party, chequeNo, passDate, expireDate } = payload;
+      const {
+        bankId,
+        bankBranchId,
+        banKAccountId,
+        party,
+        chequeNo,
+        passDate,
+        expireDate
+      } = payload;
 
-      if (bankId && bankBranchId && banKAccountId && party && chequeNo && passDate && expireDate) {
-        await accountingAxiosInstance.post(
-          API.ADD_CHEQUE,
-          payload
-        );
+      if (
+        bankId &&
+        bankBranchId &&
+        banKAccountId &&
+        party &&
+        chequeNo &&
+        passDate &&
+        expireDate
+      ) {
+        await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       }
 
       // console.log(chequeAddResp);
@@ -233,13 +246,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
       toast.error('Error! Total amount must be more than zero.');
-      setIsMutationLoading(false)
+      setIsMutationLoading(false);
       return;
     }
 
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
-      setIsMutationLoading(false)
+      setIsMutationLoading(false);
       return;
     }
 
@@ -368,28 +381,54 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   //
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
+  // const totalDrCrAmount = () => {
+  //   let totalDrAmount = 0;
+  //   let totalCrAmount = 0;
+
+  //   transactionDetailsGlobalsList?.map((item) => {
+  //     if (!item?.drAmount && !item?.crAmount) {
+  //       return;
+  //     }
+  //     totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
+  //     totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
+  //   });
+
+  //   if (totalDrAmount || totalCrAmount) {
+  //     return {
+  //       totalDrAmount,
+  //       totalCrAmount
+  //     };
+  //   }
+
+  //   return {
+  //     totalDrAmount: 0,
+  //     totalCrAmount: 0
+  //   };
+  // };
+
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
-    transactionDetailsGlobalsList?.map((item) => {
-      if (!item?.drAmount && !item?.crAmount) {
-        return;
+    transactionDetailsGlobalsList?.forEach((item) => {
+      const drAmount = parseFloat(item?.drAmount);
+      const crAmount = parseFloat(item?.crAmount);
+
+      if (!isNaN(drAmount)) {
+        totalDrAmount += drAmount;
       }
-      totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
-      totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
+
+      if (!isNaN(crAmount)) {
+        totalCrAmount += crAmount;
+      }
     });
 
-    if (totalDrAmount || totalCrAmount) {
-      return {
-        totalDrAmount,
-        totalCrAmount
-      };
-    }
+    totalDrAmount = totalDrAmount.toFixed(2);
+    totalCrAmount = totalCrAmount.toFixed(2);
 
     return {
-      totalDrAmount: 0,
-      totalCrAmount: 0
+      totalDrAmount,
+      totalCrAmount
     };
   };
 
@@ -482,6 +521,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const selectedTempId = watch('template');
 
   const fetchTempData = async (id) => {
+    if (!id) return;
     try {
       const response = await accountingAxiosInstance.get(
         API.GetAccountingTemplateById + `Id=${id}`
@@ -790,7 +830,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         },
         {
           label: 'Attachments:',
-          name: 'fiels',
+          name: 'files',
           type: 'attachments'
         },
         {
@@ -911,7 +951,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
       const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
-      console.log(selectedVoucherCategoryCode);
+      // console.log(selectedVoucherCategoryCode);
 
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
     }
@@ -936,7 +976,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
     return true;
   });
-
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -1031,7 +1070,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               </div>
 
                               {/* current balance information */}
-                              <div style={{ transform: 'translateY(-15px)' }} className='mt-4'>
+                              <div
+                                style={{ transform: 'translateY(-15px)' }}
+                                className="mt-4">
                                 {transactionDetailsGlobalsList?.[index]
                                   ?.currentAccTypeId &&
                                   getCurrentBalance(index)}
@@ -1072,16 +1113,25 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
                                 onChangeCustom={(e) => {
-                                  const input = e.target.value;
-                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
-
-                                  if (!decimalRegex.test(input)) {
-                                    // If the input doesn't match the pattern, remove the last character
-                                    e.target.value = input.slice(
-                                      0,
-                                      input.length - 1
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
                                     );
+
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
                                   }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
                                 }}
                               />
                             </div>
@@ -1099,16 +1149,25 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
                                 onChangeCustom={(e) => {
-                                  const input = e.target.value;
-                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
-
-                                  if (!decimalRegex.test(input)) {
-                                    // If the input doesn't match the pattern, remove the last character
-                                    e.target.value = input.slice(
-                                      0,
-                                      input.length - 1
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
                                     );
+
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
                                   }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
                                 }}
                               />
                             </div>
@@ -1160,7 +1219,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`totalDrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount?.toFixed(2)}
+                          value={totalDrCrAmount()?.totalDrAmount}
                         />
                       </div>
 
@@ -1173,7 +1232,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`totalCrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount?.toFixed(2)}
+                          value={totalDrCrAmount()?.totalCrAmount}
                         />
                       </div>
                     </div>
@@ -1193,9 +1252,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingDrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount?.toFixed(
-                            2
-                          )}
+                          value={remainingCrDrAmount()?.remainingDrAmount}
                         />
                       </div>
 
@@ -1208,9 +1265,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingCrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount?.toFixed(
-                            2
-                          )}
+                          value={remainingCrDrAmount()?.remainingCrAmount}
                         />
                       </div>
                       <div className="position-relative">
@@ -1251,63 +1306,61 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               )}
 
               {item?.name === 'templateInfo' ? (
-                <form>
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'template' ? (
-                          <Col
-                            xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
-                            {field?.type === 'templateSaveButton' && (
-                              <Button onClick={_handleSaveTemplate}>
-                                {tempId ? 'Update Template' : field?.label}
-                              </Button>
-                            )}
+                <Row key={item?.name}>
+                  {item?.fields?.map((field) => (
+                    <Fragment key={field?.name}>
+                      {field?.name === 'template' ? (
+                        <Col
+                          xs={12}
+                          sm={field?.type === 'templateSaveButton' ? 2 : 5}>
+                          {field?.type === 'templateSaveButton' && (
+                            <Button onClick={_handleSaveTemplate}>
+                              {tempId ? 'Update Template' : field?.label}
+                            </Button>
+                          )}
 
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={'Select Template: '} />
-                              </div>
-
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={tempDropOptions}
-                                  name={'template'}
-                                  onInputChange={setTemplateId}
-                                />
-                              </div>
+                          <div className="row">
+                            <div className="col-12 col-lg-4 col-xl-4">
+                              <Label label={'Select Template: '} />
                             </div>
-                          </Col>
-                        ) : (
-                          <Col
-                            xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
-                            {field?.type === 'templateSaveButton' && (
-                              <Button onClick={_handleSaveTemplate}>
-                                {tempId ? 'Update Template' : field?.label}
-                              </Button>
-                            )}
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                              getSelectedValue={_handleChangeTemplate}
-                              placeholder={fnSetTemplatePlaceholder(field)}
-                              // {...(field?.name === 'template' && {
-                              //   getSelectedValue: _handleChangeTemplate,
-                              // })}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
-                </form>
+
+                            <div className="col-12 col-lg-8 col-xl-8">
+                              <AccReactSelectInputController
+                                control={control}
+                                options={tempDropOptions}
+                                name={'template'}
+                                onInputChange={setTemplateId}
+                              />
+                            </div>
+                          </div>
+                        </Col>
+                      ) : (
+                        <Col
+                          xs={12}
+                          sm={field?.type === 'templateSaveButton' ? 2 : 5}>
+                          {field?.type === 'templateSaveButton' && (
+                            <Button onClick={_handleSaveTemplate}>
+                              {tempId ? 'Update Template' : field?.label}
+                            </Button>
+                          )}
+                          <CommonInputFields
+                            label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...field}
+                            // getSelectedValue={_handleChangeTemplate}
+                            placeholder={fnSetTemplatePlaceholder(field)}
+                            // {...(field?.name === 'template' && {
+                            //   getSelectedValue: _handleChangeTemplate,
+                            // })}
+                          />
+                        </Col>
+                      )}
+                    </Fragment>
+                  ))}
+                </Row>
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1425,45 +1478,43 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               ) : item?.name === 'chequeInfo' ? (
-                <form>
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'bankId' ||
-                        field?.name === 'bankBranchId' ||
-                        field?.name === 'banKAccountId' ? (
-                          <Col lg={6} md={12} xs={12} className="mb-3">
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={field?.label} required />
-                              </div>
-
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={field?.options}
-                                  name={field?.name}
-                                  // onInputChange={setTemplateId}
-                                />
-                              </div>
+                <Row key={item?.name}>
+                  {item?.fields?.map((field) => (
+                    <Fragment key={field?.name}>
+                      {field?.name === 'bankId' ||
+                      field?.name === 'bankBranchId' ||
+                      field?.name === 'banKAccountId' ? (
+                        <Col lg={6} md={12} xs={12} className="mb-3">
+                          <div className="row">
+                            <div className="col-12 col-lg-4 col-xl-4">
+                              <Label label={field?.label} required />
                             </div>
-                          </Col>
-                        ) : (
-                          <Col lg={6} md={12} xs={12}>
-                            <CommonInputFields
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              errors={errors}
-                              control={control}
-                              {...field}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
-                </form>
+
+                            <div className="col-12 col-lg-8 col-xl-8">
+                              <AccReactSelectInputController
+                                control={control}
+                                options={field?.options}
+                                name={field?.name}
+                                // onInputChange={setTemplateId}
+                              />
+                            </div>
+                          </div>
+                        </Col>
+                      ) : (
+                        <Col lg={6} md={12} xs={12}>
+                          <CommonInputFields
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            errors={errors}
+                            control={control}
+                            {...field}
+                          />
+                        </Col>
+                      )}
+                    </Fragment>
+                  ))}
+                </Row>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
