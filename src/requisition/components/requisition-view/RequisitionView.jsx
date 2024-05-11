@@ -391,7 +391,7 @@ function RequisitionView({
                           style={{
                             maxWidth: '2rem',
                             whiteSpace: 'nowrap',
-                            marginTop: '-20px',
+                            marginTop: '-20px'
                             // transform: 'translateY(-8px)'
                           }}>
                           {index + 1}
