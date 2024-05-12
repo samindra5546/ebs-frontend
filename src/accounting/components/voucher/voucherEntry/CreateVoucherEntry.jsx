@@ -211,15 +211,14 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
-  } = useGET(API.DROPDOWN_BANK) ?? {};
-
+  } = useGET(API.DROPDOWN_BANK,{},['BP','BR','BC'].includes(selectedVoucherCategoryCode));
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
     refetch: branchDropOptionsRefetch
   } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
-  );
+  ,{},['BP','BR','BC'].includes(selectedVoucherCategoryCode));
 
   //account dropdown
   const {
@@ -228,7 +227,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   } =
     useGET(
       `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
-    ) ?? {};
+    ,{},['BP','BR','BC'].includes(selectedVoucherCategoryCode)) ?? {};
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -933,6 +932,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
+ const templateID=watch('template');
 
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
@@ -950,11 +950,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       const filtered = voucherCategoryType?.filter(
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
-      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
+      const selectedVoucherCategoryCode = filtered[0].label.toUpperCase();
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
+
     }
   }, [watch('voucherCategoryId')]);
-
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
     setValue('bankBranchId', '');
@@ -974,6 +974,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
     return true;
   });
+  const dynamicStyles = {
+    minWidth: templateID && '368px'
+  };
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -1011,7 +1014,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           </th>
                           <th
                             className="col-md-2"
-                            // style={{ maxWidth: "200px" }}
+                            style={dynamicStyles}
                           >
                             Particulars
                           </th>
@@ -1471,7 +1474,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       ) : field?.type === 'searchableDropdown' ? (
                         <div className="row mb-3">
                           <label
-                            className="col-form-label mt-0"
+                            className="col-form-label mt-0 fs-5"
                             htmlFor={field?.name}>
                             {field?.label}
                           </label>
