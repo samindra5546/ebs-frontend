@@ -211,14 +211,20 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
-  } = useGET(API.DROPDOWN_BANK,{},['BP','BR','BC'].includes(selectedVoucherCategoryCode));
+  } = useGET(
+    API.DROPDOWN_BANK,
+    {},
+    ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+  );
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
     refetch: branchDropOptionsRefetch
   } = useGET(
-    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
-  ,{},['BP','BR','BC'].includes(selectedVoucherCategoryCode));
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {},
+    {},
+    ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+  );
 
   //account dropdown
   const {
@@ -226,8 +232,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     refetch: accountDropOptionsRefetch
   } =
     useGET(
-      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
-    ,{},['BP','BR','BC'].includes(selectedVoucherCategoryCode)) ?? {};
+      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`,
+      {},
+      ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+    ) ?? {};
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -379,6 +387,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   //
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+  console.log(fields);
 
   // const totalDrCrAmount = () => {
   //   let totalDrAmount = 0;
@@ -466,6 +475,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   }
 
   function getCurrentBalance(index) {
+    // console.log('index', index);
+
     const currentDrAmount =
       transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
     const currentCrAmount =
@@ -528,9 +539,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         API.GetAccountingTemplateById + `Id=${id}`
       );
       const temp = response?.data?.data;
+
       setValue('templateName', temp?.templateName);
       setValue('genParticular', temp?.genParticular);
       setValue('additionalInfo', temp?.additionalInfo);
+
       const transformAccountingTemplateDetails =
         temp?.accountingTemplateDetails?.map((item) => ({
           serialNo: item?.serialNo,
@@ -541,8 +554,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
           crAmount:
             parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
-          accountParticular: item?.accParticular
+          accountParticular: item?.accParticular,
+          currentAccTypeId: ''
         }));
+
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
     } catch (error) {
       throw new Error('Error fetching data from API');
@@ -932,7 +947,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
- const templateID=watch('template');
+  const templateID = watch('template');
 
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
@@ -950,11 +965,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       const filtered = voucherCategoryType?.filter(
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
-      const selectedVoucherCategoryCode = filtered[0].label.toUpperCase();
+      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
-
     }
   }, [watch('voucherCategoryId')]);
+
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
     setValue('bankBranchId', '');
@@ -1012,10 +1027,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             style={{ minWidth: '140px' }}>
                             Cr. Amount
                           </th>
-                          <th
-                            className="col-md-2"
-                            style={dynamicStyles}
-                          >
+                          <th className="col-md-2" style={dynamicStyles}>
                             Particulars
                           </th>
                         </tr>
@@ -1039,13 +1051,50 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             <div className="col-md-2 col-xxxl- p-0 ms-1">
                               <div className="position-relative">
                                 {templateId ? (
-                                  <CommonInputFields
-                                    errors={errors}
-                                    type={'text'}
-                                    name={`transactionDetailsGlobals.${index}.accountNo`}
-                                    control={control}
-                                    disabled
-                                  />
+                                  item?.type === 'autocomplete' ? (
+                                    <>
+                                      <CommonInputFields
+                                        errors={errors}
+                                        type={'autocomplete'}
+                                        name={`transactionDetailsGlobals.${index}.accountNo`}
+                                        asyncOptionsUrl={
+                                          API.GlCode + '?glCode='
+                                        }
+                                        dataLabel="accountNo"
+                                        dataValue="accountNo"
+                                        control={control}
+                                        inputDisable={true}
+                                        getSelectedValue={(obj) =>
+                                          getSelectedValueGlName(
+                                            obj,
+                                            `transactionDetailsGlobals.${index}`
+                                          )
+                                        }
+                                      />
+                                      <Button
+                                        className="position-absolute top-0 p-2"
+                                        variant="outline-primary"
+                                        style={{ right: 0 }}>
+                                        <BiSearch
+                                          size={25}
+                                          onClick={() => {
+                                            setShowModal(true);
+                                            setModalName(
+                                              `transactionDetailsGlobals.${index}`
+                                            );
+                                          }}
+                                        />
+                                      </Button>
+                                    </>
+                                  ) : (
+                                    <CommonInputFields
+                                      errors={errors}
+                                      type={'text'}
+                                      name={`transactionDetailsGlobals.${index}.accountNo`}
+                                      control={control}
+                                      disabled
+                                    />
+                                  )
                                 ) : (
                                   <>
                                     <CommonInputFields
@@ -1102,6 +1151,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 </div>
                               )}
                             </div>
+
                             <div className="col-md-4 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
@@ -1148,6 +1198,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 }}
                               />
                             </div>
+
                             <div
                               className="col-md-1 p-0 ms-1"
                               style={{ minWidth: '140px' }}>
@@ -1184,6 +1235,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 }}
                               />
                             </div>
+
                             <div className="col-md-2 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
@@ -1193,35 +1245,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               />
                             </div>
 
-                            {!templateId && (
-                              <div className="position-relative">
-                                <div
-                                  className={`${styles.removeBtnPositionStyle} position-absolute`}>
-                                  <Button
-                                    onClick={() => remove(index)}
+                            {/* {!templateId && ( */}
+                            <div className="position-relative">
+                              <div
+                                className={`${styles.removeBtnPositionStyle} position-absolute`}>
+                                <Button
+                                  onClick={() => remove(index)}
+                                  style={{
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    display: 'flex'
+                                  }}
+                                  variant="none"
+                                  disabled={fields.length < 3}>
+                                  <MdRemoveCircle
                                     style={{
-                                      justifyContent: 'center',
-                                      alignItems: 'center',
-                                      display: 'flex'
+                                      fontSize: '30px',
+                                      color: fields.length < 3 ? 'gray' : 'red'
                                     }}
-                                    variant="none"
-                                    disabled={fields.length < 3}>
-                                    <MdRemoveCircle
-                                      style={{
-                                        fontSize: '30px',
-                                        color:
-                                          fields.length < 3 ? 'gray' : 'red'
-                                      }}
-                                    />
-                                  </Button>
-                                </div>
+                                  />
+                                </Button>
                               </div>
-                            )}
+                            </div>
+                            {/* )} */}
                           </div>
                         );
                       })}
                     </div>
-                    
+
                     {/* total amount */}
                     <div className="row">
                       <div
@@ -1286,41 +1337,42 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                         />
                       </div>
 
-                      {!templateId && (
-                        <div className="position-relative">
-                          <div
-                            className={`${styles.createBtnPositionStyle} position-absolute`}>
-                            <Button
-                              type="button"
+                      {/* {!templateId && ( */}
+                      <div className="position-relative">
+                        <div
+                          className={`${styles.createBtnPositionStyle} position-absolute`}>
+                          <Button
+                            type="button"
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              display: 'flex'
+                            }}
+                            variant="none"
+                            onClick={() => {
+                              // setTemplateId(null);
+                              append({
+                                serialNo: fields?.length + 1,
+                                accountNo: '',
+                                accName: '',
+                                drAmount: '',
+                                crAmount: '',
+                                accountParticular: '',
+                                chartofAccountId: 0,
+                                type: 'autocomplete'
+                              });
+                            }}>
+                            <MdAddCircle
                               style={{
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                display: 'flex'
+                                width: '30px',
+                                height: '30px',
+                                color: 'green'
                               }}
-                              variant="none"
-                              onClick={() => {
-                                // setTemplateId(null);
-                                append({
-                                  serialNo: fields?.length + 1,
-                                  accountNo: '',
-                                  accName: '',
-                                  drAmount: '',
-                                  crAmount: '',
-                                  accountParticular: '',
-                                  chartofAccountId: 0
-                                });
-                              }}>
-                              <MdAddCircle
-                                style={{
-                                  width: '30px',
-                                  height: '30px',
-                                  color: 'green'
-                                }}
-                              />
-                            </Button>
-                          </div>
+                            />
+                          </Button>
                         </div>
-                      )}
+                      </div>
+                      {/* )} */}
                     </div>
                   </div>
                 </>
