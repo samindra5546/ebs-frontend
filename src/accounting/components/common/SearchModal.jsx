@@ -136,7 +136,7 @@ const SearchModal = ({
       &pageSize=${pagesize}
       &showHeadOffice=${showHeadOffice ?? false}` +
       `${params ? params : ''}`
-  );
+  ,{},show);
 
   const _handleSubmit = (formData) => {
     const { accountType, accountName, categoryId, accountNo } = formData;
