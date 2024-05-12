@@ -385,9 +385,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
   };
 
-  //
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
-  console.log(fields);
 
   // const totalDrCrAmount = () => {
   //   let totalDrAmount = 0;
@@ -475,8 +473,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   }
 
   function getCurrentBalance(index) {
-    // console.log('index', index);
-
     const currentDrAmount =
       transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
     const currentCrAmount =
