@@ -113,10 +113,7 @@ const GreetingsBookings = () => {
       headerName: 'Request Id'
     },
     {
-      field: 'bookingDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
-    },
-    {
+      headerName: 'Booking Date',
       field: 'requestDate',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
