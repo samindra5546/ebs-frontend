@@ -216,6 +216,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     {},
     ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
   );
+  console.log("Voucher category code---",selectedVoucherCategoryCode);
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
@@ -814,32 +815,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       fields: []
     },
     {
-      id: 3,
-      name: 'templateInfo',
-      title: 'Template Info',
-      fields: [
-        {
-          label: 'Select Template',
-          name: 'template',
-          type: 'dropdown',
-          placeholder: 'Select Template',
-          options: tempDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
-        {
-          label: 'Template Name',
-          name: 'templateName',
-          type: 'text',
-          placeholder: 'Enter Template Name'
-        },
-        {
-          label: 'Save Template',
-          type: 'templateSaveButton'
-        }
-      ]
-    },
-    {
       id: 4,
       name: 'generalInfo',
       title: 'General Info',
@@ -884,6 +859,33 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         // }
       ]
     },
+    {
+      id: 3,
+      name: 'templateInfo',
+      title: 'Template Info',
+      fields: [
+        {
+          label: 'Select Template',
+          name: 'template',
+          type: 'dropdown',
+          placeholder: 'Select Template',
+          options: tempDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        },
+        {
+          label: 'Template Name',
+          name: 'templateName',
+          type: 'text',
+          placeholder: 'Enter Template Name'
+        },
+        {
+          label: 'Save Template',
+          type: 'templateSaveButton'
+        }
+      ]
+    },
+ 
     {
       id: 5,
       name: 'chequeInfo',
@@ -962,7 +964,16 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
   const templateID = watch('template');
-
+  const extractAcronym=(inputString)=> {
+    const startIndex = inputString.lastIndexOf("(");
+    const endIndex = inputString.lastIndexOf(")");
+    
+    if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
+      return inputString.substring(startIndex + 1, endIndex).trim();
+    } else {
+      return null; // Parentheses not found or invalid format
+    }
+  }
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
       const placeholder =
@@ -979,7 +990,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       const filtered = voucherCategoryType?.filter(
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
-      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
+      const selectedVoucherCategoryCode = (filtered[0].code.toUpperCase());
+      
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
     }
   }, [watch('voucherCategoryId')]);
