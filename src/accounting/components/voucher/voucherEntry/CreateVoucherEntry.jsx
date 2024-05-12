@@ -560,17 +560,18 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       setValue('additionalInfo', temp?.additionalInfo);
 
       const transformAccountingTemplateDetails =
-        temp?.accountingTemplateDetails?.map((item,ind) => ({
+        temp?.accountingTemplateDetails?.map((item) => ({
           serialNo: item?.serialNo,
           accountNo: item?.accountNo,
           accName: item?.accName,
-          chartofAccountId: 0,
+          chartofAccountId: item?.chartofAccountId,
           drAmount:
             parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
           crAmount:
             parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
           accountParticular: item?.accParticular,
-          currentAccTypeId:item?.currentAccTypeId
+          currentAccTypeId:item?.currentAccTypeId,
+
         }));
 
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
