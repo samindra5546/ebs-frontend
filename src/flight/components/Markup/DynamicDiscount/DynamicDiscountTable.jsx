@@ -11,7 +11,8 @@ const DynamicDiscountTable = ({
   page,
   size,
   updateHandler,
-  discountForUpdateId
+  discountForUpdateId,
+  handleDuplicate
 }) => {
   return (
     <Fragment>
@@ -96,6 +97,12 @@ const DynamicDiscountTable = ({
                         disabled={discountForUpdateId === markup?.id}>
                         <i className="fas fa-edit"></i>
                       </button>
+                      <button
+                        title="Click to copy and create"
+                        onClick={() => handleDuplicate(markup?.id)}
+                        className="btn btn-warning shadow btn-xs sharp me-1">
+                        <i className="fa-solid fa-copy"></i>
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -114,4 +121,5 @@ const DynamicDiscountTable = ({
 };
 
 export default DynamicDiscountTable;
+
 
