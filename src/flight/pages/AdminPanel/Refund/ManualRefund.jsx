@@ -50,6 +50,7 @@ const ManualRefund = () => {
         <div className="card-header d-block pb-0">
           <h4 className="card-title">Manual Refund</h4>
           <BookingSearchForm
+            clearBookingService={clearBookingServiceIds}
             setServiceId={setServiceId}
             setBookingId={setBookingId}
             disableActions={bookingId && isBookingDataLoading}
@@ -60,7 +61,7 @@ const ManualRefund = () => {
         </div>
       </div>
 
-      <div className="card">
+      {bookingData?.refundAmount > 0 && (<div className="card">
         <div className="card-header">
           <h4 className="card-title">Manual Refund Details</h4>
         </div>
@@ -73,7 +74,7 @@ const ManualRefund = () => {
             maxRefundAmount={bookingData?.receiveAmount}
           />
         </div>
-      </div>
+      </div>)}
     </>
   );
 };
