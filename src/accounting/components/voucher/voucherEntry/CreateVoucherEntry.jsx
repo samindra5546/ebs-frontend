@@ -238,8 +238,28 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const handleCloseModal = () => {
     setShowModal(false);
   };
-
+  const files=watch('files');
+  const fileChecks=()=>{
+     if(!files){
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You have not uploaded any file yet",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes,proceed"
+      }).then((result) => {
+        if (result.isConfirmed) {
+            _handleSubmit();
+        }
+      });
+     }else{
+      _handleSubmit();
+     }
+  }
   const _handleSubmit = async (data) => {
+  
     setIsMutationLoading(true);
 
     const total = totalDrCrAmount();
@@ -404,7 +424,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   //     totalCrAmount: 0
   //   };
   // };
-
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -521,7 +540,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const fetchTempData = async (id) => {
     if (!id) return;
-
     setTemplateId(id);
     try {
       const response = await accountingAxiosInstance.get(
@@ -532,7 +550,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       setValue('genParticular', temp?.genParticular);
       setValue('additionalInfo', temp?.additionalInfo);
       const transformAccountingTemplateDetails =
-        temp?.accountingTemplateDetails?.map((item) => ({
+        temp?.accountingTemplateDetails?.map((item,ind) => ({
           serialNo: item?.serialNo,
           accountNo: item?.accountNo,
           accName: item?.accName,
@@ -541,7 +559,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
           crAmount:
             parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
-          accountParticular: item?.accParticular
+          accountParticular: item?.accParticular,
+          currentAccTypeId:item?.currentAccTypeId
         }));
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
     } catch (error) {
@@ -736,7 +755,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     value: voucherType?.id,
     code: voucherType?.code
   }));
-
+  
   const sections = [
     {
       id: 1,
@@ -975,12 +994,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     return true;
   });
   const dynamicStyles = {
+
     minWidth: templateID && '368px'
   };
   return (
     <div className="card-body">
       <div className="form-validation">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
+        <form onSubmit={handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
