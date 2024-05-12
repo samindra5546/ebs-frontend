@@ -401,7 +401,9 @@ const BookedPackageListComponent = () => {
       setShouldGetCancellationEmail(true);
       Swal.fire(
         'Cancelled!',
-        `Tour Package Inquiry has been Cancelled.`,
+        hajjUmrahPackage
+          ? 'Hajj Package Inquiry has been Cancelled '
+          : 'Tour Package Inquiry has been Cancelled',
         'success'
       );
       refetchBookingList();
@@ -714,4 +716,3 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
-
