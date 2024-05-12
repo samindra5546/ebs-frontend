@@ -50,7 +50,7 @@ const BookingInfoTable = ({ bookingData = {} }) => {
             <td className="">{bookingData?.createdBy ?? 'N/A'}</td>
             <td className="">{bookingData?.customerName ?? 'N/A'}</td>
             <td className="">
-              {prettyDateTime(bookingData?.requestDate, true) ?? 'N/A'}
+              {prettyDateTime(bookingData?.bookingDate, true) ?? 'N/A'}
             </td>
             <td className="">
               {prettyDateTime(bookingData?.canceledDate, true) ?? 'N/A'}

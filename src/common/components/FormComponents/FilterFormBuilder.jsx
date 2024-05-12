@@ -13,6 +13,7 @@ const FilterFormBuilder = ({
   filterButtonText = 'Filter',
   disableButtons = false,
   validationSchema = null,
+  reportDonwloadhandler,
   submitActionButtons = [
     {
       title: filterButtonText,
@@ -30,11 +31,23 @@ const FilterFormBuilder = ({
 
   const { setPage } = useUrlPagination();
 
-  const onFormSubmit = (data) => {
+  const onFormSubmit = (data, e) => {
+    const submitter = e?.nativeEvent?.submitter;
+
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
+
+    if (submitter?.name === 'excel') {
+      reportDonwloadhandler('excel', searchQuery);
+      return;
+    }
+
+    if (submitter?.name === 'csv') {
+      reportDonwloadhandler('csv', searchQuery);
+      return;
+    }
 
     setQueryFilters(searchQuery);
     setPage(1);
