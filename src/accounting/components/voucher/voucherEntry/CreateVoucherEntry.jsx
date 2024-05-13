@@ -248,7 +248,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setShowModal(false);
   };
   const files=watch('files');
-  const fileChecks=()=>{
+  const fileChecks=(data)=>{
      if(!files){
       Swal.fire({
         title: "Are you sure?",
@@ -260,11 +260,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         confirmButtonText: "Yes,proceed"
       }).then((result) => {
         if (result.isConfirmed) {
-            _handleSubmit();
+            _handleSubmit(data);
         }
       });
      }else{
-      _handleSubmit();
+      _handleSubmit(data);
      }
   }
   const _handleSubmit = async (data) => {
@@ -1023,7 +1023,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   return (
     <div className="card-body">
       <div className="form-validation">
-        <form onSubmit={()=>handleSubmit(fileChecks)}>
+        <form onSubmit={handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
