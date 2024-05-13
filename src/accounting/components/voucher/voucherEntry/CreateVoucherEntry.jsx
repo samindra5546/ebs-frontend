@@ -566,9 +566,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           accName: item?.accName,
           chartofAccountId: item?.chartofAccountId,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : null,
           crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : null,
           accountParticular: item?.accParticular,
           currentAccTypeId:item?.currentAccTypeId,
 
@@ -1023,7 +1023,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   return (
     <div className="card-body">
       <div className="form-validation">
-        <form onSubmit={handleSubmit(fileChecks)}>
+        <form onSubmit={()=>handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
