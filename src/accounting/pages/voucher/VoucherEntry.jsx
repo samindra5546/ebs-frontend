@@ -64,7 +64,7 @@ function VoucherEntry() {
     if (key === 'postedTab') {
       const apiEndpoint = `${API.GetPostedTransactionById}/${voucherId}`;
       fetchEditData(apiEndpoint);
-    } else {
+    } else if(voucherId){
       const apiEndpoint = `${API.GetPrePostingTransactionById}/${voucherId}`;
       fetchEditData(apiEndpoint);
     }

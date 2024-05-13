@@ -8,10 +8,12 @@ import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
 import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 import DynamicMarkupInputExtras from './DynamicMarkupInputExtras';
 import DynamicMarkupTable from './DynamicMarkupTable';
 
@@ -192,26 +194,25 @@ const DynamicMarkup = () => {
     resolver: yupResolver(dynamicDiscountSchemaWithDates)
   });
 
-  const setFormValues = () => {
+  const setFormValues = (data) => {
+    const newFormValues = data ?? dynamicMarkupForUpdate;
     setActiveFields({
-      'airlines-switch': Boolean(
-        dynamicMarkupForUpdate?.airlineFlag !== 'None'
-      ),
+      'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
       'airport-switch': Boolean(
-        dynamicMarkupForUpdate?.originAirportFlag !== 'None' ||
-          dynamicMarkupForUpdate?.destinationAirportFlag !== 'None'
+        newFormValues?.originAirportFlag !== 'None' ||
+          newFormValues?.destinationAirportFlag !== 'None'
       ),
       'city-switch': Boolean(
-        dynamicMarkupForUpdate?.originCityFlag !== 'None' ||
-          dynamicMarkupForUpdate?.destinationCityFlag !== 'None'
+        newFormValues?.originCityFlag !== 'None' ||
+          newFormValues?.destinationCityFlag !== 'None'
       ),
       'country-switch': Boolean(
-        dynamicMarkupForUpdate?.originCountryFlag !== 'None' ||
-          dynamicMarkupForUpdate?.destinationCountryFlag !== 'None'
+        newFormValues?.originCountryFlag !== 'None' ||
+          newFormValues?.destinationCountryFlag !== 'None'
       )
     });
 
-    Object.entries(dynamicMarkupForUpdate).forEach(([key, value]) => {
+    Object.entries(newFormValues).forEach(([key, value]) => {
       setValue(key, value);
     });
 
@@ -264,6 +265,29 @@ const DynamicMarkup = () => {
       setMarkupForUpdateId(null);
     } else {
       setFormValues();
+    }
+  };
+
+  // duplicate
+  const handleDuplicate = async (id) => {
+    if (!id) return;
+    getSingleData(id);
+  };
+
+  const getSingleData = async (duplicateId) => {
+    try {
+      const {
+        data: { data }
+      } = await flightAPI.get(`/api/DynamicMarkup/Get/${duplicateId}`);
+
+      // eslint-disable-next-line no-unused-vars
+      const { id, ...newData } = data;
+      newData.name = `${newData.name} - copy`;
+      notifySuccess('Copied');
+
+      setFormValues(newData);
+    } catch (error) {
+      handleOnErrorValidationMessage(error);
     }
   };
 
@@ -376,6 +400,7 @@ const DynamicMarkup = () => {
               }}
               refetch={refetchAllDynamicMarkups}
               markupForUpdateId={markupForUpdateId}
+              handleDuplicate={handleDuplicate}
             />
           </div>
         </div>

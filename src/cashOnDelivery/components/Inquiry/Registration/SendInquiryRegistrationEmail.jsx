@@ -119,4 +119,3 @@ const SendInquiryRegistrationEmail = ({
 };
 
 export default SendInquiryRegistrationEmail;
-

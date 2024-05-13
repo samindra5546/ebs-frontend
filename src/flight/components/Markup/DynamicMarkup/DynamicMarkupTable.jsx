@@ -1,9 +1,9 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const DynamicMarkupTable = ({
   data,
@@ -11,7 +11,8 @@ const DynamicMarkupTable = ({
   page,
   size,
   updateHandler,
-  markupForUpdateId
+  markupForUpdateId,
+  handleDuplicate
 }) => {
   return (
     <Fragment>
@@ -73,6 +74,12 @@ const DynamicMarkupTable = ({
                         className="btn btn-primary shadow btn-xs sharp me-1"
                         disabled={markupForUpdateId === markup?.id}>
                         <i className="fas fa-edit"></i>
+                      </button>
+                      <button
+                        title="Click to copy and create"
+                        onClick={() => handleDuplicate(markup?.id)}
+                        className="btn btn-warning shadow btn-xs sharp me-1">
+                        <i className="fa-solid fa-copy"></i>
                       </button>
                     </div>
                   </td>
