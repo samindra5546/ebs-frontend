@@ -41,6 +41,16 @@ export const getCurrentUTCMaxDate = () => {
   return new Date(current.getTime() - current.getTimezoneOffset() * 60000);
 };
 
+export const isBeforeCurrentDateTime = (dateValue) => {
+  if (!dateValue) return false;
+  const current = new Date();
+
+  return (
+    new Date(dateValue) <
+    new Date(current.getTime() - current.getTimezoneOffset() * 60000)
+  );
+};
+
 export const getCurrentDate = () => {
   return moment().format('YYYY-MM-DD');
 };
@@ -69,4 +79,10 @@ export const formatDatewithTime = (date) => {
 
   // Use the desired format string to format the date
   return moment(date).format('DD MMM, YYYY, T-HH:MM');
+};
+export const formatDateWithTime12H = (date) => {
+  if (!date) return '';
+
+  // Use the desired format string to format the date
+  return moment().format('LLL');
 };

@@ -5,7 +5,6 @@ import FormInputLabel from '../../../../../../common/components/FormComponents/F
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const BookingDetailsForm = ({
@@ -43,7 +42,7 @@ const BookingDetailsForm = ({
       name: 'ticketIssueDate',
       controller: DatePickerController,
       props: {
-        max: getCurrentDateTime()
+        max: new Date()
       }
     },
     {

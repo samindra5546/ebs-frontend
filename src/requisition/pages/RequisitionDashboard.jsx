@@ -8,7 +8,7 @@ import { MdApproval, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
-import { formatDatewithMonth } from '../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
@@ -163,6 +163,16 @@ function RequisitionDashboard() {
     apiEndpoint: API.GET_USER_DROPDOWN__URL
   });
 
+  // -- approvers dropdown data
+  const { data: approversDropdownData } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
+  });
+
+  // -- notify to dropdown data
+  const { data: notifyToDropdownData } = useGET({
+    apiEndpoint: API.GET_NOTIFY_TO_USERS
+  });
+
   // start filtering & table-action
   const searchFields = [
     // request code
@@ -209,7 +219,7 @@ function RequisitionDashboard() {
       label: 'Approved By',
       name: 'approvedBy',
       type: 'dropdown',
-      options: userDropdownData?.data,
+      options: approversDropdownData?.data,
       isSearchable: true,
       dataLabel: 'name',
       dataValue: 'id',
@@ -346,16 +356,16 @@ function RequisitionDashboard() {
       icon: <BsFiletypePdf size={16} />,
       handler: (item) => {
         const selectedNotifyList = item?.notifyTo?.split(',');
-        const _selectedNotifyList = userDropdownData?.data?.filter((user) => {
+        const _selectedNotifyList = notifyToDropdownData?.data?.filter((user) => {
           if (selectedNotifyList?.includes(user?.email)) {
             return user;
           }
         });
 
-        const selectedApprovedByList = userDropdownData?.data?.filter(
+        const selectedApprovedByList = approversDropdownData?.data?.filter(
           (user) => {
             if (
-              item?.requisitionApprovers?.some(
+              item?.requisitionApproverRemarks?.some(
                 (ap) => ap?.approverId === user?.id
               )
             ) {
@@ -387,7 +397,7 @@ function RequisitionDashboard() {
       label: 'Requisition Date',
       className: '',
       key: 'requisitionDate',
-      render: (value) => formatDatewithMonth(value)
+      render: (value) => formatDateWithTime12H(value)
     },
     { label: 'Requisition Code', className: '', key: 'requisitionCode' },
     {
@@ -406,18 +416,18 @@ function RequisitionDashboard() {
           value
         )
     },
-    { label: 'Requested By', className: '', key: 'requestedUser' },
+    // { label: 'Requested By', className: '', key: 'requestedUser' },
     { label: 'Department', className: '', key: 'department' },
     {
       label: 'Approved By',
       className: '',
-      key: 'requisitionApprovers',
+      key: 'requisitionApproverRemarks',
       render: (value) => value?.map((val) => val?.approverName).join(', ')
     },
     // {
     //   label: 'Approver Email',
     //   className: '',
-    //   key: 'requisitionApprovers',
+    //   key: 'requisitionApproverRemarks',
     //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
     // },
     { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
@@ -435,7 +445,7 @@ function RequisitionDashboard() {
             }}
             onClick={() => {
               setApproversListModal(true);
-              setApprovers(item?.requisitionApprovers);
+              setApprovers(item?.requisitionApproverRemarks);
             }}>
             {item?.statusName ?? 'N/A'}
           </div>
@@ -445,9 +455,10 @@ function RequisitionDashboard() {
   ];
 
   const approversHeadings = [
-    { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-    { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-    { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+    { label: 'Approver Name', className: '', key: 'approverName' },
+    { label: 'Approver Mail', className: '', key: 'approverMail' },
+    { label: 'Remarks', className: '', key: 'approverRemarks' },
+    { label: 'Approval Status', className: '', key: 'approverStatusName' }
   ];
 
   function handleDashboardItemClick(status) {

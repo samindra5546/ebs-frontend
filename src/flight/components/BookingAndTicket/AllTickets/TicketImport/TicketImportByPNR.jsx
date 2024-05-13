@@ -72,7 +72,10 @@ const TicketImportByPNR = () => {
       .max(getCurrentUTCMaxDate(), 'Must be less than current date time'),
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
-    tripTypeId: yup.number().typeError('Trip Type is required'),
+    tripTypeId: yup
+      .number()
+      .typeError('Trip Type is required')
+      .required('Trip Type is required'),
     invoiceIds: yup
       .array()
       .when('$checkIfReissue', (_, schema) =>
@@ -124,10 +127,14 @@ const TicketImportByPNR = () => {
       .array()
       .of(
         yup.object({
-          originAirportId: yup.number().typeError('Origin Airport is required'),
+          originAirportId: yup
+            .number()
+            .typeError('Origin Airport is required')
+            .required('Origin Airport is required'),
           destinationAirportId: yup
             .number()
             .typeError('Destination Airport is required')
+            .required('Destination Airport is required')
             .test({
               name: 'different-airport',
               message: 'Must be different from Origin Airport',
@@ -147,13 +154,23 @@ const TicketImportByPNR = () => {
               yup.ref('depatureDate'),
               'Arrival date must be greater than departure date'
             ),
-          airlineId: yup.number().typeError('Airline is required'),
+          airlineId: yup
+            .number()
+            .typeError('Airline is required')
+            .required('Airline is required'),
           flightNumber: yup.string().required('Flight Number is required'),
-          cabinClassId: yup.number().typeError('Cabin Class is required'),
+          cabinClassId: yup
+            .number()
+            .typeError('Cabin Class is required')
+            .required('Cabin Class is required'),
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
-          group: yup.number().typeError('Group is required'),
+          isReturning: yup.boolean().required('Is Returning is required'),
+          group: yup
+            .number()
+            .typeError('Group is required')
+            .required('Group is required'),
           adultBaggageUnit: yup
             .string()
             .notRequired()
@@ -310,3 +327,4 @@ const TicketImportByPNR = () => {
 };
 
 export default TicketImportByPNR;
+

@@ -11,7 +11,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/CustomTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { dateFormatter } from '../../utilities/dateFormatter';
+import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import SendCancelBookingEmail from '../components/Reservation/BookingSetup/Booking/SendCancelBookingEmail';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
@@ -56,11 +56,17 @@ const GroupFareBookings = () => {
     },
     {
       name: 'FromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date()
+      }
     },
     {
       name: 'ToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
     },
     {
       name: 'PaymentStatus',
@@ -110,6 +116,10 @@ const GroupFareBookings = () => {
       headerName: 'Request Id'
     },
     {
+      field: 'bookingDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
       field: 'customerName'
     },
     {
@@ -134,11 +144,11 @@ const GroupFareBookings = () => {
     },
     {
       field: 'journeyDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'returnDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'numberOfTravelers',

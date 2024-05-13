@@ -24,8 +24,6 @@ import {
 Always convert imports to lazy imports
 **/
 
-//#region Components Lazy Imports
-
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
 const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
@@ -214,7 +212,7 @@ const AccountingRoutes = [
   },
   {
     path: 'voucher-review-and-posting',
-    element: <VoucherReview />
+    element: <VoucherEntryList />
   },
   {
     path: 'branch-wise-gl-code-mapping',

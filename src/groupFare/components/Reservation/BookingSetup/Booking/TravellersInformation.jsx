@@ -6,7 +6,6 @@ import FormInputLabel from '../../../../../common/components/FormComponents/Form
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 
 const TravellersInformation = ({ control }) => {
   const {
@@ -40,7 +39,7 @@ const TravellersInformation = ({ control }) => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        max: getCurrentDate()
+        max: new Date()
       }
     },
     {
