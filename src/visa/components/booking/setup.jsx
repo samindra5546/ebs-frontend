@@ -33,7 +33,8 @@ const VisaBookingSetup = () => {
   const [claimData, setClaimData] = useState({
     amount: '',
     error: '',
-    id: null
+    id: null,
+    updateMode: false
   });
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,

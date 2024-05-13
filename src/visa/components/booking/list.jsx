@@ -164,7 +164,6 @@ const VisaBookingList = () => {
     if (data?.customerName?.name)
       formData.customerName = data?.customerName?.name;
 
-
     if (data?.bookingStatus)
       formData.bookingStatus = data?.bookingStatus?.map((item) => item?.id);
 
@@ -195,7 +194,6 @@ const VisaBookingList = () => {
       return formData;
     });
   };
-
 
   const refetchVisaBookingList = () => mutate(queries);
 
@@ -458,7 +456,7 @@ const VisaBookingList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={handleReset}
+                onClick={() => reset()}
                 disabled={isLoading}>
                 Reset
               </Button>
@@ -479,3 +477,4 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
+
