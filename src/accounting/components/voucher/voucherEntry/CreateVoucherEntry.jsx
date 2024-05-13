@@ -248,7 +248,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setShowModal(false);
   };
   const files=watch('files');
-  const fileChecks=()=>{
+  const fileChecks=(data)=>{
      if(!files){
       Swal.fire({
         title: "Are you sure?",
@@ -260,11 +260,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         confirmButtonText: "Yes,proceed"
       }).then((result) => {
         if (result.isConfirmed) {
-            _handleSubmit();
+            _handleSubmit(data);
         }
       });
      }else{
-      _handleSubmit();
+      _handleSubmit(data);
      }
   }
   const _handleSubmit = async (data) => {
@@ -566,9 +566,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           accName: item?.accName,
           chartofAccountId: item?.chartofAccountId,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : null,
           crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : null,
           accountParticular: item?.accParticular,
           currentAccTypeId:item?.currentAccTypeId,
 
