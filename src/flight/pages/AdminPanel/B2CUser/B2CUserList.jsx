@@ -237,7 +237,7 @@ export default function B2CUserList() {
 
     downloadExcelCsvFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetB2CUserReportNExport',
+      apiEndoint: '/api/Report/GetB2CUserListReportNExport',
       fileName: 'B2CUserReport',
       type: downloadType
     });
