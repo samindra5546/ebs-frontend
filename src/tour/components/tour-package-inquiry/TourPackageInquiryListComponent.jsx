@@ -30,6 +30,7 @@ import {
 import { declineConfirmation } from '../../../shared/utils/swal';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import moment from 'moment';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -158,8 +159,8 @@ const TourPackageInquiryListComponent = () => {
             });
           }
         } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
           if (fromDate > toDate) {
             return schema.createError({
               path: 'fromDate',
@@ -253,11 +254,11 @@ const TourPackageInquiryListComponent = () => {
     data?.status && data?.status?.length > 0
       ? (params.status = data?.status?.map((item) => item?.value))
       : (params.status = null);
-     data?.fromDate
-       ? (params.startDate = new Date(
-           moment(data?.fromDate).startOf('days').toISOString()
-         ))
-       : (params.startDate = null);
+    data?.fromDate
+      ? (params.startDate = new Date(
+          moment(data?.fromDate).startOf('days').toISOString()
+        ))
+      : (params.startDate = null);
     data?.toDate
       ? (params.endDate = new Date(
           moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
@@ -285,7 +286,9 @@ const TourPackageInquiryListComponent = () => {
     onSuccess: () => {
       Swal.fire(
         'Declined!',
-        `Tour Package Inquiry has been declined.`,
+        hajjUmrahPackage
+          ? 'Hajj Package Inquiry has been declined '
+          : 'Tour Package Inquiry has been declined',
         'success'
       );
       refetchTourPackageInquiryList();
@@ -303,16 +306,16 @@ const TourPackageInquiryListComponent = () => {
     }
   };
 
-      const handleHajjUmrahMood = (value) => {
-        localStorage.setItem('__tour_package_hajj_mood__', value);
+  const handleHajjUmrahMood = (value) => {
+    localStorage.setItem('__tour_package_hajj_mood__', value);
 
-        setHajjUmrahPackage(value);
-      };
+    setHajjUmrahPackage(value);
+  };
 
-      useEffect(() => {
-        const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
-        setHajjUmrahPackage(!!JSON.parse(isHajjMood));
-      }, []);
+  useEffect(() => {
+    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
+  }, []);
 
   //action function
   const tourPackageInquiryActionFn = (row) => {
