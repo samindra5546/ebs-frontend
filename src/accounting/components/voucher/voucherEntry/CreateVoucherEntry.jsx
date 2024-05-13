@@ -248,7 +248,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setShowModal(false);
   };
   const files=watch('files');
-  const fileChecks=()=>{
+  const fileChecks=(data)=>{
      if(!files){
       Swal.fire({
         title: "Are you sure?",
@@ -260,29 +260,151 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         confirmButtonText: "Yes,proceed"
       }).then((result) => {
         if (result.isConfirmed) {
-            _handleSubmit();
+         _handleSubmit(data)
         }
       });
      }else{
-      _handleSubmit();
-     }
+      return false;
+    }
   }
   const _handleSubmit = async (data) => {
+
+    const result=await fileChecks(data);
+    console.log("Results----",result);
+
+    if(result){
+      setIsMutationLoading(true);
+
+      const total = totalDrCrAmount();
+      if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
+        toast.error('Error! Total amount must be more than zero.');
+        setIsMutationLoading(false);
+        return;
+      }
   
-    setIsMutationLoading(true);
+      if (total?.totalDrAmount !== total?.totalCrAmount) {
+        toast.error('Error! Total amount must be same.');
+        setIsMutationLoading(false);
+        return;
+      }
+      if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
+        console.log(data);
+        if (
+          !data.bankId ||
+          !data.bankBranchId ||
+          !data.banKAccountId ||
+          !data.party ||
+          !data.chequeNo ||
+          !data.chequeType ||
+          !data.passDate ||
+          !data.expireDate
+        ) {
+          toast.error('Error! Provide all the required data in cheque info');
+          setIsMutationLoading(false);
+          return;
+        }
+      }
+  
+      const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
+        (item, index) => ({
+          serialNo: index + 1,
+          accountNo: item?.accountNo,
+          chartofAccountId: item?.chartofAccountId,
+          drCrAmount:
+            parseFloat(item?.drAmount) > 0
+              ? parseFloat(item?.drAmount)
+              : parseFloat(item?.crAmount) > 0
+                ? -item?.crAmount
+                : null,
+          accountParticular: item?.accountParticular
+        })
+      );
+      const payload = {
+        ...data,
+        totalAmount: total,
+        transDate: formatDate(data?.transDate),
+        clearingDate: formatDate(data?.clearingDate),
+        transactionDetailsGlobals: transformtransactionDetails
+      };
+  
+      // creating
+      try {
+        const voucherEntryResponse = await accountingAxiosInstance.post(
+          API.AddTransaction,
+          payload
+        );
+  
+        await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
+  
+        if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
+          Swal.fire({
+            title: voucherEntryResponse?.data?.message,
+            text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+            icon: 'success'
+          });
+  
+          setIsMutationLoading(false);
+          return;
+        }
+  
+        if (voucherEntryResponse?.data?.data?.refNo) {
+          // common form-data
+          const formData = new FormData();
+  
+          //-- files
+          for (let i = 0; i < payload?.files?.length; i++) {
+            formData.append('Files', payload?.files?.[i]);
+          }
+          //-- deleted id's
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('DeletedId', String(_deletedIds[i]));
+          }
+  
+          //-- transaction no
+          formData.append(
+            'TransactionNo',
+            String(voucherEntryResponse?.data?.data?.refNo)
+          );
+  
+          // deleted and new attachments
+          if (_deletedIds?.length > 0 || payload?.files?.length > 0) {
+            try {
+              await accountingAxiosInstance.post(
+                editItem?.voucherAttachments?.length > 0
+                  ? API.update_voucher_attachment__url
+                  : API.create_voucher_attachment__url,
+                formData,
+                {
+                  headers: {
+                    'Content-Type': 'multipart/form-data'
+                  }
+                }
+              );
+  
+              Swal.fire({
+                title: voucherEntryResponse?.data?.message,
+                text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+                icon: 'success'
+              });
+  
+              reset();
+              closebtn();
+              setIsMutationLoading(false);
+              navigate(voucher_list_route__path);
+            } catch (error) {
+              setIsMutationLoading(false);
+              axiosErrorHandler(error);
+            }
+          }
+        }
+      } catch (error) {
+        setIsMutationLoading(false);
+        axiosErrorHandler(error);
+      }
 
-    const total = totalDrCrAmount();
-    if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-      toast.error('Error! Total amount must be more than zero.');
-      setIsMutationLoading(false);
-      return;
     }
-
-    if (total?.totalDrAmount !== total?.totalCrAmount) {
-      toast.error('Error! Total amount must be same.');
-      setIsMutationLoading(false);
-      return;
-    }
+  
+   
 
     //adding validation check for cheque
     // if (
@@ -290,120 +412,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     //   data.voucherCategoryId === '8' ||
     //   data.voucherCategoryId === '9'
     // )
-    if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
-      console.log(data);
-      if (
-        !data.bankId ||
-        !data.bankBranchId ||
-        !data.banKAccountId ||
-        !data.party ||
-        !data.chequeNo ||
-        !data.chequeType ||
-        !data.passDate ||
-        !data.expireDate
-      ) {
-        toast.error('Error! Provide all the required data in cheque info');
-        setIsMutationLoading(false);
-        return;
-      }
-    }
-
-    const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
-      (item, index) => ({
-        serialNo: index + 1,
-        accountNo: item?.accountNo,
-        chartofAccountId: item?.chartofAccountId,
-        drCrAmount:
-          parseFloat(item?.drAmount) > 0
-            ? parseFloat(item?.drAmount)
-            : parseFloat(item?.crAmount) > 0
-              ? -item?.crAmount
-              : null,
-        accountParticular: item?.accountParticular
-      })
-    );
-    const payload = {
-      ...data,
-      totalAmount: total,
-      transDate: formatDate(data?.transDate),
-      clearingDate: formatDate(data?.clearingDate),
-      transactionDetailsGlobals: transformtransactionDetails
-    };
-
-    // creating
-    try {
-      const voucherEntryResponse = await accountingAxiosInstance.post(
-        API.AddTransaction,
-        payload
-      );
-
-      await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
-
-      if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
-        Swal.fire({
-          title: voucherEntryResponse?.data?.message,
-          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
-          icon: 'success'
-        });
-
-        setIsMutationLoading(false);
-        return;
-      }
-
-      if (voucherEntryResponse?.data?.data?.refNo) {
-        // common form-data
-        const formData = new FormData();
-
-        //-- files
-        for (let i = 0; i < payload?.files?.length; i++) {
-          formData.append('Files', payload?.files?.[i]);
-        }
-        //-- deleted id's
-        for (let i = 0; i < _deletedIds?.length; i++) {
-          formData.append('DeletedId', String(_deletedIds[i]));
-        }
-
-        //-- transaction no
-        formData.append(
-          'TransactionNo',
-          String(voucherEntryResponse?.data?.data?.refNo)
-        );
-
-        // deleted and new attachments
-        if (_deletedIds?.length > 0 || payload?.files?.length > 0) {
-          try {
-            await accountingAxiosInstance.post(
-              editItem?.voucherAttachments?.length > 0
-                ? API.update_voucher_attachment__url
-                : API.create_voucher_attachment__url,
-              formData,
-              {
-                headers: {
-                  'Content-Type': 'multipart/form-data'
-                }
-              }
-            );
-
-            Swal.fire({
-              title: voucherEntryResponse?.data?.message,
-              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
-              icon: 'success'
-            });
-
-            reset();
-            closebtn();
-            setIsMutationLoading(false);
-            navigate(voucher_list_route__path);
-          } catch (error) {
-            setIsMutationLoading(false);
-            axiosErrorHandler(error);
-          }
-        }
-      }
-    } catch (error) {
-      setIsMutationLoading(false);
-      axiosErrorHandler(error);
-    }
+    
   };
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
@@ -1023,7 +1032,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   return (
     <div className="card-body">
       <div className="form-validation">
-        <form onSubmit={()=>handleSubmit(fileChecks)}>
+        <form onSubmit={handleSubmit(_handleSubmit)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
