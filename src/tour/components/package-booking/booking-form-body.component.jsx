@@ -41,7 +41,6 @@ export const BookingFormBody = ({
   bookingId,
   setSelectedPackage,
   fetchedFormData,
-  path
 }) => {
   const navigate = useNavigate();
 
@@ -815,7 +814,7 @@ export const BookingFormBody = ({
       <div className="card">
         <AppCardHeader title="Booking Information">
           <div className="text-nowrap d-flex align-items-center gap-3">
-            {path == 'generalInquiry' && (
+            
               <>
                 <label
                   className="col-form-label user-select-none"
@@ -824,6 +823,7 @@ export const BookingFormBody = ({
                 </label>
                 <div className="form-check form-switch">
                   <input
+                   disabled={bookingId }
                     className="form-check-input"
                     type="checkbox"
                     role="switch"
@@ -832,7 +832,7 @@ export const BookingFormBody = ({
                   />
                 </div>
               </>
-            )}
+            
           </div>
         </AppCardHeader>
 
