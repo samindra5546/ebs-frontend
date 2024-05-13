@@ -456,7 +456,7 @@ const VisaBookingList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={reset}
+                onClick={() => reset()}
                 disabled={isLoading}>
                 Reset
               </Button>
