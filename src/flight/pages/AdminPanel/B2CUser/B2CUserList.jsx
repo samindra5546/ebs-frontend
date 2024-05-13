@@ -308,7 +308,7 @@ export default function B2CUserList() {
   const submitActionButtons = [
     {
       id: 1,
-      title: ' View',
+      title: ' Filter',
       name: 'view',
       icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
       className: 'btn btn-primary px-3'
