@@ -38,7 +38,6 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: new Date()
     }
   });
-
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
