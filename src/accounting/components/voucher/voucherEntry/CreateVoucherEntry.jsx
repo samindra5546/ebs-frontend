@@ -216,7 +216,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     {},
     ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
   );
-  console.log("Voucher category code---",selectedVoucherCategoryCode);
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
