@@ -38,7 +38,6 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: new Date()
     }
   });
-
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
@@ -71,7 +70,6 @@ const CreateLedgerReport = ({ fields }) => {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
-
   return (
     <div>
       <div className="card-body">
