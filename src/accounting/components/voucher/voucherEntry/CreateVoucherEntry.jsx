@@ -278,7 +278,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-      toast.error('Error! Total amount must be more than zero.');
+      toast.error('Total of Dr. or Cr. amount must be greater than zero');
       setIsMutationLoading(false);
       return;
     }
@@ -327,6 +327,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         accountParticular: item?.accountParticular
       })
     );
+
     const payload = {
       ...data,
       totalAmount: total,
@@ -342,19 +343,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         payload
       );
 
+      //if bank info are given request to add cheque
       await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
 
+      //if no files are uploaded
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
           text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
+        }).then((res) => {
+          if (res.isConfirmed) navigate(voucher_list_route__path);
         });
-
-        setIsMutationLoading(false);
-        return;
       }
 
+      //if file upload then create or modify request
       if (voucherEntryResponse?.data?.data?.refNo) {
         // common form-data
         const formData = new FormData();
@@ -393,12 +396,14 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               title: voucherEntryResponse?.data?.message,
               text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
+            }).then((res) => {
+              if (res.isConfirmed) {
+                // reset();
+                // closebtn();
+                setIsMutationLoading(false);
+                navigate(voucher_list_route__path);
+              }
             });
-
-            reset();
-            closebtn();
-            setIsMutationLoading(false);
-            navigate(voucher_list_route__path);
           } catch (error) {
             setIsMutationLoading(false);
             axiosErrorHandler(error);
@@ -668,11 +673,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             drAmount:
               parseFloat(item?.drCrAmount) > 0
                 ? parseFloat(item?.drCrAmount)
-                : 0,
+                : '',
             crAmount:
               parseFloat(item?.drCrAmount) < 0
                 ? parseFloat(Math.abs(item?.drCrAmount))
-                : 0
+                : ''
           })
         )
       }),
@@ -1719,13 +1724,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               {CLEAR}
             </button>
 
-            <button
+            {/* <button
               type="button"
               onClick={gotoVoucherList}
               className="btn btn-secondary mt-2"
               disabled={isMutationLoading}>
               Back
-            </button>
+            </button> */}
 
             <Button
               type="submit"
