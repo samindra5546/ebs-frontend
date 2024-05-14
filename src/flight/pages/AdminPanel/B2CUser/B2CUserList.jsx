@@ -17,9 +17,9 @@ export default function B2CUserList() {
   // #region defination
   const [userId, setUserId] = useState();
   const [queryFilters, setQueryFilters] = useState('');
-  const [openUserUpdateModal, setOpenUserUpdateModal] = useState(false);
 
   const { page, size } = useUrlPagination();
+  const isUser = !!userId;
 
   // table column
   const tableColumns = [
@@ -114,7 +114,9 @@ export default function B2CUserList() {
             </button>
 
             <button
-              className={`btn ${row?.isActive ? 'btn-info' : 'btn-danger'} shadow btn-xs sharp`}
+              className={`btn ${
+                row?.isActive ? 'btn-info' : 'btn-danger'
+              } shadow btn-xs sharp`}
               title="Switch"
               onClick={() =>
                 statusMutationHandler({
@@ -158,11 +160,8 @@ export default function B2CUserList() {
     }
   ];
 
-  const handleOpenUserUpdateModal = () => setOpenUserUpdateModal(true);
-  const handleCloseUserUpdateModal = () => {
-    setOpenUserUpdateModal(false);
-    setUserId(null);
-  };
+  const handleOpenUserUpdateModal = () => userId && isUser;
+  const handleCloseUserUpdateModal = () => setUserId(null);
   // #endregion
 
   // #region query
@@ -233,7 +232,8 @@ export default function B2CUserList() {
   });
 
   const { mutate: userStatusMutation } = useFlightCreate({
-    endpoint: `/api/B2CUser/UpdateB2CUserStatus?UserId=${userId}`,
+    endpoint: `/api/B2CUser/UpdateB2CUserStatus`,
+    isBodyAsParam: true,
     onSuccess: () => {
       b2cUsersListRefetch();
     }
@@ -242,7 +242,7 @@ export default function B2CUserList() {
   async function passwordResetHandler({ email, userName }) {
     if (email) {
       const { isConfirmed } = await Swal.fire({
-        title: `Reset Password ${!!userName && 'for ' + userName}?`,
+        title: `Reset Password ${isUser && 'for ' + userName}?`,
         text: "You won't be able to revert this!",
         icon: 'warning',
         showCancelButton: true,
@@ -258,12 +258,14 @@ export default function B2CUserList() {
   }
 
   async function statusMutationHandler({ userId, userName, currentStatus }) {
-    setUserId(userId);
-
     if (userId) {
       const { isConfirmed } = await Swal.fire({
-        title: `Set Status ${currentStatus ? 'In-Active' : 'Active'} ${!!userName && 'for ' + userName}?`,
-        text: `Are you sure to change the status from ${currentStatus ? 'Active' : 'Inactive'} to ${currentStatus ? 'Inactive' : 'Active'} ?`,
+        title: `Set Status ${currentStatus ? 'In-Active' : 'Active'} ${
+          isUser && 'for ' + userName
+        }?`,
+        text: `Are you sure to change the status from ${
+          currentStatus ? 'Active' : 'Inactive'
+        } to ${currentStatus ? 'Inactive' : 'Active'} ?`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#9568FF',
@@ -272,7 +274,7 @@ export default function B2CUserList() {
       });
 
       if (isConfirmed) {
-        userStatusMutation({ userId });
+        userStatusMutation({ UserId: userId });
       }
     }
   }
@@ -312,15 +314,17 @@ export default function B2CUserList() {
         </div>
       </div>
 
-      <B2CUserUpdateModal
-        show={openUserUpdateModal}
-        handleClose={handleCloseUserUpdateModal}
-        genderType={genderType}
-        nationalityOptions={nationalityOptions}
-        userId={userId}
-        setUserId={setUserId}
-        b2cUsersListRefetch={b2cUsersListRefetch}
-      />
+      {isUser && (
+        <B2CUserUpdateModal
+          show={isUser}
+          handleClose={handleCloseUserUpdateModal}
+          genderType={genderType}
+          nationalityOptions={nationalityOptions}
+          userId={userId}
+          setUserId={setUserId}
+          b2cUsersListRefetch={b2cUsersListRefetch}
+        />
+      )}
     </div>
   );
   // #endregion

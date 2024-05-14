@@ -166,7 +166,7 @@ export default function B2CUserUpdateModal({
   return (
     <Modal
       show={show}
-      onHide={() => {reset(); handleClose();}}
+      onHide={handleClose}
       backdrop="static"
       keyboard={false}
       centered
