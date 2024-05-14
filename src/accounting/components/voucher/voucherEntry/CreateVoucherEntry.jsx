@@ -397,7 +397,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
             reset();
             closebtn();
-            fnClear()
             setIsMutationLoading(false);
             navigate(voucher_list_route__path);
           } catch (error) {
