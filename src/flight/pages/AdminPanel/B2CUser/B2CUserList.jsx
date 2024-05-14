@@ -12,12 +12,14 @@ import TablePagination from '../../../components/Common/TableComponents/TablePag
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import useFlightCreate from './../../../hooks/useFlightCreate';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
+import { useNavigate } from 'react-router-dom';
 
 export default function B2CUserList() {
   // #region defination
   const [userId, setUserId] = useState();
   const [queryFilters, setQueryFilters] = useState('');
 
+  const navigate = useNavigate();
   const { page, size } = useUrlPagination();
   const isUser = !!userId;
 
@@ -91,6 +93,7 @@ export default function B2CUserList() {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
+            {/* edit action */}
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit User Info"
@@ -101,6 +104,7 @@ export default function B2CUserList() {
               <i className="fas fa-edit"></i>
             </button>
 
+            {/* reset passsword action */}
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Reset Password"
@@ -113,10 +117,11 @@ export default function B2CUserList() {
               <i className="fas fa-key"></i>
             </button>
 
+            {/* change status action */}
             <button
               className={`btn ${
                 row?.isActive ? 'btn-info' : 'btn-danger'
-              } shadow btn-xs sharp`}
+              } shadow btn-xs sharp me-1`}
               title="Switch"
               onClick={() =>
                 statusMutationHandler({
@@ -130,6 +135,14 @@ export default function B2CUserList() {
               ) : (
                 <i className="fas fa-toggle-off"></i>
               )}
+            </button>
+
+            {/* user history action */}
+            <button
+              className={`btn btn-secondary shadow btn-xs sharp`}
+              title="Switch"
+              onClick={() => navigate(`/b2c-user-list/${row?.id}`)}>
+              <i className="fas fa-clock-rotate-left"></i>
             </button>
           </div>
         );
