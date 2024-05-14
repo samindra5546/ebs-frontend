@@ -103,8 +103,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       ) {
         await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       }
-
-      // console.log(chequeAddResp);
     } catch (error) {
       axiosErrorHandler(error);
     }
@@ -276,7 +274,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   const _handleSubmit = async (data) => {
-    console.log(data);
     setIsMutationLoading(true);
 
     const total = totalDrCrAmount();
@@ -300,7 +297,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     // )
 
     if (bankVoucherCategoryCode) {
-      console.log(data);
       if (
         !data.bankId ||
         !data.bankBranchId ||
@@ -545,8 +541,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   const getSelectedValueGlName = (obj, index) => {
-    console.log(obj, index);
-
     if (!obj) return;
     setValue(`${index}.accountNo`, obj?.accountNo);
     setValue(`${index}.accName`, obj?.accName);
@@ -580,11 +574,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           drAmount:
             parseFloat(item?.drCrAmount) > 0
               ? parseFloat(item?.drCrAmount)
-              : null,
+              : '',
           crAmount:
             parseFloat(item?.drCrAmount) < 0
               ? parseFloat(item?.drCrAmount)
-              : null,
+              : '',
           accountParticular: item?.accParticular,
           currentAccTypeId: item?.currentAccTypeId
         }));
