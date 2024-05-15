@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
-import { useQuery } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
@@ -9,55 +9,61 @@ import crmAPI from '../../../../../crm/utilities/crmAPI';
 import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import B2CUserHistoryDetailsModal from '../../../../components/B2CUser/History/B2CUserHistoryDetailsModal';
+import { Tab, Tabs } from 'react-bootstrap';
+import {
+  dateFormatter,
+  prettyDateTime,
+  timeFormatter
+} from '../../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
+import flightQueryClient from '../../../../helpers/flightQueryClient';
+import { visaQueryClient } from './../../../../../visa/visa-api/visaQueryClient';
+import crmQueryClient from './../../../../../crm/utilities/crmQueryClient';
+import B2CUserHistoryBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryBookingListTable';
+import { tourQueryClient } from './../../../../../tour/tour-api/tourQueryClient';
+import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
+import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 
 export default function B2CUserHistory() {
   //#region defination
   const [open, setOpen] = useState(false);
+  const [ticketFilterType, setTicketFilterType] = useState(1);
+  const [currentTabId, setCurretTabId] = useState(1);
 
   const { id: userId } = useParams();
-  const { page, size } = useUrlPagination();
+  const { page, size, setPage } = useUrlPagination();
+
+  const bookingTabs = [
+    {
+      id: 1,
+      title: 'Current Booking'
+    },
+    {
+      id: 2,
+      title: 'Previous Booking'
+    }
+  ];
+
+  const queryClientList = {
+    1: flightQueryClient,
+    2: tourQueryClient,
+    3: visaQueryClient,
+    4: flightQueryClient,
+    5: groupFareQueryClient,
+    6: greetingsQueryClient,
+    7: flightQueryClient,
+    8: flightQueryClient,
+    9: flightQueryClient
+  };
 
   const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => setOpen(false);
+  const setFirstPage = () => setPage(1);
+  const onRefetchBooking = (onRefetchFn) => {
+    onRefetchFn();
+  };
 
-  const tableColumns = [
-    {
-      field: 'firstName'
-    },
-    {
-      field: 'lastName'
-    },
-    {
-      fileld: 'action',
-      headerName: 'Action',
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
-      renderCell: () => {
-        return (
-          <div className="d-flex gap-1 justify-content-center">
-            {/* edit action */}
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="View More Info"
-              onClick={handleOpenUserDetailsModal}>
-              <i className="fas fa-eye"></i>
-            </button>
-          </div>
-        );
-      }
-    }
-  ];
-
-  const tableData = [
-    {
-      firstName: 'nabil',
-      lastName: 'hasan'
-    },
-    {
-      firstName: 'test',
-      lastName: 'kabil'
-    }
-  ];
   //#endregion
 
   //#region query
@@ -70,13 +76,17 @@ export default function B2CUserHistory() {
     enabled: !!userId
   });
 
+  const {
+    data: { data: allServiceList = [] } = {},
+    isLoading: isAllServiceLoading
+  } = useQuery(['/api/CommonDropdown/DropdownForB2CServiceCode']);
   //#endregion
-
   //#region presentation
   return (
     <div>
       <PageTitle activeMenu="B2C User List" motherMenu="User Management" />
 
+      {/* user info card */}
       <div className="card">
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
@@ -101,14 +111,58 @@ export default function B2CUserHistory() {
           </div>
 
           <div className="row">
-            <CustomTable columns={tableColumns} data={tableData} />
-
             {/* user details modal */}
             <B2CUserHistoryDetailsModal
               show={open}
               handleClose={handleCloseUserDetailsModal}
             />
           </div>
+        </div>
+      </div>
+
+      {/* service details card */}
+      <div className="card">
+        <div className="card-header pb-0">
+          <Tabs
+            defaultActiveKey={1}
+            id="service-tabs"
+            className="custom-tab border-0"
+            onSelect={(key) => {
+              setCurretTabId(key);
+              setFirstPage();
+            }}>
+            <Tab title={'Flight'} eventKey={1} />
+            <Tab title={'Tour'} eventKey={2} />
+            <Tab title={'Visa'} eventKey={3} />
+            <Tab title={'TravelInsurance'} eventKey={4} />
+            <Tab title={'GroupFare'} eventKey={5} />
+            <Tab title={'MeetAndGreet'} eventKey={6} />
+            <Tab title={'Hotel'} eventKey={7} />
+            <Tab title={'Umrah'} eventKey={8} />
+            <Tab title={'CashOnDelivery'} eventKey={9} />
+          </Tabs>
+        </div>
+
+        <div className="card-body pt-3">
+          <Tabs
+            defaultActiveKey={1}
+            id="servicewise-booking-tab"
+            className="border-0"
+            onSelect={setFirstPage}>
+            {bookingTabs?.map((bookingTab) => (
+              <Tab
+                key={bookingTab?.id}
+                title={bookingTab?.title}
+                eventKey={bookingTab?.id}>
+                <QueryClientProvider client={queryClientList[currentTabId]}>
+                  <B2CUserHistoryBookingListTable
+                    onRefetchBooking={onRefetchBooking}
+                    handleOpenUserDetailsModal={handleOpenUserDetailsModal}
+                  />
+                </QueryClientProvider>
+              </Tab>
+            ))}
+          </Tabs>
         </div>
       </div>
     </div>
