@@ -611,7 +611,6 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                 
                   onChange={() => handleHajjUmrahMood(false)}
                   checked={!hajjUmrahPackage}
                   style={{
@@ -630,7 +629,6 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  
                   onChange={() => handleHajjUmrahMood(true)}
                   checked={hajjUmrahPackage}
                   style={{
