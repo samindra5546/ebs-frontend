@@ -21,13 +21,8 @@ const B2CUserHistoryHeader = ({ data }) => {
       </div>
       <div className="col-lg-9">
         <div>
-          <div className="d-flex aligns-items-center justify-content-between mb-4">
+          <div className="d-flex aligns-items-center justify-content-between mb-2">
             <h3 className="m-0">{data?.customerName ?? 'N/A'}</h3>
-            <div>
-              <p className="m-0 bg-primary text-white px-2 rounded-3 text-center ">
-                Corporate
-              </p>
-            </div>
           </div>
           <Table responsive className="primary-table-bordered  table-container">
             <thead className="table-light">

@@ -5,23 +5,72 @@ import { useQuery } from '@tanstack/react-query';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
+import crmAPI from '../../../../../crm/utilities/crmAPI';
+import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import B2CUserHistoryDetailsModal from '../../../../components/B2CUser/History/B2CUserHistoryDetailsModal';
 
 export default function B2CUserHistory() {
   //#region defination
+  const [open, setOpen] = useState(false);
 
   const { id: userId } = useParams();
+  const { page, size } = useUrlPagination();
+
+  const handleOpenUserDetailsModal = () => setOpen(true);
+  const handleCloseUserDetailsModal = () => setOpen(false);
+
+  const tableColumns = [
+    {
+      field: 'firstName'
+    },
+    {
+      field: 'lastName'
+    },
+    {
+      fileld: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: () => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            {/* edit action */}
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="View More Info"
+              onClick={handleOpenUserDetailsModal}>
+              <i className="fas fa-eye"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+
+  const tableData = [
+    {
+      firstName: 'nabil',
+      lastName: 'hasan'
+    },
+    {
+      firstName: 'test',
+      lastName: 'kabil'
+    }
+  ];
   //#endregion
 
   //#region query
   const {
-    data: { data: customersDetailsData = {} } = {},
+    data: { data: { data: b2cUserDetails = {} } = {} } = {},
     isLoading: userDetailsLoading
-  } = useQuery([`/api/Report/GetCustomerDetails?UserId=${userId}`, userId], {
+  } = useQuery({
+    queryKey: ['b2cUserDetailsData'],
+    queryFn: () => crmAPI(`/api/Report/GetCustomerDetails?UserId=${userId}`),
     enabled: !!userId
   });
-  //#endregion
 
-  // const user
+  //#endregion
 
   //#region presentation
   return (
@@ -42,13 +91,23 @@ export default function B2CUserHistory() {
             ) : (
               <>
                 <div className="col-xl-12">
-                  <B2CUserHistoryHeader data={customersDetailsData} />
+                  <B2CUserHistoryHeader data={b2cUserDetails} />
                 </div>
                 <div className="col-xl-12 mt-5">
-                  <B2CUserInformation data={customersDetailsData} />
+                  <B2CUserInformation data={b2cUserDetails} />
                 </div>
               </>
             )}
+          </div>
+
+          <div className="row">
+            <CustomTable columns={tableColumns} data={tableData} />
+
+            {/* user details modal */}
+            <B2CUserHistoryDetailsModal
+              show={open}
+              handleClose={handleCloseUserDetailsModal}
+            />
           </div>
         </div>
       </div>
