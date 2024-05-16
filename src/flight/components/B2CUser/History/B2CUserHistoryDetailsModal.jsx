@@ -68,13 +68,17 @@ export default function B2CUserHistoryDetailsModal({
           </div>
         ) : (
           <div>
-            <h5>Group Fare Booking Info</h5>
-            <hr className="my-1" />
-            <div className="my-1 passenger-info-header">
-              <p className="m-0">Booking Customer Info</p>
-            </div>
             <Table borderless>
               <tbody>
+                <tr>
+                  <td colSpan={4}>
+                    <h5>Group Fare Booking Info</h5>
+                    <hr className="my-1" />
+                    <div className="my-1 passenger-info-header">
+                      <p className="m-0">Booking Customer Info</p>
+                    </div>
+                  </td>
+                </tr>
                 <tr>
                   <td className="d-flex justify-content-between">
                     <span>Customer Name</span> :
