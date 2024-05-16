@@ -1,4 +1,4 @@
-import { Modal } from 'react-bootstrap';
+import { Modal, Table } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import CustomTable from '../../Common/TableComponents/CustomTable';
@@ -8,13 +8,13 @@ export default function B2CUserHistoryDetailsModal({
   handleClose,
   isLoading = false
 }) {
-  const paymentHistory = [];
+  const paymentHistory = [{}];
   const tableColumns = [
     {
       field: 'claimId',
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
-      bodyClasses: 'text-center fw-bold',
+      bodyClasses: 'text-center',
       renderCell: ({ index }) => index + 1
     },
     {
@@ -68,435 +68,277 @@ export default function B2CUserHistoryDetailsModal({
           </div>
         ) : (
           <div>
-            <h4 className="card-title">Group Fare Booking Info</h4>
-            <hr />
-            <h4>Booking Customer Info</h4>
-            <div className="row">
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Customer Name</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Omar Faruque Shamim"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Customer Phone
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="+8801740210517"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Customer Email
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="omar.shamim@technonext.com"
-                  />
-                </div>
-              </div>
-              <div>
-                <hr />
-              </div>
-              <h4>Booking Info</h4>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Request Date</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="25 Apr, 2024"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Travel Type</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Round Trip"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Journey Date</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="25 May, 2024"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Return Date</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="25 June, 2024"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">From</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="(DAC) Hazrat Shahjala Intl Airport"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">To</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="(JFK) John F Kennedy Intl"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Supplier</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Sabre"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Number Of Travelers
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="3"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12">
-                <label className="col-sm-2 me-4 pe-1 col-form-label">
-                  Service Description
-                </label>
-                <div className="col-sm-8">
-                  <textarea
-                    type="text"
-                    readOnly
-                    rows={4}
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Group Fares means fares for a party of ten (10) passengers or more travelling on the same flights where a special fare has been issued by our group travel department."
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12">
-                <label className="col-sm-2 me-4 pe-1 col-form-label">
-                  Terms And Conditions
-                </label>
-                <div className="col-sm-8">
-                  <textarea
-                    type="text"
-                    readOnly
-                    rows={4}
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Group Fares means fares for a party of ten (10) passengers or more travelling on the same flights where a special fare has been issued by our group travel department."
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12">
-                <label className="col-sm-2 me-4 pe-1 col-form-label">Remarks</label>
-                <div className="col-sm-8">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Remarks"
-                  />
-                </div>
-              </div>
-              <div>
-                <hr />
-              </div>
-              <h4>Cabin Class Information</h4>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Class Name</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Economy"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Number Of Tickets
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="2"
-                  />
-                </div>
-              </div>
-              <div>
-                <hr />
-              </div>
-              <h4>Payment Details</h4>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">
-                  Total Supplier Cost
-                </label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="5555555555555555"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">
-                  Total Selling Price
-                </label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="10000000000000000"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">
-                  Total Discount
-                </label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="1111111111111111"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">
-                  Net Invoice Amount
-                </label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="8888888888888889"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">
-                  Total Paid Amount
-                </label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="0"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">
-                  Total Due Amount
-                </label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="8888888888888889"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-12 justify-content-end">
-                <label className="col-sm-3 col-form-label">Gross Margin</label>
-                <div className="col-sm-3">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="3333333333333334"
-                  />
-                </div>
-              </div>
-              <div>
-                <hr />
-              </div>
-              <h4>Travellers Information</h4>
-              <h6 className="m-0">
-                <u>Traveller 1:</u>
-              </h6>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Name</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Nazmul Islam"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Date Of Birth</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="07 Sep, 2005"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Nationality</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Bangladeshi"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Passport Number
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="BHYT87644567898"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Passport Expire Date
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="10 Dec, 2040"
-                  />
-                </div>
-              </div>
-              <div>
-                <hr />
-              </div>
-              <h6 className="m-0">
-                <u>Traveller 2:</u>
-              </h6>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Name</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Nazmul Islam"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Date Of Birth</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="07 Sep, 2005"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">Nationality</label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="Bangladeshi"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Passport Number
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="BHYT87644567898"
-                  />
-                </div>
-              </div>
-              <div className="row col-md-6">
-                <label className="col-sm-5 col-form-label">
-                  Passport Expire Date
-                </label>
-                <div className="col-sm-7">
-                  <input
-                    type="text"
-                    readOnly
-                    className="form-control-plaintext py-1.5 fw-bold"
-                    value="10 Dec, 2040"
-                  />
-                </div>
-              </div>
+            <h5>Group Fare Booking Info</h5>
+            <hr className="my-1" />
+            <div className="my-1 passenger-info-header">
+              <p className="m-0">Booking Customer Info</p>
             </div>
-            <hr />
-            <div className="table-container">
+            <Table borderless>
+              <tbody>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Customer Name</span> :
+                  </td>
+                  <td>Omar Faruque Shamim</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Customer Phone</span> :
+                  </td>
+                  <td>+8801740210517</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span> Customer Email</span> :
+                  </td>
+                  <td>omar.shamim@technonext.com</td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>
+                    <div>
+                      <hr className="my-1" />
+                    </div>
+                    <div className="my-1 passenger-info-header">
+                      <p className="m-0">Booking Info</p>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Request ID</span> :
+                  </td>
+                  <td>RXT23435335543</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Booking ID</span> :
+                  </td>
+                  <td>+RXT23435335543</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Request Date</span> :
+                  </td>
+                  <td>25 Apr, 2024</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Travel Type</span> :
+                  </td>
+                  <td>One Way</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Journey Date</span> :
+                  </td>
+                  <td>25 Apr, 2024</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Return Type</span> :
+                  </td>
+                  <td>25 Apr, 2024</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>From</span> :
+                  </td>
+                  <td>(DAC) Hazrat Shahjalal Intl Airport</td>
+                  <td className="d-flex justify-content-between">
+                    <span>To</span> :
+                  </td>
+                  <td>(JFK) John F Kennedy Intl</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Supplier</span> :
+                  </td>
+                  <td>Sabre</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Number Of Travelers :</span> :
+                  </td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Service Description</span> :
+                  </td>
+                  <td
+                    colSpan={3}
+                    style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
+                    Group Fares means fares for a party of ten (10) passengers
+                    or more travelling on the same flights where a special fare
+                    has been issued by our group travel department
+                  </td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Terms And Conditions</span> :
+                  </td>
+                  <td
+                    colSpan={3}
+                    style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
+                    Group Fares means fares for a party of ten (10) passengers
+                    or more travelling on the same flights where a special fare
+                    has been issued by our group travel department
+                  </td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Remarks</span> :
+                  </td>
+                  <td
+                    colSpan={3}
+                    style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
+                    Remarks
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>
+                    <div>
+                      <hr className="my-1" />
+                    </div>
+                    <div className="my-1 passenger-info-header">
+                      <p className="m-0">Cabin Class Information</p>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Class Name</span> :
+                  </td>
+                  <td>Economy</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Number Of Travelers</span> :
+                  </td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>
+                    <div>
+                      <hr className="my-1" />
+                    </div>
+                    <div className="my-1 passenger-info-header">
+                      <p className="m-0">Travellers Information</p>
+                    </div>
+                    <h6 className="m-0">
+                      <u>Traveller 1:</u>
+                    </h6>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Name</span> :
+                  </td>
+                  <td>Nazmul Islam</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Date Of Birth</span> :
+                  </td>
+                  <td>07 Sep, 2005</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Nationality</span> :
+                  </td>
+                  <td>Bangladeshi</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Passport Number</span> :
+                  </td>
+                  <td>BHYT87644567898</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Passport Expiry Date</span> :
+                  </td>
+                  <td>10 Jan, 2030</td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>
+                    <div>
+                      <hr className="my-1" />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Name</span> :
+                  </td>
+                  <td>Nazmul Islam</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Date Of Birth</span> :
+                  </td>
+                  <td>07 Sep, 2005</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Nationality</span> :
+                  </td>
+                  <td>Bangladeshi</td>
+                  <td className="d-flex justify-content-between">
+                    <span>Passport Number</span> :
+                  </td>
+                  <td>BHYT87644567898</td>
+                </tr>
+                <tr>
+                  <td className="d-flex justify-content-between">
+                    <span>Passport Expiry Date</span> :
+                  </td>
+                  <td>10 Jan, 2030</td>
+                </tr>
+                <tr>
+                  <td colSpan={4}>
+                    <div>
+                      <hr className="my-1" />
+                    </div>
+                    <div className="my-1 passenger-info-header">
+                      <p className="m-0">Payment Details</p>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>{' '}
+                  <td className="d-flex justify-content-between">
+                    <span>Total Supplier Cost</span> :
+                  </td>
+                  <td>46574546</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>{' '}
+                  <td className="d-flex justify-content-between">
+                    <span>Total Discount</span> :
+                  </td>
+                  <td>3423545</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>{' '}
+                  <td className="d-flex justify-content-between">
+                    <span>Net Invoice Amount</span> :
+                  </td>
+                  <td>453</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>{' '}
+                  <td className="d-flex justify-content-between">
+                    <span>Total Paid Amount</span> :
+                  </td>
+                  <td>543322</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>{' '}
+                  <td className="d-flex justify-content-between">
+                    <span>Total Due Amount</span> :
+                  </td>
+                  <td>3333332</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>{' '}
+                  <td className="d-flex justify-content-between">
+                    <span>Gross Margin</span> :
+                  </td>
+                  <td>34</td>
+                </tr>
+              </tbody>
+            </Table>
+            <hr className="my-1" />
+            <div className="previous-invoice-registry-table-container">
               <CustomTable columns={tableColumns} data={paymentHistory} />
             </div>
           </div>
