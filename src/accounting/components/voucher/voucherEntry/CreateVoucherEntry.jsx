@@ -1187,13 +1187,19 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                     dataLabel="accountNo"
                                     dataValue="accountNo"
                                     control={control}
-                                    inputDisable={true}
-                                    getSelectedValue={(obj) =>
-                                      getSelectedValueGlName(
-                                        obj,
-                                        `transactionDetailsGlobals.${index}`
-                                      )
-                                    }
+                                    // inputDisable={true}
+                                    getSelectedValue={(obj) => {
+                                      obj
+                                        ? getSelectedValueGlName(
+                                            obj,
+                                            `transactionDetailsGlobals.${index}`
+                                          )
+                                        : setValue(
+                                            `transactionDetailsGlobals.${index}.accName`,
+                                            ''
+                                          );
+                                    }}
+                                    onPasteAutoFill
                                   />
                                   <Button
                                     className="position-absolute top-0 p-2"
