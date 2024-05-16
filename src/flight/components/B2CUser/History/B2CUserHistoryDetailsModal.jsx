@@ -165,7 +165,7 @@ export default function B2CUserHistoryDetailsModal({
                 </tr>
                 <tr>
                   <td className="d-flex justify-content-between">
-                    <span>Terms And Conditions</span> :
+                    <span>Terms & Conditions</span> :
                   </td>
                   <td
                     colSpan={3}
@@ -240,7 +240,7 @@ export default function B2CUserHistoryDetailsModal({
                 </tr>
                 <tr>
                   <td className="d-flex justify-content-between">
-                    <span>Passport Expiry Date</span> :
+                    <span>Passport Expiry Date &nbsp;</span> :
                   </td>
                   <td>10 Jan, 2030</td>
                 </tr>
