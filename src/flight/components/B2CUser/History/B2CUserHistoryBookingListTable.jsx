@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import { useQuery } from '@tanstack/react-query';
@@ -9,12 +9,28 @@ import {
   timeFormatter
 } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { Tab, Tabs } from 'react-bootstrap';
+import B2CUserHistoryDetailsModal from './B2CUserHistoryDetailsModal';
 
-export default function B2CUserHistoryBookingListTable({
-  handleOpenUserDetailsModal = () => {},
-  onRefetchBooking = () => {}
-}) {
+const ServiceID = 1;
+
+export default function B2CUserHistoryBookingListTable() {
+  const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
+
+  const handleOpenUserDetailsModal = () => setOpen(true);
+  const handleCloseUserDetailsModal = () => setOpen(false);
+
+  const bookingTabs = [
+    {
+      id: 1,
+      title: 'Current Booking'
+    },
+    {
+      id: 2,
+      title: 'Previous Booking'
+    }
+  ];
 
   const tableColumns = [
     {
@@ -148,25 +164,41 @@ export default function B2CUserHistoryBookingListTable({
     }
   ];
 
-  const {
-    data: { data: allBookings } = {},
-    isLoading: allBookingsLoading,
-    refetch: bookingRefetch
-  } = useQuery([
-    `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&FilterTypeId=${1}`,
-    'allTicket'
-  ]);
-
-  // const handleOnRefetchBooking = (bookingRefetch) => {
-  onRefetchBooking(bookingRefetch);
+  const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
+    useQuery([
+      `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&FilterTypeId=${ServiceID}`
+    ]);
 
   return (
     <Fragment>
-      <CustomTable columns={tableColumns} data={allBookings?.data} />
+      <Tabs
+        defaultActiveKey={1}
+        id="servicewise-booking-tab"
+        className="border-0"
+        onSelect={() => setPage(1)}>
+        {bookingTabs?.map((bookingTab) => (
+          <Tab
+            key={`${ServiceID}-${bookingTab?.id}`}
+            title={bookingTab?.title}
+            eventKey={bookingTab?.id}>
+            <CustomTable
+              columns={tableColumns}
+              data={allBookings?.data}
+              tableLoading={allBookingsLoading}
+            />
 
-      <TablePagination
-        totalPages={allBookings?.totalPages}
-        totalRecords={allBookings?.totalRecords}
+            <TablePagination
+              totalPages={allBookings?.totalPages}
+              totalRecords={allBookings?.totalRecords}
+            />
+          </Tab>
+        ))}
+      </Tabs>
+
+      {/* user details modal */}
+      <B2CUserHistoryDetailsModal
+        show={open}
+        handleClose={handleCloseUserDetailsModal}
       />
     </Fragment>
   );

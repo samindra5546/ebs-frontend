@@ -24,45 +24,73 @@ import B2CUserHistoryBookingListTable from '../../../../components/B2CUser/Histo
 import { tourQueryClient } from './../../../../../tour/tour-api/tourQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
+import codQueryClient from './../../../../../cashOnDelivery/helpers/codQueryClient';
 
 export default function B2CUserHistory() {
   //#region defination
-  const [open, setOpen] = useState(false);
   const [ticketFilterType, setTicketFilterType] = useState(1);
   const [currentTabId, setCurretTabId] = useState(1);
 
   const { id: userId } = useParams();
   const { page, size, setPage } = useUrlPagination();
 
-  const bookingTabs = [
-    {
-      id: 1,
-      title: 'Current Booking'
+  const serviceList = {
+    1: {
+      component: B2CUserHistoryBookingListTable,
+      queryClient: flightQueryClient,
+      title: 'Flight'
     },
-    {
-      id: 2,
-      title: 'Previous Booking'
+    2: {
+      queryClient: flightQueryClient,
+      title: 'Tour'
+    },
+    3: {
+      queryClient: flightQueryClient,
+      title: 'Visa'
+    },
+    4: {
+      queryClient: flightQueryClient,
+      title: 'Travel Insurance'
+    },
+    5: {
+      queryClient: groupFareQueryClient,
+      title: 'Group Fare'
+    },
+    6: {
+      queryClient: greetingsQueryClient,
+      title: 'Meet and Greet'
+    },
+    7: {
+      queryClient: flightQueryClient,
+      title: 'Hotel'
+    },
+    8: {
+      queryClient: flightQueryClient,
+      title: 'Umrah'
+    },
+    9: {
+      queryClient: codQueryClient,
+      title: 'Cash on Delivery'
     }
-  ];
-
-  const queryClientList = {
-    1: flightQueryClient,
-    2: tourQueryClient,
-    3: visaQueryClient,
-    4: flightQueryClient,
-    5: groupFareQueryClient,
-    6: greetingsQueryClient,
-    7: flightQueryClient,
-    8: flightQueryClient,
-    9: flightQueryClient
   };
 
-  const handleOpenUserDetailsModal = () => setOpen(true);
-  const handleCloseUserDetailsModal = () => setOpen(false);
+  const serviceListForMap = Object.entries(serviceList);
+
+  //   public enum ServiceCode
+  // {
+  //     //Admin = 0, // 1 -99
+  //     Flight = 1,  // 100 - 199
+  //     Tour = 2,    // 200-299
+  //     Visa = 3,    // 300-399
+  //     TravelInsurance = 4, // 400-499
+  //     GroupFare = 5,
+  //     MeetAndGreet = 6,
+  //     Hotel = 7,
+  //     Umrah = 8,
+  //     CashOnDelivery = 9,
+  // }
+
   const setFirstPage = () => setPage(1);
-  const onRefetchBooking = (onRefetchFn) => {
-    onRefetchFn();
-  };
 
   //#endregion
 
@@ -75,16 +103,16 @@ export default function B2CUserHistory() {
     queryFn: () => crmAPI(`/api/Report/GetCustomerDetails?UserId=${userId}`),
     enabled: !!userId
   });
-
-  const {
-    data: { data: allServiceList = [] } = {},
-    isLoading: isAllServiceLoading
-  } = useQuery(['/api/CommonDropdown/DropdownForB2CServiceCode']);
   //#endregion
+
   //#region presentation
   return (
     <div>
-      <PageTitle activeMenu="B2C User List" motherMenu="User Management" />
+      <PageTitle
+        activeMenu="B2C User List"
+        motherMenu="User Management"
+        isBack={true}
+      />
 
       {/* user info card */}
       <div className="card">
@@ -97,7 +125,7 @@ export default function B2CUserHistory() {
         <div className="card-body table-container">
           <div className="row">
             {userDetailsLoading ? (
-              <CustomLoading />
+              <CustomLoading fullscreen={false} />
             ) : (
               <>
                 <div className="col-xl-12">
@@ -109,14 +137,6 @@ export default function B2CUserHistory() {
               </>
             )}
           </div>
-
-          <div className="row">
-            {/* user details modal */}
-            <B2CUserHistoryDetailsModal
-              show={open}
-              handleClose={handleCloseUserDetailsModal}
-            />
-          </div>
         </div>
       </div>
 
@@ -124,45 +144,40 @@ export default function B2CUserHistory() {
       <div className="card">
         <div className="card-header pb-0">
           <Tabs
-            defaultActiveKey={1}
             id="service-tabs"
             className="custom-tab border-0"
+            activeKey={currentTabId}
             onSelect={(key) => {
               setCurretTabId(key);
               setFirstPage();
+              console.log(key, typeof key);
             }}>
-            <Tab title={'Flight'} eventKey={1} />
-            <Tab title={'Tour'} eventKey={2} />
-            <Tab title={'Visa'} eventKey={3} />
-            <Tab title={'TravelInsurance'} eventKey={4} />
-            <Tab title={'GroupFare'} eventKey={5} />
-            <Tab title={'MeetAndGreet'} eventKey={6} />
-            <Tab title={'Hotel'} eventKey={7} />
-            <Tab title={'Umrah'} eventKey={8} />
-            <Tab title={'CashOnDelivery'} eventKey={9} />
+            {serviceListForMap.map(([serviceId, service]) => {
+              return (
+                <Tab
+                  key={serviceId}
+                  eventKey={serviceId}
+                  title={service.title}
+                />
+              );
+            })}
           </Tabs>
         </div>
 
         <div className="card-body pt-3">
-          <Tabs
-            defaultActiveKey={1}
-            id="servicewise-booking-tab"
-            className="border-0"
-            onSelect={setFirstPage}>
-            {bookingTabs?.map((bookingTab) => (
-              <Tab
-                key={bookingTab?.id}
-                title={bookingTab?.title}
-                eventKey={bookingTab?.id}>
-                <QueryClientProvider client={queryClientList[currentTabId]}>
-                  <B2CUserHistoryBookingListTable
-                    onRefetchBooking={onRefetchBooking}
-                    handleOpenUserDetailsModal={handleOpenUserDetailsModal}
-                  />
-                </QueryClientProvider>
-              </Tab>
-            ))}
-          </Tabs>
+          {serviceListForMap.map(([serviceId, service]) => {
+            const ServiceComponent = service.component;
+            return (
+              !!ServiceComponent &&
+              currentTabId.toString() === serviceId.toString() && (
+                <div key={serviceId}>
+                  <QueryClientProvider client={service.queryClient}>
+                    <ServiceComponent />
+                  </QueryClientProvider>
+                </div>
+              )
+            );
+          })}
         </div>
       </div>
     </div>
