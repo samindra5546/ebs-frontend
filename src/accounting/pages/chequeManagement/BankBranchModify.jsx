@@ -14,7 +14,7 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useGET from '../../hooks/use-get.hook';
 import Swal from 'sweetalert2';
-
+import errorMessageHandler from '../../hooks/errorMessageHandler';
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
     BREADCRUMB_TEXT.chequeManagement;
@@ -51,25 +51,6 @@ const BankBranchModify = () => {
     }
   };
 
-  const errorMessageHandler = (err) => {
-    let dataMsg = err?.response?.data?.message ?? '';
-    const dataMsgArr = err?.response?.data?.data ?? [];
-
-    if (dataMsg || dataMsgArr?.length > 0) {
-      dataMsg =
-        dataMsg + dataMsgArr?.reduce((acc, curr) => acc + curr + ' ', '');
-    } else if (err?.message) {
-      dataMsg = err?.message;
-    } else {
-      dataMsg = 'Something went wrong';
-    }
-    dataMsg.length > 200
-      ? Swal.fire({
-          icon: 'error',
-          text: dataMsg
-        })
-      : notifyError(dataMsg);
-  };
 
   //Create Bank Branch
   const addBankBranchEndPint = API.ADD_BANK_BRANCH;
