@@ -11,6 +11,7 @@ import {
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { Tab, Tabs } from 'react-bootstrap';
 import B2CUserHistoryGroupFare from './GroupFare/B2CUserHistoryGroupFare';
+import B2CUserHistoryGreetings from './Greetings/B2CUserHistoryGreetings';
 
 const ServiceID = 1;
 
@@ -196,7 +197,11 @@ export default function B2CUserHistoryBookingListTable() {
       </Tabs>
 
       {/* user details modal */}
-      <B2CUserHistoryGroupFare
+      {/* <B2CUserHistoryGroupFare
+        show={open}
+        handleClose={handleCloseUserDetailsModal}
+      /> */}
+      <B2CUserHistoryGreetings
         show={open}
         handleClose={handleCloseUserDetailsModal}
       />
