@@ -796,7 +796,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           options: voucherCategoryType,
           dataLabel: 'label',
           dataValue: 'value',
-          required: false
+          required: true
         },
         {
           label: 'TXN No',
@@ -1033,7 +1033,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   });
 
   const dynamicStyles = {
-    minWidth: templateID && '368px'
+    minWidth: templateID && 'auto'
   };
 
   return (
