@@ -11,7 +11,7 @@ const B2CUserHistoryHeader = ({ data }) => {
     <div className="row ">
       <div className="col-lg-3 d-flex align-items-center justify-content-center">
         <img
-          src={data?.userImageUrl ?? customerImg}
+          src={data?.userImageUrl || customerImg}
           alt=""
           height={'120'}
           width={'120'}
