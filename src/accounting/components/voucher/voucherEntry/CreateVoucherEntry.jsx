@@ -18,7 +18,7 @@ import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnte
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from 'sweetalert2';
-
+import errorMessageHandler from '../../../hooks/errorMessageHandler';
 import styles from './CreateVoucherEntry.module.css';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
@@ -61,7 +61,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   );
 
   const { data: { data: allGL } = {}, refetch: allGlRefetch } =
-    useGET(`${API.GlCode}?glCode=1`) ?? {};
+    useGET(`${API.GlCode}?getAll=true`) ?? {};
 
   //  console.log(allGL)
 
@@ -412,7 +412,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       }
     } catch (error) {
       setIsMutationLoading(false);
-      axiosErrorHandler(error);
+      errorMessageHandler(error);
     }
   };
 
@@ -1445,8 +1445,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 drAmount: '',
                                 crAmount: '',
                                 accountParticular: '',
-                                chartofAccountId: 0,
-                                type: 'autocomplete'
+                                chartofAccountId: 0
+                                // type: 'autocomplete'
                               });
                             }}>
                             <MdAddCircle

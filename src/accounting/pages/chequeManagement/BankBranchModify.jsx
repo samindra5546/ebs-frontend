@@ -15,6 +15,7 @@ import usePut from '../../hooks/use-put.hook';
 import useGET from '../../hooks/use-get.hook';
 import Swal from 'sweetalert2';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
+
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
     BREADCRUMB_TEXT.chequeManagement;
@@ -50,7 +51,6 @@ const BankBranchModify = () => {
       reset();
     }
   };
-
 
   //Create Bank Branch
   const addBankBranchEndPint = API.ADD_BANK_BRANCH;
