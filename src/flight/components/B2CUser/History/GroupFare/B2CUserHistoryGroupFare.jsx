@@ -1,9 +1,9 @@
 import { Modal, Table } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
-import CustomTable from '../../Common/TableComponents/CustomTable';
+import { dateFormatter } from '../../../../../utilities/dateFormatter';
+import CustomTable from '../../../Common/TableComponents/CustomTable';
 
-export default function B2CUserHistoryDetailsModal({
+export default function B2CUserHistoryGroupFare({
   show,
   handleClose,
   isLoading = false
@@ -58,7 +58,7 @@ export default function B2CUserHistoryDetailsModal({
       centered
       size="xl">
       <Modal.Header closeButton>
-        <Modal.Title>B2C User History Details</Modal.Title>
+        <Modal.Title>Group Fare Booking Info</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">
@@ -72,7 +72,6 @@ export default function B2CUserHistoryDetailsModal({
               <tbody>
                 <tr>
                   <td colSpan={4}>
-                    <h5>Group Fare Booking Info</h5>
                     <hr className="my-1" />
                     <div className="my-1 passenger-info-header">
                       <p className="m-0">Booking Customer Info</p>

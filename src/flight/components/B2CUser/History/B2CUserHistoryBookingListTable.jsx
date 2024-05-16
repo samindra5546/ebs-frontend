@@ -10,7 +10,7 @@ import {
 } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { Tab, Tabs } from 'react-bootstrap';
-import B2CUserHistoryDetailsModal from './B2CUserHistoryDetailsModal';
+import B2CUserHistoryGroupFare from './GroupFare/B2CUserHistoryGroupFare';
 
 const ServiceID = 1;
 
@@ -196,7 +196,7 @@ export default function B2CUserHistoryBookingListTable() {
       </Tabs>
 
       {/* user details modal */}
-      <B2CUserHistoryDetailsModal
+      <B2CUserHistoryGroupFare
         show={open}
         handleClose={handleCloseUserDetailsModal}
       />
