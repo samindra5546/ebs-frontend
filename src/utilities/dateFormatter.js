@@ -41,6 +41,16 @@ export const getCurrentUTCMaxDate = () => {
   return new Date(current.getTime() - current.getTimezoneOffset() * 60000);
 };
 
+export const isBeforeCurrentDateTime = (dateValue) => {
+  if (!dateValue) return false;
+  const current = new Date();
+
+  return (
+    new Date(dateValue) <
+    new Date(current.getTime() - current.getTimezoneOffset() * 60000)
+  );
+};
+
 export const getCurrentDate = () => {
   return moment().format('YYYY-MM-DD');
 };

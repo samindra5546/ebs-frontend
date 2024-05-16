@@ -10,7 +10,6 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import { saveConfirmation } from '../../../helpers/swalConfirmations';
@@ -19,19 +18,9 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
-  refetch
+  minPaymentDate = null,
+  refetch = () => {}
 }) => {
-  const {
-    mutate: paymentReceivedDetailsMutate,
-    isLoading: paymentReceivedDetailsLoading
-  } = useFlightCreate({
-    endpoint: '/api/PaymentReceive/PaymentReceiveAdd',
-    isMultiPart: true,
-    onSuccess: () => {
-      refetch();
-      reset();
-    }
-  });
   //.........getting payment Method Data.........//
   const { data: { data: paymentMethodData = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
@@ -40,45 +29,63 @@ const PaymentReceivedDetails = ({
   const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetDropdownForVoucherParticulars'
   ]);
-  const paymentMethodIds = paymentMethodData?.map((item) => `${item.id}`);
-  const chartOfAccountIds = chartOfAccountIdData?.map((item) => item.id);
 
   // schema
-  const schema = yup.object().shape({
+  const schema = yup.object({
     paymentMethodId: yup
-      .mixed()
-      .oneOf(paymentMethodIds, 'Choose one payment method')
-      .required('This is required'),
+      .number()
+      .typeError('The field cannot be left blank.')
+      .required('The field cannot be left blank.'),
     chartOfAccountId: yup
-      .mixed()
-      .oneOf(chartOfAccountIds, 'Choose one chart of account')
-      .required('This is required'),
+      .number()
+      .typeError('The field cannot be left blank.')
+      .required('The field cannot be left blank.'),
     paymentAmount: yup
       .string()
       .required('The field cannot be left blank.')
       .matches(
-        /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
+        /^\d{1,16}(?:\.\d{0,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
-    paymentDate: validateDate().required('This is required')
+
+    paymentDate: validateDate().required('The field cannot be left blank.'),
+    transactionReferenceNumber: yup
+      .string()
+      .max(20, 'The field cannot be more than 20 characters.'),
+    remarks: yup
+      .string()
+      .max(200, 'The field cannot be more than 200 characters.')
   });
 
   // Hook Form Initalize
-  const { control, handleSubmit, reset } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset: resetForm
+  } = useForm({
     mode: 'all',
     resolver: yupResolver(schema)
   });
 
-  const onSubmit = (data) => {
-    saveConfirmation().then((result) => {
-      if (result.isConfirmed) {
-        paymentReceivedDetailsMutate({
-          ...data,
-          serviceId,
-          bookingOrRequestID
-        });
-      }
-    });
+  const {
+    mutate: paymentReceivedDetailsMutate,
+    isLoading: paymentReceivedDetailsLoading
+  } = useFlightCreate({
+    endpoint: '/api/PaymentReceive/PaymentReceiveAdd',
+    isMultiPart: true,
+    onSuccess: () => {
+      resetForm();
+      refetch();
+    }
+  });
+
+  const handleFormSubmit = async (data) => {
+    const { isConfirmed = false } = await saveConfirmation();
+    if (!isConfirmed) return;
+
+    data.serviceId = serviceId;
+    data.bookingOrRequestID = bookingOrRequestID;
+    paymentReceivedDetailsMutate(data);
   };
 
   const inputFields = [
@@ -98,7 +105,9 @@ const PaymentReceivedDetails = ({
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        max: getCurrentDate()
+        defaultValue: new Date(),
+        max: new Date(),
+        min: minPaymentDate
       }
     },
     {
@@ -123,10 +132,10 @@ const PaymentReceivedDetails = ({
     }
   ];
 
-  const formInputs2 = [
+  const additionalInputFields = [
     {
       name: 'chartOfAccountId',
-      label: 'Chart of accounts',
+      label: 'Recon GL',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -141,7 +150,9 @@ const PaymentReceivedDetails = ({
         <h4>Payment Details</h4>
       </div>
       <div className="card-body ">
-        <form className="form-group row" onSubmit={handleSubmit(onSubmit)}>
+        <form
+          className="form-group row"
+          onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="col-xl-6">
             {/* Form  */}
             {inputFields.map(
@@ -173,9 +184,9 @@ const PaymentReceivedDetails = ({
           </div>
           <div className="col-xl-6">
             {/* Form  */}
-            {formInputs2.map(
+            {additionalInputFields.map(
               ({
-                name = ' ',
+                name = '',
                 label = '',
                 controller: InputController = TextInputController,
                 inputProps = {},
@@ -203,7 +214,7 @@ const PaymentReceivedDetails = ({
 
           <SimpleFormActions
             isLoading={paymentReceivedDetailsLoading}
-            onFormReset={() => reset()}
+            onFormReset={() => resetForm()}
           />
         </form>
       </div>
@@ -212,4 +223,3 @@ const PaymentReceivedDetails = ({
 };
 
 export default PaymentReceivedDetails;
-

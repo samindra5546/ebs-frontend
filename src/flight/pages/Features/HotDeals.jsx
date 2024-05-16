@@ -75,7 +75,11 @@ const HotDeals = () => {
         .trim()
         .required('Hot Deals name is required')
         .max(200, 'Hot Deals name should be less than 200 characters'),
-      description: yup.string().trim().required('Description is required'),
+      description: yup
+        .string()
+        .trim()
+        .max(5000, 'Max character limit is 5000')
+        .required('Description is required'),
       platformType: yup
         .mixed()
         .oneOf(platformTypesData ?? [], 'Choose a platform type')

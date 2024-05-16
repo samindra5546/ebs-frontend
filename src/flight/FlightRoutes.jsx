@@ -250,9 +250,17 @@ const GeneralConfiguration = lazy(
   () =>
     import('./pages/AdminPanel/GeneralConfiguration/GeneralConfiguration.jsx')
 );
-
 const PaymentSummaryReport = lazy(
   () => import('./pages/AdminPanel/Payment/PaymentSummaryReport.jsx')
+);
+const ManualRefund = lazy(
+  () => import('./pages/AdminPanel/Refund/ManualRefund.jsx')
+);
+const RefundDetails = lazy(
+  () => import('./pages/AdminPanel/Refund/RefundDetails.jsx')
+);
+const ToBeRefund = lazy(
+  () => import('./pages/AdminPanel/Refund/ToBeRefund.jsx')
 );
 //#endregion
 
@@ -565,6 +573,18 @@ const FlightRoutes = [
   {
     path: 'general-configuration',
     element: <GeneralConfiguration />
+  },
+  {
+    path: 'to-be-refund-list',
+    element: <ToBeRefund />
+  },
+  {
+    path: 'manual-refund',
+    element: <ManualRefund />
+  },
+  {
+    path: 'refund-details',
+    element: <RefundDetails />
   }
 ];
 

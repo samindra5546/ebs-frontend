@@ -20,7 +20,7 @@ export const validateDate = () => {
   return yup.date().notRequired();
   // .transform((current) => {
   //   return current
-  //      ? new Date(current.getTime() - current.getTimezoneOffset() * 60000)
-  //      : null;
+  //     ? new Date(current.getTime() - current.getTimezoneOffset() * 60000)
+  //     : null;
   // });
 };
