@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import FilterFormBuilder from '../../../../common/components/FormComponents/FilterFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
@@ -11,7 +12,6 @@ import CustomTable from '../../../components/Common/TableComponents/CustomTable'
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
-import { useNavigate } from 'react-router-dom';
 import useFlightCreate from './../../../hooks/useFlightCreate';
 
 export default function B2CUserList() {
