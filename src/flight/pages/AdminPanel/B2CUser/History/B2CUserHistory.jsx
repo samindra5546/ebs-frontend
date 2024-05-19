@@ -6,33 +6,20 @@ import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUser
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
 import crmAPI from '../../../../../crm/utilities/crmAPI';
-import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import B2CUserHistoryDetailsModal from '../../../../components/B2CUser/History/B2CUserHistoryDetailsModal';
 import { Tab, Tabs } from 'react-bootstrap';
-import {
-  dateFormatter,
-  prettyDateTime,
-  timeFormatter
-} from '../../../../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
-import { visaQueryClient } from './../../../../../visa/visa-api/visaQueryClient';
-import crmQueryClient from './../../../../../crm/utilities/crmQueryClient';
 import B2CUserHistoryBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryBookingListTable';
-import { tourQueryClient } from './../../../../../tour/tour-api/tourQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import codQueryClient from './../../../../../cashOnDelivery/helpers/codQueryClient';
 
 export default function B2CUserHistory() {
   //#region defination
-  const [ticketFilterType, setTicketFilterType] = useState(1);
   const [currentTabId, setCurretTabId] = useState(1);
 
   const { id: userId } = useParams();
-  const { page, size, setPage } = useUrlPagination();
+  const { setPage } = useUrlPagination();
 
   const serviceList = {
     1: {
@@ -75,20 +62,6 @@ export default function B2CUserHistory() {
   };
 
   const serviceListForMap = Object.entries(serviceList);
-
-  //   public enum ServiceCode
-  // {
-  //     //Admin = 0, // 1 -99
-  //     Flight = 1,  // 100 - 199
-  //     Tour = 2,    // 200-299
-  //     Visa = 3,    // 300-399
-  //     TravelInsurance = 4, // 400-499
-  //     GroupFare = 5,
-  //     MeetAndGreet = 6,
-  //     Hotel = 7,
-  //     Umrah = 8,
-  //     CashOnDelivery = 9,
-  // }
 
   const setFirstPage = () => setPage(1);
 
