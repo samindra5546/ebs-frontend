@@ -24,6 +24,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import useExcelDownload from '../../hooks/use-download-excel';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 
 const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
@@ -38,6 +39,7 @@ const BranchSetup = () => {
   const [orgId, setOrgId] = useState('');
   const [allBranch, setAllBranch] = useState([]);
   const [searchlayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
 
   const [currency, setCurrency] = useState('');
 
@@ -52,7 +54,7 @@ const BranchSetup = () => {
     { label: ' Email', className: 'w-25', key: 'email' },
     {
       label: 'Status',
-      className: ' text-center',
+      className: 'text-center',
       key: 'isActive',
       render: (value) => {
         if (value === false) {
@@ -71,7 +73,57 @@ const BranchSetup = () => {
       }
     }
   ];
-
+  const searchFields = [
+    {
+      label: 'Branch code',
+      name: 'branchCode',
+      type: 'text',
+      placeholder: 'Enter Branch code'
+    },
+    {
+      label: 'Branch Name',
+      name: 'branchName',
+      type: 'text',
+      placeholder: 'Enter branch name'
+    },
+    {
+      label: 'Currency',
+      name: 'currency',
+      type: 'text',
+      placeholder: 'Enter currency '
+    },
+    {
+      label: 'Address',
+      name: 'address',
+      type: 'text',
+      placeholder: 'Enter address'
+    },
+    {
+      label: 'Email',
+      name: 'email',
+      type: 'text',
+      placeholder: 'Enter email'
+    },
+    {
+      label: 'Status',
+      name: 'Status',
+      type: 'dropdown',
+      placeholder: 'All',
+      required: true,
+      options: [
+        {
+          label: 'Active',
+          value: true
+        },
+        {
+          label: 'Inactive',
+          value: false
+        }
+      ],
+      dataLabel: 'label',
+      dataValue: 'value'
+    }
+  ];
   // branch update handler
   const branchUpdateHandler = (data) => {
     reset();
@@ -405,8 +457,10 @@ const BranchSetup = () => {
               searchlayout={searchlayout}
               showfilter
               // addbtn={addbtn}
+              disabledAdd={true}
               handleExport={handleExport}
               enableExport
+              disableAdd={true}
               excelIsLoading={excelLoading}
             />
         
@@ -423,7 +477,7 @@ const BranchSetup = () => {
             <div className="card-body">
               <CommonTable
                 headings={headings}
-                data={data?.data}
+                data={allBranch}
                 // isLoading={isLoading}
                 actionIcons={actionIcons}
                 page={page}
