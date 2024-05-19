@@ -1,7 +1,6 @@
-import { Fragment, useState } from 'react';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
 import { useQuery } from '@tanstack/react-query';
+import { Fragment, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
@@ -9,8 +8,9 @@ import {
   timeFormatter
 } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import { Tab, Tabs } from 'react-bootstrap';
-import B2CUserHistoryDetailsModal from './B2CUserHistoryDetailsModal';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import B2CUserHistoryFlight from './Flight/B2CUserHistoryFlight';
 
 const ServiceID = 1;
 
@@ -196,7 +196,15 @@ export default function B2CUserHistoryBookingListTable() {
       </Tabs>
 
       {/* user details modal */}
-      <B2CUserHistoryDetailsModal
+      {/* <B2CUserHistoryGroupFare
+        show={open}
+        handleClose={handleCloseUserDetailsModal}
+      /> */}
+      {/* <B2CUserHistoryGreetings
+        show={open}
+        handleClose={handleCloseUserDetailsModal}
+      /> */}
+      <B2CUserHistoryFlight
         show={open}
         handleClose={handleCloseUserDetailsModal}
       />

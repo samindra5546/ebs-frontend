@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import crmAPI from '../../../../../crm/utilities/crmAPI';
+import B2CUserHistoryBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryBookingListTable';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
-import crmAPI from '../../../../../crm/utilities/crmAPI';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import { Tab, Tabs } from 'react-bootstrap';
+import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
-import B2CUserHistoryBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryBookingListTable';
-import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
-import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import codQueryClient from './../../../../../cashOnDelivery/helpers/codQueryClient';
+import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
+import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 
 export default function B2CUserHistory() {
   //#region defination
