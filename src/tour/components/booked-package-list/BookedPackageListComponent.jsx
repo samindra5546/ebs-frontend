@@ -383,14 +383,14 @@ const BookedPackageListComponent = () => {
       enabled: shouldGetCancellationEmail
     }
   );
+
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
       setShowCancellationMailModal(false);
-    }
+    },
+    isDisableToaster: true
   });
-
- 
 
   // decline mutate
   const {
@@ -407,7 +407,8 @@ const BookedPackageListComponent = () => {
         'success'
       );
       refetchBookingList();
-    }
+    },
+    isDisableToaster: true
   });
 
   const bookedPackageDeclineHandler = (bookedPackageId) => {
@@ -611,7 +612,6 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                 
                   onChange={() => handleHajjUmrahMood(false)}
                   checked={!hajjUmrahPackage}
                   style={{
@@ -630,7 +630,6 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  
                   onChange={() => handleHajjUmrahMood(true)}
                   checked={hajjUmrahPackage}
                   style={{
