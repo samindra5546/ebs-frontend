@@ -22,6 +22,8 @@ import useGET from '../../hooks/use-get.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import useExcelDownload from '../../hooks/use-download-excel';
 
 const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
@@ -35,10 +37,12 @@ const BranchSetup = () => {
   const [singleBranch, setSingleBranch] = useState({});
   const [orgId, setOrgId] = useState('');
   const [allBranch, setAllBranch] = useState([]);
+  const [searchlayout, setSearchLayout] = useState(false);
 
   const [currency, setCurrency] = useState('');
 
   const { UPDATE, UPDATING, SAVE, SAVING, CLEAR } = FORM_TEXTS;
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const headings = [
     { label: 'Branch Code', className: 'w-25', key: 'branchCode' },
@@ -82,6 +86,10 @@ const BranchSetup = () => {
     refetch();
   };
 
+  const handleExport = () => {
+    const fileName = 'CurrencyRateData';
+    downloadExcel(currencyexport, searchValues, fileName);
+  };
   const BranchdeleteapiEndpoint = API.getDeleteBranch;
   const { mutate, isLoading: Loading } = useDelete(
     BranchdeleteapiEndpoint,
@@ -388,465 +396,46 @@ const BranchSetup = () => {
       <div ref={inputFormRef} />
 
       <div className="row">
+        <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {branchId ? 'Update' : 'Create'} Branch
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-branchName">
-                          Branch Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-branchName"
-                            name="val-branchName"
-                            placeholder="Enter branch name"
-                            autoComplete={'val-branchName'}
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename">
-                          Organization Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-skill"
-                            name="val-skill"
-                            {...register('organizationId')}
-                            onChange={(e) => {
-                              setOrgId(e.target.value);
-                              if (e?.target?.value) {
-                                clearErrors('organizationId');
-                              }
-                            }}>
-                            <option value={''} hidden>
-                              Please select organization
-                            </option>
-                            {organiazation?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.organizationId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename">
-                          Company Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-skill"
-                            name="val-skill"
-                            {...register('companyId')}>
-                            <option value={''} hidden>
-                              Please select company
-                            </option>
-                            {company?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.companyId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-email">
-                          Email
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="email"
-                            className="form-control"
-                            id="val-email"
-                            name="val-email"
-                            placeholder="Enter email address"
-                            {...register('email')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.email?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+            <CommonCardHeader
+              title={BRANCH_LIST_TXT}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchlayout}
+              showfilter
+              // addbtn={addbtn}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
+            />
+        
 
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          Branch Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-youtube"
-                            name="val-youtube"
-                            placeholder="Enter Branch Code "
-                            {...register('branchcode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.branchcode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+            {/* Searching Component  ......................*/}
+            {searchlayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                refetch={refetch}
+              />
+            )}
 
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          Short Name
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-name"
-                            name="val-name"
-                            placeholder="Enter Short Name"
-                            {...register('shortname')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.shortname?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          Currency
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6 ">
-                          <select
-                            {...register('currencyInformationId')}
-                            className=" form-select"
-                            name="currencyInformationId"
-                            onChange={(e) => {
-                              const selectedName =
-                                e.target.options[e.target.selectedIndex].text;
-                              setCurrency(selectedName);
-                            }}>
-
-                            {data?.data?.map((item, index) => (
-                              <option value={item.id} key={index}>
-                                {item?.code || ""}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.currency?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-contactNo">
-                          Contact No
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-contactNo"
-                            name="val-contactNo"
-                            placeholder="Enter Contact Number"
-                            {...register('contactnumber')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.contactnumber?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-facebook">
-                          Facebook
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-facebook"
-                            name="val-facebook"
-                            placeholder="Enter Facebook url"
-                            {...register('facebookUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.facebookUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-instagram">
-                          Instagram
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-instagram"
-                            name="val-instagram"
-                            placeholder="Enter instagram url"
-                            {...register('instagramUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.instagramUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          YouTube
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-youtube"
-                            name="val-youtube"
-                            placeholder="Enter youtube url"
-                            {...register('youTubeUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.youTubeUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          Address <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-address"
-                            name="val-address"
-                            placeholder="Enter Address "
-                            {...register('address')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.address?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          Notification Email
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-notiEmail"
-                            name="val-notiEmail"
-                            placeholder="Enter notification email "
-                            {...register('notiEmail')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.notiEmail?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          Status
-                        </label>
-                        <div className="col-lg-6 mt-3">
-                          <div className="d-flex align-center gap-2">
-                            <input
-                              type="checkbox"
-                              id="val-isActive"
-                              name="val-isActive"
-                              placeholder="Enter isActive "
-                              {...register('isActive')}
-                              // checked
-                            />
-                            <label htmlFor="val-isActive" className="p-0 m-0">
-                              Active
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!branchId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={branchLoading}>
-                              {branchLoading ? SAVING : SAVE}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={branchUpdateLoading}>
-                              {branchUpdateLoading ? UPDATING : UPDATE}
-                            </button>
-                          )}
-                          {/* {branchId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(singleBranch);
-                              }}
-                              className="btn btn-info"
-                            >
-                              {CLEAR}
-                            </button>
-                          )} */}
-                          <button
-                            type="button"
-                            onClick={fnClear}
-                            className="btn btn-danger">
-                            {CLEAR}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">{BRANCH_LIST_TXT}</h4>
-              {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
-              <div className="search-input">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                {Boolean(branchName) && (
-                  <AiOutlineCloseCircle
-                    className="search-close"
-                    onClick={() => clearSearch()}
-                  />
-                )}
-              </div>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                onClick={() => searchHandler()}
-              >
-                Search
-              </button>
-            </div> */}
-            </div>
             <div className="card-body">
               <CommonTable
                 headings={headings}
-                data={allBranch}
-                isLoading={branchLoading}
+                data={data?.data}
+                // isLoading={isLoading}
                 actionIcons={actionIcons}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                // refetch={Rfetech}
+                refetch={refetch}
               />
             </div>
           </div>
         </div>
+      </div>
       </div>
     </Fragment>
   );

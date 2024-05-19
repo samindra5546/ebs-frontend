@@ -118,7 +118,6 @@ const CurrencyRate = () => {
       RateForDate: formatDatewithMonth(searchValues?.RateForDate)
     }
   );
-
   return (
     <Fragment>
       <PageTitle
