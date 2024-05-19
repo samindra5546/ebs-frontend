@@ -4,15 +4,16 @@ import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import crmAPI from '../../../../../crm/utilities/crmAPI';
-import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryFlightBookingListTable';
-import B2CUserHistoryGroupFareBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryGroupFareBookingListTable';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
+import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
+import B2CUserHistoryGroupFareBookingListTable from '../../../../components/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
+import B2CUserHistoryGreetingsBookingListTable from '../../../../components/B2CUser/History/Greetings/B2CUserHistoryGreetingsBookingListTable';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -33,6 +34,7 @@ export default function B2CUserHistory() {
       title: 'Group Fare'
     },
     3: {
+      component: B2CUserHistoryGreetingsBookingListTable,
       queryClient: greetingsQueryClient,
       title: 'Meet & Greet'
     },

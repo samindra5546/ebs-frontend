@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { Modal, Table } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
 import { dateFormatter } from '../../../../../utilities/dateFormatter';
@@ -6,9 +7,30 @@ import CustomTable from '../../../Common/TableComponents/CustomTable';
 export default function B2CUserHistoryGreetings({
   show,
   handleClose,
-  isLoading = false
+  bookingId
 }) {
-  const paymentHistory = [{}];
+  const { data: { data: bookingInfo } = {}, isLoading: bookingInfoLoading } =
+    useQuery(
+      [`/api/Booking/GetBookingInfo?BookingId=${bookingId}`, bookingId],
+      {
+        refetchOnReconnect: false,
+        refetchOnWindowFocus: false,
+        cacheTime: 0,
+        enabled: Boolean(bookingId)
+      }
+    );
+
+  const {
+    data: { data: paymentHistory } = [],
+    isLoading: paymentHistoryLoading
+  } = useQuery(
+    [`/api/Booking/GetPaymentHistoryList?BookingId=${bookingInfo?.id}`],
+    {
+      cacheTime: 0,
+      enabled: Boolean(bookingInfo?.id)
+    }
+  );
+
   const tableColumns = [
     {
       field: 'claimId',
@@ -62,7 +84,7 @@ export default function B2CUserHistoryGreetings({
       </Modal.Header>
 
       <Modal.Body className="py-3">
-        {isLoading ? (
+        {bookingInfoLoading ? (
           <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
             <FadeLoader color="#9568ff" size={30} loading={true} />
           </div>
@@ -82,17 +104,20 @@ export default function B2CUserHistoryGreetings({
                   <td className="d-flex justify-content-between">
                     <span>Customer Name</span> :
                   </td>
-                  <td>Omar Faruque Shamim</td>
+                  <td>{bookingInfo?.customerName}</td>
                   <td className="d-flex justify-content-between">
                     <span>Customer Phone</span> :
                   </td>
-                  <td>+8801740210517</td>
+                  <td>
+                    {bookingInfo?.phoneCountryCode}
+                    {bookingInfo?.phone}
+                  </td>
                 </tr>
                 <tr>
                   <td className="d-flex justify-content-between">
-                    <span> Customer Email</span> :
+                    <span>Customer Email</span> :
                   </td>
-                  <td>omar.shamim@technonext.com</td>
+                  <td>{bookingInfo?.email}</td>
                 </tr>
                 <tr>
                   <td colSpan={4}>
@@ -108,27 +133,27 @@ export default function B2CUserHistoryGreetings({
                   <td className="d-flex justify-content-between">
                     <span>Flight Number</span> :
                   </td>
-                  <td>BS-727</td>
+                  <td>{bookingInfo?.flightNumber}</td>
                   <td className="d-flex justify-content-between">
                     <span>Flight Date</span> :
                   </td>
-                  <td>15 May, 2004</td>
+                  <td>{dateFormatter(bookingInfo?.flightDate)}</td>
                 </tr>
                 <tr>
                   <td className="d-flex justify-content-between">
                     <span>Number Of Travelers &nbsp;</span> :
                   </td>
-                  <td>7</td>
+                  <td>{bookingInfo?.numberOfTravelers}</td>
                   <td className="d-flex justify-content-between">
                     <span>Assignee</span> :
                   </td>
-                  <td>Rakib</td>
+                  <td>{bookingInfo?.assigneeName}</td>
                 </tr>
                 <tr>
                   <td className="d-flex justify-content-between">
                     <span>Airport</span> :
                   </td>
-                  <td>(DXB) Dubai Intl - UAE</td>
+                  <td>{bookingInfo?.airportName}</td>
                   <td></td>
                   <td></td>
                 </tr>
@@ -139,9 +164,7 @@ export default function B2CUserHistoryGreetings({
                   <td
                     colSpan={3}
                     style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
-                    Group Fares means fares for a party of ten (10) passengers
-                    or more travelling on the same flights where a special fare
-                    has been issued by our group travel department
+                    {bookingInfo?.serviceDescription}
                   </td>
                 </tr>
                 <tr>
@@ -151,9 +174,7 @@ export default function B2CUserHistoryGreetings({
                   <td
                     colSpan={3}
                     style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
-                    Group Fares means fares for a party of ten (10) passengers
-                    or more travelling on the same flights where a special fare
-                    has been issued by our group travel department
+                    {bookingInfo?.termsAndConditions}
                   </td>
                 </tr>
                 <tr>
@@ -163,7 +184,7 @@ export default function B2CUserHistoryGreetings({
                   <td
                     colSpan={3}
                     style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
-                    Remarks
+                    {bookingInfo?.remarks}
                   </td>
                 </tr>
                 <tr>
@@ -174,58 +195,44 @@ export default function B2CUserHistoryGreetings({
                     <div className="my-1 passenger-info-header">
                       <p className="m-0">Travellers Information</p>
                     </div>
-                    <h6 className="m-0">
-                      <u>Traveller 1:</u>
-                    </h6>
                   </td>
                 </tr>
-                <tr>
-                  <td className="d-flex justify-content-between">
-                    <span>Name</span> :
-                  </td>
-                  <td>Nazmul Islam</td>
-                  <td className="d-flex justify-content-between">
-                    <span>Date Of Birth</span> :
-                  </td>
-                  <td>07 Sep, 2005</td>
-                </tr>
-                <tr>
-                  <td className="d-flex justify-content-between">
-                    <span>Passport Number</span> :
-                  </td>
-                  <td>BHYT87644567898</td>
-                </tr>
-                <tr>
-                  <td colSpan={4}>
-                    <div>
-                      <hr className="my-1" />
-                    </div>
-                    <h6 className="m-0">
-                      <u>Traveller 2:</u>
-                    </h6>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="d-flex justify-content-between">
-                    <span>Name</span> :
-                  </td>
-                  <td>Nazmul Islam</td>
-                  <td className="d-flex justify-content-between">
-                    <span>Date Of Birth</span> :
-                  </td>
-                  <td>07 Sep, 2005</td>
-                </tr>
-                <tr>
-                  <td className="d-flex justify-content-between">
-                    <span>Passport Number</span> :
-                  </td>
-                  <td>BHYT87644567898</td>
-                </tr>
+                {bookingInfo?.bookingPassengers?.map((passenger, idx) => (
+                  <>
+                    <tr>
+                      <td colSpan={4}>
+                        <h6 className="m-0">
+                          <u>{`Traveller ${idx + 1}:`}</u>
+                        </h6>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="d-flex justify-content-between">
+                        <span>Name</span> :
+                      </td>
+                      <td>{passenger?.passengerName}</td>
+                      <td className="d-flex justify-content-between">
+                        <span>Date Of Birth</span> :
+                      </td>
+                      <td>{dateFormatter(passenger?.dateOfBirth)}</td>
+                    </tr>
+                    <tr>
+                      <td className="d-flex justify-content-between">
+                        <span>Passport Number</span> :
+                      </td>
+                      <td>{passenger?.passportNumber}</td>
+                    </tr>
+                    <tr>
+                      <td colSpan={4}>
+                        <div>
+                          <hr className="my-1" />
+                        </div>
+                      </td>
+                    </tr>
+                  </>
+                ))}
                 <tr>
                   <td colSpan={4}>
-                    <div>
-                      <hr className="my-1" />
-                    </div>
                     <div className="my-1 passenger-info-header">
                       <p className="m-0">Payment Details</p>
                     </div>
@@ -233,65 +240,80 @@ export default function B2CUserHistoryGreetings({
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Total Supplier Cost</span> :
                   </td>
-                  <td>46574546</td>
+                  <td>{bookingInfo?.totalSupplierCost}</td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Total Selling Price</span> :
                   </td>
-                  <td>46574546</td>
+                  <td>{bookingInfo?.totalSellingPrice}</td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Total Discount</span> :
                   </td>
-                  <td>3423545</td>
+                  <td>{bookingInfo?.totalDiscount}</td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Net Invoice Amount</span> :
                   </td>
-                  <td>453</td>
+                  <td>
+                    {bookingInfo?.totalSellingPrice -
+                      bookingInfo?.totalDiscount}
+                  </td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Total Paid Amount</span> :
                   </td>
-                  <td>543322</td>
+                  <td>{bookingInfo?.totalPaidAmount}</td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Total Due Amount</span> :
                   </td>
-                  <td>3333332</td>
+                  <td>
+                    {bookingInfo?.totalSellingPrice -
+                      bookingInfo?.totalDiscount -
+                      bookingInfo?.totalPaidAmount}
+                  </td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td></td>{' '}
+                  <td></td>
                   <td className="d-flex justify-content-between">
                     <span>Gross Margin</span> :
                   </td>
-                  <td>34</td>
+                  <td>
+                    {bookingInfo?.totalSellingPrice -
+                      bookingInfo?.totalSupplierCost -
+                      bookingInfo?.totalDiscount}
+                  </td>
                 </tr>
               </tbody>
             </Table>
             <hr className="my-1" />
             <div className="previous-invoice-registry-table-container">
-              <CustomTable columns={tableColumns} data={paymentHistory} />
+              <CustomTable
+                columns={tableColumns}
+                data={paymentHistory}
+                tableLoading={paymentHistoryLoading}
+              />
             </div>
           </div>
         )}
