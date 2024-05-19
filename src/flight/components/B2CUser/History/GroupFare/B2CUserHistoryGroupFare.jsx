@@ -19,7 +19,7 @@ export default function B2CUserHistoryGroupFare({
         enabled: Boolean(bookingId)
       }
     );
-  console.log(bookingInfo);
+
   const {
     data: { data: paymentHistory } = [],
     isLoading: paymentHistoryLoading
