@@ -3,12 +3,13 @@ import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
 import InvoiceTicketHistory from './InvoiceTicketHistory';
 
-const B2CUserHistoryFlight = ({ show, handleClose }) => {
-  const bookingId = 102558;
+const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
   const {
     data: { data: ticketHistory = [] } = {},
     isLoading: ticketHistoryLoading
-  } = useQuery([`/api/AllTicket/GetETicketHistory/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetETicketHistory/${bookingId}`], {
+    enabled: !!bookingId
+  });
 
   return (
     <Modal

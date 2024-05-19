@@ -14,12 +14,16 @@ import B2CUserHistoryFlight from './Flight/B2CUserHistoryFlight';
 
 const ServiceID = 1;
 
-export default function B2CUserHistoryBookingListTable() {
+export default function B2CUserHistoryFlightBookingListTable() {
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
+  const [bookingId, setBookingId] = useState(null);
 
   const handleOpenUserDetailsModal = () => setOpen(true);
-  const handleCloseUserDetailsModal = () => setOpen(false);
+  const handleCloseUserDetailsModal = () => {
+    setOpen(false);
+    setBookingId(null);
+  };
 
   const bookingTabs = [
     {
@@ -155,8 +159,11 @@ export default function B2CUserHistoryBookingListTable() {
         return (
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="More User Info"
-            onClick={handleOpenUserDetailsModal}>
+            title="View Details"
+            onClick={() => {
+              handleOpenUserDetailsModal();
+              setBookingId(row?.id);
+            }}>
             <i className="fas fa-eye"></i>
           </button>
         );
@@ -207,6 +214,7 @@ export default function B2CUserHistoryBookingListTable() {
       <B2CUserHistoryFlight
         show={open}
         handleClose={handleCloseUserDetailsModal}
+        bookingId={bookingId}
       />
     </Fragment>
   );

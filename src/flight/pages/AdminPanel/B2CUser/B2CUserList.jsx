@@ -122,7 +122,7 @@ export default function B2CUserList() {
               className={`btn ${
                 row?.isActive ? 'btn-info' : 'btn-danger'
               } shadow btn-xs sharp me-1`}
-              title="Switch"
+              title="Status"
               onClick={() =>
                 statusMutationHandler({
                   userId: row?.id,
@@ -140,7 +140,7 @@ export default function B2CUserList() {
             {/* user history action */}
             <button
               className={`btn btn-secondary shadow btn-xs sharp`}
-              title="Switch"
+              title="History"
               onClick={() => navigate(`/b2c-user-list/${row?.id}`)}>
               <i className="fas fa-clock-rotate-left"></i>
             </button>

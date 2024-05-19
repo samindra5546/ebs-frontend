@@ -4,13 +4,13 @@ import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import crmAPI from '../../../../../crm/utilities/crmAPI';
-import B2CUserHistoryBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryBookingListTable';
+import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryFlightBookingListTable';
+import B2CUserHistoryGroupFareBookingListTable from '../../../../components/B2CUser/History/B2CUserHistoryGroupFareBookingListTable';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
-import codQueryClient from './../../../../../cashOnDelivery/helpers/codQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 
@@ -23,41 +23,26 @@ export default function B2CUserHistory() {
 
   const serviceList = {
     1: {
-      component: B2CUserHistoryBookingListTable,
+      component: B2CUserHistoryFlightBookingListTable,
       queryClient: flightQueryClient,
       title: 'Flight'
     },
     2: {
-      queryClient: flightQueryClient,
-      title: 'Tour'
-    },
-    3: {
-      queryClient: flightQueryClient,
-      title: 'Visa'
-    },
-    4: {
-      queryClient: flightQueryClient,
-      title: 'Travel Insurance'
-    },
-    5: {
+      component: B2CUserHistoryGroupFareBookingListTable,
       queryClient: groupFareQueryClient,
       title: 'Group Fare'
     },
-    6: {
+    3: {
       queryClient: greetingsQueryClient,
-      title: 'Meet and Greet'
+      title: 'Meet & Greet'
     },
-    7: {
+    4: {
       queryClient: flightQueryClient,
-      title: 'Hotel'
+      title: 'Tour'
     },
-    8: {
+    5: {
       queryClient: flightQueryClient,
-      title: 'Umrah'
-    },
-    9: {
-      queryClient: codQueryClient,
-      title: 'Cash on Delivery'
+      title: 'Visa'
     }
   };
 
@@ -123,7 +108,6 @@ export default function B2CUserHistory() {
             onSelect={(key) => {
               setCurretTabId(key);
               setFirstPage();
-              console.log(key, typeof key);
             }}>
             {serviceListForMap.map(([serviceId, service]) => {
               return (
