@@ -29,7 +29,7 @@ const {
   GetAllTransaction
 } = API;
 
-const {PPROCESS_TITLE_TXT, FISCAL_TXT} = BREADCRUMB_TEXT.pprocess;
+const { PPROCESS_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.pprocess;
 
 function FiscalYearClosing() {
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
@@ -131,7 +131,7 @@ function FiscalYearClosing() {
         isYearClosing: true
       };
 
-      const prePostingYearClosingResponse = await  accountingAxiosInstance.post(
+      const prePostingYearClosingResponse = await accountingAxiosInstance.post(
         POST_PREPOSTING_YEAR_CLOSING_API,
         inputData
       );
@@ -171,9 +171,9 @@ function FiscalYearClosing() {
           fiscalYearRefetch();
           setIsOpenVoucher(false);
           Swal.fire({
-            title: "Successful",
-            text: "Successfully saved data",
-            icon: "success"
+            title: 'Successful',
+            text: 'Successfully saved data',
+            icon: 'success'
           });
         } catch (error) {
           toast.error(ErrorResponseHandler(error));
@@ -245,26 +245,42 @@ function FiscalYearClosing() {
     }
   }
 
+  // useEffect(() => {
+  //   if (fiscaldata) {
+  //     const _fiscalYearId = fiscaldata?.data?.[0]?.id ?? 0;
+
+  //     if (_fiscalYearId > 0) {
+  //       setFiscalYearId(_fiscalYearId);
+  //       getFiscalYearData(_fiscalYearId);
+  //     } else {
+  //       setFiscalYearId(0);
+  //       setDisableFiscalYearBtn(true);
+  //     }
+  //   }
+  // }, [fiscaldata, fiscalYearId]);
+
   useEffect(() => {
     if (fiscaldata) {
       const _fiscalYearId = fiscaldata?.data?.[0]?.id ?? 0;
 
       if (_fiscalYearId > 0) {
         setFiscalYearId(_fiscalYearId);
-        getFiscalYearData(_fiscalYearId);
       } else {
         setFiscalYearId(0);
         setDisableFiscalYearBtn(true);
       }
     }
-  }, [fiscaldata, fiscalYearId]);
+  }, [fiscaldata]);
+
+  useEffect(() => {
+    if (fiscalYearId > 0) {
+      getFiscalYearData(fiscalYearId);
+    }
+  }, [fiscalYearId]);
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={FISCAL_TXT}
-        motherMenu={PPROCESS_TITLE_TXT}
-      />
+      <PageTitle activeMenu={FISCAL_TXT} motherMenu={PPROCESS_TITLE_TXT} />
 
       <div className="row">
         <div className="ool-lg-12">
@@ -395,3 +411,4 @@ function FiscalYearClosing() {
 }
 
 export default FiscalYearClosing;
+
