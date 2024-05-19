@@ -162,19 +162,19 @@ const MenuActionPermissionPage = () => {
   const crudNames = [
     {
       id: 1,
-      name: 'Create'
+      name: 'Congigure Quality Settings'
     },
     {
       id: 2,
-      name: 'Update'
+      name: 'Update Query'
     },
     {
-      id: 1,
-      name: 'Read'
+      id: 3,
+      name: 'View Important Contacts'
     },
     {
-      id: 1,
-      name: 'Delete'
+      id: 4,
+      name: 'Edit And Delete Evaluations'
     }
   ];
 
@@ -277,13 +277,13 @@ const MenuActionPermissionPage = () => {
           <h4 className="card-title">Menu Action Permission</h4>
         </div>
 
-        <div className="card-body px-4">
+        <div className="card-body py-4 mx-1">
           {menuStatic?.map((menu) => (
-            <div className="row mb-3 border-bottom" key={menu.menuId}>
-              <h4 className="m-0">{menu?.menuName}</h4>
+            <div className="row mb-3" key={menu.menuId}>
+              <h4 className="fw-bold m-0">{menu?.menuName}</h4>
               {crudNames.map((item) => (
                 <div key={item?.id} className="col-xl-3">
-                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-center">
+                  <div className="col-form-label d-flex gap-2 align-items-center">
                     <input
                       className="form-check-input mb-2"
                       type="checkbox"
