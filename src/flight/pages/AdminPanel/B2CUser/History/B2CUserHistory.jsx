@@ -8,7 +8,7 @@ import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
 import crmAPI from '../../../../../crm/utilities/crmAPI';
 import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import B2CUserHistoryDetailsModal from '../../../../components/B2CUser/History/B2CUserHistoryDetailsModal';
+// import B2CUserHistoryDetailsModal from '../../../../components/B2CUser/History/B2CUserHistoryDetailsModal';
 import { Tab, Tabs } from 'react-bootstrap';
 import {
   dateFormatter,

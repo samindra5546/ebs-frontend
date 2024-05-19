@@ -200,6 +200,9 @@ export default function B2CUserHistoryGreetings({
                     <div>
                       <hr className="my-1" />
                     </div>
+                    <h6 className="m-0">
+                      <u>Traveller 2:</u>
+                    </h6>
                   </td>
                 </tr>
                 <tr>
