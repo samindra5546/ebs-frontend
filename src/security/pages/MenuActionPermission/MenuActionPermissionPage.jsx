@@ -166,7 +166,23 @@ const MenuActionPermissionPage = () => {
     },
     {
       id: 2,
-      name: 'Update Query'
+      name: 'Update Query And Other Staff'
+    },
+    {
+      id: 3,
+      name: 'View Important Contacts'
+    },
+    {
+      id: 4,
+      name: 'Edit And Delete Evaluations'
+    },
+    {
+      id: 1,
+      name: 'Congigure Quality Settings'
+    },
+    {
+      id: 2,
+      name: 'Update Query And Other Staff'
     },
     {
       id: 3,
@@ -278,26 +294,29 @@ const MenuActionPermissionPage = () => {
         </div>
 
         <div className="card-body py-4 mx-1">
-          {menuStatic?.map((menu) => (
-            <div className="row mb-3" key={menu.menuId}>
-              <h4 className="fw-bold m-0">{menu?.menuName}</h4>
-              {crudNames.map((item) => (
-                <div key={item?.id} className="col-xl-3">
-                  <div className="col-form-label d-flex gap-2 align-items-center">
-                    <input
-                      className="form-check-input mb-2"
-                      type="checkbox"
-                      name="airlines-switch"
-                      id="airlines-switch"
-                      checked={true}
-                    />
-                    <label htmlFor="airlines-switch" className="mb-1">
-                      {item?.name}
-                    </label>
+          {menuStatic?.map((menu, index, { length }) => (
+            <Fragment key={menu.menuId}>
+              <div className="row mb-3">
+                <h4 className="fw-bold mx-0 pb-1">{menu?.menuName}</h4>
+                {crudNames.map((item) => (
+                  <div key={item?.id} className="col-xl-3">
+                    <div className="col-form-label d-flex gap-2 py-0 align-items-center">
+                      <input
+                        className="form-check-input mb-2"
+                        type="checkbox"
+                        name="airlines-switch"
+                        id="airlines-switch"
+                        checked={true}
+                      />
+                      <label htmlFor="airlines-switch" className="mb-1">
+                        {item?.name}
+                      </label>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+              {index !== length - 1 && <hr className="l-bg my-4" />}
+            </Fragment>
           ))}
         </div>
       </div>
