@@ -74,7 +74,11 @@ export const PackageCategorySetup = () => {
   //package category create schema
   const PackageCategorySchema = yup
     .object({
-      categoryName: yup.string().trim().required('Category name is required'),
+      categoryName: yup
+        .string()
+        .trim()
+        .max(200, "Category Name shouldn't be greater than 200 characters")
+        .required('Category name is required'),
       description: yup
         .string()
         .max(255, 'Category description must be less than 255 characters'),
@@ -436,4 +440,3 @@ export const PackageCategorySetup = () => {
     </Fragment>
   );
 };
-
