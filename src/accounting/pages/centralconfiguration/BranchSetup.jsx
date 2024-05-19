@@ -26,7 +26,8 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import useExcelDownload from '../../hooks/use-download-excel';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 
-const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
+const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const BranchSetup = () => {
   const [branchId, setBranchId] = useState('');
@@ -40,6 +41,7 @@ const BranchSetup = () => {
   const [allBranch, setAllBranch] = useState([]);
   const [searchlayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+  const [addBtn, setAddBtn] = useState(false);
 
   const [currency, setCurrency] = useState('');
 
@@ -166,11 +168,21 @@ const BranchSetup = () => {
       setValue('isActive', true);
     }
   };
+  const handleEdit = (item) => {
+    if (item?.baseCurrYn === true) {
+      setAddBtn(false);
+      setEdititem(null);
+    } else {
+      setAddBtn(true);
+      setEdititem(item);
+      setTitle(CRUD_ACTION_TYPE.UPDATE);
+    }
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: branchUpdateHandler,
+      handler: handleEdit,
       bgColor: 'btn-primary',
       tooltip: 'Edit'
     },
@@ -449,50 +461,50 @@ const BranchSetup = () => {
 
       <div className="row">
         <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <CommonCardHeader
-              title={BRANCH_LIST_TXT}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
-              // addbtn={addbtn}
-              disabledAdd={true}
-              handleExport={handleExport}
-              enableExport
-              disableAdd={true}
-              excelIsLoading={excelLoading}
-            />
-        
-
-            {/* Searching Component  ......................*/}
-            {searchlayout && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
-                refetch={refetch}
+          <div className="col-lg-12">
+            <div className="card">
+              <CommonCardHeader
+                title={BRANCH_LIST_TXT}
+                setSearchLayout={setSearchLayout}
+                searchlayout={searchlayout}
+                showfilter
+                // addbtn={addbtn}
+                disabledAdd={true}
+                handleExport={handleExport}
+                enableExport
+                disableAdd={true}
+                excelIsLoading={excelLoading}
               />
-            )}
 
-            <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={allBranch}
-                // isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {/* Searching Component  ......................*/}
+              {searchlayout && (
+                <CommonFilterFields
+                  fields={searchFields}
+                  getSearchFieldsValue={setSearchValues}
+                  refetch={refetch}
+                />
+              )}
+
+              <div className="card-body">
+                <CommonTable
+                  headings={headings}
+                  data={allBranch}
+                  // isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              </div>
             </div>
           </div>
         </div>
-      </div>
       </div>
     </Fragment>
   );
 };
 
 export default BranchSetup;
+
