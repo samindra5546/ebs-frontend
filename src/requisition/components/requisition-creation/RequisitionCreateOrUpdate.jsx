@@ -15,7 +15,7 @@ import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
-import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
+import { formatDateWithTime12H , getCurrentDateTime} from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
@@ -129,7 +129,7 @@ export default function RequisitionCreateOrUpdate({
             ]
           }
       : {
-          requisitionDate: formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           remarks: '',
           subject: '',
           department: '',
@@ -160,7 +160,7 @@ export default function RequisitionCreateOrUpdate({
             ]
           }
       : {
-          requisitionDate: formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           status: 1,
           requisitionDetails: [
             {
@@ -211,7 +211,7 @@ export default function RequisitionCreateOrUpdate({
         const requisitionInputDataUpdate = {
           id: parseInt(data?.id),
           requisitionCode: data?.requisitionCode,
-          requisitionDate: formatDate(data?.requisitionDate) || null,
+          requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -292,7 +292,7 @@ export default function RequisitionCreateOrUpdate({
     } else {
       try {
         const requisitionInputData = {
-          requisitionDate: data?.requisitionDate ?? formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
