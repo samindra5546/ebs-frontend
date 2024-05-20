@@ -82,7 +82,7 @@ const CurrencyRate = () => {
       key: 'rateForDate',
       render: (value) => {
         if (value) {
-          return formatDatewithTime(value);
+          return formatDateWithTime12H(value);
         }
       }
     },
