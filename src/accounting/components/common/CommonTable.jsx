@@ -46,31 +46,7 @@ const CommonTable = ({
     right: '0',
     zIndex: '1'
   };
-  const dateFormatter = (timestamp) => {
-    // Convert string to Date object
-    const dateObj = new Date(timestamp);
 
-    // Months array for formatting
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December'
-    ];
-
-    // Format the date
-    const formattedDate = `${dateObj.getDate()} ${months[dateObj.getMonth()]}, ${dateObj.getFullYear()}, T-${dateObj.getUTCHours()}:${dateObj.getUTCMinutes()}`;
-
-    return formattedDate;
-  };
   return (
     <Fragment>
       <Table
