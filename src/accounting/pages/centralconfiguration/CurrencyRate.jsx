@@ -2,7 +2,8 @@ import React, { Fragment, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   formatDatewithMonth,
-  formatDatewithTime
+  formatDatewithTime,
+  formatDateWithTime12H
 } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration';
@@ -76,7 +77,7 @@ const CurrencyRate = () => {
       key: 'rateForDate',
       render: (value) => {
         if (value) {
-          return formatDatewithTime(value);
+          return formatDateWithTime12H(value);
         }
       }
     },
