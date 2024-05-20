@@ -7,25 +7,24 @@ import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
 
-function CActionButton({action, index, item}) {
-  return (<CommonTooltip text={action?.tooltip}>
-    <button
-      key={index}
-      onClick={() => {
-        action?.handler(item);
-        scrollToTopOnAction();
-      }}
-      className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
-      style={{
-        backgroundColor: action?.bgColor
-      }} // Set the background color
-      disabled={
-        action?.disableHandler &&
-        action?.disableHandler(item)
-      }>
-      {action?.icon}
-    </button>
-  </CommonTooltip>)
+function CActionButton({ action, index, item }) {
+  return (
+    <CommonTooltip text={action?.tooltip}>
+      <button
+        key={index}
+        onClick={() => {
+          action?.handler(item);
+          scrollToTopOnAction();
+        }}
+        className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
+        style={{
+          backgroundColor: action?.bgColor
+        }} // Set the background color
+        disabled={action?.disableHandler && action?.disableHandler(item)}>
+        {action?.icon}
+      </button>
+    </CommonTooltip>
+  );
 }
 
 const CommonTable = ({
@@ -47,23 +46,31 @@ const CommonTable = ({
     right: '0',
     zIndex: '1'
   };
-const dateFormatter=(timestamp)=>{
+  const dateFormatter = (timestamp) => {
+    // Convert string to Date object
+    const dateObj = new Date(timestamp);
 
-  // Convert string to Date object
-  const dateObj = new Date(timestamp);
-  
-  // Months array for formatting
-  const months = [
-    "January", "February", "March", "April", "May", "June", "July", 
-    "August", "September", "October", "November", "December"
-  ];
-  
-  // Format the date
-  const formattedDate = `${dateObj.getDate()} ${months[dateObj.getMonth()]}, ${dateObj.getFullYear()}, T-${dateObj.getUTCHours()}:${dateObj.getUTCMinutes()}`;
-  
+    // Months array for formatting
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
 
-return formattedDate;
-}
+    // Format the date
+    const formattedDate = `${dateObj.getDate()} ${months[dateObj.getMonth()]}, ${dateObj.getFullYear()}, T-${dateObj.getUTCHours()}:${dateObj.getUTCMinutes()}`;
+
+    return formattedDate;
+  };
   return (
     <Fragment>
       <Table
@@ -107,7 +114,8 @@ return formattedDate;
                   <td>{(page - 1) * size + index + 1}</td>
                   {headings?.map((heading, colIndex) => (
                     <td key={colIndex} className={heading.className}>
-                      {heading.key=="rateForDate"?dateFormatter(item[heading.key])
+                      {heading.render
+                        ? heading.render(item[heading.key], item)
                         : item[heading.key]}
                     </td>
                   ))}
@@ -122,20 +130,26 @@ return formattedDate;
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
                           <Fragment key={index}>
-                            {checkPermission ? (action?.isShow && action?.isShow(item))
-                              ? <CActionButton
+                            {checkPermission ? (
+                              action?.isShow && action?.isShow(item) ? (
+                                <CActionButton
+                                  action={action}
+                                  index={index}
+                                  item={item}
+                                />
+                              ) : (
+                                <button
+                                  disabled
+                                  className="btn btn-xs sharp me-1"
+                                />
+                              )
+                            ) : (
+                              <CActionButton
                                 action={action}
                                 index={index}
                                 item={item}
-                              /> : <button
-                                disabled
-                                className='btn btn-xs sharp me-1'
                               />
-                              : <CActionButton
-                                action={action}
-                                index={index}
-                                item={item}
-                              />}
+                            )}
                           </Fragment>
                         ))}
                       </div>
