@@ -77,7 +77,7 @@ export const PackageCategorySetup = () => {
       categoryName: yup
         .string()
         .trim()
-        .max(200, "Category Name shouldn't be greater than 200 characters")
+        .max(20, "Category Name shouldn't be greater than 20 characters")
         .required('Category name is required'),
       description: yup
         .string()
