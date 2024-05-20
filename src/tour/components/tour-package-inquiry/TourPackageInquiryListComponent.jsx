@@ -476,7 +476,6 @@ const TourPackageInquiryListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-        
                   onChange={() => handleHajjUmrahMood(false)}
                   checked={!hajjUmrahPackage}
                   style={{ height: '20px', width: '20px' }}
@@ -516,7 +515,11 @@ const TourPackageInquiryListComponent = () => {
           isLoading={tourPackageInquiriesLoading}
           columns={tourPackageInquiryColumn}
           data={tourPackageInquiries?.data?.content}
-          title="Tour Package Inquiry List"
+          title={
+            hajjUmrahPackage
+              ? 'Hajj Package Inquiry List'
+              : 'Tour Package Inquiry List'
+          }
           serverPagination={true}
         />
 
