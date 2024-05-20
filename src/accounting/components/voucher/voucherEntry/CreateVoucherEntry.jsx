@@ -221,6 +221,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
   } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
+
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
@@ -289,29 +290,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       return;
     }
 
-    //adding validation check for cheque
-    // if (
-    //   data.voucherCategoryId === '7' ||
-    //   data.voucherCategoryId === '8' ||
-    //   data.voucherCategoryId === '9'
-    // )
-
-    if (bankVoucherCategoryCode) {
-      if (
-        !data.bankId ||
-        !data.bankBranchId ||
-        !data.banKAccountId ||
-        !data.party ||
-        !data.chequeNo ||
-        !data.chequeType ||
-        !data.passDate ||
-        !data.expireDate
-      ) {
-        toast.error('Error! Provide all the required data in cheque info');
-        setIsMutationLoading(false);
-        return;
-      }
-    }
+    // if (bankVoucherCategoryCode) {
+    //   if (
+    //     !data.bankId ||
+    //     !data.bankBranchId ||
+    //     !data.banKAccountId ||
+    //     !data.party ||
+    //     !data.chequeNo ||
+    //     !data.chequeType ||
+    //     !data.passDate ||
+    //     !data.expireDate
+    //   ) {
+    //     toast.error('Error! Provide all the required data in cheque info');
+    //     setIsMutationLoading(false);
+    //     return;
+    //   }
+    // }
 
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
       (item, index) => ({
@@ -736,11 +730,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     } else {
       return new Date();
     }
-
-    //? remove this after solve
-    // transectiondate?.data?.activeYearToDate
-    //                         ? new Date(transectiondate?.data?.activeYearToDate)
-    //                         : new Date()
   };
 
   // Function to check if a date is weekend
@@ -937,15 +926,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Party',
           name: 'party',
           type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true
+          placeholder: 'Enter Party Name'
+          // required: true
         },
         {
           label: 'Cheque Number',
           name: 'chequeNo',
           type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true
+          placeholder: 'Enter Cheque Number'
+          // required: true
         },
         {
           label: 'Cheque Type',
@@ -963,15 +952,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Cheque Pass Date',
           name: 'passDate',
           type: 'date',
-          placeholder: 'Enter Pass Date',
-          required: true
+          placeholder: 'Enter Pass Date'
+          // required: true
         },
         {
           label: 'Cheque Expired Date',
           name: 'expireDate',
           type: 'date',
-          placeholder: 'Enter Expired Date',
-          required: true
+          placeholder: 'Enter Expired Date'
+          // required: true
         }
       ]
     }
@@ -1657,7 +1646,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                         <Col lg={6} md={12} xs={12} className="mb-3">
                           <div className="row">
                             <div className="col-12 col-lg-4 col-xl-4">
-                              <Label label={field?.label} required />
+                              <Label label={field?.label} />
                             </div>
 
                             <div className="col-12 col-lg-8 col-xl-8">
