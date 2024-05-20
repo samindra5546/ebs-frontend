@@ -51,7 +51,12 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT, CURRENCY_RATE_LIST_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const {
+  CONFIG_TITLE_TXT,
+  CURRENCY_RATE_TXT,
+  CURRENCY_RATE_LIST_TXT,
+  CURRENCY_RATE_CREATE_TXT
+} = BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -98,7 +103,7 @@ const CurrencyRate = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
-  
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setEdititem('');
@@ -121,7 +126,6 @@ const CurrencyRate = () => {
       RateForDate: formatDatewithMonth(searchValues?.RateForDate)
     }
   );
-
   return (
     <Fragment>
       <PageTitle
@@ -184,3 +188,4 @@ const CurrencyRate = () => {
 };
 
 export default CurrencyRate;
+

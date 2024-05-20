@@ -185,7 +185,6 @@ const CurrencySetup = () => {
       type: 'text',
       placeholder: 'Enter Currency name'
     },
-
     {
       label: 'Base CUR',
       name: 'BaseCUR',
