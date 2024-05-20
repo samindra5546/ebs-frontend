@@ -1,25 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   prettyDateTime,
   timeFormatter
-} from '../../../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import B2CUserHistoryFlight from './Flight/B2CUserHistoryFlight';
+} from '../../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import CustomTable from '../../../Common/TableComponents/CustomTable';
+import TablePagination from '../../../Common/TableComponents/TablePagination';
+import B2CUserHistoryFlight from './B2CUserHistoryFlight';
 
 const ServiceID = 1;
 
-export default function B2CUserHistoryBookingListTable() {
+export default function B2CUserHistoryFlightBookingListTable() {
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
+  const [bookingId, setBookingId] = useState(null);
 
   const handleOpenUserDetailsModal = () => setOpen(true);
-  const handleCloseUserDetailsModal = () => setOpen(false);
+  const handleCloseUserDetailsModal = () => {
+    setOpen(false);
+    setBookingId(null);
+  };
 
   const bookingTabs = [
     {
@@ -155,8 +159,11 @@ export default function B2CUserHistoryBookingListTable() {
         return (
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="More User Info"
-            onClick={handleOpenUserDetailsModal}>
+            title="View Details"
+            onClick={() => {
+              handleOpenUserDetailsModal();
+              setBookingId(row?.id);
+            }}>
             <i className="fas fa-eye"></i>
           </button>
         );
@@ -207,6 +214,7 @@ export default function B2CUserHistoryBookingListTable() {
       <B2CUserHistoryFlight
         show={open}
         handleClose={handleCloseUserDetailsModal}
+        bookingId={bookingId}
       />
     </Fragment>
   );
