@@ -1,7 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
 import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
-import { Button, Col, Row, Table } from 'react-bootstrap';
+import {
+  Button,
+  Col,
+  Row,
+  Table,
+  Accordion,
+  AccordionItem,
+  AccordionBody,
+  AccordionHeader
+} from 'react-bootstrap';
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -18,7 +27,7 @@ import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnte
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from 'sweetalert2';
-
+import errorMessageHandler from '../../../hooks/errorMessageHandler';
 import styles from './CreateVoucherEntry.module.css';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
@@ -60,6 +69,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
+  const { data: { data: allGL } = {}, refetch: allGlRefetch } =
+    useGET(`${API.GlCode}?getAll=true`) ?? {};
+
+  //  console.log(allGL)
+
+  const allGlFiltered = allGL?.map((item) => ({ ...item }));
+
   const reqForAddCheque = async (data, trNo) => {
     const payload = {
       bankId: data?.bankId,
@@ -96,8 +112,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       ) {
         await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       }
-
-      // console.log(chequeAddResp);
     } catch (error) {
       axiosErrorHandler(error);
     }
@@ -207,15 +221,16 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           }
   });
 
+  const bankVoucherCategoryCode = ['BP', 'BR', 'BC'].includes(
+    selectedVoucherCategoryCode
+  );
+
   //bank dropdown
   const {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
-  } = useGET(
-    API.DROPDOWN_BANK,
-    {},
-    ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
-  );
+  } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
+
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
@@ -223,7 +238,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {},
     {},
-    ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+    bankVoucherCategoryCode
   );
 
   //account dropdown
@@ -234,7 +249,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     useGET(
       `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`,
       {},
-      ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+      bankVoucherCategoryCode
     ) ?? {};
 
   const { fields, append, remove } = useFieldArray({
@@ -246,33 +261,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const handleCloseModal = () => {
     setShowModal(false);
   };
-  const files=watch('files');
-  const fileChecks=(data)=>{
-     if(!files){
+
+  const files = watch('files');
+  const fileChecks = (data) => {
+    if (!files) {
       Swal.fire({
-        title: "Are you sure?",
-        text: "You have not uploaded any file yet",
-        icon: "warning",
+        title: 'Are you sure?',
+        text: 'You have not uploaded any file yet',
+        icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes,proceed"
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes,proceed'
       }).then((result) => {
         if (result.isConfirmed) {
-            _handleSubmit(data);
+          _handleSubmit(data);
         }
       });
-     }else{
+    } else {
       _handleSubmit(data);
-     }
-  }
+    }
+  };
+
   const _handleSubmit = async (data) => {
-  
     setIsMutationLoading(true);
 
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-      toast.error('Error! Total amount must be more than zero.');
+      toast.error('Total of Dr. or Cr. amount must be greater than zero');
       setIsMutationLoading(false);
       return;
     }
@@ -283,29 +299,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       return;
     }
 
-    //adding validation check for cheque
-    // if (
-    //   data.voucherCategoryId === '7' ||
-    //   data.voucherCategoryId === '8' ||
-    //   data.voucherCategoryId === '9'
-    // )
-    if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
-      console.log(data);
-      if (
-        !data.bankId ||
-        !data.bankBranchId ||
-        !data.banKAccountId ||
-        !data.party ||
-        !data.chequeNo ||
-        !data.chequeType ||
-        !data.passDate ||
-        !data.expireDate
-      ) {
-        toast.error('Error! Provide all the required data in cheque info');
-        setIsMutationLoading(false);
-        return;
-      }
-    }
+    // if (bankVoucherCategoryCode) {
+    //   if (
+    //     !data.bankId ||
+    //     !data.bankBranchId ||
+    //     !data.banKAccountId ||
+    //     !data.party ||
+    //     !data.chequeNo ||
+    //     !data.chequeType ||
+    //     !data.passDate ||
+    //     !data.expireDate
+    //   ) {
+    //     toast.error('Error! Provide all the required data in cheque info');
+    //     setIsMutationLoading(false);
+    //     return;
+    //   }
+    // }
 
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
       (item, index) => ({
@@ -321,6 +330,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         accountParticular: item?.accountParticular
       })
     );
+
     const payload = {
       ...data,
       totalAmount: total,
@@ -336,19 +346,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         payload
       );
 
+      //if bank info are given request to add cheque
       await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
 
+      //if no files are uploaded
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
           text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
+        }).then((res) => {
+          if (res.isConfirmed) navigate(voucher_list_route__path);
         });
-
-        setIsMutationLoading(false);
-        return;
       }
 
+      //if file upload then create or modify request
       if (voucherEntryResponse?.data?.data?.refNo) {
         // common form-data
         const formData = new FormData();
@@ -387,12 +399,14 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               title: voucherEntryResponse?.data?.message,
               text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
+            }).then((res) => {
+              if (res.isConfirmed) {
+                // reset();
+                // closebtn();
+                setIsMutationLoading(false);
+                navigate(voucher_list_route__path);
+              }
             });
-
-            reset();
-            closebtn();
-            setIsMutationLoading(false);
-            navigate(voucher_list_route__path);
           } catch (error) {
             setIsMutationLoading(false);
             axiosErrorHandler(error);
@@ -401,7 +415,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       }
     } catch (error) {
       setIsMutationLoading(false);
-      axiosErrorHandler(error);
+      errorMessageHandler(error);
     }
   };
 
@@ -431,6 +445,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   //     totalCrAmount: 0
   //   };
   // };
+
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -565,12 +580,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           accName: item?.accName,
           chartofAccountId: item?.chartofAccountId,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : null,
+            parseFloat(item?.drCrAmount) > 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
           crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : null,
+            parseFloat(item?.drCrAmount) < 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
           accountParticular: item?.accParticular,
-          currentAccTypeId:item?.currentAccTypeId,
-
+          currentAccTypeId: item?.currentAccTypeId
         }));
 
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
@@ -658,11 +676,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             drAmount:
               parseFloat(item?.drCrAmount) > 0
                 ? parseFloat(item?.drCrAmount)
-                : 0,
+                : '',
             crAmount:
               parseFloat(item?.drCrAmount) < 0
                 ? parseFloat(Math.abs(item?.drCrAmount))
-                : 0
+                : ''
           })
         )
       }),
@@ -721,11 +739,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     } else {
       return new Date();
     }
-
-    //? remove this after solve
-    // transectiondate?.data?.activeYearToDate
-    //                         ? new Date(transectiondate?.data?.activeYearToDate)
-    //                         : new Date()
   };
 
   // Function to check if a date is weekend
@@ -766,7 +779,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     value: voucherType?.id,
     code: voucherType?.code
   }));
-  
+
   const sections = [
     {
       id: 1,
@@ -781,7 +794,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           options: voucherCategoryType,
           dataLabel: 'label',
           dataValue: 'value',
-          required: false
+          required: true
         },
         {
           label: 'TXN No',
@@ -885,7 +898,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         }
       ]
     },
- 
+
     {
       id: 5,
       name: 'chequeInfo',
@@ -922,15 +935,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Party',
           name: 'party',
           type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true
+          placeholder: 'Enter Party Name'
+          // required: true
         },
         {
           label: 'Cheque Number',
           name: 'chequeNo',
           type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true
+          placeholder: 'Enter Cheque Number'
+          // required: true
         },
         {
           label: 'Cheque Type',
@@ -948,32 +961,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Cheque Pass Date',
           name: 'passDate',
           type: 'date',
-          placeholder: 'Enter Pass Date',
-          required: true
+          placeholder: 'Enter Pass Date'
+          // required: true
         },
         {
           label: 'Cheque Expired Date',
           name: 'expireDate',
           type: 'date',
-          placeholder: 'Enter Expired Date',
-          required: true
+          placeholder: 'Enter Expired Date'
+          // required: true
         }
       ]
     }
-
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
+
   const templateID = watch('template');
-  const extractAcronym=(inputString)=> {
-    const startIndex = inputString.lastIndexOf("(");
-    const endIndex = inputString.lastIndexOf(")");
-    
-    if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
-      return inputString.substring(startIndex + 1, endIndex).trim();
-    } else {
-      return null; // Parentheses not found or invalid format
-    }
-  }
+
+  // const extractAcronym = (inputString) => {
+  //   const startIndex = inputString.lastIndexOf('(');
+  //   const endIndex = inputString.lastIndexOf(')');
+
+  //   if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
+  //     return inputString.substring(startIndex + 1, endIndex).trim();
+  //   } else {
+  //     return null; // Parentheses not found or invalid format
+  //   }
+  // };
+
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
       const placeholder =
@@ -990,8 +1005,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       const filtered = voucherCategoryType?.filter(
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
-      const selectedVoucherCategoryCode = (filtered[0].code.toUpperCase());
-      
+      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
+
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
     }
   }, [watch('voucherCategoryId')]);
@@ -1011,14 +1026,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (section.id === 5) {
       // Show section with id 5 only if voucherCategoryId is 7, 8, or 9
       // return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
-      return ['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode);
+      return bankVoucherCategoryCode;
     }
     return true;
   });
-  const dynamicStyles = {
 
-    minWidth: templateID && '368px'
+  const dynamicStyles = {
+    minWidth: templateID && 'auto'
   };
+
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -1077,6 +1093,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
                             <div className="col-md-2 col-xxxl- p-0 ms-1">
                               <div className="position-relative">
+                                {/*  
                                 {templateId ? (
                                   item?.type === 'autocomplete' ? (
                                     <>
@@ -1084,9 +1101,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                         errors={errors}
                                         type={'autocomplete'}
                                         name={`transactionDetailsGlobals.${index}.accountNo`}
-                                        asyncOptionsUrl={
-                                          API.GlCode + '?glCode='
-                                        }
+                                        // asyncOptionsUrl={
+                                        //   API.GlCode + '?glCode='
+                                        // }
+                                        options={allGlFiltered}
                                         dataLabel="accountNo"
                                         dataValue="accountNo"
                                         control={control}
@@ -1128,7 +1146,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       errors={errors}
                                       type={'autocomplete'}
                                       name={`transactionDetailsGlobals.${index}.accountNo`}
-                                      asyncOptionsUrl={API.GlCode + '?glCode='}
+                                      // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                      options={allGlFiltered}
                                       dataLabel="accountNo"
                                       dataValue="accountNo"
                                       control={control}
@@ -1155,7 +1174,47 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       />
                                     </Button>
                                   </>
-                                )}
+                                )} */}
+
+                                <>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    name={`transactionDetailsGlobals.${index}.accountNo`}
+                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                    options={allGlFiltered}
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    control={control}
+                                    // inputDisable={true}
+                                    getSelectedValue={(obj) => {
+                                      obj
+                                        ? getSelectedValueGlName(
+                                            obj,
+                                            `transactionDetailsGlobals.${index}`
+                                          )
+                                        : setValue(
+                                            `transactionDetailsGlobals.${index}.accName`,
+                                            ''
+                                          );
+                                    }}
+                                    onPasteAutoFill
+                                  />
+                                  <Button
+                                    className="position-absolute top-0 p-2"
+                                    variant="outline-primary"
+                                    style={{ right: 0 }}>
+                                    <BiSearch
+                                      size={25}
+                                      onClick={() => {
+                                        setShowModal(true);
+                                        setModalName(
+                                          `transactionDetailsGlobals.${index}`
+                                        );
+                                      }}
+                                    />
+                                  </Button>
+                                </>
                               </div>
 
                               {/* current balance information */}
@@ -1385,8 +1444,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 drAmount: '',
                                 crAmount: '',
                                 accountParticular: '',
-                                chartofAccountId: 0,
-                                type: 'autocomplete'
+                                chartofAccountId: 0
+                                // type: 'autocomplete'
                               });
                             }}>
                             <MdAddCircle
@@ -1472,6 +1531,12 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                         field?.type === 'searchableDropdown'
                           ? 6
                           : 12
+                      }
+                      className={
+                        field?.type === 'attachments' ||
+                        field?.type === 'searchableDropdown'
+                          ? 'mt-3'
+                          : null
                       }
                       // lg={
                       //   field?.name === 'amountInWords'
@@ -1588,43 +1653,54 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               ) : item?.name === 'chequeInfo' ? (
-                <Row key={item?.name}>
-                  {item?.fields?.map((field) => (
-                    <Fragment key={field?.name}>
-                      {field?.name === 'bankId' ||
-                      field?.name === 'bankBranchId' ||
-                      field?.name === 'banKAccountId' ? (
-                        <Col lg={6} md={12} xs={12} className="mb-3">
-                          <div className="row">
-                            <div className="col-12 col-lg-4 col-xl-4">
-                              <Label label={field?.label} required />
-                            </div>
+                <Accordion>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5">
+                        Enter Cheque and Bank Details Here
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <Row key={item?.name} className="mt-3">
+                        {item?.fields?.map((field) => (
+                          <Fragment key={field?.name}>
+                            {field?.name === 'bankId' ||
+                            field?.name === 'bankBranchId' ||
+                            field?.name === 'banKAccountId' ? (
+                              <Col lg={6} md={12} xs={12} className="mb-3">
+                                <div className="row">
+                                  <div className="col-12 col-lg-4 col-xl-4">
+                                    <Label label={field?.label} />
+                                  </div>
 
-                            <div className="col-12 col-lg-8 col-xl-8">
-                              <AccReactSelectInputController
-                                control={control}
-                                options={field?.options}
-                                name={field?.name}
-                                // onInputChange={setTemplateId}
-                              />
-                            </div>
-                          </div>
-                        </Col>
-                      ) : (
-                        <Col lg={6} md={12} xs={12}>
-                          <CommonInputFields
-                            type={field?.type}
-                            name={field?.name}
-                            label={field?.label}
-                            errors={errors}
-                            control={control}
-                            {...field}
-                          />
-                        </Col>
-                      )}
-                    </Fragment>
-                  ))}
-                </Row>
+                                  <div className="col-12 col-lg-8 col-xl-8">
+                                    <AccReactSelectInputController
+                                      control={control}
+                                      options={field?.options}
+                                      name={field?.name}
+                                      // onInputChange={setTemplateId}
+                                    />
+                                  </div>
+                                </div>
+                              </Col>
+                            ) : (
+                              <Col lg={6} md={12} xs={12}>
+                                <CommonInputFields
+                                  type={field?.type}
+                                  name={field?.name}
+                                  label={field?.label}
+                                  errors={errors}
+                                  control={control}
+                                  {...field}
+                                />
+                              </Col>
+                            )}
+                          </Fragment>
+                        ))}
+                      </Row>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1670,13 +1746,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               {CLEAR}
             </button>
 
-            <button
+            {/* <button
               type="button"
               onClick={gotoVoucherList}
               className="btn btn-secondary mt-2"
               disabled={isMutationLoading}>
               Back
-            </button>
+            </button> */}
 
             <Button
               type="submit"

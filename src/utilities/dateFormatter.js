@@ -8,7 +8,7 @@ export const timeFormatter = (date) => {
   return !!date && moment(date?.slice(0, 19)).format('HH:mm');
 };
 
-export const prettyDateTime = (date, descriptive = false) => {
+export const prettyDateTime = (date, descriptive = false, withDay = false) => {
   if (!date) return '';
 
   // expects incoming date in this format: 2023-08-31 15:30:00
@@ -16,6 +16,10 @@ export const prettyDateTime = (date, descriptive = false) => {
 
   if (!momentDate.isValid()) {
     return '';
+  }
+
+  if (withDay) {
+    return momentDate.format('DD MMM, YYYY - HH:mm, ddd');
   }
 
   if (descriptive) {
@@ -82,7 +86,7 @@ export const formatDatewithTime = (date) => {
 };
 export const formatDateWithTime12H = (date) => {
   if (!date) return '';
-
   // Use the desired format string to format the date
-  return moment().format('LLL');
+  // return moment(date).format('LLL');
+  return moment.utc(date).format('DD MMM, YYYY hh:mm A');
 };
