@@ -11,9 +11,7 @@ import { useUserContext } from '../../context/UserProvider';
 import { API } from '../api/endpoints';
 import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
 import RequisitionReportsTable from './RequisitionReportsTable';
-import getDefinition, {
-  getMultipleDefinition
-} from '../helpers/pdfDocumentDefinition';
+import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -147,7 +145,7 @@ const RequisitionReports = () => {
             <div className="card-body">
               {allRequisitionData?.data ? (
                 <RequisitionReportsTable
-                  data={allRequisitionData?.data}
+                  data={allRequisitionData?.data ?? []}
                   dataLoading={loadingRequisionData}
                   page={page}
                   setPage={setPage}
