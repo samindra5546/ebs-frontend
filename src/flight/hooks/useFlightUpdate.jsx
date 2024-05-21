@@ -16,7 +16,8 @@ const useFlightUpdate = ({
           headers: {
             'Content-Type': isMultiPart
               ? 'multipart/form-data'
-              : 'application/json'
+              : 'application/json',
+            'X-Idempotency-Key': data?.id || ''
           }
         })
       ),

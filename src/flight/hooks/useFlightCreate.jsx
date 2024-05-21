@@ -10,7 +10,8 @@ const buildApiRequest = ({ endpoint, data, isMultiPart, useBodyAsParams }) => {
     payload = undefined;
   }
   const headers = {
-    'Content-Type': isMultiPart ? 'multipart/form-data' : 'application/json'
+    'Content-Type': isMultiPart ? 'multipart/form-data' : 'application/json',
+    'X-Idempotency-Key': data?.id || ''
   };
   return { apiEndpoint, payload, headers };
 };
