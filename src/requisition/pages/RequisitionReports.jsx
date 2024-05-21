@@ -31,6 +31,7 @@ const RequisitionReports = () => {
   const { userData } = useUserContext();
   const { id: userId, email: userEmail } = userData ?? {};
   const { REQUISITION_TITLE__TXT, REQUISITION_REPORTS_TXT } = BREADCRUMB_TEXT;
+
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
   const [searchValues, setSearchValues] = useState({
     CreatedDateFrom: getCurrentDate(new Date()),
@@ -40,6 +41,7 @@ const RequisitionReports = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchPage, setSearchPage] = useState(1);
+
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
@@ -58,9 +60,9 @@ const RequisitionReports = () => {
 
       return `&status=${searchStatus?.statusCode}`;
     }
-
     return `&CreatedBy=`;
   };
+
   const isSearching = useIsSearching(searchValues);
 
   const {
@@ -155,7 +157,7 @@ const RequisitionReports = () => {
               ) : (
                 <div className="alert alert-info" role="alert">
                   <p className="m-0 text-success text-center fs-5">
-                    Please filter to view <strong>transaction</strong> data
+                    Please filter to view <strong>requisition</strong> data
                   </p>
                 </div>
               )}
