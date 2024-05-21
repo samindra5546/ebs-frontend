@@ -321,6 +321,7 @@ export const PackageCategorySetup = () => {
                               className="form-check-input"
                               type="checkbox"
                               {...register('isApplicableForHajjUmrah')}
+                              disabled={!!packageCategoryId}
                             />
                             <label
                               htmlFor="isHajjUmrah"
