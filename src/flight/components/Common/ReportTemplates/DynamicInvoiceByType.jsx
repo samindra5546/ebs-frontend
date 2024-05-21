@@ -4,9 +4,24 @@ import { Suspense, forwardRef } from 'react';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 
 const CustomInvoice = lazy(() => import('./Invoices/CustomInvoice'));
-const RefundCreditNote = lazy(() => import('./Invoices/RefundCreditNote'));
-const ReissueInvoice = lazy(() => import('./Invoices/ReissueInvoice'));
-const TicketInvoice = lazy(() => import('./Invoices/TicketInvoice'));
+const TicketRefundInvoiceTemplate = lazy(
+  () =>
+    import(
+      '../../BookingAndTicket/Shared/InvoiceTemplates/TicketRefundInvoiceTemplate'
+    )
+);
+const TicketReIssueInvoiceTemplate = lazy(
+  () =>
+    import(
+      '../../BookingAndTicket/Shared/InvoiceTemplates/TicketReIssueInvoiceTemplate'
+    )
+);
+const TicketIssueInvoiceTemplate = lazy(
+  () =>
+    import(
+      '../../BookingAndTicket/Shared/InvoiceTemplates/TicketIssueInvoiceTemplate'
+    )
+);
 
 // Id	Name
 // 1	TicketIssue
@@ -14,19 +29,19 @@ const TicketInvoice = lazy(() => import('./Invoices/TicketInvoice'));
 // 3	CreditNote
 // 4	Custom
 
-const getApiEndpointByType = (type) => {
+const getApiEndpointByType = (type, bookingInvoiceId) => {
   switch (type) {
     case 1:
-      return '/api/AllTicket/GetTicketInvoiceInfoForReport';
+      return `/api/CustomerReport/GetBookingIssueInfo?InvoiceId=${bookingInvoiceId}`;
 
     case 2:
-      return '/api/AllTicket/GetReissueInvoiceInfoForReport';
+      return `/api/CustomerReport/GetBookingReIssueInfo?InvoiceId=${bookingInvoiceId}`;
 
     case 3:
-      return '/api/AllTicket/GetCancelledInvoiceInfoForReport';
+      return `/api/CustomerReport/GetBookingRefundInfo?InvoiceId=${bookingInvoiceId}`;
 
     case 4:
-      return '/api/AllTicket/GetCustomInvoiceInfoForReport';
+      return `/api/AllTicket/GetCustomInvoiceInfoForReport/${bookingInvoiceId}`;
 
     default:
       return '';
@@ -36,13 +51,13 @@ const getApiEndpointByType = (type) => {
 const getInvoiceByType = (type) => {
   switch (type) {
     case 1:
-      return TicketInvoice;
+      return TicketIssueInvoiceTemplate;
 
     case 2:
-      return ReissueInvoice;
+      return TicketReIssueInvoiceTemplate;
 
     case 3:
-      return RefundCreditNote;
+      return TicketRefundInvoiceTemplate;
 
     case 4:
       return CustomInvoice;
@@ -59,7 +74,7 @@ const DynamicInvoiceByType = (
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
-  } = useQuery([`${getApiEndpointByType(invoiceTypeId)}/${bookingInvoiceId}`], {
+  } = useQuery([getApiEndpointByType(invoiceTypeId, bookingInvoiceId)], {
     enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
   });
 
@@ -70,7 +85,9 @@ const DynamicInvoiceByType = (
       {invoiceDataLoading ? (
         <CustomLoading />
       ) : (
-        <div ref={ref}>{<InvoiceComponent invoiceData={invoiceData} />}</div>
+        <div ref={ref}>
+          <InvoiceComponent ticketData={invoiceData} />
+        </div>
       )}
     </Suspense>
   );

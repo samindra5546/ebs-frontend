@@ -184,7 +184,10 @@ const TopAirlines = () => {
     {
       name: 'isActive',
       label: 'Status',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
     },
     {
       name: 'image',

@@ -7,6 +7,19 @@ import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 const PaymentDetails = ({ control }) => {
   const bookingInfo = useWatch({ control });
 
+  const totalSupplierCost = !isNaN(bookingInfo?.totalSupplierCost)
+    ? BigInt(bookingInfo?.totalSupplierCost)
+    : 0;
+  const totalSellingPrice = !isNaN(bookingInfo?.totalSellingPrice)
+    ? BigInt(bookingInfo?.totalSellingPrice)
+    : 0;
+  const totalDiscount = !isNaN(bookingInfo?.totalDiscount)
+    ? BigInt(bookingInfo?.totalDiscount)
+    : 0;
+  const totalPaidAmount = !isNaN(bookingInfo?.totalPaidAmount)
+    ? BigInt(bookingInfo?.totalPaidAmount)
+    : 0;
+
   const formInputs = [
     {
       name: 'totalSupplierCost',
@@ -34,25 +47,19 @@ const PaymentDetails = ({ control }) => {
   const calculatedAmount = [
     {
       name: 'netInvoiceAmount',
-      value: bookingInfo?.totalSellingPrice - bookingInfo?.totalDiscount
+      value: totalSellingPrice - totalDiscount
     },
     {
       name: 'totalPaidAmount',
-      value: bookingInfo?.totalPaidAmount
+      value: totalPaidAmount
     },
     {
       name: 'totalDueAmount',
-      value:
-        bookingInfo?.totalSellingPrice -
-        bookingInfo?.totalDiscount -
-        bookingInfo?.totalPaidAmount
+      value: totalSellingPrice - totalDiscount - totalPaidAmount
     },
     {
       name: 'grossMargin',
-      value:
-        bookingInfo?.totalSellingPrice -
-        bookingInfo?.totalSupplierCost -
-        bookingInfo?.totalDiscount
+      value: totalSellingPrice - totalSupplierCost - totalDiscount
     }
   ];
 
@@ -90,6 +97,7 @@ const PaymentDetails = ({ control }) => {
 
       <div>
         {calculatedAmount.map(({ name, value }) => {
+          console.log(name + value);
           return (
             <div key={name} className="form-group my-2 row justify-content-end">
               <div className="col-lg-3">
@@ -102,7 +110,7 @@ const PaymentDetails = ({ control }) => {
                 <input
                   className="form-control"
                   id={`input-${name}`}
-                  value={value ?? ''}
+                  value={value?.toString() ?? ''}
                   onChange={() => {}}
                   readOnly
                 />

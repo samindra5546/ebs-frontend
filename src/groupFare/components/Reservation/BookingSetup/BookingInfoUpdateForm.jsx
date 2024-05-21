@@ -10,6 +10,7 @@ import {
 import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
+import CabinClassInformation from './Booking/CabinClassInformation';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
@@ -61,15 +62,25 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      cabinClassId: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .min(1, 'Cannot be less than 1.'),
+        .min(1, 'Cannot be less than 1.')
+        .test({
+          name: 'Travelers-equal-to-tickets',
+          message: 'Travelers must be equal to total tickets',
+          test: (value, schema) => {
+            const totalPassengers = value || 0;
+            const totalNumberOfTickets =
+              schema?.parent?.bookingClassDetails?.reduce(
+                (total, booking) => total + booking?.numberOfTickets || 0,
+                0
+              );
+
+            return totalNumberOfTickets === totalPassengers;
+          }
+        }),
       serviceDescription: yup
         .string()
         .max(2000, 'Service description cannot be more than 2000 characters')
@@ -83,47 +94,68 @@ const BookingInfoUpdateForm = ({
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       totalSupplierCost: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(1, 'Cannot be less than or equal to 0')
-        .max(
-          9999999999999999n,
-          'Total Supplier Cost can not more than 16 digit'
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
+        )
+        .test(
+          'minValue',
+          'Cannot be less than total supplier cost',
+          function (value) {
+            const totalSupplierCost = this.resolve(
+              yup.ref('totalSupplierCost')
+            );
+            return parseFloat(value) >= parseFloat(totalSupplierCost);
+          }
         ),
       totalSellingPrice: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(
-          yup.ref('totalSupplierCost'),
-          'Cannot be less than total supplier cost'
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
         )
-        .max(
-          9999999999999999n,
-          'Total Selling Price can not more than 16 digit'
+        .test(
+          'minValue',
+          'Cannot be less than total supplier cost',
+          function (value) {
+            const totalSupplierCost = this.resolve(
+              yup.ref('totalSupplierCost')
+            );
+            return parseFloat(value) >= parseFloat(totalSupplierCost);
+          }
         ),
       totalDiscount: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
+        .string()
         .required('The field cannot be left blank.')
-        .min(0, 'Cannot be less than 0')
+        .matches(/^\d+$/, 'The total selling price must contain only digits')
+        .test(
+          'len',
+          'Total Selling Price cannot be more than 16 digits',
+          (value) => value.length <= 16
+        )
         .test(
           'is-profitable',
           'Discount must be less than profit',
-          function (value, { parent }) {
+          function (value, { parent, createError }) {
             const profit =
-              (parent?.totalSellingPrice || 0) -
-              (parent?.totalSupplierCost || 0);
+              BigInt(parent?.totalSellingPrice || 0) -
+              BigInt(parent?.totalSupplierCost || 0);
 
-            if (value > profit) {
-              throw this.createError({
+            if (BigInt(value || 0) > profit) {
+              return createError({
                 path: 'totalDiscount',
-                message: `Discount must be less than or equal ${profit}`
+                message: `Discount must be less than or equal to ${profit?.toString()}`
               });
+            } else {
+              return true;
             }
-
-            return true;
           }
         ),
       bookingPassengers: yup
@@ -141,7 +173,41 @@ const BookingInfoUpdateForm = ({
             passportExpireDate: validateDate()
           })
         )
-        .min(1, 'Atleast one traveller information is required')
+        .min(1, 'Atleast one traveller information is required'),
+      bookingClassDetails: yup
+        .array()
+        .of(
+          yup.object({
+            cabinClassId: yup
+              .number('The field cannot be left blank.')
+              .typeError('The field cannot be left blank.')
+              .required('The field cannot be left blank.'),
+            numberOfTickets: yup
+              .number('The field cannot be left blank.')
+              .typeError('The field cannot be left blank.')
+              .required('The field cannot be left blank.')
+              .min(1, 'The number must be greater than 0.')
+          })
+        )
+        .min(1, 'Atleast one cabin class information is required')
+        .test({
+          name: 'is-duplicate-cabin-class',
+          message: 'No duplicate cabin class is allowed',
+          test: (value = [], schema) => {
+            const seen = new Set();
+            for (let i = 0; i < value.length; i++) {
+              const cabinClassId = value[i].cabinClassId || 0;
+              if (seen.has(cabinClassId)) {
+                return schema.createError({
+                  path: `bookingClassDetails.${i}.cabinClassId`,
+                  message: 'No duplicate cabin class is allowed'
+                });
+              }
+              seen.add(cabinClassId);
+            }
+            return true;
+          }
+        })
     })
     .required();
 
@@ -188,9 +254,18 @@ const BookingInfoUpdateForm = ({
       onSuccess: () => bookingInfoRefetch()
     });
 
-  const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
+  const onFormSubmit = ({
+    bookingPassengers = [],
+    bookingClassDetails = [],
+    ...payload
+  }) => {
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
+      bookingId: bookingInfo?.id
+    }));
+
+    payload['bookingClassDetails'] = bookingClassDetails.map((cabinClass) => ({
+      ...cabinClass,
       bookingId: bookingInfo?.id
     }));
 
@@ -216,6 +291,8 @@ const BookingInfoUpdateForm = ({
               />
               <hr />
               <BookingInfo control={control} onFormSubmit={onFormSubmit} />
+              <hr />
+              <CabinClassInformation control={control} />
               <hr />
               <PaymentDetails control={control} onFormSubmit={onFormSubmit} />
               <hr />

@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
 import PaymentAdvanceFilter from '../../../components/General/Payment/PaymentAdvanceFilter';
 import PaymentEmailModal from '../../../components/General/Payment/PaymentEmailModal';
 import PaymentReceivedAllTable from '../../../components/General/Payment/PaymentReceivedAllTable';
@@ -12,7 +11,7 @@ import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
 
 const PaymentReceivedAll = () => {
-  const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
   const [queryFilters, setQueryFilters] = useState('');
@@ -90,8 +89,13 @@ const PaymentReceivedAll = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: usersData,
-        isClearable: true
+        isClearable: true,
+        isMulti: true
       }
+    },
+    {
+      name: 'BookingOrRequestID',
+      label: 'Booking/Request ID'
     }
   ];
 
@@ -101,7 +105,7 @@ const PaymentReceivedAll = () => {
     refetch: refetchPaymentReceivedAll
   } = useQuery(
     [
-      `/api/PaymentReceive/GetPaymentDetails?BookingOrRequestID=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      `/api/PaymentReceive/GetPaymentDetails?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       enabled: !!queryFilters,
@@ -133,7 +137,6 @@ const PaymentReceivedAll = () => {
     downloadExcelCsvFile({
       payload: {
         ...finalObject,
-        BookingOrRequestID: searchParam,
         type: downloadType
       },
       apiEndoint: '/api/Report/GetPaymentReceiveDetailsReportNExport',
@@ -151,9 +154,6 @@ const PaymentReceivedAll = () => {
           <div className="card">
             <div className="card-header flex-wrap">
               <h4 className="card-title">Payment Received All</h4>
-              <div className="d-flex gap-2 align-items-center ">
-                <TableSearchBar placeholderText={'Enter booking/Request id'} />
-              </div>
             </div>
             <div className="card-body">
               <PaymentAdvanceFilter
@@ -162,6 +162,7 @@ const PaymentReceivedAll = () => {
                 reportDonwloadhandler={reportDonwloadhandler}
               />
             </div>
+
             {paymentReceivedAllData?.data && queryFilters && (
               <div className="card-body">
                 <PaymentReceivedAllTable
@@ -177,10 +178,6 @@ const PaymentReceivedAll = () => {
                 />
               </div>
             )}
-
-            {/* <div className="card-body table-container"> */}
-
-            {/* </div> */}
           </div>
         </div>
       </div>

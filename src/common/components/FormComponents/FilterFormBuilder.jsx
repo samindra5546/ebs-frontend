@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -5,16 +6,28 @@ import useUrlPagination from '../../hooks/useUrlPagination';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
-  searchFields = [],
   show = false,
+  searchFields = [],
   setQueryFilters = () => {},
-  defaultValues = {}
+  defaultValues = {},
+  filterButtonText = 'Filter',
+  disableButtons = false,
+  validationSchema = null,
+  submitActionButtons = [
+    {
+      title: filterButtonText,
+      className: 'btn btn-primary px-3'
+    }
+  ]
 }) => {
   if (!searchFields?.length) {
     return;
   }
 
-  const { control, handleSubmit, reset, setValue } = useForm();
+  const { control, handleSubmit, reset, setValue } = useForm({
+    resolver: validationSchema ? yupResolver(validationSchema) : null
+  });
+
   const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data) => {
@@ -28,7 +41,7 @@ const FilterFormBuilder = ({
   };
 
   const onFormReset = () => {
-    reset();
+    reset(defaultValues);
     setQueryFilters('');
   };
 
@@ -41,7 +54,7 @@ const FilterFormBuilder = ({
   }, []);
 
   useEffect(() => {
-    !show && reset();
+    !show && onFormReset();
   }, [show]);
 
   return (
@@ -54,6 +67,7 @@ const FilterFormBuilder = ({
               ({
                 name = '',
                 label = '',
+                required = false,
                 controller: InputController = TextInputController,
                 inputProps = {}
               }) => (
@@ -61,6 +75,11 @@ const FilterFormBuilder = ({
                   <div>
                     <label className="fs-5" htmlFor={`input-${name}`}>
                       {`${label || convertToTitleCase(name)}:`}
+                      {required ? (
+                        <span className="text-danger ms-1">*</span>
+                      ) : (
+                        ''
+                      )}
                     </label>
                   </div>
                   <div>
@@ -76,17 +95,22 @@ const FilterFormBuilder = ({
           </div>
 
           <div className="form-group my-2">
-            <button
-              type="submit"
-              className="btn btn-primary px-3"
-              //   disabled={isLoading}
-            >
-              Filter
-            </button>
+            {submitActionButtons?.map(({ title, className, name, icon }) => (
+              <button
+                key={title}
+                type="submit"
+                name={name}
+                className={`${className} me-2`}
+                disabled={disableButtons}>
+                {icon}
+                {title}
+              </button>
+            ))}
             <button
               type="button"
+              disabled={disableButtons}
               onClick={onFormReset}
-              className="btn btn-danger ms-2 px-3">
+              className="btn btn-danger px-3">
               Reset
             </button>
           </div>
@@ -97,4 +121,3 @@ const FilterFormBuilder = ({
 };
 
 export default FilterFormBuilder;
-

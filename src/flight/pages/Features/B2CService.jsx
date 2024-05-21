@@ -298,9 +298,7 @@ const B2CService = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`,
-        aspectRatio:
-          B2CServiceBannerImageUrlWidth / B2CServiceBannerImageUrlHeight
+        recommendation: `(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`
       }
     },
     {
@@ -309,9 +307,7 @@ const B2CService = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`,
-        aspectRatio:
-          B2CServiceIconUrlImageUrlWidth / B2CServiceIconUrlImageUrlHeight
+        recommendation: `(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`
       }
     },
     {
@@ -320,9 +316,7 @@ const B2CService = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`,
-        aspectRatio:
-          B2CServiceFeaturedImageUrlWidth / B2CServiceFeaturedImageUrlHeight
+        recommendation: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`
       }
     }
   ];
