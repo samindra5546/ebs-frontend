@@ -22,6 +22,9 @@ export const API = {
   GET_REQUISITION_PRIORITY_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPriority`,
   GET_REQUISITION_REPORT: `${REQUISITION__BASE_API_URL}/RequisitionReport`,
 
+  GET_APPROVER_USERS: `${ApiPrefix}/ApproverUser/GetDropdownForApprovers`,
+  GET_NOTIFY_TO_USERS: `${ApiPrefix}/ApproverUser/GetDropdownForNotifiers`,
+
   // CRUD
   // -- create
   // create new

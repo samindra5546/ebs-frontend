@@ -17,7 +17,8 @@ const ManualRefund = () => {
 
   const {
     data: { data: bookingData = {} } = {},
-    isLoading: isBookingDataLoading
+    isLoading: isBookingDataLoading,
+    refetch: refetchBookingData
   } = useQuery(
     [
       `/api/ManualRefund/GetBookingInfoForRefund?ServiceId=${serviceId}&BookingOrRequestID=${bookingId}`
@@ -50,6 +51,7 @@ const ManualRefund = () => {
         <div className="card-header d-block pb-0">
           <h4 className="card-title">Manual Refund</h4>
           <BookingSearchForm
+            clearBookingService={clearBookingServiceIds}
             setServiceId={setServiceId}
             setBookingId={setBookingId}
             disableActions={bookingId && isBookingDataLoading}
@@ -60,20 +62,22 @@ const ManualRefund = () => {
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Manual Refund Details</h4>
+      {!bookingData?.refundAmount && (
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Manual Refund Details</h4>
+          </div>
+          <div className="card-body">
+            <ManualRefundSubmission
+              serviceId={serviceId}
+              bookingOrRequestID={bookingId}
+              successCallback={refetchBookingData}
+              disableActions={!bookingId || !bookingData?.id}
+              maxRefundAmount={bookingData?.receiveAmount}
+            />
+          </div>
         </div>
-        <div className="card-body">
-          <ManualRefundSubmission
-            serviceId={serviceId}
-            bookingOrRequestID={bookingId}
-            successCallback={clearBookingServiceIds}
-            disableActions={!bookingId || !bookingData?.id}
-            maxRefundAmount={bookingData?.receiveAmount}
-          />
-        </div>
-      </div>
+      )}
     </>
   );
 };

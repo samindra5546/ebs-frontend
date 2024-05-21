@@ -2,7 +2,8 @@ import React, { Fragment, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   formatDatewithMonth,
-  formatDatewithTime
+  formatDatewithTime,
+  formatDateWithTime12H
 } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration';
@@ -50,7 +51,12 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT, CURRENCY_RATE_LIST_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const {
+  CONFIG_TITLE_TXT,
+  CURRENCY_RATE_TXT,
+  CURRENCY_RATE_LIST_TXT,
+  CURRENCY_RATE_CREATE_TXT
+} = BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -76,13 +82,14 @@ const CurrencyRate = () => {
       key: 'rateForDate',
       render: (value) => {
         if (value) {
-          return formatDatewithTime(value);
+          return formatDateWithTime12H(value);
         }
       }
     },
     { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
     { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' }
   ];
+
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const currencyexport = API.CurrencyRateExport;
 
@@ -96,6 +103,7 @@ const CurrencyRate = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setEdititem('');
@@ -118,7 +126,6 @@ const CurrencyRate = () => {
       RateForDate: formatDatewithMonth(searchValues?.RateForDate)
     }
   );
-
   return (
     <Fragment>
       <PageTitle
@@ -181,3 +188,4 @@ const CurrencyRate = () => {
 };
 
 export default CurrencyRate;
+

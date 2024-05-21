@@ -1,4 +1,4 @@
-import { dateFormatter } from '../../utilities/dateFormatter';
+import { formatDateWithTime12H, formatDatewithMonth } from '../../utilities/dateFormatter';
 
 const htmlToText = (html) => {
   const doc = new DOMParser().parseFromString(html ?? '', 'text/html');
@@ -62,7 +62,7 @@ const getDefinition = (apiData) => {
     },
     {},
     {
-      text: 'Amount',
+      text: 'Total Price',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -126,43 +126,97 @@ const getDefinition = (apiData) => {
     ) ?? [];
 
   // requisition approvers
-  const approverColumns = [
+  // const approverColumns = [
+  //   {
+  //     text: 'SL',
+  //     bold: true,
+  //     alignment: 'center',
+  //     color: '#fff',
+  //     colSpan: 1,
+  //     fillColor: '#9568ff',
+  //     border: [false, false, false, false]
+  //   },
+  //   {
+  //     text: 'Approver Name',
+  //     bold: true,
+  //     alignment: 'center',
+  //     color: '#fff',
+  //     colSpan: 5,
+  //     fillColor: '#9568ff',
+  //     border: [false, false, false, false]
+  //   },
+  //   {},
+  //   {},
+  //   {},
+  //   {},
+  //   {
+  //     text: 'Approver Mail',
+  //     bold: true,
+  //     alignment: 'center',
+  //     color: '#fff',
+  //     colSpan: 4,
+  //     fillColor: '#9568ff',
+  //     border: [false, false, false, false]
+  //   },
+  //   {},
+  //   {},
+  //   {},
+  //   {
+  //     text: 'App. Status',
+  //     bold: true,
+  //     alignment: 'center',
+  //     color: '#fff',
+  //     colSpan: 2,
+  //     fillColor: '#9568ff',
+  //     border: [false, false, false, false]
+  //   },
+  //   {}
+  // ];
+
+  // const approverRows =
+  //   dataArr?.requisitionApproverRemarks?.map(
+  //     ({ approverName, approverMail, approverStatusName }, index) => [
+  //       {
+  //         text: index + 1,
+  //         colSpan: 1
+  //       },
+  //       {
+  //         text: approverName ?? '',
+  //         colSpan: 5
+  //       },
+  //       {},
+  //       {},
+  //       {},
+  //       {},
+  //       {
+  //         text: approverMail ?? '',
+  //         colSpan: 4
+  //       },
+  //       {},
+  //       {},
+  //       {},
+  //       {
+  //         text: approverStatusName ?? '',
+  //         colSpan: 2
+  //       },
+  //       {}
+  //     ]
+  //   ) ?? [];
+
+  // requisition approvers remarks
+
+  const approverRemarksColumns = [
+    // {
+    //   text: 'SL',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   colSpan: 1,
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
     {
-      text: 'SL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      colSpan: 1,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Approver Name',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      colSpan: 5,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {},
-    {},
-    {},
-    {},
-    {
-      text: 'Approver Mail',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      colSpan: 4,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {},
-    {},
-    {},
-    {
-      text: 'App. Status',
+      text: 'Review Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -170,52 +224,20 @@ const getDefinition = (apiData) => {
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    {}
-  ];
-
-  const approverRows =
-    dataArr?.requisitionApprovers?.map(
-      ({ approverName, approverMail, approverStatusName }, index) => [
-        {
-          text: index + 1,
-          colSpan: 1
-        },
-        {
-          text: approverName ?? '',
-          colSpan: 5
-        },
-        {},
-        {},
-        {},
-        {},
-        {
-          text: approverMail ?? '',
-          colSpan: 4
-        },
-        {},
-        {},
-        {},
-        {
-          text: approverStatusName ?? '',
-          colSpan: 2
-        },
-        {}
-      ]
-    ) ?? [];
-
-  // requisition approvers remarks
-  const approverRemarksColumns = [
+    {},
     {
-      text: 'SL',
+      text: 'Name',
       bold: true,
       alignment: 'center',
       color: '#fff',
-      colSpan: 1,
+      colSpan: 3,
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
+    {},
+    {},
     {
-      text: 'Review Date',
+      text: 'Mail',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -229,54 +251,67 @@ const getDefinition = (apiData) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      colSpan: 5,
+      colSpan: 3,
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    {},
-    {},
     {},
     {},
     {
-      text: 'Review Given By',
+      text: 'Status',
       bold: true,
       alignment: 'center',
       color: '#fff',
-      colSpan: 4,
+      colSpan: 2,
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    {},
-    {},
     {}
   ];
 
   const approverRemarksRows =
     dataArr?.requisitionApproverRemarks?.map(
-      ({ approverRemarks, createdUser, createdDate }, index) => [
+      (
         {
-          text: index + 1,
-          colSpan: 1
+          approverRemarks,
+          approverName,
+          createdDate,
+          approverMail,
+          approverStatusName
         },
+        index
+      ) => [
+        // {
+        //   text: index + 1,
+        //   colSpan: 1
+        // },
         {
-          text: dateFormatter(createdDate) ?? '',
+          text: formatDateWithTime12H(createdDate) ?? '',
+          colSpan: 2
+        },
+        {},
+        {
+          text: approverName ?? '',
+          colSpan: 3
+        },
+        {},
+        {},
+        {
+          text: approverMail ?? '',
           colSpan: 2
         },
         {},
         {
           text: approverRemarks ?? '',
-          colSpan: 5
+          colSpan: 3
         },
-        {},
-        {},
         {},
         {},
         {
-          text: createdUser ?? '',
-          colSpan: 4
+          text: approverStatusName ?? '',
+          colSpan: 2,
+          alignment: 'center'
         },
-        {},
-        {},
         {}
       ]
     ) ?? [];
@@ -284,20 +319,7 @@ const getDefinition = (apiData) => {
   const headerSection = {
     fontSize: 8,
     table: {
-      widths: [
-        '*',
-        '*',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        '*',
-        '*',
-        'auto',
-        'auto',
-        'auto',
-        'auto'
-      ],
+      widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
       body: [
         [
           {
@@ -343,7 +365,7 @@ const getDefinition = (apiData) => {
           },
           {},
           {
-            text: dateFormatter(dataArr?.requisitionDate) ?? '',
+            text: formatDateWithTime12H(dataArr?.requisitionDate) ?? '',
             alignment: 'center',
             colSpan: 4
           },
@@ -415,7 +437,7 @@ const getDefinition = (apiData) => {
           },
           {},
           {
-            text: dateFormatter(dataArr?.requiredDate) ?? '',
+            text: formatDatewithMonth(dataArr?.requiredDate) ?? '',
             alignment: 'center',
             colSpan: 4
           },
@@ -439,7 +461,7 @@ const getDefinition = (apiData) => {
         ],
         [
           {
-            text: `Approve By`,
+            text: `Approved By`,
             alignment: 'left',
             colSpan: 2
           },
@@ -538,14 +560,14 @@ const getDefinition = (apiData) => {
       fontSize: 8,
       table: {
         headerRows: 1,
-        widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'],
+        widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
         body:
           dataArr?.requisitionDetails?.length > 0
             ? [
                 itemColumns,
                 ...itemRows,
                 [
-                  { text: 'Total Amount:', colSpan: 9, alignment: 'right' },
+                  { text: 'Grand Total:', colSpan: 9, alignment: 'right' },
                   {},
                   {},
                   {},
@@ -580,34 +602,34 @@ const getDefinition = (apiData) => {
     }
   ];
 
-  const approversSection = [
-    { text: '.', color: '#fff' },
-    { text: '# Requisition Approvers Details', color: '#374557' },
-    {
-      fontSize: 8,
-      table: {
-        headerRows: 1,
-        widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'],
-        body:
-          dataArr?.requisitionApprovers?.length > 0
-            ? [approverColumns, ...approverRows]
-            : [[]]
-      },
-      layout: {
-        hLineColor: 'gray',
-        vLineColor: 'gray'
-      }
-    }
-  ];
+  // const approversSection = [
+  //   { text: '.', color: '#fff' },
+  //   { text: '# Requisition Approvers Details', color: '#374557' },
+  //   {
+  //     fontSize: 8,
+  //     table: {
+  //       headerRows: 1,
+  //       widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'],
+  //       body:
+  //         dataArr?.requisitionApproverRemarks?.length > 0
+  //           ? [approverColumns, ...approverRows]
+  //           : [[]]
+  //     },
+  //     layout: {
+  //       hLineColor: 'gray',
+  //       vLineColor: 'gray'
+  //     }
+  //   }
+  // ];
 
   const remarksSection = [
     { text: '.', color: '#fff' },
     { text: '# Remarks List', color: '#374557' },
     {
-      fontSize: 8,
+      fontSize: 7,
       table: {
         headerRows: 1,
-        widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'],
+        widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
         body:
           dataArr?.requisitionApproverRemarks?.length > 0
             ? [approverRemarksColumns, ...approverRemarksRows]
@@ -623,7 +645,7 @@ const getDefinition = (apiData) => {
   let dynamicContent = [
     headerSection,
     ...(dataArr?.requisitionDetails?.length > 0 ? itemSection : []),
-    ...(dataArr?.requisitionApprovers?.length > 0 ? approversSection : []),
+    // ...(dataArr?.requisitionApproverRemarks?.length > 0 ? approversSection : []),
     ...(dataArr?.requisitionApproverRemarks?.length > 0 ? remarksSection : [])
   ];
 
@@ -632,8 +654,8 @@ const getDefinition = (apiData) => {
     styles: {
       header: {
         fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
+        bold: true
+        // margin: [5, 10, 5, 10]
       }
     },
     content: dynamicContent,
@@ -651,8 +673,8 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
     styles: {
       header: {
         fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
+        bold: true
+        // margin: [5, 10, 5, 10]
       }
     },
     content: allItems?.map((item) => {
@@ -702,7 +724,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
         },
         {},
         {
-          text: 'Amount',
+          text: 'Total Price',
           bold: true,
           alignment: 'center',
           color: '#fff',
@@ -773,23 +795,122 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           ]
         ) ?? [];
 
+      // remarks
+      const approverRemarksColumns = [
+        // {
+        //   text: 'SL',
+        //   bold: true,
+        //   alignment: 'center',
+        //   color: '#fff',
+        //   colSpan: 1,
+        //   fillColor: '#9568ff',
+        //   border: [false, false, false, false]
+        // },
+        {
+          text: 'Review Date',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 2,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {
+          text: 'Name',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 3,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {},
+        {
+          text: 'Mail',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 2,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {
+          text: 'Remarks',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 3,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {},
+        {},
+        {
+          text: 'Status',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 2,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {}
+      ];
+
+      const approverRemarksRows =
+        dataArr?.requisitionApproverRemarks?.map(
+          (
+            {
+              approverRemarks,
+              approverName,
+              createdDate,
+              approverMail,
+              approverStatusName
+            },
+            index
+          ) => [
+            // {
+            //   text: index + 1,
+            //   colSpan: 1
+            // },
+            {
+              text: formatDateWithTime12H(createdDate) ?? '',
+              colSpan: 2
+            },
+            {},
+            {
+              text: approverName ?? '',
+              colSpan: 3
+            },
+            {},
+            {},
+            {
+              text: approverMail ?? '',
+              colSpan: 2
+            },
+            {},
+            {
+              text: approverRemarks ?? '',
+              colSpan: 3
+            },
+            {},
+            {},
+            {
+              text: approverStatusName ?? '',
+              colSpan: 2,
+              alignment: 'center'
+            },
+            {}
+          ]
+        ) ?? [];
+
       const headerSection = {
         fontSize: 8,
         table: {
-          widths: [
-            '*',
-            '*',
-            'auto',
-            'auto',
-            'auto',
-            'auto',
-            '*',
-            '*',
-            'auto',
-            'auto',
-            'auto',
-            'auto'
-          ],
+          widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
           body: [
             [
               {
@@ -835,7 +956,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               },
               {},
               {
-                text: dateFormatter(dataArr?.requisitionDate) ?? '',
+                text: formatDateWithTime12H(dataArr?.requisitionDate) ?? '',
                 alignment: 'center',
                 colSpan: 4
               },
@@ -907,7 +1028,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               },
               {},
               {
-                text: dateFormatter(dataArr?.requiredDate) ?? '',
+                text: formatDatewithMonth(dataArr?.requiredDate) ?? '',
                 alignment: 'center',
                 colSpan: 4
               },
@@ -931,7 +1052,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             ],
             [
               {
-                text: `Approve By`,
+                text: `Approved By`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -1030,27 +1151,14 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*'
-            ],
+            widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
             body:
               dataArr?.requisitionDetails?.length > 0
                 ? [
                     itemColumns,
                     ...itemRows,
                     [
-                      { text: 'Total Amount:', colSpan: 9, alignment: 'right' },
+                      { text: 'Grand Total:', colSpan: 9, alignment: 'right' },
                       {},
                       {},
                       {},
@@ -1078,6 +1186,26 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                   ]
                 : [[]]
           },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+          }
+        }
+      ];
+
+      const remarksSection = [
+        { text: '.', color: '#fff' },
+        { text: '# Remarks List', color: '#374557' },
+        {
+          fontSize: 7,
+          table: {
+            headerRows: 1,
+            widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
+            body:
+              dataArr?.requisitionApproverRemarks?.length > 0
+                ? [approverRemarksColumns, ...approverRemarksRows]
+                : [[]]
+          },
           pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid',
           layout: {
             hLineColor: 'gray',
@@ -1090,15 +1218,10 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
         headerSection,
         ...(dataArr?.requisitionDetails?.length > 0
           ? itemSection
-          : [
-              { text: '.', color: '#fff' },
-              {
-                text: 'No data',
-                color: '#374557',
-                alignment: 'center',
-                pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid'
-              }
-            ]),
+          : [{ text: '.', color: '#fff' }]),
+        ...(dataArr?.requisitionApproverRemarks?.length > 0
+          ? remarksSection
+          : [{ text: '.', color: '#fff' }]),
         { text: '.', color: '#fff' },
         { text: '.', color: '#fff' },
         { text: '.', color: '#fff' }

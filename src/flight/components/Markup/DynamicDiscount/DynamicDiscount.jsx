@@ -6,12 +6,15 @@ import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
+import flightAPI from '../../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
 import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 import DynamicDiscountInputExtras from './DynamicDiscountInputExtras';
 import DynamicDiscountTable from './DynamicDiscountTable';
 
@@ -193,26 +196,25 @@ const DynamicDiscount = () => {
     resolver: yupResolver(dynamicDiscountSchemaWithDates)
   });
 
-  const setFormValues = () => {
+  const setFormValues = (data) => {
+    const newFormValues = data ?? dynamicDiscountForUpdate;
     setActiveFields({
-      'airlines-switch': Boolean(
-        dynamicDiscountForUpdate?.airlineFlag !== 'None'
-      ),
+      'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
       'airport-switch': Boolean(
-        dynamicDiscountForUpdate?.originAirportFlag !== 'None' ||
-          dynamicDiscountForUpdate?.destinationAirportFlag !== 'None'
+        newFormValues?.originAirportFlag !== 'None' ||
+          newFormValues?.destinationAirportFlag !== 'None'
       ),
       'city-switch': Boolean(
-        dynamicDiscountForUpdate?.originCityFlag !== 'None' ||
-          dynamicDiscountForUpdate?.destinationCityFlag !== 'None'
+        newFormValues?.originCityFlag !== 'None' ||
+          newFormValues?.destinationCityFlag !== 'None'
       ),
       'country-switch': Boolean(
-        dynamicDiscountForUpdate?.originCountryFlag !== 'None' ||
-          dynamicDiscountForUpdate?.destinationCountryFlag !== 'None'
+        newFormValues?.originCountryFlag !== 'None' ||
+          newFormValues?.destinationCountryFlag !== 'None'
       )
     });
 
-    Object.entries(dynamicDiscountForUpdate).forEach(([key, value]) => {
+    Object.entries(newFormValues).forEach(([key, value]) => {
       setValue(key, value);
     });
 
@@ -262,6 +264,29 @@ const DynamicDiscount = () => {
       setDiscountForUpdateId(null);
     } else {
       setFormValues();
+    }
+  };
+
+  // duplicate
+  const handleDuplicate = async (id) => {
+    if (!id) return;
+    getSingleData(id);
+  };
+
+  const getSingleData = async (duplicateId) => {
+    try {
+      const {
+        data: { data }
+      } = await flightAPI.get(`/api/DynamicDiscount/Get/${duplicateId}`);
+
+      // eslint-disable-next-line no-unused-vars
+      const { id, ...newData } = data;
+      newData.name = `${newData.name} - copy`;
+      notifySuccess('Copied');
+      setDiscountForUpdateId(null);
+      setFormValues(newData);
+    } catch (error) {
+      handleOnErrorValidationMessage(error);
     }
   };
 
@@ -436,6 +461,7 @@ const DynamicDiscount = () => {
               }}
               refetch={refetchAllDynamicDiscounts}
               discountForUpdateId={discountForUpdateId}
+              handleDuplicate={handleDuplicate}
             />
           </div>
         </div>

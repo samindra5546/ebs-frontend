@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
 import AccDatePickerController from '../../accounting/components/common/FormController/AccDatePickerController';
@@ -13,12 +13,18 @@ import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
 import requisitionAPI from '../helpers/requisitionAPI';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
+import { getCurrentDate } from '../../utilities/dateFormatter';
 
 const RequisitionFilter = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // submit form
-  const { handleSubmit, setValue, reset, control, watch } = useForm();
+  const { handleSubmit, setValue, reset, control, watch } = useForm({
+    defaultValues: {
+      CreatedDateFrom: getCurrentDate(new Date()),
+      CreatedDateTo: getCurrentDate(new Date())
+    }
+  });
 
   // GET Requisition Report
   const fetchApiData = async (query) => {
@@ -86,6 +92,11 @@ const RequisitionFilter = () => {
     apiEndpoint: API.GET_USER_DROPDOWN__URL
   });
 
+  // Approver list
+  const { data: userApprovers } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
+  });
+
   // Status list
   const { data: statusDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_STATUS_DROPDOWN__URL
@@ -95,6 +106,12 @@ const RequisitionFilter = () => {
   const { data: requisitionTypeDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
+
+  useEffect(() => {
+    if (watch('CreatedDateFrom')) {
+      setValue('CreatedDateTo', watch('CreatedDateFrom'));
+    }
+  }, [watch('CreatedDateFrom')]);
 
   return (
     <>
@@ -139,7 +156,7 @@ const RequisitionFilter = () => {
                 isClearable={true}
                 control={control}
                 options={
-                  userDropdownData?.data?.map((item) => ({
+                  userApprovers?.data?.map((item) => ({
                     id: item.id,
                     name: `${item.name}<${item.email}>`
                   })) ?? []
@@ -368,11 +385,12 @@ const RequisitionFilter = () => {
                   placeholder="Select to date"
                   name="CreatedDateTo"
                   control={control}
+                  minDate={new Date(watch('CreatedDateFrom'))}
                 />
               </div>
             </div>
           </div>
-          
+
           {/* Requisition Type */}
           <div className="col-xl-6 form-group mb-3 row">
             <div className="col-xl-4">

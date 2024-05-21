@@ -36,6 +36,9 @@ const PaymentMethodBankInformation = lazy(
       './components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation'
     )
 );
+const B2CUserList = lazy(
+  () => import('./pages/AdminPanel/B2CUser/B2CUserList.jsx')
+);
 const HotDeals = lazy(() => import('./pages/Features/HotDeals'));
 const SpecialOffer = lazy(() => import('./pages/Features/SpecialOffer'));
 const HolidayPackages = lazy(() => import('./pages/Features/HolidayPackages'));
@@ -585,6 +588,10 @@ const FlightRoutes = [
   {
     path: 'refund-details',
     element: <RefundDetails />
+  },
+  {
+    path: 'b2c-user-list',
+    element: <B2CUserList />
   }
 ];
 

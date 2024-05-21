@@ -36,6 +36,8 @@ export const SubParentGlValidationSchemaForUpdate = yup
   .object({
     accStatus: yup.boolean(),
     accParent: yup.string().required('Parent GL code is required'),
-    accParentId: yup.string()
+    accParentId: yup.string(),
+    cfsparentId:yup.string().required('Cash Flow Caption is required'),
+    accName: yup.string().trim().required('GL name is required'),
   })
   .required();
