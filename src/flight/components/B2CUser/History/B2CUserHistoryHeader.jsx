@@ -1,6 +1,6 @@
 import React from 'react';
-import customerImg from '../../../../images/contacts/5.jpg';
 import { Table } from 'react-bootstrap';
+import customerImg from '../../../../images/contacts/5.jpg';
 import {
   dateFormatter,
   timeFormatter
@@ -22,7 +22,9 @@ const B2CUserHistoryHeader = ({ data }) => {
       <div className="col-lg-9">
         <div>
           <div className="d-flex aligns-items-center justify-content-between mb-2">
-            <h3 className="m-0">{data?.customerName ?? 'N/A'}</h3>
+            <h3 className="m-0">
+              {data?.firstName} {data?.lastName}
+            </h3>
           </div>
           <Table responsive className="primary-table-bordered  table-container">
             <thead className="table-light">
@@ -47,21 +49,22 @@ const B2CUserHistoryHeader = ({ data }) => {
             <tbody>
               <tr>
                 <td className="">{data?.email ?? 'N/A'}</td>
-                <td className="d-flex gap-1 ">
-                  {data.phoneNumberPrimary ?? 'N/A'}
-                  {data.phoneNumberPrimary && (
-                    <span className="m-0 bg-primary text-white px-1 rounded-3 text-center ">
-                      Primary
-                    </span>
+                <td className="">
+                  {data?.phone ? (
+                    <>
+                      {data?.phoneCountryCode} {data?.phone}
+                    </>
+                  ) : (
+                    'N/A'
                   )}
                 </td>
-                <td className="">{data.phoneNumberPrimary ?? 'N/A'}</td>
+                <td className="">{data.secondaryPhone ?? 'N/A'}</td>
                 <td className="">{data?.customerId ?? 'N/A'}</td>
                 <td className="">
-                  {data?.accountCreatedOn ? (
+                  {data?.createDate ? (
                     <>
-                      {dateFormatter(data?.accountCreatedOn)} <span>:</span>
-                      {timeFormatter(data?.accountCreatedOn)}
+                      {dateFormatter(data?.createDate)} <span> - </span>
+                      {timeFormatter(data?.createDate)}
                     </>
                   ) : (
                     'N/A'

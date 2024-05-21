@@ -7,9 +7,15 @@ const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
   const {
     data: { data: ticketHistory = [] } = {},
     isLoading: ticketHistoryLoading
-  } = useQuery([`/api/AllTicket/GetETicketHistory/${bookingId}`], {
-    enabled: !!bookingId
-  });
+  } = useQuery(
+    [
+      `/api/CustomerReport/GetETicketBookingById?BookingId${bookingId}`,
+      bookingId
+    ],
+    {
+      enabled: !!bookingId
+    }
+  );
 
   return (
     <Modal

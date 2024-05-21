@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
@@ -15,15 +16,22 @@ import B2CUserHistoryFlight from './B2CUserHistoryFlight';
 const ServiceID = 1;
 
 export default function B2CUserHistoryFlightBookingListTable() {
+  const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
+  const [isCurrent, setIsCurrent] = useState(true);
 
   const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => {
     setOpen(false);
     setBookingId(null);
   };
+
+  const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
+    useQuery([
+      `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
+    ]);
 
   const bookingTabs = [
     {
@@ -171,18 +179,16 @@ export default function B2CUserHistoryFlightBookingListTable() {
     }
   ];
 
-  const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
-    useQuery([
-      `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&FilterTypeId=${ServiceID}`
-    ]);
-
   return (
     <Fragment>
       <Tabs
         defaultActiveKey={1}
         id="servicewise-booking-tab"
         className="border-0"
-        onSelect={() => setPage(1)}>
+        onSelect={(param) => {
+          setPage(1);
+          setIsCurrent(param === '1' ? true : false);
+        }}>
         {bookingTabs?.map((bookingTab) => (
           <Tab
             key={`${ServiceID}-${bookingTab?.id}`}
@@ -202,15 +208,6 @@ export default function B2CUserHistoryFlightBookingListTable() {
         ))}
       </Tabs>
 
-      {/* user details modal */}
-      {/* <B2CUserHistoryGroupFare
-        show={open}
-        handleClose={handleCloseUserDetailsModal}
-      /> */}
-      {/* <B2CUserHistoryGreetings
-        show={open}
-        handleClose={handleCloseUserDetailsModal}
-      /> */}
       <B2CUserHistoryFlight
         show={open}
         handleClose={handleCloseUserDetailsModal}

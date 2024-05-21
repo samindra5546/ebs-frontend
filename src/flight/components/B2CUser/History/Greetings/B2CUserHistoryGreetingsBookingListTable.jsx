@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
@@ -12,9 +13,11 @@ import TablePagination from '../../../Common/TableComponents/TablePagination';
 import B2CUserHistoryGreetings from './B2CUserHistoryGreetings';
 
 const B2CUserHistoryGreetingsBookingListTable = () => {
+  const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
+  const [isCurrent, setIsCurrent] = useState(true);
 
   const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => {
@@ -35,7 +38,9 @@ const B2CUserHistoryGreetingsBookingListTable = () => {
   const {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading
-  } = useQuery([`/api/Booking/GetAll?PageNumber=${page}&PageSize=${size}`]);
+  } = useQuery([
+    `/api/CustomerReport/GetBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
+  ]);
 
   const tableColumns = [
     {
@@ -150,7 +155,10 @@ const B2CUserHistoryGreetingsBookingListTable = () => {
         defaultActiveKey={1}
         id="servicewise-booking-tab"
         className="border-0"
-        onSelect={() => setPage(1)}>
+        onSelect={(param) => {
+          setPage(1);
+          setIsCurrent(param === '1' ? true : false);
+        }}>
         {bookingTabs?.map((bookingTab) => (
           <Tab
             key={`${bookingTab?.id}`}
@@ -180,4 +188,3 @@ const B2CUserHistoryGreetingsBookingListTable = () => {
 };
 
 export default B2CUserHistoryGreetingsBookingListTable;
-
