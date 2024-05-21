@@ -18,6 +18,7 @@ import getDefinition, {
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
+import { getCurrentDate } from '../../utilities/dateFormatter';
 
 pdfMake.fonts = {
   poppins: {
@@ -32,7 +33,10 @@ const RequisitionReports = () => {
   const { REQUISITION_TITLE__TXT, REQUISITION_REPORTS_TXT } = BREADCRUMB_TEXT;
 
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
-  const [searchValues, setSearchValues] = useState({});
+  const [searchValues, setSearchValues] = useState({
+    CreatedDateFrom: getCurrentDate(new Date()),
+    CreatedDateTo: getCurrentDate(new Date())
+  });
   const [searchStatus, setSearchStatus] = useState({});
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
