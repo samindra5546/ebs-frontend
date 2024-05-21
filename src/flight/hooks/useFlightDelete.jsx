@@ -10,9 +10,16 @@ const useFlightDelete = ({
 }) => {
   const mutation = useMutation(
     (deleteId) =>
-      mutationToaster(flightAPI.delete(`${endpoint}/${deleteId}`), {
-        pending: 'Deleting entry...'
-      }),
+      mutationToaster(
+        flightAPI.delete(`${endpoint}/${deleteId}`, {
+          headers: {
+            'X-Idempotency-Key': deleteId
+          }
+        }),
+        {
+          pending: 'Deleting entry...'
+        }
+      ),
     {
       onSuccess,
       onError,
