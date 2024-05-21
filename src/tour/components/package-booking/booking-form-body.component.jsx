@@ -823,7 +823,7 @@ export const BookingFormBody = ({
                 </label>
                 <div className="form-check form-switch">
                   <input
-                   disabled={bookingId }
+                   disabled={bookingId || inquiryId }
                     className="form-check-input"
                     type="checkbox"
                     role="switch"
