@@ -11,7 +11,7 @@ export default function B2CUserHistoryGreetings({
 }) {
   const { data: { data: bookingInfo } = {}, isLoading: bookingInfoLoading } =
     useQuery(
-      [`/api/Booking/GetBookingInfo?BookingId=${bookingId}`, bookingId],
+      [`/api/CustomerReport/GetBookingById?BookingId=${bookingId}`, bookingId],
       {
         refetchOnReconnect: false,
         refetchOnWindowFocus: false,
@@ -19,17 +19,6 @@ export default function B2CUserHistoryGreetings({
         enabled: Boolean(bookingId)
       }
     );
-
-  const {
-    data: { data: paymentHistory } = [],
-    isLoading: paymentHistoryLoading
-  } = useQuery(
-    [`/api/Booking/GetPaymentHistoryList?BookingId=${bookingInfo?.id}`],
-    {
-      cacheTime: 0,
-      enabled: Boolean(bookingInfo?.id)
-    }
-  );
 
   const tableColumns = [
     {
@@ -311,8 +300,8 @@ export default function B2CUserHistoryGreetings({
             <div className="previous-invoice-registry-table-container">
               <CustomTable
                 columns={tableColumns}
-                data={paymentHistory}
-                tableLoading={paymentHistoryLoading}
+                data={bookingInfo?.paymentHistories}
+                tableLoading={bookingInfoLoading}
               />
             </div>
           </div>
