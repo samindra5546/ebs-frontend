@@ -294,45 +294,47 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                 </tr>
               </thead>
             </Table>{' '}
-            <Table className={`table-responsive table-bordered`}>
-              <thead>
-                <h5>#Requistion Items</h5>
+            {item?.requisitionDetails?.length > 0 && (
+              <Table className={`table-responsive table-bordered`}>
+                <thead>
+                  <h5 className="p-2">#Requistion Items</h5>
 
-                <tr className="bg-primary">
-                  <td className="p-2">
-                    <span className="text-white fw-bolder">SL </span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span className="text-white fw-bolder">
-                      Item Description
-                    </span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span className="text-white fw-bolder">Quantity</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span className="text-white fw-bolder">Unit Price</span>{' '}
-                  </td>
-                </tr>
-              </thead>
+                  <tr className="bg-primary">
+                    <td className="p-2">
+                      <span className="text-white fw-bolder">SL </span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span className="text-white fw-bolder">
+                        Item Description
+                      </span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span className="text-white fw-bolder">Quantity</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span className="text-white fw-bolder">Unit Price</span>{' '}
+                    </td>
+                  </tr>
+                </thead>
 
-              {item?.requisitionDetails?.map((req, index) => (
-                <tr key={req.id}>
-                  <td className="p-2">
-                    <span>{index + 1}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {req?.itemDescription ?? ''}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {req?.quantity ?? ''}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {req?.unitPrice ?? ''}</span>{' '}
-                  </td>
-                </tr>
-              ))}
-            </Table>
+                {item?.requisitionDetails?.map((req, index) => (
+                  <tr key={req.id}>
+                    <td className="p-2">
+                      <span>{index + 1}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {req?.itemDescription ?? ''}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {req?.quantity ?? ''}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {req?.unitPrice ?? ''}</span>{' '}
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+            )}
           </Modal.Body>
         </Fragment>
       )}

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import RequisitionReportModal from './RequisitionReportModal';
 import { FaEye } from 'react-icons/fa';
-import { dateFormatter } from '../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../utilities/dateFormatter';
 import CommonTable from '../../accounting/components/common/CommonTable';
+import st from './common.module.css';
 
 const RequisitionReportsTable = ({
   data,
@@ -19,85 +20,29 @@ const RequisitionReportsTable = ({
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
 
-  // const columns = [
-  //   {
-  //     field: 'id',
-  //     headerName: 'SL',
-  //     headerClasses: 'w-5 text-center sticky-col-left',
-  //     bodyClasses: 'text-center fw-bold sticky-col-left',
-  //     renderCell: ({ index }) => (page - 1) * size + (index + 1)
-  //   },
-  //   {
-  //     field: 'genParticular',
-  //     headerName: 'Particulars',
-  //     headerClasses: ' sticky-col-left',
-  //     bodyClasses: ' sticky-col-left'
-  //   },
-  //   {
-  //     headerName: 'Voucher Type',
-  //     field: 'voucherCategoryName',
-  //     renderCell: ({ row }) => {
-  //       return row?.voucherCategoryName ?? 'N/A';
-  //     }
-  //   },
-  //   {
-  //     field: 'transDate',
-  //     headerName: 'TNX Date',
-  //     renderCell: ({ row }) => {
-  //       return dateFormatter(row?.transDate) ?? 'N/A';
-  //     }
-  //   },
-  //   {
-  //     field: 'transactionNo',
-  //     headerName: 'TNX Number '
-  //   },
-  //   {
-  //     headerName: 'Debit Amount',
-  //     field: 'total',
-  //     renderCell: ({ row }) => {
-  //       return row?.total ?? 'N/A';
-  //     }
-  //   },
-  //   {
-  //     headerName: 'Credit Amount',
-  //     field: 'total',
-  //     renderCell: ({ row }) => {
-  //       return row?.total ?? 'N/A';
-  //     }
-  //   },
-
-  //   {
-  //     field: 'action',
-  //     headerClasses: 'text-center sticky-col-right',
-  //     bodyClasses: 'text-center sticky-col-right',
-  //     renderCell: ({ row }) => (
-  //       <div className="d-flex gap-1 justify-content-center">
-  //         <button
-  //           onClick={() => {
-  //             setTransactionId(row?.id);
-  //             setStatus(row?.postingStatus ? 'pv' : 'uv');
-  //             handleShow();
-  //           }}
-  //           className="btn btn-primary shadow btn-xs sharp me-1">
-  //           <i className="fas fa-eye"></i>
-  //         </button>
-  //       </div>
-  //     )
-  //   }
-  // ];
-
   const tableHeadings = [
     {
       label: 'Requisition Date',
       className: '',
       key: 'requisitionDate',
-      render: (value) => dateFormatter(value)
+      render: (value) => formatDateWithTime12H(value)
     },
-    { label: 'Requistion Code', className: '', key: 'requisitionCode' },
+    { label: 'Requisition Code', className: '', key: 'requisitionCode' },
     {
       label: 'Subject',
       className: '',
-      key: 'subject'
+      key: 'subject',
+      render: (value) =>
+        value?.length > 50 ? (
+          <div className={`${st['change-opacity']}`}>
+            {value?.substring(0, 45) + '. . .'}
+            <div className={`${st['subject-tooltip']}`}>
+              <span>{value}</span>
+            </div>
+          </div>
+        ) : (
+          value
+        )
     },
     { label: 'Department', className: '', key: 'department' },
     {
@@ -107,7 +52,22 @@ const RequisitionReportsTable = ({
       render: (value) => value[0]?.amount
     },
     { label: 'Priority', className: '', key: 'priorityName' },
-    { label: 'Status', className: '', key: 'statusName' }
+    { label: 'Status', className: '', key: 'statusName', render: (_, item) => {
+      return (
+        <div
+          className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
+          // style={{
+          //   cursor: 'pointer'
+          // }}
+          // onClick={() => {
+          //   setApproversListModal(true);
+          //   setApprovers(item?.requisitionApproverRemarks);
+          // }}
+          >
+          {item?.statusName ?? 'N/A'}
+        </div>
+      );
+    } }
   ];
   // actions
   const tableactionIcons = [
@@ -136,6 +96,7 @@ const RequisitionReportsTable = ({
           setSize={setSize}
         />
       </div>
+
       {!!transactionId && (
         <RequisitionReportModal
           show={show}
