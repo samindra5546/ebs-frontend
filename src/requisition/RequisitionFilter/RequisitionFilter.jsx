@@ -27,11 +27,16 @@ const RequisitionFilter = ({ setSearchValues }) => {
   };
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
-    defaultValues: {
-      CreatedDateFrom: getCurrentDate(new Date()),
-      CreatedDateTo: getCurrentDate(new Date())
-    }
+    // defaultValues: {
+    //   CreatedDateFrom: getCurrentDate(new Date()) ?? '',
+    //   CreatedDateTo: getCurrentDate(new Date()) ?? ''
+    // }
   });
+
+  useEffect(() => {
+    setValue('CreatedDateFrom', getCurrentDate());
+    setValue('CreatedDateTo', getCurrentDate());
+  }, []);
 
   // GET Requisition Report
   // const fetchApiData = async (query) => {
@@ -59,18 +64,18 @@ const RequisitionFilter = ({ setSearchValues }) => {
   //   );
   // };
 
-  const _handleView = (data) => {
-    const searchParams = new URLSearchParams({
-      ...data
-    });
+  // const _handleView = (data) => {
+  //   const searchParams = new URLSearchParams({
+  //     ...data
+  //   });
 
-    const previewUrl = `/requisition-reports/preview?${searchParams.toString()}`;
+  //   const previewUrl = `/requisition-reports/preview?${searchParams.toString()}`;
 
-    // Try to open the window with a specific name
-    const existingWindow = window.open(previewUrl, 'previewWindow');
+  //   // Try to open the window with a specific name
+  //   const existingWindow = window.open(previewUrl, 'previewWindow');
 
-    if (existingWindow) existingWindow.focus();
-  };
+  //   if (existingWindow) existingWindow.focus();
+  // };
 
   // onSubmit
   const onSubmit = async (data) => {
@@ -411,15 +416,11 @@ const RequisitionFilter = ({ setSearchValues }) => {
           {/* action button  */}
           <div className="col-xl-12 form-group mb-3">
             <div className="d-flex align-items-center  flex-wrap gap-2 ">
-              <button
-                type="submit"
-                className="btn btn-primary px-3"
-                disabled={isLoading}>
+              <button type="submit" className="btn btn-primary px-3">
                 Search
               </button>
               <button
                 type="button"
-                disabled={isLoading}
                 className="btn btn-danger px-3"
                 onClick={() => {
                   reset();
