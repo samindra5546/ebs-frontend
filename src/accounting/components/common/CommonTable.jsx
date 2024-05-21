@@ -83,7 +83,10 @@ const CommonTable = ({
         ) : (
           <tbody>
             {data?.data?.length === 0 || data?.length === 0 ? (
-              <TableNoDataFound colSpan={headings?.length + 2} />
+              <TableNoDataFound
+                title={'No Transaction Found!'}
+                colSpan={headings?.length + 2}
+              />
             ) : (
               (data?.data || data)?.map((item, index) => (
                 <tr key={index}>
