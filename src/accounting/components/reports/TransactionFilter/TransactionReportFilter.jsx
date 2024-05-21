@@ -90,12 +90,17 @@ const TransactionReportFilter = ({ setQuery }) => {
     resolver: yupResolver(schema),
     defaultValues: {
       // PostingType: 'both',
-      PostingStatus: 'both',
+      PostingStatus: 'both'
       // DateFilter: 'vd',
       // FromDate: getCurrentDate(),
       // ToDate: getCurrentDate()
     }
   });
+
+  useEffect(() => {
+    setValue('FromDate', getCurrentDate());
+    setValue('ToDate', getCurrentDate());
+  }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
