@@ -89,6 +89,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
         data?.paymentMethodCardInformationId;
     }
 
+    payload['id'] = bookingId;
     createPaymentRefund(payload);
   };
 

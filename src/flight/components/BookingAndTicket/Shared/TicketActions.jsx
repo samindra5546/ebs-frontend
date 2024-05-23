@@ -11,8 +11,6 @@ const TicketRefundedStatus = 10;
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const TicketActions = ({ ticketData = {} }) => {
-  console.log(ticketData);
-
   const [actionType, setActionType] = useState('');
   const { parentMenu = '' } = useParams();
   const navigate = useNavigate();

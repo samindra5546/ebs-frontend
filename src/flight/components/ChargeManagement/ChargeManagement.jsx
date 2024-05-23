@@ -189,6 +189,7 @@ const ChargeManagement = () => {
 
   // submit form
   const onSubmit = (data) => {
+    data['id'] = chargeManagementData?.id;
     chargeManagamentAddUpdateMutatae(data);
   };
 
