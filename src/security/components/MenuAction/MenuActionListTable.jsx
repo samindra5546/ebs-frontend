@@ -68,6 +68,7 @@ const MenuActionListTable = ({ menu = {} }) => {
         data={menuActionList}
         columns={menuActionColumns}
         tableLoading={menuActionListLoading}
+        tableLoadingRows={3}
       />
 
       {menuActionIdForModal !== null && (

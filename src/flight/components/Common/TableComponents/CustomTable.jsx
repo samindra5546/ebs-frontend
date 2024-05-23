@@ -35,6 +35,7 @@ import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
  */
 const CustomTable = ({
   tableLoading = false,
+  tableLoadingRows = 10,
   columns = [],
   data = [],
   responsive = true
@@ -52,9 +53,11 @@ const CustomTable = ({
       </thead>
 
       {tableLoading ? (
-        <TableLoaderSkeleton />
+        <TableLoaderSkeleton rowCount={tableLoadingRows} />
+      ) : isValidColumns && isValidData ? (
+        renderTableBody({ data, columns })
       ) : (
-        isValidColumns && isValidData && renderTableBody({ data, columns })
+        <TableEmptyMessage />
       )}
     </Table>
   );
@@ -98,14 +101,10 @@ const renderColumn = (
 
 const renderTableBody = ({ data = [], columns = [] }) => (
   <tbody>
-    {!data || !Array.isArray(data) || data?.length === 0 ? (
-      <TableEmptyMessage />
-    ) : (
-      data?.map((item, idx) => (
-        <tr key={`table-body-row-${idx}`}>
-          {columns.map((col) => renderColumn(col, idx, item))}
-        </tr>
-      ))
-    )}
+    {data?.map((item, idx) => (
+      <tr key={`table-body-row-${idx}`}>
+        {columns.map((col) => renderColumn(col, idx, item))}
+      </tr>
+    ))}
   </tbody>
 );
