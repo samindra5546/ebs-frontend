@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
@@ -80,6 +80,7 @@ const MenuActionPermissionPage = () => {
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { isDirty }
   } = useValidatedForm(menuActionPermissionSchema);
 
@@ -131,32 +132,6 @@ const MenuActionPermissionPage = () => {
         <div className="card-body">
           <div className="row">
             <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="val-roleId">
-                  Role Name
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <select
-                    className="form-select"
-                    id="val-roleId"
-                    name="val-roleId"
-                    // {...register("roleId")}
-                    onChange={(e) => {
-                      setRoleId(e.target.value);
-                    }}
-                    value={roleId}>
-                    <option value={''} hidden>
-                      Please select role
-                    </option>
-                    {roles?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
               <div className="form-group mb-3 row">
                 <label
                   className="col-lg-4 col-form-label"
@@ -213,13 +188,41 @@ const MenuActionPermissionPage = () => {
                 </div>
               </div>
             </div>
+            <div className="col-xl-6">
+              <div className="form-group mb-3 row">
+                <label className="col-lg-4 col-form-label" htmlFor="val-roleId">
+                  Role Name
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+                <div className="col-lg-6">
+                  <select
+                    className="form-select"
+                    id="val-roleId"
+                    name="val-roleId"
+                    // {...register("roleId")}
+                    onChange={(e) => {
+                      setRoleId(e.target.value);
+                    }}
+                    value={roleId}>
+                    <option value={''} hidden>
+                      Please select role
+                    </option>
+                    {roles?.map(({ name, id }) => (
+                      <option value={id} key={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {!!menuList?.length && (
         <form onSubmit={handleSubmit(handleFormSubmit)}>
-          <MenuActionListForm control={control} />
+          <MenuActionListForm control={control} watch={watch} />
           <hr />
           <div className="mt-3 text-center">
             <SimpleFormActions
