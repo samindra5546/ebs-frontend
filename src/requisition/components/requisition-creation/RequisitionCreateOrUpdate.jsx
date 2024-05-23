@@ -244,7 +244,7 @@ export default function RequisitionCreateOrUpdate({
             : 'Requisition Updated Successfully: '
         );
 
-        setIsCreateLoading(false);
+        // setIsCreateLoading(false);
 
         if (data?.id) {
           // remove and create new attachment
@@ -276,7 +276,7 @@ export default function RequisitionCreateOrUpdate({
 
               notifySuccess('Requisition Attachment Updated Successfully');
 
-              setIsCreateLoading(false);
+              // setIsCreateLoading(false);
               handleReset();
               gotoDashBoard();
             } catch (error) {
@@ -287,6 +287,7 @@ export default function RequisitionCreateOrUpdate({
             gotoDashBoard();
           }
         }
+        
         setIsCreateLoading(false);
         handleReset();
         gotoDashBoard();
@@ -295,6 +296,7 @@ export default function RequisitionCreateOrUpdate({
         errorMessageHandler(error);
       }
     } else {
+      setIsCreateLoading(true);
       try {
         const requisitionInputData = {
           requisitionDate: getCurrentDateTime(),
