@@ -33,6 +33,7 @@ const CustomInvoice = ({
   const { mutate: customInvoiceAddMutate, isLoading: refundLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddCustomInvoice',
+      idempotencyKey: bookingId,
       onSuccess: () => {
         refetchAllInvoices();
         setModalShow(false);
@@ -40,6 +41,7 @@ const CustomInvoice = ({
     });
 
   const handleFormSubmit = (data) => {
+    data['id'] = parseInt(bookingId);
     data['bookingId'] = parseInt(bookingId);
 
     customInvoiceAddMutate(data);
