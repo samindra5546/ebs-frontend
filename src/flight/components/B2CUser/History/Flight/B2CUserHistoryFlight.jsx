@@ -9,7 +9,7 @@ const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
     isLoading: ticketHistoryLoading
   } = useQuery(
     [
-      `/api/CustomerReport/GetETicketBookingById?BookingId${bookingId}`,
+      `/api/CustomerReport/GetETicketBookingById?BookingId=${bookingId}`,
       bookingId
     ],
     {
