@@ -42,7 +42,8 @@ const ServiceTable = ({
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
-    const { voucherParticularName, serviceName } = currentItem || {};
+    const { voucherParticularName, serviceName, voucherParticularCode } =
+      currentItem || {};
 
     if (!result[serviceName]) {
       result[serviceName] = [];
@@ -52,7 +53,9 @@ const ServiceTable = ({
       return result;
     }
 
-    result[serviceName].push(voucherParticularName);
+    result[serviceName].push(
+      voucherParticularName + '(' + voucherParticularCode + ')'
+    );
 
     return result;
   }, {});
@@ -67,7 +70,6 @@ const ServiceTable = ({
     const _parentServiceList = groupWiseServiceData?.[service];
     const _parentServiceListLength =
       groupWiseServiceData?.[service]?.length ?? 0;
-
     return (
       <Fragment key={service}>
         <tr key={service}>
