@@ -854,10 +854,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         },
 
         {
-          label: 'General Particulars',
+          label: 'Narration',
           name: 'genParticular',
           type: 'textarea',
-          placeholder: 'Enter General Particulars',
+          placeholder: 'Enter Narration',
           style: { minHeight: '100px' },
           required: true
         }
