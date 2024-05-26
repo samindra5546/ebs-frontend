@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -8,11 +8,14 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
 import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 import BookingRestrictionsTable from './BookingRestrictionsTable';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
@@ -162,26 +165,25 @@ const BookingRestrictions = () => {
     resolver: yupResolver(bookingRestrictionSchemaWithDate)
   });
 
-  const setFormValues = () => {
+  const setFormValues = (data) => {
+    const newFormValues = data ?? bookingRestrictionForUpdate;
     setActiveFields({
-      'airlines-switch': Boolean(
-        bookingRestrictionForUpdate?.airlineFlag !== 'None'
-      ),
+      'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
       'airport-switch': Boolean(
-        bookingRestrictionForUpdate?.originAirportFlag !== 'None' ||
-          bookingRestrictionForUpdate?.destinationAirportFlag !== 'None'
+        newFormValues?.originAirportFlag !== 'None' ||
+          newFormValues?.destinationAirportFlag !== 'None'
       ),
       'city-switch': Boolean(
-        bookingRestrictionForUpdate?.originCityFlag !== 'None' ||
-          bookingRestrictionForUpdate?.destinationCityFlag !== 'None'
+        newFormValues?.originCityFlag !== 'None' ||
+          newFormValues?.destinationCityFlag !== 'None'
       ),
       'country-switch': Boolean(
-        bookingRestrictionForUpdate?.originCountryFlag !== 'None' ||
-          bookingRestrictionForUpdate?.destinationCountryFlag !== 'None'
+        newFormValues?.originCountryFlag !== 'None' ||
+          newFormValues?.destinationCountryFlag !== 'None'
       )
     });
 
-    Object.entries(bookingRestrictionForUpdate).forEach(([key, value]) => {
+    Object.entries(newFormValues).forEach(([key, value]) => {
       setValue(key, value);
     });
 
@@ -198,30 +200,22 @@ const BookingRestrictions = () => {
   const {
     mutate: restrictionSubmission,
     isLoading: restrictionSubmissionLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/BookingRestriction/Add', payload)),
-    {
+  } = useFlightCreate({
+    endpoint: '/api/BookingRestriction/Add',
+    onSuccess: () => {
+      refetchAllRestrictions();
+      handleReset();
+    }
+  });
+
+  const { mutate: restrictionUpdate, isLoading: restrictionUpdateLoading } =
+    useFlightUpdate({
+      endpoint: '/api/BookingRestriction/Update',
       onSuccess: () => {
         refetchAllRestrictions();
         handleReset();
       }
-    }
-  );
-
-  const { mutate: restrictionUpdate, isLoading: restrictionUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(
-          flightAPI.put('/api/BookingRestriction/Update', payload)
-        ),
-      {
-        onSuccess: () => {
-          refetchAllRestrictions();
-          handleReset();
-        }
-      }
-    );
+    });
 
   const handleFormSubmit = (payload) => {
     if (bookingRestrictionForUpdate?.id) {
@@ -239,6 +233,29 @@ const BookingRestrictions = () => {
       setBookingRestrictionUpdateId(null);
     } else {
       setFormValues();
+    }
+  };
+
+  // duplicate
+  const handleDuplicate = async (id) => {
+    if (!id) return;
+    getSingleData(id);
+  };
+
+  const getSingleData = async (duplicateId) => {
+    try {
+      const {
+        data: { data }
+      } = await flightAPI.get(`/api/BookingRestriction/Get/${duplicateId}`);
+
+      // eslint-disable-next-line no-unused-vars
+      const { id, ...newData } = data;
+      newData.name = `${newData.name} - copy`;
+      notifySuccess('Copied');
+      setBookingRestrictionUpdateId(null);
+      setFormValues(newData);
+    } catch (error) {
+      handleOnErrorValidationMessage(error);
     }
   };
 
@@ -354,6 +371,7 @@ const BookingRestrictions = () => {
               updateHandler={(id) => setBookingRestrictionUpdateId(id)}
               refetch={refetchAllRestrictions}
               bookingRestrictionUpdateId={bookingRestrictionUpdateId}
+              handleDuplicate={handleDuplicate}
             />
           </div>
         </div>

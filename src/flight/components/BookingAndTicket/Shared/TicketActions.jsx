@@ -10,13 +10,21 @@ const TicketRefundedStatus = 10;
 
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
-const TicketActions = ({ bookingId, bookingFinalStatus = null }) => {
+const TicketActions = ({ ticketData = {} }) => {
   const [actionType, setActionType] = useState('');
   const { parentMenu = '' } = useParams();
   const navigate = useNavigate();
 
+  const bookingFinalStatus = ticketData?.bookingFinalStatus;
+  const bookingId = ticketData?.bookingId;
+  const supplierData = {
+    supplierPnr: ticketData?.supplierPnr,
+    supplierId: ticketData?.supplierId
+  };
+
   const { mutate: ticketRefundMutation } = useFlightUpdate({
     endpoint: '/api/Booking/TicketStatusUpdateForRefund',
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }
@@ -24,6 +32,7 @@ const TicketActions = ({ bookingId, bookingFinalStatus = null }) => {
 
   const { mutate: ticketCancelMutation } = useFlightUpdate({
     endpoint: `/api/Booking/TicketStatusUpdateForCancel/${bookingId}`,
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }
@@ -69,7 +78,12 @@ const TicketActions = ({ bookingId, bookingFinalStatus = null }) => {
     {
       title: 'ISSUED',
       action: () =>
-        navigate(`/${parentMenu}/invoice-registry/${bookingId}/mark-as-issued`),
+        navigate(
+          `/${parentMenu}/invoice-registry/${bookingId}/mark-as-issued`,
+          {
+            state: supplierData
+          }
+        ),
       enabled:
         ['failed-auto-tickets'].includes(parentMenu) &&
         !NotEditableStatuses.includes(bookingFinalStatus)
@@ -78,7 +92,10 @@ const TicketActions = ({ bookingId, bookingFinalStatus = null }) => {
       title: 'REISSUED',
       action: () =>
         navigate(
-          `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`
+          `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
+          {
+            state: supplierData
+          }
         ),
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(

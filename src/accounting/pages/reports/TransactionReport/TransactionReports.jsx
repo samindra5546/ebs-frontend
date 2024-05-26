@@ -11,7 +11,10 @@ import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../vfs_fonts';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  getCurrentDate
+} from '../../../../utilities/dateFormatter';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -131,14 +134,6 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 {}
               ],
               [
-                {
-                  text: `Additional Advice: ${master?.genAdditionalInfo ?? 'N/A'}`,
-                  colSpan: 3
-                },
-                {},
-                {}
-              ],
-              [
                 `Posting Status: ${master?.postingStatus ? 'Posted' : 'Unposted'}`,
                 `Entry User: ${master?.entryBy}`,
                 `Posting User: ${master?.postingBy ?? 'N/A'}`
@@ -175,7 +170,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
-  const [query, setQuery] = useState('PostingStatus=both');
+  const [query, setQuery] = useState(
+    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}`
+  );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =

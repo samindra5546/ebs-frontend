@@ -22,6 +22,7 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       {!!currentTicket && (
         <TicketActions
+          ticketData={ticket}
           bookingFinalStatus={ticket?.bookingFinalStatus}
           bookingId={ticket?.bookingId}
         />

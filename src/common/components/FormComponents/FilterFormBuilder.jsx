@@ -12,7 +12,14 @@ const FilterFormBuilder = ({
   defaultValues = {},
   filterButtonText = 'Filter',
   disableButtons = false,
-  validationSchema = null
+  validationSchema = null,
+  reportDonwloadhandler,
+  submitActionButtons = [
+    {
+      title: filterButtonText,
+      className: 'btn btn-primary px-3'
+    }
+  ]
 }) => {
   if (!searchFields?.length) {
     return;
@@ -24,11 +31,23 @@ const FilterFormBuilder = ({
 
   const { setPage } = useUrlPagination();
 
-  const onFormSubmit = (data) => {
+  const onFormSubmit = (data, e) => {
+    const submitter = e?.nativeEvent?.submitter;
+
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
+
+    if (submitter?.name === 'excel') {
+      reportDonwloadhandler('excel', searchQuery);
+      return;
+    }
+
+    if (submitter?.name === 'csv') {
+      reportDonwloadhandler('csv', searchQuery);
+      return;
+    }
 
     setQueryFilters(searchQuery);
     setPage(1);
@@ -89,17 +108,22 @@ const FilterFormBuilder = ({
           </div>
 
           <div className="form-group my-2">
-            <button
-              type="submit"
-              className="btn btn-primary px-3"
-              disabled={disableButtons}>
-              {filterButtonText}
-            </button>
+            {submitActionButtons?.map(({ title, className, name, icon }) => (
+              <button
+                key={title}
+                type="submit"
+                name={name}
+                className={`${className} me-2`}
+                disabled={disableButtons}>
+                {icon}
+                {title}
+              </button>
+            ))}
             <button
               type="button"
               disabled={disableButtons}
               onClick={onFormReset}
-              className="btn btn-danger ms-2 px-3">
+              className="btn btn-danger px-3">
               Reset
             </button>
           </div>

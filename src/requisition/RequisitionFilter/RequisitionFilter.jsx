@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
 import AccDatePickerController from '../../accounting/components/common/FormController/AccDatePickerController';
@@ -13,26 +13,44 @@ import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
 import requisitionAPI from '../helpers/requisitionAPI';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
+import { getCurrentDate } from '../../utilities/dateFormatter';
 
-const RequisitionFilter = () => {
+const RequisitionFilter = ({ setSearchValues }) => {
   const [isLoading, setIsLoading] = useState(false);
-
+  const trimEmptyValues = (obj) => {
+    for (let key in obj) {
+      if (obj[key] === '') {
+        delete obj[key];
+      }
+    }
+    return obj;
+  };
   // submit form
-  const { handleSubmit, setValue, reset, control, watch } = useForm();
+  const { handleSubmit, setValue, reset, control, watch } = useForm({
+    // defaultValues: {
+    //   CreatedDateFrom: getCurrentDate(new Date()) ?? '',
+    //   CreatedDateTo: getCurrentDate(new Date()) ?? ''
+    // }
+  });
+
+  useEffect(() => {
+    setValue('CreatedDateFrom', getCurrentDate());
+    setValue('CreatedDateTo', getCurrentDate());
+  }, []);
 
   // GET Requisition Report
-  const fetchApiData = async (query) => {
-    try {
-      const response = await requisitionAPI.get(
-        `${API.GET_REQUISITION_REPORT}?${query}`
-      );
-      setIsLoading(false);
-      return response.data;
-    } catch (error) {
-      setIsLoading(false);
-      throw new Error('Error fetching data from API');
-    }
-  };
+  // const fetchApiData = async (query) => {
+  //   try {
+  //     const response = await requisitionAPI.get(
+  //       `${API.GET_REQUISITION_REPORT}?${query}`
+  //     );
+  //     setIsLoading(false);
+  //     return response.data;
+  //   } catch (error) {
+  //     setIsLoading(false);
+  //     throw new Error('Error fetching data from API');
+  //   }
+  // };
 
   // const _handleView = (data) => {
   //   const searchParams = new URLSearchParams({
@@ -46,44 +64,33 @@ const RequisitionFilter = () => {
   //   );
   // };
 
-  const _handleView = (data) => {
-    const searchParams = new URLSearchParams({
-      ...data
-    });
+  // const _handleView = (data) => {
+  //   const searchParams = new URLSearchParams({
+  //     ...data
+  //   });
 
-    const previewUrl = `/requisition-reports/preview?${searchParams.toString()}`;
+  //   const previewUrl = `/requisition-reports/preview?${searchParams.toString()}`;
 
-    // Try to open the window with a specific name
-    const existingWindow = window.open(previewUrl, 'previewWindow');
+  //   // Try to open the window with a specific name
+  //   const existingWindow = window.open(previewUrl, 'previewWindow');
 
-    if (existingWindow) existingWindow.focus();
-  };
+  //   if (existingWindow) existingWindow.focus();
+  // };
 
   // onSubmit
   const onSubmit = async (data) => {
-    setIsLoading(true);
-
-    const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
-
-    if (!searchQuery) {
-      setIsLoading(false);
-      notifyWarning('Filter criteria is empty!');
-      return;
-    }
-
-    const searchResult = await fetchApiData(searchQuery);
-    // console.log(searchResult);
-
-    if (searchResult?.data?.length > 0) _handleView(data);
-    else notifyInfo('No data found');
+    const newData = trimEmptyValues(data);
+    setSearchValues(newData);
   };
 
   // User list
   const { data: userDropdownData } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
+  });
+
+  // Approver list
+  const { data: userApprovers } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
   });
 
   // Status list
@@ -95,6 +102,12 @@ const RequisitionFilter = () => {
   const { data: requisitionTypeDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
+
+  useEffect(() => {
+    if (watch('CreatedDateFrom')) {
+      setValue('CreatedDateTo', watch('CreatedDateFrom'));
+    }
+  }, [watch('CreatedDateFrom')]);
 
   return (
     <>
@@ -139,7 +152,7 @@ const RequisitionFilter = () => {
                 isClearable={true}
                 control={control}
                 options={
-                  userDropdownData?.data?.map((item) => ({
+                  userApprovers?.data?.map((item) => ({
                     id: item.id,
                     name: `${item.name}<${item.email}>`
                   })) ?? []
@@ -368,11 +381,12 @@ const RequisitionFilter = () => {
                   placeholder="Select to date"
                   name="CreatedDateTo"
                   control={control}
+                  minDate={new Date(watch('CreatedDateFrom'))}
                 />
               </div>
             </div>
           </div>
-          
+
           {/* Requisition Type */}
           <div className="col-xl-6 form-group mb-3 row">
             <div className="col-xl-4">
@@ -402,15 +416,11 @@ const RequisitionFilter = () => {
           {/* action button  */}
           <div className="col-xl-12 form-group mb-3">
             <div className="d-flex align-items-center  flex-wrap gap-2 ">
-              <button
-                type="submit"
-                className="btn btn-primary px-3"
-                disabled={isLoading}>
-                Preview
+              <button type="submit" className="btn btn-primary px-3">
+                Search
               </button>
               <button
                 type="button"
-                disabled={isLoading}
                 className="btn btn-danger px-3"
                 onClick={() => {
                   reset();

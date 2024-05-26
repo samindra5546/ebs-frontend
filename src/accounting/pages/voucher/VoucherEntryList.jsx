@@ -48,7 +48,7 @@ const searchFields = [
   }
 ];
 
-const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT } = BREADCRUMB_TEXT.voucher;
+const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT,VOUCHER_LIST } = BREADCRUMB_TEXT.voucher;
 
 export default function VoucherEntryList() {
     //table heading 
@@ -223,6 +223,7 @@ export default function VoucherEntryList() {
         transNo: response?.data?.data?.transNo,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
+        voucherCategory: response?.data?.data?.voucherCategory,
         prePostingTransactionId: response?.data?.data?.id
       });
 
@@ -293,7 +294,7 @@ export default function VoucherEntryList() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={VOUCHER_ENTRY_LIST_TXT}
+        activeMenu={VOUCHER_LIST}
         motherMenu={VOUCHER_TITLE_TXT}
         pageContent={VOUCHER_ENTRY_LIST_TXT}
       />
@@ -302,7 +303,7 @@ export default function VoucherEntryList() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Entry List'}
+              title={'Voucher List'}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
               handleExport={handleExport}
@@ -374,7 +375,7 @@ export default function VoucherEntryList() {
                       checkPermission={true}
                     />
                   </Tab>
-                  <Tab eventKey="reviewlist" title="Review List">
+                  {/* <Tab eventKey="reviewlist" title="Review List">
                     <CommonTable
                       headings={reviewHeadings}
                       data={data?.data}
@@ -387,7 +388,7 @@ export default function VoucherEntryList() {
                       refetch={refetch}
                       checkPermission={true}
                     />
-                  </Tab>
+                  </Tab> */}
                 </Tabs>
               </div>
             </div>

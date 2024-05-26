@@ -1,23 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import {
-  dateFormatter,
-  getCurrentDateTime,
-  timeFormatter
-} from '../../../utilities/dateFormatter';
+import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaText } from '../../helpers/utilities';
 import ReportFilter from './ReportFilter';
-import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 
 const RefundReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -52,7 +47,7 @@ const RefundReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: getCurrentDateTime()
+        max: new Date()
       }
     },
     {
@@ -60,7 +55,7 @@ const RefundReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: moment().format('YYYY-MM-DD 23:59')
+        max: new Date().setHours(23, 59, 59, 999)
       }
     },
     {

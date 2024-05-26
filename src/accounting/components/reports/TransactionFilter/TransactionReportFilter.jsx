@@ -29,11 +29,12 @@ const TransactionReportFilter = ({ setQuery }) => {
     '/api/User/DropdownForUsers'
   ]);
 
-  //.........getting users data.........//
+  //.........getting voucher categories.........//
   const { data: { data: voucherTypesData = [] } = {} } = useQuery([
     '/api/Transaction/DropdownForVoucherCategories'
   ]);
-  //.........getting users data.........//
+
+  //.........getting GetVoucherByTransactionNo data.........//
   const { data: { data: transactionsData = [] } = {} } = useQuery(
     [
       `/api/Transaction/GetVoucherByTransactionNo?text=${transactionId}`,
@@ -88,13 +89,18 @@ const TransactionReportFilter = ({ setQuery }) => {
     mode: 'all',
     resolver: yupResolver(schema),
     defaultValues: {
-      PostingType: 'both',
-      PostingStatus: 'both',
-      DateFilter: 'vd',
-      FromDate: getCurrentDate(),
-      ToDate: getCurrentDate()
+      // PostingType: 'both',
+      PostingStatus: 'both'
+      // DateFilter: 'vd',
+      // FromDate: getCurrentDate(),
+      // ToDate: getCurrentDate()
     }
   });
+
+  useEffect(() => {
+    setValue('FromDate', getCurrentDate());
+    setValue('ToDate', getCurrentDate());
+  }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
@@ -115,6 +121,12 @@ const TransactionReportFilter = ({ setQuery }) => {
       setValue('SubsidiaryGLName', remainObj?.accName);
     }
   }, [watch('AccountId')]);
+
+  useEffect(() => {
+    if (watch('FromDate')) {
+      setValue('ToDate', watch('FromDate'));
+    }
+  }, [watch('FromDate')]);
 
   return (
     <div className="form-validation">
@@ -251,7 +263,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                 control={control}
                 placeholder="Select from date"
                 name={'FromDate'}
-                maxDate={new Date()}
+                // maxDate={new Date()}
               />
             </div>
           </div>
@@ -270,7 +282,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                 control={control}
                 placeholder="Select to date"
                 name={'ToDate'}
-                maxDate={new Date()}
+                // maxDate={new Date()}
                 minDate={new Date(watch('FromDate'))}
               />
             </div>

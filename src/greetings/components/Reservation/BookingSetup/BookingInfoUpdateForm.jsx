@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -68,11 +69,6 @@ const BookingInfoUpdateForm = ({
             );
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
-        )
-        .test(
-          'maxValue',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => BigInt(value) <= 9999999999999999n
         ),
       totalSellingPrice: yup
         .string()
@@ -92,11 +88,6 @@ const BookingInfoUpdateForm = ({
             );
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
-        )
-        .test(
-          'maxValue',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => BigInt(value) <= 9999999999999999n
         ),
       totalDiscount: yup
         .string()
@@ -108,36 +99,21 @@ const BookingInfoUpdateForm = ({
           (value) => value.length <= 16
         )
         .test(
-          'minValue',
-          'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
-            return parseFloat(value) >= parseFloat(totalSupplierCost);
-          }
-        )
-        .test(
-          'maxValue',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => BigInt(value) <= 9999999999999999n
-        )
-        .test(
           'is-profitable',
           'Discount must be less than profit',
-          function (value, { parent }) {
+          function (value, { parent, createError }) {
             const profit =
-              parseFloat(parent?.totalSellingPrice || 0) -
-              parseFloat(parent?.totalSupplierCost || 0);
+              BigInt(parent?.totalSellingPrice || 0) -
+              BigInt(parent?.totalSupplierCost || 0);
 
-            if (parseFloat(value) > profit) {
-              throw this.createError({
+            if (BigInt(value || 0) > profit) {
+              return createError({
                 path: 'totalDiscount',
-                message: `Discount must be less than or equal ${profit}`
+                message: `Discount must be less than or equal to ${profit?.toString()}`
               });
+            } else {
+              return true;
             }
-
-            return true;
           }
         ),
       bookingPassengers: yup
@@ -154,13 +130,26 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, reset } = useForm({
+  const { control, reset, watch, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
       bookingPassengers: [{}]
     }
   });
+
+  const airportCode = watch('airportCode');
+
+  useQuery(
+    [`/api/AirportMapping/AirportMappingGetByCode?code=${airportCode}`],
+    {
+      enabled: !bookingInfo?.bookingStatus,
+      onSuccess: ({ data }) => {
+        setValue('totalSupplierCost', data?.supplierCost);
+        setValue('totalSellingPrice', data?.sellingPrice);
+      }
+    }
+  );
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
     window.scrollTo({

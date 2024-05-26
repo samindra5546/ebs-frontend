@@ -197,8 +197,8 @@ const ReportDetails = () => {
                             <tr>
                               <td className="p-2" colSpan={2}>
                                 <span className="fw-bolder">Approved By :</span>{' '}
-                                {item.requisitionApprovers?.length > 0
-                                  ? item.requisitionApprovers
+                                {item.requisitionApproverRemarks?.length > 0
+                                  ? item.requisitionApproverRemarks
                                       .map(
                                         (approver) =>
                                           `${approver.approverName} <${approver.approverMail}>`
@@ -210,7 +210,7 @@ const ReportDetails = () => {
                                 <span className="fw-bolder">
                                   Approval Date :
                                 </span>{' '}
-                                {'' + dateFormatter(item.approvedDate)}
+                                {'' + dateFormatter(item.approvedDate) ? dateFormatter(item.approvedDate) : ''}
                               </td>
                             </tr>
                             <tr>
