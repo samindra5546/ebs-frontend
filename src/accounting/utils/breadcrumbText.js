@@ -96,8 +96,8 @@ export const BREADCRUMB_TEXT = {
     LEDGER_PREVIEW_TXT: 'Ledger Report Preview',
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
-    TRAILBALANCE_TXT: 'Trail Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trail Balance Report Preview'
+    TRAILBALANCE_TXT: 'Trial Balance Report',
+    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
   },
 
   // periodical process
