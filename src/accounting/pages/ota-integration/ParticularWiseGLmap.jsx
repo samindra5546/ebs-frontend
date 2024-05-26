@@ -159,13 +159,13 @@ const ParticularWiseGLmap = () => {
       placeholder: 'Enter Parent Account Number'
     },
     {
-      label: 'Sub GL Name',
+      label: 'Subsidiary Ledger Name',
       name: 'ChartOfAccountName',
       type: 'text',
       placeholder: 'Enter Account Name'
     },
     {
-      label: 'Sub GL Number',
+      label: 'Subsidiary Ledger Number',
       name: 'ChartOfAccountNo',
       type: 'text',
       placeholder: 'Enter Account Number'
@@ -253,8 +253,8 @@ const ParticularWiseGLmap = () => {
       className: '',
       key: 'parentAccType'
     },
-    { label: 'Sub GL Number', className: '', key: 'accountNo' },
-    { label: 'Sub GL Name', className: '', key: 'accName' },
+    { label: 'Sub Ledger Number', className: '', key: 'accountNo' },
+    { label: 'Sub Ledger Name', className: '', key: 'accName' },
     // { label: 'Sub GL Type', className: '', key: 'accType' },
     { label: 'Supplier', className: '', key: 'supplierName' }
   ];
@@ -445,7 +445,7 @@ const ParticularWiseGLmap = () => {
                             getSelectedValue={(obj) =>
                               getSelectedValueSubGlName(obj)
                             }
-                            label={'Sub GL Number'}
+                            label={'Sub Ledger Number'}
                           />
                         </div>
 
@@ -455,7 +455,7 @@ const ParticularWiseGLmap = () => {
                             type={'text'}
                             name={`accName`}
                             control={control}
-                            label={'Sub GL Name'}
+                            label={'Sub Ledger Name'}
                             disabled
                           />
                         </div>
