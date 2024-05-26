@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import React, { useState } from 'react';
+import { FaEye } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
@@ -12,6 +14,7 @@ import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import CustomTable from '../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
 
 const ToBeRefund = () => {
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -37,6 +40,23 @@ const ToBeRefund = () => {
   const { data: { data: paymentDateSelectionOptions = [] } = {} } = useQuery([
     '/api/ManualRefund/GetPaymentDateSelection'
   ]);
+
+  //download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType, searchQuery) => {
+    const keyValuePairs = searchQuery.split('&');
+    const resultObject = {};
+    keyValuePairs.forEach((pair) => {
+      const [key, value] = pair.split('=');
+      resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
+    });
+
+    downloadExcelCsvFile({
+      payload: { ...resultObject, type: downloadType },
+      apiEndoint: '/api/Report/GetPaymentToBeRefundReportNExport',
+      fileName: 'ToBeRefundReport',
+      type: downloadType
+    });
+  };
 
   const toBeRefundSearchSchema = yup.object({
     fromDate: yup
@@ -186,6 +206,30 @@ const ToBeRefund = () => {
     }
   ];
 
+  const submitActionButtons = [
+    {
+      id: 1,
+      title: ' View',
+      name: 'view',
+      icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
+      className: 'btn btn-primary px-3'
+    },
+    {
+      id: 2,
+      title: ' Excel',
+      name: 'excel',
+      icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
+      className: 'btn btn-success px-3'
+    },
+    {
+      id: 3,
+      title: ' CSV',
+      name: 'csv',
+      icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
+      className: 'btn btn-success px-3'
+    }
+  ];
+
   return (
     <>
       <PageTitle activeMenu="To Be Refund" motherMenu="Refund" />
@@ -200,6 +244,8 @@ const ToBeRefund = () => {
             setQueryFilters={setSearchQueryFilter}
             searchFields={searchFields}
             filterButtonText="Search"
+            submitActionButtons={submitActionButtons}
+            reportDonwloadhandler={reportDonwloadhandler}
           />
         </div>
       </div>
@@ -225,3 +271,5 @@ const ToBeRefund = () => {
 };
 
 export default ToBeRefund;
+
+

@@ -17,7 +17,7 @@ const ContactUser = ({ contactUser = {} }) => {
           <tr>
             <td>{contactUser?.name?.trim() || 'N/A'}</td>
             <td>{contactUser?.userId || 'N/A'}</td>
-            <td>{contactUser?.email || 'N/A'}</td>
+            <td className='text-wrap'>{contactUser?.email || 'N/A'}</td>
             <td>{contactUser?.contactNumber?.trim() || 'N/A'}</td>
           </tr>
         </tbody>

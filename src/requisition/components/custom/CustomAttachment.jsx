@@ -218,7 +218,9 @@ const CustomAttachment = ({
                   style={{
                     backgroundColor: 'hsl(0, 0%, 90%)',
                     borderRadius: '0.525rem'
-                  }}>
+                  }}
+                  key={index}
+                  >
                   <p key={index} className="m-0 fs-6 ps-2">
                     {index + 1}. {val?.name} ({sizeOfFile(val?.size)}){' '}
                     {val?.type.startsWith('image/') ? '🖼️' : '📄'}

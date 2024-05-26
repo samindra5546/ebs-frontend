@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useFieldArray, useWatch } from 'react-hook-form';
+import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
+import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
@@ -31,6 +31,9 @@ const FlightDetailsForm = ({ control = {} }) => {
     name: 'passengerDetails',
     exact: true
   });
+
+  const { errors } = useFormState({ control });
+  const flightDetailsError = errors?.flightDetails?.message;
 
   const isAdultAvailable = passengerDetails?.some(
     (pax) => pax?.passengerType === 'ADT'
@@ -75,14 +78,14 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'depatureDate',
       controller: DatePickerController,
       props: {
-        min: getCurrentDateTime()
+        min: new Date()
       }
     },
     {
       name: 'arivalDate',
       controller: DatePickerController,
       props: {
-        min: getCurrentDateTime()
+        min: new Date()
       }
     },
     {
@@ -127,6 +130,11 @@ const FlightDetailsForm = ({ control = {} }) => {
       props: {
         type: 'number'
       }
+    },
+    {
+      name: 'isReturning',
+      required: true,
+      controller: SwitchInputController
     }
   ];
 
@@ -245,6 +253,13 @@ const FlightDetailsForm = ({ control = {} }) => {
             </div>
           );
         })}
+      </div>
+      <div>
+        {flightDetailsError && (
+          <span role="alert" className="d-block text-danger">
+            * {flightDetailsError}
+          </span>
+        )}
       </div>
     </div>
   );

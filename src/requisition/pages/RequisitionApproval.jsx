@@ -42,8 +42,14 @@ function RequisitionApproval() {
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
 
-  const { data: userDropdownData, isLoading: isUserDropdownLoading } = useGET({
-    apiEndpoint: API.GET_USER_DROPDOWN__URL
+  // -- approvers dropdown data
+  const { data: approversDropdownData } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
+  });
+
+  // -- notify to dropdown data
+  const { data: notifyToDropdownData } = useGET({
+    apiEndpoint: API.GET_NOTIFY_TO_USERS
   });
 
   const { data: requisitionData } = useGET({
@@ -51,7 +57,13 @@ function RequisitionApproval() {
     // isEnable: requisitionId ? true : false
   });
 
-  const users = userDropdownData?.data?.map((user) => ({
+  const approverUsers = approversDropdownData?.data?.map((user) => ({
+    ...user,
+    label: `${user?.name} <${user?.email}>`,
+    value: user?.id
+  }));
+
+  const notifyUsers = notifyToDropdownData?.data?.map((user) => ({
     ...user,
     label: `${user?.name} <${user?.email}>`,
     value: user?.id
@@ -129,10 +141,10 @@ function RequisitionApproval() {
     },
     // ApprovedBy
     {
-      label: 'Approve By',
+      label: 'Approved By',
       name: 'approvedBy',
       type: 'dropdown',
-      options: users,
+      options: approverUsers,
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Email',
@@ -144,7 +156,7 @@ function RequisitionApproval() {
       label: 'Notify To',
       name: 'notifyTo',
       type: 'dropdown',
-      options: users,
+      options: notifyUsers,
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Email',
@@ -191,7 +203,8 @@ function RequisitionApproval() {
               requisitionId={requisitionId}
               requisitionData={requisitionData?.data}
               requisitionDropdownList={requisitionDropdownList}
-              usersList={users}
+              approversList={approverUsers}
+              notifyToList={notifyUsers}
               setRequisitionId={setRequisitionId}
             />
           </div>

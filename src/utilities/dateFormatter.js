@@ -8,7 +8,7 @@ export const timeFormatter = (date) => {
   return !!date && moment(date?.slice(0, 19)).format('HH:mm');
 };
 
-export const prettyDateTime = (date, descriptive = false) => {
+export const prettyDateTime = (date, descriptive = false, withDay = false) => {
   if (!date) return '';
 
   // expects incoming date in this format: 2023-08-31 15:30:00
@@ -16,6 +16,10 @@ export const prettyDateTime = (date, descriptive = false) => {
 
   if (!momentDate.isValid()) {
     return '';
+  }
+
+  if (withDay) {
+    return momentDate.format('DD MMM, YYYY - HH:mm, ddd');
   }
 
   if (descriptive) {
@@ -39,6 +43,16 @@ export const getCurrentUTCMaxDate = () => {
   const current = new Date();
   current.setSeconds(59, 999);
   return new Date(current.getTime() - current.getTimezoneOffset() * 60000);
+};
+
+export const isBeforeCurrentDateTime = (dateValue) => {
+  if (!dateValue) return false;
+  const current = new Date();
+
+  return (
+    new Date(dateValue) <
+    new Date(current.getTime() - current.getTimezoneOffset() * 60000)
+  );
 };
 
 export const getCurrentDate = () => {
@@ -69,4 +83,10 @@ export const formatDatewithTime = (date) => {
 
   // Use the desired format string to format the date
   return moment(date).format('DD MMM, YYYY, T-HH:MM');
+};
+export const formatDateWithTime12H = (date) => {
+  if (!date) return '';
+  // Use the desired format string to format the date
+  // return moment(date).format('LLL');
+  return moment.utc(date).format('DD MMM, YYYY hh:mm A');
 };

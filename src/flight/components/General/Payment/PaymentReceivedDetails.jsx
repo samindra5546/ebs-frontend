@@ -10,7 +10,6 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import { saveConfirmation } from '../../../helpers/swalConfirmations';
@@ -45,13 +44,17 @@ const PaymentReceivedDetails = ({
       .string()
       .required('The field cannot be left blank.')
       .matches(
-        /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
+        /^\d{1,16}(?:\.\d{0,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
+
     paymentDate: validateDate().required('The field cannot be left blank.'),
     transactionReferenceNumber: yup
       .string()
-      .max(20, 'The field cannot be more than 20 characters.')
+      .max(20, 'The field cannot be more than 20 characters.'),
+    remarks: yup
+      .string()
+      .max(200, 'The field cannot be more than 200 characters.')
   });
 
   // Hook Form Initalize
@@ -101,9 +104,8 @@ const PaymentReceivedDetails = ({
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true,
-        defaultValue: getCurrentDate(),
-        max: getCurrentDate(),
+        defaultValue: new Date(),
+        max: new Date(),
         min: minPaymentDate
       }
     },

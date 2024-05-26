@@ -1,21 +1,20 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { isBeforeCurrentDateTime } from '../../../utilities/dateFormatter';
 import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
 import SpecialCouponTable from './SpecialCouponTable';
-import useFlightCreate from '../../hooks/useFlightCreate';
-import useFlightUpdate from '../../hooks/useFlightUpdate';
-import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
@@ -54,7 +53,7 @@ const SpecialCoupon = () => {
         .trim()
         .required('Coupon code is required')
         .min(6, 'Coupon code can not be less than 6 characters')
-        .max(12, 'Coupon code can not be more than 12 characters')
+        .max(10, 'Coupon code can not be more than 10 characters')
         .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
       discountRate: yup
         .number()
@@ -169,12 +168,16 @@ const SpecialCoupon = () => {
     },
     {
       name: 'validFrom',
-      label: 'Valid From (Flight Date)',
+      label: (
+        <>
+          Valid From <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
       required: true,
       controller: DatePickerController,
       inputProps: {
-        readOnly: moment(couponForUpdate?.validFrom).isBefore(moment()),
-        min: getCurrentDateTime()
+        readOnly: isBeforeCurrentDateTime(couponForUpdate?.validFrom),
+        min: new Date()
       }
     },
     {
@@ -184,12 +187,16 @@ const SpecialCoupon = () => {
     },
     {
       name: 'validTo',
-      label: 'Valid To',
+      label: (
+        <>
+          Valid To <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
       required: true,
       controller: DatePickerController,
       inputProps: {
-        readOnly: moment(couponForUpdate?.validTo).isBefore(moment()),
-        min: watch('validFrom') || getCurrentDateTime()
+        readOnly: isBeforeCurrentDateTime(couponForUpdate?.validTo),
+        min: watch('validFrom') || new Date()
       }
     },
     {
@@ -199,13 +206,17 @@ const SpecialCoupon = () => {
     },
     {
       name: 'activationStart',
-      label: 'Activation Start (Search Date)',
+      label: (
+        <>
+          Activation Start <small className="fs-12"> (Search Date)</small>
+        </>
+      ),
       controller: DatePickerController,
       inputProps: {
-        readOnly: moment(
+        readOnly: isBeforeCurrentDateTime(
           couponForUpdate?.activationStart ?? couponForUpdate?.validFrom
-        ).isBefore(moment()),
-        min: getCurrentDateTime(),
+        ),
+        min: new Date(),
         max: watch('validFrom')
       }
     },
@@ -216,13 +227,17 @@ const SpecialCoupon = () => {
     },
     {
       name: 'activationEnd',
-      label: 'Activation End',
+      label: (
+        <>
+          Activation End <small className="fs-12"> (Search Date)</small>
+        </>
+      ),
       controller: DatePickerController,
       inputProps: {
-        readOnly: moment(
+        readOnly: isBeforeCurrentDateTime(
           couponForUpdate?.activationEnd ?? couponForUpdate?.validTo
-        ).isBefore(moment()),
-        min: watch('activationStart') || getCurrentDateTime(),
+        ),
+        min: watch('activationStart') || new Date(),
         max: watch('validTo')
       }
     },
