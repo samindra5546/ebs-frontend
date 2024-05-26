@@ -522,12 +522,12 @@ const BookedPackageListComponent = () => {
                 placement="top"
                 overlay={
                   <Tooltip placement="top" className="in" id="tooltip-top">
-                    Booking Date
+                    Inquiry Date
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
-                  <span>{dateFormatter(row.original.bookingDate)}</span>
+                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
                 </div>
               </OverlayTrigger>
             </div>
@@ -536,12 +536,12 @@ const BookedPackageListComponent = () => {
                 placement="top"
                 overlay={
                   <Tooltip placement="top" className="in" id="tooltip-top">
-                    Inquiry Date
+                    Booking Date
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center">
                   <i className="text-secondary fa-solid fa-calendar"></i>
-                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                  <span>{dateFormatter(row.original.bookingDate)}</span>
                 </div>
               </OverlayTrigger>
             </div>
