@@ -1071,7 +1071,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             Cr. Amount
                           </th>
                           <th className="col-md-2" style={dynamicStyles}>
-                            Particulars
+                            Remarks / Note
                           </th>
                         </tr>
                       </thead>
