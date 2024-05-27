@@ -6,6 +6,7 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 
 const MenuActionPermissionPage = () => {
   const [moduleId, setModuleId] = useState('');
@@ -57,7 +58,6 @@ const MenuActionPermissionPage = () => {
     handleSubmit,
     reset,
     setValue,
-    watch,
     formState: { isDirty }
   } = useValidatedForm(menuActionPermissionSchema);
 
@@ -73,6 +73,9 @@ const MenuActionPermissionPage = () => {
         enabled: !!roleId && !!submoduleId,
         onSuccess: ({ data }) => {
           setValue('permissionList', data);
+        },
+        onError: () => {
+          notifyError('No menu action found!');
         }
       }
     );
@@ -87,7 +90,7 @@ const MenuActionPermissionPage = () => {
     }
   });
 
-  const handleReset = () => reset();
+  const handleReset = () => reset({ permissionList: menuList });
   const handleFormSubmit = (data) => {
     mutateMenuPermission(data?.permissionList);
   };
