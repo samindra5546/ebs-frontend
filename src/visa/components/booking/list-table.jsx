@@ -31,6 +31,7 @@ export const nonActionableStatus = Object.freeze({
 });
 
 const VisaBookingActionColumn = (props) => {
+  console.log({ props });
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
@@ -38,7 +39,7 @@ const VisaBookingActionColumn = (props) => {
   const navigate = useNavigate();
 
   const { data: mailData } = useVisaQuery(
-    ['tour-booking-cancellation-mail-data', props.getValue()],
+    ['tour-booking-cancellation-mail-data', props?.original?.id],
     `/email/getEmailData?id=${props?.original?.id}&area=VISA_BOOKING_STATUS_UPDATE`,
     {
       enabled: shouldGetCancellationEmail
@@ -52,7 +53,7 @@ const VisaBookingActionColumn = (props) => {
   });
 
   const { mutate: handleMutate } = useVisaPut(
-    `/visaBooking/cancleVisaBooking?id=${props?.getValue()}`,
+    `/visaBooking/cancleVisaBooking?id=${props?.original?.id}`,
     {
       onSuccess: (res) => {
         setShouldGetCancellationEmail(true);
@@ -83,7 +84,7 @@ const VisaBookingActionColumn = (props) => {
             onCLick={() => {
               navigate('/visa-booking-list/create', {
                 state: {
-                  bookingId: props.getValue()
+                  bookingId: props?.original?.id
                 }
               });
             }}
@@ -190,3 +191,4 @@ export const VisaBookingListColumns = [
     cell: ({ row }) => VisaBookingActionColumn(row)
   })
 ];
+
