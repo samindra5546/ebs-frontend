@@ -41,8 +41,8 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
             className="form-check-input"
             type="checkbox"
             role="checkbox"
-            defaultValue={isAllChecked || false}
-            checked={isAllChecked || false}
+            defaultValue={isAllChecked}
+            checked={isAllChecked}
             onChange={(e) => handleCheckBoxChange(e?.target?.checked)}
           />
 
@@ -68,3 +68,4 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
 };
 
 export default MenuActionPermissionForm;
+
