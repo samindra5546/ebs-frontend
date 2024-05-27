@@ -3,10 +3,9 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 
 const MenuActionPermissionPage = () => {
   const [moduleId, setModuleId] = useState('');
@@ -29,19 +28,6 @@ const MenuActionPermissionPage = () => {
       enabled: !!moduleId
     }
   );
-
-  //getting menu list
-  const { data: { data: menuList = [] } = {}, refetch: menuListRefetch } =
-    useQuery(
-      [
-        `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
-      ],
-
-      {
-        cacheTime: 0,
-        enabled: !!roleId && !!submoduleId
-      }
-    );
 
   const menuActionPermissionSchema = yup.object({
     permissionList: yup.array().of(
@@ -70,12 +56,25 @@ const MenuActionPermissionPage = () => {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { isDirty }
-  } = useForm({
-    resolver: yupResolver(menuActionPermissionSchema),
-    defaultValues: { permissionList: menuList },
-    values: { permissionList: menuList }
-  });
+  } = useValidatedForm(menuActionPermissionSchema);
+
+  //getting menu list
+  const { data: { data: menuList = [] } = {}, refetch: menuListRefetch } =
+    useQuery(
+      [
+        `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
+      ],
+
+      {
+        cacheTime: 0,
+        enabled: !!roleId && !!submoduleId,
+        onSuccess: ({ data }) => {
+          setValue('permissionList', data);
+        }
+      }
+    );
 
   const {
     mutate: mutateMenuPermission,
@@ -87,8 +86,7 @@ const MenuActionPermissionPage = () => {
     }
   });
 
-  const handleReset = () => reset(undefined, { keepDefaultValues: true });
-
+  const handleReset = () => reset({ permissionList: menuList });
   const handleFormSubmit = (data) => {
     mutateMenuPermission(data?.permissionList);
   };
