@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { useQuery } from '@tanstack/react-query';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import useValidatedForm from '../../../common/hooks/useValidatedForm';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
 
@@ -57,6 +57,7 @@ const MenuActionPermissionPage = () => {
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { isDirty }
   } = useValidatedForm(menuActionPermissionSchema);
 
@@ -222,3 +223,4 @@ const MenuActionPermissionPage = () => {
 };
 
 export default MenuActionPermissionPage;
+
