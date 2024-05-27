@@ -74,8 +74,8 @@ const MenuActionPermissionPage = () => {
         onSuccess: ({ data }) => {
           setValue('permissionList', data);
         },
-        onError: (error) => {
-          notifyError(error?.response?.data?.message || 'No menu action found');
+        onError: () => {
+          notifyError('No menu action found!');
         }
       }
     );
