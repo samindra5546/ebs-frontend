@@ -72,6 +72,7 @@ const EditETicket = ({
     isLoading: updatePassengerInfoLoading
   } = useFlightUpdate({
     endpoint: '/api/AllTicket/UpdatePassengerInfoETicket',
+    idempotencyKey: bookingId,
     onSuccess: () => {
       quertClient.invalidateQueries([
         `/api/AllTicket/GetETicketHistory/${bookingId}`

@@ -24,6 +24,7 @@ const TicketActions = ({ ticketData = {} }) => {
 
   const { mutate: ticketRefundMutation } = useFlightUpdate({
     endpoint: '/api/Booking/TicketStatusUpdateForRefund',
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }
@@ -31,6 +32,7 @@ const TicketActions = ({ ticketData = {} }) => {
 
   const { mutate: ticketCancelMutation } = useFlightUpdate({
     endpoint: `/api/Booking/TicketStatusUpdateForCancel/${bookingId}`,
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }

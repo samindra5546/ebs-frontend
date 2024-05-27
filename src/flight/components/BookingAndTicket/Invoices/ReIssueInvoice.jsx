@@ -79,6 +79,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { mutate: reIssueInvoiceAddMutate, isLoading: reissueLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddReissueInvoice',
+      idempotencyKey: bookingId,
       onSuccess: () => {
         refetchAllInvoices();
         setModalShow(false);
@@ -86,6 +87,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     });
 
   const handleFormSubmit = (data) => {
+    data['id'] = parseInt(bookingId);
     data['bookingId'] = parseInt(bookingId);
     reIssueInvoiceAddMutate(data);
   };

@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
@@ -13,62 +12,40 @@ const MenuActionPermissionPage = () => {
   const [roleId, setRoleId] = useState('');
   const [submoduleId, setSubmoduleId] = useState('');
 
-  const { data: { data: roles = [] } = {} } = useQuery(
-    [`/api/Role/DropdownForRoles`],
-
-    {
-      cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error('Unexpected Error');
-      }
-    }
-  );
+  const { data: { data: roles = [] } = {} } = useQuery([
+    `/api/Role/DropdownForRoles`
+  ]);
 
   //getting modules
-  const { data: { data: modules = [] } = {} } = useQuery(
-    [`/api/Module/DropdownForModules`],
-
-    {
-      cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error('Unexpected Error');
-      }
-    }
-  );
+  const { data: { data: modules = [] } = {} } = useQuery([
+    `/api/Module/DropdownForModules`
+  ]);
 
   //getting Services
   const { data: { data: services = [] } = {} } = useQuery(
     [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
-
     {
-      cacheTime: 0,
-      enabled: !!moduleId,
-      onError: (error) => {
-        console.log(error);
-        toast.error('Unexpected Error');
-      }
+      enabled: !!moduleId
     }
   );
 
   const menuActionPermissionSchema = yup.object({
     permissionList: yup.array().of(
       yup.object().shape({
-        menuId: yup.number().required(),
-        roleId: yup.number().required(),
-        subModuleId: yup.number().required(),
-        menuName: yup.string().required(),
+        menuId: yup.number().notRequired(),
+        roleId: yup.number().notRequired(),
+        subModuleId: yup.number().notRequired(),
+        menuName: yup.string().notRequired(),
         menuActionPermissions: yup.array().of(
           yup.object().shape({
-            rolewiseMenuActionPermissionId: yup.number().required(),
+            rolewiseMenuActionPermissionId: yup.number().notRequired(),
             hasPermission: yup.boolean().required(),
-            createdBy: yup.number().required(),
-            createdDate: yup.date().nullable(),
-            id: yup.number().required(),
-            menuId: yup.number().required(),
-            name: yup.string().required(),
-            apiPath: yup.string().required()
+            createdBy: yup.number().notRequired(),
+            createdDate: yup.date().notRequired(),
+            id: yup.number().notRequired(),
+            menuId: yup.number().notRequired(),
+            name: yup.string().notRequired(),
+            apiPath: yup.string().notRequired()
           })
         )
       })
@@ -96,10 +73,6 @@ const MenuActionPermissionPage = () => {
         enabled: !!roleId && !!submoduleId,
         onSuccess: ({ data }) => {
           setValue('permissionList', data);
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error('Unexpected Error');
         }
       }
     );
@@ -220,21 +193,34 @@ const MenuActionPermissionPage = () => {
         </div>
       </div>
 
-      {!!menuList?.length && (
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
-          <MenuActionListForm control={control} watch={watch} />
-          <hr />
-          <div className="mt-3 text-center">
-            <SimpleFormActions
-              isLoading={mutateMenuPermissionLoading}
-              disableActions={!isDirty}
-              onFormReset={handleReset}
-            />
-          </div>
-        </form>
-      )}
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Menu Action Permission</h4>
+        </div>
+
+        <div className="card-body py-4 mx-1">
+          {menuList?.length ? (
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <MenuActionListForm control={control} />
+              <div className="mt-3 text-center">
+                <SimpleFormActions
+                  isSingleColumn
+                  isLoading={mutateMenuPermissionLoading}
+                  disableActions={!isDirty}
+                  onFormReset={handleReset}
+                />
+              </div>
+            </form>
+          ) : (
+            <div className="alert alert-warning" role="alert">
+              <p className="m-0 fs-5">No menu actions available.</p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
 
 export default MenuActionPermissionPage;
+

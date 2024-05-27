@@ -52,11 +52,13 @@ const InvoiceRegistryActions = ({
   });
 
   const { mutateAsync: ticketApproveMutationAsync } = useFlightUpdate({
-    endpoint: `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`
+    endpoint: `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
+    idempotencyKey: bookingId
   });
 
   const { mutate: ticketMutationEscalate } = useFlightUpdate({
     endpoint: `/api/TicketModeration/TicketStatusUpdateForEscalate`,
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }
@@ -84,7 +86,7 @@ const InvoiceRegistryActions = ({
     });
 
     if (isConfirmed) {
-      await ticketApproveMutationAsync();
+      await ticketApproveMutationAsync({ id: bookingId });
       await refetchInvoiceRegistry();
 
       const data = {};
@@ -125,6 +127,7 @@ const InvoiceRegistryActions = ({
     if (isConfirmed) {
       if (value && bookingId) {
         ticketMutationEscalate({
+          id: bookingId,
           bookingId: bookingId,
           escalateRemarks: value
         });

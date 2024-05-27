@@ -70,6 +70,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
   const { mutate: createPaymentRefund, isLoading: paymentRefundLoading } =
     useFlightCreate({
       endpoint: '/api/PendingManualRefund/AddInvoiceInfoForManualRefund',
+      idempotencyKey: bookingId,
       isMultiPart: true,
       onSuccess: () => {
         navigate(-1);
@@ -89,7 +90,6 @@ const TicketManualRefund = ({ bookingId = '' }) => {
         data?.paymentMethodCardInformationId;
     }
 
-    payload['id'] = bookingId;
     createPaymentRefund(payload);
   };
 

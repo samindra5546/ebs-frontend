@@ -14,10 +14,12 @@ const MenuActionPage = () => {
     `/api/Module/DropdownForModules`
   ]);
 
-  const { data: { data: services = [] } = {} } = useQuery([
-    `/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`,
-    moduleId
-  ]);
+  const { data: { data: services = [] } = {} } = useQuery(
+    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
+    {
+      enabled: !!moduleId
+    }
+  );
 
   const { data: { data: menuList = [] } = {}, isLoading: menuListLoading } =
     useQuery([`/api/MenuAction/GetMenuList/${subModuleId}`], {

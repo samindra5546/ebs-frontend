@@ -239,6 +239,7 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
+      idempotencyKey: bookingId,
       onSuccess: () => {
         navigate(`/${parentMenu}`, { replace: true });
       }

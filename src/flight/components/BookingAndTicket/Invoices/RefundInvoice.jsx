@@ -89,6 +89,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { mutate: refundInvoiceAddMutate, isLoading: refundLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddCancelledInvoice',
+      idempotencyKey: bookingId,
       onSuccess: () => {
         refetchAllInvoices();
         setModalShow(false);
