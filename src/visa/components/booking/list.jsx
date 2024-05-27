@@ -477,4 +477,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-

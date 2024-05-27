@@ -39,7 +39,7 @@ const VisaBookingActionColumn = (props) => {
 
   const { data: mailData } = useVisaQuery(
     ['tour-booking-cancellation-mail-data', props.getValue()],
-    `/email/getEmailData?id=${props.getValue()}&area=VISA_BOOKING_STATUS_UPDATE`,
+    `/email/getEmailData?id=${props?.original?.id}&area=VISA_BOOKING_STATUS_UPDATE`,
     {
       enabled: shouldGetCancellationEmail
     }
@@ -61,11 +61,11 @@ const VisaBookingActionColumn = (props) => {
     }
   );
 
-  const handleCancel = (data) => {
+  const handleCancel = (row) => {
     cancelConfirmation().then((result) => {
       if (result.isConfirmed) {
         const data = {
-          id: props.getValue(),
+          id: row?.original?.id,
           cancellationRemarks: result?.value
         };
         handleMutate(data);
@@ -88,7 +88,11 @@ const VisaBookingActionColumn = (props) => {
               });
             }}
           />
-          <CancelAction onCLick={() => handleCancel({})} />
+          <CancelAction
+            onCLick={() => {
+              handleCancel(props);
+            }}
+          />
           <UpdateAction
             onCLick={() => {
               navigate('/traveller-status', {
