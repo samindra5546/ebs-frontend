@@ -30,8 +30,7 @@ export const nonActionableStatus = Object.freeze({
   Cancelled: 'Cancelled'
 });
 
-const VisaBookingActionColumn = (props) => {
-  console.log({ props });
+const VisaBookingActionColumn = (props, handleReset) => {
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
@@ -58,6 +57,7 @@ const VisaBookingActionColumn = (props) => {
       onSuccess: (res) => {
         setShouldGetCancellationEmail(true);
         Swal.fire('Cancelled!', `Visa booking has been cancelled.`, 'success');
+        handleReset();
       }
     }
   );
@@ -98,7 +98,7 @@ const VisaBookingActionColumn = (props) => {
             onCLick={() => {
               navigate('/traveller-status', {
                 state: {
-                  inquiryNumber: props?.row?.getValue('inquiryNumber')
+                  inquiryNumber: props?.original?.inquiryNumber
                 }
               });
             }}
@@ -121,7 +121,7 @@ const VisaBookingActionColumn = (props) => {
   ) : null;
 };
 
-export const VisaBookingListColumns = [
+export const VisaBookingListColumns = (handleReset) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
@@ -188,7 +188,7 @@ export const VisaBookingListColumns = [
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: ({ row }) => VisaBookingActionColumn(row)
+    cell: ({ row }) => VisaBookingActionColumn(row, handleReset)
   })
 ];
 
