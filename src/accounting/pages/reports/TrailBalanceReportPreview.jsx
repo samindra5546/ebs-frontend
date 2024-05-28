@@ -180,23 +180,115 @@ const TrailBalanceReportPreview = () => {
 
   const dataArr = data?.data?.chartofAccountTree || [];
 
-  const tableRows = dataArr?.map(
-    ({ accountName, accountNo, parentAccountBalance }) => ({
-      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-      drAmount:
-        parentAccountBalance > 0 ? formatter.format(parentAccountBalance) : 0,
-      crAmount:
-        parentAccountBalance < 0
-          ? formatter.format(Math.abs(parentAccountBalance))
-          : 0
-    })
-  );
+  // const tableRows = dataArr?.map(
+  //   ({ accountName, accountNo, parentAccountBalance }) => ({
+  //     accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+  //     drAmount:
+  //       parentAccountBalance > 0 ? formatter.format(parentAccountBalance) : 0,
+  //     crAmount:
+  //       parentAccountBalance < 0
+  //         ? formatter.format(Math.abs(parentAccountBalance))
+  //         : 0
+  //   })
+  // );
 
-  // console.log(tableRows.map((item) => Object.values(item)));
+  // const pdfTableDataRows = (items, level) => {
+  //   const dataRow = items?.map(
+  //     ({
+  //       accountName,
+  //       accountNo,
+  //       parentAccountBalance,
+  //       isParent,
+  //       subTrees
+  //     }) => [
+  //       {
+  //         text: accountName ? `${accountName} (${accountNo})` : '',
+  //         bold: isParent.toUpperCase() === 'P' ? true : false,
+  //         alignment: '',
+  //         fillColor: level === 0 ? '#e1e1e3' : ''
+  //       },
+  //       {
+  //         text:
+  //           parentAccountBalance > 0
+  //             ? formatter.format(parentAccountBalance)
+  //             : 0,
+  //         bold: isParent.toUpperCase() === 'P' ? true : false,
+  //         alignment: 'right',
+  //         fillColor: level === 0 ? '#e1e1e3' : ''
+  //       },
+  //       {
+  //         text:
+  //           parentAccountBalance < 0
+  //             ? formatter.format(Math.abs(parentAccountBalance))
+  //             : 0,
+  //         bold: isParent.toUpperCase() === 'P' ? true : false,
+  //         alignment: 'right',
+  //         fillColor: level === 0 ? '#e1e1e3' : ''
+  //       }
+  //     ]
+  //   );
+  //   return dataRow;
+  // };
+
+  // if (subTrees?.length > 0) {
+  //   pdfTableDataRows(subTrees, level + 1);
+  // }
+
+  const pdfTableDataRows = (items, level) => {
+    const dataRow = items?.map(
+      ({
+        accountName,
+        accountNo,
+        parentAccountBalance,
+        isParent,
+        subTrees
+      }) => {
+        const currentRow = [
+          {
+            text: accountName ? `${accountName} (${accountNo})` : '',
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : '',
+            margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+          },
+          {
+            text:
+              parentAccountBalance > 0
+                ? formatter.format(parentAccountBalance)
+                : 0,
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text:
+              parentAccountBalance < 0
+                ? formatter.format(Math.abs(parentAccountBalance))
+                : 0,
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          }
+        ];
+
+        // Recursive call if subTrees are present
+        const subRows =
+          subTrees?.length > 0 ? pdfTableDataRows(subTrees, level + 1) : [];
+
+        // Combine the current row with the results of the recursive call
+        return [currentRow, ...subRows];
+      }
+    );
+
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
+
+  // console.log(pdfTableDataRows(dataArr, 0));
 
   const tableBody = [
     tableColumns,
-    ...tableRows.map((item) => Object.values(item)),
+    ...pdfTableDataRows(dataArr, 0),
     [
       { text: `Total Amount`, alignment: 'right', bold: true },
       {
@@ -258,7 +350,7 @@ const TrailBalanceReportPreview = () => {
       },
       { text: '.', color: '#fff' },
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
           headerRows: 1,
           widths: ['*', 70, 70],

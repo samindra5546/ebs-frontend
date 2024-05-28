@@ -24,6 +24,7 @@ import {
 } from '../../../flight/components/SharedLayouts/Toaster';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { useUserContext } from '../../../context/UserProvider';
+import CommonModal from '../../components/common/CommonModal';
 
 const searchFields = [
   {
@@ -72,6 +73,7 @@ export default function VoucherEntryList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Narration', className: 'w-25', key: 'genParticular' },
+    { label: 'Amount', className: 'w-25', key: 'total' },
     {
       label: (
         <Form.Check
@@ -138,7 +140,8 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Narration', className: 'w-25', key: 'genParticular' }
+    { label: 'Narration', className: 'w-25', key: 'genParticular' },
+    { label: 'Amount', className: 'w-25', key: 'total' }
   ];
 
   const [key, setKey] = useState('unpostedTab');
@@ -231,7 +234,8 @@ export default function VoucherEntryList() {
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategory,
-        prePostingTransactionId: response?.data?.data?.id
+        prePostingTransactionId: response?.data?.data?.id,
+        genParticular: response?.data?.data?.genParticular
       });
 
       setCreatedById(response?.data?.data?.createdBy);
@@ -401,7 +405,7 @@ export default function VoucherEntryList() {
                 </Tabs>
               </div>
             </div>
-            <Modal show={show} onHide={handleClose} centered>
+            <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>Voucher Details</Modal.Title>
               </Modal.Header>
@@ -417,7 +421,7 @@ export default function VoucherEntryList() {
                   attachmentFiles={attachmentFiles}
                 />
               </Modal.Body>
-            </Modal>
+            </CommonModal>
 
             {/* {isView && (
               <CreateVoucherReviewPost

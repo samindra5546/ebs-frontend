@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Badge, Button } from 'react-bootstrap';
+import { Badge, Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 
@@ -10,6 +10,7 @@ import usePost from '../../../hooks/use-post.hook';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
+import toWords from '../../../utils/numberToWordsBD';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -22,6 +23,17 @@ function CreateVoucherReviewPost({
   userData,
   attachmentFiles
 }) {
+  function totalDrCrAmountInWords() {
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+
+    if (totalDrAmount || totalCrAmount) {
+      return toWords.convert(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      );
+    }
+
+    return '';
+  }
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -148,6 +160,35 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
+          <Row>
+            <Col xs={3}>
+              <Form.Label className="flex align-items-center fw-bold">
+                Amount In Words
+              </Form.Label>
+            </Col>
+            <Col>
+              <Form.Control
+                type="text"
+                value={totalDrCrAmountInWords()}
+                disabled
+              />
+            </Col>
+          </Row>
+          <Row className="mt-2">
+            <Col xs={3}>
+              <Form.Label className="flex align-items-center fw-bold">
+                Narration
+              </Form.Label>
+            </Col>
+            <Col>
+              <Form.Control
+                as="textarea"
+                rows={2}
+                value={voucherInfo?.genParticular}
+                disabled
+              />
+            </Col>
+          </Row>
 
           <PreviewFiles hideDeleteBtn={true} files={attachmentFiles} />
 

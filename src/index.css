@@ -50,7 +50,12 @@ tfoot th {
   /* Change 'top' to 'bottom' to place the arrow at the bottom */
   left: 50%;
   margin-left: -5px;
-  width: 0;modal-90wrder-top' */
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #9568ff;
+  /* Change 'border-bottom' to 'border-top' */
 }
 
 .react-datepicker-wrapper {
@@ -67,18 +72,4 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type="number"] {
   -moz-appearance: textfield;
-}
-
-.modal-90w{
-  width: 10000px;
-}
-
-
-.modal-content {
-  width: 1500px;
-  max-width: 1500px;
-}
-.modal-dialog {
-  width: 1500px;
-  max-width: 1500px;
 }
