@@ -28,6 +28,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
+import moment from 'moment';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -337,21 +338,35 @@ const BookedPackageListComponent = () => {
       params.isBookingDate = true;
     }
     if (isDateSelected) {
+      // data?.toDate
+      //   ? (params.endDate = new Date(
+      //       moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+      //     ))
+      //   : (params.endDate = null);
+
       if (inquiryDateSelected) {
         data?.fromDate
-          ? (params.startInquiryDate = new Date(data?.fromDate).toISOString())
+          ? (params.startInquiryDate = new Date(
+              moment(data?.fromDate).startOf('days').toISOString()
+            ))
           : (params.startInquiryDate = null);
         data?.toDate
-          ? (params.endInquiryDate = new Date(data?.toDate).toISOString())
+          ? (params.endInquiryDate = new Date(
+              moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+            ))
           : (params.endInquiryDate = null);
         params.startBookingDate = null;
         params.endBookingDate = null;
       } else {
         data?.fromDate
-          ? (params.startBookingDate = new Date(data?.fromDate).toISOString())
+          ? (params.startBookingDate = new Date(
+              moment(data?.fromDate).startOf('days').toISOString()
+            ))
           : (params.startBookingDate = null);
         data?.toDate
-          ? (params.endBookingDate = new Date(data?.toDate).toISOString())
+          ? (params.endBookingDate = new Date(
+              moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+            ))
           : (params.endBookingDate = null);
         params.startInquiryDate = null;
         params.endInquiryDate = null;
@@ -861,4 +876,3 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
-
