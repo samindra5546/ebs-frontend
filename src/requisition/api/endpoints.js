@@ -1,10 +1,10 @@
 const ApiPrefix = 'api';
 const USER__BASE_API_URL = `${ApiPrefix}/User`;
 const CURRENCY_INFORMATION__BASE_API_URL = `${ApiPrefix}/CurrencyInformation`;
-const REQUISITION__BASE_API_URL = `${ApiPrefix}/Requisition`
+const REQUISITION__BASE_API_URL = `${ApiPrefix}/Requisition`;
 
 export const API = {
-  // -- user -- 
+  // -- user --
   GET_USER_DROPDOWN__URL: `${USER__BASE_API_URL}/DropdownForUsers`,
   GET_USER_BY_NAME: `${USER__BASE_API_URL}/GetByUserName`,
 
@@ -31,14 +31,14 @@ export const API = {
   CREATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Add`,
   SEND_FOR_APPROVAL__URL: `${REQUISITION__BASE_API_URL}/SendForApporval`,
 
-  // get dropdown api's start ** // 
+  // get dropdown api's start ** //
   GET_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Get`, // get by id
   GET_REQUISITION_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/GetDropDownForRequisition`,
   GET_REQUISITION_STATUS_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForStatusType`,
   // get dropdown api's end ** //
 
   // get all requisition data
-  GET_ALL_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/GetAll`, 
+  GET_ALL_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/GetAll`,
   GET_DASHBOARD_STATUS_COUNT: `${REQUISITION__BASE_API_URL}/GetRequistionStatusCount`,
   // update requisition
   UPDATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Update`,
@@ -50,4 +50,12 @@ export const API = {
   UPDATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
   // approve status for requisition
   APPROVE_STATUS_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionStatus`,
-}
+
+  //Department info
+
+  CREATE_DEPARTMENT_URL: `${ApiPrefix}/Department/Add`,
+  UPDATE_DEPARTMENT_URL: `${ApiPrefix}/Department/Update`,
+  DELETE_DEPARTMENT_URL: `${ApiPrefix}/Department/Delete`,
+  DEPARTMENT_LIST: `${ApiPrefix}/Department/GetAll`
+};
+
