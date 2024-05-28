@@ -15,7 +15,7 @@ import B2CUserHistoryGroupFare from './B2CUserHistoryGroupFare';
 const B2CUserHistoryGroupFareBookingListTable = () => {
   const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
-  const { page, size, setPage } = useUrlPagination();
+  const { page, size } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
   const [isCurrent, setIsCurrent] = useState(true);
 
@@ -156,7 +156,7 @@ const B2CUserHistoryGroupFareBookingListTable = () => {
         id="servicewise-booking-tab"
         className="border-0"
         onSelect={(param) => {
-          setPage(1);
+          // setPage(1);
           setIsCurrent(param === '1' ? true : false);
         }}>
         {bookingTabs?.map((bookingTab) => (
