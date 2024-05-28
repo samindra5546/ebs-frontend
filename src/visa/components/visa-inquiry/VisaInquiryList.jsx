@@ -300,6 +300,7 @@ const VisaInquiryList = () => {
     columnHelper.accessor('inquiryNumber', {
       header: () => <span>Request ID</span>
     }),
+
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
