@@ -57,7 +57,7 @@ function CreateVoucherReviewPost({
       className: 'w-25 text-end',
       key: 'crAmount'
     },
-    { label: 'Particulars', className: 'w-25', key: 'accountParticular' }
+    { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
   ];
 
   const totalDrCrAmount = useCallback(() => {
@@ -92,7 +92,6 @@ function CreateVoucherReviewPost({
     };
 
     reviewMutate(payload);
-   
   };
 
   return (
@@ -135,8 +134,7 @@ function CreateVoucherReviewPost({
                 data={voucherDetails}
                 page={0}
                 disablePagination={true}
-                size={0}
-              >
+                size={0}>
                 <tr>
                   <td colSpan="2"></td>
                   <td className="text-end">Total Amount</td>
@@ -151,9 +149,9 @@ function CreateVoucherReviewPost({
             </>
           </fieldset>
 
-          <PreviewFiles hideDeleteBtn={true} files={attachmentFiles}/>
+          <PreviewFiles hideDeleteBtn={true} files={attachmentFiles} />
 
-          {tabKey === 'unpostedTab' && (createById !== userData?.id) && (
+          {tabKey === 'unpostedTab' && createById !== userData?.id && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
               <fieldset
                 className="border rounded"
@@ -184,10 +182,7 @@ function CreateVoucherReviewPost({
               <div
                 className="d-flex justify-content-center  gap-3"
                 style={{ padding: '10px' }}>
-                <Button
-                  variant="warning"
-                  type="submit"
-                >
+                <Button variant="warning" type="submit">
                   Sent Review
                 </Button>
                 <Button
@@ -207,3 +202,4 @@ function CreateVoucherReviewPost({
 }
 
 export default CreateVoucherReviewPost;
+

@@ -81,15 +81,13 @@ const TrailBalanceReportPreview = () => {
                   margin: '8px'
                 }}>
                 <span
-                  className={`p-2 ${
-                    item?.trailBalanceTrees?.length ? 'fw-bold' : ''
-                  }`}>
+                  className={`p-2 ${item?.subTrees?.length ? 'fw-bold' : ''}`}>
                   {item.accountName} ({item.accountNo})
                 </span>
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item?.parentAccountBalance > 0
                   ? formatter.format(item.parentAccountBalance)
@@ -97,15 +95,14 @@ const TrailBalanceReportPreview = () => {
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item.parentAccountBalance < 0
                   ? formatter.format(Math.abs(item.parentAccountBalance))
                   : 0}
               </td>
             </tr>
-            {item.trailBalanceTrees &&
-              renderRows(item.trailBalanceTrees, level + 1)}
+            {item.subTrees && renderRows(item.subTrees, level + 1)}
           </React.Fragment>
         );
       })
@@ -142,8 +139,8 @@ const TrailBalanceReportPreview = () => {
           acc.push(curr);
         }
 
-        if (curr.trailBalanceTrees && curr.trailBalanceTrees.length) {
-          const childArray = curr.trailBalanceTrees.filter(
+        if (curr.subTrees && curr.subTrees.length) {
+          const childArray = curr.subTrees.filter(
             (child) => child.isParent === 'C'
           );
           acc.push(...childArray);
