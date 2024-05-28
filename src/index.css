@@ -44,13 +44,13 @@ tfoot th {
   opacity: 1;
 }
 .custom-tooltip-top::before {
-  content: "";
+  content: '';
   position: absolute;
   bottom: -5px;
   /* Change 'top' to 'bottom' to place the arrow at the bottom */
   left: 50%;
   margin-left: -5px;
-  width: 0;modal-90wrder-top' */
+  width: 0;
 }
 
 .react-datepicker-wrapper {
@@ -65,14 +65,13 @@ input::-webkit-inner-spin-button {
 }
 
 /* Firefox */
-input[type="number"] {
+input[type='number'] {
   -moz-appearance: textfield;
 }
 
-.modal-90w{
+.modal-90w {
   width: 10000px;
 }
-
 
 .modal-content {
   width: 1500px;
@@ -82,3 +81,4 @@ input[type="number"] {
   width: 1500px;
   max-width: 1500px;
 }
+
