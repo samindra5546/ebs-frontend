@@ -3,10 +3,11 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const MenuActionPermissionPage = () => {
   const [moduleId, setModuleId] = useState('');
@@ -30,6 +31,22 @@ const MenuActionPermissionPage = () => {
     }
   );
 
+  //getting menu list
+  const { data: { data: menuList = [] } = {}, refetch: menuListRefetch } =
+    useQuery(
+      [
+        `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
+      ],
+      {
+        cacheTime: 0,
+        enabled: !!roleId && !!submoduleId,
+        onError: () => {
+          notifyError('No menu action found!');
+        }
+      }
+    );
+
+  // schema validation
   const menuActionPermissionSchema = yup.object({
     permissionList: yup.array().of(
       yup.object().shape({
@@ -57,28 +74,16 @@ const MenuActionPermissionPage = () => {
     control,
     handleSubmit,
     reset,
-    setValue,
     formState: { isDirty }
-  } = useValidatedForm(menuActionPermissionSchema);
-
-  //getting menu list
-  const { data: { data: menuList = [] } = {}, refetch: menuListRefetch } =
-    useQuery(
-      [
-        `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
-      ],
-
-      {
-        cacheTime: 0,
-        enabled: !!roleId && !!submoduleId,
-        onSuccess: ({ data }) => {
-          setValue('permissionList', data);
-        },
-        onError: () => {
-          notifyError('No menu action found!');
-        }
-      }
-    );
+  } = useForm({
+    resolver: yupResolver(menuActionPermissionSchema),
+    defaultValues: {
+      permissionList: menuList
+    },
+    values: {
+      permissionList: menuList
+    }
+  });
 
   const {
     mutate: mutateMenuPermission,
@@ -120,7 +125,6 @@ const MenuActionPermissionPage = () => {
                     className="form-select"
                     id="val-moduleId"
                     name="val-moduleId"
-                    // {...register("moduleId")}
                     onChange={(e) => {
                       setModuleId(e.target.value);
                       setSubmoduleId('');
@@ -150,7 +154,6 @@ const MenuActionPermissionPage = () => {
                     className=" form-select"
                     id="val-serviceId"
                     name="val-serviceId"
-                    // {...register("serviceId")}
                     onChange={(e) => setSubmoduleId(e.target.value)}>
                     <option value={''} hidden>
                       Please select service
@@ -175,7 +178,6 @@ const MenuActionPermissionPage = () => {
                     className="form-select"
                     id="val-roleId"
                     name="val-roleId"
-                    // {...register("roleId")}
                     onChange={(e) => {
                       setRoleId(e.target.value);
                     }}
@@ -226,4 +228,3 @@ const MenuActionPermissionPage = () => {
 };
 
 export default MenuActionPermissionPage;
-
