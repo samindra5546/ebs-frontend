@@ -1,5 +1,6 @@
 const ApiPrefix = 'api';
 const USER__BASE_API_URL = `${ApiPrefix}/User`;
+const DEPT_BASE_API_URL = `${ApiPrefix}/Department`;
 const CURRENCY_INFORMATION__BASE_API_URL = `${ApiPrefix}/CurrencyInformation`;
 const REQUISITION__BASE_API_URL = `${ApiPrefix}/Requisition`;
 
@@ -56,6 +57,10 @@ export const API = {
   CREATE_DEPARTMENT_URL: `${ApiPrefix}/Department/Add`,
   UPDATE_DEPARTMENT_URL: `${ApiPrefix}/Department/Update`,
   DELETE_DEPARTMENT_URL: `${ApiPrefix}/Department/Delete`,
-  DEPARTMENT_LIST: `${ApiPrefix}/Department/GetAll`
+  DEPARTMENT_LIST: `${ApiPrefix}/Department/GetAll`,
+  GET_ATTACHMENT_BY_ID: `${REQUISITION__BASE_API_URL}/GetAttachmentByRequisition`,
+
+  // --- Departments ---
+  DROPDOWN_FOR_DEP: `${DEPT_BASE_API_URL}/DropdownForDepartments`
 };
 

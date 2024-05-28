@@ -73,7 +73,7 @@ export default function VoucherEntryList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Narration', className: 'w-25', key: 'genParticular' },
-    { label: 'Amount', className: 'w-25', key: 'amount' },
+    { label: 'Amount', className: 'w-25', key: 'total' },
     {
       label: (
         <Form.Check
@@ -141,7 +141,7 @@ export default function VoucherEntryList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Narration', className: 'w-25', key: 'genParticular' },
-    { label: 'Amount', className: 'w-25', key: 'amount' }
+    { label: 'Amount', className: 'w-25', key: 'total' }
   ];
 
   const [key, setKey] = useState('unpostedTab');
