@@ -1,5 +1,6 @@
 const ApiPrefix = 'api';
 const USER__BASE_API_URL = `${ApiPrefix}/User`;
+const DEPT_BASE_API_URL = `${ApiPrefix}/Department`;
 const CURRENCY_INFORMATION__BASE_API_URL = `${ApiPrefix}/CurrencyInformation`;
 const REQUISITION__BASE_API_URL = `${ApiPrefix}/Requisition`;
 
@@ -50,5 +51,9 @@ export const API = {
   UPDATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
   // approve status for requisition
   APPROVE_STATUS_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionStatus`,
-  GET_ATTACHMENT_BY_ID: `${REQUISITION__BASE_API_URL}/GetAttachmentByRequisition`
+  GET_ATTACHMENT_BY_ID: `${REQUISITION__BASE_API_URL}/GetAttachmentByRequisition`,
+
+  // --- Departments ---
+  DROPDOWN_FOR_DEP: `${DEPT_BASE_API_URL}/DropdownForDepartments`
 };
+
