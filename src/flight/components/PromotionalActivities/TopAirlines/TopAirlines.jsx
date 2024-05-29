@@ -123,23 +123,15 @@ const TopAirlines = () => {
     });
 
   const onSubmit = (data) => {
-    const formData = new FormData();
-    formData.append('airlineId', data.airlineId);
-    formData.append('isActive', data.isActive);
-    if (typeof data.image === 'object') {
-      formData.append('image', data.image);
-    } else {
-      formData.append('image', null);
-    }
-
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null
+    };
+    
     if (!topAirlineId) {
-      // top airlines add mutatio
-      addTopAirlines(formData);
+      addTopAirlines(payload);
     } else {
-      formData.append('id', topAirlineId);
-
-      // top airlines update mutation
-      updateTopAirlines(formData);
+      updateTopAirlines(payload);
     }
   };
 
