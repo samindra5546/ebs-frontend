@@ -167,6 +167,9 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                     <span className="text-white fw-bolder">Quantity</span>{' '}
                   </td>
                   <td className="p-2">
+                    <span className="text-white fw-bolder">Unit</span>{' '}
+                  </td>
+                  <td className="p-2">
                     <span className="text-white fw-bolder">Unit Price</span>{' '}
                   </td>
                 </tr>
@@ -182,6 +185,9 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                   </td>
                   <td className="p-2">
                     <span> {req?.quantity ?? ''}</span>{' '}
+                  </td>
+                  <td className="p-2">
+                    <span> {req?.unit ?? ''}</span>{' '}
                   </td>
                   <td className="p-2">
                     <span> {req?.unitPrice ?? ''}</span>{' '}

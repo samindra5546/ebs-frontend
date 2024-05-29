@@ -127,6 +127,7 @@ export default function RequisitionCreateOrUpdate({
                 itemDescription: '',
                 quantity: '',
                 unitPrice: '',
+                unit: '',
                 amount: '',
                 currencyInformationId: 1
               }
@@ -142,6 +143,7 @@ export default function RequisitionCreateOrUpdate({
               itemDescription: '',
               quantity: '',
               unitPrice: '',
+              unit: '',
               amount: '',
               currencyInformationId: 1
             }
@@ -158,6 +160,7 @@ export default function RequisitionCreateOrUpdate({
                 itemDescription: '',
                 quantity: '',
                 unitPrice: '',
+                unit: '',
                 amount: '',
                 currencyInformationId: 1
               }
@@ -171,7 +174,7 @@ export default function RequisitionCreateOrUpdate({
     //       {
     //         itemDescription: '',
     //         quantity: '',
-    //         unitPrice: '',
+    //         unitPrice: '', unit: '',
     //         amount: '',
     //         currencyInformationId: 1
     //       }
@@ -287,7 +290,7 @@ export default function RequisitionCreateOrUpdate({
             gotoDashBoard();
           }
         }
-        
+
         setIsCreateLoading(false);
         handleReset();
         gotoDashBoard();
@@ -391,6 +394,7 @@ export default function RequisitionCreateOrUpdate({
           itemDescription: '',
           quantity: '',
           unitPrice: '',
+          unit: '',
           amount: '',
           currencyInformationId: 1
         }
@@ -599,6 +603,7 @@ export default function RequisitionCreateOrUpdate({
                   <th>SL</th>
                   <th>Item Description</th>
                   <th style={{ width: '150px' }}>Quantity</th>
+                  <th style={{ width: '120px' }}>Unit</th>
                   <th style={{ width: '180px' }}>Unit Price</th>
                   <th style={{ width: '200px' }}>Total Price</th>
                   <th style={{ width: '180px' }}>Currency</th>
@@ -655,6 +660,69 @@ export default function RequisitionCreateOrUpdate({
                               errors?.requisitionDetails[index]?.quantity
                                 ?.message
                             }
+                          </div>
+                        )}
+                      </td>
+
+                      {/* unit */}
+                      <td className="">
+                        <CommonInputFields
+                          control={control}
+                          type={'dropdown'}
+                          name={`requisitionDetails.${index}.unit`}
+                          errors={errors}
+                          options={[
+                            {
+                              id: 1,
+                              name: 'Pcs'
+                            },
+                            {
+                              id: 2,
+                              name: 'Box'
+                            },
+                            {
+                              id: 3,
+                              name: 'Doz'
+                            },
+                            {
+                              id: 4,
+                              name: 'Ctn'
+                            },
+                            {
+                              id: 5,
+                              name: 'Kg'
+                            },
+                            // {
+                            //   id: 6,
+                            //   name: 'G'
+                            // },
+                            {
+                              id: 7,
+                              name: 'L'
+                            },
+                            // {
+                            //   id: 8,
+                            //   name: 'Ml'
+                            // },
+                            {
+                              id: 9,
+                              name: 'M'
+                            },
+                            {
+                              id: 10,
+                              name: 'Ft'
+                            }
+                          ]}
+                          dataLabel="name"
+                          dataValue="name"
+                          placeholder="Select"
+                          // onKeyPress={allowOnlyNumber}
+                          // onChangeCustom={fnFixTwoDecimal}
+                        />
+
+                        {errors?.requisitionDetails && (
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.unit?.message}
                           </div>
                         )}
                       </td>
@@ -746,6 +814,8 @@ export default function RequisitionCreateOrUpdate({
                               append({
                                 itemDescription: '',
                                 amount: '',
+                                unitPrice: '',
+                                unit: '',
                                 currencyInformationId: 1
                               });
                             }}>
