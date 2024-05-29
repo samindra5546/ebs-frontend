@@ -207,11 +207,16 @@ const Company = () => {
 
   // on submit
   const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      logo: typeof data.logo === 'object' ? data.logo : null
+    }
+    
     if (companyId) {
-      data['id'] = companyId;
-      companyUpdateMutate(data);
+      payload['id'] = companyId;
+      companyUpdateMutate(payload);
     } else {
-      companyAddMutate(data);
+      companyAddMutate(payload);
     }
   };
 
