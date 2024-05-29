@@ -107,22 +107,22 @@ const Banner = () => {
   });
 
   const handleFormSubmit = (data) => {
-    if (bannerId) {
-      data.id = bannerId;
-      if (typeof data.image !== 'object') {
-        data.image = null;
-      }
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null
+    };
 
-      bannerUpdateMutate(data);
+    if (bannerId) {
+      bannerUpdateMutate(payload);
     } else {
-      addBannerMutate(data);
+      addBannerMutate(payload);
     }
   };
-
   const setFormValues = (data) => {
     reset();
     setBannerId(data?.id);
 
+    setValue('id', data?.id);
     setValue('name', data?.name);
     setValue('resourcePath', data?.resourcePath);
     setValue('isActive', data?.isActive);
