@@ -1,7 +1,8 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
@@ -17,8 +18,11 @@ import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQu
 export default function B2CUserHistory() {
   //#region defination
   const [currentTabId, setCurretTabId] = useState(1);
+  const navigate = useNavigate();
 
   const { id: userId } = useParams();
+
+  const { setPage } = useUrlPagination();
 
   const serviceList = {
     1: {
@@ -48,7 +52,7 @@ export default function B2CUserHistory() {
 
   const serviceListForMap = Object.entries(serviceList);
 
-  // const setFirstPage = () => setPage(1);
+  const setFirstPage = () => setPage(1);
 
   //#endregion
 
@@ -64,13 +68,17 @@ export default function B2CUserHistory() {
   });
   //#endregion
 
+  const isBackCallback = () => {
+    navigate('/b2c-user-list');
+  };
+
   //#region presentation
   return (
     <div>
       <PageTitle
         activeMenu="B2C User List"
         motherMenu="User Management"
-        isBack
+        isBackCallback={isBackCallback}
       />
 
       {/* user info card */}
@@ -108,7 +116,7 @@ export default function B2CUserHistory() {
             activeKey={currentTabId}
             onSelect={(key) => {
               setCurretTabId(key);
-              // setFirstPage();
+              setFirstPage();
             }}>
             {serviceListForMap.map(([serviceId, service]) => {
               return (

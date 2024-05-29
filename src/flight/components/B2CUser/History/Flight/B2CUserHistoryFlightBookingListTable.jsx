@@ -18,7 +18,7 @@ const ServiceID = 1;
 export default function B2CUserHistoryFlightBookingListTable() {
   const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
-  const { page, size } = useUrlPagination();
+  const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
   const [isCurrent, setIsCurrent] = useState(true);
 
@@ -186,7 +186,7 @@ export default function B2CUserHistoryFlightBookingListTable() {
         id="servicewise-booking-tab"
         className="border-0"
         onSelect={(param) => {
-          // setPage(1);
+          setPage(1);
           setIsCurrent(param === '1' ? true : false);
         }}>
         {bookingTabs?.map((bookingTab) => (
