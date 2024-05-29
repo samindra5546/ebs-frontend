@@ -129,20 +129,20 @@ const Blogs = () => {
 
   // on submit
   const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      webBannerImage:
+        typeof data.webBannerImage === 'object' ? data.webBannerImage : null,
+      mobileBannerImage:
+        typeof data.mobileBannerImage === 'object'
+          ? data.mobileBannerImage
+          : null
+    };
+    console.log(payload);
     if (blogIdForUpdate) {
-      data.id = blogIdForUpdate;
-
-      if (typeof data.webBannerImage !== 'object') {
-        data.webBannerImage = null;
-      }
-
-      if (typeof data.mobileBannerImage !== 'object') {
-        data.mobileBannerImage = null;
-      }
-
-      blogUpdateMutate(data);
+      blogUpdateMutate(payload);
     } else {
-      blogAddMutate(data);
+      blogAddMutate(payload);
     }
   };
 
@@ -151,6 +151,7 @@ const Blogs = () => {
     reset();
 
     setBlogIdForUpdate(data?.id);
+    setValue('id', data.id);
     setValue('headerName', data.headerName);
     setValue('contentBody', data.contentBody);
     setValue('webBannerImage', data.webBannerPath);
