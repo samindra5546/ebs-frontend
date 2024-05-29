@@ -38,6 +38,7 @@ const TopAirlines = () => {
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
     useFlightCreate({
       endpoint: '/api/TopAirline/Add',
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
@@ -48,6 +49,7 @@ const TopAirlines = () => {
   const { isLoading: updateTopAirlinesLoading, mutate: updateTopAirlines } =
     useFlightUpdate({
       endpoint: '/api/TopAirline/Update',
+      isMultiPart: true,
       onSuccess: () => {
         setTopAirlineId('');
         refetch();
