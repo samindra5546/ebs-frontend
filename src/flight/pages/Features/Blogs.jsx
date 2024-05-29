@@ -138,7 +138,7 @@ const Blogs = () => {
           ? data.mobileBannerImage
           : null
     };
-    console.log(payload);
+
     if (blogIdForUpdate) {
       blogUpdateMutate(payload);
     } else {
