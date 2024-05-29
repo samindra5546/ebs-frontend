@@ -15,10 +15,12 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import chequeMgmtBankAddSchema from '../../accounting/components/centralconfiguration/validation/chequeMgmtBankAdd';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
 import { API } from '../api/endpoints';
 import useExcelDownload from '../../accounting/hooks/use-download-excel';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
@@ -26,6 +28,8 @@ import usePut from '../../accounting/hooks/use-put.hook';
 import useDelete from '../../accounting/hooks/use-delete';
 import usePost from '../hooks/usePost';
 import useGET from '../hooks/useGet';
+import departmentInfoSchema from '../../accounting/components/centralconfiguration/validation/departmentInfoSchema';
+import requisitionAPI from '../helpers/requisitionAPI';
 const DepartmentInfo = () => {
   const { REQUISITION_DEPARTMENT, REQUISITION_TITLE__TXT } = BREADCRUMB_TEXT;
 
@@ -40,7 +44,7 @@ const DepartmentInfo = () => {
   const [size, setSize] = useState(20);
 
   const headings = [
-    { label: 'Department Name', className: '', key: 'departmentName' }
+    { label: 'Department Name', className: '', key: 'name' }
     // { label: 'Created Info', className: '', key: 'createdAt' }
   ];
 
@@ -61,14 +65,15 @@ const DepartmentInfo = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Bank';
+    console.log('AAAAAAAAAAAAAAAAAAAA');
+    const fileName = 'Department';
     downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
   const searchFields = [
     {
       label: 'Department Name',
-      name: 'departmentName',
+      name: 'name',
       type: 'text',
       placeholder: 'Enter Department Name'
     }
@@ -78,17 +83,17 @@ const DepartmentInfo = () => {
     register,
     handleSubmit,
     reset,
-    // control,
+    control,
     setValue,
     // clearErrors,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(chequeMgmtBankAddSchema),
+    resolver: yupResolver(departmentInfoSchema),
     // defaultValues: {
     //   isActive: true
     // },
     values: {
-      departmentName: editableItem?.departmentName
+      departmentName: editableItem?.name
     }
   });
 
@@ -101,39 +106,71 @@ const DepartmentInfo = () => {
 
   //Create Department
   const addDepartmentEndPint = API.CREATE_DEPARTMENT_URL;
-  const { mutate: AddDepartment, isLoading: addDepartmentInProgress } = usePost(
-    addDepartmentEndPint,
-    onSuccess
-  );
+  // const { mutate: AddDepartment, isLoading: addDepartmentInProgress } = usePost(
+  //   addDepartmentEndPint,
+  //   onSuccess
+  // );
+  const AddDepartment = async (payload) => {
+    try {
+      const resp = await requisitionAPI.post(
+        `${API.CREATE_DEPARTMENT_URL}`,
+        payload
+      );
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
+
+  //Update Department
+  const updateDepartment = async (payload) => {
+    try {
+      const resp = await requisitionAPI.put(
+        `${API.UPDATE_DEPARTMENT_URL}`,
+        payload
+      );
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
 
   // Update Department
-  const departmentUpdateEndpoint = API.UPDATE_DEPARTMENT_URL;
-  const { mutate: updateDepartment, isLoading: updateDepartmentInProgress } =
-    usePut(departmentUpdateEndpoint, onSuccess);
+  // const departmentUpdateEndpoint = API.UPDATE_DEPARTMENT_URL;
+  // const { mutate: updateDepartment, isLoading: updateDepartmentInProgress } =
+  //   usePut(departmentUpdateEndpoint, onSuccess);
 
   //Delete Department
-  const departmentDeleteEndpoint = API.DELETE_DEPARTMENT_URL;
-  const { mutate, isLoading: Loading } = useDelete(
-    departmentDeleteEndpoint,
-    onSuccess
-  );
+
+  const deleteDepartment = async (id) => {
+    try {
+      const resp = await requisitionAPI.delete(
+        `${API.DELETE_DEPARTMENT_URL}/${id}`
+      );
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
 
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          mutate(id);
+          deleteDepartment(id);
         }
       });
     }
   };
   const onSubmit = (data) => {
+    const modifiedObject = { name: data.departmentName };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      updateDepartment(data);
+      modifiedObject.id = editableItem?.id;
+      updateDepartment(modifiedObject);
     } else {
-      AddDepartment(data);
+      AddDepartment(modifiedObject);
     }
   };
 
@@ -182,7 +219,6 @@ const DepartmentInfo = () => {
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     queryParams: searchValues
   });
-  console.log('Data-----', data);
 
   return (
     <>
@@ -195,7 +231,7 @@ const DepartmentInfo = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={API?.REQUISITION_DEPARTMENT}
+              title={REQUISITION_DEPARTMENT}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -211,7 +247,11 @@ const DepartmentInfo = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Department Info</h3>
+                    <h3>
+                      {isUpdating
+                        ? 'Update Department Info'
+                        : 'Add Department Info'}
+                    </h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>
@@ -240,7 +280,7 @@ const DepartmentInfo = () => {
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.bankName?.message}
+                              {errors.departmentName?.message}
                             </p>
                           )}
                         </div>
@@ -249,25 +289,19 @@ const DepartmentInfo = () => {
                         <button
                           type="button"
                           className="btn btn-danger"
-                          onClick={fnClear}
-                          disabled={
-                            addDepartmentInProgress ||
-                            updateDepartmentInProgress
-                          }>
+                          onClick={fnClear}>
                           Reset
                         </button>
 
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={
-                            addDepartmentInProgress ||
-                            updateDepartmentInProgress
-                          }>
-                          Save
+                          // disabled={isLoading}
+                        >
+                          {isUpdating ? 'Update' : 'Save'}
                         </button>
                       </div>
-                    </>{' '}
+                    </>
                   </form>
                 </div>
               </CommonModal>
