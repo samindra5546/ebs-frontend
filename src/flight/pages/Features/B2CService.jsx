@@ -212,7 +212,7 @@ const B2CService = () => {
     });
 
   // submit form
-  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, control } = useForm({
     mode: 'all',
     resolver: yupResolver(b2c_service_schema)
   });
