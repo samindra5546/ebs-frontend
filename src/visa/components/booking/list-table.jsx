@@ -270,7 +270,7 @@ export const VisaBookingListColumns = (handleReset) => [
             </span>
           </OverlayTrigger>
 
-          {row?.original.refundStatus == 'Refunded' ? (
+          {row?.original.refundStatus == 'Refunded' && (
             <OverlayTrigger
               placement="top"
               overlay={
@@ -282,19 +282,7 @@ export const VisaBookingListColumns = (handleReset) => [
                 {row?.original.refundStatus}
               </span>
             </OverlayTrigger>
-          ) : (
-            <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  Refund Status
-                </Tooltip>
-              }>
-              <span className="badge badge-info">
-                {row?.original.refundStatus}
-              </span>
-            </OverlayTrigger>
-          )}
+          ) }
         </div>
       );
     }
