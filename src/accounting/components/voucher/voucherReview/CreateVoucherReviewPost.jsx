@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Badge, Button } from 'react-bootstrap';
+import { Badge, Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 
@@ -10,6 +10,7 @@ import usePost from '../../../hooks/use-post.hook';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
+import toWords from '../../../utils/numberToWordsBD';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -22,6 +23,17 @@ function CreateVoucherReviewPost({
   userData,
   attachmentFiles
 }) {
+  function totalDrCrAmountInWords() {
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+
+    if (totalDrAmount || totalCrAmount) {
+      return toWords.convert(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      );
+    }
+
+    return '';
+  }
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -57,7 +69,7 @@ function CreateVoucherReviewPost({
       className: 'w-25 text-end',
       key: 'crAmount'
     },
-    { label: 'Particulars', className: 'w-25', key: 'accountParticular' }
+    { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
   ];
 
   const totalDrCrAmount = useCallback(() => {
@@ -92,7 +104,6 @@ function CreateVoucherReviewPost({
     };
 
     reviewMutate(payload);
-   
   };
 
   return (
@@ -100,24 +111,22 @@ function CreateVoucherReviewPost({
       <div className="card">
         <div className="card-body">
           {Object.keys(voucherInfo).length > 0 && (
-            <fieldset
-              className="border rounded"
-              style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+            <fieldset className="border rounded">
               <legend className="float-none w-auto fs-4 fw-bold">
                 Viewed Info
               </legend>
 
-              <div className="d-flex justify-content-start gap-3 fs-3">
-                <Badge bg="info" className="mb-2">
+              <div className="flex justify-content-start  m-3 fs-3">
+                <Badge bg="info" className="mb-2 mx-2">
                   TNX No - {voucherInfo?.transNo}
                 </Badge>
-                <Badge bg="success" className="mb-2 ">
+                <Badge bg="success" className="mb-2 mx-2">
                   TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
-                <Badge bg="primary" className="mb-2">
+                <Badge bg="primary" className="mb-2 mx-2">
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
-                <Badge bg="secondary" className="mb-2">
+                <Badge bg="secondary" className="mb-2 mx-2">
                   Voucher Type - {voucherInfo?.voucherCategory + ''}
                 </Badge>
               </div>
@@ -135,8 +144,7 @@ function CreateVoucherReviewPost({
                 data={voucherDetails}
                 page={0}
                 disablePagination={true}
-                size={0}
-              >
+                size={0}>
                 <tr>
                   <td colSpan="2"></td>
                   <td className="text-end">Total Amount</td>
@@ -150,10 +158,39 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
+          <Row>
+            <Col xs={3}>
+              <Form.Label className="flex align-items-center fw-bold">
+                Amount In Words
+              </Form.Label>
+            </Col>
+            <Col>
+              <Form.Control
+                type="text"
+                value={totalDrCrAmountInWords()}
+                disabled
+              />
+            </Col>
+          </Row>
+          <Row className="mt-2">
+            <Col xs={3}>
+              <Form.Label className="flex align-items-center fw-bold">
+                Narration
+              </Form.Label>
+            </Col>
+            <Col>
+              <Form.Control
+                as="textarea"
+                rows={2}
+                value={voucherInfo?.genParticular}
+                disabled
+              />
+            </Col>
+          </Row>
 
-          <PreviewFiles hideDeleteBtn={true} files={attachmentFiles}/>
+          <PreviewFiles hideDeleteBtn={true} files={attachmentFiles} />
 
-          {tabKey === 'unpostedTab' && (createById !== userData?.id) && (
+          {tabKey === 'unpostedTab' && createById !== userData?.id && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
               <fieldset
                 className="border rounded"
@@ -184,10 +221,7 @@ function CreateVoucherReviewPost({
               <div
                 className="d-flex justify-content-center  gap-3"
                 style={{ padding: '10px' }}>
-                <Button
-                  variant="warning"
-                  type="submit"
-                >
+                <Button variant="warning" type="submit">
                   Sent Review
                 </Button>
                 <Button
@@ -207,3 +241,4 @@ function CreateVoucherReviewPost({
 }
 
 export default CreateVoucherReviewPost;
+
