@@ -215,32 +215,22 @@ const SpecialOffers = () => {
     });
 
   const onSubmit = (data) => {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('description', data.description);
-    formData.append('resourcePath', data.resourcePath);
-    formData.append('platformType', `${data.platformType}`);
-    formData.append('serviceCode', `${data.serviceCode}`);
-    formData.append('isTrending', data.isTrending);
-    formData.append('isActive', data.isActive);
-
-    if (typeof data.image === 'object') {
-      formData.append('image', data.image);
-    } else {
-      formData.append('image', null);
-    }
-
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null
+    };
     if (specialOffersId) {
-      formData.append('id', specialOffersId);
-      specialOffersUpdateMutate(formData);
+      specialOffersUpdateMutate(payload);
     } else {
-      specialOffersAddMutate(formData);
+      specialOffersAddMutate(payload);
     }
   };
+
   // special offers update handler
   const specialOffersUpdateHandler = (data) => {
     setSpecialOffersId(data?.id);
     clearErrors();
+    setValue('id', data.id);
     setValue('name', data.name);
     setValue('description', data.description);
     setValue('resourcePath', data.resourcePath);
