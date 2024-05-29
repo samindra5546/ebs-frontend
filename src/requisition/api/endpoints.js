@@ -51,6 +51,13 @@ export const API = {
   UPDATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
   // approve status for requisition
   APPROVE_STATUS_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionStatus`,
+
+  //Department info
+
+  CREATE_DEPARTMENT_URL: `${ApiPrefix}/Department/Add`,
+  UPDATE_DEPARTMENT_URL: `${ApiPrefix}/Department/Update`,
+  DELETE_DEPARTMENT_URL: `${ApiPrefix}/Department/Delete`,
+  DEPARTMENT_LIST: `${ApiPrefix}/Department/GetAll`,
   GET_ATTACHMENT_BY_ID: `${REQUISITION__BASE_API_URL}/GetAttachmentByRequisition`,
 
   // --- Departments ---
