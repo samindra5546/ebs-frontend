@@ -121,6 +121,7 @@ function RequisitionView({
           requisitionDetails: [
             {
               itemDescription: '',
+              unit: '',
               quantity: '',
               unitPrice: '',
               amount: 0,
@@ -135,6 +136,7 @@ function RequisitionView({
           requisitionDetails: [
             {
               itemDescription: '',
+              unit: '',
               quantity: '',
               unitPrice: '',
               amount: 0,
@@ -377,6 +379,7 @@ function RequisitionView({
                     <th>SL</th>
                     <th>Item Description</th>
                     <th style={{ width: '150px' }}>Quantity</th>
+                    <th style={{ width: '120px' }}>Unit</th>
                     <th style={{ width: '180px' }}>Unit Price</th>
                     <th style={{ width: '200px' }}>Total Price</th>
                     <th style={{ width: '180px' }}>Currency</th>
@@ -465,6 +468,15 @@ function RequisitionView({
                             {getValues(
                               `requisitionDetails.${index}.quantity`
                             )?.toFixed(2)}
+                          </div>
+                        </td>
+
+                        {/* unit */}
+                        <td className="">
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(`requisitionDetails.${index}.unit`)}
                           </div>
                         </td>
 

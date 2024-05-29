@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import requisitionAPI from '../helpers/requisitionAPI';
 
-const useGET = ({apiEndpoint, queryParams, isEnable}) => {
+const useGET = ({ apiEndpoint, queryParams, isEnable }) => {
   // Define a unique query key based on the endpoint and query parameters
   const queryKey = [apiEndpoint, queryParams];
   const params = queryParams;
@@ -24,7 +24,7 @@ const useGET = ({apiEndpoint, queryParams, isEnable}) => {
     fetchApiData,
     {
       enabled: isEnable ?? true,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: false
     }
   );
 
@@ -39,3 +39,4 @@ const useGET = ({apiEndpoint, queryParams, isEnable}) => {
 };
 
 export default useGET;
+
