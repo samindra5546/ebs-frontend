@@ -128,11 +128,11 @@ const TopAirlines = () => {
       image: typeof data.image === 'object' ? data.image : null
     };
 
-    if (!topAirlineId) {
+    if (topAirlineId) {
       payload.id = topAirlineId;
-      addTopAirlines(payload);
-    } else {
       updateTopAirlines(payload);
+    } else {
+      addTopAirlines(payload);
     }
   };
 
