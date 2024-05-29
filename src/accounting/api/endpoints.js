@@ -257,6 +257,9 @@ export const API = {
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
-  UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`
+  UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
+
+  //Get Subsidiary Digit Sum
+  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`
 };
 
