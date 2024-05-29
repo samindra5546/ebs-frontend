@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState, useMemo } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -16,6 +16,7 @@ import TableNoDataFound from '../../components/common/TableNoDataFound';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -54,7 +55,7 @@ const FinancialReportPreview = () => {
 
   const {
     data,
-    isLoading: financialDataLoading,
+    isLoading: financialDataLoading
     // isError,
     // error,
     // refetch
@@ -324,7 +325,7 @@ const FinancialReportPreview = () => {
     pageSize: 'A4',
     styles: {
       header: {
-        fontSize: 14,
+        fontSize: 12,
         bold: true,
         margin: [5, 10, 5, 10]
       }
@@ -333,7 +334,7 @@ const FinancialReportPreview = () => {
       {
         fontSize: 8,
         table: {
-          widths: ['*', 70, 70],
+          widths: ['*', 85, 85],
           body: [
             [
               {
@@ -366,7 +367,7 @@ const FinancialReportPreview = () => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: ['*', 70, 70],
+          widths: ['*', 85, 85],
           body: tableBody
         },
         layout: {
@@ -387,6 +388,55 @@ const FinancialReportPreview = () => {
       .createPdf(content, undefined, undefined, vfs_fonts)
       .download(`${fileName + Date.now()}.pdf`);
   };
+
+  const columns = useMemo(
+    () => [
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      // {
+      //   header: 'Account Name',
+      //   accessorKey: 'accountName'
+      // },
+      // {
+      //   header: 'Account Number',
+      //   accessorKey: 'accountNo'
+      // },
+      {
+        header: 'Account Information',
+        accessorKey: 'accountInfo',
+        cell: (info) => {
+          const { accountName, accountNo } = info.row.original;
+          return `${accountName} (${accountNo})`;
+        }
+      },
+      {
+        id: 'drAmount',
+        accessorKey: 'parentAccountBalance',
+        header: () => `Amount(${transactionDate})`,
+        // enableColumnFilter: true
+        // filterFn: filterByColumn
+        cell: (info) =>
+          info.getValue() > 0
+            ? formatter.format(info.getValue())
+            : `(${formatter.format(Math.abs(info.getValue()))})`
+      },
+      {
+        id: 'crAmount',
+        accessorKey: 'parentAccountBalance',
+        header: () => `Amount(${lastYearDate})`,
+        // filterFn: filterByColumn
+        cell: (info) =>
+          info.getValue() > 0
+            ? formatter.format(info.getValue())
+            : `(${formatter.format(Math.abs(info.getValue()))})`
+      }
+    ],
+    []
+  );
+
+  const tableData = useMemo(() => dataArr, [dataArr]);
 
   return (
     <div>
@@ -419,7 +469,8 @@ const FinancialReportPreview = () => {
             </button>
           </CommonTooltip>
         </div>
-        <div ref={reportRef} className="bg-white rounded px-3 py-4">
+
+        {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -431,16 +482,10 @@ const FinancialReportPreview = () => {
                     transactionDate}
                 </td>
               </tr>
-              {/* <tr className="fs-4 fw-bold text-center">
-              <td colSpan={3} className="text-center">
-                {dateFormatter(queryParams?.fromDate)}
-                &emsp; To &emsp;
-                {dateFormatter(queryParams?.toDate)}
-              </td>
-            </tr> */}
+
               <tr>
                 <th className="p-2">Account Information</th>
-                {/* <th className=""></th> */}
+
                 <th className="p-2 text-end">Amount ({transactionDate})</th>
                 <th className="p-2 text-end">Amount ({lastYearDate})</th>
               </tr>
@@ -450,9 +495,7 @@ const FinancialReportPreview = () => {
               {financialDataLoading && <TableDataLoader />}
               {!financialDataLoading &&
                 renderRows(data?.data?.chartofAccountTree, 0)}
-              {/* renderRows(
-                  filteredByParentGlList(data?.data?.chartofAccountTree)
-                )} */}
+
               {data?.data?.chartofAccountTree &&
                 !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
 
@@ -483,6 +526,49 @@ const FinancialReportPreview = () => {
               )}
             </tbody>
           </Table>
+        </div> */}
+
+        <div className="bg-white rounded px-3 py-4">
+          <Table className="table-hover table-responsive">
+            <thead className="thead-primary">
+              <tr className="fs-4 fw-bold text-center">
+                <td className="text-center">
+                  {(queryParams?.reportType === 'BS'
+                    ? 'Statement of Financial Position As on '
+                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                    transactionDate}
+                </td>
+              </tr>
+            </thead>
+          </Table>
+
+          <ReportCustomTreeTable
+            columns={columns}
+            data={tableData}
+            // totalCr={totalCr}
+            // totalDr={totalDr}
+            summaryText={
+              queryParams?.reportType === 'BS'
+                ? 'Equity :'
+                : data?.data?.difference > 0
+                  ? 'Net Profit :'
+                  : 'Net Loss :'
+            }
+            totalDr={
+              data?.data?.presentDifference > 0
+                ? formatter.format(data?.data?.presentDifference ?? 0)
+                : `(${formatter.format(
+                    Math.abs(data?.data?.presentDifference ?? 0)
+                  )})`
+            }
+            totalCr={
+              data?.data?.pastDifference > 0
+                ? formatter.format(data?.data?.pastDifference ?? 0)
+                : `(${formatter.format(
+                    Math.abs(data?.data?.pastDifference) ?? 0
+                  )})`
+            }
+          />
         </div>
       </div>
     </div>

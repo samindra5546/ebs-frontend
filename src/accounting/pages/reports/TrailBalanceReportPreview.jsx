@@ -16,6 +16,7 @@ import TableDataLoader from '../../components/common/TableDataLoader';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -179,6 +180,8 @@ const TrailBalanceReportPreview = () => {
   ];
 
   const dataArr = data?.data?.chartofAccountTree || [];
+  const totalCr = data?.data?.crAmmount || null;
+  const totalDr = data?.data?.drAmmount || null;
 
   // const tableRows = dataArr?.map(
   //   ({ accountName, accountNo, parentAccountBalance }) => ({
@@ -307,16 +310,16 @@ const TrailBalanceReportPreview = () => {
     // pageOrientation: 'landscape',
     styles: {
       header: {
-        fontSize: 14,
+        fontSize: 12,
         bold: true,
         margin: [5, 10, 5, 10]
       }
     },
     content: [
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
-          widths: ['*', 70, 70],
+          widths: ['*', 85, 85],
           body: [
             [
               {
@@ -353,7 +356,7 @@ const TrailBalanceReportPreview = () => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: ['*', 70, 70],
+          widths: ['*', 85, 85],
           body: tableBody
         },
         layout: {
@@ -374,6 +377,51 @@ const TrailBalanceReportPreview = () => {
       .createPdf(content, undefined, undefined, vfs_fonts)
       .download(`${fileName + Date.now()}.pdf`);
   };
+
+  const columns = useMemo(
+    () => [
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      // {
+      //   header: 'Account Name',
+      //   accessorKey: 'accountName'
+      // },
+      // {
+      //   header: 'Account Number',
+      //   accessorKey: 'accountNo'
+      // },
+      {
+        header: 'Account Information',
+        accessorKey: 'accountInfo',
+        cell: (info) => {
+          const { accountName, accountNo } = info.row.original;
+          return `${accountName} (${accountNo})`;
+        }
+      },
+      {
+        id: 'drAmount',
+        accessorKey: 'parentAccountBalance',
+        header: () => 'Dr. Amount',
+        // enableColumnFilter: true
+        // filterFn: filterByColumn
+        cell: (info) =>
+          info.getValue() > 0 ? formatter.format(info.getValue()) : 0
+      },
+      {
+        id: 'crAmount',
+        accessorKey: 'parentAccountBalance',
+        header: () => 'Cr. Amount',
+        // filterFn: filterByColumn
+        cell: (info) =>
+          info.getValue() < 0 ? formatter.format(Math.abs(info.getValue())) : 0
+      }
+    ],
+    []
+  );
+
+  const tableData = useMemo(() => dataArr, [dataArr]);
 
   return (
     <div>
@@ -407,10 +455,7 @@ const TrailBalanceReportPreview = () => {
           </CommonTooltip>
         </div>
 
-        <div
-          // style={{ width: "210mm" }}
-          ref={reportRef}
-          className="bg-white rounded px-3 py-4">
+        {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -458,6 +503,31 @@ const TrailBalanceReportPreview = () => {
               )}
             </tbody>
           </Table>
+        </div> */}
+
+        <div className="bg-white rounded px-3 py-4">
+          <Table className="table-hover table-responsive">
+            <thead className="thead-primary">
+              <tr className="fs-4 fw-bold text-center">
+                <td className="text-center">Trial Balance Report</td>
+              </tr>
+              <tr className="fs-4 fw-bold text-center">
+                <td className="text-center">
+                  {dateFormatter(queryParams?.fromDate)}
+                  &emsp; To &emsp;
+                  {dateFormatter(queryParams?.toDate)}
+                </td>
+              </tr>
+            </thead>
+          </Table>
+          
+          <ReportCustomTreeTable
+            columns={columns}
+            data={tableData}
+            totalCr={totalCr}
+            totalDr={totalDr}
+            summaryText= 'Total Amount'
+          />
         </div>
       </div>
     </div>
