@@ -11,7 +11,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/CustomTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { dateFormatter } from '../../utilities/dateFormatter';
+import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import SendCancelBookingEmail from '../components/Reservation/BookingSetup/Booking/SendCancelBookingEmail';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
@@ -116,6 +116,10 @@ const GroupFareBookings = () => {
       headerName: 'Request Id'
     },
     {
+      field: 'bookingDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
       field: 'customerName'
     },
     {
@@ -140,11 +144,11 @@ const GroupFareBookings = () => {
     },
     {
       field: 'journeyDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'returnDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'numberOfTravelers',
@@ -260,7 +264,7 @@ const GroupFareBookings = () => {
           <div className="card">
             <div className="card-header d-block">
               <div className="d-flex justify-content-between">
-                <h4 className="card-title">Travel Group Fare Booking List</h4>
+                <h4 className="card-title">Group Fare Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
                   <TableSearchBar placeholderText="Enter Request ID" />
                   <button

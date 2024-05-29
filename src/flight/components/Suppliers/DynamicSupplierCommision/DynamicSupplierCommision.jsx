@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -7,13 +7,16 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
 import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 import DynamicSupplierCommisionInputExtras from './DynamicMarkupInputExtras';
-import DynamicSupplierCommisionTable from './DynamicMarkupTable';
+import DynamicSupplierCommisionTable from './DynamicSupplierCommissionTable';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
@@ -195,30 +198,27 @@ const DynamicSupplierCommision = () => {
     resolver: yupResolver(dynamicDiscountSchemaWithDates)
   });
 
-  const setFormValues = () => {
+  const setFormValues = (data) => {
+    const newFormValues = data ?? dynamicSupplierCommissionForUpdate;
     setActiveFields({
-      'airlines-switch': Boolean(
-        dynamicSupplierCommissionForUpdate?.airlineFlag !== 'None'
-      ),
+      'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
       'airport-switch': Boolean(
-        dynamicSupplierCommissionForUpdate?.originAirportFlag !== 'None' ||
-          dynamicSupplierCommissionForUpdate?.destinationAirportFlag !== 'None'
+        newFormValues?.originAirportFlag !== 'None' ||
+          newFormValues?.destinationAirportFlag !== 'None'
       ),
       'city-switch': Boolean(
-        dynamicSupplierCommissionForUpdate?.originCityFlag !== 'None' ||
-          dynamicSupplierCommissionForUpdate?.destinationCityFlag !== 'None'
+        newFormValues?.originCityFlag !== 'None' ||
+          newFormValues?.destinationCityFlag !== 'None'
       ),
       'country-switch': Boolean(
-        dynamicSupplierCommissionForUpdate?.originCountryFlag !== 'None' ||
-          dynamicSupplierCommissionForUpdate?.destinationCountryFlag !== 'None'
+        newFormValues?.originCountryFlag !== 'None' ||
+          newFormValues?.destinationCountryFlag !== 'None'
       )
     });
 
-    Object.entries(dynamicSupplierCommissionForUpdate).forEach(
-      ([key, value]) => {
-        setValue(key, value);
-      }
-    );
+    Object.entries(newFormValues).forEach(([key, value]) => {
+      setValue(key, value);
+    });
 
     setFocus('name');
     scrollToForm();
@@ -233,34 +233,24 @@ const DynamicSupplierCommision = () => {
   const {
     mutate: supplierCommissionSubmission,
     isLoading: isSupplierCommissionSubmissionLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post('/api/DynamicSupplierCommission/Add', payload)
-      ),
-    {
-      onSuccess: () => {
-        refetchAllDynamicSupplierCommissions();
-        handleReset();
-      }
+  } = useFlightCreate({
+    endpoint: '/api/DynamicSupplierCommission/Add',
+    onSuccess: () => {
+      refetchAllDynamicSupplierCommissions();
+      handleReset();
     }
-  );
+  });
 
   const {
     mutate: supplierCommissionUpdate,
     isLoading: supplierCommissionUpdateLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.put('/api/DynamicSupplierCommission/Update', payload)
-      ),
-    {
-      onSuccess: () => {
-        refetchAllDynamicSupplierCommissions();
-        handleReset();
-      }
+  } = useFlightUpdate({
+    endpoint: '/api/DynamicSupplierCommission/Update',
+    onSuccess: () => {
+      refetchAllDynamicSupplierCommissions();
+      handleReset();
     }
-  );
+  });
 
   const handleFormSubmit = (payload) => {
     if (dynamicSupplierCommissionForUpdate?.id) {
@@ -278,6 +268,31 @@ const DynamicSupplierCommision = () => {
       setSupplierCommissionForUpdateId(null);
     } else {
       setFormValues();
+    }
+  };
+
+  // duplicate
+  const handleDuplicate = async (id) => {
+    if (!id) return;
+    getSingleData(id);
+  };
+
+  const getSingleData = async (duplicateId) => {
+    try {
+      const {
+        data: { data }
+      } = await flightAPI.get(
+        `/api/DynamicSupplierCommission/Get/${duplicateId}`
+      );
+
+      // eslint-disable-next-line no-unused-vars
+      const { id, ...newData } = data;
+      newData.name = `${newData.name} - copy`;
+      notifySuccess('Copied');
+      setSupplierCommissionForUpdateId(null);
+      setFormValues(newData);
+    } catch (error) {
+      handleOnErrorValidationMessage(error);
     }
   };
 
@@ -401,6 +416,7 @@ const DynamicSupplierCommision = () => {
               updateHandler={(id) => setSupplierCommissionForUpdateId(id)}
               refetch={refetchAllDynamicSupplierCommissions}
               supplierCommissionForUpdateId={supplierCommissionForUpdateId}
+              handleDuplicate={handleDuplicate}
             />
           </div>
         </div>

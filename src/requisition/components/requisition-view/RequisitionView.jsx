@@ -7,13 +7,13 @@ import { Table } from 'react-bootstrap';
 // import Select from 'react-select';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 // import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
 import { BsFiletypePdf } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import styles from './itemDescription.module.css';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -29,40 +29,43 @@ pdfMake.fonts = {
 const headings = [
   {
     label: 'Review Date',
-    className: 'w-33',
+    // className: 'w-33',
     key: 'createdDate',
-    render: (value) => formatDatewithMonth(value)
+    render: (value) => formatDateWithTime12H(value)
   },
-  { label: 'Remarks', className: 'w-33', key: 'approverRemarks' },
-  { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
+  { label: 'Name', className: '', key: 'approverName' },
+  { label: 'Mail', className: '', key: 'approverMail' },
+  { label: 'Remarks', className: '', key: 'approverRemarks' },
+  { label: 'Status', className: '', key: 'approverStatusName' }
 ];
 
-const approversHeadings = [
-  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
-];
+// const approversHeadings = [
+//   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+//   { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
+//   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+// ];
 
 function RequisitionView({
   formFields,
   requisitionId,
   requisitionData,
-  usersList
+  approverList,
+  notifyToList
 }) {
   const createUpdateCardHeaderRef = useRef(null);
 
   const [isEditing] = useState(requisitionId ? true : false);
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
-  const _selectedNotifyList = usersList?.filter((user) => {
+  const _selectedNotifyList = notifyToList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((user) => {
+  const selectedApprovedByList = approverList?.filter((user) => {
     if (
-      requisitionData?.requisitionApprovers?.some(
+      requisitionData?.requisitionApproverRemarks?.some(
         (ap) => ap?.approverId === user?.id
       )
     ) {
@@ -373,9 +376,9 @@ function RequisitionView({
                   <tr className="bg-primary">
                     <th>SL</th>
                     <th>Item Description</th>
-                    <th style={{ width: '150px' }}>Qty.</th>
+                    <th style={{ width: '150px' }}>Quantity</th>
                     <th style={{ width: '180px' }}>Unit Price</th>
-                    <th style={{ width: '200px' }}>Amount</th>
+                    <th style={{ width: '200px' }}>Total Price</th>
                     <th style={{ width: '180px' }}>Currency</th>
                   </tr>
                 </thead>
@@ -386,17 +389,17 @@ function RequisitionView({
                       <tr key={item.id}>
                         <td
                           style={{
-                            maxWidth: '3rem',
+                            maxWidth: '2rem',
                             whiteSpace: 'nowrap',
-                            marginTop: '-20px',
-                            transform: 'translateY(-8px)'
+                            marginTop: '-20px'
+                            // transform: 'translateY(-8px)'
                           }}>
                           {index + 1}
                         </td>
 
                         {/* item description */}
                         <td>
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             disabled={true}
                             control={control}
                             type={'text'}
@@ -411,12 +414,34 @@ function RequisitionView({
                                   ?.itemDescription?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div className={`${styles['__custom-form-control']}`}>
+                            {getValues(
+                              `requisitionDetails.${index}.itemDescription`
+                            )?.length > 50 ? (
+                              <div className={`${styles['change-opacity']}`}>
+                                {getValues(
+                                  `requisitionDetails.${index}.itemDescription`
+                                )?.substring(0, 80) + '. . .'}
+                                <div className={`${styles['subject-tooltip']}`}>
+                                  <span>
+                                    {getValues(
+                                      `requisitionDetails.${index}.itemDescription`
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+                            ) : (
+                              getValues(
+                                `requisitionDetails.${index}.itemDescription`
+                              )
+                            )}
+                          </div>
                         </td>
 
                         {/* quantity */}
                         <td className="">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             control={control}
                             type={'number'}
                             name={`requisitionDetails.${index}.quantity`}
@@ -433,12 +458,19 @@ function RequisitionView({
                                   ?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(
+                              `requisitionDetails.${index}.quantity`
+                            )?.toFixed(2)}
+                          </div>
                         </td>
 
                         {/* unit cost */}
                         <td className="">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             control={control}
                             type={'number'}
                             name={`requisitionDetails.${index}.unitPrice`}
@@ -455,12 +487,19 @@ function RequisitionView({
                                   ?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(
+                              `requisitionDetails.${index}.unitPrice`
+                            )?.toFixed(2)}
+                          </div>
                         </td>
 
                         {/* amount */}
                         <td className="">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             control={control}
                             type={'number'}
                             name={`requisitionDetails.${index}.amount`}
@@ -477,12 +516,19 @@ function RequisitionView({
                                   ?.message
                               }
                             </div>
-                          )}
+                          )} */}
+                          <div
+                            className={`${styles['__custom-form-control']}`}
+                            style={{ textAlign: 'right' }}>
+                            {getValues(
+                              `requisitionDetails.${index}.amount`
+                            )?.toFixed(2)}
+                          </div>
                         </td>
 
                         {/* currency */}
                         <td style={{ width: '200px' }}>
-                          <input
+                          {/* <input
                             className="form-control"
                             type="text"
                             disabled
@@ -495,7 +541,10 @@ function RequisitionView({
                             name={`requisitionDetails.${index}.currencyInformationId`}
                             value={1}
                             type="hidden"
-                          />
+                          /> */}
+                          <div className={`${styles['__custom-form-control']}`}>
+                            BDT
+                          </div>
                         </td>
                       </tr>
                     );
@@ -504,7 +553,7 @@ function RequisitionView({
                   <tr className="item-center">
                     {/* total amount title */}
                     <td colSpan={4} className="text-end">
-                      <p className="fs-4 fw-medium p-1">Total Amount:</p>
+                      <p className="fs-4 fw-medium p-1">Grand Total:</p>
                     </td>
 
                     {/* total amount */}
@@ -538,17 +587,17 @@ function RequisitionView({
             {/* ----- end requisition details table ----- */}
 
             {/* ----------------- approval list table -----------------*/}
-            {requisitionData?.requisitionApprovers?.length > 0 ? (
+            {/* {requisitionData?.requisitionApproverRemarks?.length > 0 ? (
               <Fragment>
                 <h5 className="mt-5"># Requisition Approvers Details</h5>
                 <CommonTable
                   headings={approversHeadings}
-                  data={requisitionData?.requisitionApprovers}
+                  data={requisitionData?.requisitionApproverRemarks}
                   page={0}
                   size={0}
                 />
               </Fragment>
-            ) : null}
+            ) : null} */}
 
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}

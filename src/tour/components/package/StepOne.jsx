@@ -122,6 +122,15 @@ const StepOne = ({
     handler(event);
   };
 
+  const handlePackageModeChange = (event, handler) => {
+    const value = event.target.value;
+
+    setValue('noOfNights', undefined);
+    setValue('noOfDays', undefined);
+    setValue('activityDuration', 0);
+    handler(value);
+  };
+
   return (
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
@@ -342,6 +351,7 @@ const StepOne = ({
                         )
                       : dataPackageModeList
                   }
+                  handleChange={handlePackageModeChange}
                   isRequired
                 />
               </div>
@@ -574,7 +584,7 @@ const StepOne = ({
               <div className="col-lg-6">
                 <div className="row justify-content-between">
                   <div className="col-lg-4">
-                    <FormLabel title="Brochure Upload" required />
+                    <FormLabel title="Brochure Upload" />
                   </div>
                   <div
                     className="col-lg-8"

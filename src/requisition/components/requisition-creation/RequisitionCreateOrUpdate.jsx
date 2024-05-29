@@ -2,22 +2,24 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
-import {
-  allowOnlyNumber
-} from './../../../accounting/utils/commonFunc';
+import { allowOnlyNumber } from './../../../accounting/utils/commonFunc';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import requisitionAPI from '../../helpers/requisitionAPI';
-import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+// import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import {
+  formatDateWithTime12H,
+  getCurrentDateTime
+} from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
@@ -26,25 +28,28 @@ import RichTextEditorController from '../../../common/components/FormComponents/
 const headings = [
   {
     label: 'Review Date',
-    className: 'w-33',
+    // className: 'w-33',
     key: 'createdDate',
-    render: (value) => formatDatewithMonth(value)
+    render: (value) => formatDateWithTime12H(value)
   },
-  { label: 'Remarks', className: 'w-33', key: 'approverRemarks' },
-  { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
+  { label: 'Name', className: '', key: 'approverName' },
+  { label: 'Mail', className: '', key: 'approverMail' },
+  { label: 'Remarks', className: '', key: 'approverRemarks' },
+  { label: 'Status', className: '', key: 'approverStatusName' }
 ];
 
-const approversHeadings = [
-  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
-];
+// const approversHeadings = [
+//   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+//   { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
+//   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+// ];
 
 export default function RequisitionCreateOrUpdate({
   formFields,
   requisitionId,
   requisitionData,
-  usersList
+  approversList,
+  notifyByList
 }) {
   const [isEditing] = useState(requisitionId ? true : false);
   const [deletedIds, setDeletedIds] = useState(['']);
@@ -70,17 +75,22 @@ export default function RequisitionCreateOrUpdate({
   const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
-  const _selectedNotifyList = usersList?.filter((user) => {
+
+  const _selectedNotifyList = notifyByList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((user) => {
-    if (requisitionData?.requisitionApprovers?.some((ap) => ap?.approverId === user?.id)) {
+  const selectedApprovedByList = approversList?.filter((user) => {
+    if (
+      requisitionData?.requisitionApproverRemarks?.some(
+        (ap) => ap?.approverId === user?.id
+      )
+    ) {
       return user;
     }
-  })
+  });
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
     (item) => {
@@ -108,59 +118,66 @@ export default function RequisitionCreateOrUpdate({
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
     defaultValues: isEditing
-      ? _requisitionData?.requisitionDetails?.length > 0 ? _requisitionData : {
-        ..._requisitionData, requisitionDetails: [
-          {
-            itemDescription: '',
-            quantity: '',
-            unitPrice: '',
-            amount: '',
-            currencyInformationId: 1
+      ? _requisitionData?.requisitionDetails?.length > 0
+        ? _requisitionData
+        : {
+            ..._requisitionData,
+            requisitionDetails: [
+              {
+                itemDescription: '',
+                quantity: '',
+                unitPrice: '',
+                amount: '',
+                currencyInformationId: 1
+              }
+            ]
           }
-        ],
-      }
       : {
-        requisitionDate: formatDate(new Date()),
-        remarks: '',
-        subject: '',
-        department: '',
-        requisitionDetails: [
-          {
-            itemDescription: '',
-            quantity: '',
-            unitPrice: '',
-            amount: '',
-            currencyInformationId: 1
+          requisitionDate: getCurrentDateTime(),
+          remarks: '',
+          subject: '',
+          department: '',
+          requisitionDetails: [
+            {
+              itemDescription: '',
+              quantity: '',
+              unitPrice: '',
+              amount: '',
+              currencyInformationId: 1
+            }
+          ],
+          totalAmountCurrency: 'BDT'
+        },
+    values:
+      isEditing && _requisitionData?.requisitionDetails?.length > 0
+        ? _requisitionData
+        : {
+            _requisitionData,
+            requisitionDetails: [
+              {
+                itemDescription: '',
+                quantity: '',
+                unitPrice: '',
+                amount: '',
+                currencyInformationId: 1
+              }
+            ]
           }
-        ],
-        totalAmountCurrency: "BDT"
-      },
-    values: isEditing
-      ? _requisitionData?.requisitionDetails?.length > 0 ? _requisitionData : {
-        ..._requisitionData, requisitionDetails: [
-          {
-            itemDescription: '',
-            quantity: '',
-            unitPrice: '',
-            amount: '',
-            currencyInformationId: 1
-          }
-        ],
-      }
-      : {
-        requisitionDate: formatDate(new Date()),
-        status: 1,
-        requisitionDetails: [
-          {
-            itemDescription: '',
-            quantity: '',
-            unitPrice: '',
-            amount: '',
-            currencyInformationId: 1
-          }
-        ],
-        totalAmountCurrency: "BDT"
-      }
+
+    // : {
+    //     requisitionDate: getCurrentDateTime(),
+    //     status: 1,
+    //     requisitionDetails: [
+    //       {
+    //         itemDescription: '',
+    //         quantity: '',
+    //         unitPrice: '',
+    //         amount: '',
+    //         currencyInformationId: 1
+    //       }
+    //     ],
+    //     totalAmountCurrency: 'BDT'
+    //   }
   });
 
   // submit form
@@ -186,8 +203,11 @@ export default function RequisitionCreateOrUpdate({
 
     const successful_approval_msg = 'Successfully send for Approval';
 
-    const requisitionDetails = data?.requisitionDetails?.filter((item) => ((item?.itemDescription?.length !== 0) && (item?.amount !== 0)));
-    const _requisitionDetails = requisitionDetails?.length > 0 ? requisitionDetails : null;
+    const requisitionDetails = data?.requisitionDetails?.filter(
+      (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
+    );
+    const _requisitionDetails =
+      requisitionDetails?.length > 0 ? requisitionDetails : null;
 
     if (isEditing) {
       setIsCreateLoading(true);
@@ -196,7 +216,7 @@ export default function RequisitionCreateOrUpdate({
         const requisitionInputDataUpdate = {
           id: parseInt(data?.id),
           requisitionCode: data?.requisitionCode,
-          requisitionDate: formatDate(data?.requisitionDate) || null,
+          requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -204,9 +224,11 @@ export default function RequisitionCreateOrUpdate({
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
-          requisitionApprovers: _approvedBy,
+          requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
-          ...(_requisitionDetails ? { requisitionDetails: _requisitionDetails } : {})
+          ...(_requisitionDetails
+            ? { requisitionDetails: _requisitionDetails }
+            : {})
         };
 
         await requisitionAPI.put(
@@ -222,7 +244,7 @@ export default function RequisitionCreateOrUpdate({
             : 'Requisition Updated Successfully: '
         );
 
-        setIsCreateLoading(false);
+        // setIsCreateLoading(false);
 
         if (data?.id) {
           // remove and create new attachment
@@ -254,28 +276,30 @@ export default function RequisitionCreateOrUpdate({
 
               notifySuccess('Requisition Attachment Updated Successfully');
 
-              setIsCreateLoading(false);
+              // setIsCreateLoading(false);
               handleReset();
               gotoDashBoard();
             } catch (error) {
-              axiosErrorHandler(error);
+              errorMessageHandler(error);
             }
           } else {
             handleReset();
             gotoDashBoard();
           }
         }
+        
         setIsCreateLoading(false);
         handleReset();
         gotoDashBoard();
       } catch (error) {
         setIsCreateLoading(false);
-        axiosErrorHandler(error);
+        errorMessageHandler(error);
       }
     } else {
+      setIsCreateLoading(true);
       try {
         const requisitionInputData = {
-          requisitionDate: data?.requisitionDate ?? formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -283,9 +307,11 @@ export default function RequisitionCreateOrUpdate({
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
-          requisitionApprovers: _approvedBy,
+          requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
-          ...(_requisitionDetails ? { requisitionDetails: _requisitionDetails } : {})
+          ...(_requisitionDetails
+            ? { requisitionDetails: _requisitionDetails }
+            : {})
         };
 
         // send for approval --
@@ -304,6 +330,7 @@ export default function RequisitionCreateOrUpdate({
         }
 
         const requisitionData = createRequisitionResponse?.data?.data ?? {};
+
         notifySuccess(
           isSendForApproval
             ? successful_approval_msg
@@ -340,13 +367,13 @@ export default function RequisitionCreateOrUpdate({
             setIsCreateLoading(false);
           } catch (error) {
             setIsCreateLoading(false);
-            axiosErrorHandler(error);
+            errorMessageHandler(error);
           }
         }
         gotoDashBoard();
       } catch (error) {
         setIsCreateLoading(false);
-        axiosErrorHandler(error);
+        errorMessageHandler(error);
       }
     }
   }
@@ -358,7 +385,7 @@ export default function RequisitionCreateOrUpdate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: "BDT",
+      totalAmountCurrency: 'BDT',
       requisitionDetails: [
         {
           itemDescription: '',
@@ -378,7 +405,9 @@ export default function RequisitionCreateOrUpdate({
 
   // other functions
   const watchRequisitionDetails = watch('requisitionDetails');
-
+  useEffect(() => {
+    setValue('watchRequisitionDetails');
+  }, []);
   function getTotalAmount() {
     const totalAmount = watchRequisitionDetails?.reduce(
       (amount, requisitionList) => {
@@ -395,10 +424,10 @@ export default function RequisitionCreateOrUpdate({
   }
 
   function getItemCost(index) {
-    const quantity =  Number(watchRequisitionDetails[index]?.quantity ?? 0);
-    const unitPrice =  Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
+    const quantity = Number(watchRequisitionDetails[index]?.quantity ?? 0);
+    const unitPrice = Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
     const amount = quantity * unitPrice;
-    setValue(`requisitionDetails[${index}].amount`, amount ?? 0)
+    setValue(`requisitionDetails[${index}].amount`, amount ?? 0);
     return amount ?? 0;
   }
 
@@ -412,14 +441,14 @@ export default function RequisitionCreateOrUpdate({
                 key={formField?.name}
                 className={
                   formField?.name === 'attachment' ||
-                    formField?.name === 'subject' ||
-                    formField?.name === 'remarks'
+                  formField?.name === 'subject' ||
+                  formField?.name === 'remarks'
                     ? 'col-xs-12'
                     : 'col-xs-12 col-lg-6'
                 }>
                 <div className="">
                   {formField?.name === 'approvedBy' ||
-                    formField?.name === 'notifyTo' ? (
+                  formField?.name === 'notifyTo' ? (
                     <div className="form-group mb-3 row mb-3">
                       <label
                         className="col-lg-4 col-form-label mt-0 fs-5"
@@ -477,7 +506,7 @@ export default function RequisitionCreateOrUpdate({
                               name="val-subject"
                               placeholder="Specify Subject"
                               {...register('subject')}
-                              maxLength={100}
+                              maxLength={250}
                             />
                             {errors && (
                               <p className="text-danger m-0">
@@ -560,22 +589,6 @@ export default function RequisitionCreateOrUpdate({
           </div>
 
           <div className="row mx-0 ">
-            {/* ----- start approver remarks ----- */}
-            {/* approval list table */}
-            {isEditing &&
-              requisitionData?.requisitionApproverRemarks?.length > 0 ? (
-              <Fragment>
-                <h5 className="mt-5"># Remarks List</h5>
-                <CommonTable
-                  headings={headings}
-                  data={requisitionData?.requisitionApproverRemarks}
-                  page={0}
-                  size={0}
-                />
-              </Fragment>
-            ) : null}
-            {/* ----- end approver remarks ----- */}
-
             {/* ----- start requisition details table ----- */}
             <h5 className="mt-2"># Requisition Details</h5>
             <Table
@@ -585,9 +598,9 @@ export default function RequisitionCreateOrUpdate({
                 <tr className="bg-primary">
                   <th>SL</th>
                   <th>Item Description</th>
-                  <th style={{ width: '150px' }}>Qty.</th>
+                  <th style={{ width: '150px' }}>Quantity</th>
                   <th style={{ width: '180px' }}>Unit Price</th>
-                  <th style={{ width: '200px' }}>Amount</th>
+                  <th style={{ width: '200px' }}>Total Price</th>
                   <th style={{ width: '180px' }}>Currency</th>
                 </tr>
               </thead>
@@ -638,7 +651,10 @@ export default function RequisitionCreateOrUpdate({
 
                         {errors?.requisitionDetails && (
                           <div className="text-danger">
-                            {errors?.requisitionDetails[index]?.quantity?.message}
+                            {
+                              errors?.requisitionDetails[index]?.quantity
+                                ?.message
+                            }
                           </div>
                         )}
                       </td>
@@ -656,7 +672,10 @@ export default function RequisitionCreateOrUpdate({
 
                         {errors?.requisitionDetails && (
                           <div className="text-danger">
-                            {errors?.requisitionDetails[index]?.unitPrice?.message}
+                            {
+                              errors?.requisitionDetails[index]?.unitPrice
+                                ?.message
+                            }
                           </div>
                         )}
                       </td>
@@ -671,7 +690,7 @@ export default function RequisitionCreateOrUpdate({
                           onKeyPress={allowOnlyNumber}
                           onChangeCustom={fnFixTwoDecimal}
                           disabled
-                          value = {getItemCost(index)}
+                          value={getItemCost(index)}
                         />
 
                         {errors?.requisitionDetails && (
@@ -687,7 +706,7 @@ export default function RequisitionCreateOrUpdate({
                           className="form-control"
                           type="text"
                           disabled
-                          value={"BDT"}
+                          value={'BDT'}
                           style={{
                             transform: 'translateY(-8px)'
                           }}
@@ -747,7 +766,7 @@ export default function RequisitionCreateOrUpdate({
                 <tr className="item-center">
                   {/* total amount title */}
                   <td colSpan={4} className="text-end">
-                    <p className="fs-4 fw-medium p-1">Total Amount:</p>
+                    <p className="fs-4 fw-medium p-1">Grand Total:</p>
                   </td>
 
                   {/* total amount */}
@@ -768,7 +787,7 @@ export default function RequisitionCreateOrUpdate({
                       className="form-control"
                       type="text"
                       disabled
-                      value={"BDT"}
+                      value={'BDT'}
                       style={{
                         transform: 'translateY(-8px)'
                       }}
@@ -779,17 +798,32 @@ export default function RequisitionCreateOrUpdate({
             </Table>
             {/* ----- end requisition details table ----- */}
 
-            {requisitionData?.requisitionApprovers?.length > 0 ? (
+            {/* ----- start approver remarks ----- */}
+            {isEditing &&
+            requisitionData?.requisitionApproverRemarks?.length > 0 ? (
               <Fragment>
-                <h5 className="mt-5"># Requisition Approvers Details</h5>
+                <h5 className="mt-5"># Remarks List</h5>
                 <CommonTable
-                  headings={approversHeadings}
-                  data={requisitionData?.requisitionApprovers}
+                  headings={headings}
+                  data={requisitionData?.requisitionApproverRemarks}
                   page={0}
                   size={0}
                 />
               </Fragment>
             ) : null}
+            {/* ----- end approver remarks ----- */}
+
+            {/* {requisitionData?.requisitionApproverRemarks?.length > 0 ? (
+              <Fragment>
+                <h5 className="mt-5"># Requisition Approvers Details</h5>
+                <CommonTable
+                  headings={approversHeadings}
+                  data={requisitionData?.requisitionApproverRemarks}
+                  page={0}
+                  size={0}
+                />
+              </Fragment>
+            ) : null} */}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button
@@ -822,3 +856,4 @@ export default function RequisitionCreateOrUpdate({
     </div>
   );
 }
+

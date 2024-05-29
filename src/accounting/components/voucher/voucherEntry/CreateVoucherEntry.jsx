@@ -1,7 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
 import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
-import { Button, Col, Row, Table } from 'react-bootstrap';
+import {
+  Button,
+  Col,
+  Row,
+  Table,
+  Accordion,
+  AccordionItem,
+  AccordionBody,
+  AccordionHeader
+} from 'react-bootstrap';
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -18,7 +27,7 @@ import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnte
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from 'sweetalert2';
-
+import errorMessageHandler from '../../../hooks/errorMessageHandler';
 import styles from './CreateVoucherEntry.module.css';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
@@ -60,6 +69,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
+  const { data: { data: allGL } = {}, refetch: allGlRefetch } =
+    useGET(`${API.GlCode}?getAll=true`) ?? {};
+
+  //  console.log(allGL)
+
+  const allGlFiltered = allGL?.map((item) => ({ ...item }));
+
   const reqForAddCheque = async (data, trNo) => {
     const payload = {
       bankId: data?.bankId,
@@ -75,16 +91,27 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     };
 
     try {
-      const { bankId, bankBranchId, banKAccountId, party, chequeNo, passDate, expireDate } = payload;
+      const {
+        bankId,
+        bankBranchId,
+        banKAccountId,
+        party,
+        chequeNo,
+        passDate,
+        expireDate
+      } = payload;
 
-      if (bankId && bankBranchId && banKAccountId && party && chequeNo && passDate && expireDate) {
-        await accountingAxiosInstance.post(
-          API.ADD_CHEQUE,
-          payload
-        );
+      if (
+        bankId &&
+        bankBranchId &&
+        banKAccountId &&
+        party &&
+        chequeNo &&
+        passDate &&
+        expireDate
+      ) {
+        await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       }
-
-      // console.log(chequeAddResp);
     } catch (error) {
       axiosErrorHandler(error);
     }
@@ -194,18 +221,24 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           }
   });
 
+  const bankVoucherCategoryCode = ['BP', 'BR', 'BC'].includes(
+    selectedVoucherCategoryCode
+  );
+
   //bank dropdown
   const {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
-  } = useGET(API.DROPDOWN_BANK) ?? {};
+  } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
 
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
     refetch: branchDropOptionsRefetch
   } = useGET(
-    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {},
+    {},
+    bankVoucherCategoryCode
   );
 
   //account dropdown
@@ -214,7 +247,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     refetch: accountDropOptionsRefetch
   } =
     useGET(
-      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
+      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`,
+      {},
+      bankVoucherCategoryCode
     ) ?? {};
 
   const { fields, append, remove } = useFieldArray({
@@ -227,45 +262,59 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setShowModal(false);
   };
 
+  const files = watch('files');
+  const fileChecks = (data) => {
+    if (!files) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You have not uploaded any file yet',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes,proceed'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          _handleSubmit(data);
+        }
+      });
+    } else {
+      _handleSubmit(data);
+    }
+  };
+
   const _handleSubmit = async (data) => {
     setIsMutationLoading(true);
 
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-      toast.error('Error! Total amount must be more than zero.');
-      setIsMutationLoading(false)
+      toast.error('Total of Dr. or Cr. amount must be greater than zero');
+      setIsMutationLoading(false);
       return;
     }
 
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
-      setIsMutationLoading(false)
+      setIsMutationLoading(false);
       return;
     }
 
-    //adding validation check for cheque
-    // if (
-    //   data.voucherCategoryId === '7' ||
-    //   data.voucherCategoryId === '8' ||
-    //   data.voucherCategoryId === '9'
-    // )
-    if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
-      console.log(data);
-      if (
-        !data.bankId ||
-        !data.bankBranchId ||
-        !data.banKAccountId ||
-        !data.party ||
-        !data.chequeNo ||
-        !data.chequeType ||
-        !data.passDate ||
-        !data.expireDate
-      ) {
-        toast.error('Error! Provide all the required data in cheque info');
-        setIsMutationLoading(false);
-        return;
-      }
-    }
+    // if (bankVoucherCategoryCode) {
+    //   if (
+    //     !data.bankId ||
+    //     !data.bankBranchId ||
+    //     !data.banKAccountId ||
+    //     !data.party ||
+    //     !data.chequeNo ||
+    //     !data.chequeType ||
+    //     !data.passDate ||
+    //     !data.expireDate
+    //   ) {
+    //     toast.error('Error! Provide all the required data in cheque info');
+    //     setIsMutationLoading(false);
+    //     return;
+    //   }
+    // }
 
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
       (item, index) => ({
@@ -281,6 +330,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         accountParticular: item?.accountParticular
       })
     );
+
     const payload = {
       ...data,
       totalAmount: total,
@@ -296,19 +346,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         payload
       );
 
+      //if bank info are given request to add cheque
       await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
 
+      //if no files are uploaded
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
           text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
+        }).then((res) => {
+          if (res.isConfirmed) navigate(voucher_list_route__path);
         });
-
-        setIsMutationLoading(false);
-        return;
       }
 
+      //if file upload then create or modify request
       if (voucherEntryResponse?.data?.data?.refNo) {
         // common form-data
         const formData = new FormData();
@@ -347,12 +399,14 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               title: voucherEntryResponse?.data?.message,
               text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
+            }).then((res) => {
+              if (res.isConfirmed) {
+                // reset();
+                // closebtn();
+                setIsMutationLoading(false);
+                navigate(voucher_list_route__path);
+              }
             });
-
-            reset();
-            closebtn();
-            setIsMutationLoading(false);
-            navigate(voucher_list_route__path);
           } catch (error) {
             setIsMutationLoading(false);
             axiosErrorHandler(error);
@@ -361,35 +415,60 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       }
     } catch (error) {
       setIsMutationLoading(false);
-      axiosErrorHandler(error);
+      errorMessageHandler(error);
     }
   };
 
-  //
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+
+  // const totalDrCrAmount = () => {
+  //   let totalDrAmount = 0;
+  //   let totalCrAmount = 0;
+
+  //   transactionDetailsGlobalsList?.map((item) => {
+  //     if (!item?.drAmount && !item?.crAmount) {
+  //       return;
+  //     }
+  //     totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
+  //     totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
+  //   });
+
+  //   if (totalDrAmount || totalCrAmount) {
+  //     return {
+  //       totalDrAmount,
+  //       totalCrAmount
+  //     };
+  //   }
+
+  //   return {
+  //     totalDrAmount: 0,
+  //     totalCrAmount: 0
+  //   };
+  // };
 
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
-    transactionDetailsGlobalsList?.map((item) => {
-      if (!item?.drAmount && !item?.crAmount) {
-        return;
+    transactionDetailsGlobalsList?.forEach((item) => {
+      const drAmount = parseFloat(item?.drAmount);
+      const crAmount = parseFloat(item?.crAmount);
+
+      if (!isNaN(drAmount)) {
+        totalDrAmount += drAmount;
       }
-      totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
-      totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
+
+      if (!isNaN(crAmount)) {
+        totalCrAmount += crAmount;
+      }
     });
 
-    if (totalDrAmount || totalCrAmount) {
-      return {
-        totalDrAmount,
-        totalCrAmount
-      };
-    }
+    totalDrAmount = totalDrAmount.toFixed(2);
+    totalCrAmount = totalCrAmount.toFixed(2);
 
     return {
-      totalDrAmount: 0,
-      totalCrAmount: 0
+      totalDrAmount,
+      totalCrAmount
     };
   };
 
@@ -444,22 +523,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     if (currAccTypeId === 1 || currAccTypeId === 4) {
       if (_currentBalance >= 0) {
-        return <span>C.B. : {_currentBalance || 0}</span>;
+        return <span>C.B. : {_currentBalance ?? 0}</span>;
       }
       return (
         <span className="text-danger">
-          C.B. : ({Math.abs(_currentBalance) || 0})
+          C.B. : ({Math.abs(_currentBalance) ?? 0})
         </span>
       );
     } else {
       if (_currentBalance >= 0) {
         return (
           <span className="text-danger">
-            C.B. : {Math.abs(_currentBalance || 0)}
+            C.B. : {Math.abs(_currentBalance ?? 0)}
           </span>
         );
       }
-      return <span>C.B. : ({Math.abs(_currentBalance || 0)})</span>;
+      return <span>C.B. : ({Math.abs(_currentBalance ?? 0)})</span>;
     }
   }
 
@@ -478,29 +557,40 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
   };
 
-  // template operation -- start *********
+  // ********* template operation -- start *********
   const selectedTempId = watch('template');
 
   const fetchTempData = async (id) => {
+    if (!id) return;
+    setTemplateId(id);
     try {
       const response = await accountingAxiosInstance.get(
         API.GetAccountingTemplateById + `Id=${id}`
       );
       const temp = response?.data?.data;
+
       setValue('templateName', temp?.templateName);
       setValue('genParticular', temp?.genParticular);
       setValue('additionalInfo', temp?.additionalInfo);
+
       const transformAccountingTemplateDetails =
         temp?.accountingTemplateDetails?.map((item) => ({
           serialNo: item?.serialNo,
           accountNo: item?.accountNo,
-          chartofAccountId: 0,
+          accName: item?.accName,
+          chartofAccountId: item?.chartofAccountId,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) > 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
           crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
-          accountParticular: item?.accParticular
+            parseFloat(item?.drCrAmount) < 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
+          accountParticular: item?.accParticular,
+          currentAccTypeId: item?.currentAccTypeId
         }));
+
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
     } catch (error) {
       throw new Error('Error fetching data from API');
@@ -570,13 +660,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       toast.error('Something went wrong! Try again.');
     }
   };
+  // ********* template operation -- end *********
 
-  // template operation -- end *********
-  // form text
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
 
   // clear form state
   const fnClear = () => {
+    setTemplateId(null);
     if (editItem?.id) {
       reset({
         ...editItem,
@@ -586,11 +676,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             drAmount:
               parseFloat(item?.drCrAmount) > 0
                 ? parseFloat(item?.drCrAmount)
-                : 0,
+                : '',
             crAmount:
               parseFloat(item?.drCrAmount) < 0
                 ? parseFloat(Math.abs(item?.drCrAmount))
-                : 0
+                : ''
           })
         )
       }),
@@ -649,11 +739,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     } else {
       return new Date();
     }
-
-    //? remove this after solve
-    // transectiondate?.data?.activeYearToDate
-    //                         ? new Date(transectiondate?.data?.activeYearToDate)
-    //                         : new Date()
   };
 
   // Function to check if a date is weekend
@@ -709,7 +794,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           options: voucherCategoryType,
           dataLabel: 'label',
           dataValue: 'value',
-          required: false
+          required: true
         },
         {
           label: 'TXN No',
@@ -737,10 +822,71 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       ]
     },
     {
+      id: 6,
+      name: 'selectTemplateInfo',
+      title: 'Template Selection',
+      fields: [
+        {
+          label: 'Select Template',
+          name: 'template',
+          type: 'dropdown',
+          placeholder: 'Select Template',
+          options: tempDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        }
+      ]
+    },
+    {
       id: 2,
       name: 'voucherDetails',
       title: 'Voucher Details',
       fields: []
+    },
+    {
+      id: 4,
+      name: 'generalInfo',
+      title: 'General Info',
+      fields: [
+        {
+          label: 'Amount In Words: ',
+          name: 'amountInWords',
+          type: 'labelText',
+          placeholder: 'Total Amount In Words',
+          disabled: true
+        },
+        {
+          label: 'Attachments:',
+          name: 'files',
+          type: 'attachments'
+        },
+        {
+          label: 'Requisition No ',
+          name: 'requisitionNo',
+          options: _requisitionList,
+          type: 'searchableDropdown',
+          placeholder: 'Select Requisition No',
+          disabled: false
+        },
+
+        {
+          label: 'Narration',
+          name: 'genParticular',
+          type: 'textarea',
+          placeholder: 'Enter Narration',
+          style: { minHeight: '100px' },
+          required: true
+        }
+        // {
+        //   label: 'Additional Info',
+        //   name: 'additionalInfo',
+        //   type: 'textarea',
+        //   rows: 4,
+        //   cols: 4,
+        //   style: { minHeight: '200px' },
+        //   placeholder: 'Enter Additional Info'
+        // }
+      ]
     },
     {
       id: 3,
@@ -766,50 +912,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Save Template',
           type: 'templateSaveButton'
         }
-      ]
-    },
-    {
-      id: 4,
-      name: 'generalInfo',
-      title: 'General Info',
-      fields: [
-        {
-          label: 'Amount In Words: ',
-          name: 'amountInWords',
-          type: 'labelText',
-          placeholder: 'Total Amount In Words',
-          disabled: true
-        },
-        {
-          label: 'Requisition No ',
-          name: 'requisitionNo',
-          options: _requisitionList,
-          type: 'searchableDropdown',
-          placeholder: 'Select Requisition No',
-          disabled: false
-        },
-        {
-          label: 'Attachments:',
-          name: 'fiels',
-          type: 'attachments'
-        },
-        {
-          label: 'General Particulars',
-          name: 'genParticular',
-          type: 'textarea',
-          placeholder: 'Enter General Particulars',
-          style: { minHeight: '100px' },
-          required: true
-        }
-        // {
-        //   label: 'Additional Info',
-        //   name: 'additionalInfo',
-        //   type: 'textarea',
-        //   rows: 4,
-        //   cols: 4,
-        //   style: { minHeight: '200px' },
-        //   placeholder: 'Enter Additional Info'
-        // }
       ]
     },
     {
@@ -848,15 +950,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Party',
           name: 'party',
           type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true
+          placeholder: 'Enter Party Name'
+          // required: true
         },
         {
           label: 'Cheque Number',
           name: 'chequeNo',
           type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true
+          placeholder: 'Enter Cheque Number'
+          // required: true
         },
         {
           label: 'Cheque Type',
@@ -874,27 +976,38 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Cheque Pass Date',
           name: 'passDate',
           type: 'date',
-          placeholder: 'Enter Pass Date',
-          required: true
+          placeholder: 'Enter Pass Date'
+          // required: true
         },
         {
           label: 'Cheque Expired Date',
           name: 'expireDate',
           type: 'date',
-          placeholder: 'Enter Expired Date',
-          required: true
+          placeholder: 'Enter Expired Date'
+          // required: true
         }
       ]
     }
-
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
+
+  const templateID = watch('template');
+
+  // const extractAcronym = (inputString) => {
+  //   const startIndex = inputString.lastIndexOf('(');
+  //   const endIndex = inputString.lastIndexOf(')');
+
+  //   if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
+  //     return inputString.substring(startIndex + 1, endIndex).trim();
+  //   } else {
+  //     return null; // Parentheses not found or invalid format
+  //   }
+  // };
 
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
       const placeholder =
         tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
-
       return placeholder;
     } else {
       return 'Enter Template Name';
@@ -902,20 +1015,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   useEffect(() => {
-    if (watch('template')) {
-      setTemplateId(watch('template'));
-    }
-
     if (watch('voucherCategoryId')) {
       const filtered = voucherCategoryType?.filter(
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
       const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
-      console.log(selectedVoucherCategoryCode);
 
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
     }
-  }, [watch('template'), watch('voucherCategoryId')]);
+  }, [watch('voucherCategoryId')]);
 
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
@@ -932,15 +1040,19 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (section.id === 5) {
       // Show section with id 5 only if voucherCategoryId is 7, 8, or 9
       // return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
-      return ['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode);
+      return bankVoucherCategoryCode;
     }
     return true;
   });
 
+  const dynamicStyles = {
+    minWidth: templateID && 'auto'
+  };
+
   return (
     <div className="card-body">
       <div className="form-validation">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
+        <form onSubmit={handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
@@ -949,6 +1061,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               <legend className="float-none w-auto fs-4 fw-bold">
                 {item?.title}
               </legend>
+
               {item?.name === 'voucherDetails' && (
                 <>
                   <div className="row">
@@ -972,11 +1085,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             style={{ minWidth: '140px' }}>
                             Cr. Amount
                           </th>
-                          <th
-                            className="col-md-2 "
-                            // style={{ maxWidth: "200px" }}
-                          >
-                            Particulars
+                          <th className="col-md-2" style={dynamicStyles}>
+                            Remarks / Note
                           </th>
                         </tr>
                       </thead>
@@ -998,40 +1108,134 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
                             <div className="col-md-2 col-xxxl- p-0 ms-1">
                               <div className="position-relative">
-                                <CommonInputFields
-                                  errors={errors}
-                                  type={'autocomplete'}
-                                  name={`transactionDetailsGlobals.${index}.accountNo`}
-                                  asyncOptionsUrl={API.GlCode + '?glCode='}
-                                  dataLabel="accountNo"
-                                  dataValue="accountNo"
-                                  control={control}
-                                  inputDisable={true}
-                                  getSelectedValue={(obj) =>
-                                    getSelectedValueGlName(
-                                      obj,
-                                      `transactionDetailsGlobals.${index}`
-                                    )
-                                  }
-                                />
-                                <Button
-                                  className="position-absolute top-0 p-2"
-                                  variant="outline-primary"
-                                  style={{ right: 0 }}>
-                                  <BiSearch
-                                    size={25}
-                                    onClick={() => {
-                                      setShowModal(true);
-                                      setModalName(
-                                        `transactionDetailsGlobals.${index}`
-                                      );
+                                {/*  
+                                {templateId ? (
+                                  item?.type === 'autocomplete' ? (
+                                    <>
+                                      <CommonInputFields
+                                        errors={errors}
+                                        type={'autocomplete'}
+                                        name={`transactionDetailsGlobals.${index}.accountNo`}
+                                        // asyncOptionsUrl={
+                                        //   API.GlCode + '?glCode='
+                                        // }
+                                        options={allGlFiltered}
+                                        dataLabel="accountNo"
+                                        dataValue="accountNo"
+                                        control={control}
+                                        inputDisable={true}
+                                        getSelectedValue={(obj) =>
+                                          getSelectedValueGlName(
+                                            obj,
+                                            `transactionDetailsGlobals.${index}`
+                                          )
+                                        }
+                                      />
+                                      <Button
+                                        className="position-absolute top-0 p-2"
+                                        variant="outline-primary"
+                                        style={{ right: 0 }}>
+                                        <BiSearch
+                                          size={25}
+                                          onClick={() => {
+                                            setShowModal(true);
+                                            setModalName(
+                                              `transactionDetailsGlobals.${index}`
+                                            );
+                                          }}
+                                        />
+                                      </Button>
+                                    </>
+                                  ) : (
+                                    <CommonInputFields
+                                      errors={errors}
+                                      type={'text'}
+                                      name={`transactionDetailsGlobals.${index}.accountNo`}
+                                      control={control}
+                                      disabled
+                                    />
+                                  )
+                                ) : (
+                                  <>
+                                    <CommonInputFields
+                                      errors={errors}
+                                      type={'autocomplete'}
+                                      name={`transactionDetailsGlobals.${index}.accountNo`}
+                                      // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                      options={allGlFiltered}
+                                      dataLabel="accountNo"
+                                      dataValue="accountNo"
+                                      control={control}
+                                      inputDisable={true}
+                                      getSelectedValue={(obj) =>
+                                        getSelectedValueGlName(
+                                          obj,
+                                          `transactionDetailsGlobals.${index}`
+                                        )
+                                      }
+                                    />
+                                    <Button
+                                      className="position-absolute top-0 p-2"
+                                      variant="outline-primary"
+                                      style={{ right: 0 }}>
+                                      <BiSearch
+                                        size={25}
+                                        onClick={() => {
+                                          setShowModal(true);
+                                          setModalName(
+                                            `transactionDetailsGlobals.${index}`
+                                          );
+                                        }}
+                                      />
+                                    </Button>
+                                  </>
+                                )} */}
+
+                                <>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    name={`transactionDetailsGlobals.${index}.accountNo`}
+                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                    options={allGlFiltered}
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    control={control}
+                                    // inputDisable={true}
+                                    getSelectedValue={(obj) => {
+                                      obj
+                                        ? getSelectedValueGlName(
+                                            obj,
+                                            `transactionDetailsGlobals.${index}`
+                                          )
+                                        : setValue(
+                                            `transactionDetailsGlobals.${index}.accName`,
+                                            ''
+                                          );
                                     }}
+                                    onPasteAutoFill
                                   />
-                                </Button>
+                                  <Button
+                                    className="position-absolute top-0 p-2"
+                                    variant="outline-primary"
+                                    style={{ right: 0 }}>
+                                    <BiSearch
+                                      size={25}
+                                      onClick={() => {
+                                        setShowModal(true);
+                                        setModalName(
+                                          `transactionDetailsGlobals.${index}`
+                                        );
+                                      }}
+                                    />
+                                  </Button>
+                                </>
                               </div>
 
                               {/* current balance information */}
-                              <div style={{ transform: 'translateY(-15px)' }} className='mt-4'>
+                              <div
+                                style={{ transform: 'translateY(-15px)' }}
+                                className="mt-4">
                                 {transactionDetailsGlobalsList?.[index]
                                   ?.currentAccTypeId &&
                                   getCurrentBalance(index)}
@@ -1048,6 +1252,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 </div>
                               )}
                             </div>
+
                             <div className="col-md-4 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
@@ -1072,19 +1277,29 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
                                 onChangeCustom={(e) => {
-                                  const input = e.target.value;
-                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
-
-                                  if (!decimalRegex.test(input)) {
-                                    // If the input doesn't match the pattern, remove the last character
-                                    e.target.value = input.slice(
-                                      0,
-                                      input.length - 1
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
                                     );
+
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
                                   }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
                                 }}
                               />
                             </div>
+
                             <div
                               className="col-md-1 p-0 ms-1"
                               style={{ minWidth: '140px' }}>
@@ -1099,19 +1314,29 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 onKeyPress={allowOnlyNumber}
                                 onChangeCustom={(e) => {
-                                  const input = e.target.value;
-                                  const decimalRegex = /^\d*\.?\d{0,2}$/; // Allows up to two decimal places
-
-                                  if (!decimalRegex.test(input)) {
-                                    // If the input doesn't match the pattern, remove the last character
-                                    e.target.value = input.slice(
-                                      0,
-                                      input.length - 1
+                                  let input = e.target.value;
+                                  input = input
+                                    .replace(/[^\d.]/g, '')
+                                    .replace(
+                                      /^(\d*\.)(.*)$/,
+                                      (_, g1, g2) =>
+                                        `${g1}${g2.replace(/\./g, '')}`
                                     );
+
+                                  // Split the input by the decimal point
+                                  const parts = input.split('.');
+
+                                  // Limit the decimal part to two characters
+                                  if (parts[1] && parts[1].length > 2) {
+                                    parts[1] = parts[1].slice(0, 2);
                                   }
+
+                                  // Rejoin the parts with a decimal point and update the input value
+                                  e.target.value = parts.join('.');
                                 }}
                               />
                             </div>
+
                             <div className="col-md-2 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
@@ -1121,6 +1346,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               />
                             </div>
 
+                            {/* {!templateId && ( */}
                             <div className="position-relative">
                               <div
                                 className={`${styles.removeBtnPositionStyle} position-absolute`}>
@@ -1142,10 +1368,12 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 </Button>
                               </div>
                             </div>
+                            {/* )} */}
                           </div>
                         );
                       })}
                     </div>
+
                     {/* total amount */}
                     <div className="row">
                       <div
@@ -1160,7 +1388,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`totalDrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount?.toFixed(2)}
+                          value={totalDrCrAmount()?.totalDrAmount}
                         />
                       </div>
 
@@ -1173,7 +1401,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`totalCrAmount`}
                           control={control}
                           disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount?.toFixed(2)}
+                          value={totalDrCrAmount()?.totalCrAmount}
                         />
                       </div>
                     </div>
@@ -1193,9 +1421,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingDrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount?.toFixed(
-                            2
-                          )}
+                          value={remainingCrDrAmount()?.remainingDrAmount}
                         />
                       </div>
 
@@ -1208,11 +1434,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingCrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount?.toFixed(
-                            2
-                          )}
+                          value={remainingCrDrAmount()?.remainingCrAmount}
                         />
                       </div>
+
+                      {/* {!templateId && ( */}
                       <div className="position-relative">
                         <div
                           className={`${styles.createBtnPositionStyle} position-absolute`}>
@@ -1225,6 +1451,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             }}
                             variant="none"
                             onClick={() => {
+                              // setTemplateId(null);
                               append({
                                 serialNo: fields?.length + 1,
                                 accountNo: '',
@@ -1233,6 +1460,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 crAmount: '',
                                 accountParticular: '',
                                 chartofAccountId: 0
+                                // type: 'autocomplete'
                               });
                             }}>
                             <MdAddCircle
@@ -1245,98 +1473,116 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           </Button>
                         </div>
                       </div>
+                      {/* )} */}
                     </div>
                   </div>
                 </>
               )}
 
               {item?.name === 'templateInfo' ? (
-                <form>
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'template' ? (
-                          <Col
-                            xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
-                            {field?.type === 'templateSaveButton' && (
-                              <Button onClick={_handleSaveTemplate}>
-                                {tempId ? 'Update Template' : field?.label}
-                              </Button>
-                            )}
+                <Row>
+                  {item?.fields?.map((field) => (
+                    <Fragment key={field?.type}>
+                      {field?.name === 'template' ? (
+                        <Col
+                          xs={12}
+                          sm={5}
+                          // sm={field?.type === 'templateSaveButton' ? 2 : 5}
+                        >
+                          {/* {field?.type === 'templateSaveButton' && (
+                            <Button onClick={_handleSaveTemplate}>
+                              {tempId ? 'Update Template' : field?.label}
+                            </Button>
+                          )} */}
 
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={'Select Template: '} />
-                              </div>
-
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={tempDropOptions}
-                                  name={'template'}
-                                  onInputChange={setTemplateId}
-                                />
-                              </div>
+                          <div className="row">
+                            <div className="col-12 col-lg-4 col-xl-4">
+                              <Label label={'Select Template: '} />
                             </div>
-                          </Col>
-                        ) : (
-                          <Col
-                            xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
-                            {field?.type === 'templateSaveButton' && (
-                              <Button onClick={_handleSaveTemplate}>
-                                {tempId ? 'Update Template' : field?.label}
-                              </Button>
-                            )}
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                              getSelectedValue={_handleChangeTemplate}
-                              placeholder={fnSetTemplatePlaceholder(field)}
-                              // {...(field?.name === 'template' && {
-                              //   getSelectedValue: _handleChangeTemplate,
-                              // })}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
-                </form>
+
+                            <div className="col-12 col-lg-8 col-xl-8">
+                              <AccReactSelectInputController
+                                control={control}
+                                options={tempDropOptions}
+                                name={'template'}
+                                // onInputChange={setTemplateId}
+                              />
+                            </div>
+                          </div>
+                        </Col>
+                      ) : (
+                        <Col
+                          xs={12}
+                          sm={field?.type === 'templateSaveButton' ? 2 : 5}>
+                          {field?.type === 'templateSaveButton' && (
+                            <Button
+                              onClick={_handleSaveTemplate}
+                              disabled={selectedTempId}>
+                              {tempId ? 'Update Template' : field?.label}
+                            </Button>
+                          )}
+                          <CommonInputFields
+                            label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...field}
+                            // getSelectedValue={_handleChangeTemplate}
+                            placeholder={fnSetTemplatePlaceholder(field)}
+                            disabled={selectedTempId}
+                            // {...(field?.name === 'template' && {
+                            //   getSelectedValue: _handleChangeTemplate,
+                            // })}
+                          />
+                        </Col>
+                      )}
+                    </Fragment>
+                  ))}
+                </Row>
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
                     <Col
-                      xs={12}
-                      lg={
-                        field?.name === 'amountInWords'
-                          ? 9
-                          : field?.name === 'requisitionNo'
-                            ? 3
-                            : 12
+                      xs={
+                        field?.type === 'attachments' ||
+                        field?.type === 'searchableDropdown'
+                          ? 6
+                          : 12
                       }
-                      xxl={
-                        field?.name === 'amountInWords'
-                          ? 10
-                          : field?.name === 'requisitionNo'
-                            ? 2
-                            : 12
+                      className={
+                        field?.type === 'attachments' ||
+                        field?.type === 'searchableDropdown'
+                          ? 'mt-3'
+                          : null
                       }
+                      // lg={
+                      //   field?.name === 'amountInWords'
+                      //     ? 9
+                      //     : field?.name === 'requisitionNo'
+                      //       ? 3
+                      //       : 12
+                      // }
+                      // xxl={
+                      //   field?.name === 'amountInWords'
+                      //     ? 10
+                      //     : field?.name === 'requisitionNo'
+                      //       ? 2
+                      //       : 12
+                      // }
                       key={field?.name}>
                       {field?.name === 'amountInWords' ? (
-                        <div className="mb-3">
-                          <Label
-                            label={field?.label}
-                            required={field?.required}
-                            className={'w-auto mb-3'}
-                            style={{ transform: 'translateY(10px)' }}
-                          />
-                          <div className="w-100">
+                        <Row>
+                          <Col xs={12} lg={2}>
+                            <Label
+                              label={field?.label}
+                              required={field?.required}
+                              className={'w-auto mb-3'}
+                              style={{ transform: 'translateY(10px)' }}
+                            />
+                          </Col>
+
+                          <Col xs={12} lg={10}>
                             <Controller
                               name={field?.name}
                               control={control}
@@ -1352,37 +1598,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 />
                               )}
                             />
-                          </div>
+                          </Col>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.field?.name?.message}
                             </p>
                           )}
-                        </div>
-                      ) : field?.type === 'searchableDropdown' ? (
-                        <div className="row mb-3">
-                          <label
-                            className="col-form-label mt-0"
-                            htmlFor={field?.name}>
-                            {field?.label}
-                          </label>
-
-                          <AccReactSelectInputController
-                            control={control}
-                            options={_requisitionList}
-                            name="requisitionNo"
-                            onInputChange={setRequisitionNo}
-                          />
-                        </div>
+                        </Row>
                       ) : field?.type === 'attachments' ? (
-                        <div className="row mb-3 ">
-                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
+                        <div className="row mb-3">
+                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
                             <Label
                               label={field?.label}
                               required={field?.required}
                             />
                           </div>
-                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-12">
                             <CustomAttachment
                               control={control}
                               multiple={true}
@@ -1401,6 +1632,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               files={editItem?.voucherAttachments}
                             />
                           </div>
+                        </div>
+                      ) : field?.type === 'searchableDropdown' ? (
+                        <div className="row mb-3">
+                          <label
+                            className="col-form-label mt-0 fs-5"
+                            htmlFor={field?.name}>
+                            {field?.label}
+                          </label>
+
+                          <AccReactSelectInputController
+                            control={control}
+                            options={_requisitionList}
+                            name="requisitionNo"
+                            onInputChange={setRequisitionNo}
+                          />
                         </div>
                       ) : (
                         <Fragment>
@@ -1425,45 +1671,75 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               ) : item?.name === 'chequeInfo' ? (
-                <form>
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'bankId' ||
-                        field?.name === 'bankBranchId' ||
-                        field?.name === 'banKAccountId' ? (
-                          <Col lg={6} md={12} xs={12} className="mb-3">
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={field?.label} required />
-                              </div>
+                <Accordion>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5">
+                        Enter Cheque and Bank Details Here
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <Row key={item?.name} className="mt-3">
+                        {item?.fields?.map((field) => (
+                          <Fragment key={field?.name}>
+                            {field?.name === 'bankId' ||
+                            field?.name === 'bankBranchId' ||
+                            field?.name === 'banKAccountId' ? (
+                              <Col lg={6} md={12} xs={12} className="mb-3">
+                                <div className="row">
+                                  <div className="col-12 col-lg-4 col-xl-4">
+                                    <Label label={field?.label} />
+                                  </div>
 
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={field?.options}
+                                  <div className="col-12 col-lg-8 col-xl-8">
+                                    <AccReactSelectInputController
+                                      control={control}
+                                      options={field?.options}
+                                      name={field?.name}
+                                      // onInputChange={setTemplateId}
+                                    />
+                                  </div>
+                                </div>
+                              </Col>
+                            ) : (
+                              <Col lg={6} md={12} xs={12}>
+                                <CommonInputFields
+                                  type={field?.type}
                                   name={field?.name}
-                                  // onInputChange={setTemplateId}
+                                  label={field?.label}
+                                  errors={errors}
+                                  control={control}
+                                  {...field}
                                 />
-                              </div>
-                            </div>
-                          </Col>
-                        ) : (
-                          <Col lg={6} md={12} xs={12}>
-                            <CommonInputFields
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              errors={errors}
-                              control={control}
-                              {...field}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
-                </form>
+                              </Col>
+                            )}
+                          </Fragment>
+                        ))}
+                      </Row>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              ) : item?.name === 'selectTemplateInfo' ? (
+                <Row>
+                  {item?.fields?.map((field) => (
+                    <Col>
+                      <div className="row mb-3">
+                        <div className="col-12 col-lg-4 col-xl-4">
+                          <Label label={'Select Template: '} />
+                        </div>
+
+                        <div className="col-12 col-lg-8 col-xl-8">
+                          <AccReactSelectInputController
+                            control={control}
+                            options={tempDropOptions}
+                            name={'template'}
+                            // onInputChange={setTemplateId}
+                          />
+                        </div>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1509,13 +1785,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               {CLEAR}
             </button>
 
-            <button
+            {/* <button
               type="button"
               onClick={gotoVoucherList}
               className="btn btn-secondary mt-2"
               disabled={isMutationLoading}>
               Back
-            </button>
+            </button> */}
 
             <Button
               type="submit"

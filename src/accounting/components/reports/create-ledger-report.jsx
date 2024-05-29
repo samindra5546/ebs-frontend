@@ -27,6 +27,7 @@ const CreateLedgerReport = ({ fields }) => {
     reset,
     watch,
     control,
+    value,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
@@ -37,12 +38,10 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: new Date()
     }
   });
-
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
   };
-
   // track glType's value
   const GLType = watch('glType');
 
@@ -66,6 +65,11 @@ const CreateLedgerReport = ({ fields }) => {
     setValue('accountName', '');
   }, [GLType]);
 
+  useEffect(() => {
+    if (watch('fromDate')) {
+      setValue('toDate', [watch('fromDate')]);
+    }
+  }, [watch('fromDate')]);
   return (
     <div>
       <div className="card-body">
@@ -98,35 +102,48 @@ const CreateLedgerReport = ({ fields }) => {
                         {item?.options?.map((field) => (
                           <div key={field.name} className="col-md-6">
                             <div className="position-relative">
-                              <CommonInputFields
-                                label={field?.label}
-                                errors={errors}
-                                type={field?.type}
-                                name={field?.name}
-                                control={control}
-                                {...field}
-                                {...(field?.name === 'accountNumber' && {
-                                  getSelectedValue:
-                                    getSelectedValueParentGlName,
-                                  asyncOptionsUrl:
-                                    GLType === 'p'
-                                      ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
-                                      : `${API.GlCode}?glCode=`
-                                })}
-                              />
-
-                              {field?.name === 'accountNumber' && (
-                                <Button
-                                  className="position-absolute top-0 p-2"
-                                  variant="outline-primary"
-                                  style={{ right: 0 }}>
-                                  <BiSearch
-                                    size={25}
-                                    onClick={() => {
-                                      setShowModal(true);
-                                    }}
+                              {field?.name === 'accountNumber' ? (
+                                <>
+                                  <CommonInputFields
+                                    label={field?.label}
+                                    errors={errors}
+                                    type={field?.type}
+                                    name={field?.name}
+                                    control={control}
+                                    getSelectedValue={
+                                      getSelectedValueParentGlName
+                                    }
+                                    asyncOptionsUrl={
+                                      GLType === 'p'
+                                        ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
+                                        : `${API.GlCode}?glCode=`
+                                    }
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    placeholder={field?.placeholder}
+                                    onPasteAutoFill
                                   />
-                                </Button>
+                                  <Button
+                                    className="position-absolute top-0 p-2"
+                                    variant="outline-primary"
+                                    style={{ right: 0 }}>
+                                    <BiSearch
+                                      size={25}
+                                      onClick={() => {
+                                        setShowModal(true);
+                                      }}
+                                    />
+                                  </Button>
+                                </>
+                              ) : (
+                                <CommonInputFields
+                                  label={field?.label}
+                                  disabled
+                                  type={field?.type}
+                                  name={field?.name}
+                                  control={control}
+                                  placeholder={'Select Account To Autofill'}
+                                />
                               )}
                             </div>
                           </div>
@@ -143,6 +160,11 @@ const CreateLedgerReport = ({ fields }) => {
                               name={field?.name}
                               control={control}
                               {...field}
+                              minDate={
+                                field.name === 'toDate'
+                                  ? new Date(watch('fromDate'))
+                                  : ''
+                              }
                             />
                           </div>
                         ))}
@@ -195,3 +217,4 @@ const CreateLedgerReport = ({ fields }) => {
 };
 
 export default CreateLedgerReport;
+

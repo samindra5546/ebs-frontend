@@ -73,7 +73,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     setValue('accParent', obj?.accountNo);
   };
   return (
-    <CommonFormLayout closebtn={onClose} title={'Update Subsidiary GL'}>
+    <CommonFormLayout closebtn={onClose} title={'Update Subsidiary Ledger'}>
       <div className="card-body">
         <div className="form-validation">
           <form onSubmit={handleSubmit(_handleSubmit)}>
@@ -174,10 +174,10 @@ const fields = [
     disabled: true
   },
   {
-    label: 'GL Name',
+    label: 'Subsidiary Ledger',
     name: 'accName',
     type: 'text',
-    placeholder: 'GL name',
+    placeholder: 'Subsidiary Ledger',
     disabled: false,
     required: false
   },
@@ -186,7 +186,7 @@ const fields = [
     name: 'accountCategoryId',
     type: 'dropdown',
     placeholder: 'Account Category',
-    required: true,
+    required: false,
     asyncOptionsUrl: API.DropdownForAccount,
     dataLabel: 'name',
     dataValue: 'id'
@@ -196,7 +196,7 @@ const fields = [
     name: 'cfsparentId',
     type: 'dropdown',
     placeholder: 'Select Cash Flow',
-    required: false,
+    required: true,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
     dataLabel: 'name',
     dataValue: 'id'
@@ -255,3 +255,4 @@ const fields = [
     type: 'booleanRadio'
   }
 ];
+

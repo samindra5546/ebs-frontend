@@ -38,13 +38,10 @@ const TicketImportByPNR = () => {
     isLoading: ticketInfoLoading,
     isError
   } = useMutation(
+    // Using mutation for GET request
     (payload) => {
-      const searchQuery = Object.entries(payload)
-        .filter((query = []) => Boolean(query[1]))
-        .map(([key, value]) => `${key}=${value}`)
-        .join('&');
       return flightAPI(
-        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`
+        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${new URLSearchParams(payload).toString()}`
       );
     },
     {
@@ -91,38 +88,35 @@ const TicketImportByPNR = () => {
           return !(value?.includes(0) && value?.length > 1);
         }
       }),
-    passengerDetails: yup
-      .array()
-      .of(
-        yup.object({
-          passengerName: yup.string().required('Passenger Name is required'),
-          passengerType: yup.string().required('Passenger Type is required'),
-          isLeadPax: yup.boolean(),
-          email: yup
-            .string()
-            .when('isLeadPax', (value, schema) =>
-              value[0] === true
-                ? validateEmail().required('Email is required')
-                : schema.notRequired()
-            ),
-          phoneNumber: yup
-            .string()
-            .when('isLeadPax', (value, schema) =>
-              value[0] === true
-                ? schema.required('Phone number is required')
-                : schema.notRequired()
-            ),
-          countryCode: yup.string().required('Country code is required'),
-          eTicketNumber: yup.string().required('E-Ticket Number is required'),
-          importBasePurchasePrice: yup
-            .number()
-            .required('Base Purchase Price is required'),
-          importTaxPurchasePrice: yup
-            .number()
-            .required('Tax Purchase Price is required')
-        })
-      )
-      .required('Passenger Details are required'),
+    passengerDetails: yup.array().of(
+      yup.object({
+        passengerName: yup.string().required('Passenger Name is required'),
+        passengerType: yup.string().required('Passenger Type is required'),
+        isLeadPax: yup.boolean(),
+        email: yup
+          .string()
+          .when('isLeadPax', (value, schema) =>
+            value[0] === true
+              ? validateEmail().required('Email is required')
+              : schema.notRequired()
+          ),
+        phoneNumber: yup
+          .string()
+          .when('isLeadPax', (value, schema) =>
+            value[0] === true
+              ? schema.required('Phone number is required')
+              : schema.notRequired()
+          ),
+        countryCode: yup.string().required('Country code is required'),
+        eTicketNumber: yup.string().required('E-Ticket Number is required'),
+        importBasePurchasePrice: yup
+          .number()
+          .required('Base Purchase Price is required'),
+        importTaxPurchasePrice: yup
+          .number()
+          .required('Tax Purchase Price is required')
+      })
+    ),
     flightDetails: yup
       .array()
       .of(
@@ -166,10 +160,12 @@ const TicketImportByPNR = () => {
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
+          isReturning: yup.boolean().required('Is Returning is required'),
           group: yup
             .number()
             .typeError('Group is required')
-            .required('Group is required'),
+            .required('Group is required')
+            .min(1, 'Group is required'),
           adultBaggageUnit: yup
             .string()
             .notRequired()
@@ -181,7 +177,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isAdultAvailable ? value !== null : true;
+              return isAdultAvailable ? value !== null && value > 0 : true;
             }),
           childBaggageUnit: yup
             .string()
@@ -194,7 +190,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isChildAvailable ? value !== null : true;
+              return isChildAvailable ? value !== null && value > 0 : true;
             }),
           infantBaggageUnit: yup
             .string()
@@ -207,11 +203,11 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isInfantAvailable ? value !== null : true;
+              return isInfantAvailable ? value !== null && value > 0 : true;
             })
         })
       )
-      .required('Flight Details are required')
+      .min(1, 'Minimum one flight segment is required')
   });
 
   const { control, handleSubmit, setValue } = useForm({
@@ -227,7 +223,10 @@ const TicketImportByPNR = () => {
     setValue('airlinePNR', data?.airlinePNR);
     setValue('tripTypeId', data?.tripTypeId);
     setValue('passengerDetails', data?.passengerDetails);
-    setValue('flightDetails', data?.flightDetails);
+    setValue(
+      'flightDetails',
+      data?.flightDetails?.length ? data?.flightDetails : [{}]
+    );
     setValue('invoiceIds', []);
   };
   //#endregion
@@ -240,6 +239,7 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
+      idempotencyKey: bookingId,
       onSuccess: () => {
         navigate(`/${parentMenu}`, { replace: true });
       }
@@ -257,6 +257,7 @@ const TicketImportByPNR = () => {
 
     if (isConfirmed) {
       data['bookingId'] = ticketInfo?.bookingId;
+      data['id'] = ticketInfo?.bookingId;
       ticketIssueMutation(data);
       // console.log(data);
     }

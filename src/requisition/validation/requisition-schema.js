@@ -28,7 +28,7 @@ const requisitionDetailsSchema = yup.object().shape({
 const RequisitionSchema = yup.object({
   priority: yup.string().required("Priority is required"),
   requisitionType: yup.string().required("Requisition Type is required"),
-  department: yup.string().required("Departement is required"),
+  department: yup.string().required("Department is required"),
   subject: yup.string().required("Subject is required"),
   requiredDate: yup.date().required("Required Date is required"),
   approvedBy: yup.array().of(approvedBySchema)
@@ -37,7 +37,7 @@ const RequisitionSchema = yup.object({
   notifyTo: yup.array().of(notifySchema)
   .min(1, 'At least one notify mail is required')
   .required("Notify mail is required"),
-  requisitionDetails: yup.array().of(requisitionDetailsSchema)
+  // requisitionDetails: yup.array().of(requisitionDetailsSchema)
 });
 
 export default RequisitionSchema;
