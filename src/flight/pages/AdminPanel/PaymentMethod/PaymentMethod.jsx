@@ -198,6 +198,7 @@ const PaymentMethod = () => {
     };
 
     if (paymentMethodId) {
+      payload.id = paymentMethodId;
       paymentMethodUpdateMutate(payload);
     } else {
       paymentMethodAddMutate(payload);
@@ -206,7 +207,6 @@ const PaymentMethod = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('id', data.id);
     setValue('name', data.name);
     setValue('logo', data.logoUrl);
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);

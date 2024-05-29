@@ -113,6 +113,7 @@ const Banner = () => {
     };
 
     if (bannerId) {
+      payload.id = bannerId;
       bannerUpdateMutate(payload);
     } else {
       addBannerMutate(payload);
@@ -122,7 +123,6 @@ const Banner = () => {
     reset();
     setBannerId(data?.id);
 
-    setValue('id', data?.id);
     setValue('name', data?.name);
     setValue('resourcePath', data?.resourcePath);
     setValue('isActive', data?.isActive);

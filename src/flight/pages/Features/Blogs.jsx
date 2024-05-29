@@ -140,6 +140,7 @@ const Blogs = () => {
     };
 
     if (blogIdForUpdate) {
+      payload.id = blogIdForUpdate;
       blogUpdateMutate(payload);
     } else {
       blogAddMutate(payload);
@@ -151,7 +152,6 @@ const Blogs = () => {
     reset();
 
     setBlogIdForUpdate(data?.id);
-    setValue('id', data.id);
     setValue('headerName', data.headerName);
     setValue('contentBody', data.contentBody);
     setValue('webBannerImage', data.webBannerPath);

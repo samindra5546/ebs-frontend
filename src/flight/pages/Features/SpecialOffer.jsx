@@ -220,6 +220,7 @@ const SpecialOffers = () => {
       image: typeof data.image === 'object' ? data.image : null
     };
     if (specialOffersId) {
+      payload.id = specialOffersId;
       specialOffersUpdateMutate(payload);
     } else {
       specialOffersAddMutate(payload);
@@ -230,7 +231,6 @@ const SpecialOffers = () => {
   const specialOffersUpdateHandler = (data) => {
     setSpecialOffersId(data?.id);
     clearErrors();
-    setValue('id', data.id);
     setValue('name', data.name);
     setValue('description', data.description);
     setValue('resourcePath', data.resourcePath);

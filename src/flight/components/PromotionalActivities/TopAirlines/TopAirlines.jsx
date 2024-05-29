@@ -127,8 +127,9 @@ const TopAirlines = () => {
       ...data,
       image: typeof data.image === 'object' ? data.image : null
     };
-    
+
     if (!topAirlineId) {
+      payload.id = topAirlineId;
       addTopAirlines(payload);
     } else {
       updateTopAirlines(payload);
@@ -137,7 +138,6 @@ const TopAirlines = () => {
 
   const setFormValues = (airline) => {
     reset();
-    setValue('airlineId', airline?.airlineId);
     setValue('isActive', airline?.isActive);
     setValue('image', airline?.imageUrl);
 

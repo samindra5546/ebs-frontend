@@ -211,6 +211,7 @@ const HotDeals = () => {
     };
 
     if (hotDealsId) {
+      payload.id = hotDealsId;
       hotDealsUpdateMutate(payload);
     } else {
       hotDealsAddMutate(payload);
@@ -220,7 +221,6 @@ const HotDeals = () => {
   const hotDealsUpdateHandler = (data) => {
     setHotDealsId(data?.id);
     clearErrors();
-    setValue('id', data.id);
     setValue('name', data.name);
     setValue('description', data.description);
     setValue('resourcePath', data.resourcePath);
