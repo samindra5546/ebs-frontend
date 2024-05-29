@@ -184,31 +184,21 @@ const HeroBanner = () => {
       mode: 'all',
       resolver: yupResolver(
         heroBannerId ? heroBannerUpdateSchema : heroBannerSchema
-      ),
-      defaultValues: {
-        imageUrl: undefined
-      }
+      )
     });
 
   const handleFormSubmit = (data) => {
-    if (typeof data.image === 'object') {
-      setValue('image', data.image);
-    } else {
-      setValue('image', null);
-    }
-    if (typeof data.homeAdsImage === 'object') {
-      setValue('homeAdsImage', data.homeAdsImage);
-    } else {
-      setValue('homeAdsImage', null);
-    }
-
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null,
+      homeAdsImage:
+        typeof data.homeAdsImage === 'object' ? data.homeAdsImage : null
+    };
     if (!heroBannerId) {
-      // top banner add mutation
-      addHeroBannerMutate(data);
+      addHeroBannerMutate(payload);
     } else {
-      setValue('id', heroBannerId);
-      // top banner update mutation
-      heroBannerUpdateMutate(data);
+      payload['id'] = heroBannerId;
+      heroBannerUpdateMutate(payload);
     }
   };
 

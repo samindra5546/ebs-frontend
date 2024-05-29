@@ -205,17 +205,16 @@ const HotDeals = () => {
     });
 
   const onSubmit = (data) => {
-    if (typeof data.image === 'object') {
-      setValue('image', data.image);
-    } else {
-      setValue('image', null);
-    }
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null
+    };
 
     if (hotDealsId) {
-      setValue('id', hotDealsId);
-      hotDealsUpdateMutate(data);
+      payload.id = hotDealsId;
+      hotDealsUpdateMutate(payload);
     } else {
-      hotDealsAddMutate(data);
+      hotDealsAddMutate(payload);
     }
   };
   // hot deals update handler
