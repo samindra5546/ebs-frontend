@@ -51,12 +51,13 @@ const FinancialReportPreview = () => {
   for (const [key, value] of searchParams.entries()) {
     queryParams[key] = value;
   }
+
   const {
     data,
     isLoading: financialDataLoading,
-    isError,
-    error,
-    refetch
+    // isError,
+    // error,
+    // refetch
   } = useGET(
     queryParams?.reportType === 'BS'
       ? API.GetBalanceSheetReport
@@ -88,9 +89,7 @@ const FinancialReportPreview = () => {
                   margin: '8px'
                 }}>
                 <span
-                  className={`p-2 ${
-                    item?.trailBalanceTrees?.length ? 'fw-bold' : ''
-                  }`}>
+                  className={`p-2 ${item?.subTrees?.length ? 'fw-bold' : ''}`}>
                   {item.accountName} ({item.accountNo})
                 </span>
               </td>
@@ -98,7 +97,7 @@ const FinancialReportPreview = () => {
               {/* parent ammount */}
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item?.parentAccountBalance > 0
                   ? formatter.format(item?.parentAccountBalance)
@@ -110,7 +109,7 @@ const FinancialReportPreview = () => {
               {/* pre-parent ammount */}
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item?.preParentAccountBalance > 0
                   ? formatter.format(item?.preParentAccountBalance)
@@ -119,8 +118,7 @@ const FinancialReportPreview = () => {
                     )})`}
               </td>
             </tr>
-            {item.trailBalanceTrees &&
-              renderRows(item.trailBalanceTrees, level + 1)}
+            {item.subTrees && renderRows(item.subTrees, level + 1)}
           </React.Fragment>
         );
       })
@@ -132,9 +130,9 @@ const FinancialReportPreview = () => {
   //     data?.data?.chartofAccountTree?.filter(
   //       (item) =>
   //         item.isParent !== "C" &&
-  //         (!item.trailBalanceTrees ||
-  //           item.trailBalanceTrees.length === 0 ||
-  //           item.trailBalanceTrees.every(
+  //         (!item.subTrees ||
+  //           item.subTrees.length === 0 ||
+  //           item.subTrees.every(
   //             (subItem) => subItem.isParent !== "C",
   //           )),
   //     ),
@@ -146,10 +144,8 @@ const FinancialReportPreview = () => {
       arr?.length > 0 &&
       arr?.filter((item) => {
         if (item.isParent !== 'C') {
-          if (item.trailBalanceTrees && item.trailBalanceTrees.length > 0) {
-            item.trailBalanceTrees = filteredByParentGlList(
-              item.trailBalanceTrees
-            );
+          if (item.subTrees && item.subTrees.length > 0) {
+            item.subTrees = filteredByParentGlList(item.subTrees);
           }
           return true;
         }
@@ -210,32 +206,83 @@ const FinancialReportPreview = () => {
 
   const dataArr = data?.data?.chartofAccountTree || [];
 
-  const tableRows = dataArr
-    ?.filter((item) => item?.isParent.toUpperCase() !== 'C')
-    ?.map(
+  // const tableRows = dataArr
+  //   ?.filter((item) => item?.isParent.toUpperCase() !== 'C')
+  //   ?.map(
+  //     ({
+  //       accountName,
+  //       accountNo,
+  //       parentAccountBalance,
+  //       preParentAccountBalance
+  //     }) => ({
+  //       accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+  //       pAmount:
+  //         parentAccountBalance > 0
+  //           ? formatter.format(parentAccountBalance)
+  //           : `(${formatter.format(Math.abs(parentAccountBalance))})`,
+  //       preAmount:
+  //         preParentAccountBalance > 0
+  //           ? formatter.format(preParentAccountBalance)
+  //           : `(${formatter.format(Math.abs(preParentAccountBalance))})`
+  //     })
+  //   );
+
+  // console.log(tableRows.map((item) => Object.values(item)));
+
+  const pdfTableDataRows = (items, level) => {
+    const dataRow = items?.map(
       ({
         accountName,
         accountNo,
         parentAccountBalance,
-        preParentAccountBalance
-      }) => ({
-        accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-        pAmount:
-          parentAccountBalance > 0
-            ? formatter.format(parentAccountBalance)
-            : `(${formatter.format(Math.abs(parentAccountBalance))})`,
-        preAmount:
-          preParentAccountBalance > 0
-            ? formatter.format(preParentAccountBalance)
-            : `(${formatter.format(Math.abs(preParentAccountBalance))})`
-      })
+        isParent,
+        subTrees
+      }) => {
+        const currentRow = [
+          {
+            text: accountName ? `${accountName} (${accountNo})` : '',
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : '',
+            margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+          },
+          {
+            text:
+              parentAccountBalance > 0
+                ? formatter.format(parentAccountBalance)
+                : 0,
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text:
+              parentAccountBalance < 0
+                ? formatter.format(Math.abs(parentAccountBalance))
+                : 0,
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          }
+        ];
+
+        // Recursive call if subTrees are present
+        const subRows =
+          subTrees?.length > 0 ? pdfTableDataRows(subTrees, level + 1) : [];
+
+        // Combine the current row with the results of the recursive call
+        return [currentRow, ...subRows];
+      }
     );
 
-  // console.log(tableRows.map((item) => Object.values(item)));
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
 
   const tableBody = [
     tableColumns,
-    ...tableRows.map((item) => Object.values(item)),
+    // ...tableRows.map((item) => Object.values(item)),
+    ...pdfTableDataRows(dataArr, 0),
     [
       {
         text: `${
@@ -284,7 +331,7 @@ const FinancialReportPreview = () => {
     },
     content: [
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
           widths: ['*', 70, 70],
           body: [
@@ -316,7 +363,7 @@ const FinancialReportPreview = () => {
       },
       { text: '.', color: '#fff' },
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
           headerRows: 1,
           widths: ['*', 70, 70],
@@ -402,9 +449,10 @@ const FinancialReportPreview = () => {
             <tbody>
               {financialDataLoading && <TableDataLoader />}
               {!financialDataLoading &&
-                renderRows(
+                renderRows(data?.data?.chartofAccountTree, 0)}
+              {/* renderRows(
                   filteredByParentGlList(data?.data?.chartofAccountTree)
-                )}
+                )} */}
               {data?.data?.chartofAccountTree &&
                 !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
 
