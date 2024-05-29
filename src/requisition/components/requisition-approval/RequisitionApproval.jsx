@@ -124,6 +124,7 @@ export default function RequisitionApprovalCreate({
             {
               itemDescription: '',
               quantity: '',
+              unit: '',
               unitPrice: '',
               amount: 0,
               currencyInformationId: 1
@@ -138,6 +139,7 @@ export default function RequisitionApprovalCreate({
             {
               itemDescription: '',
               quantity: '',
+              unit: '',
               unitPrice: '',
               amount: 0,
               currencyInformationId: 1
@@ -208,6 +210,7 @@ export default function RequisitionApprovalCreate({
         {
           itemDescription: '',
           quantity: '',
+          unit: '',
           unitPrice: '',
           amount: '',
           currencyInformationId: 1
@@ -423,6 +426,7 @@ export default function RequisitionApprovalCreate({
                     <th>SL</th>
                     <th>Item Description</th>
                     <th style={{ width: '150px' }}>Quantity</th>
+                    <th style={{ width: '120px' }}>Unit</th>
                     <th style={{ width: '180px' }}>Unit Price</th>
                     <th style={{ width: '200px' }}>Total Price</th>
                     <th style={{ width: '180px' }}>Currency</th>
@@ -481,6 +485,67 @@ export default function RequisitionApprovalCreate({
                                 errors?.requisitionDetails[index]?.quantity
                                   ?.message
                               }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* unit */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'dropdown'}
+                            name={`requisitionDetails.${index}.unit`}
+                            errors={errors}
+                            options={[
+                              {
+                                id: 1,
+                                name: 'Pcs'
+                              },
+                              {
+                                id: 2,
+                                name: 'Box'
+                              },
+                              {
+                                id: 3,
+                                name: 'Doz'
+                              },
+                              {
+                                id: 4,
+                                name: 'Ctn'
+                              },
+                              {
+                                id: 5,
+                                name: 'Kg'
+                              },
+                              // {
+                              //   id: 6,
+                              //   name: 'G'
+                              // },
+                              {
+                                id: 7,
+                                name: 'L'
+                              },
+                              // {
+                              //   id: 8,
+                              //   name: 'Ml'
+                              // },
+                              {
+                                id: 9,
+                                name: 'M'
+                              },
+                              {
+                                id: 10,
+                                name: 'Ft'
+                              }
+                            ]}
+                            dataLabel="name"
+                            dataValue="name"
+                            placeholder="Select"
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {errors?.requisitionDetails[index]?.unit?.message}
                             </div>
                           )}
                         </td>
