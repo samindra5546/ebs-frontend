@@ -69,6 +69,7 @@ const FinancialReportPreview = () => {
   const transactionDate = formatDatewithMonth(
     data?.data?.chartofAccountTree[0]?.transactionDate
   );
+
   const lastYearDate = formatDatewithMonth(
     data?.data?.chartofAccountTree[0]?.lastYearDate
   );
@@ -94,7 +95,7 @@ const FinancialReportPreview = () => {
                 </span>
               </td>
 
-              {/* parent ammount */}
+              {/* parent amount */}
               <td
                 className={`p-2 text-end ${
                   item?.subTrees?.length ? 'fw-bold' : ''
@@ -106,7 +107,7 @@ const FinancialReportPreview = () => {
                     )})`}
               </td>
 
-              {/* pre-parent ammount */}
+              {/* pre-parent amount */}
               <td
                 className={`p-2 text-end ${
                   item?.subTrees?.length ? 'fw-bold' : ''
@@ -235,6 +236,7 @@ const FinancialReportPreview = () => {
         accountName,
         accountNo,
         parentAccountBalance,
+        preParentAccountBalance,
         isParent,
         subTrees
       }) => {
@@ -250,16 +252,16 @@ const FinancialReportPreview = () => {
             text:
               parentAccountBalance > 0
                 ? formatter.format(parentAccountBalance)
-                : 0,
+                : `(${formatter.format(Math.abs(parentAccountBalance))})`,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
             text:
-              parentAccountBalance < 0
-                ? formatter.format(Math.abs(parentAccountBalance))
-                : 0,
+              preParentAccountBalance > 0
+                ? formatter.format(preParentAccountBalance)
+                : `(${formatter.format(Math.abs(preParentAccountBalance))})`,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -388,54 +390,51 @@ const FinancialReportPreview = () => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      // {
-      //   header: 'Account Name',
-      //   accessorKey: 'accountName'
-      // },
-      // {
-      //   header: 'Account Number',
-      //   accessorKey: 'accountNo'
-      // },
-      {
-        header: 'Account Information',
-        accessorKey: 'accountInfo',
-        cell: (info) => {
-          const { accountName, accountNo } = info.row.original;
-          return `${accountName} (${accountNo})`;
-        }
-      },
-      {
-        id: 'drAmount',
-        accessorKey: 'parentAccountBalance',
-        header: () => `Amount(${transactionDate})`,
-        // enableColumnFilter: true
-        // filterFn: filterByColumn
-        cell: (info) =>
-          info.getValue() > 0
-            ? formatter.format(info.getValue())
-            : `(${formatter.format(Math.abs(info.getValue()))})`
-      },
-      {
-        id: 'crAmount',
-        accessorKey: 'parentAccountBalance',
-        header: () => `Amount(${lastYearDate})`,
-        // filterFn: filterByColumn
-        cell: (info) =>
-          info.getValue() > 0
-            ? formatter.format(info.getValue())
-            : `(${formatter.format(Math.abs(info.getValue()))})`
+  const columns = [
+    {
+      header: '',
+      accessorKey: 'accNameNav'
+    },
+    // {
+    //   header: 'Account Name',
+    //   accessorKey: 'accountName'
+    // },
+    // {
+    //   header: 'Account Number',
+    //   accessorKey: 'accountNo'
+    // },
+    {
+      header: 'Account Information',
+      accessorKey: 'accountInfo',
+      cell: (info) => {
+        const { accountName, accountNo } = info.row.original;
+        return `${accountName} (${accountNo})`;
       }
-    ],
-    []
-  );
+    },
+    {
+      id: 'drAmount',
+      accessorKey: 'parentAccountBalance',
+      header: () => `Amount(${transactionDate})`,
+      // enableColumnFilter: true
+      // filterFn: filterByColumn
+      cell: (info) =>
+        info.getValue() > 0
+          ? formatter.format(info.getValue())
+          : `(${formatter.format(Math.abs(info.getValue()))})`
+    },
+    {
+      id: 'crAmount',
+      accessorKey: 'preParentAccountBalance',
+      header: () => `Amount(${lastYearDate})`,
+      // filterFn: filterByColumn
+      cell: (info) =>
+        info.getValue() > 0
+          ? formatter.format(info.getValue())
+          : `(${formatter.format(Math.abs(info.getValue()))})`
+    }
+  ];
 
-  const tableData = useMemo(() => dataArr, [dataArr]);
+  const tableData = dataArr;
 
   return (
     <div>

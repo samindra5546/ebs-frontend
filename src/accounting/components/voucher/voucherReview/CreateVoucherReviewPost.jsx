@@ -111,24 +111,22 @@ function CreateVoucherReviewPost({
       <div className="card">
         <div className="card-body">
           {Object.keys(voucherInfo).length > 0 && (
-            <fieldset
-              className="border rounded"
-              style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+            <fieldset className="border rounded">
               <legend className="float-none w-auto fs-4 fw-bold">
                 Viewed Info
               </legend>
 
-              <div className="d-flex justify-content-start gap-3 fs-3">
-                <Badge bg="info" className="mb-2">
+              <div className="flex justify-content-start  m-3 fs-3">
+                <Badge bg="info" className="mb-2 mx-2">
                   TNX No - {voucherInfo?.transNo}
                 </Badge>
-                <Badge bg="success" className="mb-2 ">
+                <Badge bg="success" className="mb-2 mx-2">
                   TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
-                <Badge bg="primary" className="mb-2">
+                <Badge bg="primary" className="mb-2 mx-2">
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
-                <Badge bg="secondary" className="mb-2">
+                <Badge bg="secondary" className="mb-2 mx-2">
                   Voucher Type - {voucherInfo?.voucherCategory + ''}
                 </Badge>
               </div>

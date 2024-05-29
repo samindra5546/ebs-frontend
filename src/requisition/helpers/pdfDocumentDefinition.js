@@ -37,16 +37,24 @@ const getDefinition = (apiData) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      colSpan: 5,
+      colSpan: 4,
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
     {},
     {},
     {},
-    {},
     {
       text: 'Qty.',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      colSpan: 1,
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Unit',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -88,7 +96,14 @@ const getDefinition = (apiData) => {
   const itemRows =
     dataArr?.requisitionDetails?.map(
       (
-        { amount, currencyInformationId, itemDescription, quantity, unitPrice },
+        {
+          amount,
+          currencyInformationId,
+          itemDescription,
+          quantity,
+          unit,
+          unitPrice
+        },
         index
       ) => [
         {
@@ -97,9 +112,8 @@ const getDefinition = (apiData) => {
         },
         {
           text: itemDescription ?? '',
-          colSpan: 5
+          colSpan: 4
         },
-        {},
         {},
         {},
         {},
@@ -108,6 +122,7 @@ const getDefinition = (apiData) => {
           colSpan: 1,
           alignment: 'right'
         },
+        { text: unit ?? '', colSpan: 1 },
         {
           text: unitPrice ?? '',
           colSpan: 2,
@@ -699,16 +714,24 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           bold: true,
           alignment: 'center',
           color: '#fff',
-          colSpan: 5,
+          colSpan: 4,
           fillColor: '#9568ff',
           border: [false, false, false, false]
         },
         {},
         {},
         {},
-        {},
         {
           text: 'Qty.',
+          bold: true,
+          alignment: 'center',
+          color: '#fff',
+          colSpan: 1,
+          fillColor: '#9568ff',
+          border: [false, false, false, false]
+        },
+        {
+          text: 'Unit',
           bold: true,
           alignment: 'center',
           color: '#fff',
@@ -755,6 +778,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               currencyInformationId,
               itemDescription,
               quantity,
+              unit,
               unitPrice
             },
             index
@@ -765,9 +789,8 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             },
             {
               text: itemDescription ?? '',
-              colSpan: 5
+              colSpan: 4
             },
-            {},
             {},
             {},
             {},
@@ -776,6 +799,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               colSpan: 1,
               alignment: 'right'
             },
+            { text: unit ?? '', colSpan: 1 },
             {
               text: unitPrice ?? '',
               colSpan: 2,
