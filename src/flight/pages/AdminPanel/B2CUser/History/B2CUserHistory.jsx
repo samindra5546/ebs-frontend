@@ -1,7 +1,7 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
@@ -18,8 +18,10 @@ import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQu
 export default function B2CUserHistory() {
   //#region defination
   const [currentTabId, setCurretTabId] = useState(1);
+  const navigate = useNavigate();
 
   const { id: userId } = useParams();
+
   const { setPage } = useUrlPagination();
 
   const serviceList = {
@@ -66,13 +68,17 @@ export default function B2CUserHistory() {
   });
   //#endregion
 
+  const isBackCallback = () => {
+    navigate('/b2c-user-list');
+  };
+
   //#region presentation
   return (
     <div>
       <PageTitle
         activeMenu="B2C User List"
         motherMenu="User Management"
-        isBack={true}
+        isBackCallback={isBackCallback}
       />
 
       {/* user info card */}
