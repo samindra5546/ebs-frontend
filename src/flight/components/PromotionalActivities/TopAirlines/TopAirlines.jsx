@@ -138,6 +138,7 @@ const TopAirlines = () => {
 
   const setFormValues = (airline) => {
     reset();
+    setValue('airlineId', airline?.airlineId);
     setValue('isActive', airline?.isActive);
     setValue('image', airline?.imageUrl);
 
