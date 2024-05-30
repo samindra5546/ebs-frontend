@@ -65,7 +65,6 @@ const DepartmentInfo = () => {
   };
 
   const handleExport = () => {
-    console.log('AAAAAAAAAAAAAAAAAAAA');
     const fileName = 'Department';
     downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
