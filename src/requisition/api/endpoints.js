@@ -62,6 +62,8 @@ export const API = {
 
   // --- Departments ---
   DROPDOWN_FOR_DEP: `${DEPT_BASE_API_URL}/DropdownForDepartments`,
-  DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`
+  DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`,
+
+  DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`
 };
 
