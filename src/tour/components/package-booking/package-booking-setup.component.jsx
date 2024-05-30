@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import TourPageTitle from '../common/TourPageTitle';
@@ -15,17 +15,17 @@ export const PackageBookingSetup = () => {
 };
 
 const BookingForm = ({ inquiryId, bookingId }) => {
-  const [activeTab, setActiveTab] = useState('setup');
+  // const [activeTab, setActiveTab] = useState('setup');
   const [fetchedFormData, setFetchedFormData] = useState({});
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
 
-  useEffect(() => {
-    if (!bookingId && !selectedPackage?.id) {
-      setActiveTab('setup');
-    }
-  }, [bookingId, selectedPackage?.id]);
+  // useEffect(() => {
+  //   if (!bookingId && !selectedPackage?.id) {
+  //     setActiveTab('setup');
+  //   }
+  // }, [bookingId, selectedPackage?.id]);
 
   return (
     <div>
