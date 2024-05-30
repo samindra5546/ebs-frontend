@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
@@ -8,9 +9,21 @@ import TourPageTitle from '../common/TourPageTitle';
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
 
+  const { page, size, setPagination } = useUrlPagination();
+
   const { data, isLoading } = useTourQuery(
-    ['package_list', hajjUmrahPackage],
-    `/tourPackages?isHajjUmrah=${hajjUmrahPackage}`
+    ['package_list', hajjUmrahPackage, page, size],
+    `/tourPackages?isHajjUmrah=${hajjUmrahPackage}`,
+    {
+      onSuccess: (data) => {
+        const { content, ...rest } = data | {};
+        setPagination(rest);
+      }
+    },
+    {
+      page,
+      size
+    }
   );
 
   const handleHajjUmrahMood = (value) => {
@@ -78,6 +91,7 @@ const ListPackage = () => {
           columns={PackageListColumns}
           data={data || []}
           title="Package List"
+          serverPagination
         />
       )}
     </Fragment>
