@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
@@ -12,10 +12,7 @@ import { SearchableSelect } from '../common/searchable-select.component';
 export const BookingFormHead = ({
   bookingId,
   inquiryId,
-  selectedPackage,
   setSelectedPackage = () => {},
-  activeTab,
-  setActiveTab = () => {},
   setFetchedFormData = () => {},
   setSelectedBooking = () => {}
 }) => {
@@ -31,11 +28,11 @@ export const BookingFormHead = ({
     }
   });
 
-  useEffect(() => {
-    if (!bookingId && !selectedPackage?.id) {
-      setActiveTab('setup');
-    }
-  }, [bookingId, selectedPackage?.id]);
+  // useEffect(() => {
+  //   if (!bookingId && !selectedPackage?.id) {
+  //     setActiveTab('setup');
+  //   }
+  // }, [bookingId, selectedPackage?.id]);
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
@@ -235,7 +232,7 @@ export const BookingFormHead = ({
         </div>
       </div>
 
-      <div className="d-flex mb-4" style={{ width: 'fit-content' }}>
+      {/* <div className="d-flex mb-4" style={{ width: 'fit-content' }}>
         <div
           role="button"
           onClick={() => {
@@ -267,7 +264,7 @@ export const BookingFormHead = ({
           }`}>
           Payment Request & History
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
