@@ -21,21 +21,6 @@ export default function B2CUserUpdateModal({
   userId,
   b2cUsersListRefetch
 }) {
-  // user schema
-  // const userSchema = yup?.object({
-  //   firstName: yup
-  //     .string()
-  //     .trim()
-  //     .min(1, "First name can't be empty")
-  //     .max(200, 'First name should be less than 200 characters'),
-  //   lastName: yup
-  //     .string()
-  //     .trim()
-  //     .min(1, "Last name can't be empty")
-  //     .max(200, 'Last name should be less than 200 characters'),
-  //   dateOfBirth: yup.string().required('Date of birth is required'),
-  //   passportExpiryDate: yup.string().nullable()
-  // });
 
   const { handleSubmit, setValue, reset, control } = useForm();
 
