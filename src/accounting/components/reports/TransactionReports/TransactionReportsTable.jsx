@@ -88,7 +88,7 @@ const TransactionReportsTable = ({
 
   const tableHeadings = [
     {
-      label: 'Particulars',
+      label: 'Account Name',
       className: '',
       key: 'genParticular'
     },
@@ -143,3 +143,4 @@ const TransactionReportsTable = ({
 };
 
 export default TransactionReportsTable;
+
