@@ -7,7 +7,7 @@ import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
 
 const ListPackage = () => {
-  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
+  const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
 
   const { page, size, setPagination } = useUrlPagination();
 
@@ -18,7 +18,8 @@ const ListPackage = () => {
       onSuccess: (data) => {
         const { content, ...rest } = data | {};
         setPagination(rest);
-      }
+      },
+      enabled: typeof hajjUmrahPackage === 'boolean'
     },
     {
       page,
@@ -27,13 +28,12 @@ const ListPackage = () => {
   );
 
   const handleHajjUmrahMood = (value) => {
-    localStorage.setItem('__tour_package_hajj_mood__', value);
-
+    localStorage.setItem('__tour_package_filter_by_hajj__', value);
     setHajjUmrahPackage(value);
   };
 
   useEffect(() => {
-    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+    const isHajjMood = localStorage.getItem('__tour_package_filter_by_hajj__');
     setHajjUmrahPackage(!!JSON.parse(isHajjMood));
   }, []);
 
