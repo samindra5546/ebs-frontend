@@ -105,6 +105,7 @@ export const API = {
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  UpdateTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
