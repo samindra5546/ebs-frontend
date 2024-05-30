@@ -126,7 +126,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   });
 
   const _requisitionList = requisitionList?.map((data) => ({
-    name: data?.code,
+    name: `${data?.code} (${data?.name})`,
     id: data?.code
   }));
 
@@ -671,7 +671,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   // clear form state
   const fnClear = () => {
     setTemplateId(null);
-    setReqAttachments([])
+    setReqAttachments([]);
     if (editItem?.id) {
       reset({
         ...editItem,
