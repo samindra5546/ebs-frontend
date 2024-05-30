@@ -37,7 +37,8 @@ function FiscalYearClosing() {
     transNo: '',
     transDate: '',
     clearingDate: '',
-    prePostingTransactionId: ''
+    prePostingTransactionId: '',
+    voucherCategory: ''
   });
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
@@ -93,7 +94,8 @@ function FiscalYearClosing() {
         transNo: txnResponse?.data?.data?.transNo,
         transDate: txnResponse?.data?.data?.transDate,
         clearingDate: txnResponse?.data?.data?.clearingDate,
-        prePostingTransactionId: txnResponse?.data?.data?.id
+        prePostingTransactionId: txnResponse?.data?.data?.id,
+        voucherCategory: txnResponse?.data?.data?.voucherCategory
       };
 
       setVoucherInfo(_voucherInfo);

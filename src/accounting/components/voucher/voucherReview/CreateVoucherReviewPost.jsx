@@ -106,32 +106,35 @@ function CreateVoucherReviewPost({
     reviewMutate(payload);
   };
 
+  // console.log(voucherInfo);
+
   return (
     <>
       <div className="card">
         <div className="card-body">
           {Object.keys(voucherInfo).length > 0 && (
-            <fieldset className="border rounded">
+            <fieldset className="border rounded" style={{ marginBottom: '2%', paddingLeft: '2%' }}>
               <legend className="float-none w-auto fs-4 fw-bold">
                 Viewed Info
               </legend>
 
-              <div className="flex justify-content-start  m-3 fs-3">
-                <Badge bg="info" className="mb-2 mx-2">
+              <div className="d-flex gap-3 flex-wrap m-3 fs-3">
+                <Badge bg="info" className="flex-grow-1">
                   TNX No - {voucherInfo?.transNo}
                 </Badge>
-                <Badge bg="success" className="mb-2 mx-2">
+                <Badge bg="success" className="flex-grow-1">
                   TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
-                <Badge bg="primary" className="mb-2 mx-2">
+                <Badge bg="primary" className="flex-grow-1">
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
-                <Badge bg="secondary" className="mb-2 mx-2">
-                  Voucher Type - {voucherInfo?.voucherCategory + ''}
+                <Badge bg="secondary" className="flex-grow-1">
+                  Voucher Type - {voucherInfo?.voucherCategory}
                 </Badge>
               </div>
             </fieldset>
           )}
+
           <fieldset
             className="border rounded"
             style={{ marginBottom: '2%', paddingLeft: '2%' }}>
