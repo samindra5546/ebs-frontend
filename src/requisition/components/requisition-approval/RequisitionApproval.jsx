@@ -23,6 +23,7 @@ import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
 import { useUserContext } from '../../../context/UserProvider';
+import useGET from '../../hooks/useGet';
 
 const headings = [
   {
@@ -100,6 +101,10 @@ export default function RequisitionApprovalCreate({
     approvedBy: selectedApprovedByList,
     requisitionDetails: selectedRequisitionDetails
   };
+
+  const { data: requisitionDropdownUnit } = useGET({
+    apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
+  });
 
   // form hook
   const {
@@ -496,51 +501,53 @@ export default function RequisitionApprovalCreate({
                             type={'dropdown'}
                             name={`requisitionDetails.${index}.unit`}
                             errors={errors}
-                            options={[
-                              {
-                                id: 1,
-                                name: 'Pcs'
-                              },
-                              {
-                                id: 2,
-                                name: 'Box'
-                              },
-                              {
-                                id: 3,
-                                name: 'Doz'
-                              },
-                              {
-                                id: 4,
-                                name: 'Ctn'
-                              },
-                              {
-                                id: 5,
-                                name: 'Kg'
-                              },
-                              // {
-                              //   id: 6,
-                              //   name: 'G'
-                              // },
-                              {
-                                id: 7,
-                                name: 'L'
-                              },
-                              // {
-                              //   id: 8,
-                              //   name: 'Ml'
-                              // },
-                              {
-                                id: 9,
-                                name: 'M'
-                              },
-                              {
-                                id: 10,
-                                name: 'Ft'
-                              }
-                            ]}
+                            // options={[
+                            //   {
+                            //     id: 1,
+                            //     name: 'Pcs'
+                            //   },
+                            //   {
+                            //     id: 2,
+                            //     name: 'Box'
+                            //   },
+                            //   {
+                            //     id: 3,
+                            //     name: 'Doz'
+                            //   },
+                            //   {
+                            //     id: 4,
+                            //     name: 'Ctn'
+                            //   },
+                            //   {
+                            //     id: 5,
+                            //     name: 'Kg'
+                            //   },
+                            //   // {
+                            //   //   id: 6,
+                            //   //   name: 'G'
+                            //   // },
+                            //   {
+                            //     id: 7,
+                            //     name: 'L'
+                            //   },
+                            //   // {
+                            //   //   id: 8,
+                            //   //   name: 'Ml'
+                            //   // },
+                            //   {
+                            //     id: 9,
+                            //     name: 'M'
+                            //   },
+                            //   {
+                            //     id: 10,
+                            //     name: 'Ft'
+                            //   }
+                            // ]}
+                            options={requisitionDropdownUnit?.data}
                             dataLabel="name"
                             dataValue="name"
                             placeholder="Select"
+                            disabled={true}
                           />
 
                           {errors?.requisitionDetails && (

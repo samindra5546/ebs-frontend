@@ -61,6 +61,7 @@ export const API = {
   GET_ATTACHMENT_BY_ID: `${REQUISITION__BASE_API_URL}/GetAttachmentByRequisition`,
 
   // --- Departments ---
-  DROPDOWN_FOR_DEP: `${DEPT_BASE_API_URL}/DropdownForDepartments`
+  DROPDOWN_FOR_DEP: `${DEPT_BASE_API_URL}/DropdownForDepartments`,
+  DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`
 };
 
