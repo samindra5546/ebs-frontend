@@ -2,8 +2,9 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
-const PaymentReceivedInforTable = ({ data }) => {
+const PaymentReceivedInforTable = ({ data, dataLoading }) => {
   return (
     <>
       <h4 className="fs-4 mb-3">Customer Details</h4>
@@ -33,27 +34,31 @@ const PaymentReceivedInforTable = ({ data }) => {
             </th>
           </tr>
         </thead>
-        <tbody>
-          {Object.keys(data).length === 0 ? (
-            <TableEmptyMessage />
-          ) : (
-            <tr>
-              <td className="">
-                {data?.createdDate ? dateFormatter(data?.createdDate) : 'N/A'}
-              </td>
-              <td className="">{data?.createdBy ?? 'N/A'}</td>
-              <td className="">{data?.customerName ?? 'N/A'}</td>
-              <td className="">{data?.netInvoiceAmount ?? 'N/A'}</td>
-              <td className="">{data?.totalPaidAmount ?? 'N/A'}</td>
-              <td className="">{data?.totalDueAmount ?? 'N/A'}</td>
-              <td className="">
-                {data?.lastPaymentDate
-                  ? dateFormatter(data?.lastPaymentDate)
-                  : 'N/A'}
-              </td>
-            </tr>
-          )}
-        </tbody>
+        {dataLoading ? (
+          <TableLoaderSkeleton rowCount={1} />
+        ) : (
+          <tbody>
+            {Object.keys(data).length === 0 ? (
+              <TableEmptyMessage />
+            ) : (
+              <tr>
+                <td className="">
+                  {data?.createdDate ? dateFormatter(data?.createdDate) : 'N/A'}
+                </td>
+                <td className="">{data?.createdBy ?? 'N/A'}</td>
+                <td className="">{data?.customerName ?? 'N/A'}</td>
+                <td className="">{data?.netInvoiceAmount ?? 'N/A'}</td>
+                <td className="">{data?.totalPaidAmount ?? 'N/A'}</td>
+                <td className="">{data?.totalDueAmount ?? 'N/A'}</td>
+                <td className="">
+                  {data?.lastPaymentDate
+                    ? dateFormatter(data?.lastPaymentDate)
+                    : 'N/A'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        )}
       </Table>
     </>
   );

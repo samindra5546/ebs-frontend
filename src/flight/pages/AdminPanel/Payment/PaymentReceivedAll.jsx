@@ -163,7 +163,7 @@ const PaymentReceivedAll = () => {
               />
             </div>
 
-            {paymentReceivedAllData?.data && queryFilters && (
+            {queryFilters && (
               <div className="card-body">
                 <PaymentReceivedAllTable
                   data={paymentReceivedAllData}
