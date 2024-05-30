@@ -72,6 +72,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   useEffect(() => {
     setValue('accNo', data?.data);
   }, [data]);
+  const parentGlCode = watch('accParent');
+
+  useEffect(() => {
+    if (parentGlCode == '') {
+      setValue('accNo', '');
+    }
+  }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
     obj?.accountNo && setValue('accParent', obj?.accountNo);

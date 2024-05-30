@@ -159,8 +159,10 @@ export default function VoucherEntryList() {
   const navigate = useNavigate();
   const { userData } = useUserContext();
   const [show, setShow] = useState(false);
-
+  const [postalEditModal, setPostedEditModal] = useState(false);
+  const [postedInfo, setPostedInfo] = useState(false);
   const handleClose = () => setShow(false);
+  const handlePostalEditModalClose = () => setPostedEditModal(false);
   const handleShow = () => setShow(true);
   const { data, isLoading, isError, error, refetch } = useGET(
     (key === 'unpostedTab'
@@ -245,9 +247,15 @@ export default function VoucherEntryList() {
   }
 
   function editHandler(item) {
-    navigate(`${voucher_entry_route__path}/${item?.id}`, {
-      state: { id: item?.id, name: key }
-    });
+    if (key === 'unpostedTab') {
+      navigate(`${voucher_entry_route__path}/${item?.id}`, {
+        state: { id: item?.id, name: key }
+      });
+    } else {
+      setPostedEditModal(true);
+      const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
+      fetchShowInfo(path2);
+    }
   }
 
   const handleView = (item) => {
@@ -264,10 +272,11 @@ export default function VoucherEntryList() {
 
   const actionIcons = [
     {
-      icon:
-        key === 'postedTab' ? null : (
-          <MdModeEditOutline color="white" size={16} />
-        ),
+      // icon:
+      //   key === 'postedTab' ? null : (
+      //     <MdModeEditOutline color="white" size={16} />
+      //   ),
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: (item) => editHandler(item),
       bgColor: 'btn-primary',
       tooltip: 'Edit',
@@ -386,6 +395,7 @@ export default function VoucherEntryList() {
                       setSize={setSize}
                       refetch={refetch}
                       checkPermission={true}
+                      isPosted={true}
                     />
                   </Tab>
                   {/* <Tab eventKey="reviewlist" title="Review List">
@@ -419,6 +429,28 @@ export default function VoucherEntryList() {
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
+                />
+              </Modal.Body>
+            </CommonModal>
+            <CommonModal
+              onClose={handlePostalEditModalClose}
+              show={postalEditModal}
+              size={'xl'}>
+              <Modal.Header closeButton>
+                <Modal.Title>Posted Voucher Details</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <CreateVoucherReviewPost
+                  voucherInfo={voucherInfo}
+                  voucherDetails={voucherDetails}
+                  postData={postData}
+                  refetch={refetch}
+                  tabKey={key}
+                  createById={createdById}
+                  userData={userData}
+                  attachmentFiles={attachmentFiles}
+                  disabledNarration={false}
+                  setPostedEditModal={setPostedEditModal}
                 />
               </Modal.Body>
             </CommonModal>
