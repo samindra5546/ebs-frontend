@@ -4,11 +4,15 @@ import Swal from 'sweetalert2';
 import { PACKAGE_BOOKING } from '../../constants/constants';
 import * as yup from 'yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
+import { createColumnHelper } from '@tanstack/react-table';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   useGetQuery,
   usePatchMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
@@ -24,7 +28,6 @@ import {
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
@@ -52,6 +55,9 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     startDate: null,
     endDate: null
   };
+
+  const columnHelper = createColumnHelper();
+
   //decline mutate
   const { mutate: generalInquiryDeclineMutate } = usePatchMutation(
     `tourInquiries/decline`,
@@ -293,17 +299,22 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       </>
     ) : null;
   };
-  const columnsData = [
-    { key: 'inquiryNumber', header: () => <span>Inquiry ID</span> },
-    {
-      key: 'tagIdentifier',
+
+  const GeneralInquiryColumns = [
+    columnHelper.accessor('inquiryNumber', {
+      header: () => <span>Inquiry ID</span>
+    }),
+    columnHelper.accessor('tagIdentifier', {
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email}`,
-
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
-            <span className="class-for-name">{row.original.name}</span>
+            <span
+              className="class-for-name text-break"
+              style={{ whiteSpace: 'pre-line' }}>
+              {row.original.name}
+            </span>
             <span
               className="class-for-description"
               style={{ color: '#999999' }}>
@@ -312,51 +323,84 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           </div>
         );
       }
-    },
-    {
-      key: 'dateOfInquiry',
-      header: () => <span>Date of Inquiry</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    },
-    { key: 'mobileNumber', header: () => <span>Mobile</span> },
-    { key: 'inquiryLocation', header: () => <span>Destination</span> },
-    { key: 'customerLocation', header: () => <span>Leaving From</span> },
-    //
-    {
-      key: 'preferredJourneyDate',
-      header: () => <span>Preferred Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    },
-    {
-      key: 'nextReminderDate',
+    }),
+
+    columnHelper.accessor('dateOf Inquiry', {
+      header: () => <span>Inquiry Date/Preferred Date</span>,
+      accessorFn: (data) =>
+        `${dateFormatter(data?.dateOfInquiry)} ${dateFormatter(data?.preferredJourneyDate)}`,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Inquiry Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{row.original.dateOfInquiry}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
+            <div className="mt-2">
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Preferred Journey Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-solid text-warning fa-person-walking-luggage"></i>
+
+                  <span>{row.original.preferredJourneyDate}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
+          </div>
+        );
+      }
+    }),
+
+    columnHelper.accessor('mobileNumber', {
+      header: () => <span>Mobile </span>
+    }),
+    columnHelper.accessor('inquiryLocation', {
+      header: () => <span>Destination</span>
+    }),
+    columnHelper.accessor('customerLocation', {
+      header: () => <span>Leaving From</span>
+    }),
+    columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
+      accessorFn: (data) => dateFormatter(data?.nextReminderDate),
+      cell: ({ row }) => (
+        <OverlayTrigger
+          placement="top"
+          overlay={
+            <Tooltip placement="top" className="in" id="tooltip-top">
+              Next Reminder Date
+            </Tooltip>
+          }>
+          <div className="d-flex gap-2 align-items-center">
+            {row.original.nextReminderDate && (
+              <i className="fa-regular fa-calendar text-secondary"></i>
+            )}
+
+            <span>{row.original.nextReminderDate}</span>
+          </div>
+        </OverlayTrigger>
       )
-    },
-    {
-      key: 'requirement',
+    }),
+    columnHelper.accessor('requirement', {
       header: () => <span>Requirement</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    },
-    {
-      key: 'customerTypes',
+    }),
+    columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -365,35 +409,33 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           </div>
         );
       }
-    },
-    {
-      key: 'inquiryStatus',
-      header: () => <span>Status</span>,
+    }),
+    columnHelper.accessor('inquiry Status', {
+      header: () => <span className="d-block text-center ">Status</span>,
       cell: ({ row }) => {
         return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {statusMapping[row.original.inquiryStatus]}
+          <div className="d-flex gap-2">
+            <OverlayTrigger placement="top">
+              <span
+                className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : 'info'}`}>
+                {statusMapping[row.original.inquiryStatus]}
+              </span>
+            </OverlayTrigger>
           </div>
         );
       }
-    },
-
-    {
-      key: 'id',
+    }),
+    columnHelper.accessor('id', {
       header: () => <span>Action</span>,
-      cell: ({ row }) => (
-        <div style={{ padding: '5px' }}>{generalInquiryActionFn(row)}</div>
-      )
-    }
+      cell: ({ row }) => generalInquiryActionFn(row)
+    })
   ];
-
-  const { columnData: generalInquiryColumn } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
       <CustomTable
         isLoading={generalInquiriesLoading}
-        columns={generalInquiryColumn}
+        columns={GeneralInquiryColumns}
         data={allGeneralInquiries?.data?.content}
         title="General Inquiry List"
         serverPagination={true}
