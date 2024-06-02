@@ -205,7 +205,7 @@ export function getPackageBookingFormSchema() {
       currentMarkupType: yup.number().notRequired(),
       currentMarkup: yup
         .number()
-        .min(0.1, 'Minimum 0')
+        .min(0, 'Minimum 0')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired(),
