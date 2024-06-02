@@ -33,12 +33,10 @@ export default function B2CUserUpdateModal({
   // form fields
   const formInputs = [
     {
-      name: 'firstName',
-      required: false
+      name: 'firstName'
     },
     {
-      name: 'lastName',
-      required: false
+      name: 'lastName'
     },
     {
       name: 'dateOfBirth',
@@ -46,29 +44,25 @@ export default function B2CUserUpdateModal({
       inputProps: {
         max: new Date(),
         dateOnly: true
-      },
-      required: true
+      }
     },
     {
       name: 'gender',
       controller: SelectInputController,
       inputProps: {
         options: genderType
-      },
-      required: false
+      }
     },
     {
       name: 'nationality',
       controller: ReactSelectInputController,
       inputProps: {
         options: nationalityOptions
-      },
-      required: false
+      }
     },
     {
       name: 'passport',
-      label: 'Passport Number',
-      required: false
+      label: 'Passport Number'
     },
     {
       name: 'passportExpiryDate',
@@ -76,19 +70,16 @@ export default function B2CUserUpdateModal({
       inputProps: {
         min: new Date(),
         dateOnly: true
-      },
-      required: false
+      }
     },
     {
       name: 'passportImageUrl',
       controller: ImageInputController,
-      required: false,
       hideField: true
     },
     {
       name: 'passportImageFileName',
       controller: ImageInputController,
-      required: false,
       inputProps: {
         isClearable: false
       }
@@ -140,20 +131,22 @@ export default function B2CUserUpdateModal({
     });
 
   const onSubmit = (data) => {
-    data['UserId'] = userId;
+    const payload = {
+      ...data,
+      UserId: userId,
+      dateOfBirth: data?.dateOfBirth || '',
+      passportExpiryDate: data?.passportExpiryDate || '',
+      firstName: data?.firstName || '',
+      lastName: data?.lastName || '',
+      gender: data?.gender || '',
+      nationality: data?.nationality || '',
+      passportImageFileName:
+        typeof data.passportImageFileName === 'object'
+          ? data.passportImageFileName
+          : null
+    };
 
-    data['dateOfBirth'] = data?.dateOfBirth || '';
-    data['passportExpiryDate'] = data?.passportExpiryDate || '';
-    data['firstName'] = data?.firstName || '';
-    data['lastName'] = data?.lastName || '';
-    data['gender'] = data?.gender || '';
-    data['nationality'] = data?.nationality || '';
-
-    userInfoUpdateMutation(
-      typeof data.passportImageFileName === 'object'
-        ? toFormData(data, { separator: 'bracket' })
-        : data
-    );
+    userInfoUpdateMutation(payload);
   };
 
   return (
