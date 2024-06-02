@@ -9,14 +9,14 @@
 @media (max-width: 1536px) {
   .removeBtnPositionStyle {
     right: -35px;
-    top: -48px;
+    top: -117px;
   }
 }
 
 @media (min-width: 1537px) {
   .removeBtnPositionStyle {
     right: 5px;
-    top: -55px;
+    top: -82px;
   }
 }
 
