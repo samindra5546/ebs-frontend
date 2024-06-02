@@ -33,7 +33,7 @@ const CreateFinancialReport = ({ fields }) => {
     defaultValues: {
       dateFilter: 'vd',
       reportType: 'BS',
-      isIgnoreZero: true,
+      isIgnoreZero: false,
       isIgnorClosingYear: false,
       branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
