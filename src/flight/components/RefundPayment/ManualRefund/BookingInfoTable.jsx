@@ -5,8 +5,9 @@ import {
   prettyDateTime
 } from '../../../../utilities/dateFormatter';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
-const BookingInfoTable = ({ bookingData = {} }) => {
+const BookingInfoTable = ({ bookingData = {}, isLoading }) => {
   return (
     <Table responsive className="primary-table-bordered table-container">
       <thead className="thead-primary">
@@ -37,30 +38,34 @@ const BookingInfoTable = ({ bookingData = {} }) => {
           </th>
         </tr>
       </thead>
-      <tbody>
-        {Object.keys(bookingData).length === 0 ? (
-          <TableEmptyMessage />
-        ) : (
-          <tr>
-            <td className="">
-              {bookingData?.createdDate
-                ? dateFormatter(bookingData?.createdDate)
-                : 'N/A'}
-            </td>
-            <td className="">{bookingData?.createdBy ?? 'N/A'}</td>
-            <td className="">{bookingData?.customerName ?? 'N/A'}</td>
-            <td className="">
-              {prettyDateTime(bookingData?.bookingDate, true) ?? 'N/A'}
-            </td>
-            <td className="">
-              {prettyDateTime(bookingData?.canceledDate, true) ?? 'N/A'}
-            </td>
-            <td className="">{bookingData?.netInvoiceAmount ?? 'N/A'}</td>
-            <td className="">{bookingData?.receiveAmount ?? 'N/A'}</td>
-            <td className="">{bookingData?.refundAmount ?? 'N/A'}</td>
-          </tr>
-        )}
-      </tbody>
+      {isLoading ? (
+        <TableLoaderSkeleton rowCount={1} />
+      ) : (
+        <tbody>
+          {Object.keys(bookingData).length === 0 ? (
+            <TableEmptyMessage />
+          ) : (
+            <tr>
+              <td className="">
+                {bookingData?.createdDate
+                  ? dateFormatter(bookingData?.createdDate)
+                  : 'N/A'}
+              </td>
+              <td className="">{bookingData?.createdBy ?? 'N/A'}</td>
+              <td className="">{bookingData?.customerName ?? 'N/A'}</td>
+              <td className="">
+                {prettyDateTime(bookingData?.bookingDate, true) ?? 'N/A'}
+              </td>
+              <td className="">
+                {prettyDateTime(bookingData?.canceledDate, true) ?? 'N/A'}
+              </td>
+              <td className="">{bookingData?.netInvoiceAmount ?? 'N/A'}</td>
+              <td className="">{bookingData?.receiveAmount ?? 'N/A'}</td>
+              <td className="">{bookingData?.refundAmount ?? 'N/A'}</td>
+            </tr>
+          )}
+        </tbody>
+      )}
     </Table>
   );
 };
