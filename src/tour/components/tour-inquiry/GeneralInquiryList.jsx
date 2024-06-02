@@ -1,7 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { PACKAGE_BOOKING } from '../../constants/constants';
 import * as yup from 'yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 import { createColumnHelper } from '@tanstack/react-table';
@@ -28,10 +27,11 @@ import {
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
-  const [generalInquiryId, setGeneralInquiryId] = useState(null);
+  // const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
@@ -65,7 +65,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       onSuccess: () => {
         Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
         refetchGeneralInquiryList();
-        setGeneralInquiryId(null);
+        // setGeneralInquiryId(null);
       }
     }
   );
@@ -73,7 +73,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setGeneralInquiryId(tourInquiryId);
+          // setGeneralInquiryId(tourInquiryId);
           generalInquiryDeclineMutate({ id: tourInquiryId });
         }
       });
