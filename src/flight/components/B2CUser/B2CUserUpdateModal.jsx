@@ -134,12 +134,6 @@ export default function B2CUserUpdateModal({
     const payload = {
       ...data,
       UserId: userId,
-      dateOfBirth: data?.dateOfBirth || '',
-      passportExpiryDate: data?.passportExpiryDate || '',
-      firstName: data?.firstName || '',
-      lastName: data?.lastName || '',
-      gender: data?.gender || '',
-      nationality: data?.nationality || '',
       passportImageFileName:
         typeof data.passportImageFileName === 'object'
           ? data.passportImageFileName
