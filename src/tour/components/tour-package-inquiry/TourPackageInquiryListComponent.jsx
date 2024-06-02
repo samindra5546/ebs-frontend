@@ -1,40 +1,39 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { PACKAGE_BOOKING } from '../../constants/constants';
-import { Button } from 'react-bootstrap';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
+import moment from 'moment';
+import React, { Fragment, useEffect, useState } from 'react';
+import { Button, Tab, Tabs } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import * as yup from 'yup';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
-  actionableStatusMapping,
-  customerTypeMapping,
-  statusMapping
-} from '../common/CommonTypes';
+  useGetQuery,
+  usePatchMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
   DeclineAction,
   ResponseAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import {
-  useGetQuery,
-  usePatchMutation,
-  usePostMutation
-} from '../../../shared/api/Mutations';
-import { declineConfirmation } from '../../../shared/utils/swal';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-import moment from 'moment';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { formattedDate } from '../../../shared/utils/dateFormatter';
+import { declineConfirmation } from '../../../shared/utils/swal';
+import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  actionableStatusMapping,
+  customerTypeMapping,
+  statusMapping
+} from '../common/CommonTypes';
+import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
-  const { state } = useLocation();
 
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -306,15 +305,16 @@ const TourPackageInquiryListComponent = () => {
     }
   };
 
-  const handleHajjUmrahMood = (value) => {
-    localStorage.setItem('__tour_package_hajj_mood__', value);
-
+  const handleHajjUmrahMode = (value) => {
+    localStorage.setItem('__tour_package_inquiry_filter_by_hajj__', value);
     setHajjUmrahPackage(value);
   };
 
   useEffect(() => {
-    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
-    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
+    const isHajjMode = localStorage.getItem(
+      '__tour_package_inquiry_filter_by_hajj__'
+    );
+    setHajjUmrahPackage(!!JSON.parse(isHajjMode));
   }, []);
 
   //action function
@@ -465,7 +465,7 @@ const TourPackageInquiryListComponent = () => {
           !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
         }
       />
-      <div className="row">
+      {/* <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-body">
@@ -501,7 +501,7 @@ const TourPackageInquiryListComponent = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
       <div className="d-flex justify-content-end mb-4">
         <Button
           variant="outline-secondary"
@@ -510,6 +510,15 @@ const TourPackageInquiryListComponent = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
+
+      <Tabs
+        onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
+        activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
+        className="custom-tab border-0 ps-2">
+        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Hajj Package" eventKey="hajj"></Tab>
+      </Tabs>
+
       <div>
         <CustomTable
           isLoading={tourPackageInquiriesLoading}
@@ -546,3 +555,4 @@ const TourPackageInquiryListComponent = () => {
 };
 
 export default TourPackageInquiryListComponent;
+

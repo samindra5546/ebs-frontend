@@ -3,7 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 
-const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
+const PageTitle = ({
+  motherMenu,
+  activeMenu,
+  subMenus = [],
+  isBack,
+  isBackCallback = null
+}) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
 
@@ -12,6 +18,14 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
       headerTitle = `${menu} - ${headerTitle}`;
     });
   }
+
+  const handleNavigateBack = () => {
+    if (isBackCallback) {
+      isBackCallback();
+    } else {
+      navigate(-1);
+    }
+  };
 
   return (
     <>
@@ -37,11 +51,11 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
               ))}
           </ol>
           <div>
-            {isBack && (
+            {(!!isBack || !!isBackCallback) && (
               <IoMdArrowRoundBack
                 className="text-primary cursor-pointer"
                 style={{ fontSize: '26px', cursor: 'pointer' }}
-                onClick={() => navigate(-1)}
+                onClick={handleNavigateBack}
               />
             )}
           </div>
