@@ -1767,15 +1767,6 @@ export const BookingFormBody = ({
                 <div className="col-12 mt-3">
                   <div className="form-group mb-3 row gap-2">
                     <div className="d-flex justify-content-end gap-1">
-                      {/* Test Button */}
-                      {/* <button
-                        className="btn btn-danger"
-                        onClick={() => {
-                          console.log(errors);
-                        }}>
-                        Errors
-                      </button> */}
-                      {/* Test Button */}
                       <button
                         type="submit"
                         className="btn btn-primary"

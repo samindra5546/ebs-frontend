@@ -37,7 +37,7 @@ export const ClaimTable = ({
               <TableEmptyMessage />
             ) : (
               tableData?.map((item, idx) => {
-                const { totalServiceAmount, totalPaid, totalDue } = item;
+                const { totalServiceAmount, totalPaid, totalDue } = item || {};
                 return (
                   <tr key={idx}>
                     <td>{totalServiceAmount}</td>
@@ -73,3 +73,4 @@ export const ClaimTable = ({
     </div>
   );
 };
+
