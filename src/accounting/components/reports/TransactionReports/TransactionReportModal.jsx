@@ -19,37 +19,42 @@ pdfMake.fonts = {
 
 function transactionDetailsPDF({
   transactionNo,
-    branchCode,
-    branchName,
-    transDate,
-    clearingDate,
-    transactionDetails,
-    genParticular,
-    genAdditionalInfo,
-    postingStatus,
-    entryBy,
-    postingBy,
-    entryDate,
-    postedDate,
-    total
+  branchCode,
+  branchName,
+  transDate,
+  clearingDate,
+  transactionDetails,
+  genParticular,
+  genAdditionalInfo,
+  postingStatus,
+  entryBy,
+  postingBy,
+  entryDate,
+  postedDate,
+  total
 }) {
-
   const tableColumns = [
-    {text: 'Account No', style: 'header'},
-    {text: 'Account Name', style: 'header'},
-    {text: 'Dr. Amount (Tk)', style: 'header'},
-    {text: 'Cr. Amount (Tk)', style: 'header'},
-    {text: 'Particulars', style: 'header'},
-  ]
+    { text: 'Account No', style: 'header' },
+    { text: 'Account Name', style: 'header' },
+    { text: 'Dr. Amount (Tk)', style: 'header' },
+    { text: 'Cr. Amount (Tk)', style: 'header' },
+    { text: 'Remarks/Note', style: 'header' }
+  ];
 
   const transformedData = transactionDetails?.map((item) => ({
-    accNo: {text: item?.accountNo, style: 'tableData'},
-    accName: {text: item?.chartofAccountAccName, style: 'tableData'},
-    drAmount: {text: item?.drCrAmount > 0 ? item?.drCrAmount : 0, style: 'number'},
-    crAmount: {text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0, style: 'number'},
+    accNo: { text: item?.accountNo, style: 'tableData' },
+    accName: { text: item?.chartofAccountAccName, style: 'tableData' },
+    drAmount: {
+      text: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+      style: 'number'
+    },
+    crAmount: {
+      text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0,
+      style: 'number'
+    },
     accountParticular: item?.accountParticular
-  }))
-  
+  }));
+
   const tableBody = transformedData.map((obj) => Object.values(obj));
 
   const documentDefinition = {
@@ -66,12 +71,12 @@ function transactionDetailsPDF({
         margin: [2, 8]
       },
       tableData: {
-        bold: false,
+        bold: false
       },
       header: {
         fontSize: 11,
         bold: true,
-        alignment: 'center',
+        alignment: 'center'
       },
       number: {
         alignment: 'right'
@@ -81,44 +86,68 @@ function transactionDetailsPDF({
       {
         margin: [0, 20],
         table: {
-          widths: ['47%','53%',],
+          widths: ['47%', '53%'],
           body: [
-            [{text: "Transaction Summary", style: 'title', colSpan: 2}, {}],
-            [ `Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
-            [`Transaction No: ${transactionNo}`, `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`],
+            [{ text: 'Transaction Summary', style: 'title', colSpan: 2 }, {}],
+            [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
+            [
+              `Transaction No: ${transactionNo}`,
+              `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`
+            ]
           ]
         }
       },
       {
         table: {
-          widths: ['*','*','*','*','*',],
+          widths: ['*', '*', '*', '*', '*'],
           headerRows: 1,
           body: [
             tableColumns,
             ...tableBody,
-            [{text: 'Total Amount: ', style: 'number', colSpan: 2}, {} , {text: total ?? '', style: 'number'}, {text: total ?? '', style: 'number'}, '']
+            [
+              { text: 'Total Amount: ', style: 'number', colSpan: 2 },
+              {},
+              { text: total ?? '', style: 'number' },
+              { text: total ?? '', style: 'number' },
+              ''
+            ]
           ]
         }
       },
-      { 
+      {
         margin: [0, 20, 0, 0],
         table: {
-          widths: ['*','*','*',],
+          widths: ['*', '*', '*'],
           body: [
-            [{text: `General Particulars: ${genParticular ?? "N/A"}`, colSpan: 3}, {}, {}],
-            [`Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`, `Entry User: ${entryBy}`, `Posting User: ${postingBy ?? 'N/A'}`],
-            ['', `Entry Date : ${dateFormatter(entryDate)}`, `Posting Date : ${dateFormatter(postedDate)}`],
+            [
+              {
+                text: `Narration: ${genParticular ?? 'N/A'}`,
+                colSpan: 3
+              },
+              {},
+              {}
+            ],
+            [
+              `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
+              `Entry User: ${entryBy}`,
+              `Posting User: ${postingBy ?? 'N/A'}`
+            ],
+            [
+              '',
+              `Entry Date : ${dateFormatter(entryDate)}`,
+              `Posting Date : ${dateFormatter(postedDate)}`
+            ]
           ]
         }
-      },
+      }
     ]
   };
 
   // pdfMake.createPdf(documentDefinition).download('Transaction Report');
   pdfMake
-      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-      .download(`Transaction Report`);
-} 
+    .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+    .download(`Transaction Report`);
+}
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
   const reportRef = useRef();
@@ -179,8 +208,9 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
           <div className="d-flex justify-content-end my-3 mx-4">
             <CommonTooltip text={'PDF'}>
               <button
-                type='button'
-                  onClick={() => transactionDetailsPDF({
+                type="button"
+                onClick={() =>
+                  transactionDetailsPDF({
                     transactionNo,
                     branchCode,
                     branchName,
@@ -195,7 +225,8 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     entryDate,
                     postedDate,
                     total
-                  })}
+                  })
+                }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsFiletypePdf className="fs-3" />
@@ -203,7 +234,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             </CommonTooltip>
           </div>
 
-          <Modal.Body className='pt-0' ref={reportRef}>
+          <Modal.Body className="pt-0" ref={reportRef}>
             {/* pdf */}
 
             {/* Modal Top  */}
@@ -212,10 +243,12 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
               <thead>
                 <tr>
                   <td className="p-2">
-                    <span className="fw-bolder">Branch Code :</span> {branchCode}
+                    <span className="fw-bolder">Branch Code :</span>{' '}
+                    {branchCode}
                   </td>
                   <td className="p-2 text-end">
-                    <span className="fw-bolder">Branch Name :</span> {branchName}
+                    <span className="fw-bolder">Branch Name :</span>{' '}
+                    {branchName}
                   </td>
                 </tr>
                 <tr>
@@ -236,10 +269,14 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <Table responsive className="table-bordered table-container">
               <thead className="thead-primary">
                 <tr>
-                  <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+                  <th
+                    scope="col"
+                    className="fs-6 fw-normal text-uppercase py-1">
                     Account No
                   </th>
-                  <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+                  <th
+                    scope="col"
+                    className="fs-6 fw-normal text-uppercase py-1">
                     Account Name
                   </th>
                   <th
@@ -252,8 +289,10 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     className="fs-6 fw-normal text-uppercase py-1 text-end">
                     Cr. Amount
                   </th>
-                  <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-                    Particulars
+                  <th
+                    scope="col"
+                    className="fs-6 fw-normal text-uppercase py-1">
+                    Remarks/Note
                   </th>
                 </tr>
               </thead>
@@ -275,7 +314,9 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                           <td className="text-end">
                             {item?.drCrAmount < 0 ? -item?.drCrAmount : 0}
                           </td>
-                          <td className="">{item?.accountParticular ?? 'N/A'}</td>
+                          <td className="">
+                            {item?.accountParticular ?? 'N/A'}
+                          </td>
                         </tr>
                       </Fragment>
                     );
@@ -295,10 +336,10 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
               <thead>
                 <tr>
                   <td className="p-2" colSpan={3}>
-                    General Particulars : {genParticular ?? 'N/A'}
+                    Narration : {genParticular ?? 'N/A'}
                   </td>
                 </tr>
-          
+
                 <tr>
                   <td className="p-2">
                     Posting Status : {postingStatus ? 'Posted' : 'Unposted'}
@@ -327,3 +368,4 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
 };
 
 export default TransactionReportModal;
+

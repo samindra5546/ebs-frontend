@@ -36,7 +36,8 @@ function FiscalYearClosing() {
     transNo: '',
     transDate: '',
     clearingDate: '',
-    prePostingTransactionId: ''
+    prePostingTransactionId: '',
+    voucherCategory: ''
   });
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
@@ -69,7 +70,7 @@ function FiscalYearClosing() {
   );
 
   // to get voucher info posting data
-  const fetchPrePostingTrasaction = async (transactionId) => {
+  const fetchPrePostingTransaction = async (transactionId) => {
     try {
       const txnResponse = await accountingAxiosInstance.get(
         GET_PREPOSTING_TRANSACTION_BY_ID_API + transactionId
@@ -92,7 +93,8 @@ function FiscalYearClosing() {
         transNo: txnResponse?.data?.data?.transNo,
         transDate: txnResponse?.data?.data?.transDate,
         clearingDate: txnResponse?.data?.data?.clearingDate,
-        prePostingTransactionId: txnResponse?.data?.data?.id
+        prePostingTransactionId: txnResponse?.data?.data?.id,
+        voucherCategory: txnResponse?.data?.data?.voucherCategory
       };
 
       setVoucherInfo(_voucherInfo);
@@ -139,9 +141,9 @@ function FiscalYearClosing() {
         prePostingYearClosingResponse?.data?.data?.transactionId ?? 0;
 
       if (_transactionId > 0) {
-        fetchPrePostingTrasaction(_transactionId);
+        fetchPrePostingTransaction(_transactionId);
       } else {
-        toast.error('Invalid trasaction number found!');
+        toast.error('Invalid transaction number found!');
       }
     } catch (error) {
       toast.error(ErrorResponseHandler(error));
@@ -205,7 +207,7 @@ function FiscalYearClosing() {
 
   // table actions
   const handleView = async (item) => {
-    fetchPrePostingTrasaction(item?.id);
+    fetchPrePostingTransaction(item?.id);
   };
 
   const actionIcons = [

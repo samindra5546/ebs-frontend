@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
@@ -16,11 +16,15 @@ import requisitionAPI from '../../helpers/requisitionAPI';
 import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
-import { formatDateWithTime12H , getCurrentDateTime} from '../../../utilities/dateFormatter';
+import {
+  formatDateWithTime12H,
+  getCurrentDateTime
+} from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+import useGET from '../../hooks/useGet';
 
 const headings = [
   {
@@ -103,6 +107,10 @@ export default function RequisitionCreateOrUpdate({
     requisitionDetails: selectedRequisitionDetails
   };
 
+  const { data: requisitionDropdownUnit } = useGET({
+    apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
+  });
+
   // form hook
   const {
     register,
@@ -124,6 +132,7 @@ export default function RequisitionCreateOrUpdate({
                 itemDescription: '',
                 quantity: '',
                 unitPrice: '',
+                unit: '',
                 amount: '',
                 currencyInformationId: 1
               }
@@ -139,41 +148,44 @@ export default function RequisitionCreateOrUpdate({
               itemDescription: '',
               quantity: '',
               unitPrice: '',
+              unit: '',
               amount: '',
               currencyInformationId: 1
             }
           ],
           totalAmountCurrency: 'BDT'
         },
-    values: isEditing
-      ? _requisitionData?.requisitionDetails?.length > 0
+    values:
+      isEditing && _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
         : {
-            ..._requisitionData,
+            _requisitionData,
             requisitionDetails: [
               {
                 itemDescription: '',
                 quantity: '',
                 unitPrice: '',
+                unit: '',
                 amount: '',
                 currencyInformationId: 1
               }
             ]
           }
-      : {
-          requisitionDate: getCurrentDateTime(),
-          status: 1,
-          requisitionDetails: [
-            {
-              itemDescription: '',
-              quantity: '',
-              unitPrice: '',
-              amount: '',
-              currencyInformationId: 1
-            }
-          ],
-          totalAmountCurrency: 'BDT'
-        }
+
+    // : {
+    //     requisitionDate: getCurrentDateTime(),
+    //     status: 1,
+    //     requisitionDetails: [
+    //       {
+    //         itemDescription: '',
+    //         quantity: '',
+    //         unitPrice: '', unit: '',
+    //         amount: '',
+    //         currencyInformationId: 1
+    //       }
+    //     ],
+    //     totalAmountCurrency: 'BDT'
+    //   }
   });
 
   // submit form
@@ -240,7 +252,7 @@ export default function RequisitionCreateOrUpdate({
             : 'Requisition Updated Successfully: '
         );
 
-        setIsCreateLoading(false);
+        // setIsCreateLoading(false);
 
         if (data?.id) {
           // remove and create new attachment
@@ -272,7 +284,7 @@ export default function RequisitionCreateOrUpdate({
 
               notifySuccess('Requisition Attachment Updated Successfully');
 
-              setIsCreateLoading(false);
+              // setIsCreateLoading(false);
               handleReset();
               gotoDashBoard();
             } catch (error) {
@@ -283,6 +295,7 @@ export default function RequisitionCreateOrUpdate({
             gotoDashBoard();
           }
         }
+
         setIsCreateLoading(false);
         handleReset();
         gotoDashBoard();
@@ -291,6 +304,7 @@ export default function RequisitionCreateOrUpdate({
         errorMessageHandler(error);
       }
     } else {
+      setIsCreateLoading(true);
       try {
         const requisitionInputData = {
           requisitionDate: getCurrentDateTime(),
@@ -385,6 +399,7 @@ export default function RequisitionCreateOrUpdate({
           itemDescription: '',
           quantity: '',
           unitPrice: '',
+          unit: '',
           amount: '',
           currencyInformationId: 1
         }
@@ -399,7 +414,9 @@ export default function RequisitionCreateOrUpdate({
 
   // other functions
   const watchRequisitionDetails = watch('requisitionDetails');
-
+  useEffect(() => {
+    setValue('watchRequisitionDetails');
+  }, []);
   function getTotalAmount() {
     const totalAmount = watchRequisitionDetails?.reduce(
       (amount, requisitionList) => {
@@ -591,6 +608,7 @@ export default function RequisitionCreateOrUpdate({
                   <th>SL</th>
                   <th>Item Description</th>
                   <th style={{ width: '150px' }}>Quantity</th>
+                  <th style={{ width: '120px' }}>Unit</th>
                   <th style={{ width: '180px' }}>Unit Price</th>
                   <th style={{ width: '200px' }}>Total Price</th>
                   <th style={{ width: '180px' }}>Currency</th>
@@ -647,6 +665,70 @@ export default function RequisitionCreateOrUpdate({
                               errors?.requisitionDetails[index]?.quantity
                                 ?.message
                             }
+                          </div>
+                        )}
+                      </td>
+
+                      {/* unit */}
+                      <td className="">
+                        <CommonInputFields
+                          control={control}
+                          type={'dropdown'}
+                          name={`requisitionDetails.${index}.unit`}
+                          errors={errors}
+                          // options={[
+                          //   {
+                          //     id: 1,
+                          //     name: 'Pcs'
+                          //   },
+                          //   {
+                          //     id: 2,
+                          //     name: 'Box'
+                          //   },
+                          //   {
+                          //     id: 3,
+                          //     name: 'Doz'
+                          //   },
+                          //   {
+                          //     id: 4,
+                          //     name: 'Ctn'
+                          //   },
+                          //   {
+                          //     id: 5,
+                          //     name: 'Kg'
+                          //   },
+                          //   // {
+                          //   //   id: 6,
+                          //   //   name: 'G'
+                          //   // },
+                          //   {
+                          //     id: 7,
+                          //     name: 'L'
+                          //   },
+                          //   // {
+                          //   //   id: 8,
+                          //   //   name: 'Ml'
+                          //   // },
+                          //   {
+                          //     id: 9,
+                          //     name: 'M'
+                          //   },
+                          //   {
+                          //     id: 10,
+                          //     name: 'Ft'
+                          //   }
+                          // ]}
+                          options={requisitionDropdownUnit?.data}
+                          dataLabel="name"
+                          dataValue="name"
+                          placeholder="Select"
+                          // onKeyPress={allowOnlyNumber}
+                          // onChangeCustom={fnFixTwoDecimal}
+                        />
+
+                        {errors?.requisitionDetails && (
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.unit?.message}
                           </div>
                         )}
                       </td>
@@ -738,6 +820,8 @@ export default function RequisitionCreateOrUpdate({
                               append({
                                 itemDescription: '',
                                 amount: '',
+                                unitPrice: '',
+                                unit: '',
                                 currencyInformationId: 1
                               });
                             }}>
@@ -848,3 +932,4 @@ export default function RequisitionCreateOrUpdate({
     </div>
   );
 }
+

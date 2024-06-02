@@ -164,19 +164,22 @@ const HolidayPackages = () => {
 
   // on submit
   const onSubmit = (data) => {
-    setValue('image', typeof data.image === 'object' ? data.image : null);
-
-    const mutateFunction = holidayPackageId
-      ? holidayPackageUpdateMutate
-      : holidayPackageAddMutate;
-    mutateFunction(data);
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null
+    };
+    if (holidayPackageId) {
+      payload.id = holidayPackageId;
+      holidayPackageUpdateMutate(payload);
+    } else {
+      holidayPackageAddMutate(payload);
+    }
   };
 
   // update handler
   const b2cServiceHandler = (data) => {
     setHolidayPackageId(data?.id);
     clearErrors();
-    setValue('id', data.id);
     setValue('name', data.name);
     setValue('serviceCode', `${data.serviceCode}`);
     setValue('platformType', `${data.platformType}`);

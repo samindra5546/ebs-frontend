@@ -192,22 +192,21 @@ const PaymentMethod = () => {
   });
 
   const onSubmit = (data) => {
-    if (typeof data.logo === 'object') {
-      setValue('logo', data.logo);
-    } else {
-      setValue('logo', null);
-    }
+    const payload = {
+      ...data,
+      logo: typeof data?.logo === 'object' ? data.logo : null
+    };
 
     if (paymentMethodId) {
-      paymentMethodUpdateMutate(data);
+      payload.id = paymentMethodId;
+      paymentMethodUpdateMutate(payload);
     } else {
-      paymentMethodAddMutate(data);
+      paymentMethodAddMutate(payload);
     }
   };
 
   const setFormValues = (data) => {
     reset();
-    setValue('id', data.id);
     setValue('name', data.name);
     setValue('logo', data.logoUrl);
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);

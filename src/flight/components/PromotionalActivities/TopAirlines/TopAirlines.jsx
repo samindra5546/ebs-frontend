@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -9,8 +9,8 @@ import SimpleFormActions from '../../../../common/components/FormComponents/Simp
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import TopAirlinesTable from './TopAirlinesTable';
 
@@ -36,30 +36,26 @@ const TopAirlines = () => {
 
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post('/api/TopAirline/Add', payload)),
-      {
-        onSuccess: () => {
-          reset();
-          refetch();
-        }
+    useFlightCreate({
+      endpoint: '/api/TopAirline/Add',
+      isMultiPart: true,
+      onSuccess: () => {
+        reset();
+        refetch();
       }
-    );
+    });
 
   //update top airlines
   const { isLoading: updateTopAirlinesLoading, mutate: updateTopAirlines } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/TopAirline/Update', payload)),
-      {
-        onSuccess: () => {
-          setTopAirlineId('');
-          refetch();
-          reset();
-        }
+    useFlightUpdate({
+      endpoint: '/api/TopAirline/Update',
+      isMultiPart: true,
+      onSuccess: () => {
+        setTopAirlineId('');
+        refetch();
+        reset();
       }
-    );
+    });
 
   const { data: { data: singleTopAirline = {} } = {} } = useQuery(
     [`/api/TopAirline/Get/${topAirlineId}`],
@@ -129,23 +125,16 @@ const TopAirlines = () => {
     });
 
   const onSubmit = (data) => {
-    const formData = new FormData();
-    formData.append('airlineId', data.airlineId);
-    formData.append('isActive', data.isActive);
-    if (typeof data.image === 'object') {
-      formData.append('image', data.image);
-    } else {
-      formData.append('image', null);
-    }
+    const payload = {
+      ...data,
+      image: typeof data.image === 'object' ? data.image : null
+    };
 
-    if (!topAirlineId) {
-      // top airlines add mutatio
-      addTopAirlines(formData);
+    if (topAirlineId) {
+      payload.id = topAirlineId;
+      updateTopAirlines(payload);
     } else {
-      formData.append('id', topAirlineId);
-
-      // top airlines update mutation
-      updateTopAirlines(formData);
+      addTopAirlines(payload);
     }
   };
 

@@ -17,7 +17,8 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import usePost from '../../../hooks/use-post.hook';
+import RequisitionUseGet from './../../../../requisition/hooks/useGet';
+// import usePost from '../../../hooks/use-post.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
@@ -36,18 +37,21 @@ import useGETRe from './../../../../requisition/hooks/useGet';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
+import { API as ReqAPI } from '../../../../requisition/api/endpoints';
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
-  const [reqNo, setRequisitionNo] = useState('');
+  // const [reqNo, setRequisitionNo] = useState('');
+  const [reqID, setReqID] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [selectedVoucherCategoryCode, setSelectedVoucherCategoryCode] =
     useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
   const [deletedIds, setDeletedIds] = useState(['']);
+  const [reqAttachments, setReqAttachments] = useState([]);
 
   const storeDeletedIds = (newDeletId) => {
     setDeletedIds((prevState) => {
@@ -122,7 +126,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   });
 
   const _requisitionList = requisitionList?.map((data) => ({
-    name: data?.code,
+    name: `${data?.code} (${data?.name})`,
     id: data?.code
   }));
 
@@ -667,6 +671,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   // clear form state
   const fnClear = () => {
     setTemplateId(null);
+    setReqAttachments([]);
     if (editItem?.id) {
       reset({
         ...editItem,
@@ -822,6 +827,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       ]
     },
     {
+      id: 6,
+      name: 'selectTemplateInfo',
+      title: 'Template Selection',
+      fields: [
+        {
+          label: 'Select Template',
+          name: 'template',
+          type: 'dropdown',
+          placeholder: 'Select Template',
+          options: tempDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        }
+      ]
+    },
+    {
       id: 2,
       name: 'voucherDetails',
       title: 'Voucher Details',
@@ -854,10 +875,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         },
 
         {
-          label: 'General Particulars',
+          label: 'Narration',
           name: 'genParticular',
           type: 'textarea',
-          placeholder: 'Enter General Particulars',
+          placeholder: 'Enter Narration',
           style: { minHeight: '100px' },
           required: true
         }
@@ -898,7 +919,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         }
       ]
     },
-
     {
       id: 5,
       name: 'chequeInfo',
@@ -993,7 +1013,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (field?.type === 'dropdown') {
       const placeholder =
         tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
-
       return placeholder;
     } else {
       return 'Enter Template Name';
@@ -1010,6 +1029,27 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
     }
   }, [watch('voucherCategoryId')]);
+
+  useEffect(() => {
+    if (watch('requisitionNo')) {
+      const ReqID = requisitionList?.filter(
+        (item) => item.code === getValues('requisitionNo')
+      )[0].id;
+
+      setReqID(ReqID);
+    }
+  }, [watch('requisitionNo')]);
+
+  const { data: ReqAttachments } = RequisitionUseGet({
+    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+    isEnable: reqID ? true : false
+  });
+
+  useEffect(() => {
+    setReqAttachments(ReqAttachments?.data);
+  }, [ReqAttachments]);
+
+  // console.log(ReqAttachments?.data);
 
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
@@ -1047,6 +1087,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               <legend className="float-none w-auto fs-4 fw-bold">
                 {item?.title}
               </legend>
+
               {item?.name === 'voucherDetails' && (
                 <>
                   <div className="row">
@@ -1071,7 +1112,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             Cr. Amount
                           </th>
                           <th className="col-md-2" style={dynamicStyles}>
-                            Particulars
+                            Remarks / Note
                           </th>
                         </tr>
                       </thead>
@@ -1490,6 +1531,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 options={tempDropOptions}
                                 name={'template'}
+                                isClearable
                                 // onInputChange={setTemplateId}
                               />
                             </div>
@@ -1500,7 +1542,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           xs={12}
                           sm={field?.type === 'templateSaveButton' ? 2 : 5}>
                           {field?.type === 'templateSaveButton' && (
-                            <Button onClick={_handleSaveTemplate}>
+                            <Button
+                              onClick={_handleSaveTemplate}
+                              disabled={selectedTempId}>
                               {tempId ? 'Update Template' : field?.label}
                             </Button>
                           )}
@@ -1513,6 +1557,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             {...field}
                             // getSelectedValue={_handleChangeTemplate}
                             placeholder={fnSetTemplatePlaceholder(field)}
+                            disabled={selectedTempId}
                             // {...(field?.name === 'template' && {
                             //   getSelectedValue: _handleChangeTemplate,
                             // })}
@@ -1613,6 +1658,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               setDeletedIds={storeDeletedIds}
                               files={editItem?.voucherAttachments}
                             />
+
+                            {reqAttachments?.length > 0 && (
+                              <PreviewFiles
+                                deletedIds={deletedIds}
+                                setDeletedIds={storeDeletedIds}
+                                files={reqAttachments}
+                                hideDeleteBtn
+                              />
+                            )}
                           </div>
                         </div>
                       ) : field?.type === 'searchableDropdown' ? (
@@ -1627,7 +1681,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             control={control}
                             options={_requisitionList}
                             name="requisitionNo"
-                            onInputChange={setRequisitionNo}
+                            // onInputChange={setRequisitionNo}
                           />
                         </div>
                       ) : (
@@ -1701,6 +1755,28 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                     </AccordionBody>
                   </AccordionItem>
                 </Accordion>
+              ) : item?.name === 'selectTemplateInfo' ? (
+                <Row>
+                  {item?.fields?.map((field) => (
+                    <Col>
+                      <div className="row mb-3">
+                        <div className="col-12 col-lg-4 col-xl-4">
+                          <Label label={'Select Template: '} />
+                        </div>
+
+                        <div className="col-12 col-lg-8 col-xl-8">
+                          <AccReactSelectInputController
+                            control={control}
+                            options={tempDropOptions}
+                            name={'template'}
+                            isClearable
+                            // onInputChange={setTemplateId}
+                          />
+                        </div>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
