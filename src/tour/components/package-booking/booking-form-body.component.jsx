@@ -540,7 +540,7 @@ export const BookingFormBody = ({
   // this uses client-side react-select component search
   const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useGetQuery(
-    ['tour-packages'],
+    ['tour-packages', fetchedFormData],
     '/tourPackages/package-code/active-all',
     {
       select: (data) => {
@@ -564,9 +564,41 @@ export const BookingFormBody = ({
         }
 
         return dropdownData;
-      }
+      },
+      enabled: shouldCallPackageDropdownApi(inquiryId, bookingId)
+    },
+    {
+      // isHajjUmrah=false for general inquiries
+      // isHajjUmrah=true for tour-package inquiries
+      // isHajjUmrah=null for no-inquiry bookings
+      isHajjUmrah: fetchedFormData ? fetchedFormData?.inquiryType !== 1 : null
     }
   );
+
+  function shouldCallPackageDropdownApi(inquiryId, bookingId) {
+    if (bookingId) {
+      // no need to call the dropdown API for booking
+      return false;
+    } else if (inquiryId) {
+      // no booking is present, lets see if the inquiry is general or tour-package
+      if (!fetchedFormData) {
+        // no fetchedFormData yet, don't call the API
+        return false;
+      } else {
+        // fetchedFormData received, call the API
+        if (fetchedFormData?.inquiryType === 1) {
+          // general inquiry, call the API
+          return true;
+        } else {
+          // tour package inquiry, don't call the API
+          return false;
+        }
+      }
+    } else {
+      // it's a no-inquiry booking, so call the API
+      return true;
+    }
+  }
 
   // data for tour directions
   const { data: tourDirections } = useGetQuery(
