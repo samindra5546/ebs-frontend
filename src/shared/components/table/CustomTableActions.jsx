@@ -192,7 +192,7 @@ export const CustomCellLargeText = ({ text }) => {
   );
 };
 
-export const CustomToolTip = ({ text, children }) => {
+export const WithToolTip = ({ text, children }) => {
   return (
     <OverlayTrigger
       placement="top"
