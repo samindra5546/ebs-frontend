@@ -28,7 +28,7 @@ const CreateTransactionReport = ({ fields }) => {
       postingStatus: 'both',
       postingType: '',
       dateFilter: 'vd',
-      userId: "",
+      userId: '',
       fromDate: new Date(),
       toDate: new Date()
     }
@@ -44,10 +44,10 @@ const CreateTransactionReport = ({ fields }) => {
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate)
     });
-    window.open(
-      `/transaction-report/preview?${searchParams.toString()}`,
-      '_blank'
-    );
+
+    const previewUrl = `/transaction-report/preview?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'transactionReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   // get autocomplete value
@@ -210,3 +210,4 @@ const CreateTransactionReport = ({ fields }) => {
 };
 
 export default CreateTransactionReport;
+

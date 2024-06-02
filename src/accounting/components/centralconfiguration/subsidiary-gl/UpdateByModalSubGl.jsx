@@ -14,7 +14,7 @@ import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-g
 
 function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const [showModal, setShowModal] = useState(false);
-  console.log('Edit Data', editData);
+  // console.log('Edit Data', editData);
 
   const {
     handleSubmit,
@@ -179,7 +179,7 @@ const fields = [
     type: 'text',
     placeholder: 'Subsidiary Ledger',
     disabled: false,
-    required: false
+    required: true
   },
   {
     label: 'Account Category',

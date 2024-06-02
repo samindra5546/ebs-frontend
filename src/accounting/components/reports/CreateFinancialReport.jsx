@@ -33,7 +33,7 @@ const CreateFinancialReport = ({ fields }) => {
     defaultValues: {
       dateFilter: 'vd',
       reportType: 'BS',
-      isIgnoreZero: true,
+      isIgnoreZero: false,
       isIgnorClosingYear: false,
       branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
@@ -51,10 +51,10 @@ const CreateFinancialReport = ({ fields }) => {
       // fromDate: dateFormatter(data?.fromDate),
       // toDate: dateFormatter(data?.toDate)
     });
-    window.open(
-      `/financial-report/preview?${searchParams.toString()}`,
-      '_blank'
-    );
+
+    const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'financialReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {
