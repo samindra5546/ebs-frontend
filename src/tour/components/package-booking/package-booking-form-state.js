@@ -195,6 +195,7 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
+        .min(0, 'Minimum is 0')
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()

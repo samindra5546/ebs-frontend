@@ -134,7 +134,7 @@ export const BookingFormBody = ({
         packageCostPriceNumeric +
         packageCostPriceNumeric * (defaultMarkupNumeric / 100);
     }
-    if (calculatedPackagePriceAfterDefaultMarkup) {
+    if (calculatedPackagePriceAfterDefaultMarkup >= 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
         packagePriceAfterDefaultMarkup: parseFloat(
@@ -155,7 +155,7 @@ export const BookingFormBody = ({
       nonInputPaymentValues.defaultMarkup
     );
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    if (currentMarkupNumeric) {
+    if (currentMarkupNumeric >= 0) {
       if (parseInt(currentMarkupType) === 1) {
         calculatedTotalPackageSalesPrice =
           packageCostPriceNumeric + currentMarkupNumeric;
@@ -174,7 +174,7 @@ export const BookingFormBody = ({
           packageCostPriceNumeric * (defaultMarkupNumeric / 100);
       }
     }
-    if (calculatedTotalPackageSalesPrice) {
+    if (calculatedTotalPackageSalesPrice >= 0) {
       setValue(
         'totalPackageSalesPrice',
         parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
@@ -182,7 +182,7 @@ export const BookingFormBody = ({
           shouldValidate: true
         }
       );
-    } else if (packageCostPriceNumeric) {
+    } else if (packageCostPriceNumeric >= 0) {
       setValue(
         'totalPackageSalesPrice',
         parseFloat(packageCostPriceNumeric.toFixed(2)),
@@ -207,7 +207,7 @@ export const BookingFormBody = ({
     const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
 
     let discountedTotal = totalPackageSalesPriceNumeric;
-    if (discountNumeric) {
+    if (discountNumeric >= 0) {
       if (parseInt(discountType) === 1) {
         discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
       } else if (parseInt(discountType) === 2) {
@@ -981,6 +981,7 @@ export const BookingFormBody = ({
                 />
                 {!nonInputVariables?.isPackageActivityBased ? (
                   <AppInput
+                    type="number"
                     name="noOfNights"
                     label="No. of Nights"
                     placeholder="Enter the number of nights"
@@ -1496,6 +1497,7 @@ export const BookingFormBody = ({
                     isRequired
                     register={register}
                     errors={errors}
+                    type="number"
                   />
 
                   <div className="form-group row mb-2">
@@ -1621,7 +1623,7 @@ export const BookingFormBody = ({
                     <div className="col-4" style={{ fontSize: '1rem' }}>
                       <div className="d-flex align-items-center">
                         <input
-                          type="text"
+                          type="number"
                           className="form-control"
                           id="currentMarkup"
                           {...register('currentMarkup')}
@@ -1732,7 +1734,7 @@ export const BookingFormBody = ({
                     <div className="col-4" style={{ fontSize: '1rem' }}>
                       <div className="d-flex align-items-center">
                         <input
-                          type="text"
+                          type="number"
                           className="form-control"
                           id="discount"
                           {...register('discount')}
