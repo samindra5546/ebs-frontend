@@ -55,9 +55,10 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
         return (
           <div key={menuAction?.fieldId} className="col-xl-3">
             <CheckBoxInputController
+              className="text-break"
               control={control}
               name={`permissionList.${index}.menuActionPermissions.${innerIndex}.hasPermission`}
-              activeText={menuAction?.apiPath}
+              activeText={`${menuAction?.name} (${menuAction?.apiPath})`}
               defaultValue={menuAction?.hasPermission}
             />
           </div>
@@ -68,4 +69,3 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
 };
 
 export default MenuActionPermissionForm;
-
