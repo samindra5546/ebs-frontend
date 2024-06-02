@@ -24,6 +24,9 @@ const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inquirySearch, setInquirySearch] = useState('');
   const [customerNameSearch, setCustomerNameSearch] = useState('');
+  const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
+  const [bookingDateSelected, setBookingDateSelected] = useState(false);
+  const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
   // const [queries, setQueries] = useState();
 
   const advanceSearchDefault = {
@@ -37,11 +40,71 @@ const VisaBookingList = () => {
     fromDate: '',
     toDate: '',
     bookingStatus: '',
-    paymentStatus: ''
+    paymentStatus: '',
+    isDateSelected: false
   };
-  const advanceSearchSchema = yup.object().shape({});
+  const advanceSearchSchema = yup
+    .object({
+      fromDate: yup.string().nullable().optional(),
+      toDate: yup.string().optional().nullable()
+    })
+    .test({
+      test: function (values, schema) {
+        const nonNullFields = Object.values(values).filter((value) => {
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            value.length !== 0
+          );
+        });
+        if (values.fromDate && !values.toDate) {
+          return schema.createError({
+            path: 'toDate',
+            message: `'To Date' cannot be blank when 'From Date' is set`
+          });
+        } else if (values.toDate && !values.fromDate) {
+          if (!values.fromDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be blank when 'To Date' is set`
+            });
+          }
+        } else if (isDateTypeSelected && (!values.fromDate || !values.toDate)) {
+          return schema.createError({
+            path: 'isBookingDate',
+            message: 'Date must be selected '
+          });
+        } else if (!isDateTypeSelected && (values.fromDate || values.toDate)) {
+          return schema.createError({
+            path: 'isBookingDate',
+            message: 'Date Type must be selected when date is specified'
+          });
+        } else if (values.fromDate && values.toDate) {
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
+          if (fromDate > toDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be larger than 'To Date'`
+            });
+          }
+        } else if (nonNullFields.length === 0) {
+          return schema.createError({
+            path: 'search',
+            message: 'At least one field must be filled'
+          });
+        }
+        return true;
+      }
+    });
 
-  const { handleSubmit, control, reset } = useHookForm({
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors }
+  } = useHookForm({
     schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
@@ -353,22 +416,27 @@ const VisaBookingList = () => {
                     }}
                   />
                 </div>
-                <div className="col-lg-6">
-                  <div>
+                <div className="col-lg-12">
+                  <div className="row">
                     <FormLabel title="Date Type" />
                     <Controller
                       name="isBookingDate"
                       control={control}
-                      render={({ field: { value, onChange } }) => (
+                      render={({
+                        field: { onChange },
+                        fieldState: { error }
+                      }) => (
                         <div>
                           <div className="form-check form-check-inline cursor-pointer">
                             <input
                               className="form-check-input me-0"
                               type="radio"
-                              value={false}
-                              checked={value === false}
+                              checked={inquiryDateSelected}
                               onChange={() => {
                                 onChange(false);
+                                setIsDateTypeSelected(() => true);
+                                setInquiryDateSelected(() => true);
+                                setBookingDateSelected(() => false);
                               }}
                               id="isBookingDate1"
                             />
@@ -382,10 +450,12 @@ const VisaBookingList = () => {
                             <input
                               className="form-check-input me-0"
                               type="radio"
-                              value={true}
-                              checked={value === true}
+                              checked={bookingDateSelected}
                               onChange={() => {
                                 onChange(true);
+                                setIsDateTypeSelected(() => true);
+                                setBookingDateSelected(() => true);
+                                setInquiryDateSelected(() => false);
                               }}
                               id="isBookingDate2"
                             />
@@ -395,10 +465,42 @@ const VisaBookingList = () => {
                               Booking Date
                             </label>
                           </div>
+                          {error && (
+                            <div className="col-lg-6 mb-2">
+                              <p className="text-danger m-0">
+                                {error?.message}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
                     />
                   </div>
+                  <div className="row mt-1">
+                    <div className="col-lg-6">
+                      <FormLabel title="From Date" />
+                      <CustomDatePicker
+                        control={control}
+                        name="fromDate"
+                        type="date"
+                        hideLabel
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <FormLabel title="To Date" />
+                      <CustomDatePicker
+                        control={control}
+                        name="toDate"
+                        type="date"
+                        hideLabel
+                      />
+                    </div>
+                  </div>
+                  {errors?.date && (
+                    <div className="col-lg-6 mt-2">
+                      <p className="text-danger m-0">{errors?.date?.message}</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="col-lg-6">
@@ -420,13 +522,14 @@ const VisaBookingList = () => {
                   />
                 </div>
 
-                <div className="col-lg-6">
+                {/* <div className="col-lg-6">
                   <FormLabel title="Date Range" />
                   <div className="row">
                     <div className="col-lg-6">
                       <CustomDatePicker
                         control={control}
                         name="fromDate"
+                        type="date"
                         dateOnly
                         hideLabel
                       />
@@ -435,12 +538,20 @@ const VisaBookingList = () => {
                       <CustomDatePicker
                         control={control}
                         name="toDate"
+                        type="date"
                         hideLabel
                         dateOnly
                       />
                     </div>
+                    {errors?.date && (
+                      <div className="col-lg-6 mt-2">
+                        <p className="text-danger m-0">
+                          {errors?.date?.message}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </div>
+                </div> */}
               </div>
             </form>
           </Modal.Body>
@@ -456,7 +567,13 @@ const VisaBookingList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={() => reset()}
+                onClick={() => {
+                  reset(advanceSearchDefault);
+                  setIsDateTypeSelected(false);
+                  setBookingDateSelected(false);
+                  setInquiryDateSelected(false);
+                  // handleReset();
+                }}
                 disabled={isLoading}>
                 Reset
               </Button>
@@ -477,4 +594,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-

@@ -49,7 +49,8 @@ const StepTwo = ({
   const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
     useVisaPost(`/visaCountries`, {
       onSuccess: (response) => {
-        setVisaCountryId(response.data.id);
+        setVisaCountryId(response?.data?.data?.id);
+        prevStep();
       }
     });
 
@@ -58,7 +59,9 @@ const StepTwo = ({
     mutate: visaCountryUpdateMutate,
     isLoading: visaCountryUpdateLoading
   } = useVisaPut(`/visaCountries/${visaCountryId}`, {
-    onSuccess: (response) => {}
+    onSuccess: (response) => {
+      prevStep();
+    }
   });
 
   const handleFormSubmit = (data) => {
@@ -225,4 +228,3 @@ const StepTwo = ({
 };
 
 export default StepTwo;
-
