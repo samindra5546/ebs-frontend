@@ -10,8 +10,8 @@ import ReactSelectInputController from '../../../common/components/FormComponent
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { notifyError } from '../SharedLayouts/Toaster';
 
 export default function B2CUserUpdateModal({
   show,
@@ -21,16 +21,24 @@ export default function B2CUserUpdateModal({
   userId,
   b2cUsersListRefetch
 }) {
-
-  const { handleSubmit, setValue, reset, control } = useForm();
+  const { handleSubmit, setValue, reset, control } = useForm({
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      dateOfBirth: '',
+      passportExpiryDate: ''
+    }
+  });
 
   // form fields
   const formInputs = [
     {
-      name: 'firstName'
+      name: 'firstName',
+      required: false
     },
     {
-      name: 'lastName'
+      name: 'lastName',
+      required: false
     },
     {
       name: 'dateOfBirth',
@@ -38,25 +46,29 @@ export default function B2CUserUpdateModal({
       inputProps: {
         max: new Date(),
         dateOnly: true
-      }
+      },
+      required: true
     },
     {
       name: 'gender',
       controller: SelectInputController,
       inputProps: {
         options: genderType
-      }
+      },
+      required: false
     },
     {
       name: 'nationality',
       controller: ReactSelectInputController,
       inputProps: {
         options: nationalityOptions
-      }
+      },
+      required: false
     },
     {
       name: 'passport',
-      label: 'Passport Number'
+      label: 'Passport Number',
+      required: false
     },
     {
       name: 'passportExpiryDate',
@@ -64,16 +76,19 @@ export default function B2CUserUpdateModal({
       inputProps: {
         min: new Date(),
         dateOnly: true
-      }
+      },
+      required: false
     },
     {
       name: 'passportImageUrl',
       controller: ImageInputController,
+      required: false,
       hideField: true
     },
     {
       name: 'passportImageFileName',
       controller: ImageInputController,
+      required: false,
       inputProps: {
         isClearable: false
       }
@@ -101,8 +116,10 @@ export default function B2CUserUpdateModal({
     {
       enabled: !!userId,
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (error) => {
+        notifyError(
+          `Can't Fetch User Information: ${error?.response?.data?.message}`
+        );
       },
       onSuccess: ({ data }) => {
         setFormValues(data);
@@ -125,10 +142,12 @@ export default function B2CUserUpdateModal({
   const onSubmit = (data) => {
     data['UserId'] = userId;
 
-    data.passportImageUrl =
-      typeof data.passportImageFileName === 'object'
-        ? data?.passportImageUrl
-        : null;
+    data['dateOfBirth'] = data?.dateOfBirth || '';
+    data['passportExpiryDate'] = data?.passportExpiryDate || '';
+    data['firstName'] = data?.firstName || '';
+    data['lastName'] = data?.lastName || '';
+    data['gender'] = data?.gender || '';
+    data['nationality'] = data?.nationality || '';
 
     userInfoUpdateMutation(
       typeof data.passportImageFileName === 'object'
