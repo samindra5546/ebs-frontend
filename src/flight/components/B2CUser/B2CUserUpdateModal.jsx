@@ -1,19 +1,17 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { FadeLoader } from 'react-spinners';
-import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
-import { notifyError } from '../SharedLayouts/Toaster';
 
 export default function B2CUserUpdateModal({
   show,
@@ -23,35 +21,16 @@ export default function B2CUserUpdateModal({
   userId,
   b2cUsersListRefetch
 }) {
-  // user schema
-  const userSchema = yup?.object({
-    firstName: yup
-      .string()
-      .trim()
-      .min(1, "First name can't be empty")
-      .max(200, 'First name should be less than 200 characters'),
-    lastName: yup
-      .string()
-      .trim()
-      .min(1, "Last name can't be empty")
-      .max(200, 'Last name should be less than 200 characters'),
-    dateOfBirth: yup.string().required('Date of birth is required'),
-    passportExpiryDate: yup.string().nullable()
-  });
 
-  const { handleSubmit, setValue, reset, control } = useForm({
-    resolver: yupResolver(userSchema)
-  });
+  const { handleSubmit, setValue, reset, control } = useForm();
 
   // form fields
   const formInputs = [
     {
-      name: 'firstName',
-      required: false
+      name: 'firstName'
     },
     {
-      name: 'lastName',
-      required: false
+      name: 'lastName'
     },
     {
       name: 'dateOfBirth',
@@ -59,29 +38,25 @@ export default function B2CUserUpdateModal({
       inputProps: {
         max: new Date(),
         dateOnly: true
-      },
-      required: true
+      }
     },
     {
       name: 'gender',
       controller: SelectInputController,
       inputProps: {
         options: genderType
-      },
-      required: false
+      }
     },
     {
       name: 'nationality',
       controller: ReactSelectInputController,
       inputProps: {
         options: nationalityOptions
-      },
-      required: false
+      }
     },
     {
       name: 'passport',
-      label: 'Passport Number',
-      required: false
+      label: 'Passport Number'
     },
     {
       name: 'passportExpiryDate',
@@ -89,19 +64,16 @@ export default function B2CUserUpdateModal({
       inputProps: {
         min: new Date(),
         dateOnly: true
-      },
-      required: false
+      }
     },
     {
       name: 'passportImageUrl',
       controller: ImageInputController,
-      required: false,
       hideField: true
     },
     {
       name: 'passportImageFileName',
       controller: ImageInputController,
-      required: false,
       inputProps: {
         isClearable: false
       }
@@ -129,10 +101,8 @@ export default function B2CUserUpdateModal({
     {
       enabled: !!userId,
       cacheTime: 0,
-      onError: (error) => {
-        notifyError(
-          `Can't Fetch User Information: ${error?.response?.data?.message}`
-        );
+      onError: () => {
+        handleOnErrorValidationMessage;
       },
       onSuccess: ({ data }) => {
         setFormValues(data);

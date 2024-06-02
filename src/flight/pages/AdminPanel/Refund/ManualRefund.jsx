@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import BookingInfoTable from '../../../components/RefundPayment/ManualRefund/BookingInfoTable';
 import BookingSearchForm from '../../../components/RefundPayment/ManualRefund/BookingSearchForm';
 import ManualRefundSubmission from '../../../components/RefundPayment/ManualRefund/ManualRefundSubmission';
+import CustomLoading from '../../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../components/SharedLayouts/Toaster';
 
@@ -17,7 +18,7 @@ const ManualRefund = () => {
 
   const {
     data: { data: bookingData = {} } = {},
-    isLoading: isBookingDataLoading,
+    isFetching: isBookingDataLoading,
     refetch: refetchBookingData
   } = useQuery(
     [
@@ -58,25 +59,33 @@ const ManualRefund = () => {
           />
         </div>
         <div className="card-body">
-          <BookingInfoTable bookingData={bookingData} />
+          <BookingInfoTable
+            bookingData={bookingData}
+            isLoading={isBookingDataLoading}
+          />
         </div>
       </div>
 
-      {!bookingData?.refundAmount && (
-        <div className="card">
-          <div className="card-header">
-            <h4 className="card-title">Manual Refund Details</h4>
+      {isBookingDataLoading ? (
+        <CustomLoading fullscreen={false} />
+      ) : (
+        bookingData.id &&
+        !bookingData?.refundAmount && (
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">Manual Refund Details</h4>
+            </div>
+            <div className="card-body">
+              <ManualRefundSubmission
+                serviceId={serviceId}
+                bookingOrRequestID={bookingId}
+                successCallback={refetchBookingData}
+                disableActions={!bookingId || !bookingData?.id}
+                maxRefundAmount={bookingData?.receiveAmount}
+              />
+            </div>
           </div>
-          <div className="card-body">
-            <ManualRefundSubmission
-              serviceId={serviceId}
-              bookingOrRequestID={bookingId}
-              successCallback={refetchBookingData}
-              disableActions={!bookingId || !bookingData?.id}
-              maxRefundAmount={bookingData?.receiveAmount}
-            />
-          </div>
-        </div>
+        )
       )}
     </>
   );
