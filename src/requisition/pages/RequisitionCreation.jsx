@@ -45,6 +45,10 @@ function RequisitionCreation() {
     apiEndpoint: API.GET_REQUISITION_PRIORITY_DROPDOWN__URL
   });
 
+  const { data: requisitionDeptData } = useGET({
+    apiEndpoint: API.DROPDOWN_FOR_DEP
+  });
+
   const { data: requisitionTypeData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
@@ -140,11 +144,14 @@ function RequisitionCreation() {
     },
     // Department
     {
-      type: 'text',
       name: 'department',
       label: 'Department',
-      placeholder: 'Department',
-      required: true
+      placeholder: 'Select Department',
+      options: requisitionDeptData?.data,
+      dataLabel: 'name',
+      dataValue: 'name',
+      required: true,
+      type: 'dropdown'
     },
     // ApprovedBy
     {

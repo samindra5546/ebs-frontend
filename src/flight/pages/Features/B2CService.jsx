@@ -212,7 +212,7 @@ const B2CService = () => {
     });
 
   // submit form
-  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, control } = useForm({
     mode: 'all',
     resolver: yupResolver(b2c_service_schema)
   });
@@ -230,17 +230,18 @@ const B2CService = () => {
           : null
     };
 
-    const mutateFunction = b2cServiceId
-      ? b2cServiceUpdateMutate
-      : b2cServiceAddMutate;
-    mutateFunction(payload);
+    if (b2cServiceId) {
+      payload.id = b2cServiceId;
+      b2cServiceUpdateMutate(payload);
+    } else {
+      b2cServiceAddMutate(payload);
+    }
   };
 
   // update handler
   const b2cServiceHandler = (data) => {
     setB2cServiceId(data?.id);
     reset();
-    setValue('id', data.id);
     setValue('name', data.name);
     setValue('serviceCode', `${data.serviceCode}`);
     setValue('platformType', `${data.platformType}`);

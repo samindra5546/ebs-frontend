@@ -77,12 +77,12 @@ export const ActiveInactive = ({ props, active, inactive }) => {
       {props.getValue() ? (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-success me-1"></i>{' '}
-          {!!active ? active : 'Active'}
+          {active ? active : 'Active'}
         </div>
       ) : (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-danger me-1"></i>{' '}
-          {!!inactive ? inactive : 'Inactive'}
+          {inactive ? inactive : 'Inactive'}
         </div>
       )}
     </>
@@ -192,3 +192,16 @@ export const CustomCellLargeText = ({ text }) => {
   );
 };
 
+export const CustomToolTip = ({ text, children }) => {
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={
+        <Tooltip placement="top" className="in" id="tooltip-top">
+          {text}
+        </Tooltip>
+      }>
+      {children}
+    </OverlayTrigger>
+  );
+};
