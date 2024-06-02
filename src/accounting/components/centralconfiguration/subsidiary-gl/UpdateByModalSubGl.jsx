@@ -179,7 +179,7 @@ const fields = [
     type: 'text',
     placeholder: 'Subsidiary Ledger',
     disabled: false,
-    required: false
+    required: true
   },
   {
     label: 'Account Category',
