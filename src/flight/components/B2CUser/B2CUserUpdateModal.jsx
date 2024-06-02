@@ -10,8 +10,8 @@ import ReactSelectInputController from '../../../common/components/FormComponent
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { notifyError } from '../SharedLayouts/Toaster';
 
 export default function B2CUserUpdateModal({
   show,
@@ -21,8 +21,14 @@ export default function B2CUserUpdateModal({
   userId,
   b2cUsersListRefetch
 }) {
-
-  const { handleSubmit, setValue, reset, control } = useForm();
+  const { handleSubmit, setValue, reset, control } = useForm({
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      dateOfBirth: '',
+      passportExpiryDate: ''
+    }
+  });
 
   // form fields
   const formInputs = [
@@ -101,8 +107,10 @@ export default function B2CUserUpdateModal({
     {
       enabled: !!userId,
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (error) => {
+        notifyError(
+          `Can't Fetch User Information: ${error?.response?.data?.message}`
+        );
       },
       onSuccess: ({ data }) => {
         setFormValues(data);
@@ -123,18 +131,16 @@ export default function B2CUserUpdateModal({
     });
 
   const onSubmit = (data) => {
-    data['UserId'] = userId;
+    const payload = {
+      ...data,
+      UserId: userId,
+      passportImageFileName:
+        typeof data.passportImageFileName === 'object'
+          ? data.passportImageFileName
+          : null
+    };
 
-    data.passportImageUrl =
-      typeof data.passportImageFileName === 'object'
-        ? data?.passportImageUrl
-        : null;
-
-    userInfoUpdateMutation(
-      typeof data.passportImageFileName === 'object'
-        ? toFormData(data, { separator: 'bracket' })
-        : data
-    );
+    userInfoUpdateMutation(payload);
   };
 
   return (

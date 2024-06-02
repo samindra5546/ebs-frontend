@@ -2,9 +2,38 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import MenuActionAddUpdateModal from './MenuActionAddUpdateModal';
+import useSecurityDelete from '../../hooks/useSecurityDelete';
+import deleteConfirmation from './../../../visa/visa-utils/swal/delete-confirmation';
 
 const MenuActionListTable = ({ menu = {} }) => {
   const [menuActionIdForModal, setMenuActionIdForModal] = useState(null);
+
+  const {
+    data: { data: menuActionList = [] } = {},
+    isLoading: menuActionListLoading,
+    refetch: refetchMenuActionList
+  } = useQuery([`/api/MenuAction/GetMenuActionList/${menu?.id}`], {
+    enabled: !!menu?.id
+  });
+
+  // menu aciton delete mutation
+  const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
+    useSecurityDelete({
+      endpoint: '/api/MenuAction/Delete',
+      onSuccess: () => {
+        refetchMenuActionList();
+      }
+    });
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMenuMutation(id);
+        }
+      });
+    }
+  };
 
   const menuActionColumns = [
     {
@@ -32,12 +61,16 @@ const MenuActionListTable = ({ menu = {} }) => {
             <button
               onClick={() => setMenuActionIdForModal(row?.id)}
               className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit">
+              title="Edit"
+              disabled={deleteMenuLoading}>
               <i className="fas fa-edit"></i>
             </button>
+
             <button
               className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
+              title="Delete"
+              onClick={() => deleteHandler(row?.id)}
+              disabled={deleteMenuLoading}>
               <i className="fas fa-trash"></i>
             </button>
           </div>
@@ -45,14 +78,6 @@ const MenuActionListTable = ({ menu = {} }) => {
       }
     }
   ];
-
-  const {
-    data: { data: menuActionList = [] } = {},
-    isLoading: menuActionListLoading,
-    refetch: refetchMenuActionList
-  } = useQuery([`/api/MenuAction/GetMenuActionList/${menu?.id}`], {
-    enabled: !!menu?.id
-  });
 
   return (
     <div className="menu-action-list-container">
