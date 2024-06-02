@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import PaymentReceivedDetails from '../../../components/General/Payment/PaymentReceivedDetails';
 import PaymentReceivedHeader from '../../../components/General/Payment/PaymentReceivedHeader';
+import CustomLoading from '../../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const PaymentReceived = () => {
@@ -43,7 +44,10 @@ const PaymentReceived = () => {
           />
         </div>
       </div>
-      {Object.keys(paymentReceivedInfoData).length > 0 &&
+      {isLoading ? (
+        <CustomLoading fullscreen={false} />
+      ) : (
+        Object.keys(paymentReceivedInfoData).length > 0 &&
         query.length > 0 &&
         bookingId.length > 0 &&
         serviceId.length > 0 && (
@@ -56,7 +60,8 @@ const PaymentReceived = () => {
             setQuery={setQuery}
             refetch={paymentReceivedInfoRefetch}
           />
-        )}
+        )
+      )}
     </>
   );
 };
