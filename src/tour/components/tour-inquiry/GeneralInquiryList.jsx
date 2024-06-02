@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
-import { createColumnHelper } from '@tanstack/react-table';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   useGetQuery,
@@ -56,7 +55,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     endDate: null
   };
 
-  const columnHelper = createColumnHelper();
+
 
   //decline mutate
   const { mutate: generalInquiryDeclineMutate } = usePatchMutation(
