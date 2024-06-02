@@ -1,6 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { Button, OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -28,7 +29,6 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
-import moment from 'moment';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -482,14 +482,15 @@ const BookedPackageListComponent = () => {
     ) : null;
   };
 
-  const handleHajjUmrahMood = (value) => {
-    localStorage.setItem('__tour_package_hajj_mood__', value);
-
+  const handleHajjUmrahMode = (value) => {
+    localStorage.setItem('__tour_booked_package_list_filter_by_hajj__', value);
     setHajjUmrahPackage(value);
   };
 
   useEffect(() => {
-    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+    const isHajjMood = localStorage.getItem(
+      '__tour_booked_package_list_filter_by_hajj__'
+    );
     setHajjUmrahPackage(!!JSON.parse(isHajjMood));
   }, []);
 
@@ -761,7 +762,7 @@ const BookedPackageListComponent = () => {
         motherMenu="Dashboard"
         pageContent={`Booked Package Inquiry`}
       />
-      <div className="row">
+      {/* <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-body">
@@ -806,7 +807,8 @@ const BookedPackageListComponent = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
+
       <div className="d-flex justify-content-end mb-4">
         <Button
           variant="outline-secondary"
@@ -815,6 +817,15 @@ const BookedPackageListComponent = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
+
+      <Tabs
+        onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
+        activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
+        className="custom-tab border-0 ps-2">
+        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Hajj Package" eventKey="hajj"></Tab>
+      </Tabs>
+
       <div>
         <CustomTable
           isLoading={bookedPackagesLoading}
@@ -876,3 +887,4 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
+

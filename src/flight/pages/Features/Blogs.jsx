@@ -129,20 +129,21 @@ const Blogs = () => {
 
   // on submit
   const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      webBannerImage:
+        typeof data.webBannerImage === 'object' ? data.webBannerImage : null,
+      mobileBannerImage:
+        typeof data.mobileBannerImage === 'object'
+          ? data.mobileBannerImage
+          : null
+    };
+
     if (blogIdForUpdate) {
-      data.id = blogIdForUpdate;
-
-      if (typeof data.webBannerImage !== 'object') {
-        data.webBannerImage = null;
-      }
-
-      if (typeof data.mobileBannerImage !== 'object') {
-        data.mobileBannerImage = null;
-      }
-
-      blogUpdateMutate(data);
+      payload.id = blogIdForUpdate;
+      blogUpdateMutate(payload);
     } else {
-      blogAddMutate(data);
+      blogAddMutate(payload);
     }
   };
 
