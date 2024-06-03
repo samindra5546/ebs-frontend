@@ -146,6 +146,7 @@ const TransactionReportFilter = ({ setQuery }) => {
               options={transactionList}
               name="TransactionId"
               onInputChange={setTransactionId}
+              isClearable
             />
           </div>
         </div>

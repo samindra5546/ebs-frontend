@@ -268,7 +268,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const files = watch('files');
   const fileChecks = (data) => {
-    if (!files) {
+    if (!files && !Array.isArray(editItem?.voucherAttachments)) {
       Swal.fire({
         title: 'Are you sure?',
         text: 'You have not uploaded any file yet',
@@ -1689,6 +1689,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           <Label
                             label={field?.label}
                             required={field?.required}
+                            className="fs-5"
+                            style={{ fontWeight: 'bold' }}
                           />
                           <CommonInputFields
                             // label={field?.label}
@@ -1757,8 +1759,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                 </Accordion>
               ) : item?.name === 'selectTemplateInfo' ? (
                 <Row>
-                  {item?.fields?.map((field) => (
-                    <Col>
+                  {item?.fields?.map((field, index) => (
+                    <Col key={index}>
                       <div className="row mb-3">
                         <div className="col-12 col-lg-4 col-xl-4">
                           <Label label={'Select Template: '} />
