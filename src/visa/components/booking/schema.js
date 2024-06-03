@@ -43,7 +43,10 @@ export const visaBookingSchema = yup.object({
     .required('Passport delivery mode is required'),
   courierAddress: yup.string().when('passportDeliveryMode', {
     is: (val) => val == 2,
-    then: (schema) => schema.required('Courier address is required'),
+    then: (schema) =>
+      schema
+        .required('Courier address is required')
+        .max(200, 'Courier address not more than 200 character'),
     otherwise: (schema) => schema.optional().nullable()
   }),
   visaServiceShortDescription: yup
