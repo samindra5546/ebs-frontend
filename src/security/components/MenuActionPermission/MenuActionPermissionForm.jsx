@@ -34,8 +34,10 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
 
   return (
     <div className="row">
-      <div className="col-12 d-flex justify-content-end align-items-center gap-3">
-        <div className={`form-check my-0 py-0`}>
+      <div className="col-12 d-flex justify-content-end align-items-center gap-3 position-relative">
+        <div
+          className={`form-check my-0 py-0 position-aboslute top-0`}
+          style={{ transform: 'translateY(-45px)' }}>
           <input
             id={`input-${index}`}
             className="form-check-input"
@@ -58,7 +60,7 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
               className="text-break"
               control={control}
               name={`permissionList.${index}.menuActionPermissions.${innerIndex}.hasPermission`}
-              activeText={`${menuAction?.name} (${menuAction?.apiPath})`}
+              activeText={`${menuAction?.name} (${menuAction?.apiRoute || '-/-'})`}
               defaultValue={menuAction?.hasPermission}
             />
           </div>

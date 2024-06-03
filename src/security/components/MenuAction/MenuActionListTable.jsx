@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
-import MenuActionAddUpdateModal from './MenuActionAddUpdateModal';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import deleteConfirmation from './../../../visa/visa-utils/swal/delete-confirmation';
+import MenuActionAddUpdateModal from './MenuActionAddUpdateModal';
 
 const MenuActionListTable = ({ menu = {} }) => {
   const [menuActionIdForModal, setMenuActionIdForModal] = useState(null);
@@ -48,7 +48,7 @@ const MenuActionListTable = ({ menu = {} }) => {
       headerName: 'Menu Action Name'
     },
     {
-      field: 'apiPath',
+      field: 'apiRoute',
       headerName: 'Menu Action API Path'
     },
     {
