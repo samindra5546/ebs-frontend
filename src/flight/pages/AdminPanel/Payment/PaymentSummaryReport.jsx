@@ -9,7 +9,7 @@ import CustomTable from '../../../components/Common/TableComponents/CustomTable'
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
-import ReportFilter from '../../Reports/ReportFilter';
+import ReportFilter from '../../Flight/ReportFilter';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
