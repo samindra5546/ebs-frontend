@@ -281,19 +281,16 @@ const FinancialReportPreview = () => {
     return dataRow.flat();
   };
 
-  const tableBody = [
+  let tableBody = [
     tableColumns,
     // ...tableRows.map((item) => Object.values(item)),
-    ...pdfTableDataRows(dataArr, 0),
-    [
+    ...pdfTableDataRows(dataArr, 0)
+  ];
+
+  if (queryParams?.reportType === 'IS') {
+    tableBody.push([
       {
-        text: `${
-          queryParams?.reportType === 'BS'
-            ? 'Equity :'
-            : data?.data?.difference > 0
-              ? 'Net Profit :'
-              : 'Net Loss :'
-        }`,
+        text: `${data?.data?.difference > 0 ? 'Net Profit :' : 'Net Loss :'}`,
         alignment: 'right',
         bold: true
       },
@@ -317,8 +314,8 @@ const FinancialReportPreview = () => {
         alignment: 'right',
         bold: true
       }
-    ]
-  ];
+    ]);
+  }
 
   // console.log(tableBody);
 
@@ -547,24 +544,28 @@ const FinancialReportPreview = () => {
             // totalDr={totalDr}
             summaryText={
               queryParams?.reportType === 'BS'
-                ? 'Equity :'
+                ? ''
                 : data?.data?.difference > 0
                   ? 'Net Profit :'
                   : 'Net Loss :'
             }
             totalDr={
-              data?.data?.presentDifference > 0
-                ? formatter.format(data?.data?.presentDifference ?? 0)
-                : `(${formatter.format(
-                    Math.abs(data?.data?.presentDifference ?? 0)
-                  )})`
+              queryParams?.reportType === 'BS'
+                ? ''
+                : data?.data?.presentDifference > 0
+                  ? formatter.format(data?.data?.presentDifference ?? 0)
+                  : `(${formatter.format(
+                      Math.abs(data?.data?.presentDifference ?? 0)
+                    )})`
             }
             totalCr={
-              data?.data?.pastDifference > 0
-                ? formatter.format(data?.data?.pastDifference ?? 0)
-                : `(${formatter.format(
-                    Math.abs(data?.data?.pastDifference) ?? 0
-                  )})`
+              queryParams?.reportType === 'BS'
+                ? ''
+                : data?.data?.pastDifference > 0
+                  ? formatter.format(data?.data?.pastDifference ?? 0)
+                  : `(${formatter.format(
+                      Math.abs(data?.data?.pastDifference) ?? 0
+                    )})`
             }
           />
         </div>
