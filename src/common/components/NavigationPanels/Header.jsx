@@ -22,7 +22,7 @@ const Header = () => {
     // methods
     setSelectedModuleId,
     setSelectedSubmoduleId
-  } = useMenuContext();
+  } = useMenuContext() ?? {};
 
   useEffect(() => {
     const handleScroll = () => {

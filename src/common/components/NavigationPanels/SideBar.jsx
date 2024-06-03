@@ -5,7 +5,7 @@ import SideBarMenuItem from './SideBarMenuItem';
 
 const SideBar = () => {
   const { menuData, expandedRootMenuId, setExpandedRootMenuId } =
-    useMenuContext();
+    useMenuContext() ?? {};
 
   return (
     <div className="deznav border-right rounded-0">
