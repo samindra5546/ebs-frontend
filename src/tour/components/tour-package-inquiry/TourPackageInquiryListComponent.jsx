@@ -307,6 +307,7 @@ const TourPackageInquiryListComponent = () => {
 
   const handleHajjUmrahMode = (value) => {
     localStorage.setItem('__tour_package_inquiry_filter_by_hajj__', value);
+    setPagination({ pageNumber: 1 });
     setHajjUmrahPackage(value);
   };
 
