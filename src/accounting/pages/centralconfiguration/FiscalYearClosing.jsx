@@ -154,7 +154,11 @@ function FiscalYearClosing() {
     if (transactionNumbers?.length > 0) {
       // calling voucher transaction post
       try {
-        await accountingAxiosInstance.post(PostTransaction, transactionNumbers);
+        const resp = await accountingAxiosInstance.post(
+          PostTransaction,
+          transactionNumbers
+        );
+        // console.log(resp.data?.data[0]?.transNo);
         // update fiscal year data
         try {
           const inputData = {
@@ -173,7 +177,7 @@ function FiscalYearClosing() {
           setIsOpenVoucher(false);
           Swal.fire({
             title: 'Successful',
-            text: 'Successfully saved data',
+            text: resp.data?.data[0]?.transNo,
             icon: 'success'
           });
         } catch (error) {
@@ -370,7 +374,7 @@ function FiscalYearClosing() {
                         // closebtn={handleCloseForm}
                         voucherInfo={voucherInfo}
                         voucherDetails={voucherDetails}
-                        tabKey={'postedTab'}
+                        // tabKey={'postedTab'}
                       />
                     </div>
 

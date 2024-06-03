@@ -27,7 +27,7 @@ Always convert imports to lazy imports
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
 const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
-const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
+// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
 );

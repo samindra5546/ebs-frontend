@@ -107,3 +107,4 @@ const fields = [
   }
 ];
 export default FinancialReport;
+

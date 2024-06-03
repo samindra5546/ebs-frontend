@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -7,12 +7,11 @@ import { transactionFilterData } from '../staticData';
 import { useQuery } from '@tanstack/react-query';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
-import { useEffect } from 'react';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 import CommonInputFields from '../../common/CommonInputFields';
 
-const TransactionReportFilter = ({ setQuery }) => {
+const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
   const { setPage } = useAccUrlPagination();
 
@@ -89,27 +88,40 @@ const TransactionReportFilter = ({ setQuery }) => {
     mode: 'all',
     resolver: yupResolver(schema),
     defaultValues: {
-      // PostingType: 'both',
-      PostingStatus: 'both'
-      // DateFilter: 'vd',
-      // FromDate: getCurrentDate(),
-      // ToDate: getCurrentDate()
+      PostingType: 'both',
+      PostingStatus: 'both',
+      DateFilter: 'vd',
+      FromDate: getCurrentDate(),
+      ToDate: getCurrentDate()
     }
   });
 
-  useEffect(() => {
-    setValue('FromDate', getCurrentDate());
-    setValue('ToDate', getCurrentDate());
-  }, []);
+  // useEffect(() => {
+  //   setValue('FromDate', getCurrentDate());
+  //   setValue('ToDate', getCurrentDate());
+  // }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
+    isEnabled(true);
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
     setQuery(searchQuery);
+    setPage('1');
+  };
+
+  const handleReset = () => {
+    isEnabled(true);
+    reset();
+    setTransactionId('');
+    setTransactionList([]);
+    setSubsidiaryGlCodeIdList([]);
+    setQuery(
+      `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    );
     setPage('1');
   };
 
@@ -123,7 +135,7 @@ const TransactionReportFilter = ({ setQuery }) => {
   }, [watch('AccountId')]);
 
   useEffect(() => {
-    if (watch('FromDate')) {
+    if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {
       setValue('ToDate', watch('FromDate'));
     }
   }, [watch('FromDate')]);
@@ -329,14 +341,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             <button
               type="button"
               className="btn btn-danger px-3"
-              onClick={() => {
-                reset();
-                setTransactionId('');
-                setTransactionList([]);
-                setSubsidiaryGlCodeIdList([]);
-                setQuery('PostingStatus=both');
-                setPage('1');
-              }}>
+              onClick={handleReset}>
               Reset
             </button>
           </div>

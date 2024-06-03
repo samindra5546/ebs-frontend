@@ -82,7 +82,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
   }, [branchData]);
 
   useEffect(() => {
-    if (watch('fromDate')) {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
