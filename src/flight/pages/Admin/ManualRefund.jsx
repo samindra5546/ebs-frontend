@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import BookingInfoTable from '../../../components/RefundPayment/ManualRefund/BookingInfoTable';
-import BookingSearchForm from '../../../components/RefundPayment/ManualRefund/BookingSearchForm';
-import ManualRefundSubmission from '../../../components/RefundPayment/ManualRefund/ManualRefundSubmission';
-import CustomLoading from '../../../components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import { notifyError } from '../../../components/SharedLayouts/Toaster';
+import BookingInfoTable from '../../components/RefundPayment/ManualRefund/BookingInfoTable';
+import BookingSearchForm from '../../components/RefundPayment/ManualRefund/BookingSearchForm';
+import ManualRefundSubmission from '../../components/RefundPayment/ManualRefund/ManualRefundSubmission';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import { notifyError } from '../../components/SharedLayouts/Toaster';
 
 const ManualRefund = () => {
   const [searchParam, setSearchParam] = useSearchParams();

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
-import PaymentReceivedDetails from '../../../components/General/Payment/PaymentReceivedDetails';
-import PaymentReceivedHeader from '../../../components/General/Payment/PaymentReceivedHeader';
-import CustomLoading from '../../../components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import PaymentReceivedDetails from '../../components/General/Payment/PaymentReceivedDetails';
+import PaymentReceivedHeader from '../../components/General/Payment/PaymentReceivedHeader';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const PaymentReceived = () => {
   const [serviceId, setServiceId] = useState('');

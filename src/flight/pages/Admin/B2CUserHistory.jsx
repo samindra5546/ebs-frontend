@@ -2,18 +2,18 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
-import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
-import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
-import B2CUserHistoryGreetingsBookingListTable from '../../../../components/B2CUser/History/Greetings/B2CUserHistoryGreetingsBookingListTable';
-import B2CUserHistoryGroupFareBookingListTable from '../../../../components/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
-import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../../components/SharedLayouts/PageTitle';
-import flightAPI from '../../../../helpers/flightAPI';
-import flightQueryClient from '../../../../helpers/flightQueryClient';
-import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
-import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import greetingsQueryClient from '../../../greetings/helpers/greetingsQueryClient';
+import groupFareQueryClient from '../../../groupFare/helpers/groupFareQueryClient';
+import B2CUserHistoryHeader from '../../components/B2CUser/History/B2CUserHistoryHeader';
+import B2CUserInformation from '../../components/B2CUser/History/B2CUserInformation';
+import B2CUserHistoryFlightBookingListTable from '../../components/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
+import B2CUserHistoryGreetingsBookingListTable from '../../components/B2CUser/History/Greetings/B2CUserHistoryGreetingsBookingListTable';
+import B2CUserHistoryGroupFareBookingListTable from '../../components/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import flightAPI from '../../helpers/flightAPI';
+import flightQueryClient from '../../helpers/flightQueryClient';
 
 export default function B2CUserHistory() {
   //#region defination

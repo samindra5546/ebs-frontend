@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
-import PaymentTransactionTable from '../../../components/General/Payment/PaymentTransactionTable';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import PaymentTransactionTable from '../../components/General/Payment/PaymentTransactionTable';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const PaymentTransaction = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
