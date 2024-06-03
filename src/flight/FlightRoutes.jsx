@@ -96,21 +96,17 @@ const PendingManualTicket = lazy(
 );
 const VoidTickets = lazy(() => import('./pages/Flight/VoidTickets.jsx'));
 const RefundedTickets = lazy(
-  () => import('./components/BookingAndTicket/RefundedTickets/RefundedTickets')
+  () => import('./pages/Flight/RefundedTickets.jsx')
 );
 const CancelledTickets = lazy(
-  () =>
-    import('./components/BookingAndTicket/CancelledTickets/CancelledTickets')
+  () => import('./pages/Flight/CancelledTickets.jsx')
 );
-const InvalidTickets = lazy(
-  () => import('./components/BookingAndTicket/InvalidTickets/InvalidTickets')
-);
+const InvalidTickets = lazy(() => import('./pages/Flight/InvalidTickets.jsx'));
 const ReIssuedTickets = lazy(
-  () => import('./components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets')
+  () => import('./pages/Flight/ReIssuedTickets.jsx')
 );
 const AutoIssuedTickets = lazy(
-  () =>
-    import('./components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets')
+  () => import('./pages/Flight/AutoIssuedTickets.jsx')
 );
 const DynamicMarkup = lazy(
   () => import('./components/Markup/DynamicMarkup/DynamicMarkup')
