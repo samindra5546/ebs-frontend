@@ -1,11 +1,11 @@
 import React, { Fragment, useEffect, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
-import { Tab, Tabs } from 'react-bootstrap';
 
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
@@ -30,6 +30,7 @@ const ListPackage = () => {
 
   const handleHajjUmrahMode = (value) => {
     localStorage.setItem('__tour_package_filter_by_hajj__', value);
+    setPagination({ pageNumber: 1 });
     setHajjUmrahPackage(value);
   };
 
