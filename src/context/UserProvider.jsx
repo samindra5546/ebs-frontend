@@ -41,7 +41,7 @@ const UserProvider = ({ children }) => {
     const pathParts = pathname.split('/').filter(Boolean);
     if (pathParts.length > 0) {
       const actionPath = pathParts[0];
-      return authorizedMenus.some((item) => item.action === actionPath);
+      return authorizedMenus.some((item) => item.frontendRoute === actionPath);
     } else {
       return true;
     }
@@ -51,7 +51,7 @@ const UserProvider = ({ children }) => {
     const pathParts = pathname.split('/').filter(Boolean);
     if (pathParts[0]) {
       const actionPath = pathParts[0];
-      return authorizedMenus.find((item) => item.action === actionPath);
+      return authorizedMenus.find((item) => item.frontendRoute === actionPath);
     } else {
       return null;
     }

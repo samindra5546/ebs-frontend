@@ -15,7 +15,7 @@ const SideBarMenuItem = ({
 
   const isRootMenu = level === ROOT_MENU_LEVEL;
   const isExpanded = expandedMenuId?.toString() === menu?.id?.toString();
-  const isPathMatched = pathname === `/${menu?.action || ''}`;
+  const isPathMatched = pathname === `/${menu?.frontendRoute || ''}`;
   const hasChildMenus = Boolean(menu?.children?.length);
 
   const handleMenuExpansion = () => {
@@ -29,7 +29,7 @@ const SideBarMenuItem = ({
   return (
     <li className={`${isExpanded ? 'mm-active' : ''}`}>
       <NavLink
-        to={hasChildMenus ? '#' : menu?.action || ''}
+        to={hasChildMenus ? '#' : menu?.frontendRoute || ''}
         className={`${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''}`}
         onClick={hasChildMenus ? handleMenuExpansion : undefined}>
         {isRootMenu && (
@@ -43,7 +43,7 @@ const SideBarMenuItem = ({
           <ul>
             {menu?.children?.map((subMenu) => (
               <SideBarMenuItem
-                key={subMenu.action + subMenu.id}
+                key={subMenu.frontendRoute + subMenu.id}
                 menu={subMenu}
                 level={level + 1}
                 expandedMenuId={internalExpandedMenuId}
