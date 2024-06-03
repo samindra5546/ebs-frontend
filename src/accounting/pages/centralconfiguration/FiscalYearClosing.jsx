@@ -370,7 +370,7 @@ function FiscalYearClosing() {
                         // closebtn={handleCloseForm}
                         voucherInfo={voucherInfo}
                         voucherDetails={voucherDetails}
-                        tabKey={'postedTab'}
+                        // tabKey={'postedTab'}
                       />
                     </div>
 
