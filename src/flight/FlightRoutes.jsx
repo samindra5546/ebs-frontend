@@ -219,7 +219,7 @@ const TicketIssueReport = lazy(() =>
 const Blogs = lazy(() => import('./pages/Features/Blogs.jsx'));
 const B2CService = lazy(() => import('./pages/Features/B2CService'));
 const DynamicDiscount = lazy(() =>
-  import('./components/Markup/DynamicDiscount/DynamicDiscount')
+  import('./pages/Flight/DynamicDiscount.jsx')
 );
 const PaymentTransaction = lazy(() =>
   import('./pages/AdminPanel/Payment/PaymentTransaction.jsx')
