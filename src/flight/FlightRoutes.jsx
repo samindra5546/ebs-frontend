@@ -89,7 +89,7 @@ const PendingManualRefund = lazy(
 );
 const ReissueReport = lazy(() => import('./pages/Flight/ReissueReport.jsx'));
 const TicketModeration = lazy(
-  () => import('./components/ActionCenter/TicketModeration/TicketModeration')
+  () => import('./pages/Flight/TicketModeration.jsx')
 );
 const PendingManualTicket = lazy(
   () =>
