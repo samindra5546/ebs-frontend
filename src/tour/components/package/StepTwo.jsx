@@ -25,11 +25,11 @@ const StepTwo = ({
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
         )
-        .required('Adult minimum age required'),
+        .required('Adult minimum number is required'),
       adultMax: yup
         .number()
         .typeError('Adult maximum must be number field!')
-        .required('Adult maximum age required')
+        .required('Adult maximum number is required')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -42,11 +42,11 @@ const StepTwo = ({
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
         )
-        .required('Child minimum age required'),
+        .required('Child minimum number is required'),
       childMax: yup
         .number()
         .typeError('Child maximum must be number field!')
-        .required('Child maximum age required')
+        .required('Child maximum number is required')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -59,11 +59,11 @@ const StepTwo = ({
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
         )
-        .required('Infant minimum age required'),
+        .required('Infant minimum number is required'),
       infantMax: yup
         .number()
         .typeError('Infant maximum must be number field!')
-        .required('Infant maximum age required')
+        .required('Infant maximum number is required')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`

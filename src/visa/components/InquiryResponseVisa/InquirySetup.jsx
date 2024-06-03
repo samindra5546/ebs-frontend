@@ -77,7 +77,7 @@ const InquirySetup = () => {
             .min(new Date(), 'Next Reminder Date has to be upcoming days')
             .required('Date is required for Reminder status')
             .typeError('Put a valid next reminder date'),
-        otherwise: () => yup.date().notRequired()
+        otherwise: () => yup.string().notRequired()
       })
     })
     .required();
