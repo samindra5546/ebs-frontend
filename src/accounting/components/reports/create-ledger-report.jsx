@@ -53,7 +53,9 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: dateFormatter(data?.toDate)
     });
 
-    window.open(`/ledger-report/preview?${searchParams.toString()}`, '_blank');
+    const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   // form texts
@@ -66,10 +68,11 @@ const CreateLedgerReport = ({ fields }) => {
   }, [GLType]);
 
   useEffect(() => {
-    if (watch('fromDate')) {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
+
   return (
     <div>
       <div className="card-body">

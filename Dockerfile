@@ -1,22 +1,16 @@
-FROM node:20.10.0-alpine
-# Set the working directory to /app
+# Build stage
+FROM node:lts-alpine as builder
 WORKDIR /app
-
-# Copy package.json and package-lock.json to /app
+COPY package.json ./
+RUN yarn install
 COPY . .
-# Install dependencies
+RUN yarn run build
 
-RUN npm install -f
-
-# Copy the remaining app files to /app
-#COPY . .
-# Build the app
-RUN npm run build
-
-RUN npm i -g serve
-
-# Expose port 3000 for the container
+# Run stage
+FROM node:lts-alpine as runner
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=builder /app/build /app
+RUN npm install -g serve
 EXPOSE 3000
-
-# Start the app
-CMD ["serve","-s","build"]
+CMD ["serve", "-s", "-p", "3000"]

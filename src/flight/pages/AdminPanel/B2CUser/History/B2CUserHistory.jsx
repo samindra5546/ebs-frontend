@@ -59,7 +59,7 @@ export default function B2CUserHistory() {
   //#region query
   const {
     data: { data: { data: b2cUserDetails = {} } = {} } = {},
-    isLoading: userDetailsLoading
+    isFetching: userDetailsLoading
   } = useQuery({
     queryKey: ['b2cUserDetailsData'],
     queryFn: () =>

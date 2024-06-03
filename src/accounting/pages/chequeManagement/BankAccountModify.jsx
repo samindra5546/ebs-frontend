@@ -141,11 +141,13 @@ const BankAccountModify = () => {
                   onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
+                      <div className="form-group row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label mb-3"
                           htmlFor="val-bankId">
-                          Bank Name
+                          <span style={{ paddingRight: '18px' }}>
+                            Bank Name
+                          </span>
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -158,15 +160,21 @@ const BankAccountModify = () => {
                                 name: item.name
                               })) ?? []
                             }
+                            hideErrorMessage
                           />
+                          {errors && (
+                            <p className="text-danger my-3">
+                              {errors.bankId?.message}
+                            </p>
+                          )}
                         </div>
                       </div>
 
-                      <div className="form-group mb-3 row">
+                      <div className="form-group row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label mb-3"
                           htmlFor="val-bankAccountTypeId">
-                          Account Type
+                          <span style={{paddingRight: '10px'}}>Account Type</span>
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -192,16 +200,16 @@ const BankAccountModify = () => {
                             ))}
                           </select>
                           {errors && (
-                            <p className="text-danger m-0">
+                            <p className="text-danger my-3">
                               {errors.bankAccountTypeId?.message}
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="form-group mb-3 row">
+                      <div className="form-group row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label mb-3"
                           htmlFor="val-bankAccountNo">
                           Account Number
                           <span className="text-danger">&nbsp;*</span>
@@ -217,7 +225,7 @@ const BankAccountModify = () => {
                             onChange={handleBankInfo}
                           />
                           {errors && (
-                            <p className="text-danger m-0">
+                            <p className="text-danger my-3">
                               {errors.bankAccountNo?.message}
                             </p>
                           )}
@@ -226,9 +234,9 @@ const BankAccountModify = () => {
                     </div>
 
                     <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
+                      <div className="form-group row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label mb-3"
                           htmlFor="val-bankBranchId">
                           Branch Name
                           <span className="text-danger">&nbsp;*</span>
@@ -243,13 +251,43 @@ const BankAccountModify = () => {
                                 name: item.name
                               })) ?? []
                             }
+                            hideErrorMessage
                           />
+                          {errors && (
+                            <p className="text-danger my-3">
+                              {errors.bankBranchId?.message}
+                            </p>
+                          )}
                         </div>
                       </div>
 
-                      <div className="form-group mb-3 row">
+                      <div className="form-group row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label mb-3"
+                          htmlFor="val-bankAccountName">
+                          Account Name
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-bankAccountName"
+                            name="val-bankAccountName"
+                            placeholder="Enter Account Name"
+                            {...register('bankAccountName')}
+                          />
+                          {errors && (
+                            <p className="text-danger my-3">
+                              {errors.bankAccountName?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group row">
+                        <label
+                          className="col-lg-4 col-form-label mb-3"
                           htmlFor="val-chartofAccountId">
                           Subsidiary Ledger
                           <span className="text-danger">&nbsp;*</span>
@@ -275,7 +313,7 @@ const BankAccountModify = () => {
                               defaultValue={ACCOUNT_INFO?.accountNo}
                             />
                             {errors && (
-                              <p className="text-danger">
+                              <p className="text-danger p-0">
                                 {errors.chartofAccountId?.message}
                               </p>
                             )}
@@ -294,30 +332,6 @@ const BankAccountModify = () => {
                               />
                             </Button> */}
                           </div>
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-bankAccountName">
-                          Account Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankAccountName"
-                            name="val-bankAccountName"
-                            placeholder="Enter Account Name"
-                            {...register('bankAccountName')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankAccountName?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
