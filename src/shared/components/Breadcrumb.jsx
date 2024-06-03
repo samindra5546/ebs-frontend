@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../context/MenuProvider';
 
 export const Breadcrumb = ({ isBack }) => {
-  const { menuData } = useMenuContext();
+  const { menuData } = useMenuContext() ?? {};
   const location = useLocation();
   const navigate = useNavigate();
 

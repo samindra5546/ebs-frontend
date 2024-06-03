@@ -42,7 +42,7 @@ const VoucherEnterSchema = yup
       .transform((value) => (isNaN(value) ? undefined : value))
       .required('Value Date is required'),
     transactionDetailsGlobals: yup.array().of(transactionSchema),
-    genParticular: yup.string().required('General Particulars is required'),
+    genParticular: yup.string().required('Narration is required')
 
     // bankId: yup.string().required('Bank information is required'),
     // bankBranchId: yup.string().required('Branch information is required'),

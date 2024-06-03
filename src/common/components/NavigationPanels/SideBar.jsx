@@ -5,7 +5,7 @@ import SideBarMenuItem from './SideBarMenuItem';
 
 const SideBar = () => {
   const { menuData, expandedRootMenuId, setExpandedRootMenuId } =
-    useMenuContext();
+    useMenuContext() ?? {};
 
   return (
     <div className="deznav border-right rounded-0">
@@ -23,7 +23,7 @@ const SideBar = () => {
           {/* Dynamic Menu */}
           {menuData.map((menu) => (
             <SideBarMenuItem
-              key={menu.action + menu.id}
+              key={menu.frontendRoute + menu.id}
               menu={menu}
               expandedMenuId={expandedRootMenuId}
               setExpandedMenuId={setExpandedRootMenuId}

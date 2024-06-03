@@ -1712,7 +1712,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                 <Accordion>
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
-                      <span className="fs-5">
+                      <span className="fs-5 fw-bold">
                         Enter Cheque and Bank Details Here
                       </span>
                     </AccordionHeader>
