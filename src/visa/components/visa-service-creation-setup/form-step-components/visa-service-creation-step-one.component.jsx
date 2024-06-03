@@ -21,6 +21,7 @@ export const VisaServiceCreationStepOne = ({
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
+  const [inheritFromChanged, setInheritFromChanged] = useState(true);
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
@@ -37,7 +38,7 @@ export const VisaServiceCreationStepOne = ({
     schema: schema
   });
 
-  const setFormFunction = (item) => {
+  const setFormFunction = (item, updateVisaCountryId = true) => {
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
@@ -51,7 +52,9 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaTypeId', item.visaTypeId);
     setValue('visaEntryTypeId', item.visaEntryTypeId);
     {
-      state && setValue('visaCountryId', item.visaCountryId);
+      updateVisaCountryId
+        ? setValue('visaCountryId', item.visaCountryId)
+        : setValue('visaCountryId', '');
     }
     setValue('isActive', item.isActive);
     setValue('applicationGuideline', item.applicationGuideline);
@@ -99,7 +102,7 @@ export const VisaServiceCreationStepOne = ({
     `countryWiseVisaService/${inheritedFromId}`,
     {
       onSuccess: (data) => {
-        setFormFunction(data);
+        setFormFunction(data, inheritFromChanged);
       },
       enabled: !!inheritedFromId
     }
@@ -194,6 +197,7 @@ export const VisaServiceCreationStepOne = ({
     }
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
+    setInheritFromChanged(false);
   };
 
   useEffect(() => {
@@ -432,4 +436,3 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
-
