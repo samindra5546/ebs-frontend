@@ -55,12 +55,15 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
       </div>
       {fields.map((menuAction, innerIndex) => {
         return (
-          <div key={menuAction?.fieldId} className="col-xl-3">
+          <div
+            key={menuAction?.fieldId}
+            className="col-xl-3"
+            data-route-path={`${menuAction?.apiRoute || '-/-'}`}>
             <CheckBoxInputController
               className="text-break"
               control={control}
               name={`permissionList.${index}.menuActionPermissions.${innerIndex}.hasPermission`}
-              activeText={`${menuAction?.name} (${menuAction?.apiRoute || '-/-'})`}
+              activeText={`${menuAction?.name}`}
               defaultValue={menuAction?.hasPermission}
             />
           </div>
