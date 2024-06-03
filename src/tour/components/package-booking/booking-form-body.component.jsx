@@ -219,18 +219,18 @@ export const BookingFormBody = ({
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        totalPackageSalesPriceAfterDiscount: Math.ceil(discountedTotal)
+        totalPackageSalesPriceAfterDiscount: discountedTotal
       }));
 
       if (totalPaidNumeric) {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: Math.ceil(discountedTotal - totalPaidNumeric)
+          totalDue: discountedTotal - totalPaidNumeric
         }));
       } else {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: Math.ceil(discountedTotal)
+          totalDue: discountedTotal
         }));
       }
     }
@@ -317,9 +317,9 @@ export const BookingFormBody = ({
           fetchedFormData?.perPersonCost &&
           parseFloat(fetchedFormData?.perPersonCost?.toFixed(2)),
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
-          ? Math.ceil(fetchedFormData?.packageNetPrice)
+          ? fetchedFormData?.packageNetPrice
           : null,
-        totalDue: Math.ceil(fetchedFormData?.totalDue),
+        totalDue: fetchedFormData?.totalDue,
         totalPaid: parseFloat(fetchedFormData?.totalPaid?.toFixed(2)) || 0
       }));
       setNonInputVariables((prev) => ({
@@ -1764,7 +1764,8 @@ export const BookingFormBody = ({
                     value={numberFormat(
                       Number(
                         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                      )
+                      ),
+                      { method: 'NA' }
                     )}
                     currency="BDT"
                     register={register}
@@ -1779,7 +1780,7 @@ export const BookingFormBody = ({
                     name="totalPaid"
                     label="Total Paid :"
                     value={numberFormat(nonInputPaymentValues.totalPaid, {
-                      method: 'round'
+                      method: 'NA'
                     })}
                     currency="BDT"
                     register={register}
@@ -1790,7 +1791,7 @@ export const BookingFormBody = ({
                     name="totalDue"
                     label="Total Due :"
                     value={numberFormat(nonInputPaymentValues.totalDue, {
-                      method: 'round'
+                      method: 'NA'
                     })}
                     currency="BDT"
                     register={register}
