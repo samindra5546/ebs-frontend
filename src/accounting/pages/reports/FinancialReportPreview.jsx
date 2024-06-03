@@ -291,7 +291,8 @@ const FinancialReportPreview = () => {
   if (queryParams?.reportType === 'IS') {
     tableBody.push([
       {
-        text: `${data?.data?.difference > 0 ? 'Net Profit :' : 'Net Loss :'}`,
+        text: `Net Profit / Loss :`,
+        // text: `${data?.data?.difference > 0 ? 'Net Profit :' : 'Net Loss :'}`,
         alignment: 'right',
         bold: true
       },
@@ -544,11 +545,10 @@ const FinancialReportPreview = () => {
             // totalCr={totalCr}
             // totalDr={totalDr}
             summaryText={
-              queryParams?.reportType === 'BS'
-                ? ''
-                : data?.data?.difference > 0
-                  ? 'Net Profit :'
-                  : 'Net Loss :'
+              queryParams?.reportType === 'BS' ? '' : 'Net Profit / Loss :'
+              // data?.data?.difference > 0
+              //   ? 'Net Profit :'
+              //   : 'Net Loss :'
             }
             totalDr={
               queryParams?.reportType === 'BS'
