@@ -88,6 +88,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('chartOfParentAccountId', obj?.id);
     setValue('accParentName', obj?.accName);
+    setFetchedId(obj?.id);
+
     obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
 
