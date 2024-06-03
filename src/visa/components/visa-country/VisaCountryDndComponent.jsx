@@ -6,12 +6,11 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import axios from 'axios';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
 import { useNavigate } from 'react-router-dom';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import {
@@ -19,7 +18,7 @@ import {
   EditAction
 } from '../../../shared/components/table/CustomTableActions';
 
-const vvbu = import.meta.env.VITE_VISA_BASE_URL;
+// const vvbu = import.meta.env.VITE_VISA_BASE_URL;
 
 const SortableCountry = ({ country, refetch }) => {
   const navigate = useNavigate();
@@ -103,18 +102,26 @@ const SortableCountry = ({ country, refetch }) => {
 };
 
 export const VisaCountryDndComponent = () => {
-  const { data, isLoading, refetch } = useGetQuery(
-    ['visa_country_list'],
-    `/visaCountries/list`
-  );
-
   const navigate = useNavigate();
   const [countries, setCountries] = useState([]);
+  console.log('🚀 ~ VisaCountryDndComponent ~ countries:', countries);
 
-  useEffect(() => {
-    if (!data) return;
-    setCountries(data);
-  }, [data]);
+  const { refetch } = useGetQuery(
+    ['visa_country_list'],
+    `/visaCountries/list`,
+    {
+      onSuccess: function (result) {
+        setCountries(result);
+      }
+    }
+  );
+
+  const { mutate, isLoading } = usePostMutation('visaCountries/reorder');
+
+  // useEffect(() => {
+  //   if (!data) return;
+  //   setCountries(data);
+  // }, [data]);
 
   const onDragEnd = (event) => {
     const { active, over } = event;
@@ -122,39 +129,36 @@ export const VisaCountryDndComponent = () => {
       return;
     }
 
-    const activeObj = active?.data?.current?.sortable?.items?.find(
-      (item) => item.countryOrder == active.id
-    );
-    const origId = activeObj?.visaCountryId;
+    // const activeObj = active?.data?.current?.sortable?.items?.find(
+    //   (item) => item.countryOrder == active.id
+    // );
+    // const origId = activeObj?.visaCountryId;
 
-    const overObj = over?.data?.current?.sortable?.items?.find(
-      (item) => item.countryOrder == over.id
-    );
-    const newCountryOrder = overObj?.countryOrder;
+    // const overObj = over?.data?.current?.sortable?.items?.find(
+    //   (item) => item.countryOrder == over.id
+    // );
+    // const newCountryOrder = overObj?.countryOrder;
 
-    console.log('origId', origId);
-    console.log('newCountryOrder', newCountryOrder);
-
-    (async () => {
-      await axios
-        .put(
-          `${vvbu}/visaCountries/reorder?id=${origId}&newCountryOrder=${newCountryOrder}`,
-          {},
-          {
-            headers: {
-              Authorization: `Bearer ${
-                JSON.parse(localStorage.getItem('__tkn__sts')).__a__t
-              }`
-            }
-          }
-        )
-        .then((response) => {
-          console.log('response', response);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    })();
+    // (async () => {
+    //   await axios
+    //     .put(
+    //       `${vvbu}/visaCountries/reorder?id=${origId}&newCountryOrder=${newCountryOrder}`,
+    //       {},
+    //       {
+    //         headers: {
+    //           Authorization: `Bearer ${
+    //             JSON.parse(localStorage.getItem('__tkn__sts')).__a__t
+    //           }`
+    //         }
+    //       }
+    //     )
+    //     .then((response) => {
+    //       console.log('response', response);
+    //     })
+    //     .catch((error) => {
+    //       console.log(error);
+    //     });
+    // })();
 
     setCountries((countries) => {
       const oldIndex = countries.findIndex((c) => c.countryOrder === active.id);
@@ -226,6 +230,17 @@ export const VisaCountryDndComponent = () => {
                       </tbody>
                     </Table>
                   </div>
+
+                  {countries?.length > 0 && (
+                    <div className="d-flex justify-content-end mt-4">
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() => mutate({})}
+                        disabled={isLoading}>
+                        Submit
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
