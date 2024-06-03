@@ -425,13 +425,14 @@ export default function VoucherEntryList() {
                   voucherDetails={voucherDetails}
                   postData={postData}
                   refetch={refetch}
-                  tabKey={key}
+                  // tabKey={key}
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
                 />
               </Modal.Body>
             </CommonModal>
+
             <CommonModal
               onClose={handlePostalEditModalClose}
               show={postalEditModal}

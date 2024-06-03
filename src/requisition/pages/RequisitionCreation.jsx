@@ -98,7 +98,7 @@ function RequisitionCreation() {
     {
       type: 'date',
       name: 'requisitionDate',
-      label: 'Requisition Date',
+      label: <span style={{ paddingRight: '5px' }}>Requisition Date</span>,
       placeholder: 'Requisition Date',
       disabled: true,
       required: true
@@ -115,7 +115,7 @@ function RequisitionCreation() {
     {
       name: 'requisitionType',
       type: 'dropdown',
-      label: 'Requisition Type',
+      label: <span style={{ paddingRight: '5px' }}>Requisition Type</span>,
       placeholder: 'Select Requisition Type',
       options: requisitionTypeData?.data,
       dataLabel: 'name',
@@ -126,7 +126,7 @@ function RequisitionCreation() {
     {
       name: 'priority',
       type: 'dropdown',
-      label: 'Priority',
+      label: <span style={{ paddingRight: '5px' }}>Priority</span>,
       placeholder: 'Select Priority',
       options: requisitionPriorityData?.data,
       dataLabel: 'name',
@@ -137,7 +137,7 @@ function RequisitionCreation() {
     {
       type: 'date',
       name: 'requiredDate',
-      label: 'Required Date',
+      label: <span style={{ paddingRight: '5px' }}>Required Date</span>,
       placeholder: 'Required Date',
       required: true,
       minDate: new Date()
@@ -145,7 +145,7 @@ function RequisitionCreation() {
     // Department
     {
       name: 'department',
-      label: 'Department',
+      label: <span style={{ paddingRight: '5px' }}>Department</span>,
       placeholder: 'Select Department',
       options: requisitionDeptData?.data,
       dataLabel: 'name',
