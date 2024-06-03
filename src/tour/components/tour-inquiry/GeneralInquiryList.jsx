@@ -2,8 +2,6 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   useGetQuery,
   usePatchMutation,
@@ -12,21 +10,23 @@ import {
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
-  CustomToolTip,
   DeclineAction,
   ResponseAction,
-  TableCellLargeText
+  TableCellLargeText,
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import { PACKAGE_BOOKING } from '../../constants/constants';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
@@ -54,8 +54,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     startDate: null,
     endDate: null
   };
-
-
 
   //decline mutate
   const { mutate: generalInquiryDeclineMutate } = usePatchMutation(
@@ -342,21 +340,21 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
         return (
           <div>
             <div>
-              <CustomToolTip text="Inquiry Date">
+              <WithToolTip text="Inquiry Date">
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{row.original.dateOfInquiry}</span>
                 </div>
-              </CustomToolTip>
+              </WithToolTip>
             </div>
             <div className="mt-2">
-              <CustomToolTip text="Preferred Journey Date">
+              <WithToolTip text="Preferred Journey Date">
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-solid text-warning fa-person-walking-luggage"></i>
 
                   <span>{row.original.preferredJourneyDate}</span>
                 </div>
-              </CustomToolTip>
+              </WithToolTip>
             </div>
           </div>
         );
@@ -381,7 +379,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       header: () => <span>Next Reminder Date</span>,
       accessorFn: (data) => dateFormatter(data?.nextReminderDate),
       cell: ({ row }) => (
-        <CustomToolTip text="Next Reminder Date">
+        <WithToolTip text="Next Reminder Date">
           <div className="d-flex gap-2 align-items-center">
             {row.original.nextReminderDate && (
               <i className="fa-regular fa-calendar text-secondary"></i>
@@ -389,7 +387,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
             <span>{row.original.nextReminderDate}</span>
           </div>
-        </CustomToolTip>
+        </WithToolTip>
       )
     },
     {
@@ -416,12 +414,12 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       cell: ({ row }) => {
         return (
           <div className="d-flex gap-2">
-            <CustomToolTip text="Status">
+            <WithToolTip text="Status">
               <span
                 className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : 'info'}`}>
                 {statusMapping[row.original.inquiryStatus]}
               </span>
-            </CustomToolTip>
+            </WithToolTip>
           </div>
         );
       }

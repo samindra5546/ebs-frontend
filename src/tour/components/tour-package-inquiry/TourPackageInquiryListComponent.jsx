@@ -19,7 +19,7 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  CustomToolTip
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
@@ -395,21 +395,21 @@ const TourPackageInquiryListComponent = () => {
         return (
           <div>
             <div>
-              <CustomToolTip text="Inquiry Date">
+              <WithToolTip text="Inquiry Date">
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{row.original.dateOfInquiry}</span>
                 </div>
-              </CustomToolTip>
+              </WithToolTip>
             </div>
             <div className="mt-2">
-              <CustomToolTip text="Preferred Journey Date">
+              <WithToolTip text="Preferred Journey Date">
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-solid text-warning fa-person-walking-luggage"></i>
 
                   <span>{row.original.preferredJourneyDate}</span>
                 </div>
-              </CustomToolTip>
+              </WithToolTip>
             </div>
           </div>
         );
@@ -443,7 +443,7 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Next Reminder Date</span>,
       accessorFn: (data) => dateFormatter(data?.nextReminderDate),
       cell: ({ row }) => (
-        <CustomToolTip text="Next Reminder Date">
+        <WithToolTip text="Next Reminder Date">
           <div className="d-flex gap-2 align-items-center">
             {row.original.nextReminderDate && (
               <i className="fa-regular fa-calendar text-secondary"></i>
@@ -451,7 +451,7 @@ const TourPackageInquiryListComponent = () => {
 
             <span>{row.original.nextReminderDate}</span>
           </div>
-        </CustomToolTip>
+        </WithToolTip>
       )
     },
 
@@ -479,12 +479,12 @@ const TourPackageInquiryListComponent = () => {
       cell: ({ row }) => {
         return (
           <div className="d-flex gap-2">
-            <CustomToolTip text="Status">
+            <WithToolTip text="Status">
               <span
                 className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : statusMapping[row.original.inquiryStatus] == 'Declined' ? 'danger' : 'info'}`}>
                 {statusMapping[row.original.inquiryStatus]}
               </span>
-            </CustomToolTip>
+            </WithToolTip>
           </div>
         );
       }
