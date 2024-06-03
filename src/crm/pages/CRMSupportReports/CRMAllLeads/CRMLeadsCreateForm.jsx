@@ -5,16 +5,16 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
-import { getCurrentDate } from '../../../utilities/dateFormatter';
-import { scrollToForm } from '../../../utilities/helperUtils';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../../common/components/FormComponents/PhoneNumberInputController';
+import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import { scrollToForm } from '../../../../utilities/helperUtils';
 import {
   validateDate,
   validateEmail
-} from '../../../utilities/validationUtils';
-import useCrmCreate from '../../hooks/useCrmCreate';
-import useCrmUpdate from '../../hooks/useCrmUpdate';
+} from '../../../../utilities/validationUtils';
+import useCrmCreate from '../../../hooks/useCrmCreate';
+import useCrmUpdate from '../../../hooks/useCrmUpdate';
 
 const CRMLeadsCreateForm = () => {
   const [queryParams] = useSearchParams();
@@ -419,4 +419,3 @@ const CRMLeadsCreateForm = () => {
 };
 
 export default CRMLeadsCreateForm;
-
