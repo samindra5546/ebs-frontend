@@ -94,9 +94,7 @@ const TicketModeration = lazy(
 const PendingManualTicket = lazy(
   () => import('./pages/Flight/PendingManualTicket.jsx')
 );
-const VoidTickets = lazy(
-  () => import('./components/BookingAndTicket/VoidTickets/VoidTickets')
-);
+const VoidTickets = lazy(() => import('./pages/Flight/VoidTickets.jsx'));
 const RefundedTickets = lazy(
   () => import('./components/BookingAndTicket/RefundedTickets/RefundedTickets')
 );
