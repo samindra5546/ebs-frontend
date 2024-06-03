@@ -28,6 +28,7 @@ import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import moment from 'moment';
 import { createColumnHelper } from '@tanstack/react-table';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -145,8 +146,8 @@ const VisaInquiryList = () => {
             message: 'From Date cannot be blank when To Date is set'
           });
         } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
           if (fromDate > toDate) {
             return this.createError({
               path: 'fromDate',
