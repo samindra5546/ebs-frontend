@@ -7,6 +7,7 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import { API } from '../../../api/endpoints';
 import CommonTable from '../../../components/common/CommonTable';
 import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
@@ -21,7 +22,9 @@ function CreateVoucherReviewPost({
   setPost,
   createById,
   userData,
-  attachmentFiles
+  attachmentFiles,
+  disabledNarration = true,
+  setPostedEditModal = () => {}
 }) {
   function totalDrCrAmountInWords() {
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
@@ -37,23 +40,32 @@ function CreateVoucherReviewPost({
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
+    setPostedEditModal(false);
     reset();
     refetch();
     closebtn();
   };
   const { mutate } = usePost(API.PostTransaction, onSuccess);
   const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
+  const { mutate: updateVoucherPosting } = usePost(
+    API.UpdateTransaction,
+    onSuccess
+  );
 
   const {
     handleSubmit,
     control,
+    register,
     reset,
     watch,
     setValue,
     formState: { errors },
     setError
   } = useForm({
-    defaultValues: {}
+    defaultValues: {},
+    values: {
+      genParticular: voucherInfo?.genParticular
+    }
   });
 
   const headingsVoucherDetails = [
@@ -105,33 +117,45 @@ function CreateVoucherReviewPost({
 
     reviewMutate(payload);
   };
+  const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      id: voucherInfo?.prePostingTransactionId
+    };
+    updateVoucherPosting(payload);
+  };
+
+  // console.log(voucherInfo);
 
   return (
     <>
       <div className="card">
         <div className="card-body">
           {Object.keys(voucherInfo).length > 0 && (
-            <fieldset className="border rounded">
+            <fieldset
+              className="border rounded"
+              style={{ marginBottom: '2%', paddingLeft: '2%' }}>
               <legend className="float-none w-auto fs-4 fw-bold">
                 Viewed Info
               </legend>
 
-              <div className="flex justify-content-start  m-3 fs-3">
-                <Badge bg="info" className="mb-2 mx-2">
+              <div className="d-flex gap-3 flex-wrap m-3 fs-3">
+                <Badge bg="info" className="flex-grow-1">
                   TNX No - {voucherInfo?.transNo}
                 </Badge>
-                <Badge bg="success" className="mb-2 mx-2">
+                <Badge bg="success" className="flex-grow-1">
                   TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
-                <Badge bg="primary" className="mb-2 mx-2">
+                <Badge bg="primary" className="flex-grow-1">
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
-                <Badge bg="secondary" className="mb-2 mx-2">
-                  Voucher Type - {voucherInfo?.voucherCategory + ''}
+                <Badge bg="secondary" className="flex-grow-1">
+                  Voucher Type - {voucherInfo?.voucherCategory}
                 </Badge>
               </div>
             </fieldset>
           )}
+
           <fieldset
             className="border rounded"
             style={{ marginBottom: '2%', paddingLeft: '2%' }}>
@@ -182,8 +206,9 @@ function CreateVoucherReviewPost({
               <Form.Control
                 as="textarea"
                 rows={2}
-                value={voucherInfo?.genParticular}
-                disabled
+                disabled={disabledNarration}
+                {...register('genParticular')}
+                // onChange={handleKeyPress}
               />
             </Col>
           </Row>
@@ -234,6 +259,15 @@ function CreateVoucherReviewPost({
               </div>
             </form>
           )}
+          <div className="text-center mt-2">
+            {tabKey === 'postedTab' && (
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <Button type="submit" variant="primary" className="mt-2">
+                  Update
+                </Button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </>

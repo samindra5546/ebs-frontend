@@ -171,9 +171,11 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
   const [query, setQuery] = useState(
-    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}`
+    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
   );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
+  const [isTransactionReportEnabled, setIsTransactionReportEnabled] =
+    useState(false);
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
@@ -203,7 +205,11 @@ const TransactionReports = () => {
     isError,
     error,
     refetch
-  } = useGET(`${API.GetTransactionReport}?${query}`);
+  } = useGET(
+    `${API.GetTransactionReport}?${query}`,
+    null,
+    isTransactionReportEnabled
+  );
 
   return (
     <>
@@ -221,7 +227,10 @@ const TransactionReports = () => {
               </div>
             </div>
             <div className="card-body">
-              <TransactionReportFilter setQuery={setQuery} />
+              <TransactionReportFilter
+                setQuery={setQuery}
+                isEnabled={setIsTransactionReportEnabled}
+              />
             </div>
           </div>
         </div>
