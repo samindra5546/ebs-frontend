@@ -29,10 +29,7 @@ const SupplierWiseSalesReport = lazy(
   () => import('./pages/Flight/SupplierWiseSalesReport.jsx')
 );
 const PaymentMethodBankInformation = lazy(
-  () =>
-    import(
-      './components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation'
-    )
+  () => import('./pages/Flight/PaymentMethodBankInformation.jsx')
 );
 const B2CUserList = lazy(
   () => import('./pages/AdminPanel/B2CUser/B2CUserList.jsx')
@@ -108,61 +105,40 @@ const ReIssuedTickets = lazy(
 const AutoIssuedTickets = lazy(
   () => import('./pages/Flight/AutoIssuedTickets.jsx')
 );
-const DynamicMarkup = lazy(
-  () => import('./components/Markup/DynamicMarkup/DynamicMarkup')
-);
+const DynamicMarkup = lazy(() => import('./pages/Flight/DynamicMarkup.jsx'));
 const PaymentMethodCardInformation = lazy(
-  () =>
-    import(
-      './components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation'
-    )
+  () => import('./pages/Flight/PaymentMethodCardInformation.jsx')
 );
-const Banner = lazy(
-  () => import('./components/PromotionalActivities/Banner/Banner')
-);
-const SpecialCoupon = lazy(
-  () => import('./components/SpecialCoupon/SpecialCoupon')
-);
-const Coupon = lazy(
-  () => import('./components/PromotionalActivities/Coupon/Coupon')
-);
+const Banner = lazy(() => import('./pages/Flight/Banner.jsx'));
+const SpecialCoupon = lazy(() => import('./pages/Flight/SpecialCoupon.jsx'));
+const Coupon = lazy(() => import('./pages/Flight/Coupon.jsx'));
 const CurrencyConversion = lazy(
-  () => import('./components/CurrencyConversion/CurrencyConversion')
+  () => import('./pages/Flight/CurrencyConversion.jsx')
 );
 const BookingRestrictions = lazy(
-  () =>
-    import('./components/Restrictions/BookingRestrictions/BookingRestrictions')
+  () => import('./pages/Flight/BookingRestrictions.jsx')
 );
-const DefaultMarkup = lazy(
-  () => import('./components/Markup/DefaultMarkup/DefaultMarkup')
-);
+const DefaultMarkup = lazy(() => import('./pages/Flight/DefaultMarkup.jsx'));
 const PaymentMethod = lazy(
   () => import('./pages/AdminPanel/PaymentMethod.jsx')
 );
-const TopAirlines = lazy(
-  () => import('./components/PromotionalActivities/TopAirlines/TopAirlines')
-);
+const TopAirlines = lazy(() => import('./pages/Flight/TopAirlines.jsx'));
 const Notifications = lazy(
-  () => import('./components/Notifications/PushNotification/PushNotification')
+  () => import('./pages/AdminPanel/PushNotification.jsx')
 );
 const NotificationSetup = lazy(
-  () => import('./components/Notifications/NotificationSetup/NotificationSetup')
+  () => import('./pages/AdminPanel/NotificationSetup.jsx')
 );
-const Supplier = lazy(() => import('./components/Suppliers/Supplier/Supplier'));
-const SupplierCommission = lazy(
-  () =>
-    import(
-      './components/Suppliers/SupplierCommission/DefaultSupplierCommission'
-    )
+const Supplier = lazy(() => import('./pages/Flight/Supplier.jsx'));
+const DefaultSupplierCommission = lazy(
+  () => import('./pages/Flight/DefaultSupplierCommission.jsx')
 );
 
 // general module
 const Airlines = lazy(() => import('./pages/AdminPanel/Airlines.jsx'));
 
 // Promotional Activities module
-const Campaign = lazy(
-  () => import('./components/PromotionalActivities/Campaign/Campaign')
-);
+const Campaign = lazy(() => import('./pages/Flight/Campaign.jsx'));
 
 // configuration module
 const PromotionalBanner = lazy(
@@ -170,19 +146,12 @@ const PromotionalBanner = lazy(
 );
 const Company = lazy(() => import('./pages/AdminPanel/Company.jsx'));
 const Branch = lazy(() => import('./pages/AdminPanel/Branch.jsx'));
-const Currency = lazy(
-  () => import('./components/Configuration/Currency/Currency')
-);
+const Currency = lazy(() => import('./pages/Flight/Currency.jsx'));
 const Country = lazy(() => import('./pages/AdminPanel/Country.jsx'));
 
-const SupplierType = lazy(
-  () => import('./components/Configuration/SupplierType/SupplierTypes')
-);
+const SupplierType = lazy(() => import('./pages/Flight/SupplierTypes.jsx'));
 
-const CheapestFlight = lazy(
-  () =>
-    import('./components/PromotionalActivities/CheapestFlight/CheapestFlight')
-);
+const CheapestFlight = lazy(() => import('./pages/Flight/CheapestFlight.jsx'));
 
 // reports
 
@@ -191,10 +160,7 @@ const AirTicketingReport = lazy(
   () => import('./pages/Flight/AirTicketingReport.jsx')
 );
 const TicketImportByPNR = lazy(
-  () =>
-    import(
-      './components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR'
-    )
+  () => import('./pages/Flight/TicketImportByPNR.jsx')
 );
 
 const RBDWiseSalesReport = lazy(
@@ -274,7 +240,7 @@ const FlightRoutes = [
   },
   {
     path: 'default-supplier-commission',
-    element: <SupplierCommission />
+    element: <DefaultSupplierCommission />
   },
   {
     path: 'dynamic-supplier-commission',

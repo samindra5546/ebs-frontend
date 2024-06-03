@@ -8,19 +8,19 @@ import * as yup from 'yup';
 import {
   getCurrentUTCMaxDate,
   getCurrentUTCMinDate
-} from '../../../../../utilities/dateFormatter';
-import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
+} from '../../../utilities/dateFormatter';
+import { convertHyphenatedToTitleCase } from '../../../utilities/helperUtils';
 import {
   validateDate,
   validateEmail
-} from '../../../../../utilities/validationUtils';
-import flightAPI from '../../../../helpers/flightAPI';
-import { handleOnErrorValidationMessage } from '../../../../helpers/validationMessageHandler';
-import useFlightCreate from '../../../../hooks/useFlightCreate';
-import CustomLoading from '../../../SharedLayouts/CustomLoading';
-import PageTitle from '../../../SharedLayouts/PageTitle';
-import BookingTicketForm from './BookingTicketForm';
-import TicketPNRSearchForm from './TicketPNRSearchForm';
+} from '../../../utilities/validationUtils';
+import BookingTicketForm from '../../components/BookingAndTicket/AllTickets/TicketImport/BookingTicketForm';
+import TicketPNRSearchForm from '../../components/BookingAndTicket/AllTickets/TicketImport/TicketPNRSearchForm';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import flightAPI from '../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
+import useFlightCreate from '../../hooks/useFlightCreate';
 
 const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
