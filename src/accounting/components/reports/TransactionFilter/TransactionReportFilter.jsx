@@ -11,10 +11,7 @@ import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 import CommonInputFields from '../../common/CommonInputFields';
 
-const TransactionReportFilter = ({
-  setQuery,
-  isEnabled
-}) => {
+const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
   const { setPage } = useAccUrlPagination();
 
@@ -138,7 +135,7 @@ const TransactionReportFilter = ({
   }, [watch('AccountId')]);
 
   useEffect(() => {
-    if (watch('FromDate')) {
+    if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {
       setValue('ToDate', watch('FromDate'));
     }
   }, [watch('FromDate')]);
