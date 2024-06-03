@@ -9,7 +9,8 @@ export const TourSmallInput = ({
   errors,
   onChange,
   isRequired,
-  isDisabled = false
+  isDisabled = false,
+  type = 'text'
 }) => {
   return (
     <div className="form-group row mb-2">
@@ -25,7 +26,7 @@ export const TourSmallInput = ({
       <div className="col-4" style={{ fontSize: '1rem' }}>
         <div className="d-flex align-items-start">
           <input
-            type="text"
+            type={type}
             className="form-control"
             style={
               isDisabled
@@ -56,3 +57,4 @@ export const TourSmallInput = ({
     </div>
   );
 };
+

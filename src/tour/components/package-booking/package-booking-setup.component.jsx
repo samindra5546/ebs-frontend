@@ -16,7 +16,7 @@ export const PackageBookingSetup = () => {
 
 const BookingForm = ({ inquiryId, bookingId }) => {
   // const [activeTab, setActiveTab] = useState('setup');
-  const [fetchedFormData, setFetchedFormData] = useState({});
+  const [fetchedFormData, setFetchedFormData] = useState();
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
