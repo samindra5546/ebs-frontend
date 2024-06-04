@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -15,6 +16,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import { render } from 'nprogress';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -36,11 +38,6 @@ pdfMake.fonts = {
     bold: 'poppinsBold'
   }
 };
-
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
 
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
   BREADCRUMB_TEXT.report;
@@ -97,15 +94,20 @@ const LedgerReportPreview = () => {
       label: 'Dr Amount',
       className: 'w-auto',
       key: 'transactionAmount',
-      render: (value) => (value > 0 ? value : 0)
+      render: (value) => (value > 0 ? amountFormatter(value) : 0)
     },
     {
       label: 'Cr Amount',
       className: 'w-auto',
       key: 'transactionAmount',
-      render: (value) => (value < 0 ? Math.abs(value) : 0)
+      render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
     },
-    { label: 'Balance', className: 'w-auto', key: 'runningBalance' }
+    {
+      label: 'Balance',
+      className: 'w-auto',
+      key: 'runningBalance',
+      render: (value) => amountFormatter(value)
+    }
   ];
 
   const handleExportExcel = () => {
@@ -118,11 +120,11 @@ const LedgerReportPreview = () => {
         'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
-            ? formatter.format(obj?.transactionAmount)
+            ? amountFormatter(obj?.transactionAmount)
             : 0,
         'Cr. Amount':
           obj?.transactionAmount < 0
-            ? formatter.format(Math.abs(obj?.transactionAmount))
+            ? amountFormatter(Math.abs(obj?.transactionAmount))
             : 0,
         Balance: obj?.runningBalance
       };
@@ -219,9 +221,12 @@ const LedgerReportPreview = () => {
       transNo: transNo || '',
       accountNo: accountNo || '',
       accName: accName || '',
-      drAmount: transactionAmount > 0 ? transactionAmount : 0,
-      crAmount: transactionAmount < 0 ? Math.abs(transactionAmount) : 0,
-      runningBalance: runningBalance || ''
+      drAmount: transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
+      crAmount:
+        transactionAmount < 0
+          ? amountFormatter(Math.abs(transactionAmount))
+          : 0,
+      runningBalance: amountFormatter(runningBalance) || ''
     })
   );
 
