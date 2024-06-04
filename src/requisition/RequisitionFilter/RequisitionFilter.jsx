@@ -103,8 +103,14 @@ const RequisitionFilter = ({ setSearchValues }) => {
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
 
+  // useEffect(() => {
+  //   if (watch('CreatedDateFrom')) {
+  //     setValue('CreatedDateTo', watch('CreatedDateFrom'));
+  //   }
+  // }, [watch('CreatedDateFrom')]);
+
   useEffect(() => {
-    if (watch('CreatedDateFrom')) {
+    if (new Date(watch('CreatedDateFrom')) > new Date(watch('CreatedDateTo'))) {
       setValue('CreatedDateTo', watch('CreatedDateFrom'));
     }
   }, [watch('CreatedDateFrom')]);
