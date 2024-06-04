@@ -131,7 +131,7 @@ const getDefinition = (apiData) => {
         },
         {},
         {
-          text: amount ? amountFormatter(amount) : '',
+          text: amountFormatter(amount) ?? '',
           colSpan: 2,
           alignment: 'right'
         },
@@ -802,13 +802,13 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             },
             { text: unit ?? '', colSpan: 1 },
             {
-              text: unitPrice ? amountFormatter(unitPrice) : '',
+              text: amountFormatter(unitPrice) ?? '',
               colSpan: 2,
               alignment: 'right'
             },
             {},
             {
-              text: amount ? amountFormatter(amount) : '',
+              text: amountFormatter(amount) ?? '',
               colSpan: 2,
               alignment: 'right'
             },

@@ -80,7 +80,6 @@ function RequisitionView({
     }
   );
 
-  console.log('Selected Requisition Details----', selectedRequisitionDetails);
   const convertToString = (data) => {
     const concatenatedLabels = data?.reduce(
       (accumulator, currentValue, index) => {
