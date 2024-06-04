@@ -107,7 +107,10 @@ const StepThree = ({
                 .number()
                 .required('Image Position required')
                 .transform((val, org) => (org == '' ? undefined : val)),
-              isActive: yup.boolean().optional()
+              isActive: yup
+                .boolean()
+                .transform((val, orig) => (!orig ? true : val))
+                .optional()
             })
           )
           .test(
