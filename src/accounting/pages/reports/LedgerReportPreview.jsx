@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -15,6 +16,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import { render } from 'nprogress';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -36,11 +38,6 @@ pdfMake.fonts = {
     bold: 'poppinsBold'
   }
 };
-
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
 
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
   BREADCRUMB_TEXT.report;
@@ -68,6 +65,30 @@ const LedgerReportPreview = () => {
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
+
+  const dataArr =
+    data?.data?.length > 0
+      ? [
+          ...[
+            {
+              transNo: '',
+              transactionDate: '',
+              valueDate: '',
+              accountNo: '',
+              accName: 'Forwarded Balance',
+              branchCode: '',
+              branchName: '',
+              previousAmount: '',
+              transactionAmount: '',
+              runningBalance: data?.data[0]?.previousAmount
+                ? Math.abs(data?.data[0]?.previousAmount)
+                : 0
+            }
+          ],
+          ...data?.data
+        ]
+      : [];
+  // console.log(dataArr);
 
   const headingsLedgerReports = [
     {
@@ -97,15 +118,20 @@ const LedgerReportPreview = () => {
       label: 'Dr Amount',
       className: 'w-auto',
       key: 'transactionAmount',
-      render: (value) => (value > 0 ? value : 0)
+      render: (value) => (value > 0 ? amountFormatter(value) : 0)
     },
     {
       label: 'Cr Amount',
       className: 'w-auto',
       key: 'transactionAmount',
-      render: (value) => (value < 0 ? Math.abs(value) : 0)
+      render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
     },
-    { label: 'Balance', className: 'w-auto', key: 'runningBalance' }
+    {
+      label: 'Balance',
+      className: 'w-auto',
+      key: 'runningBalance',
+      render: (value) => amountFormatter(value)
+    }
   ];
 
   const handleExportExcel = () => {
@@ -118,21 +144,16 @@ const LedgerReportPreview = () => {
         'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
-            ? formatter.format(obj?.transactionAmount)
+            ? amountFormatter(obj?.transactionAmount)
             : 0,
         'Cr. Amount':
           obj?.transactionAmount < 0
-            ? formatter.format(Math.abs(obj?.transactionAmount))
+            ? amountFormatter(Math.abs(obj?.transactionAmount))
             : 0,
-        Balance: obj?.runningBalance
+        Balance: amountFormatter(obj?.runningBalance)
       };
     };
-    exportToExcel(
-      data?.data,
-      'Ledger Report',
-      setIsLoading,
-      transformProperties
-    );
+    exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
   };
 
   const tableColumns = [
@@ -202,8 +223,6 @@ const LedgerReportPreview = () => {
     }
   ];
 
-  const dataArr = data?.data || [];
-
   const tableRows = dataArr?.map(
     ({
       transNo,
@@ -219,9 +238,12 @@ const LedgerReportPreview = () => {
       transNo: transNo || '',
       accountNo: accountNo || '',
       accName: accName || '',
-      drAmount: transactionAmount > 0 ? transactionAmount : 0,
-      crAmount: transactionAmount < 0 ? Math.abs(transactionAmount) : 0,
-      runningBalance: runningBalance || ''
+      drAmount: transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
+      crAmount:
+        transactionAmount < 0
+          ? amountFormatter(Math.abs(transactionAmount))
+          : 0,
+      runningBalance: amountFormatter(runningBalance) || ''
     })
   );
 
@@ -267,7 +289,7 @@ const LedgerReportPreview = () => {
             ],
             [
               {
-                text: `Branch Code: ${data?.data[0]?.branchCode || ''}`,
+                text: `Branch Code: ${dataArr[0]?.branchCode || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -280,16 +302,17 @@ const LedgerReportPreview = () => {
               {},
               {},
               {
-                text: `Previous Amount: ${data?.data[0]?.previousAmount || ''}`,
+                text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
                 alignment: 'right',
-                colSpan: 3
+                colSpan: 3,
+                color: '#fff'
               },
               {},
               {}
             ],
             [
               {
-                text: `Branch Name: ${data?.data[0]?.branchName || ''}`,
+                text: `Branch Name: ${dataArr[0]?.branchName || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -412,23 +435,22 @@ const LedgerReportPreview = () => {
 
               <tr className="  ">
                 <td className="p-2  text-start">
-                  Branch Code: {data?.data[0]?.branchCode}
+                  Branch Code: {dataArr[0]?.branchCode}
                 </td>
                 <td className="p-2  text-center ml-2">
                   Account No: {queryParams?.['accountNumber']}{' '}
                 </td>
                 <td className="p-2  text-end">
-                  {' '}
-                  Previous Amount:{' '}
-                  {data?.data[0]?.previousAmount
-                    ? Math.abs(data?.data[0]?.previousAmount)
-                    : 0}
+                  {/* Previous Amount:{' '}
+                  {dataArr[0]?.previousAmount
+                    ? Math.abs(dataArr[0]?.previousAmount)
+                    : 0} */}
                 </td>
               </tr>
 
               <tr className=" ">
                 <td className="p-2  text-start">
-                  Branch Name: {data?.data[0]?.branchName}
+                  Branch Name: {dataArr[0]?.branchName}
                 </td>
                 <td className="p-2  text-center">
                   Account Name: {queryParams?.['accountName'] || ''}
@@ -439,12 +461,12 @@ const LedgerReportPreview = () => {
               </tr>
             </thead>
           </Table>
-          {data?.data?.length > 0 && (
+          {dataArr?.length > 0 && (
             <div>
               <CommonTable
                 isLoading={ledgerDataLoading}
                 headings={headingsLedgerReports}
-                data={data?.data}
+                data={dataArr}
                 page={0}
                 disablePagination={true}
                 size={0}></CommonTable>

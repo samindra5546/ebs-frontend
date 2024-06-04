@@ -8,6 +8,7 @@ import { BsFiletypePdf } from 'react-icons/bs';
 
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
+import amountFormatter from '../../../utils/other-text';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -45,11 +46,11 @@ function transactionDetailsPDF({
     accNo: { text: item?.accountNo, style: 'tableData' },
     accName: { text: item?.chartofAccountAccName, style: 'tableData' },
     drAmount: {
-      text: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+      text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
       style: 'number'
     },
     crAmount: {
-      text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0,
+      text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
       style: 'number'
     },
     accountParticular: item?.accountParticular
@@ -146,7 +147,7 @@ function transactionDetailsPDF({
   // pdfMake.createPdf(documentDefinition).download('Transaction Report');
   pdfMake
     .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-    .download(`Transaction Report`);
+    .download(`Transaction Report ${Date.now()}`);
 }
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
@@ -165,7 +166,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
       }
     );
 
-  const {
+  let {
     transactionNo,
     branchCode,
     branchName,
@@ -181,6 +182,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
     postedDate,
     total
   } = transactionReportDetailsData[0] ?? {};
+  total = amountFormatter(total);
 
   // console.log(transactionDetails?.map((obj) => Object.values(obj)));
   // console.log('d: ', transactionDetails);
@@ -292,7 +294,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                   <th
                     scope="col"
                     className="fs-6 fw-normal text-uppercase py-1">
-                    Remarks/Note
+                    Remarks / Note
                   </th>
                 </tr>
               </thead>
@@ -309,10 +311,14 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                             {item?.chartofAccountAccName ?? 'N/A'}
                           </td>
                           <td className="text-end">
-                            {item?.drCrAmount > 0 ? item?.drCrAmount : 0}
+                            {item?.drCrAmount > 0
+                              ? amountFormatter(item?.drCrAmount)
+                              : 0}
                           </td>
                           <td className="text-end">
-                            {item?.drCrAmount < 0 ? -item?.drCrAmount : 0}
+                            {item?.drCrAmount < 0
+                              ? amountFormatter(-item?.drCrAmount)
+                              : 0}
                           </td>
                           <td className="">
                             {item?.accountParticular ?? 'N/A'}
@@ -330,6 +336,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                 </tr>
               </tbody>
             </Table>
+
             {/* Modal bottom */}
             <Table className={`table-responsive table-bordered`}>
               <thead className="thead-white "></thead>

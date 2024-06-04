@@ -12,6 +12,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
 import toWords from '../../../utils/numberToWordsBD';
+import amountFormatter from '../../../utils/other-text';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -74,12 +75,14 @@ function CreateVoucherReviewPost({
     {
       label: 'Dr. Amount',
       className: 'w-25 text-end',
-      key: 'drAmount'
+      key: 'drAmount',
+      render: (value) => amountFormatter(value)
     },
     {
       label: 'Cr. Amount',
       className: 'w-25 text-end',
-      key: 'crAmount'
+      key: 'crAmount',
+      render: (value) => amountFormatter(value)
     },
     { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
   ];
@@ -173,10 +176,10 @@ function CreateVoucherReviewPost({
                   <td colSpan="2"></td>
                   <td className="text-end">Total Amount</td>
                   <td className="text-end">
-                    {totalDrCrAmount()?.totalDrAmount}
+                    {amountFormatter(totalDrCrAmount()?.totalDrAmount)}
                   </td>
                   <td className="text-end">
-                    {totalDrCrAmount()?.totalCrAmount}
+                    {amountFormatter(totalDrCrAmount()?.totalCrAmount)}
                   </td>
                 </tr>
               </CommonTable>
