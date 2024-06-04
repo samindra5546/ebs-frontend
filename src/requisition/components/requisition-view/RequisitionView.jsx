@@ -19,6 +19,7 @@ import styles from './itemDescription.module.css';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../helpers/vfs_fonts';
 import getDefinition from '../../helpers/pdfDocumentDefinition';
+import amountFormatter from '../../../accounting/utils/other-text';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -79,6 +80,7 @@ function RequisitionView({
     }
   );
 
+  console.log('Selected Requisition Details----', selectedRequisitionDetails);
   const convertToString = (data) => {
     const concatenatedLabels = data?.reduce(
       (accumulator, currentValue, index) => {
@@ -503,9 +505,11 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(
-                              `requisitionDetails.${index}.unitPrice`
-                            )?.toFixed(2)}
+                            {amountFormatter(
+                              getValues(
+                                `requisitionDetails.${index}.unitPrice`
+                              )?.toFixed(2)
+                            )}
                           </div>
                         </td>
 
@@ -532,9 +536,11 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(
-                              `requisitionDetails.${index}.amount`
-                            )?.toFixed(2)}
+                            {amountFormatter(
+                              getValues(
+                                `requisitionDetails.${index}.amount`
+                              )?.toFixed(2)
+                            )}
                           </div>
                         </td>
 

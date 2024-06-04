@@ -1,3 +1,4 @@
+import amountFormatter from '../../accounting/utils/other-text';
 import {
   formatDateWithTime12H,
   formatDatewithMonth
@@ -130,7 +131,7 @@ const getDefinition = (apiData) => {
         },
         {},
         {
-          text: amount ?? '',
+          text: amount ? amountFormatter(amount) : '',
           colSpan: 2,
           alignment: 'right'
         },
@@ -595,7 +596,7 @@ const getDefinition = (apiData) => {
                   {},
                   {},
                   {
-                    text: getTotalAmount(dataArr) ?? '',
+                    text: amountFormatter(getTotalAmount(dataArr)) ?? '',
                     colSpan: 2,
                     alignment: 'right'
                   },
@@ -801,13 +802,13 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             },
             { text: unit ?? '', colSpan: 1 },
             {
-              text: unitPrice ?? '',
+              text: unitPrice ? amountFormatter(unitPrice) : '',
               colSpan: 2,
               alignment: 'right'
             },
             {},
             {
-              text: amount ?? '',
+              text: amount ? amountFormatter(amount) : '',
               colSpan: 2,
               alignment: 'right'
             },
@@ -1195,7 +1196,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                       {},
                       {},
                       {
-                        text: getTotalAmount(dataArr) ?? '',
+                        text: amountFormatter(getTotalAmount(dataArr)) ?? '',
                         colSpan: 2,
                         alignment: 'right'
                       },

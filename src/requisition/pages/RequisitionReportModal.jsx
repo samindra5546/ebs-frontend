@@ -7,6 +7,7 @@ import { dateFormatter } from '../../utilities/dateFormatter';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
+import amountFormatter from '../../accounting/utils/other-text';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -144,7 +145,7 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                 </td>
                 <td className="p-2 ">
                   <span className="fw-bolder">Total Amount :</span>{' '}
-                  {item.totalAmount}
+                  {amountFormatter(item.totalAmount)}
                 </td>
               </tr>
             </thead>
@@ -190,7 +191,7 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                     <span> {req?.unit ?? ''}</span>{' '}
                   </td>
                   <td className="p-2">
-                    <span> {req?.unitPrice ?? ''}</span>{' '}
+                    <span> {amountFormatter(req?.unitPrice) ?? ''}</span>{' '}
                   </td>
                 </tr>
               ))}
