@@ -11,8 +11,9 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-import TableNoDataFound from '../../components/common/TableNoDataFound';
-import TableDataLoader from '../../components/common/TableDataLoader';
+// import TableNoDataFound from '../../components/common/TableNoDataFound';
+// import TableDataLoader from '../../components/common/TableDataLoader';
+import amountFormatter from '../../utils/other-text';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
@@ -33,11 +34,6 @@ pdfMake.fonts = {
     bold: 'poppinsBold'
   }
 };
-
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
 
 const { REPORT_TITLE_TXT, TRAILBALANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -91,7 +87,7 @@ const TrailBalanceReportPreview = () => {
                   item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item?.parentAccountBalance > 0
-                  ? formatter.format(item.parentAccountBalance)
+                  ? amountFormatter(item.parentAccountBalance)
                   : 0}
               </td>
               <td
@@ -99,7 +95,7 @@ const TrailBalanceReportPreview = () => {
                   item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item.parentAccountBalance < 0
-                  ? formatter.format(Math.abs(item.parentAccountBalance))
+                  ? amountFormatter(Math.abs(item.parentAccountBalance))
                   : 0}
               </td>
             </tr>
@@ -117,11 +113,11 @@ const TrailBalanceReportPreview = () => {
         'Account Name': obj?.accountName,
         'Dr. Amount':
           obj?.parentAccountBalance > 0
-            ? formatter.format(obj?.parentAccountBalance)
+            ? amountFormatter(obj?.parentAccountBalance)
             : 0,
         'Cr. Amount':
           obj?.parentAccountBalance < 0
-            ? formatter.format(Math.abs(obj?.parentAccountBalance))
+            ? amountFormatter(Math.abs(obj?.parentAccountBalance))
             : 0
       };
     };
@@ -187,10 +183,10 @@ const TrailBalanceReportPreview = () => {
   //   ({ accountName, accountNo, parentAccountBalance }) => ({
   //     accountInfo: accountName ? `${accountName} (${accountNo})` : '',
   //     drAmount:
-  //       parentAccountBalance > 0 ? formatter.format(parentAccountBalance) : 0,
+  //       parentAccountBalance > 0 ? amountFormatter(parentAccountBalance) : 0,
   //     crAmount:
   //       parentAccountBalance < 0
-  //         ? formatter.format(Math.abs(parentAccountBalance))
+  //         ? amountFormatter(Math.abs(parentAccountBalance))
   //         : 0
   //   })
   // );
@@ -213,7 +209,7 @@ const TrailBalanceReportPreview = () => {
   //       {
   //         text:
   //           parentAccountBalance > 0
-  //             ? formatter.format(parentAccountBalance)
+  //             ? amountFormatter(parentAccountBalance)
   //             : 0,
   //         bold: isParent.toUpperCase() === 'P' ? true : false,
   //         alignment: 'right',
@@ -222,7 +218,7 @@ const TrailBalanceReportPreview = () => {
   //       {
   //         text:
   //           parentAccountBalance < 0
-  //             ? formatter.format(Math.abs(parentAccountBalance))
+  //             ? amountFormatter(Math.abs(parentAccountBalance))
   //             : 0,
   //         bold: isParent.toUpperCase() === 'P' ? true : false,
   //         alignment: 'right',
@@ -257,7 +253,7 @@ const TrailBalanceReportPreview = () => {
           {
             text:
               parentAccountBalance > 0
-                ? formatter.format(parentAccountBalance)
+                ? amountFormatter(parentAccountBalance)
                 : 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
@@ -266,7 +262,7 @@ const TrailBalanceReportPreview = () => {
           {
             text:
               parentAccountBalance < 0
-                ? formatter.format(Math.abs(parentAccountBalance))
+                ? amountFormatter(Math.abs(parentAccountBalance))
                 : 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
@@ -407,7 +403,7 @@ const TrailBalanceReportPreview = () => {
         // enableColumnFilter: true
         // filterFn: filterByColumn
         cell: (info) =>
-          info.getValue() > 0 ? formatter.format(info.getValue()) : 0
+          info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
       },
       {
         id: 'crAmount',
@@ -415,7 +411,7 @@ const TrailBalanceReportPreview = () => {
         header: () => 'Cr. Amount',
         // filterFn: filterByColumn
         cell: (info) =>
-          info.getValue() < 0 ? formatter.format(Math.abs(info.getValue())) : 0
+          info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
       }
     ],
     []
@@ -494,10 +490,10 @@ const TrailBalanceReportPreview = () => {
                     Total Amount
                   </td>
                   <td className="p-2 text-end fw-bold">
-                    {formatter.format(data?.data?.drAmmount ?? 0)}
+                    {amountFormatter(data?.data?.drAmmount ?? 0)}
                   </td>
                   <td className="p-2 text-end fw-bold">
-                    {formatter.format(data?.data?.crAmmount ?? 0)}
+                    {amountFormatter(data?.data?.crAmmount ?? 0)}
                   </td>
                 </tr>
               )}
@@ -520,13 +516,13 @@ const TrailBalanceReportPreview = () => {
               </tr>
             </thead>
           </Table>
-          
+
           <ReportCustomTreeTable
             columns={columns}
             data={tableData}
             totalCr={totalCr}
             totalDr={totalDr}
-            summaryText= 'Total Amount'
+            summaryText="Total Amount"
           />
         </div>
       </div>

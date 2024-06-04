@@ -35,6 +35,7 @@ import {
   notifySuccess
 } from '../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import amountFormatter from '../../accounting/utils/other-text';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -420,7 +421,6 @@ function RequisitionDashboard() {
             }
           }
         );
-
         const modifiedApproversAndNotify = {
           ...item,
           notifyTo: convertToString(_selectedNotifyList),
@@ -477,7 +477,12 @@ function RequisitionDashboard() {
     //   key: 'requisitionApproverRemarks',
     //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
     // },
-    { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
+    {
+      label: 'In Amount',
+      className: 'text-end',
+      key: 'totalAmount',
+      render: (value) => amountFormatter(value)
+    },
     { label: 'Priority', className: '', key: 'priorityName' },
     {
       label: 'Status',

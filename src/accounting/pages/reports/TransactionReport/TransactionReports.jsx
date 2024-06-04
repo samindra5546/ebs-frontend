@@ -15,6 +15,7 @@ import {
   dateFormatter,
   getCurrentDate
 } from '../../../../utilities/dateFormatter';
+import amountFormatter from '../../../utils/other-text';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -82,11 +83,11 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           accNo: { text: item?.accountNo, style: 'tableData' },
           accName: { text: item?.chartofAccountAccName, style: 'tableData' },
           drAmount: {
-            text: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
             style: 'number'
           },
           crAmount: {
-            text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0,
+            text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
             style: 'number'
           },
           accountParticular: item?.accountParticular
@@ -162,7 +163,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
   pdfMake
     .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-    .download(`Transaction Master Details Report`);
+    .download(`Transaction Master Details Report_${Date.now()}`);
 
   // pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
   // .download(`Transaction Master Details Report`);

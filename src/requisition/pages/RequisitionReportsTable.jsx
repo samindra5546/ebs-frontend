@@ -4,6 +4,7 @@ import { FaEye } from 'react-icons/fa';
 import { formatDateWithTime12H } from '../../utilities/dateFormatter';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import st from './common.module.css';
+import amountFormatter from '../../accounting/utils/other-text';
 
 const RequisitionReportsTable = ({
   data,
@@ -49,25 +50,30 @@ const RequisitionReportsTable = ({
       label: 'In Amount',
       className: '',
       key: 'requisitionDetails',
-      render: (value) => value[0]?.amount
+      render: (value) => amountFormatter(value[0]?.amount || '')
     },
     { label: 'Priority', className: '', key: 'priorityName' },
-    { label: 'Status', className: '', key: 'statusName', render: (_, item) => {
-      return (
-        <div
-          className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
-          // style={{
-          //   cursor: 'pointer'
-          // }}
-          // onClick={() => {
-          //   setApproversListModal(true);
-          //   setApprovers(item?.requisitionApproverRemarks);
-          // }}
+    {
+      label: 'Status',
+      className: '',
+      key: 'statusName',
+      render: (_, item) => {
+        return (
+          <div
+            className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
+            // style={{
+            //   cursor: 'pointer'
+            // }}
+            // onClick={() => {
+            //   setApproversListModal(true);
+            //   setApprovers(item?.requisitionApproverRemarks);
+            // }}
           >
-          {item?.statusName ?? 'N/A'}
-        </div>
-      );
-    } }
+            {item?.statusName ?? 'N/A'}
+          </div>
+        );
+      }
+    }
   ];
   // actions
   const tableactionIcons = [

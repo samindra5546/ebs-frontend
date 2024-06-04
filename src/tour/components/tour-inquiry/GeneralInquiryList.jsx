@@ -1,9 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { PACKAGE_BOOKING } from '../../constants/constants';
 import * as yup from 'yup';
-import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 import {
   useGetQuery,
   usePatchMutation,
@@ -14,21 +12,25 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  TableCellLargeText
+  TableCellLargeText,
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
-  const [generalInquiryId, setGeneralInquiryId] = useState(null);
+  // const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
@@ -52,6 +54,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     startDate: null,
     endDate: null
   };
+
   //decline mutate
   const { mutate: generalInquiryDeclineMutate } = usePatchMutation(
     `tourInquiries/decline`,
@@ -59,7 +62,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       onSuccess: () => {
         Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
         refetchGeneralInquiryList();
-        setGeneralInquiryId(null);
+        // setGeneralInquiryId(null);
       }
     }
   );
@@ -67,7 +70,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setGeneralInquiryId(tourInquiryId);
+          // setGeneralInquiryId(tourInquiryId);
           generalInquiryDeclineMutate({ id: tourInquiryId });
         }
       });
@@ -293,70 +296,109 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       </>
     ) : null;
   };
-  const columnsData = [
-    { key: 'inquiryNumber', header: () => <span>Inquiry ID</span> },
-    {
-      key: 'tagIdentifier',
-      header: () => <span>Personal Info</span>,
-      accessorFn: (row) => `${row?.name} ${row?.email}`,
 
+  const columnsData = [
+    {
+      id: 'inquiryNumber',
+      header: () => <span>Inquiry ID</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.inquiryNumber}</div>;
+      }
+    },
+    {
+      id: 'tagIdentifier',
+      header: () => <span>Personal Info</span>,
+      accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
-            <span className="class-for-name">{row.original.name}</span>
+            <span
+              className="class-for-name text-break"
+              style={{ whiteSpace: 'pre-line' }}>
+              {row.original.name}
+            </span>
             <span
               className="class-for-description"
               style={{ color: '#999999' }}>
               {row.original.email}
+            </span>
+            <span
+              className="class-for-description"
+              style={{ color: '#999999' }}>
+              {row.original.mobileNumber}
             </span>
           </div>
         );
       }
     },
     {
-      key: 'dateOfInquiry',
-      header: () => <span>Date of Inquiry</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
+      id: 'dateOf Inquiry',
+      header: () => <span>Inquiry Date/Preferred Date</span>,
+      accessorFn: (data) =>
+        `${dateFormatter(data?.dateOfInquiry)} ${dateFormatter(data?.preferredJourneyDate)}`,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Inquiry Date">
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{row.original.dateOfInquiry}</span>
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Preferred Journey Date">
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-solid text-warning fa-person-walking-luggage"></i>
+
+                  <span>{row.original.preferredJourneyDate}</span>
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
     },
-    { key: 'mobileNumber', header: () => <span>Mobile</span> },
-    { key: 'inquiryLocation', header: () => <span>Destination</span> },
-    { key: 'customerLocation', header: () => <span>Leaving From</span> },
-    //
     {
-      key: 'preferredJourneyDate',
-      header: () => <span>Preferred Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
+      id: 'inquiryLocation',
+      header: () => <span>Destination</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.inquiryLocation}</div>;
+      }
     },
     {
-      key: 'nextReminderDate',
+      id: 'customerLocation',
+      header: () => <span>Leaving From</span>,
+      cell: ({ row }) => {
+        return <div className="">{row.original.customerLocation}</div>;
+      }
+    },
+    {
+      id: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
+      accessorFn: (data) => dateFormatter(data?.nextReminderDate),
+      cell: ({ row }) => (
+        <WithToolTip text="Next Reminder Date">
+          <div className="d-flex gap-2 align-items-center">
+            {row.original.nextReminderDate && (
+              <i className="fa-regular fa-calendar text-secondary"></i>
+            )}
+
+            <span>{row.original.nextReminderDate}</span>
+          </div>
+        </WithToolTip>
       )
     },
     {
-      key: 'requirement',
+      id: 'requirement',
       header: () => <span>Requirement</span>,
-      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
+      cell: ({ row }) => (
+        <TableCellLargeText cellValue={row.original.requirement} />
+      )
     },
     {
-      key: 'customerTypes',
+      id: ' customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -367,23 +409,25 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      key: 'inquiryStatus',
-      header: () => <span>Status</span>,
+      id: 'inquiry Status',
+      header: () => <span className="d-block text-center ">Status</span>,
       cell: ({ row }) => {
         return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {statusMapping[row.original.inquiryStatus]}
+          <div className="d-flex gap-2">
+            <WithToolTip text="Status">
+              <span
+                className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : 'info'}`}>
+                {statusMapping[row.original.inquiryStatus]}
+              </span>
+            </WithToolTip>
           </div>
         );
       }
     },
-
     {
-      key: 'id',
+      id: 'id',
       header: () => <span>Action</span>,
-      cell: ({ row }) => (
-        <div style={{ padding: '5px' }}>{generalInquiryActionFn(row)}</div>
-      )
+      cell: ({ row }) => generalInquiryActionFn(row)
     }
   ];
 
