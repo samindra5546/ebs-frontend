@@ -66,6 +66,30 @@ const LedgerReportPreview = () => {
     Boolean(Object.values(queryParams).length)
   );
 
+  const dataArr =
+    data?.data?.length > 0
+      ? [
+          ...[
+            {
+              transNo: '',
+              transactionDate: '',
+              valueDate: '',
+              accountNo: '',
+              accName: 'Forwarded Balance',
+              branchCode: '',
+              branchName: '',
+              previousAmount: '',
+              transactionAmount: '',
+              runningBalance: data?.data[0]?.previousAmount
+                ? Math.abs(data?.data[0]?.previousAmount)
+                : 0
+            }
+          ],
+          ...data?.data
+        ]
+      : [];
+  // console.log(dataArr);
+
   const headingsLedgerReports = [
     {
       label: 'TXN Date',
@@ -126,15 +150,10 @@ const LedgerReportPreview = () => {
           obj?.transactionAmount < 0
             ? amountFormatter(Math.abs(obj?.transactionAmount))
             : 0,
-        Balance: obj?.runningBalance
+        Balance: amountFormatter(obj?.runningBalance)
       };
     };
-    exportToExcel(
-      data?.data,
-      'Ledger Report',
-      setIsLoading,
-      transformProperties
-    );
+    exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
   };
 
   const tableColumns = [
@@ -204,8 +223,6 @@ const LedgerReportPreview = () => {
     }
   ];
 
-  const dataArr = data?.data || [];
-
   const tableRows = dataArr?.map(
     ({
       transNo,
@@ -272,7 +289,7 @@ const LedgerReportPreview = () => {
             ],
             [
               {
-                text: `Branch Code: ${data?.data[0]?.branchCode || ''}`,
+                text: `Branch Code: ${dataArr[0]?.branchCode || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -285,16 +302,17 @@ const LedgerReportPreview = () => {
               {},
               {},
               {
-                text: `Previous Amount: ${data?.data[0]?.previousAmount || ''}`,
+                text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
                 alignment: 'right',
-                colSpan: 3
+                colSpan: 3,
+                color: '#fff'
               },
               {},
               {}
             ],
             [
               {
-                text: `Branch Name: ${data?.data[0]?.branchName || ''}`,
+                text: `Branch Name: ${dataArr[0]?.branchName || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -417,23 +435,22 @@ const LedgerReportPreview = () => {
 
               <tr className="  ">
                 <td className="p-2  text-start">
-                  Branch Code: {data?.data[0]?.branchCode}
+                  Branch Code: {dataArr[0]?.branchCode}
                 </td>
                 <td className="p-2  text-center ml-2">
                   Account No: {queryParams?.['accountNumber']}{' '}
                 </td>
                 <td className="p-2  text-end">
-                  {' '}
-                  Previous Amount:{' '}
-                  {data?.data[0]?.previousAmount
-                    ? Math.abs(data?.data[0]?.previousAmount)
-                    : 0}
+                  {/* Previous Amount:{' '}
+                  {dataArr[0]?.previousAmount
+                    ? Math.abs(dataArr[0]?.previousAmount)
+                    : 0} */}
                 </td>
               </tr>
 
               <tr className=" ">
                 <td className="p-2  text-start">
-                  Branch Name: {data?.data[0]?.branchName}
+                  Branch Name: {dataArr[0]?.branchName}
                 </td>
                 <td className="p-2  text-center">
                   Account Name: {queryParams?.['accountName'] || ''}
@@ -444,12 +461,12 @@ const LedgerReportPreview = () => {
               </tr>
             </thead>
           </Table>
-          {data?.data?.length > 0 && (
+          {dataArr?.length > 0 && (
             <div>
               <CommonTable
                 isLoading={ledgerDataLoading}
                 headings={headingsLedgerReports}
-                data={data?.data}
+                data={dataArr}
                 page={0}
                 disablePagination={true}
                 size={0}></CommonTable>
