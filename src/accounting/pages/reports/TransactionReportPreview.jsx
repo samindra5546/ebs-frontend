@@ -14,11 +14,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import TableDataLoader from '../../components/common/TableDataLoader';
-
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
+import amountFormatter from '../../utils/other-text';
 
 const { REPORT_TITLE_TXT, TRANSACTION_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -53,13 +49,9 @@ const TransactionReportPreview = () => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.chartofAccountAccName,
         'Dr. Amount':
-          obj?.drCrAmount > 0
-            ? formatter.format(obj?.drCrAmount)
-            : formatter.format(0),
+          obj?.drCrAmount > 0 ? amountFormatter(obj?.drCrAmount) : 0,
         'Cr. Amount':
-          obj?.drCrAmount < 0
-            ? formatter.format(Math.abs(obj?.drCrAmount))
-            : formatter.format(0),
+          obj?.drCrAmount < 0 ? amountFormatter(Math.abs(obj?.drCrAmount)) : 0,
         'Account Particular': obj?.accountParticular,
         'Branch Name': obj?.branchName,
         'Branch Code': obj?.branchCode,
@@ -172,9 +164,7 @@ const TransactionReportPreview = () => {
             </Table>
           )}
 
-          {(!transactionDataLoading &&
-            (data?.data?.length > 0)) &&
-
+          {!transactionDataLoading && data?.data?.length > 0 && (
             <Fragment>
               <Table className={`table-hover table-responsive`}>
                 <thead className="thead-white "></thead>
@@ -195,17 +185,16 @@ const TransactionReportPreview = () => {
               </Table>
 
               {data?.data?.map((voucher, index) => {
-              const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
-                voucher?.transactionDetails
-              );
+                const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
+                  voucher?.transactionDetails
+                );
 
                 return (
                   <div
                     key={index}
                     className={`
                       ${queryParams?.pageWiseVoucher ? 'afterClass' : ''} border border-2 mb-5
-                      `
-                    }>
+                      `}>
                     <Table className={`table-hover table-responsive`}>
                       <thead className="thead-white "></thead>
                       <thead>
@@ -254,7 +243,7 @@ const TransactionReportPreview = () => {
                             {voucher?.genParticular ?? 'N/A'}
                           </td>
                         </tr>
-                        
+
                         <tr>
                           <td className="p-2">
                             Posting Status :{' '}
@@ -280,38 +269,34 @@ const TransactionReportPreview = () => {
                     </Table>
                   </div>
                 );
-            }
-
-            )}
+              })}
             </Fragment>
-          }
+          )}
 
-          {(!transactionDataLoading && !(data?.data?.length > 0)) &&
-            (
-              <Table className=" table-hover table-responsive">
-                <thead className="thead-white "></thead>
-                <thead>
-                  <tr className="fs-4 fw-bold text-center">
-                    <td colSpan={3} className="text-center">
-                      Transaction Report
-                    </td>
-                  </tr>
+          {!transactionDataLoading && !(data?.data?.length > 0) && (
+            <Table className=" table-hover table-responsive">
+              <thead className="thead-white "></thead>
+              <thead>
+                <tr className="fs-4 fw-bold text-center">
+                  <td colSpan={3} className="text-center">
+                    Transaction Report
+                  </td>
+                </tr>
 
-                  <tr className="fs-4 fw-bold text-center">
-                    <td colSpan={3} className="text-center">
-                      {dateFormatter(queryParams?.fromDate)}
-                      &emsp; To &emsp;
-                      {dateFormatter(queryParams?.toDate)}
-                    </td>
-                  </tr>
-                </thead>
+                <tr className="fs-4 fw-bold text-center">
+                  <td colSpan={3} className="text-center">
+                    {dateFormatter(queryParams?.fromDate)}
+                    &emsp; To &emsp;
+                    {dateFormatter(queryParams?.toDate)}
+                  </td>
+                </tr>
+              </thead>
 
-                <tbody>
-                  <TableNoDataFound />
-                </tbody>
-              </Table>
-            )
-          }
+              <tbody>
+                <TableNoDataFound />
+              </tbody>
+            </Table>
+          )}
         </div>
       </div>
     </div>
@@ -319,3 +304,4 @@ const TransactionReportPreview = () => {
 };
 
 export default TransactionReportPreview;
+

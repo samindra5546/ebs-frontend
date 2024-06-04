@@ -5,7 +5,10 @@ export const INVALID_TRANSACTION_NUMBER_TEXT =
   'Transaction Number is not valid.';
 
 const amountFormatter = (amt) => {
-  return new Intl.NumberFormat('en-IN').format(amt);
+  return new Intl.NumberFormat('en-IN', {
+    style: 'decimal',
+    currency: 'BDT'
+  }).format(amt);
 };
 
 export default amountFormatter;
