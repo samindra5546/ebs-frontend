@@ -14,12 +14,12 @@ import formatDate from '../../../accounting/utils/formatDate';
 import { BsFiletypePdf } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import styles from './itemDescription.module.css';
+import amountFormatter from '../../../accounting/utils/other-text';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../helpers/vfs_fonts';
 import getDefinition from '../../helpers/pdfDocumentDefinition';
-import amountFormatter from '../../../accounting/utils/other-text';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -577,11 +577,11 @@ function RequisitionView({
                     <td>
                       <CommonInputFields
                         errors={errors}
-                        type={'number'}
+                        type={'text'}
                         name={`totalAmount`}
                         control={control}
                         disabled={true}
-                        value={getTotalAmount()?.toFixed(2)}
+                        value={amountFormatter(getTotalAmount()?.toFixed(2))}
                       />
                     </td>
 

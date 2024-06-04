@@ -125,7 +125,7 @@ const getDefinition = (apiData) => {
         },
         { text: unit ?? '', colSpan: 1 },
         {
-          text: unitPrice ?? '',
+          text: amountFormatter(unitPrice) ?? '',
           colSpan: 2,
           alignment: 'right'
         },

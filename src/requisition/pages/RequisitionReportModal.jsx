@@ -144,35 +144,44 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                   {item.department ?? ''}
                 </td>
                 <td className="p-2 ">
-                  <span className="fw-bolder">Total Amount :</span>{' '}
+                  <span className="fw-bolder">Grand Total :</span>{' '}
                   {amountFormatter(item.totalAmount)}
                 </td>
               </tr>
             </thead>
-          </Table>{' '}
+          </Table>
+
           {item?.requisitionDetails?.length > 0 && (
             <Table className={`table-responsive table-bordered`}>
               <thead>
-                <h5 className="p-2">#Requistion Items</h5>
-
+                <tr>
+                  <th colSpan={6}>
+                    <h5 className="p-2">#Requisition Items</h5>
+                  </th>
+                </tr>
+              </thead>
+              <thead>
                 <tr className="bg-primary">
-                  <td className="p-2">
+                  <th className="p-2" style={{ width: '5%' }}>
                     <span className="text-white fw-bolder">SL </span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">
                       Item Description
                     </span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">Quantity</span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">Unit</span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">Unit Price</span>{' '}
-                  </td>
+                  </th>
+                  <th className="p-2">
+                    <span className="text-white fw-bolder">Total Price</span>{' '}
+                  </th>
                 </tr>
               </thead>
 
@@ -192,6 +201,13 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                   </td>
                   <td className="p-2">
                     <span> {amountFormatter(req?.unitPrice) ?? ''}</span>{' '}
+                  </td>
+                  <td className="p-2">
+                    <span>
+                      {amountFormatter(
+                        Number(req?.quantity) * Number(req?.unitPrice)
+                      ) ?? ''}
+                    </span>
                   </td>
                 </tr>
               ))}

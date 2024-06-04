@@ -50,7 +50,7 @@ const RequisitionReportsTable = ({
       label: 'In Amount',
       className: '',
       key: 'requisitionDetails',
-      render: (value) => amountFormatter(value[0]?.amount)
+      render: (value) => amountFormatter(value[0]?.amount || '')
     },
     { label: 'Priority', className: '', key: 'priorityName' },
     {
