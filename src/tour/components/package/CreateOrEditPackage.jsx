@@ -192,6 +192,7 @@ const CreateOrEditPackage = () => {
                 itineraryElementId: item?.itineraryElement?.id,
                 itineraryContents: item?.itineraryContents?.map((item) => ({
                   ...item,
+                  isActive: true,
                   file: item?.path
                 }))
               };

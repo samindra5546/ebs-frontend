@@ -8,6 +8,7 @@ import { ImageItem } from './ImageItem';
 function PackageImageTable({
   isEditMode,
   control,
+  register,
   setValue,
   name = 'image',
   trigger = () => {},
@@ -53,6 +54,7 @@ function PackageImageTable({
               key={item.id}
               name={name}
               control={control}
+              register={register}
               index={index}
               handleRemove={handleRemove}
               append={append}
