@@ -70,6 +70,9 @@ export const schema = yup.object().shape({
     .string()
     .max(100, 'Processing time cannot be larger than 100 character')
     .required('Processing time is required'),
+  disclaimer: yup
+    .string()
+    .max(100, 'Disclaimer cannot be larger than 100 character'),
   salesChannel: yup.number().required('Sales channel is required'),
 
   visaFeePerPerson: yup

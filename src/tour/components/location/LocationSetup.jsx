@@ -47,13 +47,7 @@ export const LocationSetup = () => {
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
     usePutFormData({
-      apiEndPoint: `/locations/${locationSetupId}`,
-      options: {
-        onSuccess: (res) => {
-
-          console.log({res})
-        }
-      }
+      apiEndPoint: `/locations/${locationSetupId}`
     });
 
   const { data: tagIdentifierResponse, refetch } = useGetQuery(
@@ -305,6 +299,7 @@ export const LocationSetup = () => {
     }
   };
 
+
   useEffect(() => {
     if (state) {
       updateHandler(state);
@@ -326,7 +321,9 @@ export const LocationSetup = () => {
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
 
-    if (fields.length === 0) {
+   
+
+    if (state ? state.pointsOfInterests.length === 0 : fields.length === 0) {
       append({
         poiName: '',
         description: '',

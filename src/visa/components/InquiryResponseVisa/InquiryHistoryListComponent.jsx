@@ -21,7 +21,6 @@ const InquiryHistoryListComponent = ({
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
   const [mailData, setMailData] = useState({});
 
-
   // get inquiry response email body info
   const {
     isLoading: inquiryResponseEmailLoading,
@@ -52,7 +51,6 @@ const InquiryHistoryListComponent = ({
     setValue('inquiryStatus', data?.inquiryStatus);
     setValue('visaServiceInquiryId', data?.visaServiceInquiryId);
   };
-
 
   const responseListFunc = (row) => {
     {
@@ -98,10 +96,10 @@ const InquiryHistoryListComponent = ({
     {
       key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
-      cell: (p) => (
+      cell: ({ row }) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
+            {dateFormatter(row.original.nextReminderDate)}
           </div>
         </>
       )
