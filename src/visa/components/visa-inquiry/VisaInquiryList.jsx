@@ -397,7 +397,7 @@ const VisaInquiryList = () => {
               }>
               <div className="d-flex gap-2 align-items-center">
                 <i className="fa-regular fa-calendar text-secondary"></i>
-                <span>{row.original.dateOfInquiry}</span>
+                <span>{row.original.nextReminderDate}</span>
               </div>
             </OverlayTrigger>
           </div>
