@@ -32,6 +32,8 @@ import {
   statusMapping
 } from '../common/CommonTypes';
 import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
+import { Modal } from 'react-bootstrap';
+import { IoIosCloseCircleOutline } from 'react-icons/io';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -40,6 +42,8 @@ const TourPackageInquiryListComponent = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const {
     page: page,
@@ -458,9 +462,21 @@ const TourPackageInquiryListComponent = () => {
     {
       id: 'requirement',
       header: () => <span>Requirement</span>,
-      cell: ({ row }) => {
-        return <div>{row.original.requirement}</div>;
-      }
+      cell: ({ row }) => (
+        <div>
+          {row?.original.requirement.length > 0 && (
+            <i
+              style={{
+                cursor: 'pointer'
+              }}
+              onClick={() => {
+                setShowModal(true);
+                setModalData(row?.original.requirement);
+              }}
+              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+          )}
+        </div>
+      )
     },
     {
       id: 'customerTypes',
@@ -503,6 +519,36 @@ const TourPackageInquiryListComponent = () => {
 
   return (
     <Fragment>
+      <Modal
+        show={showModal}
+        size="lg"
+        data
+        onEscapeKeyDown={() => setShowModal(false)}>
+        <Modal.Header>
+          <Modal.Title>Requirement</Modal.Title>
+          <IoIosCloseCircleOutline
+            onClick={() => setShowModal(false)}
+            style={{
+              width: '32px',
+              height: '32px',
+              color: 'red',
+              cursor: 'pointer'
+            }}
+          />
+        </Modal.Header>
+        <Modal.Body
+          className="modal-body-scrollable "
+          style={{
+            maxHeight: 'calc(100vh - 200px)',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            width: '100%',
+            whiteSpace: 'normal',
+            wordWrap: 'break-word'
+          }}>
+          <div className="border border-2 rounded-3 p-2">{modalData}</div>
+        </Modal.Body>
+      </Modal>
       <PageTitle
         activeMenu={
           !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`

@@ -12,7 +12,6 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  TableCellLargeText,
   WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -27,12 +26,16 @@ import {
   statusMapping
 } from '../common/CommonTypes';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
+import { Modal } from 'react-bootstrap';
+import { IoIosCloseCircleOutline } from 'react-icons/io';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
   // const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState('');
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
@@ -394,7 +397,19 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       id: 'requirement',
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
-        <TableCellLargeText cellValue={row.original.requirement} />
+        <div>
+          {row?.original.requirement.length > 0 && (
+            <i
+              style={{
+                cursor: 'pointer'
+              }}
+              onClick={() => {
+                setShowModal(true);
+                setModalData(row?.original.requirement);
+              }}
+              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+          )}
+        </div>
       )
     },
     {
@@ -435,6 +450,36 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   return (
     <Fragment>
+      <Modal
+        show={showModal}
+        size="lg"
+        data
+        onEscapeKeyDown={() => setShowModal(false)}>
+        <Modal.Header>
+          <Modal.Title>Requirement</Modal.Title>
+          <IoIosCloseCircleOutline
+            onClick={() => setShowModal(false)}
+            style={{
+              width: '32px',
+              height: '32px',
+              color: 'red',
+              cursor: 'pointer'
+            }}
+          />
+        </Modal.Header>
+        <Modal.Body
+          className="modal-body-scrollable "
+          style={{
+            maxHeight: 'calc(100vh - 200px)',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            width: '100%',
+            whiteSpace: 'normal',
+            wordWrap: 'break-word'
+          }}>
+          <div className="border border-2 rounded-3 p-2">{modalData}</div>
+        </Modal.Body>
+      </Modal>
       <CustomTable
         isLoading={generalInquiriesLoading}
         columns={generalInquiryColumn}
