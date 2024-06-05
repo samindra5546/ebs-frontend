@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 
 const MenuActionPermissionPage = () => {
   const [moduleId, setModuleId] = useState('');
@@ -63,7 +63,7 @@ const MenuActionPermissionPage = () => {
             id: yup.number().notRequired(),
             menuId: yup.number().notRequired(),
             name: yup.string().notRequired(),
-            apiPath: yup.string().notRequired()
+            apiRoute: yup.string().notRequired()
           })
         )
       })
