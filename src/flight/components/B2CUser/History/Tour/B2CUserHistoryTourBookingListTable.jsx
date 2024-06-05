@@ -12,10 +12,11 @@ import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import B2CUserHistoryFlight from '../Flight/B2CUserHistoryFlight';
+import { useGetQuery } from '../../../../../shared/api/Mutations';
 
 const ServiceID = 4;
 
-export default function B2CUserHistoryTourBookingListTable() {
+export default function B2CUserHistoryTourBookingListTable({ email }) {
   const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
@@ -27,6 +28,22 @@ export default function B2CUserHistoryTourBookingListTable() {
     setOpen(false);
     setBookingId(null);
   };
+
+  //   const { data: allBookings } = useGetQuery(
+  //     [`stateorProvince + ${countryId}`],
+  //     `/tourBookings/userWiseBooking`,
+  //     {
+  //       // enabled: !!countryId || !!state?.countryId
+  //       // select: (data) =>
+  //       //   data?.map((item) => ({
+  //       //     label: item?.name,
+  //       //     value: item?.id
+  //       //   }))
+  //     },
+  //     {
+  //       countryId: countryWatch
+  //     }
+  //   );
 
   const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
     useQuery([

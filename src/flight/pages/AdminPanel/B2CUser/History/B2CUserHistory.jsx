@@ -1,7 +1,7 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
@@ -22,9 +22,8 @@ export default function B2CUserHistory() {
   //#region defination
   const [currentTabId, setCurretTabId] = useState(1);
   const navigate = useNavigate();
-
+  const { state } = useLocation();
   const { id: userId } = useParams();
-
   const { setPage } = useUrlPagination();
 
   const serviceList = {
@@ -126,7 +125,7 @@ export default function B2CUserHistory() {
             activeKey={currentTabId}
             onSelect={(key) => {
               setCurretTabId(key);
-              setFirstPage();
+              // setFirstPage();
             }}>
             {serviceListForMap.map(([serviceId, service]) => {
               return (
@@ -148,7 +147,7 @@ export default function B2CUserHistory() {
               currentTabId.toString() === serviceId.toString() && (
                 <div key={serviceId}>
                   <QueryClientProvider client={service.queryClient}>
-                    <ServiceComponent />
+                    <ServiceComponent {...state} />
                   </QueryClientProvider>
                 </div>
               )
