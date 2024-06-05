@@ -108,7 +108,9 @@ const RequisitionFilter = ({ setSearchValues }) => {
   //     setValue('CreatedDateTo', watch('CreatedDateFrom'));
   //   }
   // }, [watch('CreatedDateFrom')]);
-
+  const { data: requisitionDeptData } = useGET({
+    apiEndpoint: API.DROPDOWN_FOR_DEP
+  });
   useEffect(() => {
     if (new Date(watch('CreatedDateFrom')) > new Date(watch('CreatedDateTo'))) {
       setValue('CreatedDateTo', watch('CreatedDateFrom'));
@@ -208,6 +210,20 @@ const RequisitionFilter = ({ setSearchValues }) => {
               </label>
             </div>
             <div className="col-xl-8">
+              <AccReactSelectInputController
+                isClearable={true}
+                control={control}
+                options={
+                  requisitionDeptData?.data?.map((item) => ({
+                    id: item.id,
+                    name: `${item.name}`
+                  })) ?? []
+                }
+                name="Department"
+              />
+            </div>
+
+            {/* <div className="col-xl-8">
               <Controller
                 control={control}
                 name={'Department'}
@@ -225,7 +241,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   </>
                 )}
               />
-            </div>
+            </div> */}
           </div>
 
           {/* Request ID */}
@@ -430,8 +446,6 @@ const RequisitionFilter = ({ setSearchValues }) => {
                 className="btn btn-danger px-3"
                 onClick={() => {
                   reset();
-                  setValue('CreatedDateFrom', getCurrentDate());
-                  setValue('CreatedDateTo', getCurrentDate());
                 }}>
                 Clear
               </button>
