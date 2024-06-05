@@ -16,6 +16,7 @@ import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQu
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
 import B2CUserHistoryVisaBookingListTable from '../../../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
+import B2CUserHistoryHajjUmrahBookingListTable from '../../../../components/B2CUser/History/HajjUmrah/B2CUserHistoryHajjUmrahBookingListTable';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -51,6 +52,11 @@ export default function B2CUserHistory() {
       component: B2CUserHistoryVisaBookingListTable,
       queryClient: flightQueryClient,
       title: 'Visa'
+    },
+    6: {
+      component: B2CUserHistoryHajjUmrahBookingListTable,
+      queryClient: flightQueryClient,
+      title: 'Hajj & Umrah'
     }
   };
 
