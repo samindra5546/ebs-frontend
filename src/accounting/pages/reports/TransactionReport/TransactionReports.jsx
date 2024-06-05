@@ -199,7 +199,7 @@ const TransactionReports = () => {
     }
   );
 
-  console.log('page & size---', page, size);
+  // console.log('page & size---', page, size);
   // get transaction data
   const {
     data,

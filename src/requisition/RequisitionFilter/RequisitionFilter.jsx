@@ -446,6 +446,8 @@ const RequisitionFilter = ({ setSearchValues }) => {
                 className="btn btn-danger px-3"
                 onClick={() => {
                   reset();
+                  setValue('CreatedDateFrom', getCurrentDate());
+                  setValue('CreatedDateTo', getCurrentDate());
                 }}>
                 Clear
               </button>

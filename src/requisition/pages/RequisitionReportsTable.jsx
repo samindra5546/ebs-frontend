@@ -5,8 +5,6 @@ import { formatDateWithTime12H } from '../../utilities/dateFormatter';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import st from './common.module.css';
 import amountFormatter from '../../accounting/utils/other-text';
-import useGET from '../hooks/useGet';
-import { API } from '../api/endpoints';
 
 const RequisitionReportsTable = ({
   data,
