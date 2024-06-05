@@ -1,6 +1,15 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 
+const PayInfo = ({ orderDetails }) => {
+  const travellerCount = orderDetails?.reduce(
+    (acc, item) => acc + item?.count || 0,
+    0
+  );
+
+  return `You pay (for ${travellerCount} ${travellerCount > 1 ? 'travelers' : 'traveller'})`;
+};
+
 const OrderForTicketIssue = ({
   orderDetailsInfo = {},
   paymentMode = '',
@@ -110,20 +119,19 @@ const OrderForTicketIssue = ({
             <td>
               <p className="fw-bold">Form of Payment</p>
             </td>
-            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
+            <td
+              className={isPaid ? 'paid-invoice-icon translate-middle-y' : ''}>
+              {paymentMode}
+            </td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell ps-1">
-                You pay (for{' '}
-                {orderDetailsInfo?.orderDetails?.reduce(
-                  (acc, item) => acc + item?.count || 0,
-                  0
-                )}{' '}
-                traveller)
-              </p>
+              <div className="fw-bold colored-cell ps-1">
+                <PayInfo orderDetails={orderDetailsInfo?.orderDetails} />
+              </div>
               {!!totalSavingAmount && (
                 <p className="text-success ps-1">You Save</p>
               )}
             </td>
+
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
                 {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
@@ -140,5 +148,4 @@ const OrderForTicketIssue = ({
     </div>
   );
 };
-
 export default OrderForTicketIssue;
