@@ -14,6 +14,8 @@ import flightAPI from '../../../../helpers/flightAPI';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
+import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
+
 
 export default function B2CUserHistory() {
   //#region defination
@@ -41,6 +43,7 @@ export default function B2CUserHistory() {
       title: 'Meet & Greet'
     },
     4: {
+      component: B2CUserHistoryTourBookingListTable,
       queryClient: flightQueryClient,
       title: 'Tour'
     },
