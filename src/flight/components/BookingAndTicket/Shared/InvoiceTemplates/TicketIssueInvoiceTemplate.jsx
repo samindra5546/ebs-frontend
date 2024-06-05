@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
-import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
@@ -32,7 +32,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
                 <tr>
                   <td className="fw-bold">Date</td>
                   <td className="ps-3">
-                    {prettyDateTime(ticketData?.bookingDate, true, true)}
+                    {invoiceDateFormatter(ticketData?.bookingDate)}
                   </td>
                 </tr>
               </tbody>
@@ -55,7 +55,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <h3 className="fw-bold text-accent">Flights</h3>
           </div>
         </div>
-
         {/* Passenger Info */}
         {!!ticketData?.passengerInfos?.length && (
           <div className="break-avoid">
@@ -63,7 +62,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>
         )}
-
         {/* B2C User contact */}
         {!!ticketData?.contact?.email && (
           <div className="break-avoid">
@@ -97,12 +95,10 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             </div>
           )}
         </div>
-
         {/* Baggage Allowence */}
         {!!ticketData?.itinerary && (
           <BaggageAllowence flightSegmentData={ticketData?.itinerary} />
         )}
-
         {/* Document Details */}
         {/* {ticketData?.documentDetail && (
           <div className="break-avoid">
@@ -110,7 +106,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <DocumentDetails flightList={ticketData?.documentDetail} />
           </div>
         )} */}
-
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />
@@ -120,7 +115,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             paymentMode={ticketData?.paymentMode}
           />
         </div>
-
         {/* Notice For Travellers */}
         <NoticeForTravellers />
       </div>
