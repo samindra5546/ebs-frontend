@@ -1,10 +1,9 @@
 import React, { forwardRef } from 'react';
 import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
-import CustomerDetailsCard from './CustomerDetailsCard';
-import DotterHeader from './DotterHeader';
+import CustomerDetails from './CustomerDetails';
 import ListView from './ListView';
-import PaymentDetailsCard from './PaymentDetailsCard';
+import TravelersInfo from './TravelersInfo';
 
 const BookingDetailsInvoiceCopy = ({ data }, ref) => {
   return (
@@ -15,14 +14,15 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
       <BookingDetailsInfo data={data} />
       <div className="customer-details">
         {/* <DotterHeader headerText="Customer Details" /> */}
-        <p
+        {/* <p
           className="mb-0 mx-5 fs-4 text-primary"
           style={{ fontWeight: '500' }}>
           Customer Details
-        </p>
-        <CustomerDetailsCard data={data} />
-        <DotterHeader headerText="Payment Details" />
-        <PaymentDetailsCard props={data} />
+        </p> */}
+        <CustomerDetails data={data} />
+        <TravelersInfo data={data} />
+        {/* <DotterHeader headerText="Payment Details" /> */}
+        {/* <PaymentDetailsCard props={data} /> */}
       </div>
 
       <ListView
