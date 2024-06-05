@@ -15,7 +15,7 @@ import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
-
+import B2CUserHistoryVisaBookingListTable from '../../../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -48,6 +48,7 @@ export default function B2CUserHistory() {
       title: 'Tour'
     },
     5: {
+      component: B2CUserHistoryVisaBookingListTable,
       queryClient: flightQueryClient,
       title: 'Visa'
     }
