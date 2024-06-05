@@ -41,10 +41,10 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                    {flightData?.checkInBaggageForAdult && <small>ADT</small>}
+                    {!!flightData?.checkInBaggageForAdult && <small>ADT</small>}
                   </p>
                   <p className="lh-sm mt-2">
-                    {flightData?.checkInBaggageForAdult && (
+                    {!!flightData?.checkInBaggageForAdult && (
                       <small>
                         Check-in • {flightData?.checkInBaggageForAdult}
                       </small>
@@ -55,10 +55,10 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                    {flightData?.checkInBaggageForChild && <small>CHD</small>}
+                    {!!flightData?.checkInBaggageForChild && <small>CHD</small>}
                   </p>
                   <p className="lh-sm mt-2">
-                    {flightData?.checkInBaggageForChild && (
+                    {!!flightData?.checkInBaggageForChild && (
                       <small>
                         Check-in • {flightData?.checkInBaggageForChild}
                       </small>
@@ -69,11 +69,13 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                    {flightData?.checkInBaggageForInfant && <small>INF</small>}
+                    {!!flightData?.checkInBaggageForInfant && (
+                      <small>INF</small>
+                    )}
                   </p>
 
                   <p className="lh-sm mt-2">
-                    {flightData?.checkInBaggageForInfant && (
+                    {!!flightData?.checkInBaggageForInfant && (
                       <small>
                         Check-in • {flightData?.checkInBaggageForInfant}
                       </small>

@@ -60,7 +60,7 @@ const OrderForTicketRefund = ({
             <td></td>
             <td className={'fw-bold text-wrap'}>
               Other Charge{' '}
-              {orderDetails?.remarks && (
+              {!!orderDetails?.remarks && (
                 <span className="fw-normal">({orderDetails?.remarks})</span>
               )}
             </td>
