@@ -1,15 +1,6 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 
-const PayInfo = ({ orderDetails }) => {
-  const travellerCount = orderDetails?.reduce(
-    (acc, item) => acc + item?.count || 0,
-    0
-  );
-
-  return `You pay (for ${travellerCount} ${travellerCount > 1 ? 'travelers' : 'traveller'})`;
-};
-
 const OrderForTicketIssue = ({
   orderDetailsInfo = {},
   paymentMode = '',
@@ -21,6 +12,11 @@ const OrderForTicketIssue = ({
     0;
   const totalSavingAmount =
     totalDiscountOfferAmount + orderDetailsInfo?.totalSpecialCouponAmount || 0;
+
+  const travellerCount = orderDetailsInfo?.orderDetails?.reduce(
+    (acc, item) => acc + item?.count || 0,
+    0
+  );
 
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
@@ -119,13 +115,11 @@ const OrderForTicketIssue = ({
             <td>
               <p className="fw-bold">Form of Payment</p>
             </td>
-            <td
-              className={isPaid ? 'paid-invoice-icon translate-middle-y' : ''}>
-              {paymentMode}
-            </td>
+            <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
               <div className="fw-bold colored-cell ps-1">
-                <PayInfo orderDetails={orderDetailsInfo?.orderDetails} />
+                You pay (for {travellerCount}{' '}
+                {travellerCount > 1 ? 'travelers' : 'traveller'})
               </div>
               {!!totalSavingAmount && (
                 <p className="text-success ps-1">You Save</p>
