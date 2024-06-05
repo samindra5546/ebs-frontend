@@ -36,10 +36,8 @@ const RequisitionReports = () => {
     CreatedDateTo: getCurrentDate(new Date())
   });
   const [searchStatus, setSearchStatus] = useState({});
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [searchPage, setSearchPage] = useState(1);
-
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
@@ -63,18 +61,13 @@ const RequisitionReports = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const {
-    data: allRequisitionData,
-    isLoading: loadingRequisionData,
-    refetch
-  } = useGET({
+  const { data: allRequisitionData, isLoading: loadingRequisionData } = useGET({
     apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      isSearching || searchStatus?.statusCode ? searchPage : pageNo
-    }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
+      // isSearching || searchStatus?.statusCode ? searchPage : page
+      page
+    }&PageSize=${size}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues
   });
-
-  const { page, size, setPage, setSize } = useAccUrlPagination();
 
   const downloadMultiplePdf = (isSinglePagePerReport) => {
     pdfMake
