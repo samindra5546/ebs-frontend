@@ -13,7 +13,7 @@ import CustomTable from '../../../Common/TableComponents/CustomTable';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import B2CUserHistoryFlight from '../Flight/B2CUserHistoryFlight';
 
-const ServiceID = 4;
+const ServiceID = 6;
 
 export default function B2CUserHistoryHajjUmrahBookingListTable() {
   const { id: userId } = useParams();
