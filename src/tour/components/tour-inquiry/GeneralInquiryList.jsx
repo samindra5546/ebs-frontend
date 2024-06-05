@@ -346,7 +346,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
               <WithToolTip text="Inquiry Date">
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
-                  <span>{row.original.dateOfInquiry}</span>
+                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
                 </div>
               </WithToolTip>
             </div>
@@ -355,7 +355,9 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-solid text-warning fa-person-walking-luggage"></i>
 
-                  <span>{row.original.preferredJourneyDate}</span>
+                  <span>
+                    {dateFormatter(row.original.preferredJourneyDate)}
+                  </span>
                 </div>
               </WithToolTip>
             </div>
@@ -388,7 +390,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
               <i className="fa-regular fa-calendar text-secondary"></i>
             )}
 
-            <span>{row.original.nextReminderDate}</span>
+            <span>{dateFormatter(row.original.nextReminderDate)}</span>
           </div>
         </WithToolTip>
       )
