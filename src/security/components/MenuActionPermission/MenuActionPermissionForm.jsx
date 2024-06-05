@@ -34,8 +34,10 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
 
   return (
     <div className="row">
-      <div className="col-12 d-flex justify-content-end align-items-center gap-3">
-        <div className={`form-check my-0 py-0`}>
+      <div className="col-12 d-flex justify-content-end align-items-center gap-3 position-relative">
+        <div
+          className={`form-check my-0 py-0 position-aboslute top-0`}
+          style={{ transform: 'translateY(-45px)' }}>
           <input
             id={`input-${index}`}
             className="form-check-input"
@@ -53,11 +55,15 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
       </div>
       {fields.map((menuAction, innerIndex) => {
         return (
-          <div key={menuAction?.fieldId} className="col-xl-3">
+          <div
+            key={menuAction?.fieldId}
+            className="col-xl-3"
+            data-route-path={`${menuAction?.apiRoute || '-/-'}`}>
             <CheckBoxInputController
+              className="text-break"
               control={control}
               name={`permissionList.${index}.menuActionPermissions.${innerIndex}.hasPermission`}
-              activeText={menuAction?.apiPath}
+              activeText={`${menuAction?.name}`}
               defaultValue={menuAction?.hasPermission}
             />
           </div>
@@ -68,4 +74,3 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
 };
 
 export default MenuActionPermissionForm;
-

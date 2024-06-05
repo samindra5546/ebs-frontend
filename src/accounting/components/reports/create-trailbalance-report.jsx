@@ -50,10 +50,10 @@ const CreateTrailbalanceReport = ({ fields }) => {
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate)
     });
-    window.open(
-      `/trail-balance-report/preview?${searchParams.toString()}`,
-      '_blank'
-    );
+
+    const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'trialBalanceReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {
@@ -82,7 +82,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
   }, [branchData]);
 
   useEffect(() => {
-    if (watch('fromDate')) {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);

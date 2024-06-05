@@ -6,6 +6,7 @@ import PackageImageTable from './PackageImageTable';
 
 const ItineraryItem = ({
   control,
+  register,
   setValue,
   watch,
   totalDays,
@@ -125,6 +126,7 @@ const ItineraryItem = ({
         <PackageImageTable
           name={`itineraries.${index}.itineraryContents`}
           control={control}
+          register={register}
           setValue={setValue}
           watch={watch}
           packageContent={{}}

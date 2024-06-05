@@ -7,6 +7,7 @@ import PackageTourImageDropzone from './PackageTourImageDropzone';
 export const ImageItem = ({
   name,
   control,
+  register,
   index,
   setValue,
   handleRemove,
@@ -64,7 +65,7 @@ export const ImageItem = ({
                   isRequired
                 />
               </div>
-              {!isHideStatus && (
+              {!isHideStatus ? (
                 <div className="d-flex align-items-center gap-3">
                   <FormLabel title="Status" />
                   <div className="form-check form-switch">
@@ -84,6 +85,13 @@ export const ImageItem = ({
                     />
                   </div>
                 </div>
+              ) : (
+                <input
+                  {...register(`${name}.${index}.isActive`, {
+                    value: true
+                  })}
+                  hidden
+                />
               )}
             </div>
             <div

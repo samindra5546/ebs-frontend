@@ -72,6 +72,13 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   useEffect(() => {
     setValue('accNo', data?.data);
   }, [data]);
+  const parentGlCode = watch('accParent');
+
+  useEffect(() => {
+    if (parentGlCode == '') {
+      setValue('accNo', '');
+    }
+  }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
     obj?.accountNo && setValue('accParent', obj?.accountNo);
@@ -81,6 +88,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('chartOfParentAccountId', obj?.id);
     setValue('accParentName', obj?.accName);
+    setFetchedId(obj?.id);
+
     obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
 
