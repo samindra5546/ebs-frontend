@@ -3,6 +3,7 @@ import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
 import CustomerDetails from './CustomerDetails';
 import ListView from './ListView';
+import { PaymentHistory } from './PaymentHistory';
 import TravelersInfo from './TravelersInfo';
 
 const BookingDetailsInvoiceCopy = ({ data }, ref) => {
@@ -21,6 +22,7 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
         </p> */}
         <CustomerDetails data={data} />
         <TravelersInfo data={data} />
+        <PaymentHistory data={data} />
         {/* <DotterHeader headerText="Payment Details" /> */}
         {/* <PaymentDetailsCard props={data} /> */}
       </div>

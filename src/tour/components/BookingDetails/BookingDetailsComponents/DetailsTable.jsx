@@ -10,12 +10,19 @@ import './DetailsTable.css';
  * @component
  * @param {Object} props - Component props
  * @param {String} props.title - Title of the table
+ * @param {String} props.label - Title of the table
  * @param {Array} props.data - Data for the table
  * @param {Array} props.columns - Columns for the table
  * @param {'regular' | 'advanced'} [props.theme=regular] - Visual theme for the table
  * @returns {JSX.Element}
  */
-export const DetailsTable = ({ title, data, columns, theme = 'regular' }) => {
+export const DetailsTable = ({
+  title,
+  label,
+  data,
+  columns,
+  theme = 'regular'
+}) => {
   const tableInstance = useReactTable({
     data,
     columns,
@@ -28,6 +35,7 @@ export const DetailsTable = ({ title, data, columns, theme = 'regular' }) => {
         <tr key={headerGroup.id}>
           {headerGroup.headers.map((header, index) => (
             <th
+              style={{ whiteSpace: 'break-spaces' }}
               colSpan={header.colSpan}
               className={`text-dark fw-bold p-2 px-3 ${index !== 0 ? 'text-center' : 'border-right-dashed col-3'} ${theme === 'advanced' ? 'bg-light' : ''}`}
               key={header.id}>
@@ -54,6 +62,7 @@ export const DetailsTable = ({ title, data, columns, theme = 'regular' }) => {
           }>
           {row.getVisibleCells().map((cell, index) => (
             <td
+              style={{ whiteSpace: 'break-spaces' }}
               key={index}
               className={`${theme === 'regular' ? 'py-3' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -69,7 +78,17 @@ export const DetailsTable = ({ title, data, columns, theme = 'regular' }) => {
       <p className="mb-0 mx-5 fs-4 text-primary" style={{ fontWeight: '500' }}>
         {title}
       </p>
-      <div className="mx-4 ticket-card-container break-avoid">
+
+      <div
+        className={`mx-4 ticket-card-container break-avoid ${label ? 'd-flex' : ''}`}>
+        {label && (
+          <div
+            style={{ lineHeight: '100%' }}
+            className="d-flex align-items-center bg-light fw-bold text-dark">
+            <div style={{ transform: 'rotate(-90deg)' }}>{label}</div>
+          </div>
+        )}
+
         <table className="custom-ticket-table table table-sm table-borderless">
           <TableHeader />
           <TableBody />

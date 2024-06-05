@@ -38,7 +38,6 @@ const TravelersInfo = ({ data = {} }) => {
     <>
       {travelersData && (
         <DetailsTable
-          theme="advanced"
           title="Travelers Info"
           columns={columns}
           data={travelersData}
