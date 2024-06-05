@@ -4,8 +4,18 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import React from 'react';
+import './DetailsTable.css';
 
-export const DetailsTable = ({ title, data, columns }) => {
+/**
+ * @component
+ * @param {Object} props - Component props
+ * @param {String} props.title - Title of the table
+ * @param {Array} props.data - Data for the table
+ * @param {Array} props.columns - Columns for the table
+ * @param {'regular' | 'advanced'} [props.theme=regular] - Visual theme for the table
+ * @returns {JSX.Element}
+ */
+export const DetailsTable = ({ title, data, columns, theme = 'regular' }) => {
   const tableInstance = useReactTable({
     data,
     columns,
@@ -19,7 +29,7 @@ export const DetailsTable = ({ title, data, columns }) => {
           {headerGroup.headers.map((header, index) => (
             <th
               colSpan={header.colSpan}
-              className={`text-dark fw-bold p-2 px-3 ${index !== 0 ? 'text-center' : 'border-right-dashed col-3'}`}
+              className={`text-dark fw-bold p-2 px-3 ${index !== 0 ? 'text-center' : 'border-right-dashed col-3'} ${theme === 'advanced' ? 'bg-light' : ''}`}
               key={header.id}>
               {header.isPlaceholder
                 ? null
@@ -37,11 +47,15 @@ export const DetailsTable = ({ title, data, columns }) => {
   const TableBody = () => (
     <tbody>
       {tableInstance.getRowModel().rows?.map((row, index) => (
-        <tr key={index}>
+        <tr
+          key={index}
+          className={
+            theme === 'advanced' && index % 2 !== 0 ? 'bg-primary-light' : ''
+          }>
           {row.getVisibleCells().map((cell, index) => (
             <td
               key={index}
-              className={`p-3 ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
+              className={`${theme === 'regular' ? 'py-3' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
             </td>
           ))}
