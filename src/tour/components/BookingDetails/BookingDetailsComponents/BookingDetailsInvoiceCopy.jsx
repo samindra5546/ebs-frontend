@@ -14,7 +14,12 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
       <BookingDetailsHeader data={data} />
       <BookingDetailsInfo data={data} />
       <div className="customer-details">
-        <DotterHeader headerText="Customer Details" />
+        {/* <DotterHeader headerText="Customer Details" /> */}
+        <p
+          className="mb-0 mx-5 fs-4 text-primary"
+          style={{ fontWeight: '500' }}>
+          Customer Details
+        </p>
         <CustomerDetailsCard data={data} />
         <DotterHeader headerText="Payment Details" />
         <PaymentDetailsCard props={data} />
@@ -30,3 +35,4 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
 };
 
 export default forwardRef(BookingDetailsInvoiceCopy);
+

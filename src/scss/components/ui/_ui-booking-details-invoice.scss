@@ -151,7 +151,7 @@
   .ticket-card-container {
     border: 2px solid $gray-400;
     border-radius: 5px;
-    padding: 10px;
+    // padding: 10px;
 
     .custom-ticket-table {
       margin: 0;
@@ -201,23 +201,23 @@
       thead {
         tr {
           &:first-child {
-            .top-semicircle-border {
-              position: relative;
+            // .top-semicircle-border {
+            //   position: relative;
 
-              &::after {
-                content: '';
-                position: absolute;
-                top: -18.5px;
-                right: -7px;
-                width: 15px;
-                height: 15px;
-                background-color: $white;
-                border-bottom-right-radius: 50%;
-                border-right: 3px solid $gray-400;
-                border-bottom: 3px solid $gray-400;
-                transform: rotate(45deg);
-              }
-            }
+            //   &::after {
+            //     content: '';
+            //     position: absolute;
+            //     top: -18.5px;
+            //     right: -7px;
+            //     width: 15px;
+            //     height: 15px;
+            //     background-color: $white;
+            //     border-bottom-right-radius: 50%;
+            //     border-right: 3px solid $gray-400;
+            //     border-bottom: 3px solid $gray-400;
+            //     transform: rotate(45deg);
+            //   }
+            // }
 
             .airplane-link-logo {
               position: relative;
@@ -240,7 +240,7 @@
             background-color: #efefef;
             color: black;
             font-size: 14px;
-            padding: 5px 10px;
+            // padding: 5px 10px;
 
             &:first-child {
               border-top-left-radius: 5px;
@@ -252,28 +252,28 @@
         }
       }
 
-      tbody {
-        tr {
-          &:last-child {
-            .bottom-semicircle-border {
-              position: relative;
-              &::after {
-                content: '';
-                position: absolute;
-                bottom: -18.5px;
-                right: -7px;
-                width: 15px;
-                height: 15px;
-                background-color: $white;
-                border-top-left-radius: 50%;
-                border-left: 3px solid $gray-400;
-                border-top: 3px solid $gray-400;
-                transform: rotate(45deg);
-              }
-            }
-          }
-        }
-      }
+      // tbody {
+      //   tr {
+      //     &:last-child {
+      //       .bottom-semicircle-border {
+      //         position: relative;
+      //         &::after {
+      //           content: '';
+      //           position: absolute;
+      //           bottom: -18.5px;
+      //           right: -7px;
+      //           width: 15px;
+      //           height: 15px;
+      //           background-color: $white;
+      //           border-top-left-radius: 50%;
+      //           border-left: 3px solid $gray-400;
+      //           border-top: 3px solid $gray-400;
+      //           transform: rotate(45deg);
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
     }
   }
 }
