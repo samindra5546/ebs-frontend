@@ -10,7 +10,7 @@ import React from 'react';
 export const CommonTitle = ({ title, hasExtraMargin = false }) => {
   return (
     <p
-      className={`mb-0 fs-4 text-primary ${hasExtraMargin ? 'ms-5' : 'ms-4'}`}
+      className={`mb-0 fs-4 text-primary ${hasExtraMargin ? 'ms-4' : ''}`}
       style={{ fontWeight: '500' }}>
       {title}
     </p>

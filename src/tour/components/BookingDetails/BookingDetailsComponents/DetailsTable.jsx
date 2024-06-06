@@ -88,7 +88,7 @@ export const DetailsTable = ({
       <CommonTitle title={title} hasExtraMargin />
 
       <div
-        className={`mx-4 ticket-card-container break-avoid ${label ? 'd-flex' : ''}`}>
+        className={`ticket-card-container break-avoid ${label ? 'd-flex' : ''}`}>
         {label && (
           <div
             style={{ lineHeight: '100%' }}

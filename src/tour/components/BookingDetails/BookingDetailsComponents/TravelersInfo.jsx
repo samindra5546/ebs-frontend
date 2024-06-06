@@ -35,7 +35,7 @@ const TravelersInfo = ({ data = {} }) => {
   ];
 
   return (
-    <>
+    <div className="mx-4">
       {travelersData && (
         <DetailsTable
           title="Travelers Info"
@@ -43,7 +43,7 @@ const TravelersInfo = ({ data = {} }) => {
           data={travelersData}
         />
       )}
-    </>
+    </div>
   );
 };
 

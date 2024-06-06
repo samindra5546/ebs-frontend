@@ -38,7 +38,7 @@ export const PaymentHistory = ({ data = {} }) => {
   ];
 
   return (
-    <>
+    <div className="mx-4">
       {travelersData && (
         <DetailsTable
           label="Tour"
@@ -48,7 +48,7 @@ export const PaymentHistory = ({ data = {} }) => {
           data={travelersData}
         />
       )}
-    </>
+    </div>
   );
 };
 

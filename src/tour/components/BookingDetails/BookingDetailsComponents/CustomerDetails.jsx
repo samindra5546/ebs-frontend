@@ -25,7 +25,7 @@ const CustomerDetails = ({ data = {} }) => {
   ];
 
   return (
-    <>
+    <div className="mx-4">
       {customerData && (
         <DetailsTable
           title="Customer Details"
@@ -33,7 +33,7 @@ const CustomerDetails = ({ data = {} }) => {
           data={customerData}
         />
       )}
-    </>
+    </div>
   );
 };
 

@@ -10,9 +10,9 @@ import { CommonTitle } from './CommonTitle';
  */
 export const DetailsSection = ({ title, paragraphBlocks }) => {
   return (
-    <div>
+    <div className="mx-4">
       <CommonTitle title={title} />
-      <div className="mx-4" style={{ fontSize: '0.8rem' }}>
+      <div style={{ fontSize: '0.8rem' }}>
         {paragraphBlocks?.map((paragraphBlock, index) => {
           return (
             <div key={index} className="mt-2">
