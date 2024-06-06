@@ -4,6 +4,7 @@ import {
   useReactTable
 } from '@tanstack/react-table';
 import React from 'react';
+import { CommonTitle } from './CommonTitle';
 import './DetailsTable.css';
 
 /**
@@ -80,9 +81,10 @@ export const DetailsTable = ({
 
   return (
     <>
-      <p className="mb-0 mx-5 fs-4 text-primary" style={{ fontWeight: '500' }}>
+      {/* <p className="mb-0 mx-5 fs-4 text-primary" style={{ fontWeight: '500' }}>
         {title}
-      </p>
+      </p> */}
+      <CommonTitle title={title} hasExtraMargin />
 
       <div
         className={`mx-4 ticket-card-container break-avoid ${label ? 'd-flex' : ''}`}>

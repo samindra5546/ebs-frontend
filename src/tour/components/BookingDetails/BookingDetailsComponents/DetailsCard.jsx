@@ -1,0 +1,28 @@
+import React from 'react';
+import { CommonTitle } from './CommonTitle';
+
+/**
+ * @component
+ * @param {Object} props - Component props
+ * @param {String} props.title - Title of the card
+ * @param {Array.<{ header: String, body: String }>} props.paragraphBlocks - Blocks of paragraph to show
+ * @returns {JSX.Element}
+ */
+export const DetailsCard = ({ title, paragraphBlocks }) => {
+  return (
+    <div>
+      <CommonTitle title={title} />
+      <div className="mx-4" style={{ fontSize: '0.8rem' }}>
+        {paragraphBlocks?.map((paragraphBlock, index) => {
+          return (
+            <div key={index} className="mt-2">
+              <p className="fw-bold my-0 lh-sm">{paragraphBlock.header}</p>
+              <p className="my-0 text-dark lh-sm">{paragraphBlock.body}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
