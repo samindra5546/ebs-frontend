@@ -254,7 +254,7 @@ const ReportCustomTreeTable = ({
                     </tr>
                   );
                 })}
-                {summaryText && totalDr && totalCr && (
+                {summaryText && (
                   <tr className="text-center">
                     <td colSpan="2" className="fw-bold text-end">
                       {summaryText}

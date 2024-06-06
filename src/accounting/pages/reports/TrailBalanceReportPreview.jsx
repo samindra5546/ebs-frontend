@@ -291,11 +291,15 @@ const TrailBalanceReportPreview = () => {
     [
       { text: `Total Amount`, alignment: 'right', bold: true },
       {
-        text: `${data?.data?.crAmmount || ''}`,
+        text: `${amountFormatter(data?.data?.drAmmount) || ''}`,
         alignment: 'right',
         bold: true
       },
-      { text: `${data?.data?.drAmmount || ''}`, alignment: 'right', bold: true }
+      {
+        text: `${amountFormatter(data?.data?.crAmmount) || ''}`,
+        alignment: 'right',
+        bold: true
+      }
     ]
   ];
 
