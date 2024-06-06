@@ -1488,7 +1488,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           {field?.type === 'templateSaveButton' && (
                             <Button
                               onClick={_handleSaveTemplate}
-                              disabled={selectedTempId}>
+                              // disabled={selectedTempId}
+                            >
                               {tempId ? 'Update Template' : field?.label}
                             </Button>
                           )}
