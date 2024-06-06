@@ -899,15 +899,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       name: 'templateInfo',
       title: 'Template Info',
       fields: [
-        {
-          label: 'Select Template',
-          name: 'template',
-          type: 'dropdown',
-          placeholder: 'Select Template',
-          options: tempDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
+        // {
+        //   label: 'Select Template',
+        //   name: 'template',
+        //   type: 'dropdown',
+        //   placeholder: 'Select Template',
+        //   options: tempDropOptions,
+        //   dataLabel: 'name',
+        //   dataValue: 'id'
+        // },
         {
           label: 'Template Name',
           name: 'templateName',
@@ -1704,7 +1704,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               ) : item?.name === 'selectTemplateInfo' ? (
                 <Row>
                   {item?.fields?.map((field, index) => (
-                    <Col key={index}>
+                    <Col key={index} xs={6}>
                       <div className="row mb-3">
                         <div className="col-12 col-lg-4 col-xl-4">
                           <Label label={'Select Template: '} />
