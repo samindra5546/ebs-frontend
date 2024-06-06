@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
@@ -32,19 +33,22 @@ const MenuActionPermissionPage = () => {
   );
 
   //getting menu list
-  const { data: { data: menuList = [] } = {}, refetch: menuListRefetch } =
-    useQuery(
-      [
-        `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
-      ],
-      {
-        cacheTime: 0,
-        enabled: !!roleId && !!submoduleId,
-        onError: () => {
-          notifyError('No menu action found!');
-        }
+  const {
+    data: { data: menuList = [] } = {},
+    refetch: menuListRefetch,
+    isLoading: menuListLoadding
+  } = useQuery(
+    [
+      `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
+    ],
+    {
+      cacheTime: 0,
+      enabled: !!roleId && !!submoduleId,
+      onError: () => {
+        notifyError('No menu action found!');
       }
-    );
+    }
+  );
 
   // schema validation
   const menuActionPermissionSchema = yup.object({
@@ -206,7 +210,9 @@ const MenuActionPermissionPage = () => {
         </div>
 
         <div className={`${menuList?.length ? 'py-2' : 'py-4'} card-body`}>
-          {menuList?.length ? (
+          {!!roleId && !!moduleId && !!submoduleId && menuListLoadding ? (
+            <CustomLoading />
+          ) : menuList && menuList?.length ? (
             <form onSubmit={handleSubmit(handleFormSubmit)}>
               <MenuActionListForm control={control} />
               <div className="mt-3 text-center">
