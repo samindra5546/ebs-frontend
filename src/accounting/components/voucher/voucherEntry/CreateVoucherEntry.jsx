@@ -897,7 +897,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     {
       id: 3,
       name: 'templateInfo',
-      title: 'Template Info',
+      title: 'Save Template Info',
       fields: [
         // {
         //   label: 'Select Template',
