@@ -60,7 +60,7 @@ const ReactSelectInputController = ({
               formatOptionLabel={(option) => (
                 <span
                   style={{
-                    fontWeight: selectedOption === option ? '500' : 'normal'
+                    color: '#000000'
                   }}>
                   {convertToTitleCase(option[labelKey])}
                 </span>
