@@ -8,7 +8,7 @@ import { CommonTitle } from './CommonTitle';
  * @param {Array.<{ header: String, body: String }>} props.paragraphBlocks - Blocks of paragraph to show
  * @returns {JSX.Element}
  */
-export const DetailsCard = ({ title, paragraphBlocks }) => {
+export const DetailsSection = ({ title, paragraphBlocks }) => {
   return (
     <div>
       <CommonTitle title={title} />

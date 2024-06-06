@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
 import CustomerDetails from './CustomerDetails';
-import { DetailsCard } from './DetailsCard';
+import { DetailsSection } from './DetailsSection';
 import { PaymentHistory } from './PaymentHistory';
 import TravelersInfo from './TravelersInfo';
 
@@ -23,7 +23,7 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
         <CustomerDetails data={data} />
         <TravelersInfo data={data} />
         <PaymentHistory data={data} />
-        <DetailsCard
+        <DetailsSection
           title="Important Notice For Travellers"
           paragraphBlocks={[
             {
