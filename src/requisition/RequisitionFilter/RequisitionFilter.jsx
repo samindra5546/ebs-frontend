@@ -1,22 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
-import AccDatePickerController from '../../accounting/components/common/FormController/AccDatePickerController';
-import AccSelectInputController from '../../accounting/components/common/FormController/AccSelectInputController';
-import {
-  notifyInfo,
-  notifyWarning
-} from '../../flight/components/SharedLayouts/Toaster';
 
 // API Imports
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
-import requisitionAPI from '../helpers/requisitionAPI';
+// import requisitionAPI from '../helpers/requisitionAPI';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
 import { getCurrentDate } from '../../utilities/dateFormatter';
 
 const RequisitionFilter = ({ setSearchValues }) => {
-  const [isLoading, setIsLoading] = useState(false);
+  // const [isLoading, setIsLoading] = useState(false);
   const trimEmptyValues = (obj) => {
     for (let key in obj) {
       if (obj[key] === '') {
@@ -25,6 +19,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
     }
     return obj;
   };
+
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
     // defaultValues: {
@@ -307,13 +302,6 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'RequiredDateFrom'}
-                  placeholder="Select from date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
                 <CommonInputFields
                   type="date"
                   placeholder="Select from date"
@@ -335,13 +323,6 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'RequiredDateTo'}
-                  placeholder="Select from date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
                 <CommonInputFields
                   type="date"
                   placeholder="Select to date"
@@ -363,13 +344,6 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'CreatedDateFrom'}
-                  placeholder="Select from date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
                 <CommonInputFields
                   type="date"
                   placeholder="Select from date"
@@ -391,13 +365,6 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'CreatedDateTo'}
-                  placeholder="Select to date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
                 <CommonInputFields
                   type="date"
                   placeholder="Select to date"

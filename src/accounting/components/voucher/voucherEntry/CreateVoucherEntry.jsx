@@ -38,6 +38,7 @@ import AccReactSelectInputController from '../../common/FormController/AccReactS
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
 import { API as ReqAPI } from '../../../../requisition/api/endpoints';
+import DatePickerController from '../../common/DatePickerController';
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
@@ -1753,6 +1754,35 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       />
                     </Col>
                   ))}
+
+                  {/* <div className="row">
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validFrom">
+                          Test Date
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <DatePickerController
+                            control={control}
+                            name="validFrom"
+                            onDateSelect={(data) => console.log(data)}
+                            dateOnly
+                            canEdit
+                            weekEnds={
+                              !transectiondate?.data?.weekendTransAllowed
+                                ? transectiondate?.data?.weekends
+                                : ''
+                            }
+                            min={fnMinValueDate(transectiondate?.data)}
+                            max={fnMaxValueDate()}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div> */}
                 </Row>
               )}
             </fieldset>
