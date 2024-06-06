@@ -29,6 +29,9 @@ const tokenInterceptorInjection = (axiosInstance) => {
     const accessToken = getAccessToken();
     if (!config.headers.Authorization && accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
+      if (window.location.pathname) {
+        config.headers['X-Origin-Path'] = window.location.pathname;
+      }
     }
 
     return config;
