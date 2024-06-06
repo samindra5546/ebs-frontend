@@ -4,49 +4,232 @@ import { DetailsTable } from './DetailsTable';
 
 export const OrderHistory = () => {
   const columnsData = [
-    { key: 'paymentDate', header: () => <span>Payment Date</span> },
-    { key: 'grandTotal', header: () => <span>Grand Total (BDT)</span> },
-    { key: 'txnAmount', header: () => <span>Txn Amount (BDT)</span> },
-    { key: 'totalPaid', header: () => <span>Total Paid (BDT)</span> },
-    { key: 'totalDue', header: () => <span>Total Due (BDT)</span> },
-    { key: 'paymentMode', header: () => <span>Payment Mode</span> },
-    { key: 'paymentReference', header: () => <span>Payment Reference</span> }
+    { key: 'productServices', header: () => <span>Product/Services</span> },
+    {
+      key: 'secondColumn',
+      header: () => <div style={{ width: '280px' }}>&nbsp;</div>
+    },
+    {
+      key: 'orderSummary',
+      header: () => <span className="d-block text-start">Order Summary</span>
+    },
+    {
+      key: 'amount',
+      header: () => <p className="my-0 text-end me-4">Amount (BDT)</p>
+    }
   ];
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const travelersData = [
-    {
-      paymentDate: '10-06-30',
-      grandTotal: 100,
-      txnAmount: 10,
-      totalPaid: 50,
-      totalDue: 20,
-      paymentMode: 'Cash',
-      paymentReference: '02'
-    },
-    {
-      paymentDate: '10-06-30',
-      grandTotal: 200,
-      txnAmount: 15,
-      totalPaid: 30,
-      totalDue: 30,
-      paymentMode: 'Online',
-      paymentReference: '04'
-    }
-  ];
+  const orderHistoryData = generateOrderHistory({}, false);
 
   return (
     <div className="mx-4">
-      {travelersData && (
+      {orderHistoryData && (
         <DetailsTable
           title="Order Details"
           columns={columns}
-          data={travelersData}
+          data={orderHistoryData}
           hasBackgroundImage
+          theme="compressed"
         />
       )}
     </div>
   );
 };
+
+function generateOrderHistory({ data, isRefund }) {
+  return isRefund
+    ? []
+    : [
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: (
+            <span className="fw-bold text-dark">Tour Package</span>
+          ),
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-2 fw-bold text-start text-truncate text-break text-dark">
+              Coupeles Reteat at...
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              30380
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              Dubai, United Arab Emirates
+            </p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              2 Adults
+            </p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              3 Days 2 Nights
+            </p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              Flight Included
+            </p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              Sub Total
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              30380
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              Discount
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              380
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: (
+            <span className="fw-bold text-dark">Form of Payment</span>
+          ),
+          secondColumn: <span className="d-block ps-5 text-start">Online</span>,
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark bg-primary-light fw-bold"
+              style={{ fontSize: '0.8rem' }}>
+              Grand Total
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2 fw-bold bg-primary-light"
+              style={{ marginRight: '16%' }}>
+              30000
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark"
+              style={{ fontSize: '0.8rem' }}>
+              Total Paid
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              20000
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark fw-bold"
+              style={{ fontSize: '0.8rem' }}>
+              Total Due
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2 fw-bold"
+              style={{ marginRight: '16%' }}>
+              10000
+            </p>
+          )
+        }
+      ];
+}
 

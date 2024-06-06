@@ -14,7 +14,7 @@ import './DetailsTable.css';
  * @param {String} props.label - Title of the table
  * @param {Array} props.data - Data for the table
  * @param {Array} props.columns - Columns for the table
- * @param {'regular' | 'advanced'} [props.theme=regular] - Visual theme for the table
+ * @param {'regular' | 'compressed' | 'advanced'} [props.theme=regular] - Visual theme for the table
  * @param {Boolean} [props.hasBackgroundImage=false] - If the table will have the world background image
  * @returns {JSX.Element}
  */
@@ -74,8 +74,12 @@ export const DetailsTable = ({
             <td
               style={{ whiteSpace: 'break-spaces' }}
               key={index}
-              className={`${theme === 'regular' ? 'py-3' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
-              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              className={`${theme === 'regular' ? 'py-3' : theme === 'compressed' ? 'p-0' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
+              {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
+              {flexRender(
+                cell.column.columnDef.cell,
+                cell.getContext()
+              ).props.getValue()}
             </td>
           ))}
         </tr>
