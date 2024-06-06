@@ -1,10 +1,17 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useReducer, useState } from 'react';
+import axios from 'axios';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
+import { useUserContext } from '../../../context/UserProvider';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import {
+  getFirebaseToken,
+  registerOnMessageCallback
+} from '../../../utilities/firebaseFcm';
 import NotificationItem from './NotificationItem';
 
 //#region Push Notification Reducer Logic
@@ -39,19 +46,98 @@ const initialState = {
 };
 //#endregion
 
+//#region Notification Server Client
+const notificationServer = axios.create({
+  baseURL: import.meta.env.VITE_NOTIFICATION_SERVER_BASE_URL,
+  headers: {
+    'X-Api-Key': import.meta.env.VITE_NOTIFICATION_SERVER_KEY
+  }
+});
+//#endregion
+
 const NotificationToggle = () => {
-  const [showSidebar, setShowSidebar] = useState(false);
-  // const notifyConn = useSignalRConnection();
+  const [showNotificationPanel, setShowNotificationPanel] = useState(false);
+  const [hasPermission, setHasPermission] = useState(false);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+
+  const { search, pathname } = useLocation();
+  const { userData } = useUserContext();
   const navigate = useNavigate();
+
+  const handleNotificationRouting = useCallback(
+    (type, bookingId) => {
+      if (!type || !bookingId) {
+        navigate('/');
+        return;
+      }
+      const actionPath = getNotificationActionPath(type, bookingId);
+      navigate(actionPath);
+    },
+    [navigate]
+  );
+
+  useEffect(() => {
+    Notification.requestPermission().then((permission) => {
+      setHasPermission(permission === 'granted');
+    });
+  }, []);
+
+  useEffect(() => {
+    if (hasPermission) {
+      getFirebaseToken()
+        .then((firebaseToken) => {
+          if (firebaseToken && userData?.id) {
+            notificationServer
+              .post('/api/PushNotification/SubscribeUserDeviceToken', {
+                deviceToken: firebaseToken,
+                userRoleId: userData?.roleId,
+                userId: userData?.id,
+                isAdminUser: true
+              })
+              .then(() => {
+                setIsSubscribed(true);
+              })
+              .catch((err) => console.error('Subscription error: ', err));
+          }
+        })
+        .catch((err) => console.error('Firebase token error: ', err));
+    }
+  }, [hasPermission, userData?.id, userData?.roleId]);
+
+  useEffect(() => {
+    if (isSubscribed) {
+      registerOnMessageCallback((payload) => {
+        if (
+          !payload?.data ||
+          !payload?.data?.pushNotificationType ||
+          !payload?.data?.bookingId
+        ) {
+          return;
+        }
+
+        dispatch({ type: ADD_NEW_NOTIFICATION, payload: payload?.data });
+        toast.success(
+          <div>
+            <strong>{payload?.data?.pushNotificationTypeName}.</strong>
+            <br />
+            <small>{payload?.data?.message}</small>
+          </div>,
+          {
+            onClick: () =>
+              handleNotificationRouting(
+                payload?.data?.pushNotificationType,
+                payload?.data?.bookingId
+              )
+          }
+        );
+      });
+    }
+  }, [isSubscribed]);
 
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
     pushNotificationReducer,
     initialState
   );
-
-  const handleSidebarClose = () => {
-    setShowSidebar(false);
-  };
 
   const { refetch: refetchUnreadNotifications } = useQuery(
     ['push-notification-for-popover'],
@@ -66,20 +152,6 @@ const NotificationToggle = () => {
     }
   );
 
-  // const handlePushNotification = (notification) => {
-  //   if (ERROR_NOTIFICATION_TYPES.includes(notification?.pushNotificationType)) {
-  //     notifyError(`${notification?.message}`);
-  //   } else {
-  //     notifySuccess(`${notification?.message}`);
-  //   }
-
-  //   dispatch({ type: ADD_NEW_NOTIFICATION, payload: notification });
-  // };
-
-  // useLayoutEffect(() => {
-  //   notifyConn?.on('PushNotification', handlePushNotification);
-  // }, [notifyConn]);
-
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
     (payload) => flightAPI.put('/api/PushNotification/Update', payload),
     {
@@ -90,7 +162,7 @@ const NotificationToggle = () => {
   );
 
   const handleViewAllNavigation = () => {
-    handleSidebarClose();
+    setShowNotificationPanel(false);
     navigate('/push-notification');
   };
 
@@ -98,7 +170,7 @@ const NotificationToggle = () => {
     if (!path) return;
 
     navigate(path);
-    handleSidebarClose();
+    setShowNotificationPanel(false);
   };
 
   const handleNotificationRead = async (id) => {
@@ -122,12 +194,23 @@ const NotificationToggle = () => {
     }
   };
 
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const params = new URLSearchParams(search);
+    const notificationType = params.get('pnType');
+    const bookingId = params.get('pnBid');
+
+    if (notificationType && bookingId) {
+      handleNotificationRouting(notificationType, bookingId);
+    }
+  }, [search, pathname, handleNotificationRouting]);
+
   return (
     <Dropdown
       id="notification_dropdown"
       align="end"
-      show={showSidebar}
-      onToggle={() => setShowSidebar((prev) => !prev)}>
+      show={showNotificationPanel}
+      onToggle={() => setShowNotificationPanel((prev) => !prev)}>
       <Dropdown.Toggle
         className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
         variant="">
@@ -146,6 +229,19 @@ const NotificationToggle = () => {
             <p>
               You have <strong>{unreadCount}</strong> unread messages
             </p>
+            {!hasPermission && (
+              <small className="text-warning">
+                To enable push notifications, please{' '}
+                <a
+                  href="https://support.google.com/chrome/answer/3220216?co=GENIE.Platform%3DDesktop&hl=en"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent">
+                  follow this instructions
+                </a>
+                .
+              </small>
+            )}
           </ListGroupItem>
 
           <div className="notification_container_list">

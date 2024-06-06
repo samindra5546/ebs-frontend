@@ -9,8 +9,7 @@ self.importScripts(
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event?.notification?.data?.FCM_MSG?.data || {};
-  const searchParams = new URLSearchParams(data).toString();
-  const targetUrl = `/handle-push-notification?${searchParams}`;
+  const targetUrl = `/?pnType=${data?.pushNotificationType}&pnBid=${data?.bookingId}`;
   event.waitUntil(self.clients.openWindow(targetUrl));
 });
 

@@ -4,7 +4,6 @@ import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../../context/MenuProvider';
-import FcmPushNotification from './FcmPushNotification';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
 
@@ -56,7 +55,6 @@ const Header = () => {
             <div className="header-left">
               <div className="dashboard_bar text-capitalize">Banani</div>
             </div>
-            <FcmPushNotification />
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
                 {/* module selector */}
