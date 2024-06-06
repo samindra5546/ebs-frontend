@@ -60,7 +60,6 @@ export const useGetQuery = (
   queryParam = {}
 ) => {
   const ctx = useContext(ModuleContext);
-  console.log('🚀 ~ ctx:', ctx);
   // if (!ctx.baseURL || !ctx.server) return queryDefault;
   return useQuery(
     Array.isArray(queryKey)
