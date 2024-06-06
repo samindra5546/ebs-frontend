@@ -13,6 +13,7 @@ import B2CUserHistoryFlight from '../Flight/B2CUserHistoryFlight';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
 import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { CustomTable } from '../../../../../shared/components/table/CustomTable';
+import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 
 const ServiceID = 4;
 
@@ -414,7 +415,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
         ))}
       </Tabs>
 
-      <B2CUserHistoryFlight
+      <B2CUserHistoryTour
         show={open}
         handleClose={handleCloseUserDetailsModal}
         bookingId={bookingId}
