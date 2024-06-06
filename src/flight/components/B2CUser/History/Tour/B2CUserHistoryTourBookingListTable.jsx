@@ -238,6 +238,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
   // ];
 
   const bookingDetailsAction = (row) => {
+    console.log('🚀 ~ bookingDetailsAction ~ row:', row);
     return (
       <div className="d-flex gap-1 justify-content-center">
         <button
@@ -245,7 +246,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
           title="View Details"
           onClick={() => {
             handleOpenUserDetailsModal();
-            setBookingId(row?.bookingId);
+            setBookingId(row?.original?.bookingId);
           }}>
           <i className="fas fa-eye"></i>
         </button>
