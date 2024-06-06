@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
-import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -71,7 +70,9 @@ const GreetingsAssignee = () => {
     {
       name: 'phone',
       label: 'Phone Number',
-      controller: PhoneNumberInputController
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'organization',

@@ -12,10 +12,12 @@ export const defaultConfirmation = () => {
   });
 };
 
-export const deleteConfirmation = () => {
+export const deleteConfirmation = ({
+  text = "You won't be able to revert this!"
+} = {}) => {
   return Swal.fire({
     title: 'Are you sure?',
-    text: "You won't be able to revert this!",
+    text,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#9568FF',

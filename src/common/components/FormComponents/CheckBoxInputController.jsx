@@ -27,7 +27,9 @@ const CheckBoxInputController = ({
           />
 
           {!!activeText && (
-            <label className="form-check-label ms-3" htmlFor={`input-${name}`}>
+            <label
+              className="form-check-label ms-3 fw-normal"
+              htmlFor={`input-${name}`}>
               {activeText}
             </label>
           )}

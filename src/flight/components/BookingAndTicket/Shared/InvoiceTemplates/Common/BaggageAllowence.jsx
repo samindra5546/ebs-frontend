@@ -41,20 +41,13 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                    <small>ADT</small>
+                    {!!flightData?.checkInBaggageForAdult && <small>ADT</small>}
                   </p>
-                  {/* <p className="lh-sm">
-                    <small>Carry-on • 1 piece</small>
-                  </p> */}
                   <p className="lh-sm mt-2">
-                    {flightData?.checkInBaggageForAdult ? (
+                    {!!flightData?.checkInBaggageForAdult && (
                       <small>
                         Check-in • {flightData?.checkInBaggageForAdult}
-                        {/* <br /> 23KG/50LBS
-                      <br /> Length: 158CM/62IN */}
                       </small>
-                    ) : (
-                      <span>-</span>
                     )}
                   </p>
                 </div>
@@ -62,20 +55,13 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                    <small>CHD</small>
+                    {!!flightData?.checkInBaggageForChild && <small>CHD</small>}
                   </p>
-                  {/* <p className="lh-sm">
-                    <small>Carry-on • 1 piece</small>
-                  </p> */}
                   <p className="lh-sm mt-2">
-                    {flightData?.checkInBaggageForChild ? (
+                    {!!flightData?.checkInBaggageForChild && (
                       <small>
                         Check-in • {flightData?.checkInBaggageForChild}
-                        {/* <br /> 23KG/50LBS
-                      <br /> Length: 158CM/62IN */}
                       </small>
-                    ) : (
-                      <span>-</span>
                     )}
                   </p>
                 </div>
@@ -83,20 +69,16 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                    <small>INF</small>
+                    {!!flightData?.checkInBaggageForInfant && (
+                      <small>INF</small>
+                    )}
                   </p>
-                  {/* <p className="lh-sm">
-                    <small>Carry-on • 1 piece</small>
-                  </p> */}
+
                   <p className="lh-sm mt-2">
-                    {flightData?.checkInBaggageForInfant ? (
+                    {!!flightData?.checkInBaggageForInfant && (
                       <small>
                         Check-in • {flightData?.checkInBaggageForInfant}
-                        {/* <br /> 23KG/50LBS
-                      <br /> Length: 158CM/62IN */}
                       </small>
-                    ) : (
-                      <span>-</span>
                     )}
                   </p>
                 </div>

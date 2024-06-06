@@ -21,7 +21,7 @@ const SideBar = () => {
           />
 
           {/* Dynamic Menu */}
-          {menuData.map((menu) => (
+          {menuData?.map((menu) => (
             <SideBarMenuItem
               key={menu.frontendRoute + menu.id}
               menu={menu}

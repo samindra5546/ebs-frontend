@@ -36,6 +36,7 @@ const SimpleFormActions = ({
         <button
           type="button"
           onClick={onFormReset}
+          disabled={disableActions}
           className="btn btn-danger ms-2">
           {isUpdating ? 'Cancel' : 'Reset'}
         </button>
