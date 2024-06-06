@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
 import useSecurityCreate from './../../hooks/useSecurityCreate';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 
 const MenuActionPermissionPage = () => {
   const [moduleId, setModuleId] = useState('');
@@ -63,7 +63,7 @@ const MenuActionPermissionPage = () => {
             id: yup.number().notRequired(),
             menuId: yup.number().notRequired(),
             name: yup.string().notRequired(),
-            apiPath: yup.string().notRequired()
+            apiRoute: yup.string().notRequired()
           })
         )
       })
@@ -112,68 +112,13 @@ const MenuActionPermissionPage = () => {
         </div>
         <div className="card-body">
           <div className="row">
-            <div className="col-xl-6">
+            <div className="col-xl-3">
               <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="val-moduleId">
-                  Module Name
+                <label className="col-form-label" htmlFor="val-roleId">
+                  Role
                   <span className="text-danger">&nbsp;*</span>
                 </label>
-                <div className="col-lg-6">
-                  <select
-                    className="form-select"
-                    id="val-moduleId"
-                    name="val-moduleId"
-                    onChange={(e) => {
-                      setModuleId(e.target.value);
-                      setSubmoduleId('');
-                    }}
-                    value={moduleId}>
-                    <option value={''} hidden>
-                      Please select module
-                    </option>
-                    {modules?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="val-serviceId">
-                  Submodule Name
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <select
-                    value={submoduleId}
-                    className=" form-select"
-                    id="val-serviceId"
-                    name="val-serviceId"
-                    onChange={(e) => setSubmoduleId(e.target.value)}>
-                    <option value={''} hidden>
-                      Please select service
-                    </option>
-                    {services?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="val-roleId">
-                  Role Name
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
+                <div className="">
                   <select
                     className="form-select"
                     id="val-roleId"
@@ -194,16 +139,73 @@ const MenuActionPermissionPage = () => {
                 </div>
               </div>
             </div>
+
+            <div className="col-xl-3">
+              <div className="form-group mb-3">
+                <label className=" col-form-label" htmlFor="val-moduleId">
+                  Module
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+                <div className="">
+                  <select
+                    className="form-select"
+                    id="val-moduleId"
+                    name="val-moduleId"
+                    disabled={!roleId}
+                    onChange={(e) => {
+                      setModuleId(e.target.value);
+                      setSubmoduleId('');
+                    }}
+                    value={moduleId}>
+                    <option value={''} hidden>
+                      Please select module
+                    </option>
+                    {modules?.map(({ name, id }) => (
+                      <option value={id} key={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-xl-3">
+              <div className="form-group mb-3 ">
+                <label className="col-form-label" htmlFor="val-serviceId">
+                  Submodule
+                  <span className="text-danger">&nbsp;*</span>
+                </label>
+                <div className="">
+                  <select
+                    value={submoduleId}
+                    className=" form-select"
+                    id="val-serviceId"
+                    name="val-serviceId"
+                    disabled={!moduleId}
+                    onChange={(e) => setSubmoduleId(e.target.value)}>
+                    <option value={''} hidden>
+                      Please select service
+                    </option>
+                    {services?.map(({ name, id }) => (
+                      <option value={id} key={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="card">
-        <div className="card-header">
+        <div className="card-header d-block">
           <h4 className="card-title">Menu Action Permission</h4>
         </div>
 
-        <div className="card-body py-4 mx-1">
+        <div className={`${menuList?.length ? 'py-2' : 'py-4'} card-body`}>
           {menuList?.length ? (
             <form onSubmit={handleSubmit(handleFormSubmit)}>
               <MenuActionListForm control={control} />
@@ -217,7 +219,7 @@ const MenuActionPermissionPage = () => {
               </div>
             </form>
           ) : (
-            <div className="alert alert-warning" role="alert">
+            <div className="alert alert-warning mb-0" role="alert">
               <p className="m-0 fs-5">No menu actions available.</p>
             </div>
           )}
