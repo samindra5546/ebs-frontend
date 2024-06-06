@@ -15,6 +15,7 @@ import './DetailsTable.css';
  * @param {Array} props.data - Data for the table
  * @param {Array} props.columns - Columns for the table
  * @param {'regular' | 'advanced'} [props.theme=regular] - Visual theme for the table
+ * @param {Boolean} [props.hasBackgroundImage=false] - If the table will have the world background image
  * @returns {JSX.Element}
  */
 export const DetailsTable = ({
@@ -22,7 +23,8 @@ export const DetailsTable = ({
   label,
   data,
   columns,
-  theme = 'regular'
+  theme = 'regular',
+  hasBackgroundImage = false
 }) => {
   const tableInstance = useReactTable({
     data,
@@ -58,7 +60,8 @@ export const DetailsTable = ({
   );
 
   const TableBody = () => (
-    <tbody>
+    <tbody
+      {...(hasBackgroundImage ? { className: 'with-background-image' } : {})}>
       {tableInstance.getRowModel().rows?.map((row, index, arr) => (
         <tr
           key={index}

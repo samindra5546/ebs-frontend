@@ -37,15 +37,15 @@ export const OrderHistory = () => {
   ];
 
   return (
-    <div className="position-relative mx-4">
+    <div className="mx-4">
       {travelersData && (
         <DetailsTable
           title="Order Details"
           columns={columns}
           data={travelersData}
+          hasBackgroundImage
         />
       )}
-      {/* <div className="position-absolute top-0 start-0">hello</div> */}
     </div>
   );
 };

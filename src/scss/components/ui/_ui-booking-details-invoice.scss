@@ -274,6 +274,12 @@
       //     }
       //   }
       // }
+
+      .with-background-image {
+        background: url('/src/tour/icons/world.svg');
+        background-position: center center;
+        background-size: cover;
+      }
     }
   }
 }
