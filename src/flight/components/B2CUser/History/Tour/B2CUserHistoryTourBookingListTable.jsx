@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
@@ -17,7 +16,9 @@ import { useGetQuery } from '../../../../../shared/api/Mutations';
 const ServiceID = 4;
 
 export default function B2CUserHistoryTourBookingListTable({ email }) {
+  console.log('🚀 ~ B2CUserHistoryTourBookingListTable ~ email:', email);
   const { id: userId } = useParams();
+  console.log('🚀 ~ B2CUserHistoryTourBookingListTable ~ userId:', userId);
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
@@ -29,26 +30,20 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
     setBookingId(null);
   };
 
-  //   const { data: allBookings } = useGetQuery(
-  //     [`stateorProvince + ${countryId}`],
-  //     `/tourBookings/userWiseBooking`,
-  //     {
-  //       // enabled: !!countryId || !!state?.countryId
-  //       // select: (data) =>
-  //       //   data?.map((item) => ({
-  //       //     label: item?.name,
-  //       //     value: item?.id
-  //       //   }))
-  //     },
-  //     {
-  //       countryId: countryWatch
-  //     }
-  //   );
+  const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
+    ['userWiseBooking', userId, email],
+    `/tourBookings/userWiseBooking/${userId}`,
+    {
+      enabled: !!userId && !!email
+    },
+    { userEmail: email, isHajjUmrah: false }
+  );
+  console.log('data', allBookings);
 
-  const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
-    useQuery([
-      `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
-    ]);
+  // const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
+  //   useQuery([
+  //     `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
+  //   ]);
 
   const bookingTabs = [
     {
@@ -197,7 +192,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
   ];
 
   return (
-    <Fragment>
+    <>
       <Tabs
         defaultActiveKey={1}
         id="servicewise-booking-tab"
@@ -230,6 +225,6 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
         handleClose={handleCloseUserDetailsModal}
         bookingId={bookingId}
       />
-    </Fragment>
+    </>
   );
 }

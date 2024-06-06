@@ -17,6 +17,7 @@ import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQu
 import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
 import B2CUserHistoryVisaBookingListTable from '../../../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
 import B2CUserHistoryHajjUmrahBookingListTable from '../../../../components/B2CUser/History/HajjUmrah/B2CUserHistoryHajjUmrahBookingListTable';
+import WithQueryProvider from '../../../../components/B2CUser/History/Tour/WithQueryProvider';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -43,7 +44,7 @@ export default function B2CUserHistory() {
       title: 'Meet & Greet'
     },
     4: {
-      component: B2CUserHistoryTourBookingListTable,
+      component: WithQueryProvider,
       queryClient: flightQueryClient,
       title: 'Tour'
     },
