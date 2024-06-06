@@ -38,7 +38,8 @@ export const DetailsTable = ({
             <th
               style={{
                 whiteSpace: 'break-spaces',
-                ...(label && index === 0 ? { width: '215px' } : {})
+                // 215px
+                ...(label && index === 0 ? { width: '22.4%' } : {})
               }}
               {...(!label ? { colSpan: header.colSpan } : {})}
               className={`text-dark fw-bold p-2 px-3 ${index === 0 ? (label ? 'border-right-dashed' : 'border-right-dashed col-3') : 'text-center'} ${theme === 'advanced' ? 'bg-light' : ''}`}
