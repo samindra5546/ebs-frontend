@@ -17,12 +17,12 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { scrollToForm } from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
-import { validateEmail } from '../../../utilities/validationUtils';
-import { scrollToForm } from '../../../utilities/helperUtils';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 const Users = () => {
   const [userId, setUserId] = useState('');
@@ -184,6 +184,7 @@ const Users = () => {
       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
       reset();
+      setUserId(null);
     }
   });
 
