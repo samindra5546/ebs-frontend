@@ -14,7 +14,7 @@ export const defaultConfirmation = () => {
 
 export const deleteConfirmation = ({
   text = "You won't be able to revert this!"
-}) => {
+} = {}) => {
   return Swal.fire({
     title: 'Are you sure?',
     text,
