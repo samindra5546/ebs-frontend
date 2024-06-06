@@ -13,6 +13,11 @@ const OrderForTicketIssue = ({
   const totalSavingAmount =
     totalDiscountOfferAmount + orderDetailsInfo?.totalSpecialCouponAmount || 0;
 
+  const travellerCount = orderDetailsInfo?.orderDetails?.reduce(
+    (acc, item) => acc + item?.count || 0,
+    0
+  );
+
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
       <Table>
@@ -112,18 +117,15 @@ const OrderForTicketIssue = ({
             </td>
             <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell ps-1">
-                You pay (for{' '}
-                {orderDetailsInfo?.orderDetails?.reduce(
-                  (acc, item) => acc + item?.count || 0,
-                  0
-                )}{' '}
-                traveller)
-              </p>
+              <div className="fw-bold colored-cell ps-1">
+                You pay (for {travellerCount}{' '}
+                {travellerCount > 1 ? 'travelers' : 'traveller'})
+              </div>
               {!!totalSavingAmount && (
                 <p className="text-success ps-1">You Save</p>
               )}
             </td>
+
             <td className="text-end ps-0 pe-4">
               <p className="fw-bold colored-cell pe-4">
                 {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
@@ -140,5 +142,4 @@ const OrderForTicketIssue = ({
     </div>
   );
 };
-
 export default OrderForTicketIssue;

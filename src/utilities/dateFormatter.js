@@ -29,6 +29,18 @@ export const prettyDateTime = (date, descriptive = false, withDay = false) => {
   return momentDate.format('DD-MM-YYYY - HH:mm');
 };
 
+// for invoice
+export const invoiceDateFormatter = (date, isHeader = true) => {
+  if (!date) return '';
+
+  if (isHeader) {
+    const momentDate = moment(date?.slice(0, 19));
+    return momentDate.format('DD-MM-YYYY, ddd');
+  }
+
+  return moment().format('hh:mm, DD MMM YYYY');
+};
+
 export const getCurrentDateTime = () => {
   return moment().format('YYYY-MM-DDTHH:mm');
 };
