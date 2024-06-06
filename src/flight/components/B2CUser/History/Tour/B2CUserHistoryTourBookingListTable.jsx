@@ -45,7 +45,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
   };
 
   const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
-    ['userWiseBooking', userId, email],
+    ['userWiseBooking'],
     `/tourBookings/userWiseBooking/${userId}`,
     {
       enabled: !!userId && !!email
