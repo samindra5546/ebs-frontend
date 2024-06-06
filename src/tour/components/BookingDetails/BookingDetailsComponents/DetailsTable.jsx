@@ -57,11 +57,13 @@ export const DetailsTable = ({
 
   const TableBody = () => (
     <tbody>
-      {tableInstance.getRowModel().rows?.map((row, index) => (
+      {tableInstance.getRowModel().rows?.map((row, index, arr) => (
         <tr
           key={index}
           className={
-            theme === 'advanced' && index % 2 !== 0 ? 'bg-primary-light' : ''
+            theme === 'advanced' && index === arr.length - 1
+              ? 'bg-primary-light'
+              : ''
           }>
           {row.getVisibleCells().map((cell, index) => (
             <td
