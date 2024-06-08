@@ -9,7 +9,7 @@ import useIsSearching from '../../accounting/hooks/useIsSearching';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 import { useUserContext } from '../../context/UserProvider';
 import { API } from '../api/endpoints';
-import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
+// import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
 import RequisitionReportsTable from './RequisitionReportsTable';
 import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
 
@@ -65,7 +65,7 @@ const RequisitionReports = () => {
     apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
       // isSearching || searchStatus?.statusCode ? searchPage : page
       page
-    }&PageSize=${size}${cParams(searchStatus, searchValues)}`,
+      }&PageSize=${size}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues
   });
 
@@ -115,7 +115,7 @@ const RequisitionReports = () => {
                     name="is-all-content-in-single-page"
                     onChange={(e) => setShowInSinglePage(e?.target?.value)}
                     value={showInSinglePage}
-                    // disabled={!data?.data?.length > 0}
+                  // disabled={!data?.data?.length > 0}
                   >
                     <option value={'yes'}>One report per page</option>
                     <option value={'no'}>Multiple report per page</option>
@@ -127,7 +127,7 @@ const RequisitionReports = () => {
                     <button
                       onClick={() => downloadMultiplePdf(showInSinglePage)}
                       className={`btn btn-success shadow sharp me-1`}
-                      // disabled={!data?.data?.length > 0}
+                    // disabled={!data?.data?.length > 0}
                     >
                       <BsFiletypePdf className="fs-3" />
                     </button>
