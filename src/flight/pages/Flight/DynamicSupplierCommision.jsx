@@ -10,7 +10,7 @@ import TripDetailsInputs from '../../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../components/Common/TripDetailsRemarksStatus';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../components/SharedLayouts/Toaster';
-import DynamicSupplierCommisionInputExtras from '../../components/Flight/DynamicSupplierCommision/DynamicMarkupInputExtras';
+import DynamicSupplierCommisionInputExtras from '../../components/Flight/DynamicSupplierCommision/DynamicSupplierCommisionInputExtras';
 import DynamicSupplierCommisionTable from '../../components/Flight/DynamicSupplierCommision/DynamicSupplierCommissionTable';
 import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
 import flightAPI from '../../helpers/flightAPI';
