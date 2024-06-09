@@ -1,26 +1,26 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
 
-const HotDealsTable = ({
+const SpecialOffersTable = ({
   data,
   dataLoading,
   page,
   size,
   refetch,
-  setId,
-  id
+  id,
+  setId
 }) => {
-  const [hotDealsId, setHotDealsId] = useState('');
+  const [SpecialOfferId, setSpecialOfferId] = useState('');
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: '/api/HotDeal/Delete',
+    endpoint: '/api/SpecialOffer/Delete',
     onSuccess: () => {
       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
@@ -93,7 +93,7 @@ const HotDealsTable = ({
         )
     },
     {
-      headerName: 'Blog URL',
+      headerName: 'Blog Resource Path',
       field: 'webUrl',
       renderCell: ({ value }) =>
         value ? (
@@ -152,13 +152,13 @@ const HotDealsTable = ({
             <i className="fas fa-edit"></i>
           </button>
 
-          {deleteLoading && hotDealsId === row?.id ? (
+          {deleteLoading && SpecialOfferId === row?.id ? (
             <Loader />
           ) : (
             <button
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
-                setHotDealsId(row?.id);
+                setSpecialOfferId(row?.id);
                 deleteHandler(row?.id);
               }}>
               <i className="fa fa-trash"></i>
@@ -185,4 +185,4 @@ const HotDealsTable = ({
   );
 };
 
-export default HotDealsTable;
+export default SpecialOffersTable;

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import Loader from '../../SharedLayouts/Loader';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import Loader from '../SharedLayouts/Loader';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
 import Swal from 'sweetalert2';
-import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightDelete from '../../hooks/useFlightDelete';
 
 const HolidayPackagesTable = ({
   data,

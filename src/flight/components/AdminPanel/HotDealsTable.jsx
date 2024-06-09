@@ -1,22 +1,42 @@
 import React, { useState } from 'react';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import Loader from '../../SharedLayouts/Loader';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import Swal from 'sweetalert2';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
 
-const B2CServiceTable = ({
+const HotDealsTable = ({
   data,
-  setId,
   dataLoading,
-  refetch,
   page,
   size,
-  b2cServiceId
+  refetch,
+  setId,
+  id
 }) => {
-  const [b2cDeleteServiceId, setB2cDeleteServiceId] = useState('');
+  const [hotDealsId, setHotDealsId] = useState('');
+
+  // Delete mutation
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: '/api/HotDeal/Delete',
+    onSuccess: () => {
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+      refetch();
+    }
+  });
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMutate(id);
+        }
+      });
+    }
+  };
+
   const columns = [
     {
       field: 'id',
@@ -32,11 +52,16 @@ const B2CServiceTable = ({
       bodyClasses: ' sticky-col-left'
     },
     {
-      field: 'serviceName',
+      field: 'serviceCodeName',
       headerName: 'Service Name',
       renderCell: ({ value }) => {
         return convertToTitleCase(value);
       }
+    },
+
+    {
+      field: 'platformTypeName',
+      headerName: 'Platform Type'
     },
     {
       field: 'description',
@@ -48,13 +73,10 @@ const B2CServiceTable = ({
           : 'N/A';
       }
     },
+
     {
-      field: 'platformTypeName',
-      headerName: 'Platform Type'
-    },
-    {
-      headerName: 'Banner Image',
-      field: 'bannerPath',
+      headerName: 'Image',
+      field: 'imageUrl',
       renderCell: ({ value }) =>
         value ? (
           <div className="">
@@ -71,46 +93,26 @@ const B2CServiceTable = ({
         )
     },
     {
-      headerName: 'Icon',
-      field: 'iconPath',
+      headerName: 'Blog URL',
+      field: 'webUrl',
       renderCell: ({ value }) =>
         value ? (
-          <div className="">
-            <img
-              src={value ?? 'https://via.placeholder.com/150x40'}
-              alt=""
-              className="rounded d-block table-image-view"
-              width={'100px'}
-              height={'40px'}
-            />
-          </div>
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
         ) : (
           <span>Not Available</span>
         )
     },
 
     {
-      headerName: 'Featured Icon',
-      field: 'featuredIconPath',
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="">
-            <img
-              src={value ?? 'https://via.placeholder.com/150x40'}
-              alt=""
-              className="rounded d-block table-image-view"
-              width={'100px'}
-              height={'40px'}
-            />
-          </div>
-        ) : (
-          <span>Not Available</span>
-        )
-    },
-
-    {
-      field: 'isFeatured',
-      headerName: 'Featured',
+      field: 'isTrending',
+      headerName: 'Is Trending',
       bodyClasses: 'text-center ',
       renderCell: ({ value }) =>
         value ? (
@@ -124,6 +126,21 @@ const B2CServiceTable = ({
         )
     },
     {
+      field: 'isActive',
+      headerName: 'Status',
+      bodyClasses: 'text-center ',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        )
+    },
+    {
       field: 'action',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
@@ -131,18 +148,18 @@ const B2CServiceTable = ({
           <button
             onClick={() => setId(row?.id)}
             className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={row?.id === b2cServiceId}>
+            disabled={row?.id === id}>
             <i className="fas fa-edit"></i>
           </button>
 
-          {b2cServiceDeleteLoading && b2cDeleteServiceId === row?.id ? (
+          {deleteLoading && hotDealsId === row?.id ? (
             <Loader />
           ) : (
             <button
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
-                setB2cDeleteServiceId(row?.id);
-                b2cServiceDeleteHandler(row?.id);
+                setHotDealsId(row?.id);
+                deleteHandler(row?.id);
               }}>
               <i className="fa fa-trash"></i>
             </button>
@@ -151,28 +168,6 @@ const B2CServiceTable = ({
       )
     }
   ];
-
-  // Delete mutation
-  const { mutate: b2cServiceDeleteMutate, isLoading: b2cServiceDeleteLoading } =
-    useFlightDelete({
-      endpoint: '/api/B2CService/Delete',
-      onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
-        refetch();
-        setB2cDeleteServiceId('');
-      }
-    });
-
-  const b2cServiceDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setB2cDeleteServiceId(id);
-          b2cServiceDeleteMutate(id);
-        }
-      });
-    }
-  };
 
   return (
     <div className="table-container">
@@ -190,4 +185,4 @@ const B2CServiceTable = ({
   );
 };
 
-export default B2CServiceTable;
+export default HotDealsTable;

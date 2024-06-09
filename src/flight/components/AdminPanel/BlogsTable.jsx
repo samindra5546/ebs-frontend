@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import copyToClipboard from '../../../helpers/copyToClipboard';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
+import copyToClipboard from '../../helpers/copyToClipboard';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
 
 const BlogsTable = ({
   data,

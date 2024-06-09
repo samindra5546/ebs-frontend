@@ -1,42 +1,22 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
 
-const SpecialOffersTable = ({
+const B2CServiceTable = ({
   data,
+  setId,
   dataLoading,
+  refetch,
   page,
   size,
-  refetch,
-  id,
-  setId
+  b2cServiceId
 }) => {
-  const [SpecialOfferId, setSpecialOfferId] = useState('');
-
-  // Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: '/api/SpecialOffer/Delete',
-    onSuccess: () => {
-      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-      refetch();
-    }
-  });
-
-  const deleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          deleteMutate(id);
-        }
-      });
-    }
-  };
-
+  const [b2cDeleteServiceId, setB2cDeleteServiceId] = useState('');
   const columns = [
     {
       field: 'id',
@@ -52,16 +32,11 @@ const SpecialOffersTable = ({
       bodyClasses: ' sticky-col-left'
     },
     {
-      field: 'serviceCodeName',
+      field: 'serviceName',
       headerName: 'Service Name',
       renderCell: ({ value }) => {
         return convertToTitleCase(value);
       }
-    },
-
-    {
-      field: 'platformTypeName',
-      headerName: 'Platform Type'
     },
     {
       field: 'description',
@@ -73,10 +48,13 @@ const SpecialOffersTable = ({
           : 'N/A';
       }
     },
-
     {
-      headerName: 'Image',
-      field: 'imageUrl',
+      field: 'platformTypeName',
+      headerName: 'Platform Type'
+    },
+    {
+      headerName: 'Banner Image',
+      field: 'bannerPath',
       renderCell: ({ value }) =>
         value ? (
           <div className="">
@@ -93,26 +71,46 @@ const SpecialOffersTable = ({
         )
     },
     {
-      headerName: 'Blog Resource Path',
-      field: 'webUrl',
+      headerName: 'Icon',
+      field: 'iconPath',
       renderCell: ({ value }) =>
         value ? (
-          <a
-            href={value}
-            target="_blank"
-            className="d-flex gap-2 align-items-center"
-            rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
-          </a>
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
         ) : (
           <span>Not Available</span>
         )
     },
 
     {
-      field: 'isTrending',
-      headerName: 'Is Trending',
+      headerName: 'Featured Icon',
+      field: 'featuredIconPath',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+
+    {
+      field: 'isFeatured',
+      headerName: 'Featured',
       bodyClasses: 'text-center ',
       renderCell: ({ value }) =>
         value ? (
@@ -126,21 +124,6 @@ const SpecialOffersTable = ({
         )
     },
     {
-      field: 'isActive',
-      headerName: 'Status',
-      bodyClasses: 'text-center ',
-      renderCell: ({ value }) =>
-        value ? (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-success me-1"></i> Active
-          </div>
-        ) : (
-          <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-danger me-1"></i> Inactive
-          </div>
-        )
-    },
-    {
       field: 'action',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
@@ -148,18 +131,18 @@ const SpecialOffersTable = ({
           <button
             onClick={() => setId(row?.id)}
             className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={row?.id === id}>
+            disabled={row?.id === b2cServiceId}>
             <i className="fas fa-edit"></i>
           </button>
 
-          {deleteLoading && SpecialOfferId === row?.id ? (
+          {b2cServiceDeleteLoading && b2cDeleteServiceId === row?.id ? (
             <Loader />
           ) : (
             <button
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
-                setSpecialOfferId(row?.id);
-                deleteHandler(row?.id);
+                setB2cDeleteServiceId(row?.id);
+                b2cServiceDeleteHandler(row?.id);
               }}>
               <i className="fa fa-trash"></i>
             </button>
@@ -168,6 +151,28 @@ const SpecialOffersTable = ({
       )
     }
   ];
+
+  // Delete mutation
+  const { mutate: b2cServiceDeleteMutate, isLoading: b2cServiceDeleteLoading } =
+    useFlightDelete({
+      endpoint: '/api/B2CService/Delete',
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        setB2cDeleteServiceId('');
+      }
+    });
+
+  const b2cServiceDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setB2cDeleteServiceId(id);
+          b2cServiceDeleteMutate(id);
+        }
+      });
+    }
+  };
 
   return (
     <div className="table-container">
@@ -185,4 +190,4 @@ const SpecialOffersTable = ({
   );
 };
 
-export default SpecialOffersTable;
+export default B2CServiceTable;
