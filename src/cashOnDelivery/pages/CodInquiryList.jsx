@@ -181,7 +181,10 @@ const CodInquiryList = () => {
       controller: DatePickerController
     },
     {
-      name: 'PhoneNumber'
+      name: 'PhoneNumber',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'DestinationAirportCode',
