@@ -1,9 +1,9 @@
 import React from 'react';
 import { Accordion } from 'react-bootstrap';
 import { JsonView } from 'react-json-view-lite';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import copyToClipboard from '../../helpers/copyToClipboard';
-import TablePagination from '../Common/TableComponents/TablePagination';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import copyToClipboard from '../../../helpers/copyToClipboard';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 
 const getParsedData = (jsonData) => {
   try {
