@@ -56,13 +56,13 @@ function generateOrderHistory({ data, isRefund }) {
         },
         {
           productServices: (
-            <span className="invoice-fw-medium text-dark ms-3">
+            <span className="invoice-font-normal invoice-fw-medium text-dark ms-3">
               Tour Package
             </span>
           ),
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 invoice-fw-medium text-start text-truncate text-break text-dark">
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
               Coupeles Reteat at...
             </p>
           ),
@@ -172,14 +172,14 @@ function generateOrderHistory({ data, isRefund }) {
         },
         {
           productServices: (
-            <span className="invoice-fw-medium text-dark ms-3">
+            <span className="invoice-fw-medium invoice-font-normal text-dark ms-3">
               Form of Payment
             </span>
           ),
           secondColumn: <span className="d-block ps-5 text-start">Online</span>,
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark bg-primary-light invoice-fw-medium"
+              className="my-0 ps-2 text-start text-dark bg-primary-light invoice-font-normal invoice-fw-medium"
               style={{ fontSize: '0.8rem', marginLeft: '0.5rem' }}>
               Grand Total
             </p>
@@ -227,7 +227,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 mb-2 ps-3 text-start text-dark invoice-fw-medium"
+              className="my-0 mb-2 ps-3 text-start text-dark invoice-font-normal invoice-fw-medium"
               style={{ fontSize: '0.8rem' }}>
               Total Due
             </p>
