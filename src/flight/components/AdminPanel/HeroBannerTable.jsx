@@ -1,11 +1,11 @@
 import React, { Fragment, useState } from 'react';
 import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
 
 const HeroBannerTable = ({
   data,
@@ -203,4 +203,3 @@ const HeroBannerTable = ({
 };
 
 export default HeroBannerTable;
-
