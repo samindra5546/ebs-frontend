@@ -49,7 +49,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
     ['userWiseBooking'],
     `/tourBookings/userWiseBooking/${userId}`,
     {
-      enabled: !!userId && !!email
+      enabled: !!userId
       // onSuccess: () => {
       //   setPreviousBookingDetailsData(() =>
       //     allBookings?.previousBookingDetails.map((data) => {
@@ -63,7 +63,7 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
       //   );
       // }
     },
-    { userEmail: email, isHajjUmrah: false }
+    { isHajjUmrah: false }
   );
 
   useEffect(() => {
