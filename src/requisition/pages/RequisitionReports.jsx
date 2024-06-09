@@ -9,7 +9,7 @@ import useIsSearching from '../../accounting/hooks/useIsSearching';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 import { useUserContext } from '../../context/UserProvider';
 import { API } from '../api/endpoints';
-import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
+// import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
 import RequisitionReportsTable from './RequisitionReportsTable';
 import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
 
