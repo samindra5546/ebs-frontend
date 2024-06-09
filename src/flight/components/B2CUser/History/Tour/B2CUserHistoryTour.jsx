@@ -1,7 +1,7 @@
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
-import InvoiceTicketHistory from './InvoiceTicketHistory';
+import InvoiceTicketHistory from './InvoiceTourHistory';
 
 export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
   console.log('🚀 ~ B2CUserHistoryTour ~ bookingId:', bookingId);
