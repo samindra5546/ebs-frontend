@@ -3,7 +3,6 @@ import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
 export const PaymentHistory = ({ data = {} }) => {
-  console.log('🚀 ~ PaymentHistory ~ data:', data);
   const columnsData = [
     { key: 'paymentDate', header: () => <span>Payment Date</span> },
     { key: 'grandTotal', header: () => <span>Grand Total (BDT)</span> },
@@ -37,8 +36,8 @@ export const PaymentHistory = ({ data = {} }) => {
     },
     {
       paymentDate: '10-06-30',
-      grandTotal: -600,
-      txnAmount: -360,
+      grandTotal: -18000,
+      txnAmount: -3600,
       totalPaid: 30,
       totalDue: 30,
       paymentMode: 'Online',

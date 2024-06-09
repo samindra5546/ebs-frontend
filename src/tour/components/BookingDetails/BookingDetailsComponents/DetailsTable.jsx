@@ -47,6 +47,15 @@ export const DetailsTable = ({
     }
   }
 
+  function manipulateCellValue(value) {
+    if (typeof value === 'number') {
+      return Number(value).toLocaleString();
+    } else {
+      // For html value, return as it is
+      return value;
+    }
+  }
+
   const TableHeader = () => (
     <thead>
       {tableInstance.getHeaderGroups().map((headerGroup) => (
@@ -93,10 +102,12 @@ export const DetailsTable = ({
               key={idx}
               className={`${typeof cell.getValue() === 'number' ? (cell.getValue() < 0 ? 'text-danger' : 'text-dark') : 'text-dark'} ${tbodySpacing(index)} ${idx === 0 ? 'border-right-dashed' : 'text-center'}`}>
               {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
-              {flexRender(
-                cell.column.columnDef.cell,
-                cell.getContext()
-              ).props.getValue()}
+              {manipulateCellValue(
+                flexRender(
+                  cell.column.columnDef.cell,
+                  cell.getContext()
+                ).props.getValue()
+              )}
             </td>
           ))}
         </tr>
