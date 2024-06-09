@@ -46,7 +46,8 @@ const VisaBookingList = () => {
   const advanceSearchSchema = yup
     .object({
       fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
+      toDate: yup.string().optional().nullable(),
+      customerName: yup.string().optional().nullable()
     })
     .test({
       test: function (values, schema) {
@@ -108,6 +109,7 @@ const VisaBookingList = () => {
     schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
+
 
   //pagination
   const { page, size, setPagination } = useUrlPagination();
