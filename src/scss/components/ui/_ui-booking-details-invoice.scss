@@ -284,8 +284,8 @@ $invoice-font-weight-medium: 600;
       .with-background-image {
         background: url('/src/tour/icons/world.svg');
         background-position: center center;
-        // background-size: auto 78%;
-        background-size: 650px auto;
+        background-size: auto 85%;
+        // background-size: 650px auto;
         background-repeat: no-repeat;
       }
     }
@@ -324,3 +324,4 @@ $invoice-font-weight-medium: 600;
 .invoice-spacing-between-children > *:not(:first-child) {
   margin-top: 1rem;
 }
+

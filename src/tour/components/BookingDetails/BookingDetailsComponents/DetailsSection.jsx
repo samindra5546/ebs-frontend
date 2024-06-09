@@ -12,7 +12,7 @@ export const DetailsSection = ({ title, paragraphBlocks }) => {
   return (
     <div className="mx-4">
       <CommonTitle title={title} />
-      <div style={{ fontSize: '0.8rem' }}>
+      <div className="invoice-font-sm">
         {paragraphBlocks?.map((paragraphBlock, index) => {
           return (
             <div key={index} className="mt-2">

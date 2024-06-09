@@ -27,7 +27,7 @@ export const OrderDetails = () => {
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const orderHistoryData = generateOrderHistory({}, false);
+  const orderHistoryData = generateOrderHistory({}, true);
 
   return (
     <div className="mx-4">
@@ -44,9 +44,135 @@ export const OrderDetails = () => {
   );
 };
 
-function generateOrderHistory({ data, isRefund }) {
+function generateOrderHistory(data, isRefund) {
+  console.log('🚀 ~ generateOrderHistory ~ isRefund:', isRefund);
   return isRefund
-    ? []
+    ? [
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: (
+            <span className="invoice-font-normal invoice-fw-medium text-dark ms-3">
+              Tour Package
+            </span>
+          ),
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
+              Refundable Amount
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              -30380
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 text-start text-dark">
+              Booking ID 9989667441731
+            </p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
+              Cancellation Charge
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              2000
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 text-start text-dark">Sub Total</p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2"
+              style={{ marginRight: '16%' }}>
+              -18000
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: (
+            <span className="invoice-fw-medium invoice-font-normal text-dark ms-3">
+              Form of Payment
+            </span>
+          ),
+          secondColumn: <span className="d-block ps-5 text-start">Cash</span>,
+          orderSummary: (
+            <p
+              className="my-0 ps-2 text-start text-dark bg-danger-light invoice-font-normal invoice-fw-medium"
+              style={{ marginLeft: '0.5rem' }}>
+              Refund Amount
+            </p>
+          ),
+          amount: (
+            <p
+              className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium bg-danger-light"
+              style={{ marginRight: '16%' }}>
+              -18000
+            </p>
+          )
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        }
+      ]
     : [
         {
           productServices: '',
