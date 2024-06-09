@@ -28,13 +28,12 @@ const RequisitionReportsTable = ({
         header: 'SL',
         accessorKey: 'slNo',
         cell: ({ row }) => row.index + 1,
-        enableSorting: false,
+        enableSorting: false
       },
       {
         header: 'Requisition Date',
         accessorKey: 'requisitionDate',
-        cell: ({ getValue }) => <>{formatDateWithTime12H(getValue())}</>,
-
+        cell: ({ getValue }) => <>{formatDateWithTime12H(getValue())}</>
       },
       {
         header: 'Requisition Code',
@@ -72,15 +71,13 @@ const RequisitionReportsTable = ({
         cell: ({ getValue }) => {
           const statusName = getValue();
           return (
-            <div
-              className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
-            >
+            <div className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1">
               {statusName ?? 'N/A'}
             </div>
           );
         },
         enableSorting: false
-      },
+      }
     ],
     []
   );
@@ -127,9 +124,7 @@ const RequisitionReportsTable = ({
       key: 'statusName',
       render: (_, item) => {
         return (
-          <div
-            className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
-          >
+          <div className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1">
             {item?.statusName ?? 'N/A'}
           </div>
         );
@@ -167,12 +162,16 @@ const RequisitionReportsTable = ({
       </div> */}
 
       <div className="table-container">
-        <SortingCommonTable columns={columns} data={tableData} actionIcons={tableactionIcons}
+        <SortingCommonTable
+          columns={columns}
+          data={tableData}
+          actionIcons={tableactionIcons}
           page={page}
           setPage={setPage}
           size={size}
           setSize={setSize}
-          totalPages={data?.totalPages} />
+          totalPages={data?.totalPages}
+        />
       </div>
 
       {!!transactionId && (
