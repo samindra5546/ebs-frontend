@@ -18,6 +18,7 @@ import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/H
 import B2CUserHistoryVisaBookingListTable from '../../../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
 import B2CUserHistoryHajjUmrahBookingListTable from '../../../../components/B2CUser/History/HajjUmrah/B2CUserHistoryHajjUmrahBookingListTable';
 import WithQueryProvider from '../../../../components/B2CUser/History/Tour/WithQueryProvider';
+import WithQueryProviderHajjUmrah from '../../../../components/B2CUser/History/HajjUmrah/WithQueryProviderhajjUmrah';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -54,7 +55,7 @@ export default function B2CUserHistory() {
       title: 'Visa'
     },
     6: {
-      component: B2CUserHistoryHajjUmrahBookingListTable,
+      component: WithQueryProviderHajjUmrah,
       queryClient: flightQueryClient,
       title: 'Hajj & Umrah'
     }

@@ -3,7 +3,12 @@ import { FadeLoader } from 'react-spinners';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
 import InvoiceTicketHistory from './InvoiceTourHistory';
 
-export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
+export const B2CUserHistoryTour = ({
+  show,
+  handleClose,
+  bookingId,
+  ServiceID
+}) => {
   console.log('🚀 ~ B2CUserHistoryTour ~ bookingId:', bookingId);
   // const {
   //   data: { data: ticketHistory = [] } = {},
