@@ -5,9 +5,9 @@ import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import EmailConfigurations from '../../BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
-import CustomLoading from '../../SharedLayouts/CustomLoading';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import EmailConfigurations from '../BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
+import CustomLoading from '../SharedLayouts/CustomLoading';
 
 const SendRefundDetailsEmail = ({
   open = false,
