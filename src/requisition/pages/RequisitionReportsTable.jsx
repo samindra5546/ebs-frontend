@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import RequisitionReportModal from './RequisitionReportModal';
 import { FaEye } from 'react-icons/fa';
 import { formatDateWithTime12H } from '../../utilities/dateFormatter';
-import CommonTable from '../../accounting/components/common/CommonTable';
+// import CommonTable from '../../accounting/components/common/CommonTable';
 import st from './common.module.css';
 import amountFormatter from '../../accounting/utils/other-text';
 import SortingCommonTable from '../../accounting/components/common/SortingCommonTable';
