@@ -1,9 +1,10 @@
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import InvoiceTicketHistory from '../Flight/InvoiceTicketHistory';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
+import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
+  console.log("🚀 ~ B2CUserHistoryTour ~ bookingId:", bookingId)
   // const {
   //   data: { data: ticketHistory = [] } = {},
   //   isLoading: ticketHistoryLoading
@@ -17,16 +18,26 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
   //   }
   // );
 
-  const { data: ticketHistory, isLoading: ticketHistoryLoading } = useGetQuery(
-    ['userWiseBooking'],
-    `/tourBookings/preview/${bookingId}`,
+  // const { data: ticketHistory, isLoading: ticketHistoryLoading } = useGetQuery(
+  //   ['userWiseBooking'],
+  //   `/tourBookings/preview/${bookingId}`,
+  //   {
+  //     enabled: !!bookingId
+  //   },
+  //   {}
+  // );
+
+  const { data: previewData, isLoading: previewLoading } = useGetQuery(
+    ['previewData'],
+    `/tourBookings/tourBookings/preview/${bookingId}`,
     {
       enabled: !!bookingId
     },
     {}
   );
 
-  console.log('🚀 ~ B2CUserHistoryTour ~ ticketHistory:', ticketHistory);
+  console.log('🚀 ~ B2CUserHistoryTour ~ previewData:', previewData);
+
   return (
     <Modal
       show={show}
@@ -40,16 +51,12 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
       </Modal.Header>
 
       <Modal.Body className="py-3">
-        {ticketHistoryLoading ? (
+        {previewLoading ? (
           <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
             <FadeLoader color="#9568ff" size={30} loading={true} />
           </div>
         ) : (
-          <InvoiceTicketHistory
-            bookingId={bookingId}
-            ticketHistory={ticketHistory}
-            ticketHistoryLoading={ticketHistoryLoading}
-          />
+          'Hi'
         )}
       </Modal.Body>
     </Modal>

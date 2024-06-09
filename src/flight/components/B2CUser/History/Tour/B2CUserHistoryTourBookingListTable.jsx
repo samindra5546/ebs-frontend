@@ -24,6 +24,10 @@ export default function B2CUserHistoryTourBookingListTable({ email }) {
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
+  console.log(
+    '🚀 ~ B2CUserHistoryTourBookingListTable ~ bookingId:',
+    bookingId
+  );
   const [isCurrent, setIsCurrent] = useState(true);
   const [previousBookingDetailsData, setPreviousBookingDetailsData] = useState(
     []
