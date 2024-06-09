@@ -164,7 +164,11 @@ const GroupFareInquiryList = () => {
       name: 'customerName'
     },
     {
-      name: 'PhoneNumber'
+      label: 'Contact Number',
+      name: 'PhoneNumber',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'NumberOfTravelers',
