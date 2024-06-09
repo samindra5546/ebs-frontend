@@ -7,7 +7,11 @@ import { transactionFilterData } from '../staticData';
 import { useQuery } from '@tanstack/react-query';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateWithTime12H,
+  getCurrentDate
+} from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 import CommonInputFields from '../../common/CommonInputFields';
 import DatePickerController from '../../common/DatePickerController';
@@ -105,8 +109,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
 
   //   onSubmit
   const onSubmit = (data) => {
+    const searchData = {
+      ...data,
+      FromDate: formatDate(data.FromDate),
+      ToDate: formatDate(data.ToDate)
+    };
+
     isEnabled(true);
-    const searchQuery = Object.entries(data)
+    const searchQuery = Object.entries(searchData)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
@@ -284,7 +294,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
             <DatePickerController
               control={control}
               name="FromDate"
-              onDateSelect={(data) => setValue('FromDate', formatDate(data))}
+              // onDateSelect={(data) => setValue('FromDate', formatDate(data))}
               dateOnly
               canEdit
               // weekEnds={
@@ -319,7 +329,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
             <DatePickerController
               control={control}
               name="ToDate"
-              onDateSelect={(data) => setValue('ToDate', formatDate(data))}
+              // onDateSelect={(data) => setValue('ToDate', formatDate(data))}
               dateOnly
               canEdit
               // weekEnds={

@@ -35,7 +35,6 @@ const TransactionReportsTable = ({
       {
         header: 'Account Name',
         accessorKey: 'genParticular',
-        // cell: ({ row }) => row.index + 1,
         enableSorting: true
       },
       {
@@ -43,7 +42,7 @@ const TransactionReportsTable = ({
         accessorKey: 'voucherCategoryName'
       },
       {
-        label: 'TXN Date',
+        header: 'Value Date',
         accessorKey: 'transDate',
         cell: ({ getValue }) => <>{formatDate(getValue())}</>,
         enableSorting: true

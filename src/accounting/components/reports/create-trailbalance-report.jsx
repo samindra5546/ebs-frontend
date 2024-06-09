@@ -9,6 +9,7 @@ import TrailBalanceReportSchema from '../centralconfiguration/validation/trailba
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import DatePickerController from '../common/DatePickerController';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -133,7 +134,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             label={field?.label}
                             errors={errors}
                             type={field?.type}
@@ -145,7 +146,35 @@ const CreateTrailbalanceReport = ({ fields }) => {
                                 ? new Date(watch('fromDate'))
                                 : ''
                             }
-                          />
+                          /> */}
+                          <div className="form-group row">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-validFrom">
+                              {field?.label}
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-8">
+                              <DatePickerController
+                                control={control}
+                                name={field?.name}
+                                dateOnly
+                                canEdit
+                                // weekEnds={
+                                //   !transectiondate?.data?.weekendTransAllowed
+                                //     ? transectiondate?.data?.weekends
+                                //     : ''
+                                // }
+                                // min={fnMinValueDate(transectiondate?.data)}
+                                // max={fnMaxValueDate()}
+                                min={
+                                  field.name === 'toDate'
+                                    ? new Date(watch('fromDate'))
+                                    : ''
+                                }
+                              />
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>

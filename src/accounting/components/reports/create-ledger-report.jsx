@@ -9,6 +9,7 @@ import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
 import { FORM_TEXTS } from './../../utils/formText';
+import DatePickerController from '../common/DatePickerController';
 
 const CreateLedgerReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -156,7 +157,7 @@ const CreateLedgerReport = ({ fields }) => {
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={field.name} className="col-md-6">
-                            <CommonInputFields
+                            {/* <CommonInputFields
                               label={field?.label}
                               errors={errors}
                               type={field?.type}
@@ -168,7 +169,38 @@ const CreateLedgerReport = ({ fields }) => {
                                   ? new Date(watch('fromDate'))
                                   : ''
                               }
-                            />
+                            /> */}
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="val-validFrom">
+                                {field?.label}
+                                <span className="text-danger">&nbsp;*</span>
+                              </label>
+                              <div className="col-lg-8">
+                                <DatePickerController
+                                  control={control}
+                                  name={field?.name}
+                                  // onDateSelect={(data) =>
+                                  //   setValue(field?.name, data)
+                                  // }
+                                  dateOnly
+                                  canEdit
+                                  // weekEnds={
+                                  //   !transectiondate?.data?.weekendTransAllowed
+                                  //     ? transectiondate?.data?.weekends
+                                  //     : ''
+                                  // }
+                                  // min={fnMinValueDate(transectiondate?.data)}
+                                  // max={fnMaxValueDate()}
+                                  min={
+                                    field.name === 'toDate'
+                                      ? new Date(watch('fromDate'))
+                                      : ''
+                                  }
+                                />
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>
