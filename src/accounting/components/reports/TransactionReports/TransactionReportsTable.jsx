@@ -5,7 +5,7 @@ import {
   formatDateWithTime12H
 } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
-import CommonTable from '../../common/CommonTable';
+// import CommonTable from '../../common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
 import formatDate from '../../../utils/formatDate';
