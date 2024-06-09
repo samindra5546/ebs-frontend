@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import TransactionReportModal from './TransactionReportModal';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  formatDateWithTime12H
+} from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
-import CommonTable from '../../common/CommonTable';
+// import CommonTable from '../../common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
+import SortingCommonTable from '../../common/SortingCommonTable';
+import formatDate from '../../../utils/formatDate';
 
 const TransactionReportsTable = ({
   data,
@@ -19,7 +24,52 @@ const TransactionReportsTable = ({
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'slNo',
+        cell: ({ row }) => row.index + 1,
+        enableSorting: false
+      },
+      {
+        header: 'Account Name',
+        accessorKey: 'genParticular',
+        // cell: ({ row }) => row.index + 1,
+        enableSorting: true
+      },
+      {
+        header: 'Voucher Type',
+        accessorKey: 'voucherCategoryName'
+      },
+      {
+        label: 'TXN Date',
+        accessorKey: 'transDate',
+        cell: ({ getValue }) => <>{formatDate(getValue())}</>,
+        enableSorting: true
+      },
+      {
+        header: 'TXN No',
+        accessorKey: 'transactionNo',
+        enableSorting: true
+      },
+      {
+        header: 'Debit Amount',
+        accessorKey: 'total',
+        cell: ({ getValue }) => amountFormatter(getValue() || ''),
+        enableSorting: false
+      },
+      {
+        header: 'Credit Amount',
+        accessorKey: 'total',
+        cell: ({ getValue }) => amountFormatter(getValue() || ''),
+        enableSorting: false
+      }
+    ],
+    []
+  );
 
+  const tableData = useMemo(() => data?.data, [data]);
   // const columns = [
   //   {
   //     field: 'id',
@@ -114,7 +164,7 @@ const TransactionReportsTable = ({
       render: (value) => amountFormatter(value)
     }
   ];
-  
+
   // actions
   const tableactionIcons = [
     {
@@ -132,7 +182,7 @@ const TransactionReportsTable = ({
   return (
     <>
       <div className="table-container">
-        <CommonTable
+        {/* <CommonTable
           headings={tableHeadings}
           data={data}
           isLoading={dataLoading}
@@ -141,6 +191,16 @@ const TransactionReportsTable = ({
           setPage={setPage}
           size={size}
           setSize={setSize}
+        /> */}
+        <SortingCommonTable
+          columns={columns}
+          data={tableData}
+          actionIcons={tableactionIcons}
+          page={page}
+          setPage={setPage}
+          size={size}
+          setSize={setSize}
+          totalPages={data?.totalPages}
         />
       </div>
       {!!transactionId && (
