@@ -1,10 +1,10 @@
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import TextInputController from '../../../../common/components/FormComponents/TextInputController';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import TextInputController from '../../../common/components/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const SupplierUpdateModal = ({
   show,

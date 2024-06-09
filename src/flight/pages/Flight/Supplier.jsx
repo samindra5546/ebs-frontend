@@ -11,9 +11,9 @@ import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import SupplierUpdateModal from '../../components/Flight/SupplierUpdateModal';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { notifyError } from '../../components/SharedLayouts/Toaster';
-import SupplierUpdateModal from '../../components/Suppliers/Supplier/SupplierUpdateModal';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const Supplier = () => {
