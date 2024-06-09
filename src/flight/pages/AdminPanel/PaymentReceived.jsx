@@ -50,7 +50,8 @@ const PaymentReceived = () => {
         Object.keys(paymentReceivedInfoData).length > 0 &&
         query.length > 0 &&
         bookingId.length > 0 &&
-        serviceId.length > 0 && (
+        serviceId.length > 0 &&
+        paymentReceivedInfoData?.totalDueAmount > 0 && (
           <PaymentReceivedDetails
             serviceId={serviceId}
             bookingOrRequestID={bookingId}
