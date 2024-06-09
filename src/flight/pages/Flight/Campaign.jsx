@@ -3,9 +3,9 @@ import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CampaignTable from '../../components/CampaignTable';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import CampaignTable from '../../components/Flight/CampaignTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 //Airline create schema

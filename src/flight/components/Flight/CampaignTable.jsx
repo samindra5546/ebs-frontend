@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import ReactPagination from './SharedLayouts/ReactPagination';
-import TableLoaderSkeleton from './SharedLayouts/TableLoaderSkeleton';
+import ReactPagination from '../SharedLayouts/ReactPagination';
+import TableLoaderSkeleton from '../SharedLayouts/TableLoaderSkeleton';
 
 const CampaignTable = ({
   allCampaign,
