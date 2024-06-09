@@ -73,6 +73,7 @@ const CreateLedgerReport = ({ fields }) => {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
+
   return (
     <div>
       <div className="card-body">
@@ -180,9 +181,9 @@ const CreateLedgerReport = ({ fields }) => {
                                 <DatePickerController
                                   control={control}
                                   name={field?.name}
-                                  onDateSelect={(data) =>
-                                    setValue(field?.name, data)
-                                  }
+                                  // onDateSelect={(data) =>
+                                  //   setValue(field?.name, data)
+                                  // }
                                   dateOnly
                                   canEdit
                                   // weekEnds={

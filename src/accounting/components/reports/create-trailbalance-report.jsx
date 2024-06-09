@@ -158,9 +158,6 @@ const CreateTrailbalanceReport = ({ fields }) => {
                               <DatePickerController
                                 control={control}
                                 name={field?.name}
-                                onDateSelect={(data) =>
-                                  setValue(field?.name, data)
-                                }
                                 dateOnly
                                 canEdit
                                 // weekEnds={
