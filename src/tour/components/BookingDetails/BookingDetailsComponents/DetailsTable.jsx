@@ -23,7 +23,7 @@ export const DetailsTable = ({
   label,
   data,
   columns,
-  theme = 'regular',
+  theme = 'compressed',
   hasBackgroundImage = false
 }) => {
   const tableInstance = useReactTable({
@@ -31,6 +31,20 @@ export const DetailsTable = ({
     columns,
     getCoreRowModel: getCoreRowModel()
   });
+
+  /**
+   * @param {Number} index
+   * @returns {String}
+   */
+  function tbodySpacing(index) {
+    if (theme === 'regular') {
+      return 'p-2';
+    } else if (theme === 'compressed') {
+      return 'px-3 py-0 pb-2' + (index === 0 ? ' pt-2' : '');
+    } else {
+      return 'p-4 text-dark';
+    }
+  }
 
   const TableHeader = () => (
     <thead>
@@ -61,7 +75,9 @@ export const DetailsTable = ({
 
   const TableBody = () => (
     <tbody
-      {...(hasBackgroundImage ? { className: 'with-background-image' } : {})}>
+      className={`invoice-font-sm ${hasBackgroundImage ? 'with-background-image' : ''}`}
+      // {...(hasBackgroundImage ? { className: 'with-background-image' } : {})}
+    >
       {tableInstance.getRowModel().rows?.map((row, index, arr) => (
         <tr
           key={index}
@@ -70,11 +86,11 @@ export const DetailsTable = ({
               ? 'bg-primary-light'
               : ''
           }>
-          {row.getVisibleCells().map((cell, index) => (
+          {row.getVisibleCells().map((cell, idx) => (
             <td
               style={{ whiteSpace: 'break-spaces' }}
-              key={index}
-              className={`${theme === 'regular' ? 'p-3' : theme === 'compressed' ? 'p-0' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
+              key={idx}
+              className={`${tbodySpacing(index)} ${idx === 0 ? 'border-right-dashed' : 'text-center'}`}>
               {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
               {flexRender(
                 cell.column.columnDef.cell,
