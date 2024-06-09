@@ -16,7 +16,9 @@ export const DetailsSection = ({ title, paragraphBlocks }) => {
         {paragraphBlocks?.map((paragraphBlock, index) => {
           return (
             <div key={index} className="mt-2">
-              <p className="fw-bold my-0 lh-sm">{paragraphBlock.header}</p>
+              <p className="invoice-fw-medium my-0 lh-sm">
+                {paragraphBlock.header}
+              </p>
               <p className="my-0 text-dark lh-sm">{paragraphBlock.body}</p>
             </div>
           );

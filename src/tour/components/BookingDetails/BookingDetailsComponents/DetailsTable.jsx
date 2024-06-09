@@ -44,7 +44,7 @@ export const DetailsTable = ({
                 ...(label && index === 0 ? { width: '22.4%' } : {})
               }}
               {...(!label ? { colSpan: header.colSpan } : {})}
-              className={`text-dark fw-bold p-2 px-3 ${index === 0 ? (label ? 'border-right-dashed' : 'border-right-dashed col-3') : 'text-center'} ${theme === 'advanced' ? 'bg-light' : ''}`}
+              className={`text-dark invoice-fw-medium p-2 px-3 ${index === 0 ? (label ? 'border-right-dashed' : 'border-right-dashed col-3') : 'text-center'} ${theme === 'advanced' ? 'bg-light' : ''}`}
               key={header.id}>
               {header.isPlaceholder
                 ? null
@@ -89,9 +89,6 @@ export const DetailsTable = ({
 
   return (
     <>
-      {/* <p className="mb-0 mx-5 fs-4 text-primary" style={{ fontWeight: '500' }}>
-        {title}
-      </p> */}
       <CommonTitle title={title} hasExtraMargin />
 
       <div
@@ -99,7 +96,7 @@ export const DetailsTable = ({
         {label && (
           <div
             style={{ lineHeight: '100%' }}
-            className="d-flex align-items-center bg-light fw-bold text-dark">
+            className="d-flex align-items-center bg-light invoice-fw-medium text-dark">
             <div style={{ transform: 'rotate(-90deg)', marginTop: '3.5rem' }}>
               {label}
             </div>

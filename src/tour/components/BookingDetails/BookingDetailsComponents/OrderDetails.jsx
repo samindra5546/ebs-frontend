@@ -2,7 +2,7 @@ import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
-export const OrderHistory = () => {
+export const OrderDetails = () => {
   const columnsData = [
     { key: 'productServices', header: () => <span>Product/Services</span> },
     {
@@ -56,11 +56,13 @@ function generateOrderHistory({ data, isRefund }) {
         },
         {
           productServices: (
-            <span className="fw-bold text-dark ms-3">Tour Package</span>
+            <span className="invoice-fw-medium text-dark ms-3">
+              Tour Package
+            </span>
           ),
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 fw-bold text-start text-truncate text-break text-dark">
+            <p className="my-0 ps-3 invoice-fw-medium text-start text-truncate text-break text-dark">
               Coupeles Reteat at...
             </p>
           ),
@@ -170,19 +172,21 @@ function generateOrderHistory({ data, isRefund }) {
         },
         {
           productServices: (
-            <span className="fw-bold text-dark ms-3">Form of Payment</span>
+            <span className="invoice-fw-medium text-dark ms-3">
+              Form of Payment
+            </span>
           ),
           secondColumn: <span className="d-block ps-5 text-start">Online</span>,
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark bg-primary-light fw-bold"
+              className="my-0 ps-2 text-start text-dark bg-primary-light invoice-fw-medium"
               style={{ fontSize: '0.8rem', marginLeft: '0.5rem' }}>
               Grand Total
             </p>
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2 fw-bold bg-primary-light"
+              className="text-end text-dark my-0 pe-2 invoice-fw-medium bg-primary-light"
               style={{ marginRight: '16%' }}>
               30000
             </p>
@@ -223,14 +227,14 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 mb-2 ps-3 text-start text-dark fw-bold"
+              className="my-0 mb-2 ps-3 text-start text-dark invoice-fw-medium"
               style={{ fontSize: '0.8rem' }}>
               Total Due
             </p>
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2 fw-bold"
+              className="text-end text-dark my-0 pe-2 invoice-fw-medium"
               style={{ marginRight: '16%' }}>
               10000
             </p>

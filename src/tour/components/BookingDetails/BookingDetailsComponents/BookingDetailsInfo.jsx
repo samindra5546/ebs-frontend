@@ -6,9 +6,13 @@ const BookingDetailsInfo = ({ data = {} }) => {
       <div className="col-6">
         <div className="info-container">
           <div className="row gap-2 booking-info-row">
-            <div className="col-3 fw-bold booking-info-col">
-              <p className="col-3 fw-bold booking-info-col">Booking ID</p>
-              <p className="col-3 fw-bold booking-info-col">Last Updated</p>
+            <div className="col-3 invoice-fw-medium booking-info-col">
+              <p className="col-3 invoice-fw-medium booking-info-col">
+                Booking ID
+              </p>
+              <p className="col-3 invoice-fw-medium booking-info-col">
+                Last Updated
+              </p>
             </div>
 
             <div className="col-3 booking-info-col">

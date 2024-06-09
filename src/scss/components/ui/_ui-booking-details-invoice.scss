@@ -1,3 +1,8 @@
+$invoice-header-background-color: #efefef;
+$invoice-font-size-normal: 0.8rem;
+$invoice-font-size-sm: 0.7rem;
+$invoice-font-weight-medium: 600;
+
 .pageButtonSection {
   line-height: 0.4;
   display: flex;
@@ -95,7 +100,7 @@
   }
 
   .booking-info {
-    font-size: 0.9rem;
+    // font-size: 0.9rem;
     margin: 2rem 0rem;
     .info-container {
       line-height: 0;
@@ -181,7 +186,7 @@
           tr {
             line-height: 1.2;
             &:nth-child(even) {
-              background-color: #efefef;
+              background-color: $invoice-header-background-color;
             }
 
             td {
@@ -284,5 +289,34 @@
       }
     }
   }
+}
+
+// Utility styles
+
+.border-right-dashed {
+  background-image: linear-gradient($gray-400 50%, rgba(255, 255, 255, 0) 0%);
+  background-position: right;
+  background-size: 1px 10px;
+  background-repeat: repeat-y;
+}
+
+.invoice-disc-style-list > li {
+  list-style-type: disc;
+}
+
+.invoice-header-background-color {
+  background-color: $invoice-header-background-color;
+}
+
+.invoice-font-normal {
+  font-size: $invoice-font-size-normal;
+}
+
+.invoice-font-sm {
+  font-size: $invoice-font-size-sm;
+}
+
+.invoice-fw-medium {
+  font-weight: $invoice-font-weight-medium !important;
 }
 
