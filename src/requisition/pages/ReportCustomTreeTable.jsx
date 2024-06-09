@@ -3,6 +3,7 @@ import {
   getCoreRowModel,
   getExpandedRowModel,
   getFilteredRowModel,
+  getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
 import React, { memo, useMemo, useState } from 'react';
@@ -84,6 +85,7 @@ const ReportCustomTreeTable = ({
         : [],
     [columns]
   );
+  const [sorting, setSorting] = useState([]);
 
   // data
   const dataList = useMemo(() => data, [data]);
@@ -92,12 +94,15 @@ const ReportCustomTreeTable = ({
     data: dataList ?? [],
     columns: columnList ?? [],
     state: {
-      expanded
+      expanded,
+      sorting: sorting
       //   globalFilter,
       //   columnFilters
     },
+    onSortingChange: setSorting,
     manualPagination: true,
     onExpandedChange: setExpanded,
+    getSortedRowModel: getSortedRowModel(),
     // onGlobalFilterChange: setGlobalFilter,
     // onColumnFiltersChange: setColumnFilters,
     // enableFilters: true,
@@ -197,6 +202,11 @@ const ReportCustomTreeTable = ({
                           header.column.columnDef.header,
                           header.getContext()
                         )}
+                        {
+                          { asc: '🔼', desc: '🔽' }[
+                            header.column.getIsSorted() ?? null
+                          ]
+                        }
                         {/* {header.column.getCanFilter() &&
                         header.index !== 0 &&
                         showColumnFilters ? (

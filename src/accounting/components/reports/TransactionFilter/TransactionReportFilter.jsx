@@ -10,6 +10,8 @@ import AccSelectInputController from '../../common/FormController/AccSelectInput
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 import CommonInputFields from '../../common/CommonInputFields';
+import DatePickerController from '../../common/DatePickerController';
+import formatDate from '../../../utils/formatDate';
 
 const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
@@ -270,7 +272,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -278,7 +280,22 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 name={'FromDate'}
                 // maxDate={new Date()}
               />
-            </div>
+            </div> */}
+            <DatePickerController
+              control={control}
+              name="FromDate"
+              onDateSelect={(data) => setValue('FromDate', formatDate(data))}
+              dateOnly
+              canEdit
+              // weekEnds={
+              //   !transectiondate?.data?.weekendTransAllowed
+              //     ? transectiondate?.data?.weekends
+              //     : ''
+              // }
+              // min={fnMinValueDate(transectiondate?.data)}
+              // max={fnMaxValueDate()}
+              max={new Date()}
+            />
           </div>
         </div>
         {/* To Date*/}
@@ -289,7 +306,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -298,7 +315,22 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 // maxDate={new Date()}
                 minDate={new Date(watch('FromDate'))}
               />
-            </div>
+            </div> */}
+            <DatePickerController
+              control={control}
+              name="ToDate"
+              onDateSelect={(data) => setValue('ToDate', formatDate(data))}
+              dateOnly
+              canEdit
+              // weekEnds={
+              //   !transectiondate?.data?.weekendTransAllowed
+              //     ? transectiondate?.data?.weekends
+              //     : ''
+              // }
+              // min={fnMinValueDate(transectiondate?.data)}
+              // max={fnMaxValueDate()}
+              min={new Date(watch('FromDate'))}
+            />
           </div>
         </div>
         {/* Date Filter */}
