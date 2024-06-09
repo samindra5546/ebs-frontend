@@ -1,7 +1,7 @@
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
-import InvoiceTicketHistory from './InvoiceTourHistory';
+import InvoiceTourHistory from './InvoiceTourHistory';
 
 export const B2CUserHistoryTour = ({
   show,
@@ -61,7 +61,7 @@ export const B2CUserHistoryTour = ({
             <FadeLoader color="#9568ff" size={30} loading={true} />
           </div>
         ) : (
-          <InvoiceTicketHistory
+          <InvoiceTourHistory
             bookingId={bookingId}
             previewData={previewData}
             ticketHistoryLoading={previewLoading}
