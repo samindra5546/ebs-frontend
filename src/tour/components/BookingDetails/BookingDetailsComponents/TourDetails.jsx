@@ -58,7 +58,7 @@ function SecondColumn() {
           </div>
           <div className="col">
             <p className="my-0 invoice-font-sm">3 Days 2 Nights</p>
-            <p className="my-0 invoice-font-sm">2 Adults</p>
+            <p className="my-0 invoice-font-sm mt-1">2 Adults</p>
           </div>
         </div>
       </div>
