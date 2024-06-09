@@ -1,6 +1,6 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../../../utilities/dateFormatter';
 
 const B2CUserInformation = ({ data }) => {
   return (

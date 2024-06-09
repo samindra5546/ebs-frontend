@@ -2,15 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import useUrlPagination from '../../../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   prettyDateTime,
   timeFormatter
-} from '../../../../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import CustomTable from '../../../Common/TableComponents/CustomTable';
-import TablePagination from '../../../Common/TableComponents/TablePagination';
+} from '../../../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import CustomTable from '../../../../Common/TableComponents/CustomTable';
+import TablePagination from '../../../../Common/TableComponents/TablePagination';
 import B2CUserHistoryFlight from './B2CUserHistoryFlight';
 
 const ServiceID = 1;

@@ -1,4 +1,4 @@
-import { getPassengerType } from "../../../../helpers/utilities";
+import { getPassengerType } from "../../../../../helpers/utilities";
 
 
 const FareDetails = ({ ticket = {} }) => {

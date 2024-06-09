@@ -1,10 +1,7 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import customerImg from '../../../../images/contacts/5.jpg';
-import {
-  dateFormatter,
-  timeFormatter
-} from '../../../../utilities/dateFormatter';
+import customerImg from '../../../../../images/contacts/5.jpg';
+import { dateFormatter, timeFormatter } from '../../../../../utilities/dateFormatter';
 
 const B2CUserHistoryHeader = ({ data }) => {
   return (

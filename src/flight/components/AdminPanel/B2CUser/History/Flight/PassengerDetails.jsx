@@ -1,5 +1,4 @@
-import { prettyDateTime } from "../../../../../utilities/dateFormatter";
-
+import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 
 const PassengerDetails = ({ passengers = [] }) => {
   return (

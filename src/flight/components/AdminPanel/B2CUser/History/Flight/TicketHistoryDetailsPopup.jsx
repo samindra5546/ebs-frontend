@@ -4,7 +4,7 @@ import { Button, Modal } from 'react-bootstrap';
 import TicketBookingInfo from './TicketBookingInfo';
 import FareDetails from './FareDetails';
 import PassengerDetails from './PassengerDetails';
-import CustomLoading from '../../../SharedLayouts/CustomLoading';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import FlightDetails from './FlightDetails';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
 

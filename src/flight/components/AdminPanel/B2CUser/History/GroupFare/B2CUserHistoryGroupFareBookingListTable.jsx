@@ -2,17 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import useUrlPagination from '../../../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   prettyDateTime
-} from '../../../../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import CustomTable from '../../../Common/TableComponents/CustomTable';
-import TablePagination from '../../../Common/TableComponents/TablePagination';
-import B2CUserHistoryGreetings from './B2CUserHistoryGreetings';
+} from '../../../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import CustomTable from '../../../../Common/TableComponents/CustomTable';
+import TablePagination from '../../../../Common/TableComponents/TablePagination';
+import B2CUserHistoryGroupFare from './B2CUserHistoryGroupFare';
 
-const B2CUserHistoryGreetingsBookingListTable = () => {
+const B2CUserHistoryGroupFareBookingListTable = () => {
   const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
@@ -178,7 +178,7 @@ const B2CUserHistoryGreetingsBookingListTable = () => {
         ))}
       </Tabs>
 
-      <B2CUserHistoryGreetings
+      <B2CUserHistoryGroupFare
         show={open}
         handleClose={handleCloseUserDetailsModal}
         bookingId={bookingId}
@@ -187,4 +187,4 @@ const B2CUserHistoryGreetingsBookingListTable = () => {
   );
 };
 
-export default B2CUserHistoryGreetingsBookingListTable;
+export default B2CUserHistoryGroupFareBookingListTable;

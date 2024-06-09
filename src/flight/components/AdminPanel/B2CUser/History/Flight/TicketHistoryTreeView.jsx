@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import Tree from 'rc-tree';
 import React, { useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
-import CustomLoading from '../../../SharedLayouts/CustomLoading';
 import TicketHistoryDetailsPopup from './TicketHistoryDetailsPopup';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 // convert Data to tree node for rc tree
 const convertToTreeNode = (data = [], parentKey = 0) => {

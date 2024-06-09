@@ -1,9 +1,6 @@
 import { Fragment } from 'react';
-import {
-  dateFormatter,
-  timeFormatter
-} from '../../../../../utilities/dateFormatter';
-import CustomTable from '../../../Common/TableComponents/CustomTable';
+import { dateFormatter, timeFormatter } from '../../../../../../utilities/dateFormatter';
+import CustomTable from '../../../../Common/TableComponents/CustomTable';
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,

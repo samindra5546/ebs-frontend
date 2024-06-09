@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal, Table } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import { dateFormatter } from '../../../../../utilities/dateFormatter';
-import CustomTable from '../../../Common/TableComponents/CustomTable';
+import { dateFormatter } from '../../../../../../utilities/dateFormatter';
+import CustomTable from '../../../../Common/TableComponents/CustomTable';
 
 export default function B2CUserHistoryGroupFare({
   show,
