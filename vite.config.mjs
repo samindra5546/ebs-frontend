@@ -22,7 +22,6 @@ export default defineConfig({
     'process.env': {}
   },
   preview: {
-    host: '192.168.169.126', // Listen on all network interfaces
-    port: 5000       // Specify the port if needed
+    port: 3100
   }
 });

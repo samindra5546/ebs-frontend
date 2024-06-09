@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
-import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
@@ -32,7 +32,7 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
                 <tr>
                   <td className="fw-bold">Date</td>
                   <td className="ps-3">
-                    {prettyDateTime(ticketData?.bookingDate, true, true)}
+                    {invoiceDateFormatter(ticketData?.bookingDate)}
                   </td>
                 </tr>
               </tbody>
