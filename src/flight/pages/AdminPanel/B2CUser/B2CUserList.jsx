@@ -143,9 +143,7 @@ export default function B2CUserList() {
             <button
               className={`btn btn-secondary shadow btn-xs sharp`}
               title="History"
-              onClick={() =>
-                navigate(`/b2c-user-list/${row?.id}`, { state: {email :  row?.email} })
-              }>
+              onClick={() => navigate(`/b2c-user-list/${row?.id}`)}>
               <i className="fas fa-clock-rotate-left"></i>
             </button>
           </div>

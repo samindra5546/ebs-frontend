@@ -17,11 +17,8 @@ import { CustomTable } from '../../../../../shared/components/table/CustomTable'
 
 const ServiceID = 6;
 
-export default function B2CUserHistoryHajjUmrahBookingListTable({ email }) {
-  console.log('🚀 ~ ServiceID:', ServiceID);
-  console.log('🚀 ~ B2CUserHistoryHajjUmrahBookingListTable ~ email:', email);
+export default function B2CUserHistoryHajjUmrahBookingListTable() {
   const { id: userId } = useParams();
-  console.log('🚀 ~ B2CUserHistoryHajjUmrahBookingListTable ~ userId:', userId);
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);

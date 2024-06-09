@@ -17,11 +17,8 @@ import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 
 const ServiceID = 4;
 
-export default function B2CUserHistoryTourBookingListTable({ email }) {
-  console.log('🚀 ~ ServiceID:', ServiceID);
-  console.log('🚀 ~ B2CUserHistoryTourBookingListTable ~ email:', email);
+export default function B2CUserHistoryTourBookingListTable() {
   const { id: userId } = useParams();
-  console.log('🚀 ~ B2CUserHistoryTourBookingListTable ~ userId:', userId);
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
