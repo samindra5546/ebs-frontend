@@ -3,7 +3,7 @@ import React from 'react';
 import { Accordion, Alert } from 'react-bootstrap';
 import { JsonView } from 'react-json-view-lite';
 import XMLViewer from 'react-xml-viewer';
-import copyToClipboard from '../../helpers/copyToClipboard';
+import copyToClipboard from '../../../helpers/copyToClipboard';
 
 const getBgColorClass = (logName) => {
   const logNameLower = logName?.toLowerCase();
