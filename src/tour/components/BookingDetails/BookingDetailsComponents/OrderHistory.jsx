@@ -7,7 +7,7 @@ export const OrderHistory = () => {
     { key: 'productServices', header: () => <span>Product/Services</span> },
     {
       key: 'secondColumn',
-      header: () => <div style={{ width: '280px' }}>&nbsp;</div>
+      header: () => <div style={{ width: '260px' }}>&nbsp;</div>
     },
     {
       key: 'orderSummary',
@@ -15,7 +15,13 @@ export const OrderHistory = () => {
     },
     {
       key: 'amount',
-      header: () => <p className="my-0 text-end me-4">Amount (BDT)</p>
+      header: () => (
+        <p
+          className="my-0 text-end text-nowrap"
+          style={{ marginRight: '1.2rem' }}>
+          Amount (BDT)
+        </p>
+      )
     }
   ];
 
@@ -50,11 +56,11 @@ function generateOrderHistory({ data, isRefund }) {
         },
         {
           productServices: (
-            <span className="fw-bold text-dark">Tour Package</span>
+            <span className="fw-bold text-dark ms-3">Tour Package</span>
           ),
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-2 fw-bold text-start text-truncate text-break text-dark">
+            <p className="my-0 ps-3 fw-bold text-start text-truncate text-break text-dark">
               Coupeles Reteat at...
             </p>
           ),
@@ -71,7 +77,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               Dubai, United Arab Emirates
             </p>
@@ -83,7 +89,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               2 Adults
             </p>
@@ -95,7 +101,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               3 Days 2 Nights
             </p>
@@ -107,7 +113,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               Flight Included
             </p>
@@ -125,7 +131,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               Sub Total
             </p>
@@ -143,7 +149,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               Discount
             </p>
@@ -164,13 +170,13 @@ function generateOrderHistory({ data, isRefund }) {
         },
         {
           productServices: (
-            <span className="fw-bold text-dark">Form of Payment</span>
+            <span className="fw-bold text-dark ms-3">Form of Payment</span>
           ),
           secondColumn: <span className="d-block ps-5 text-start">Online</span>,
           orderSummary: (
             <p
               className="my-0 ps-2 text-start text-dark bg-primary-light fw-bold"
-              style={{ fontSize: '0.8rem' }}>
+              style={{ fontSize: '0.8rem', marginLeft: '0.5rem' }}>
               Grand Total
             </p>
           ),
@@ -193,7 +199,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark"
+              className="my-0 ps-3 text-start text-dark"
               style={{ fontSize: '0.8rem' }}>
               Total Paid
             </p>
@@ -217,7 +223,7 @@ function generateOrderHistory({ data, isRefund }) {
           secondColumn: '',
           orderSummary: (
             <p
-              className="my-0 ps-2 text-start text-dark fw-bold"
+              className="my-0 mb-2 ps-3 text-start text-dark fw-bold"
               style={{ fontSize: '0.8rem' }}>
               Total Due
             </p>

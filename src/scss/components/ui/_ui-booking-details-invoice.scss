@@ -278,7 +278,8 @@
       .with-background-image {
         background: url('/src/tour/icons/world.svg');
         background-position: center center;
-        background-size: 65% auto;
+        // background-size: auto 78%;
+        background-size: 650px auto;
         background-repeat: no-repeat;
       }
     }

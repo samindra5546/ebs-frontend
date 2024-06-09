@@ -74,7 +74,7 @@ export const DetailsTable = ({
             <td
               style={{ whiteSpace: 'break-spaces' }}
               key={index}
-              className={`${theme === 'regular' ? 'py-3' : theme === 'compressed' ? 'p-0' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
+              className={`${theme === 'regular' ? 'p-3' : theme === 'compressed' ? 'p-0' : 'p-4 text-dark'} ${index === 0 ? 'border-right-dashed' : 'text-center'}`}>
               {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
               {flexRender(
                 cell.column.columnDef.cell,
@@ -100,7 +100,9 @@ export const DetailsTable = ({
           <div
             style={{ lineHeight: '100%' }}
             className="d-flex align-items-center bg-light fw-bold text-dark">
-            <div style={{ transform: 'rotate(-90deg)' }}>{label}</div>
+            <div style={{ transform: 'rotate(-90deg)', marginTop: '3.5rem' }}>
+              {label}
+            </div>
           </div>
         )}
 
