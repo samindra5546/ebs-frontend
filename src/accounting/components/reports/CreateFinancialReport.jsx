@@ -53,7 +53,12 @@ const CreateFinancialReport = ({ fields }) => {
     });
 
     const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
-    const existingWindow = window.open(previewUrl, 'financialReportPreview');
+
+    let existingWindow = null;
+    if (data?.reportType === 'BS')
+      existingWindow = window.open(previewUrl, 'financialReportPreviewBS');
+    else existingWindow = window.open(previewUrl, 'financialReportPreviewIS');
+
     if (existingWindow) existingWindow.focus();
   };
 
