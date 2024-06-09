@@ -11,8 +11,8 @@ import TextAreaInputController from '../../../common/components/FormComponents/T
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../../utilities/dateFormatter';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import CouponTable from '../../components/PromotionalActivities/Coupon/CouponTable';
-import PaymentFormTable from '../../components/PromotionalActivities/Coupon/PaymentFormTable';
+import CouponTable from '../../components/Flight/Coupon/CouponTable';
+import PaymentFormTable from '../../components/Flight/Coupon/PaymentFormTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
 import useFlightCreate from '../../hooks/useFlightCreate';
