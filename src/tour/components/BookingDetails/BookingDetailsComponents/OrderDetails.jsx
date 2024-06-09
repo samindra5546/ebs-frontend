@@ -78,9 +78,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
+            <p className="my-0 ps-3 text-start text-dark">
               Dubai, United Arab Emirates
             </p>
           ),
@@ -90,11 +88,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
-              2 Adults
-            </p>
+            <p className="my-0 ps-3 text-start text-dark">2 Adults</p>
           ),
           amount: ''
         },
@@ -102,11 +96,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
-              3 Days 2 Nights
-            </p>
+            <p className="my-0 ps-3 text-start text-dark">3 Days 2 Nights</p>
           ),
           amount: ''
         },
@@ -114,11 +104,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
-              Flight Included
-            </p>
+            <p className="my-0 ps-3 text-start text-dark">Flight Included</p>
           ),
           amount: ''
         },
@@ -132,11 +118,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
-              Sub Total
-            </p>
+            <p className="my-0 ps-3 text-start text-dark">Sub Total</p>
           ),
           amount: (
             <p
@@ -150,11 +132,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
-              Discount
-            </p>
+            <p className="my-0 ps-3 text-start text-dark">Discount</p>
           ),
           amount: (
             <p
@@ -180,13 +158,13 @@ function generateOrderHistory({ data, isRefund }) {
           orderSummary: (
             <p
               className="my-0 ps-2 text-start text-dark bg-primary-light invoice-font-normal invoice-fw-medium"
-              style={{ fontSize: '0.8rem', marginLeft: '0.5rem' }}>
+              style={{ marginLeft: '0.5rem' }}>
               Grand Total
             </p>
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2 invoice-fw-medium bg-primary-light"
+              className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium bg-primary-light"
               style={{ marginRight: '16%' }}>
               30000
             </p>
@@ -202,11 +180,7 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 ps-3 text-start text-dark"
-              style={{ fontSize: '0.8rem' }}>
-              Total Paid
-            </p>
+            <p className="my-0 ps-3 text-start text-dark">Total Paid</p>
           ),
           amount: (
             <p
@@ -226,15 +200,13 @@ function generateOrderHistory({ data, isRefund }) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p
-              className="my-0 mb-2 ps-3 text-start text-dark invoice-font-normal invoice-fw-medium"
-              style={{ fontSize: '0.8rem' }}>
+            <p className="my-0 mb-2 ps-3 text-start text-dark invoice-font-normal invoice-fw-medium">
               Total Due
             </p>
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2 invoice-fw-medium"
+              className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium"
               style={{ marginRight: '16%' }}>
               10000
             </p>
