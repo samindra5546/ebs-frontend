@@ -4,7 +4,7 @@ import { useGetQuery } from '../../../../../shared/api/Mutations';
 import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
-  console.log("🚀 ~ B2CUserHistoryTour ~ bookingId:", bookingId)
+  console.log('🚀 ~ B2CUserHistoryTour ~ bookingId:', bookingId);
   // const {
   //   data: { data: ticketHistory = [] } = {},
   //   isLoading: ticketHistoryLoading
@@ -29,14 +29,14 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
 
   const { data: previewData, isLoading: previewLoading } = useGetQuery(
     ['previewData'],
-    `/tourBookings/tourBookings/preview/${bookingId}`,
+    `/tourBookings/preview/${bookingId}`,
     {
       enabled: !!bookingId
     },
     {}
   );
 
-  console.log('🚀 ~ B2CUserHistoryTour ~ previewData:', previewData);
+  // console.log('🚀 ~ B2CUserHistoryTour ~ previewData:', previewData);
 
   return (
     <Modal
@@ -47,7 +47,7 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
       centered
       size="xl">
       <Modal.Header closeButton>
-        <Modal.Title>Flight Info</Modal.Title>
+        <Modal.Title>Tour Info</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">
@@ -56,7 +56,11 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
             <FadeLoader color="#9568ff" size={30} loading={true} />
           </div>
         ) : (
-          'Hi'
+          <InvoiceTicketHistory
+            bookingId={bookingId}
+            previewData={previewData}
+            ticketHistoryLoading={previewLoading}
+          />
         )}
       </Modal.Body>
     </Modal>
