@@ -26,7 +26,7 @@ const MenuActionAddUpdateModal = ({
       required: true
     },
     {
-      name: 'apiPath',
+      name: 'apiRoute',
       required: true
     }
   ];
