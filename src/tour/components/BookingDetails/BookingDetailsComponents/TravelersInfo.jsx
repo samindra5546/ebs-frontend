@@ -41,6 +41,7 @@ const TravelersInfo = ({ data = {} }) => {
           title="Travelers Info"
           columns={columns}
           data={travelersData}
+          theme="regular"
         />
       )}
     </div>

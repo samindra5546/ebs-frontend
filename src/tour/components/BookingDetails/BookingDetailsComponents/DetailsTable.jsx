@@ -38,9 +38,10 @@ export const DetailsTable = ({
    */
   function tbodySpacing(index) {
     if (theme === 'regular') {
-      return 'p-2';
-    } else if (theme === 'compressed') {
+      // return 'p-2';
       return 'px-3 py-0 pb-2' + (index === 0 ? ' pt-2' : '');
+    } else if (theme === 'compressed') {
+      return 'p-0';
     } else {
       return 'p-4 text-dark';
     }

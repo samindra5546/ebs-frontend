@@ -31,6 +31,7 @@ const CustomerDetails = ({ data = {} }) => {
           title="Customer Details"
           columns={columns}
           data={customerData}
+          theme="regular"
         />
       )}
     </div>
