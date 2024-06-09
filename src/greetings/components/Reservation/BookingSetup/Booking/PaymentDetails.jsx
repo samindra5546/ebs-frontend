@@ -27,9 +27,7 @@ const PaymentDetails = ({ control }) => {
       name: 'totalSupplierCost',
       required: true,
       inputProps: {
-        type: 'number',
-        readOnly:
-          parseInt(bookingInfo?.paymentStatus) === PAYMENT_STATUS_FULL_PAID
+        type: 'number'
       }
     },
     {
@@ -45,7 +43,9 @@ const PaymentDetails = ({ control }) => {
       name: 'totalDiscount',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        readOnly:
+          parseInt(bookingInfo?.paymentStatus) === PAYMENT_STATUS_FULL_PAID
       }
     }
   ];
