@@ -43,7 +43,7 @@ export const DetailsTable = ({
     } else if (theme === 'compressed') {
       return 'p-0';
     } else {
-      return 'p-4 text-dark';
+      return 'p-4';
     }
   }
 
@@ -91,7 +91,7 @@ export const DetailsTable = ({
             <td
               style={{ whiteSpace: 'break-spaces' }}
               key={idx}
-              className={`${tbodySpacing(index)} ${idx === 0 ? 'border-right-dashed' : 'text-center'}`}>
+              className={`${typeof cell.getValue() === 'number' ? (cell.getValue() < 0 ? 'text-danger' : 'text-dark') : 'text-dark'} ${tbodySpacing(index)} ${idx === 0 ? 'border-right-dashed' : 'text-center'}`}>
               {/* {flexRender(cell.column.columnDef.cell, cell.getContext())} */}
               {flexRender(
                 cell.column.columnDef.cell,

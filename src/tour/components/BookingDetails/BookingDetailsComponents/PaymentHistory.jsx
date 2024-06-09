@@ -34,6 +34,15 @@ export const PaymentHistory = ({ data = {} }) => {
       totalDue: 30,
       paymentMode: 'Online',
       paymentReference: '04'
+    },
+    {
+      paymentDate: '10-06-30',
+      grandTotal: -600,
+      txnAmount: -360,
+      totalPaid: 30,
+      totalDue: 30,
+      paymentMode: 'Online',
+      paymentReference: '04'
     }
   ];
 
