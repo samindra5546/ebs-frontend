@@ -51,11 +51,11 @@ $invoice-font-weight-medium: 600;
   color: '#4c4c4c';
   box-sizing: border-box;
 
-  @media print {
-    @page {
-      margin-top: 20px;
-    }
-  }
+  // @media print {
+  //   @page {
+  //     margin-top: 20px;
+  //   }
+  // }
 
   .header-tag {
     font-family: 'poppins', sans-serif;
@@ -63,7 +63,7 @@ $invoice-font-weight-medium: 600;
     margin-top: 1rem;
   }
   .customer-details {
-    margin-top: 2rem;
+    // margin-top: 2rem;
     margin-bottom: 2.5rem;
   }
   .dynamic-content-body {
@@ -101,7 +101,7 @@ $invoice-font-weight-medium: 600;
 
   .booking-info {
     // font-size: 0.9rem;
-    margin: 2rem 0rem;
+    margin: 1rem 0rem;
     .info-container {
       line-height: 0;
       padding: 0px;

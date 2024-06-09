@@ -11,9 +11,9 @@ export const DetailsCard = ({
       <CommonTitle title={title} hasExtraMargin />
 
       {/* Card wrapper */}
-      <div className="p-3 rounded-3 text-dark invoice-header-background-color">
+      <div className="p-2 rounded-3 text-dark invoice-header-background-color">
         {/* Card header section */}
-        <div className="d-flex justify-content-between text-dark p-3">
+        <div className="d-flex justify-content-between text-dark px-2">
           <div>
             <p className="my-0 invoice-fw-medium">Tour Code</p>
             <p className="my-0">T001</p>
@@ -26,7 +26,7 @@ export const DetailsCard = ({
         </div>
 
         {/* Card body section */}
-        <div className="border border-2 border-light rounded-3 bg-white">
+        <div className="border border-2 border-light rounded-3 bg-white mt-1">
           <div className="row">
             <div className="border-right-dashed" style={{ width: '25.2%' }}>
               <div className="px-5 py-3">{firstColumnContent}</div>
