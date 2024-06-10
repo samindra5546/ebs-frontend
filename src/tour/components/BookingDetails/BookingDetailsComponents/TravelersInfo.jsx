@@ -2,7 +2,7 @@ import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
-const TravelersInfo = ({ data = {} }) => {
+const TravelersInfo = ({ data = [] }) => {
   const columnsData = [
     { key: 'name', header: () => <span>Name</span> },
     { key: 'mobileNumber', header: () => <span>Mobile Number</span> },
@@ -15,21 +15,24 @@ const TravelersInfo = ({ data = {} }) => {
   const { columnData: columns } = useTableColumn({ columnsData });
 
   return (
-    <div className="mx-4">
-      <DetailsTable
-        title="Travelers Info"
-        columns={columns}
-        data={data?.map((traveller) => ({
-          name: traveller?.name,
-          mobileNumber: traveller?.mobile,
-          email: traveller?.email,
-          gender: traveller?.gender,
-          age: traveller?.age,
-          passportNid: traveller?.identityInfo
-        }))}
-        theme="regular"
-      />
-    </div>
+    Array.isArray(data) &&
+    data.length > 0 && (
+      <div className="mx-4">
+        <DetailsTable
+          title="Travelers Info"
+          columns={columns}
+          data={data?.map((traveller) => ({
+            name: traveller?.name,
+            mobileNumber: traveller?.mobile,
+            email: traveller?.email,
+            gender: traveller?.gender,
+            age: traveller?.age,
+            passportNid: traveller?.identityInfo
+          }))}
+          theme="regular"
+        />
+      </div>
+    )
   );
 };
 

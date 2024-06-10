@@ -13,19 +13,6 @@ export const DetailsSection = ({ title, data }) => {
     <div className="mx-4">
       <CommonTitle title={title} />
       <div dangerouslySetInnerHTML={{ __html: data }} />
-      {/* <div className="invoice-font-sm">
-
-        {paragraphBlocks?.map((paragraphBlock, index) => {
-          return (
-            <div key={index} className="mt-2">
-              <p className="invoice-fw-medium my-0 lh-sm">
-                {paragraphBlock.header}
-              </p>
-              <p className="my-0 text-dark lh-sm">{paragraphBlock.body}</p>
-            </div>
-          );
-        })}
-      </div> */}
     </div>
   );
 };
