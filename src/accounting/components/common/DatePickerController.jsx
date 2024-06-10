@@ -34,13 +34,15 @@ const DatePickerController = ({
               placeholder={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
               classPrefix="custom-date-picker"
               format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
-              shouldDisableDate={(date) => handleDateDisable(min, max, date)}
-              shouldDisableHour={(hour, date) =>
-                handleHourDisable(min, max, hour, date)
+              shouldDisableDate={(date) =>
+                handleDateDisable(min, max, date, weekEnds)
               }
-              shouldDisableMinute={(minute, date) =>
-                handleMinuteDisable(min, max, minute, date, weekEnds)
-              }
+              // shouldDisableHour={(hour, date) =>
+              //   handleHourDisable(min, max, hour, date)
+              // }
+              // shouldDisableMinute={(minute, date) =>
+              //   handleMinuteDisable(min, max, minute, date, weekEnds)
+              // }
               value={getInputValue(fieldValue)}
               onChange={(value) => {
                 fieldOnChange(value);
@@ -95,25 +97,16 @@ const parseDefaultInputValue = (fieldValue) => {
     : null;
 };
 
-const handleInputValueChange = (value) => {
-  return value
-    ? new Date(value.getTime() - value.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 19)
-        .concat('Z')
-    : null;
-};
+// const handleInputValueChange = (value) => {
+//   return value
+//     ? new Date(value.getTime() - value.getTimezoneOffset() * 60000)
+//         .toISOString()
+//         .slice(0, 19)
+//         .concat('Z')
+//     : null;
+// };
 
 // console.log(weekEnds);
-const dayNameToIndex = {
-  Sun: 0,
-  Mon: 1,
-  Tue: 2,
-  Wed: 3,
-  Thu: 4,
-  Fri: 5,
-  Sat: 6
-};
 
 // const handleDateDisable = (min, max, currentDate, weekEnds) => {
 //   const isDayDisabled = weekEnds
@@ -137,10 +130,32 @@ const dayNameToIndex = {
 // };
 
 const handleDateDisable = (min, max, date, weekEnds) => {
-  if (!min && !max) {
-    return false;
+  const dayNameToIndex = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6
+  };
+
+  const selectedDate = new Date(date);
+  selectedDate.setHours(0, 0, 0, 0); // Normalize the time portion to avoid issues with time
+
+  // Check if the selected date is in the disabled weekdays
+  if (weekEnds) {
+    const isDayDisabled = weekEnds
+      .split(',')
+      .map((day) => dayNameToIndex[day.trim()])
+      .includes(selectedDate.getDay());
+
+    if (isDayDisabled) {
+      return true;
+    }
   }
 
+  // Check if the selected date is outside the min/max range
   let minDate, maxDate;
 
   if (min) {
@@ -152,13 +167,8 @@ const handleDateDisable = (min, max, date, weekEnds) => {
     maxDate.setHours(23, 59, 59, 999);
   }
 
-  const selectedDate = new Date(date);
   const isMinValid = !!minDate;
   const isMaxValid = !!maxDate;
-
-  if (!isMinValid && !isMaxValid) {
-    return false;
-  }
 
   if (isMinValid && isMaxValid) {
     return selectedDate < minDate || selectedDate > maxDate;
@@ -168,63 +178,54 @@ const handleDateDisable = (min, max, date, weekEnds) => {
     return selectedDate > maxDate;
   }
 
-  const isDayDisabled = weekEnds
-    ?.split(',')
-    .map((day) => dayNameToIndex[day])
-    .includes(currentDate.getDay());
-
-  if (isDayDisabled) {
-    return true;
-  }
-
   return false;
 };
 
-const handleHourDisable = (min, max, hour, date) => {
-  if (!min && !max) {
-    return false;
-  }
+// const handleHourDisable = (min, max, hour, date) => {
+//   if (!min && !max) {
+//     return false;
+//   }
 
-  const selectedDate = new Date(date);
-  let minDate = min ? new Date(min) : null;
-  let maxDate = max ? new Date(max) : null;
+//   const selectedDate = new Date(date);
+//   let minDate = min ? new Date(min) : null;
+//   let maxDate = max ? new Date(max) : null;
 
-  if (minDate && maxDate) {
-    return (
-      (isSameDay(selectedDate, minDate) && hour < minDate.getHours()) ||
-      (isSameDay(selectedDate, maxDate) && hour > maxDate.getHours())
-    );
-  } else if (minDate && isSameDay(selectedDate, minDate)) {
-    return hour < minDate.getHours();
-  } else if (maxDate && isSameDay(selectedDate, maxDate)) {
-    return hour > maxDate.getHours();
-  }
+//   if (minDate && maxDate) {
+//     return (
+//       (isSameDay(selectedDate, minDate) && hour < minDate.getHours()) ||
+//       (isSameDay(selectedDate, maxDate) && hour > maxDate.getHours())
+//     );
+//   } else if (minDate && isSameDay(selectedDate, minDate)) {
+//     return hour < minDate.getHours();
+//   } else if (maxDate && isSameDay(selectedDate, maxDate)) {
+//     return hour > maxDate.getHours();
+//   }
 
-  return false;
-};
+//   return false;
+// };
 
-const handleMinuteDisable = (min, max, minute, date) => {
-  if (!min && !max) {
-    return false;
-  }
+// const handleMinuteDisable = (min, max, minute, date) => {
+//   if (!min && !max) {
+//     return false;
+//   }
 
-  const selectedDate = new Date(date);
-  let minDate = min ? new Date(min) : null;
-  let maxDate = max ? new Date(max) : null;
+//   const selectedDate = new Date(date);
+//   let minDate = min ? new Date(min) : null;
+//   let maxDate = max ? new Date(max) : null;
 
-  if (minDate && maxDate) {
-    return (
-      (isSameHour(selectedDate, minDate) && minute < minDate.getMinutes()) ||
-      (isSameHour(selectedDate, maxDate) && minute > maxDate.getMinutes())
-    );
-  } else if (minDate && isSameHour(selectedDate, minDate)) {
-    return minute < minDate.getMinutes();
-  } else if (maxDate && isSameHour(selectedDate, maxDate)) {
-    return minute > maxDate.getMinutes();
-  }
+//   if (minDate && maxDate) {
+//     return (
+//       (isSameHour(selectedDate, minDate) && minute < minDate.getMinutes()) ||
+//       (isSameHour(selectedDate, maxDate) && minute > maxDate.getMinutes())
+//     );
+//   } else if (minDate && isSameHour(selectedDate, minDate)) {
+//     return minute < minDate.getMinutes();
+//   } else if (maxDate && isSameHour(selectedDate, maxDate)) {
+//     return minute > maxDate.getMinutes();
+//   }
 
-  return false;
-};
+//   return false;
+// };
 //#endregion
 
 export default DatePickerController;
