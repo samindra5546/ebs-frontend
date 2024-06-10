@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
@@ -19,6 +18,7 @@ const ServiceID = 5;
 
 export default function B2CUserHistoryVisaBookingListTable() {
   const { id: userId } = useParams();
+  console.log('🚀 ~ B2CUserHistoryVisaBookingListTable ~ userId:', userId);
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
@@ -48,7 +48,7 @@ export default function B2CUserHistoryVisaBookingListTable() {
   };
 
   const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
-    ['userWiseBooking'],
+    ['userWiseVisaBooking'],
     `/visaBooking/userWiseBooking/${userId}`,
     {
       enabled: !!userId

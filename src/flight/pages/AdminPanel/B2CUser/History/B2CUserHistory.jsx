@@ -14,11 +14,9 @@ import flightAPI from '../../../../helpers/flightAPI';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
-import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
-import B2CUserHistoryVisaBookingListTable from '../../../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
-import B2CUserHistoryHajjUmrahBookingListTable from '../../../../components/B2CUser/History/HajjUmrah/B2CUserHistoryHajjUmrahBookingListTable';
 import WithQueryProvider from '../../../../components/B2CUser/History/Tour/WithQueryProvider';
 import WithQueryProviderHajjUmrah from '../../../../components/B2CUser/History/HajjUmrah/WithQueryProviderhajjUmrah';
+import WithQueryProviderVisa from '../../../../components/B2CUser/History/Visa/WithQueryProviderVisa';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -50,7 +48,7 @@ export default function B2CUserHistory() {
       title: 'Tour'
     },
     5: {
-      component: B2CUserHistoryVisaBookingListTable,
+      component: WithQueryProviderVisa,
       queryClient: flightQueryClient,
       title: 'Visa'
     },

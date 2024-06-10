@@ -5,7 +5,7 @@ import B2CUserHistoryVisaBookingListTable from './B2CUserHistoryVisaBookingListT
 import { B2CUserHistoryVisa } from './B2CUserHistoryVisa';
 import { visaQueryClient } from '../../../../../visa/visa-api/visaQueryClient';
 
-const WithQueryProvider = () => {
+const WithQueryProviderVisa = () => {
   return (
     <ModuleContextProvider module="visa">
       <QueryClientProvider client={visaQueryClient}>
@@ -16,4 +16,4 @@ const WithQueryProvider = () => {
   );
 };
 
-export default WithQueryProvider;
+export default WithQueryProviderVisa;
