@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import TransactionLogSearchForm from '../../components/AdminPanel/TransactionLog/TransactionLogSearchForm';
+import TransactionLogViewer from '../../components/AdminPanel/TransactionLog/TransactionLogViewer';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
-import TransactionLogSearchForm from '../../components/TransactionLog/TransactionLogSearchForm';
-import TransactionLogViewer from '../../components/TransactionLog/TransactionLogViewer';
 import logServerAPI from '../../helpers/logServerAPI';
 
 const TransactionLogs = () => {

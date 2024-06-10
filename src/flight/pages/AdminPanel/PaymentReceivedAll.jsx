@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import PaymentAdvanceFilter from '../../components/General/Payment/PaymentAdvanceFilter';
-import PaymentEmailModal from '../../components/General/Payment/PaymentEmailModal';
-import PaymentReceivedAllTable from '../../components/General/Payment/PaymentReceivedAllTable';
+import PaymentAdvanceFilter from '../../components/AdminPanel/PaymentReceivedAll/PaymentAdvanceFilter';
+import PaymentEmailModal from '../../components/AdminPanel/PaymentReceivedAll/PaymentEmailModal';
+import PaymentReceivedAllTable from '../../components/AdminPanel/PaymentReceivedAll/PaymentReceivedAllTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 

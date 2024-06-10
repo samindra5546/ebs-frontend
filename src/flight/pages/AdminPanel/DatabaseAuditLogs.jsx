@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import DatabaseAuditLogSearch from '../../components/DatabaseAuditLogs/DatabaseAuditLogSearch';
-import DatabaseAuditLogViewer from '../../components/DatabaseAuditLogs/DatabaseAuditLogViewer';
+import DatabaseAuditLogSearch from '../../components/AdminPanel/DatabaseAuditLogs/DatabaseAuditLogSearch';
+import DatabaseAuditLogViewer from '../../components/AdminPanel/DatabaseAuditLogs/DatabaseAuditLogViewer';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 
 const DatabaseAuditLogs = () => {

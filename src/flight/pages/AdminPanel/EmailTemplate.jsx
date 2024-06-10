@@ -9,9 +9,9 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import EmailTemplateTable from '../../components/AdminPanel/EmailTemplateTable';
 import RichTextEditor from '../../components/Common/RichTextEditor';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import EmailTemplateTable from '../../components/Configuration/EmailTemplate/EmailTemplateTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
