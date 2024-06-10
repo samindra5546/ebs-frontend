@@ -7,9 +7,9 @@ import FilterFormBuilder from '../../../common/components/FormComponents/FilterF
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import SendRefundDetailsEmail from '../../components/AdminPanel/SendRefundDetailsEmail';
 import CustomTable from '../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
-import SendRefundDetailsEmail from '../../components/RefundPayment/RefundDetails/SendRefundDetailsEmail';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const RefundDetails = () => {

@@ -4,7 +4,7 @@ import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import AdvanceFilter from '../../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import EscalatedTicketsTable from '../../components/PotentialLeads/EscalatedTicket/EscalatedTicketsTable';
+import EscalatedTicketsTable from '../../components/Flight/EscalatedTicketsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const EscalatedTickets = () => {

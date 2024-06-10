@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import FailedAutoTicketsTable from '../../components/ActionCenter/FailedAutoTickets/FailedAutoTicketsTable';
 import AdvanceFilter from '../../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import FailedAutoTicketsTable from '../../components/Flight/FailedAutoTicketsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const FailedAutoTickets = () => {

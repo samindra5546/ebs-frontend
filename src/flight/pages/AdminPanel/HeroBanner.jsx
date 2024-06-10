@@ -8,7 +8,7 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import HeroBannerTable from '../../components/Configuration/HeroBanner/HeroBannerTable';
+import HeroBannerTable from '../../components/AdminPanel/HeroBannerTable';
 import CustomLoader from '../../components/SharedLayouts/CustomLoader';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
