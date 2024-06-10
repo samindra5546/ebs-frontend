@@ -34,7 +34,7 @@ const GreetingsInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
   const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
   const [bookingCodeQuery, setBookingCodeQuery] = useState('');
-  const [responseForUpdate, setResponseForUpdate] = useState(null);
+  const [inquiryResponseId, setInquiryResponseId] = useState(null);
 
   const handleBookingCodeChange = (code = '') => {
     setBookingCodeQuery(code);
@@ -103,6 +103,21 @@ const GreetingsInquiryRequestResponse = () => {
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/GetDropdownForMappedAirports'
   ]);
+
+  //get by booking id inquiry history list
+  const { data: { data: inquiryResponse } = {} } = useQuery(
+    [
+      `/api/Inquiry/GetResponseById?id=${inquiryResponseId}&bookingId=${bookingIdQuery}`
+    ],
+
+    {
+      enabled: !!inquiryResponseId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setInquiryResponseFormValues(data);
+      }
+    }
+  );
 
   const flightFormDate = watch('inquiryRegistration.flightDate');
 
@@ -226,13 +241,13 @@ const GreetingsInquiryRequestResponse = () => {
 
   const setInquiryResponseFormValues = (data) => {
     setValue('inquiryResponse.id', data?.id);
-    setValue('inquiryResponse.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponse.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponse.responseMessage', data?.responseMessage);
     setValue('inquiryResponse.nextReminderDate', data?.nextReminderDate);
 
     window.scrollTo({
       behavior: 'smooth',
-      top: 600
+      top: 360
     });
   };
   //#endregion
@@ -299,13 +314,13 @@ const GreetingsInquiryRequestResponse = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
               disabled={
-                row?.id === responseForUpdate?.id ||
+                row?.id === inquiryResponseId ||
                 inquiryRequestDetails?.inquiryStatus ===
                   INQUIRY_CLOSED_STATUS ||
                 inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
               }
               onClick={() => {
-                setResponseForUpdate(row);
+                setInquiryResponseId(row?.id);
                 setInquiryResponseFormValues(row);
               }}>
               <i className="fas fa-edit"></i>
@@ -329,7 +344,7 @@ const GreetingsInquiryRequestResponse = () => {
 
   const handleFormReset = () => {
     reset();
-    setResponseForUpdate(null);
+    setInquiryResponseId(null);
     setFormValues(inquiryRequestDetails);
   };
 
@@ -415,9 +430,9 @@ const GreetingsInquiryRequestResponse = () => {
                         saveText="Save Response"
                         onFormReset={handleFormReset}
                         onUpdateReset={() =>
-                          setInquiryResponseFormValues(responseForUpdate)
+                          setInquiryResponseFormValues(inquiryResponse)
                         }
-                        isUpdating={responseForUpdate?.id}
+                        isUpdating={inquiryResponseId}
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===

@@ -36,7 +36,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
   const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
   const [bookingCodeQuery, setBookingCodeQuery] = useState('');
-  const [responseForUpdate, setResponseForUpdate] = useState(null);
+  const [inquiryResponseId, setInquiryResponseId] = useState(null);
 
   const handleBookingCodeChange = (code = '') => {
     setBookingCodeQuery(code);
@@ -154,6 +154,21 @@ const GroupFareInquiryRequestResponse = () => {
         '/api/CommonDropdown/DropdownForCabinClasses'
       );
       return data;
+    }
+  );
+
+  //get by booking id inquiry history list
+  const { data: { data: inquiryResponse } = {} } = useQuery(
+    [
+      `/api/Inquiry/GetResponseById?id=${inquiryResponseId}&bookingId=${bookingIdQuery}`
+    ],
+
+    {
+      enabled: !!inquiryResponseId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setInquiryResponseFormValues(data);
+      }
     }
   );
 
@@ -308,13 +323,13 @@ const GroupFareInquiryRequestResponse = () => {
 
   const setInquiryResponseFormValues = (data) => {
     setValue('inquiryResponseDto.id', data?.id);
-    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
     setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
 
     window.scrollTo({
       behavior: 'smooth',
-      top: 600
+      top: 360
     });
   };
   //#endregion
@@ -382,14 +397,13 @@ const GroupFareInquiryRequestResponse = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
               disabled={
-                row?.id === responseForUpdate?.id ||
+                row?.id === inquiryResponseId ||
                 inquiryRequestDetails?.inquiryStatus ===
                   INQUIRY_CLOSED_STATUS ||
                 inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
               }
               onClick={() => {
-                setResponseForUpdate(row);
-                setInquiryResponseFormValues(row);
+                setInquiryResponseId(row?.id);
                 clearErrors();
               }}>
               <i className="fas fa-edit"></i>
@@ -413,7 +427,7 @@ const GroupFareInquiryRequestResponse = () => {
 
   const handleFormReset = () => {
     reset();
-    setResponseForUpdate(null);
+    setInquiryResponseId(null);
     setFormValues(inquiryRequestDetails);
   };
 
@@ -499,9 +513,9 @@ const GroupFareInquiryRequestResponse = () => {
                         saveText="Save Response"
                         onFormReset={handleFormReset}
                         onUpdateReset={() =>
-                          setInquiryResponseFormValues(responseForUpdate)
+                          setInquiryResponseFormValues(inquiryResponse)
                         }
-                        isUpdating={responseForUpdate?.id}
+                        isUpdating={inquiryResponseId}
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===
@@ -550,4 +564,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
