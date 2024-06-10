@@ -22,7 +22,7 @@ export const B2CUserHistoryHajjUmrah = ({ show, handleClose, bookingId }) => {
       centered
       size="xl">
       <Modal.Header closeButton>
-        <Modal.Title>Hajj / Umrah Info</Modal.Title>
+        <Modal.Title>Hajj & Umrah Info</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">

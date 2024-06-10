@@ -64,7 +64,7 @@ const InvoiceHajjUmrahHistory = ({ previewData = {} }) => {
 
   return (
     <Tabs id="uncontrolled-tab-example" className="mb-3 custom-tab">
-      <Tab key={1} eventKey={0 + 1} title={'Hajj / Umrah Booking'}>
+      <Tab key={1} eventKey={0 + 1} title={'Hajj & Umrah Booking'}>
         {tables.map((table, index) => (
           <DataTable
             key={index}
