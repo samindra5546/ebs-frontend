@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import BookingDetailsHeader from '../../../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsHeader';
 import BookingDetailsInfo from '../../../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsInfo';
 import { VisaCustomerDetails } from './VisaCustomerDetails';
+import { VisaOrderDetails } from './VisaOrderDetails';
 const VisaBookingDetailsInvoice = ({ data }, ref) => {
   return (
     <div
@@ -17,15 +18,8 @@ const VisaBookingDetailsInvoice = ({ data }, ref) => {
       />
       <div className="customer-details invoice-spacing-between-children">
         <VisaCustomerDetails data={data?.body} />
-        {/* <OrderDetails
-          data={{
-            ...data?.orderSummary,
-            paymentHistoryList: data?.paymentHistoryList,
-            refundSummary: data?.refundSummary,
-            tourDetails: data?.tourDetails
-          }}
-        />
-        <Notice data={data?.tourDetails} /> */}
+        <VisaOrderDetails data={data?.body} />
+        {/* <Notice data={data?.tourDetails} /> */}
       </div>
     </div>
   );
