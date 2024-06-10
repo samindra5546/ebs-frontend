@@ -69,41 +69,23 @@ function SecondColumn({ data }) {
 
       <div className="mt-3">
         <p className="my-0 invoice-fw-medium text-nowrap">Tour Highlights</p>
-        <div dangerouslySetInnerHTML={{ __html: data?.tourHighlights }} />
-        {/* <ul className="invoice-disc-style-list invoice-font-sm">
-          <li className="ms-4">
-            3 Nights stay in above mention hotels of your choosing.
-          </li>
-          <li className="ms-4">Bed and breakfast included.</li>
-          <li className="ms-4">Return Dubai airport transfer.</li>
-          <li className="ms-4">Half day Dubai city tour.</li>
-        </ul> */}
+        <p className="my-0 text-justify invoice-font-sm">
+          {data?.tourHighlights}
+        </p>
       </div>
 
       <div className="mt-3">
         <p className="my-0 invoice-fw-medium text-nowrap">
           Payment Instructions
         </p>
-        <div dangerouslySetInnerHTML={{ __html: data?.paymentInstructions }} />
-        {/* <p className="my-0 text-justify invoice-font-sm">
-          80% of the fees will be refunded if the booking is canceled more than
-          Thirty-Five (35) days before the beginning of the experience/tour.
-          Refund will not be provided if the tour is cancelled less than
-          Thirty-Five (35) days before the beginning of the experience/tour.
-          Convenience fees and insurance fees are non-refundable and will be
-          deducted from the paid amount. All refunds will be processed within
-          five (5) working days
-        </p> */}
+        <p className="my-0 text-justify invoice-font-sm">
+          {data?.paymentInstructions}
+        </p>
       </div>
 
       <div className="mt-3">
         <p className="my-0 invoice-fw-medium text-nowrap">Remarks</p>
-        <div dangerouslySetInnerHTML={{ __html: data?.remarks }} />
-        {/* <p className="my-0 text-justify invoice-font-sm">
-          Anyone above 10 years old is considered an adult and full price has to
-          be paid for that traveler. Maximum one can stay with two adults in a
-          single room.
-        </p> */}
+        <p className="my-0 text-justify invoice-font-sm">{data?.remarks}</p>
       </div>
     </div>
   );
