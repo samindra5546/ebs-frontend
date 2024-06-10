@@ -21,7 +21,7 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
         <TravelersInfo data={data?.travellerDetailsList} />
         <OrderDetails />
         <PaymentHistory data={data} />
-        <Notice />
+        <Notice data={data?.tourDetails} />
       </div>
     </div>
   );

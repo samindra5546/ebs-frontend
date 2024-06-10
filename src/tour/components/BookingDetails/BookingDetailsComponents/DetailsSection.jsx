@@ -5,14 +5,16 @@ import { CommonTitle } from './CommonTitle';
  * @component
  * @param {Object} props - Component props
  * @param {String} props.title - Title of the card
- * @param {Array.<{ header: String, body: String }>} props.paragraphBlocks - Blocks of paragraph to show
+ * @param {Array.<{ header: String, body: String }>} props.data - Rich text data
  * @returns {JSX.Element}
  */
-export const DetailsSection = ({ title, paragraphBlocks }) => {
+export const DetailsSection = ({ title, data }) => {
   return (
     <div className="mx-4">
       <CommonTitle title={title} />
-      <div className="invoice-font-sm">
+      <div dangerouslySetInnerHTML={{ __html: data }} />
+      {/* <div className="invoice-font-sm">
+
         {paragraphBlocks?.map((paragraphBlock, index) => {
           return (
             <div key={index} className="mt-2">
@@ -23,7 +25,7 @@ export const DetailsSection = ({ title, paragraphBlocks }) => {
             </div>
           );
         })}
-      </div>
+      </div> */}
     </div>
   );
 };
