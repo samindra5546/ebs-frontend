@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import CurrenyConversionTable from '../../components/CurrencyConversion/CurrenyConversionTable';
+import CurrenyConversionTable from '../../components/Flight/CurrenyConversionTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';

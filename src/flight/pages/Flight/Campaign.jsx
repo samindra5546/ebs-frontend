@@ -1,11 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import CampaignTable from '../../components/PromotionalActivities/Campaign/CampaignTable';
+import CampaignTable from '../../components/Flight/CampaignTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 //Airline create schema
@@ -25,8 +25,8 @@ const campaign_schema = yup
   .required();
 
 const Campaign = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
+  const [airlineId] = useState(null);
 
   // pagination state
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -49,7 +49,7 @@ const Campaign = () => {
     }
   });
 
-  const handleFormSubmit = (data) => {
+  const handleFormSubmit = () => {
     // console.log(data);
   };
 
@@ -183,7 +183,7 @@ const Campaign = () => {
                       {/* form actions */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {true ? (
+                          {!airlineId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"

@@ -9,7 +9,7 @@ import { scrollToForm } from '../../../utilities/helperUtils';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../components/Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../components/Common/TripDetailsRemarksStatus';
-import BookingRestrictionsTable from '../../components/Restrictions/BookingRestrictions/BookingRestrictionsTable';
+import BookingRestrictionsTable from '../../components/Flight/BookingRestrictionsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';

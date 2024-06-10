@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import RefundRequestsTable from '../../components/ActionCenter/RefundRequests/RefundRequestsTable';
 import AdvanceFilter from '../../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import RefundRequestsTable from '../../components/Flight/RefundRequestsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const RefundRequests = () => {

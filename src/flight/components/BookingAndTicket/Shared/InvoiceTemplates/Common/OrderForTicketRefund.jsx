@@ -61,11 +61,13 @@ const OrderForTicketRefund = ({
             <td className={'fw-bold text-wrap'}>
               Other Charge{' '}
               {!!orderDetails?.remarks && (
-                <span className="fw-normal">({orderDetails?.remarks})</span>
+                <span className="fw-normal text-break">
+                  ({orderDetails?.remarks})
+                </span>
               )}
             </td>
             <td className="text-end pe-5">
-              -{orderDetails?.charge?.toLocaleString('en-IN')}
+              {orderDetails?.charge?.toLocaleString('en-IN')}
             </td>
           </tr>
 

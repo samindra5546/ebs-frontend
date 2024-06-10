@@ -6,16 +6,16 @@ import {
   AppSelect,
   AppSwitch
 } from '../../components/Common/FormComponents';
-import { CheapestFlightTable } from '../../components/PromotionalActivities/CheapestFlight/CheapestFlightTable';
+import { CheapestFlightTable } from '../../components/Flight/CheapestFlight/CheapestFlightTable';
 import {
   getCheapestFlightsForm,
   setCheapestFlightsForm
-} from '../../components/PromotionalActivities/CheapestFlight/cheapestFlightFormState';
+} from '../../components/Flight/CheapestFlight/cheapestFlightFormState';
 import {
   useAddCheapestFlightData,
   useGetAllCheapestFlightsData,
   useUpdateCheapestFlightData
-} from '../../components/PromotionalActivities/CheapestFlight/useCheapestFlightData';
+} from '../../components/Flight/CheapestFlight/useCheapestFlightData';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const CheapestFlight = () => {
