@@ -7,7 +7,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { Button, Modal } from 'react-bootstrap';
 import {
   DeleteAction,
-  EditAction
+  EditAction,
+  TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomSelect } from '../../../shared/hook-form-components';
@@ -149,7 +150,7 @@ const VisaServiceList = () => {
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
+            <TableCellLargeText cellValue={p.getValue()} />
           </div>
         </>
       )
@@ -184,11 +185,11 @@ const VisaServiceList = () => {
     },
     {
       key: 'validity',
-      header: () => <span className='p-4'>Validity</span>,
+      header: () => <span className="p-4">Validity</span>,
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
+            <TableCellLargeText cellValue={p.getValue()} />
           </div>
         </>
       )
@@ -199,7 +200,7 @@ const VisaServiceList = () => {
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
+            <TableCellLargeText cellValue={p.getValue()} />
           </div>
         </>
       )
@@ -210,7 +211,7 @@ const VisaServiceList = () => {
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
+            <TableCellLargeText cellValue={p.getValue()} />
           </div>
         </>
       )
