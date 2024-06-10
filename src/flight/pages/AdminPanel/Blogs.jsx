@@ -10,9 +10,9 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import BlogsTable from '../../components/AdminPanel/BlogsTable';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import BlogsTable from '../../components/Features/Blogs/BlogsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';

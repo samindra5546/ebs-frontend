@@ -9,9 +9,9 @@ import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleF
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import HotDealsTable from '../../components/AdminPanel/HotDealsTable';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import HotDealsTable from '../../components/Features/HotDeals/HotDealsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { imageDimensionChecker } from '../../helpers/utilities';

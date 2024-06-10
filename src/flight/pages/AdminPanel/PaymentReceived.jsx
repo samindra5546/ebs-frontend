@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
-import PaymentReceivedDetails from '../../components/General/Payment/PaymentReceivedDetails';
-import PaymentReceivedHeader from '../../components/General/Payment/PaymentReceivedHeader';
+import PaymentReceivedDetails from '../../components/AdminPanel/PaymentReceived/PaymentReceivedDetails';
+import PaymentReceivedHeader from '../../components/AdminPanel/PaymentReceived/PaymentReceivedHeader';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
