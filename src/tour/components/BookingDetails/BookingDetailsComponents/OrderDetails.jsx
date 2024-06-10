@@ -45,7 +45,6 @@ export const OrderDetails = ({ data }) => {
 };
 
 function generateOrderHistory(data, isRefund) {
-  console.log('🚀 ~ generateOrderHistory ~ data:', data);
   return isRefund
     ? [
         {

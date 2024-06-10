@@ -2,7 +2,7 @@ import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
-export const PaymentHistory = ({ data = {} }) => {
+export const PaymentHistory = ({ data = [] }) => {
   const columnsData = [
     { key: 'paymentDate', header: () => <span>Payment Date</span> },
     { key: 'grandTotal', header: () => <span>Grand Total (BDT)</span> },
@@ -15,48 +15,22 @@ export const PaymentHistory = ({ data = {} }) => {
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const travelersData = [
-    {
-      paymentDate: '10-06-30',
-      grandTotal: 100,
-      txnAmount: 10,
-      totalPaid: 50,
-      totalDue: 20,
-      paymentMode: 'Cash',
-      paymentReference: '02'
-    },
-    {
-      paymentDate: '10-06-30',
-      grandTotal: 200,
-      txnAmount: 15,
-      totalPaid: 30,
-      totalDue: 30,
-      paymentMode: 'Online',
-      paymentReference: '04'
-    },
-    {
-      paymentDate: '10-06-30',
-      grandTotal: -18000,
-      txnAmount: -3600,
-      totalPaid: 30,
-      totalDue: 30,
-      paymentMode: 'Online',
-      paymentReference: '04'
-    }
-  ];
-
   return (
-    <div className="mx-4">
-      {travelersData && (
+    Array.isArray(data) &&
+    data.length > 0 && (
+      <div className="mx-4">
         <DetailsTable
           label="Tour"
           theme="advanced"
           title="Payment History"
           columns={columns}
-          data={travelersData}
+          data={data?.map((payment) => ({
+            ...payment,
+            txnAmount: payment?.paymentAmount
+          }))}
         />
-      )}
-    </div>
+      </div>
+    )
   );
 };
 
