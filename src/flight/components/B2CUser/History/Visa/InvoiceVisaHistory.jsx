@@ -1,11 +1,4 @@
-import { Tab, Tabs } from 'react-bootstrap';
-import TicketHistoryTreeView from '../Flight/TicketHistoryTreeView';
-import TicketDetails from '../Flight/TicketDetails';
-import { prettyDateTime } from '../../../../../utilities/dateFormatter';
-
-const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
-  console.log('🚀 ~ InvoiceTicketHistory ~ previewData:', previewData);
-
+const InvoiceVisaHistory = ({ previewData = [] }) => {
   return (
     <>
       <div className="table-responsive">
@@ -24,11 +17,6 @@ const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
             <tr className="data">
               <td>{previewData?.id}</td>
               <td>{previewData?.inquiryNumber}</td>
-              {/* <td>
-              {previewData?.bookingDate
-                ? prettyDateTime(previewData?.bookingDate)
-                : 'N/A'}
-            </td>{' '} */}
               <td>{previewData?.contactName}</td>
               <td>{previewData?.phoneNumber}</td>
               <td>{previewData?.email}</td>
@@ -53,11 +41,6 @@ const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
             <tr className="data">
               <td>{previewData?.visaServiceName}</td>
               <td>{previewData?.noOfTravellers}</td>
-              {/* <td>
-              {previewData?.bookingDate
-                ? prettyDateTime(previewData?.bookingDate)
-                : 'N/A'}
-            </td>{' '} */}
               <td>{previewData?.preferredJourneyDate}</td>
               <td>{previewData?.supplierId}</td>
               <td>{previewData?.visaInquiryId}</td>
@@ -67,7 +50,7 @@ const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
         </table>
       </div>
       {previewData?.visaBookingTravellerInfo?.length > 0 &&
-        previewData?.visaBookingTravellerInfo.map((travelerInfo, index) => {
+        previewData?.visaBookingTravellerInfo?.map((travelerInfo, index) => {
           return (
             <div key={travelerInfo?.id} className="table-responsive">
               <h6>Traveler Info {index + 1}</h6>
@@ -85,11 +68,6 @@ const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
                   <tr className="data">
                     <td>{travelerInfo?.id}</td>
                     <td>{travelerInfo?.inquiryNumber}</td>
-                    {/* <td>
-                {previewData?.bookingDate
-                  ? prettyDateTime(previewData?.bookingDate)
-                  : 'N/A'}
-              </td>{' '} */}
                     <td>{travelerInfo?.travellerName}</td>
                     <td>{travelerInfo?.nationality}</td>
                     <td>{travelerInfo?.passportNumber}</td>

@@ -3,34 +3,7 @@ import { FadeLoader } from 'react-spinners';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
 import InvoiceHajjUmrahHistory from './InvoiceHajjUmrahHistory';
 
-export const B2CUserHistoryHajjUmrah = ({
-  show,
-  handleClose,
-  bookingId,
-  ServiceID
-}) => {
-  // const {
-  //   data: { data: ticketHistory = [] } = {},
-  //   isLoading: ticketHistoryLoading
-  // } = useQuery(
-  //   [
-  //     `/api/CustomerReport/GetETicketBookingById?BookingId=${bookingId}`,
-  //     bookingId
-  //   ],
-  //   {
-  //     enabled: !!bookingId
-  //   }
-  // );
-
-  // const { data: ticketHistory, isLoading: ticketHistoryLoading } = useGetQuery(
-  //   ['userWiseBooking'],
-  //   `/tourBookings/preview/${bookingId}`,
-  //   {
-  //     enabled: !!bookingId
-  //   },
-  //   {}
-  // );
-
+export const B2CUserHistoryHajjUmrah = ({ show, handleClose, bookingId }) => {
   const { data: previewData, isLoading: previewLoading } = useGetQuery(
     ['previewData'],
     `/tourBookings/preview/${bookingId}`,

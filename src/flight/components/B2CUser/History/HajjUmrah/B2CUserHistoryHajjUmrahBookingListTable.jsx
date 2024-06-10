@@ -1,14 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import {
-  dateFormatter,
-  prettyDateTime,
-  timeFormatter
-} from '../../../../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
@@ -22,24 +15,12 @@ export default function B2CUserHistoryHajjUmrahBookingListTable() {
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
-  console.log(
-    '🚀 ~ B2CUserHistoryHajjUmrahBookingListTable ~ bookingId:',
-    bookingId
-  );
   const [isCurrent, setIsCurrent] = useState(true);
   const [previousBookingDetailsData, setPreviousBookingDetailsData] = useState(
     []
   );
   const [currentBookingDetailsData, setCurrentBookingDetailsData] = useState(
     []
-  );
-  console.log(
-    '🚀 ~ B2CUserHistoryHajjUmrahBookingListTable ~ previousBookingDetailsData:',
-    previousBookingDetailsData
-  );
-  console.log(
-    '🚀 ~ B2CUserHistoryHajjUmrahBookingListTable ~ currentBookingDetailsData:',
-    currentBookingDetailsData
   );
   const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => {
@@ -52,34 +33,18 @@ export default function B2CUserHistoryHajjUmrahBookingListTable() {
       ['userWiseHajjUmrahBooking'],
       `/tourBookings/userWiseBooking/${userId}`,
       {
-        enabled: !!userId
+        enabled: !!userId,
+        onSuccess: (data) => {
+          setPreviousBookingDetailsData(() => [
+            ...(data?.previousBookingDetails || [])
+          ]);
+          setCurrentBookingDetailsData(() => [
+            ...(data?.currentBookingDetails || [])
+          ]);
+        }
       },
       { isHajjUmrah: true }
     );
-  console.log(
-    '🚀 ~ B2CUserHistoryHajjUmrahBookingListTable ~ allHajjUmrahBookings:',
-    allHajjUmrahBookings
-  );
-
-  useEffect(() => {
-    if (allHajjUmrahBookings) {
-      setPreviousBookingDetailsData(
-        allHajjUmrahBookings?.previousBookingDetails?.map((data) => data)
-      );
-      setCurrentBookingDetailsData(
-        allHajjUmrahBookings?.currentBookingDetails?.map((data) => data)
-      );
-    }
-  }, [allHajjUmrahBookings]);
-  console.log('data', allHajjUmrahBookings);
-  console.log(
-    'currentBookingDetails',
-    allHajjUmrahBookings?.currentBookingDetails
-  );
-  console.log(
-    'previousBookingDetails',
-    allHajjUmrahBookings?.previousBookingDetails
-  );
 
   const bookingTabs = [
     {
@@ -93,7 +58,6 @@ export default function B2CUserHistoryHajjUmrahBookingListTable() {
   ];
 
   const bookingDetailsAction = (row) => {
-    console.log('🚀 ~ bookingDetailsAction ~ row:', row);
     return (
       <div className="d-flex gap-1 justify-content-center">
         <button
@@ -258,7 +222,6 @@ export default function B2CUserHistoryHajjUmrahBookingListTable() {
                   : previousBookingDetailsData
               }
               tableLoading={allHajjUmrahBookingsLoading}
-              // title="Hajj/Umrah Booking List"
             />
 
             <TablePagination

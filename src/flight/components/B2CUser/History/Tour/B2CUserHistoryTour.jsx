@@ -3,35 +3,7 @@ import { FadeLoader } from 'react-spinners';
 import { useGetQuery } from '../../../../../shared/api/Mutations';
 import InvoiceTourHistory from './InvoiceTourHistory';
 
-export const B2CUserHistoryTour = ({
-  show,
-  handleClose,
-  bookingId,
-  ServiceID
-}) => {
-  console.log('🚀 ~ B2CUserHistoryTour ~ bookingId:', bookingId);
-  // const {
-  //   data: { data: ticketHistory = [] } = {},
-  //   isLoading: ticketHistoryLoading
-  // } = useQuery(
-  //   [
-  //     `/api/CustomerReport/GetETicketBookingById?BookingId=${bookingId}`,
-  //     bookingId
-  //   ],
-  //   {
-  //     enabled: !!bookingId
-  //   }
-  // );
-
-  // const { data: ticketHistory, isLoading: ticketHistoryLoading } = useGetQuery(
-  //   ['userWiseBooking'],
-  //   `/tourBookings/preview/${bookingId}`,
-  //   {
-  //     enabled: !!bookingId
-  //   },
-  //   {}
-  // );
-
+export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
   const { data: previewData, isLoading: previewLoading } = useGetQuery(
     ['previewData'],
     `/tourBookings/preview/${bookingId}`,
@@ -40,8 +12,6 @@ export const B2CUserHistoryTour = ({
     },
     {}
   );
-
-  // console.log('🚀 ~ B2CUserHistoryTour ~ previewData:', previewData);
 
   return (
     <Modal
