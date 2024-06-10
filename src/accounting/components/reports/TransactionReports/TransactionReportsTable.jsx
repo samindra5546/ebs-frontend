@@ -3,6 +3,7 @@ import TransactionReportModal from './TransactionReportModal';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
 import CommonTable from '../../common/CommonTable';
+import amountFormatter from '../../../utils/other-text';
 
 const TransactionReportsTable = ({
   data,
@@ -88,7 +89,7 @@ const TransactionReportsTable = ({
 
   const tableHeadings = [
     {
-      label: 'Particulars',
+      label: 'Account Name',
       className: '',
       key: 'genParticular'
     },
@@ -100,9 +101,20 @@ const TransactionReportsTable = ({
       render: (value) => dateFormatter(value)
     },
     { label: 'TNX Number', className: '', key: 'transactionNo' },
-    { label: 'Debit Amount', className: '', key: 'total' },
-    { label: 'Credit Amount', className: '', key: 'total' }
+    {
+      label: 'Debit Amount',
+      className: '',
+      key: 'total',
+      render: (value) => amountFormatter(value)
+    },
+    {
+      label: 'Credit Amount',
+      className: '',
+      key: 'total',
+      render: (value) => amountFormatter(value)
+    }
   ];
+  
   // actions
   const tableactionIcons = [
     {
@@ -116,6 +128,7 @@ const TransactionReportsTable = ({
       tooltip: 'View'
     }
   ];
+
   return (
     <>
       <div className="table-container">
@@ -143,3 +156,4 @@ const TransactionReportsTable = ({
 };
 
 export default TransactionReportsTable;
+

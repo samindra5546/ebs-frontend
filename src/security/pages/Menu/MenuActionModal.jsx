@@ -5,7 +5,6 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -19,11 +18,11 @@ const menu_schema = yup
       .required('Menu name is required')
       .max(200, 'Menu name should be less than 200 characters'),
     menuOrder: yup.string().trim().required('Menu Order is required'),
-    action: yup
+    frontendRoute: yup
       .string()
       .trim()
-      .required('Menu Action Path is required')
-      .max(200, 'Menu action path should be less than 200 characters')
+      .required('Frontend Route is required')
+      .max(200, 'Frontend Route should be less than 200 characters')
   })
   .required();
 
@@ -33,8 +32,8 @@ const menuFields = [
     name: 'name'
   },
   {
-    title: 'Menu Action Path',
-    name: 'action'
+    title: 'Frontend Route',
+    name: 'frontendRoute'
   },
   {
     title: 'Menu Order',

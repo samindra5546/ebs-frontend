@@ -16,7 +16,7 @@ const CreateFinancialReport = ({ fields }) => {
   const { userData } = useUserContext();
   const [isDisable, setIsDisable] = useState(false);
 
-  const {data: branchData} = useGET(API.Branchdropdownyear);
+  const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -33,7 +33,7 @@ const CreateFinancialReport = ({ fields }) => {
     defaultValues: {
       dateFilter: 'vd',
       reportType: 'BS',
-      isIgnoreZero: true,
+      isIgnoreZero: false,
       isIgnorClosingYear: false,
       branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
@@ -43,15 +43,18 @@ const CreateFinancialReport = ({ fields }) => {
   });
 
   const _handleSubmit = (data) => {
+    const { fromDate, toDate, ...filteredWithOutFromDateAndToDate } = data;
+    // console.log(filteredWithOutFromDateAndToDate);
+
     const searchParams = new URLSearchParams({
-      ...data,
-      fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate)
+      ...filteredWithOutFromDateAndToDate
+      // fromDate: dateFormatter(data?.fromDate),
+      // toDate: dateFormatter(data?.toDate)
     });
-    window.open(
-      `/financial-report/preview?${searchParams.toString()}`,
-      '_blank'
-    );
+
+    const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'financialReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {
@@ -77,7 +80,7 @@ const CreateFinancialReport = ({ fields }) => {
       const defaultBranch = branchData?.data?.[0];
       getSelectedValue(defaultBranch);
     }
-  }, [branchData])
+  }, [branchData]);
 
   return (
     <div className="card-body">
@@ -195,3 +198,4 @@ const CreateFinancialReport = ({ fields }) => {
 };
 
 export default CreateFinancialReport;
+

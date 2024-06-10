@@ -17,7 +17,8 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import usePost from '../../../hooks/use-post.hook';
+import RequisitionUseGet from './../../../../requisition/hooks/useGet';
+// import usePost from '../../../hooks/use-post.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
@@ -36,18 +37,21 @@ import useGETRe from './../../../../requisition/hooks/useGet';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
+import { API as ReqAPI } from '../../../../requisition/api/endpoints';
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
-  const [reqNo, setRequisitionNo] = useState('');
+  // const [reqNo, setRequisitionNo] = useState('');
+  const [reqID, setReqID] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [selectedVoucherCategoryCode, setSelectedVoucherCategoryCode] =
     useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
   const [deletedIds, setDeletedIds] = useState(['']);
+  const [reqAttachments, setReqAttachments] = useState([]);
 
   const storeDeletedIds = (newDeletId) => {
     setDeletedIds((prevState) => {
@@ -122,7 +126,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   });
 
   const _requisitionList = requisitionList?.map((data) => ({
-    name: data?.code,
+    name: `${data?.code} (${data?.name})`,
     id: data?.code
   }));
 
@@ -264,7 +268,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const files = watch('files');
   const fileChecks = (data) => {
-    if (!files) {
+    if (!files && !Array.isArray(editItem?.voucherAttachments)) {
       Swal.fire({
         title: 'Are you sure?',
         text: 'You have not uploaded any file yet',
@@ -667,6 +671,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   // clear form state
   const fnClear = () => {
     setTemplateId(null);
+    setReqAttachments([]);
     if (editItem?.id) {
       reset({
         ...editItem,
@@ -1025,6 +1030,27 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
   }, [watch('voucherCategoryId')]);
 
+  useEffect(() => {
+    if (watch('requisitionNo')) {
+      const ReqID = requisitionList?.filter(
+        (item) => item.code === getValues('requisitionNo')
+      )[0].id;
+
+      setReqID(ReqID);
+    }
+  }, [watch('requisitionNo')]);
+
+  const { data: ReqAttachments } = RequisitionUseGet({
+    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+    isEnable: reqID ? true : false
+  });
+
+  useEffect(() => {
+    setReqAttachments(ReqAttachments?.data);
+  }, [ReqAttachments]);
+
+  // console.log(ReqAttachments?.data);
+
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
     setValue('bankBranchId', '');
@@ -1064,99 +1090,48 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
               {item?.name === 'voucherDetails' && (
                 <>
-                  <div className="row">
-                    <Table
-                      responsive
-                      className="primary-table-bordered table-bordered row">
+                  <div
+                    // style={{ border: '1px solid red', paddingRight: '2rem' }}
+                    className="pe-4">
+                    <Table responsive>
                       <thead className="thead-primary">
-                        <tr className="row bg-primary">
-                          <th className="" style={{ maxWidth: '3rem' }}>
-                            SL
-                          </th>
-                          <th className="col-md-2">Account No. </th>
-                          <th className="col-md-4">Account Name</th>
+                        <tr>
+                          <th className="text-center">SL</th>
+                          <th className="text-center">Account Number</th>
+                          <th className="text-center">Account Name</th>
+                          <th className="text-center">Dr. Amount</th>
+                          <th className="text-center">Cr. Amount</th>
+                          <th className="text-center">Remarks / Note</th>
                           <th
-                            className="col-md-1"
-                            style={{ minWidth: '140px' }}>
-                            Dr. Amount
-                          </th>
-                          <th
-                            className="col-md-1"
-                            style={{ minWidth: '140px' }}>
-                            Cr. Amount
-                          </th>
-                          <th className="col-md-2" style={dynamicStyles}>
-                            Remarks / Note
+                            // scope="col"
+                            style={{
+                              position: 'sticky',
+                              right: '0',
+                              zIndex: '1'
+                            }}
+                            className="text-center">
+                            Action
                           </th>
                         </tr>
                       </thead>
-                    </Table>
+                      <tbody>
+                        {fields.map((item, index) => {
+                          return (
+                            <tr key={item.id}>
+                              <td>
+                                <div style={{ maxWidth: '100px' }}>
+                                  {index + 1}
+                                </div>
+                              </td>
 
-                    <div className="row">
-                      {fields.map((item, index) => {
-                        return (
-                          <div key={item.id} className="row mt-2">
-                            <div
-                              className=""
-                              style={{
-                                maxWidth: '3rem',
-                                transform: 'translateY(10px)',
-                                whiteSpace: 'nowrap'
-                              }}>
-                              {index + 1}
-                            </div>
-
-                            <div className="col-md-2 col-xxxl- p-0 ms-1">
-                              <div className="position-relative">
-                                {/*  
-                                {templateId ? (
-                                  item?.type === 'autocomplete' ? (
-                                    <>
-                                      <CommonInputFields
-                                        errors={errors}
-                                        type={'autocomplete'}
-                                        name={`transactionDetailsGlobals.${index}.accountNo`}
-                                        // asyncOptionsUrl={
-                                        //   API.GlCode + '?glCode='
-                                        // }
-                                        options={allGlFiltered}
-                                        dataLabel="accountNo"
-                                        dataValue="accountNo"
-                                        control={control}
-                                        inputDisable={true}
-                                        getSelectedValue={(obj) =>
-                                          getSelectedValueGlName(
-                                            obj,
-                                            `transactionDetailsGlobals.${index}`
-                                          )
-                                        }
-                                      />
-                                      <Button
-                                        className="position-absolute top-0 p-2"
-                                        variant="outline-primary"
-                                        style={{ right: 0 }}>
-                                        <BiSearch
-                                          size={25}
-                                          onClick={() => {
-                                            setShowModal(true);
-                                            setModalName(
-                                              `transactionDetailsGlobals.${index}`
-                                            );
-                                          }}
-                                        />
-                                      </Button>
-                                    </>
-                                  ) : (
-                                    <CommonInputFields
-                                      errors={errors}
-                                      type={'text'}
-                                      name={`transactionDetailsGlobals.${index}.accountNo`}
-                                      control={control}
-                                      disabled
-                                    />
-                                  )
-                                ) : (
-                                  <>
+                              <td>
+                                <div
+                                  className="pt-3 mb-3"
+                                  style={{
+                                    minWidth: '11rem',
+                                    border: '1px solid transparent'
+                                  }}>
+                                  <div className="position-relative mt-1">
                                     <CommonInputFields
                                       errors={errors}
                                       type={'autocomplete'}
@@ -1166,13 +1141,19 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       dataLabel="accountNo"
                                       dataValue="accountNo"
                                       control={control}
-                                      inputDisable={true}
-                                      getSelectedValue={(obj) =>
-                                        getSelectedValueGlName(
-                                          obj,
-                                          `transactionDetailsGlobals.${index}`
-                                        )
-                                      }
+                                      // inputDisable={true}
+                                      getSelectedValue={(obj) => {
+                                        obj
+                                          ? getSelectedValueGlName(
+                                              obj,
+                                              `transactionDetailsGlobals.${index}`
+                                            )
+                                          : setValue(
+                                              `transactionDetailsGlobals.${index}.accName`,
+                                              ''
+                                            );
+                                      }}
+                                      onPasteAutoFill
                                     />
                                     <Button
                                       className="position-absolute top-0 p-2"
@@ -1188,168 +1169,146 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                         }}
                                       />
                                     </Button>
-                                  </>
-                                )} */}
+                                  </div>
 
-                                <>
+                                  {/* current balance information */}
+                                  <div
+                                    style={{ transform: 'translateY(-5px)' }}
+                                    className="">
+                                    {transactionDetailsGlobalsList?.[index]
+                                      ?.currentAccTypeId &&
+                                      getCurrentBalance(index)}
+                                  </div>
+
+                                  {errors?.transactionDetailsGlobals && (
+                                    <div
+                                      className="text-danger"
+                                      style={{ marginTop: -15 }}>
+                                      {
+                                        errors?.transactionDetailsGlobals[index]
+                                          ?.accountNo?.message
+                                      }
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+
+                              <td>
+                                <div
+                                  className="pt-1"
+                                  style={{
+                                    minWidth: '16rem'
+                                  }}>
                                   <CommonInputFields
                                     errors={errors}
-                                    type={'autocomplete'}
-                                    name={`transactionDetailsGlobals.${index}.accountNo`}
-                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
-                                    options={allGlFiltered}
-                                    dataLabel="accountNo"
-                                    dataValue="accountNo"
+                                    type={'text'}
+                                    name={`transactionDetailsGlobals.${index}.accName`}
                                     control={control}
-                                    // inputDisable={true}
-                                    getSelectedValue={(obj) => {
-                                      obj
-                                        ? getSelectedValueGlName(
-                                            obj,
-                                            `transactionDetailsGlobals.${index}`
-                                          )
-                                        : setValue(
-                                            `transactionDetailsGlobals.${index}.accName`,
-                                            ''
-                                          );
-                                    }}
-                                    onPasteAutoFill
-                                  />
-                                  <Button
-                                    className="position-absolute top-0 p-2"
-                                    variant="outline-primary"
-                                    style={{ right: 0 }}>
-                                    <BiSearch
-                                      size={25}
-                                      onClick={() => {
-                                        setShowModal(true);
-                                        setModalName(
-                                          `transactionDetailsGlobals.${index}`
-                                        );
-                                      }}
-                                    />
-                                  </Button>
-                                </>
-                              </div>
-
-                              {/* current balance information */}
-                              <div
-                                style={{ transform: 'translateY(-15px)' }}
-                                className="mt-4">
-                                {transactionDetailsGlobalsList?.[index]
-                                  ?.currentAccTypeId &&
-                                  getCurrentBalance(index)}
-                              </div>
-
-                              {errors?.transactionDetailsGlobals && (
-                                <div
-                                  className="text-danger"
-                                  style={{ marginTop: -15 }}>
-                                  {
-                                    errors?.transactionDetailsGlobals[index]
-                                      ?.accountNo?.message
-                                  }
+                                    disabled={true}
+                                  />{' '}
                                 </div>
-                              )}
-                            </div>
+                              </td>
 
-                            <div className="col-md-4 p-0 ms-1">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.accName`}
-                                control={control}
-                                disabled={true}
-                              />
-                            </div>
+                              <td>
+                                <div
+                                  className="pt-1"
+                                  style={{ minWidth: '7rem' }}>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'text'}
+                                    style={{ textAlign: 'right' }}
+                                    name={`transactionDetailsGlobals.${index}.drAmount`}
+                                    disabled={watch(
+                                      `transactionDetailsGlobals.${index}.crAmount`
+                                    )}
+                                    control={control}
+                                    onKeyPress={allowOnlyNumber}
+                                    onChangeCustom={(e) => {
+                                      let input = e.target.value;
+                                      input = input
+                                        .replace(/[^\d.]/g, '')
+                                        .replace(
+                                          /^(\d*\.)(.*)$/,
+                                          (_, g1, g2) =>
+                                            `${g1}${g2.replace(/\./g, '')}`
+                                        );
 
-                            <div
-                              className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: '140px' }}>
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                style={{ textAlign: 'right' }}
-                                name={`transactionDetailsGlobals.${index}.drAmount`}
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.crAmount`
-                                )}
-                                control={control}
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={(e) => {
-                                  let input = e.target.value;
-                                  input = input
-                                    .replace(/[^\d.]/g, '')
-                                    .replace(
-                                      /^(\d*\.)(.*)$/,
-                                      (_, g1, g2) =>
-                                        `${g1}${g2.replace(/\./g, '')}`
-                                    );
+                                      // Split the input by the decimal point
+                                      const parts = input.split('.');
 
-                                  // Split the input by the decimal point
-                                  const parts = input.split('.');
+                                      // Limit the decimal part to two characters
+                                      if (parts[1] && parts[1].length > 2) {
+                                        parts[1] = parts[1].slice(0, 2);
+                                      }
 
-                                  // Limit the decimal part to two characters
-                                  if (parts[1] && parts[1].length > 2) {
-                                    parts[1] = parts[1].slice(0, 2);
-                                  }
+                                      // Rejoin the parts with a decimal point and update the input value
+                                      e.target.value = parts.join('.');
+                                    }}
+                                  />{' '}
+                                </div>
+                              </td>
 
-                                  // Rejoin the parts with a decimal point and update the input value
-                                  e.target.value = parts.join('.');
-                                }}
-                              />
-                            </div>
+                              <td>
+                                <div
+                                  className="pt-1"
+                                  style={{ minWidth: '7rem' }}>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'text'}
+                                    style={{ textAlign: 'right' }}
+                                    name={`transactionDetailsGlobals.${index}.crAmount`}
+                                    disabled={watch(
+                                      `transactionDetailsGlobals.${index}.drAmount`
+                                    )}
+                                    control={control}
+                                    onKeyPress={allowOnlyNumber}
+                                    onChangeCustom={(e) => {
+                                      let input = e.target.value;
+                                      input = input
+                                        .replace(/[^\d.]/g, '')
+                                        .replace(
+                                          /^(\d*\.)(.*)$/,
+                                          (_, g1, g2) =>
+                                            `${g1}${g2.replace(/\./g, '')}`
+                                        );
 
-                            <div
-                              className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: '140px' }}>
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                style={{ textAlign: 'right' }}
-                                name={`transactionDetailsGlobals.${index}.crAmount`}
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.drAmount`
-                                )}
-                                control={control}
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={(e) => {
-                                  let input = e.target.value;
-                                  input = input
-                                    .replace(/[^\d.]/g, '')
-                                    .replace(
-                                      /^(\d*\.)(.*)$/,
-                                      (_, g1, g2) =>
-                                        `${g1}${g2.replace(/\./g, '')}`
-                                    );
+                                      // Split the input by the decimal point
+                                      const parts = input.split('.');
 
-                                  // Split the input by the decimal point
-                                  const parts = input.split('.');
+                                      // Limit the decimal part to two characters
+                                      if (parts[1] && parts[1].length > 2) {
+                                        parts[1] = parts[1].slice(0, 2);
+                                      }
 
-                                  // Limit the decimal part to two characters
-                                  if (parts[1] && parts[1].length > 2) {
-                                    parts[1] = parts[1].slice(0, 2);
-                                  }
+                                      // Rejoin the parts with a decimal point and update the input value
+                                      e.target.value = parts.join('.');
+                                    }}
+                                  />{' '}
+                                </div>
+                              </td>
 
-                                  // Rejoin the parts with a decimal point and update the input value
-                                  e.target.value = parts.join('.');
-                                }}
-                              />
-                            </div>
+                              <td>
+                                <div className="pt-1">
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'text'}
+                                    name={`transactionDetailsGlobals.${index}.accountParticular`}
+                                    control={control}
+                                  />
+                                </div>
+                              </td>
 
-                            <div className="col-md-2 p-0 ms-1">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.accountParticular`}
-                                control={control}
-                              />
-                            </div>
-
-                            {/* {!templateId && ( */}
-                            <div className="position-relative">
-                              <div
-                                className={`${styles.removeBtnPositionStyle} position-absolute`}>
+                              <td
+                                style={{
+                                  position: 'sticky',
+                                  right: '0',
+                                  zIndex: '1',
+                                  background: '#fff',
+                                  maxWidth: '100px'
+                                }}>
+                                {/* <div className="position-relative">
+                                  <div
+                                    className={`${styles.removeBtnPositionStyle} position-absolute`}> */}
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -1366,115 +1325,125 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                     }}
                                   />
                                 </Button>
-                              </div>
+                                {/* </div>
+                                </div> */}
+                              </td>
+                            </tr>
+                          );
+                        })}
+
+                        {/* total amount */}
+                        <tr>
+                          <td colSpan={3}>
+                            <div className="text-end fs-4 fw-bold">
+                              Total Amount:
                             </div>
-                            {/* )} */}
-                          </div>
-                        );
-                      })}
-                    </div>
+                          </td>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`totalDrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={totalDrCrAmount()?.totalDrAmount}
+                              />
+                            </div>
+                          </td>
 
-                    {/* total amount */}
-                    <div className="row">
-                      <div
-                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
-                        style={{ marginLeft: '2.55rem' }}>
-                        Total Amount:
-                      </div>
-                      <div className="col-1 p-0 " style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`totalDrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount}
-                        />
-                      </div>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`totalCrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={totalDrCrAmount()?.totalCrAmount}
+                              />
+                            </div>
+                          </td>
+                          <td></td>
+                          <td></td>
+                        </tr>
 
-                      <div
-                        className="col-1 p-0 ms-2"
-                        style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`totalCrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount}
-                        />
-                      </div>
-                    </div>
+                        {/* remaining amount */}
+                        <tr>
+                          <td colSpan={3}>
+                            <div className="text-end fs-4 fw-bold">
+                              Remaining Amount:
+                            </div>
+                          </td>
 
-                    {/* remaining amount */}
-                    <div className="row">
-                      <div
-                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
-                        style={{ marginLeft: '2.55rem' }}>
-                        Remaining Amount:
-                      </div>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`remainingDrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={remainingCrDrAmount()?.remainingDrAmount}
+                              />
+                            </div>
+                          </td>
 
-                      <div className="col-1 p-0 " style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`remainingDrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount}
-                        />
-                      </div>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`remainingCrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={remainingCrDrAmount()?.remainingCrAmount}
+                              />
+                            </div>
+                          </td>
 
-                      <div
-                        className="col-1 p-0 ms-2"
-                        style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`remainingCrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount}
-                        />
-                      </div>
-
-                      {/* {!templateId && ( */}
-                      <div className="position-relative">
-                        <div
-                          className={`${styles.createBtnPositionStyle} position-absolute`}>
-                          <Button
-                            type="button"
+                          <td></td>
+                          <td
                             style={{
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              display: 'flex'
-                            }}
-                            variant="none"
-                            onClick={() => {
-                              // setTemplateId(null);
-                              append({
-                                serialNo: fields?.length + 1,
-                                accountNo: '',
-                                accName: '',
-                                drAmount: '',
-                                crAmount: '',
-                                accountParticular: '',
-                                chartofAccountId: 0
-                                // type: 'autocomplete'
-                              });
+                              position: 'sticky',
+                              right: '0',
+                              zIndex: '1',
+                              background: '#fff',
+                              maxWidth: '100px'
                             }}>
-                            <MdAddCircle
+                            <Button
+                              type="button"
                               style={{
-                                width: '30px',
-                                height: '30px',
-                                color: 'green'
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                display: 'flex'
                               }}
-                            />
-                          </Button>
-                        </div>
-                      </div>
-                      {/* )} */}
-                    </div>
+                              variant="none"
+                              onClick={() => {
+                                // setTemplateId(null);
+                                append({
+                                  serialNo: fields?.length + 1,
+                                  accountNo: '',
+                                  accName: '',
+                                  drAmount: '',
+                                  crAmount: '',
+                                  accountParticular: '',
+                                  chartofAccountId: 0
+                                  // type: 'autocomplete'
+                                });
+                              }}>
+                              <MdAddCircle
+                                style={{
+                                  width: '30px',
+                                  height: '30px',
+                                  color: 'green'
+                                }}
+                              />
+                            </Button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </Table>
                   </div>
                 </>
               )}
@@ -1505,6 +1474,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 options={tempDropOptions}
                                 name={'template'}
+                                isClearable
                                 // onInputChange={setTemplateId}
                               />
                             </div>
@@ -1631,6 +1601,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               setDeletedIds={storeDeletedIds}
                               files={editItem?.voucherAttachments}
                             />
+
+                            {reqAttachments?.length > 0 && (
+                              <PreviewFiles
+                                deletedIds={deletedIds}
+                                setDeletedIds={storeDeletedIds}
+                                files={reqAttachments}
+                                hideDeleteBtn
+                              />
+                            )}
                           </div>
                         </div>
                       ) : field?.type === 'searchableDropdown' ? (
@@ -1645,7 +1624,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             control={control}
                             options={_requisitionList}
                             name="requisitionNo"
-                            onInputChange={setRequisitionNo}
+                            // onInputChange={setRequisitionNo}
                           />
                         </div>
                       ) : (
@@ -1653,6 +1632,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           <Label
                             label={field?.label}
                             required={field?.required}
+                            className="fs-5"
+                            style={{ fontWeight: 'bold' }}
                           />
                           <CommonInputFields
                             // label={field?.label}
@@ -1674,7 +1655,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                 <Accordion>
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
-                      <span className="fs-5">
+                      <span className="fs-5 fw-bold">
                         Enter Cheque and Bank Details Here
                       </span>
                     </AccordionHeader>
@@ -1721,8 +1702,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                 </Accordion>
               ) : item?.name === 'selectTemplateInfo' ? (
                 <Row>
-                  {item?.fields?.map((field) => (
-                    <Col>
+                  {item?.fields?.map((field, index) => (
+                    <Col key={index}>
                       <div className="row mb-3">
                         <div className="col-12 col-lg-4 col-xl-4">
                           <Label label={'Select Template: '} />
@@ -1733,6 +1714,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             control={control}
                             options={tempDropOptions}
                             name={'template'}
+                            isClearable
                             // onInputChange={setTemplateId}
                           />
                         </div>

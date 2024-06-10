@@ -36,7 +36,8 @@ function FiscalYearClosing() {
     transNo: '',
     transDate: '',
     clearingDate: '',
-    prePostingTransactionId: ''
+    prePostingTransactionId: '',
+    voucherCategory: ''
   });
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
@@ -92,7 +93,8 @@ function FiscalYearClosing() {
         transNo: txnResponse?.data?.data?.transNo,
         transDate: txnResponse?.data?.data?.transDate,
         clearingDate: txnResponse?.data?.data?.clearingDate,
-        prePostingTransactionId: txnResponse?.data?.data?.id
+        prePostingTransactionId: txnResponse?.data?.data?.id,
+        voucherCategory: txnResponse?.data?.data?.voucherCategory
       };
 
       setVoucherInfo(_voucherInfo);
@@ -152,7 +154,11 @@ function FiscalYearClosing() {
     if (transactionNumbers?.length > 0) {
       // calling voucher transaction post
       try {
-        await accountingAxiosInstance.post(PostTransaction, transactionNumbers);
+        const resp = await accountingAxiosInstance.post(
+          PostTransaction,
+          transactionNumbers
+        );
+        // console.log(resp.data?.data[0]?.transNo);
         // update fiscal year data
         try {
           const inputData = {
@@ -171,7 +177,7 @@ function FiscalYearClosing() {
           setIsOpenVoucher(false);
           Swal.fire({
             title: 'Successful',
-            text: 'Successfully saved data',
+            text: resp.data?.data[0]?.transNo,
             icon: 'success'
           });
         } catch (error) {
@@ -368,7 +374,7 @@ function FiscalYearClosing() {
                         // closebtn={handleCloseForm}
                         voucherInfo={voucherInfo}
                         voucherDetails={voucherDetails}
-                        tabKey={'postedTab'}
+                        // tabKey={'postedTab'}
                       />
                     </div>
 

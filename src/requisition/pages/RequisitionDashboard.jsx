@@ -4,7 +4,7 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdApproval, MdModeEditOutline } from 'react-icons/md';
+import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
@@ -29,6 +29,13 @@ import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+import requisitionAPI from '../helpers/requisitionAPI';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import amountFormatter from '../../accounting/utils/other-text';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -74,11 +81,34 @@ function RequisitionDashboard() {
     setSearchLayout(false);
     refetch();
   }
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    modalClose();
+    refetch();
+  };
 
   const modalClose = () => {
     setApproversListModal(false);
   };
-
+  const deleteDraftedInfo = async (id) => {
+    try {
+      const resp = await requisitionAPI.delete(
+        `${API.DELETE_REQUISTION_DRAFTED}/${id}`
+      );
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
+  const handleDelete = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteDraftedInfo(id);
+        }
+      });
+    }
+  };
   // data fetching
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
@@ -325,6 +355,16 @@ function RequisitionDashboard() {
       }
     },
     {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: (item) => handleDelete(item?.id),
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      isShow: (item) => {
+        const show = item?.statusName == 'Drafted' ? true : false;
+        return show;
+      }
+    },
+    {
       icon: <MdApproval color="white" size={16} />, // approved icon
       handler: (item) =>
         navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
@@ -381,7 +421,6 @@ function RequisitionDashboard() {
             }
           }
         );
-
         const modifiedApproversAndNotify = {
           ...item,
           notifyTo: convertToString(_selectedNotifyList),
@@ -438,7 +477,12 @@ function RequisitionDashboard() {
     //   key: 'requisitionApproverRemarks',
     //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
     // },
-    { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
+    {
+      label: 'In Amount',
+      className: 'text-end',
+      key: 'totalAmount',
+      render: (value) => amountFormatter(value)
+    },
     { label: 'Priority', className: '', key: 'priorityName' },
     {
       label: 'Status',

@@ -57,10 +57,19 @@ export const schema = yup.object().shape({
     .required('Entry type is required')
     .typeError('Select a valid Entry Type'),
 
-  validity: yup.string().required('Validity is required'),
-  maxStay: yup.string().required('Maximum stay is required'),
+  validity: yup
+    .string()
+    .max(100, 'Validity cannot be larger than 100 character')
+    .required('Validity is required'),
+  maxStay: yup
+    .string()
+    .max(100, 'Maximum stay cannot be larger than 100 character')
+    .required('Maximum stay is required'),
 
-  processingTime: yup.string().required('Processing time is required'),
+  processingTime: yup
+    .string()
+    .max(100, 'Processing time cannot be larger than 100 character')
+    .required('Processing time is required'),
   salesChannel: yup.number().required('Sales channel is required'),
 
   visaFeePerPerson: yup
@@ -84,4 +93,3 @@ export const schema = yup.object().shape({
     )
     .required('Service charge is required')
 });
-

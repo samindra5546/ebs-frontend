@@ -14,7 +14,8 @@ import {
   useVisaPut,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
-import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const columnHelper = createColumnHelper();
 
@@ -48,6 +49,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
   const { mutate: sendMailMutate } = useVisaPost(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
+      handleReset();
     }
   });
 
@@ -57,7 +59,6 @@ const VisaBookingActionColumn = (props, handleReset) => {
       onSuccess: (res) => {
         setShouldGetCancellationEmail(true);
         Swal.fire('Cancelled!', `Visa booking has been cancelled.`, 'success');
-        handleReset();
       }
     }
   );
@@ -74,6 +75,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
       }
     });
   };
+
   return Object.keys(actionableStatus)?.includes(
     props.original?.visaBookingStatus
   ) ? (
@@ -113,6 +115,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
             onClose={() => {
               setShowCancellationMailModal(false);
               setShouldGetCancellationEmail(false);
+              handleReset();
             }}
           />
         )}
@@ -125,29 +128,71 @@ export const VisaBookingListColumns = (handleReset) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
-  columnHelper.accessor('requestDate', {
-    header: () => <span>Request Date</span>,
-    cell: (props) => (
-      <span>
-        {props?.getValue()
-          ? visaBookingDateFormatter(new Date(props.getValue()))
-          : null}
-      </span>
-    )
+
+  columnHelper.accessor('personalInfo', {
+    header: () => <span>Personal Info</span>,
+    accessorFn: (row) => `${row?.nameOfCustomer} ${row?.phoneNumber} `,
+    cell: ({ row }) => {
+      return (
+        <div className="d-flex flex-column">
+          <span
+            className="class-for-name text-break"
+            style={{ whiteSpace: 'pre-line' }}>
+            {row.original.nameOfCustomer}
+          </span>
+
+          <span className="class-for-description" style={{ color: '#999999' }}>
+            {row.original.phoneNumber}
+          </span>
+        </div>
+      );
+    }
   }),
+
+  columnHelper.accessor('requestDate', {
+    header: () => <span>Request/Booking Date</span>,
+    accessorFn: (data) =>
+      `${dateFormatter(data?.requestDate)} ${dateFormatter(data?.bookingDate)}`,
+    cell: ({ row }) => {
+      return (
+        <div>
+          <div>
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Request Date
+                </Tooltip>
+              }>
+              <div className="d-flex gap-2 align-items-center">
+                <i className="fa-regular fa-calendar text-secondary"></i>
+                <span>{dateFormatter(row.original.requestDate)}</span>
+              </div>
+            </OverlayTrigger>
+          </div>
+          <div className="mt-2">
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Booking Date
+                </Tooltip>
+              }>
+              <div className="d-flex gap-2 align-items-center">
+                <i className="text-secondary fa-solid fa-calendar"></i>
+                <span>{dateFormatter(row.original.bookingDate)}</span>
+              </div>
+            </OverlayTrigger>
+          </div>
+        </div>
+      );
+    }
+  }),
+
   columnHelper.accessor('countryName', {
     header: () => <span>Country Name</span>
   }),
-  columnHelper.accessor('bookingDate', {
-    header: () => <span>Booking Date</span>,
-    cell: (props) => (
-      <span>
-        {props?.getValue()
-          ? visaBookingDateFormatter(new Date(props.getValue()))
-          : null}
-      </span>
-    )
-  }),
+
   columnHelper.accessor('supplierName', {
     header: () => <span>Supplier Name</span>
   }),
@@ -156,36 +201,93 @@ export const VisaBookingListColumns = (handleReset) => [
   }),
   columnHelper.accessor('noOfTravellers', {
     header: () => <span>Number of Travelers</span>,
-    cell: (data) => <div className="text-end">{data.getValue()}</div>
+    cell: (data) => <div className="text-center">{data.getValue()}</div>
   }),
-  columnHelper.accessor('nameOfCustomer', {
-    header: () => <span>Name of Customer</span>
-  }),
-  columnHelper.accessor('phoneNumber', {
-    header: () => <span>Contact Info</span>
-  }),
+
   columnHelper.accessor('netServiceAmountAfterDiscBooking', {
     header: () => <span>Total Service Amount</span>,
-    cell: (data) => <div className="text-end">{data.getValue()}</div>
+    cell: ({ row }) => {
+      return (
+        <div className="d-flex justify-content-end mb-0">
+          &#2547; {row?.original?.netServiceAmountAfterDiscBooking}
+        </div>
+      );
+    }
   }),
   columnHelper.accessor('totalPaid', {
     header: () => <span>Total Paid</span>,
-    cell: (data) => <div className="text-end">{data.getValue()}</div>
+    cell: ({ row }) => {
+      return (
+        <div className="d-flex justify-content-end mb-0">
+          &#2547; {row?.original?.totalPaid}
+        </div>
+      );
+    }
   }),
   columnHelper.accessor('totalDue', {
     header: () => <span>Total Due</span>,
-    cell: (data) => <div className="text-end">{data.getValue()}</div>
+    cell: ({ row }) => {
+      return (
+        <div
+          className={`d-flex justify-content-end mb-0 ${row.original?.totalDue <= 0 ? 'text-success' : 'text-danger'}`}>
+          &#2547; {row.original?.totalDue}
+        </div>
+      );
+    }
   }),
+
   columnHelper.accessor('paymentStatus', {
-    header: () => <span>Payment Status</span>,
-    cell: (data) => <div className="text-end">{data.getValue()}</div>
+    header: () => <span className="d-block text-center ">Status</span>,
+    accessorFn: (row) =>
+      `${row?.paymentStatus} ${row?.visaBookingStatus} ${row?.refundStatus}`,
+    cell: ({ row }) => {
+      return (
+        <div className="d-flex gap-2">
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip placement="top" className="in" id="tooltip-top">
+                Booking Status
+              </Tooltip>
+            }>
+            <span
+              className={`badge dark badge-${row?.original.visaBookingStatus === 'Pending' ? 'info' : row?.original.bookingStatus === 'Confirmed' ? 'success' : 'primary'}`}>
+              {row?.original.visaBookingStatus}
+            </span>
+          </OverlayTrigger>
+
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip placement="top" className="in" id="tooltip-top">
+                Payment Status
+              </Tooltip>
+            }>
+            <span
+              // className="badge badge-secondary"
+              className={`badge dark badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success'}`}>
+              {row?.original.paymentStatus}
+            </span>
+          </OverlayTrigger>
+
+          {row?.original.refundStatus == 'Refunded' && (
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Refund Status
+                </Tooltip>
+              }>
+              <span className="badge light badge-dark">
+                {row?.original.refundStatus}
+              </span>
+            </OverlayTrigger>
+          )}
+        </div>
+      );
+    }
   }),
-  columnHelper.accessor('visaBookingStatus', {
-    header: () => <span>Booking Status</span>
-  }),
-  columnHelper.accessor('refundStatus', {
-    header: () => <span>Refund Status</span>
-  }),
+
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
     cell: ({ row }) => VisaBookingActionColumn(row, handleReset)
