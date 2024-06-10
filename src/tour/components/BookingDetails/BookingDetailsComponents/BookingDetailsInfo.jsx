@@ -10,23 +10,19 @@ const BookingDetailsInfo = ({ data = {} }) => {
               <p className="col-3 invoice-fw-medium booking-info-col">
                 Booking ID
               </p>
-              <p className="col-3 invoice-fw-medium booking-info-col">
+              <p className="col-3 invoice-fw-medium booking-info-col mt-0">
                 Last Updated
               </p>
             </div>
 
             <div className="col-3 booking-info-col">
-              <p className="col-4 booking-info-col">{data?.data?.bookingId}</p>
-              <p className="col-4 booking-info-col">
-                {data?.data?.lastUpdated}
-              </p>
+              <p className="col-4 booking-info-col">{data?.bookingId}</p>
+              <p className="col-4 booking-info-col mt-0">{data?.bookingDate}</p>
             </div>
           </div>
         </div>
       </div>
-      <div
-        className="col-6 fs-2 text-primary d-flex justify-content-end align-items-center"
-        style={{ fontWeight: '600' }}>
+      <div className="col-6 fs-2 text-secondary d-flex justify-content-end align-items-center invoice-fw-medium">
         Tour
       </div>
     </div>

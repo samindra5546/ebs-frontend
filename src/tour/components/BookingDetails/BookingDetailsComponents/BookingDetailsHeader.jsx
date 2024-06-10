@@ -10,7 +10,7 @@ const BookingDetailsHeader = ({ data = {} }) => {
           </a>
         </div>
         <img
-          src={data?.header?.companyLogoUrl}
+          src={data?.companyLogoUrl}
           alt="brand-logo"
           width={150}
           height={60}
