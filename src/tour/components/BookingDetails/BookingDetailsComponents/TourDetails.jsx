@@ -52,9 +52,9 @@ function SecondColumn({ data }) {
 
       <p className="my-0 mt-1 invoice-font-sm">{data?.tourCity}</p>
 
-      <div className="w-50 mt-3">
+      <div className="mt-3">
         <div className="row gap-3">
-          <div className="col">
+          <div className="col-3">
             <p className="my-0 invoice-fw-medium text-nowrap">Duration</p>
             <p className="my-0 invoice-fw-medium text-nowrap">
               Number of Travelers
