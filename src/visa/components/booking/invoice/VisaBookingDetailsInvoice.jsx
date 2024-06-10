@@ -1,28 +1,32 @@
 import React, { forwardRef } from 'react';
-import BookingDetailsHeader from './VisaBookingDetailsHeader';
-import BookingDetailsInfo from './VisaBookingDetailsInfo';
-import CustomerDetailsCard from './CustomerDetailsCard';
-import DotterHeader from './DotterHeader';
-import ListView from './ListView';
-import PaymentDetailsCard from './PaymentDetailsCard';
-
+import BookingDetailsHeader from '../../../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsHeader';
+import BookingDetailsInfo from '../../../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsInfo';
+import { VisaCustomerDetails } from './VisaCustomerDetails';
 const VisaBookingDetailsInvoice = ({ data }, ref) => {
   return (
     <div
-      className="bg-white  container booking-invoice-container pt-4 mb-5"
+      className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal"
       ref={ref}>
-      <BookingDetailsHeader data={data} />
-      <BookingDetailsInfo data={data} />
-      <div className="customer-details">
-        <DotterHeader headerText="Customer Details" />
-        <CustomerDetailsCard data={data} />
-        <DotterHeader headerText="Payment Details" />
-        <PaymentDetailsCard props={data} />
-      </div>
-      <ListView
-        data={data?.body?.termsAndCondition}
-        title={'Terms & Conditions'}
+      <BookingDetailsHeader data={data?.header} />
+      <BookingDetailsInfo
+        title="Visa Assistance"
+        data={{
+          bookingId: data?.body?.requestId,
+          bookingDate: data?.body?.bookingDate
+        }}
       />
+      <div className="customer-details invoice-spacing-between-children">
+        <VisaCustomerDetails data={data?.body} />
+        {/* <OrderDetails
+          data={{
+            ...data?.orderSummary,
+            paymentHistoryList: data?.paymentHistoryList,
+            refundSummary: data?.refundSummary,
+            tourDetails: data?.tourDetails
+          }}
+        />
+        <Notice data={data?.tourDetails} /> */}
+      </div>
     </div>
   );
 };

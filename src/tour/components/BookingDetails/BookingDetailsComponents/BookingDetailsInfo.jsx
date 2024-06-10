@@ -1,6 +1,6 @@
 import React from 'react';
 
-const BookingDetailsInfo = ({ data = {} }) => {
+const BookingDetailsInfo = ({ title, data = {} }) => {
   return (
     <div className="row booking-info justify-content-between px-3">
       <div className="col-6">
@@ -23,7 +23,7 @@ const BookingDetailsInfo = ({ data = {} }) => {
         </div>
       </div>
       <div className="col-6 fs-2 text-secondary d-flex justify-content-end align-items-center invoice-fw-medium">
-        Tour
+        {title}
       </div>
     </div>
   );
