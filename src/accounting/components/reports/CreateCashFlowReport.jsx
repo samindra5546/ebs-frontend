@@ -106,9 +106,10 @@ const CreateCashFlowReport = ({ fields }) => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}

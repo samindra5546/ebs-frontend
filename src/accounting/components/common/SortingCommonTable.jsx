@@ -209,9 +209,9 @@ const SortingCommonTable = ({
         </div>
 
         <ReactPagination
-          currentPage={page}
+          currentPage={page || 1}
           setCurrentPage={setPage}
-          totalPages={totalPages}
+          totalPages={totalPages || 1}
         />
       </div>
     </div>

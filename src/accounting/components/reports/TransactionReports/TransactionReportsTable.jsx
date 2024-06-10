@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import TransactionReportModal from './TransactionReportModal';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  // formatDateWithTime12H
+} from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
-import CommonTable from '../../common/CommonTable';
+// import CommonTable from '../../common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
+import SortingCommonTable from '../../common/SortingCommonTable';
+// import formatDate from '../../../utils/formatDate';
 
 const TransactionReportsTable = ({
   data,
-  dataLoading,
+  // dataLoading,
   page,
   size,
   setSize,
@@ -19,6 +24,54 @@ const TransactionReportsTable = ({
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
+
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'slNo',
+        cell: ({ row }) => row.index + 1,
+        enableSorting: false
+      },
+      {
+        header: 'Account Name',
+        accessorKey: 'genParticular',
+        enableSorting: true
+      },
+      {
+        header: 'Voucher Type',
+        accessorKey: 'voucherCategoryName'
+      },
+      {
+        header: 'Value Date',
+        accessorKey: 'transDate',
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+        enableSorting: true
+      },
+      {
+        header: 'TXN No',
+        accessorKey: 'transactionNo',
+        enableSorting: true
+      },
+      {
+        header: 'Debit Amount',
+        id: 'debitAmount',
+        accessorKey: 'total',
+        cell: ({ getValue }) => amountFormatter(getValue() || ''),
+        enableSorting: false
+      },
+      {
+        header: 'Credit Amount',
+        id: 'creditAmount',
+        accessorKey: 'total',
+        cell: ({ getValue }) => amountFormatter(getValue() || ''),
+        enableSorting: false
+      }
+    ],
+    []
+  );
+
+  const tableData = useMemo(() => data?.data, [data]);
 
   // const columns = [
   //   {
@@ -87,35 +140,36 @@ const TransactionReportsTable = ({
   //   }
   // ];
 
-  const tableHeadings = [
-    {
-      label: 'Account Name',
-      className: '',
-      key: 'genParticular'
-    },
-    { label: 'Voucher Type', className: '', key: 'voucherCategoryName' },
-    {
-      label: 'TXN Date',
-      className: '',
-      key: 'transDate',
-      render: (value) => dateFormatter(value)
-    },
-    { label: 'TNX Number', className: '', key: 'transactionNo' },
-    {
-      label: 'Debit Amount',
-      className: '',
-      key: 'total',
-      render: (value) => amountFormatter(value)
-    },
-    {
-      label: 'Credit Amount',
-      className: '',
-      key: 'total',
-      render: (value) => amountFormatter(value)
-    }
-  ];
-  
+  // const tableHeadings = [
+  //   {
+  //     label: 'Account Name',
+  //     className: '',
+  //     key: 'genParticular'
+  //   },
+  //   { label: 'Voucher Type', className: '', key: 'voucherCategoryName' },
+  //   {
+  //     label: 'TXN Date',
+  //     className: '',
+  //     key: 'transDate',
+  //     render: (value) => dateFormatter(value)
+  //   },
+  //   { label: 'TNX Number', className: '', key: 'transactionNo' },
+  //   {
+  //     label: 'Debit Amount',
+  //     className: '',
+  //     key: 'total',
+  //     render: (value) => amountFormatter(value)
+  //   },
+  //   {
+  //     label: 'Credit Amount',
+  //     className: '',
+  //     key: 'total',
+  //     render: (value) => amountFormatter(value)
+  //   }
+  // ];
+
   // actions
+
   const tableactionIcons = [
     {
       icon: <FaEye color="white" size={16} />, // Edit icon
@@ -132,7 +186,7 @@ const TransactionReportsTable = ({
   return (
     <>
       <div className="table-container">
-        <CommonTable
+        {/* <CommonTable
           headings={tableHeadings}
           data={data}
           isLoading={dataLoading}
@@ -141,6 +195,16 @@ const TransactionReportsTable = ({
           setPage={setPage}
           size={size}
           setSize={setSize}
+        /> */}
+        <SortingCommonTable
+          columns={columns}
+          data={tableData}
+          actionIcons={tableactionIcons}
+          page={page}
+          setPage={setPage}
+          size={size}
+          setSize={setSize}
+          totalPages={data?.totalPages}
         />
       </div>
       {!!transactionId && (

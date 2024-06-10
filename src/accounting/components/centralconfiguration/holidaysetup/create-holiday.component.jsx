@@ -55,11 +55,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         API.GetHolidayYearById + fid
       );
       setDate({
-        startDate: await response?.data?.data?.financialYearStartDate ?? "",
-        endDate: await response?.data?.data?.financialYearEndDate ?? ""
+        startDate: (await response?.data?.data?.financialYearStartDate) ?? '',
+        endDate: (await response?.data?.data?.financialYearEndDate) ?? ''
       });
 
-      const holidayList = await response?.data?.data?.holidayList ?? [];
+      const holidayList = (await response?.data?.data?.holidayList) ?? [];
 
       if (holidayList && holidayList?.length > 0) {
         const _holidayList = holidayList?.map((item) => {
@@ -368,7 +368,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
 
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
-            {isLoading && <Loading/>}
+            {isLoading && <Loading />}
 
             {!isLoading && formData && formData?.length > 0 && (
               <>
@@ -566,11 +566,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         });
 
                                         if (
-                                          newFormData?.[index]?.holidayStartDate &&
+                                          newFormData?.[index]
+                                            ?.holidayStartDate &&
                                           date
                                         ) {
                                           const startDate = new Date(
-                                            newFormData?.[index]?.holidayStartDate
+                                            newFormData?.[
+                                              index
+                                            ]?.holidayStartDate
                                           );
                                           const endDate = new Date(date);
 
@@ -741,9 +744,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               </LoadingButton>
             )}
 
-            <button
-              className="btn btn-danger mt-2"
-              onClick={handleClear}>
+            <button className="btn btn-danger mt-2" onClick={handleClear}>
               Clear
             </button>
           </div>
@@ -752,3 +753,4 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     </div>
   );
 };
+

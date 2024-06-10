@@ -9,6 +9,8 @@ import TrailBalanceReportSchema from '../centralconfiguration/validation/trailba
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import DatePickerController from '../common/DatePickerController';
+import formatDate from '../../utils/formatDate';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -47,8 +49,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
-      fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate)
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
     });
 
     const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
@@ -96,7 +98,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
               <Col
                 key={index}
                 sm={
-                  item?.name === 'BranchSelection' || item?.name === 'dateRange'
+                  item?.name === 'BranchSelection' || item?.name === 'DateRange'
                     ? 12
                     : 6
                 }>
@@ -122,9 +124,10 @@ const CreateTrailbalanceReport = ({ fields }) => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}
@@ -133,7 +136,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             label={field?.label}
                             errors={errors}
                             type={field?.type}
@@ -145,7 +148,28 @@ const CreateTrailbalanceReport = ({ fields }) => {
                                 ? new Date(watch('fromDate'))
                                 : ''
                             }
-                          />
+                          /> */}
+                          <div className="form-group row mb-3">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-validFrom">
+                              {field?.label}
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-8">
+                              <DatePickerController
+                                control={control}
+                                name={field?.name}
+                                dateOnly
+                                canEdit
+                                min={
+                                  field.name === 'toDate'
+                                    ? new Date(watch('fromDate'))
+                                    : ''
+                                }
+                              />
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>
