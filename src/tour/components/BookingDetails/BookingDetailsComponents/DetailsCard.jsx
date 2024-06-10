@@ -3,6 +3,7 @@ import { CommonTitle } from './CommonTitle';
 
 export const DetailsCard = ({
   title,
+  data,
   firstColumnContent,
   secondColumnContent
 }) => {
@@ -16,12 +17,12 @@ export const DetailsCard = ({
         <div className="d-flex justify-content-between text-dark px-2">
           <div>
             <p className="my-0 invoice-fw-medium">Tour Code</p>
-            <p className="my-0">T001</p>
+            <p className="my-0">{data?.tourCode}</p>
           </div>
 
           <div>
-            <p className="my-0">Request ID: GF17012024F5HS0</p>
-            <p className="my-0">Outbound</p>
+            <p className="my-0">Request ID: {data?.requestId}</p>
+            <p className="my-0">{data?.tourDirection}</p>
           </div>
         </div>
 

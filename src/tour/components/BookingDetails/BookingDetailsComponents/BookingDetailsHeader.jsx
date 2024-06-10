@@ -5,7 +5,7 @@ const BookingDetailsHeader = ({ data = {} }) => {
     <div className="row align-items-center justify-content-between px-4">
       <div className="col">
         <div className="d-flex justify-content-end">
-          <a href="http://www.firsttrip.com/" target="_blank" rel="noreferrer">
+          <a href="https://www.firsttrip.com/" target="_blank" rel="noreferrer">
             www.firsttrip.com
           </a>
         </div>
