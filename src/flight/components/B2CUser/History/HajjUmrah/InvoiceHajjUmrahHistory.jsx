@@ -1,9 +1,10 @@
-import { DataTable } from "../Tour/DataTable";
+import { Tab, Tabs } from 'react-bootstrap';
+import { DataTable } from '../Tour/DataTable';
 
 const InvoiceHajjUmrahHistory = ({ previewData = {} }) => {
   const tables = [
     {
-      title: 'Hajj / Umrah Booking Info',
+      title: 'Booking Info',
       headers: [
         'Booking Id',
         'Booking Date',
@@ -22,7 +23,7 @@ const InvoiceHajjUmrahHistory = ({ previewData = {} }) => {
       ]
     },
     {
-      title: 'Tour Booking Info',
+      title: 'Additional Info',
       headers: [
         'Email',
         'Address',
@@ -41,7 +42,7 @@ const InvoiceHajjUmrahHistory = ({ previewData = {} }) => {
       ]
     },
     {
-      title: 'Tour Booking Info',
+      title: 'Travel Info',
       headers: [
         'Journey Date',
         'No Of Adults',
@@ -62,16 +63,18 @@ const InvoiceHajjUmrahHistory = ({ previewData = {} }) => {
   ];
 
   return (
-    <>
-      {tables.map((table, index) => (
-        <DataTable
-          key={index}
-          title={table.title}
-          headers={table.headers}
-          data={table.dataKeys.map((key) => previewData[key])}
-        />
-      ))}
-    </>
+    <Tabs id="uncontrolled-tab-example" className="mb-3 custom-tab">
+      <Tab key={1} eventKey={0 + 1} title={'Hajj / Umrah Booking'}>
+        {tables.map((table, index) => (
+          <DataTable
+            key={index}
+            title={table.title}
+            headers={table.headers}
+            data={table.dataKeys.map((key) => previewData[key])}
+          />
+        ))}
+      </Tab>
+    </Tabs>
   );
 };
 

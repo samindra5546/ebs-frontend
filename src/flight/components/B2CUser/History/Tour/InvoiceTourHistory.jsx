@@ -1,4 +1,5 @@
-import { DataTable } from "./DataTable";
+import { Tab, Tabs } from 'react-bootstrap';
+import { DataTable } from './DataTable';
 
 const InvoiceTourHistory = ({ previewData = {} }) => {
   const tables = [
@@ -62,16 +63,18 @@ const InvoiceTourHistory = ({ previewData = {} }) => {
   ];
 
   return (
-    <>
-      {tables.map((table, index) => (
-        <DataTable
-          key={index}
-          title={table.title}
-          headers={table.headers}
-          data={table.dataKeys.map((key) => previewData[key])}
-        />
-      ))}
-    </>
+    <Tabs id="uncontrolled-tab-example" className="mb-3 custom-tab">
+      <Tab key={1} eventKey={0 + 1} title={'Tour Booking'}>
+        {tables.map((table, index) => (
+          <DataTable
+            key={index}
+            title={table.title}
+            headers={table.headers}
+            data={table.dataKeys.map((key) => previewData[key])}
+          />
+        ))}
+      </Tab>
+    </Tabs>
   );
 };
 

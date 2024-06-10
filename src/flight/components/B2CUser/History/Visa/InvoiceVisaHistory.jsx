@@ -1,9 +1,10 @@
+import { Tab, Tabs } from 'react-bootstrap';
 import { DataTable } from '../Tour/DataTable';
 
 const InvoiceVisaHistory = ({ previewData = {} }) => {
   const tables = [
     {
-      title: 'Visa Booking Info',
+      title: 'Booking Info',
       headers: [
         'Booking Id',
         'Inquiry Number',
@@ -22,7 +23,7 @@ const InvoiceVisaHistory = ({ previewData = {} }) => {
       ]
     },
     {
-      title: 'Tour Booking Info',
+      title: 'Additional Info',
       headers: [
         'Visa Service Name',
         'No Of Travelers',
@@ -43,39 +44,41 @@ const InvoiceVisaHistory = ({ previewData = {} }) => {
   ];
 
   return (
-    <>
-      {tables.map((table, index) => (
-        <DataTable
-          key={index}
-          title={table.title}
-          headers={table.headers}
-          data={table.dataKeys.map((key) => previewData[key])}
-        />
-      ))}
-      {previewData?.visaBookingTravellerInfo?.length > 0 &&
-        previewData.visaBookingTravellerInfo.map((travelerInfo, index) => (
+    <Tabs id="uncontrolled-tab-example" className="mb-3 custom-tab">
+      <Tab key={1} eventKey={0 + 1} title={'Visa Booking'}>
+        {tables.map((table, index) => (
           <DataTable
-            key={travelerInfo?.id}
-            title={`Traveler Info ${index + 1}`}
-            headers={[
-              'ID',
-              'Inquiry Number',
-              'Traveler Name',
-              'Nationality',
-              'Passport Number',
-              'Passport Expiry Date'
-            ]}
-            data={[
-              travelerInfo?.id,
-              travelerInfo?.inquiryNumber,
-              travelerInfo?.travellerName,
-              travelerInfo?.nationality,
-              travelerInfo?.passportNumber,
-              travelerInfo?.passportExpiryDate
-            ]}
+            key={index}
+            title={table.title}
+            headers={table.headers}
+            data={table.dataKeys.map((key) => previewData[key])}
           />
         ))}
-    </>
+        {previewData?.visaBookingTravellerInfo?.length > 0 &&
+          previewData.visaBookingTravellerInfo.map((travelerInfo, index) => (
+            <DataTable
+              key={travelerInfo?.id}
+              title={`Traveler Info ${index + 1}`}
+              headers={[
+                'ID',
+                'Inquiry Number',
+                'Traveler Name',
+                'Nationality',
+                'Passport Number',
+                'Passport Expiry Date'
+              ]}
+              data={[
+                travelerInfo?.id,
+                travelerInfo?.inquiryNumber,
+                travelerInfo?.travellerName,
+                travelerInfo?.nationality,
+                travelerInfo?.passportNumber,
+                travelerInfo?.passportExpiryDate
+              ]}
+            />
+          ))}
+      </Tab>
+    </Tabs>
   );
 };
 
