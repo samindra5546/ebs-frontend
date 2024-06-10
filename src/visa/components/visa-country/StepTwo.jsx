@@ -17,7 +17,11 @@ const StepTwo = ({
       faq: yup.array().of(
         yup.object().shape({
           serialNumber: yup.string(),
-          question: yup.string().trim().required('Question is required'),
+          question: yup
+            .string()
+            .trim()
+            .max(500, 'Question size cannot exceed 500 character')
+            .required('Question is required'),
           answer: yup.string().trim().required('Answer is required')
         })
       )

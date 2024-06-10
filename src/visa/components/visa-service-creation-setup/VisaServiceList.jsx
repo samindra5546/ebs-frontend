@@ -174,17 +174,35 @@ const VisaServiceList = () => {
     {
       key: 'visaEntryType',
       header: () => <span>Entry Type</span>,
-      cell: (props) => <>{props.getValue()}</>
+      cell: (p) => (
+        <>
+          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue()}
+          </div>
+        </>
+      )
     },
     {
       key: 'validity',
-      header: () => <span>Validity</span>,
-      cell: (props) => <>{props.getValue()}</>
+      header: () => <span className='p-4'>Validity</span>,
+      cell: (p) => (
+        <>
+          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue()}
+          </div>
+        </>
+      )
     },
     {
       key: 'maxStay',
       header: () => <span>Maximum Stay</span>,
-      cell: (props) => <>{props.getValue()}</>
+      cell: (p) => (
+        <>
+          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue()}
+          </div>
+        </>
+      )
     },
     {
       key: 'processingTime',
