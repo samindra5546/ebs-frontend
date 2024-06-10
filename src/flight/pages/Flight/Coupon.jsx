@@ -136,6 +136,14 @@ const Coupon = () => {
         })
       )
       .test(
+        'noDuplicatePaymentMethods',
+        'Cannot add duplicate payment methods',
+        (value = []) => {
+          const paymentMethodIds = value.map((e) => e?.paymentMethodId);
+          return paymentMethodIds.length === new Set(paymentMethodIds).size;
+        }
+      )
+      .test(
         'defaultRequired',
         'At least one method should match the Default Payment Method',
         (value = [], schema) => {
