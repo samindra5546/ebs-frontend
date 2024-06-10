@@ -16,7 +16,7 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
       <BookingDetailsHeader data={data} />
       <BookingDetailsInfo data={data} />
       <div className="customer-details invoice-spacing-between-children">
-        <CustomerDetails data={data} />
+        <CustomerDetails data={data?.customerDetails} />
         <TourDetails />
         <TravelersInfo data={data} />
         <OrderDetails />

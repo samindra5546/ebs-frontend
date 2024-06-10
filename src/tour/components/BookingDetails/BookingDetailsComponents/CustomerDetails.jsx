@@ -3,7 +3,6 @@ import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
 const CustomerDetails = ({ data = {} }) => {
-  console.log('🚀 ~ CustomerDetails ~ data:', data);
   const columnsData = [
     { key: 'customerName', header: () => <span>Name</span> },
     { key: 'userId', header: () => <span>User Id</span> },
@@ -14,26 +13,22 @@ const CustomerDetails = ({ data = {} }) => {
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const customerData = [
-    {
-      customerName: 'Shourov',
-      userId: 'shourov',
-      customerEmail: 'shourov@foisal.com',
-      customerMobile: '01700',
-      invoiceAddress: 'Dhaka'
-    }
-  ];
-
   return (
     <div className="mx-4">
-      {customerData && (
-        <DetailsTable
-          title="Customer Details"
-          columns={columns}
-          data={customerData}
-          theme="regular"
-        />
-      )}
+      <DetailsTable
+        title="Customer Details"
+        columns={columns}
+        data={[
+          {
+            customerName: data?.customerName,
+            userId: data?.userId,
+            customerEmail: data?.customerEmail,
+            customerMobile: data?.customerMobile,
+            invoiceAddress: data?.invoiceAddress
+          }
+        ]}
+        theme="regular"
+      />
     </div>
   );
 };
