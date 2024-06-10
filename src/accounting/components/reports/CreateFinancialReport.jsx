@@ -120,9 +120,10 @@ const CreateFinancialReport = ({ fields }) => {
                             name={field?.name}
                             required={true}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}

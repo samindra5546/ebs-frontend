@@ -16,7 +16,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
-import { render } from 'nprogress';
+// import { render } from 'nprogress';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -88,7 +88,8 @@ const LedgerReportPreview = () => {
           ...data?.data
         ]
       : [];
-  // console.log(dataArr);
+
+  // console.log(dataArr[0]?.branchCode );
 
   const headingsLedgerReports = [
     {
@@ -289,7 +290,7 @@ const LedgerReportPreview = () => {
             ],
             [
               {
-                text: `Branch Code: ${dataArr[0]?.branchCode || ''}`,
+                text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -312,7 +313,7 @@ const LedgerReportPreview = () => {
             ],
             [
               {
-                text: `Branch Name: ${dataArr[0]?.branchName || ''}`,
+                text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -325,7 +326,7 @@ const LedgerReportPreview = () => {
               {},
               {},
               {
-                text: `Date Range: ${queryParams?.fromDate || ''}-${queryParams?.toDate || ''}`,
+                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
                 alignment: 'right',
                 colSpan: 3
               },
@@ -435,7 +436,7 @@ const LedgerReportPreview = () => {
 
               <tr className="  ">
                 <td className="p-2  text-start">
-                  Branch Code: {dataArr[0]?.branchCode}
+                  Branch Code: {dataArr[1]?.branchCode}
                 </td>
                 <td className="p-2  text-center ml-2">
                   Account No: {queryParams?.['accountNumber']}{' '}
@@ -450,13 +451,14 @@ const LedgerReportPreview = () => {
 
               <tr className=" ">
                 <td className="p-2  text-start">
-                  Branch Name: {dataArr[0]?.branchName}
+                  Branch Name: {dataArr[1]?.branchName}
                 </td>
                 <td className="p-2  text-center">
                   Account Name: {queryParams?.['accountName'] || ''}
                 </td>
                 <td className="p-2 text-end ">
-                  Date Range: {queryParams?.fromDate}-{queryParams?.toDate}
+                  Date Range:{' '}
+                  {`${dateFormatter(queryParams?.fromDate)} - ${dateFormatter(queryParams?.toDate)}`}
                 </td>
               </tr>
             </thead>
