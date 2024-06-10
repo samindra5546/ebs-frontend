@@ -259,120 +259,24 @@ export default function B2CUserHistoryVisaBookingListTable() {
 
   const columnsData = [
     {
-      key: 'packageName',
-      header: () => <span>package Name</span>
-    },
-    {
-      key: 'country',
-      header: () => <span>Country</span>
-    },
-    {
-      key: 'currency',
-      header: () => <span>Currency</span>
+      key: 'bookingId',
+      header: () => <span>Booking ID</span>
     },
     {
       key: 'requestId',
       header: () => <span>Request ID</span>
     },
     {
-      key: 'inquiryLocation',
-      header: () => <span>Inquiry Location</span>
-    },
-    {
-      key: 'city',
-      header: () => <span>City</span>
-    },
-    {
-      key: 'bookingNumber',
-      header: () => <span>Booking Number</span>
-    },
-    {
-      key: 'travelMode',
-      header: () => <span>Travel Mode</span>
-    },
-    {
-      key: 'bookingDate',
-      header: () => <span>Booking Date</span>
-    },
-    {
-      key: 'tourPackageId',
-      header: () => <span>Tour Package ID</span>
-    },
-    {
-      key: 'bookingStatus',
-      header: () => <span>Booking Status</span>
-    },
-    {
-      key: 'cancellationRemarks',
-      header: () => <span>Cancellation Remarks</span>
-    },
-    {
-      key: 'journeyStartDate',
-      header: () => <span>Journey Start Date</span>
-    },
-    {
-      key: 'bookingId',
-      header: () => <span>Booking ID</span>
-    },
-    {
-      key: 'bookingCancellationRemarks',
-      header: () => <span>Booking Cancellation Remarks</span>
-    },
-    {
-      key: 'numberOfChild',
-      header: () => <span>Number of Child</span>
-    },
-    {
-      key: 'contactNumber',
-      header: () => <span>Contact Number</span>
-    },
-    {
       key: 'requestedDate',
       header: () => <span>Requested Date</span>
     },
     {
-      key: 'contactName',
-      header: () => <span>Contact Name</span>
+      key: 'contactDetails',
+      header: () => <span>Contact Details</span>
     },
     {
-      key: 'paymentDue',
-      header: () => <span>Payment Due</span>
-    },
-    {
-      key: 'numberOfAdult',
-      header: () => <span>Number of Adult</span>
-    },
-    {
-      key: 'paymentReceived',
-      header: () => <span>Payment Received</span>
-    },
-    {
-      key: 'numberOfInfant',
-      header: () => <span>Number of Infant</span>
-    },
-    {
-      key: 'suitableFor',
-      header: () => <span>Suitable For</span>
-    },
-    {
-      key: 'contactEmail',
-      header: () => <span>Contact Email</span>
-    },
-    {
-      key: 'packageDuration',
-      header: () => <span>Contact Email</span>
-    },
-    {
-      key: 'packageFare',
-      header: () => <span>Package Fare</span>
-    },
-    {
-      key: 'journeyEndDate',
-      header: () => <span>Journey End Date</span>
-    },
-    {
-      key: 'numberOfPeople',
-      header: () => <span>Number of People</span>
+      key: 'paymentDetails',
+      header: () => <span>Payment Details</span>
     },
     {
       key: 'action',

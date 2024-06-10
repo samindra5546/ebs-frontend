@@ -5,89 +5,34 @@ import { prettyDateTime } from '../../../../../utilities/dateFormatter';
 
 const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
   console.log('🚀 ~ InvoiceTicketHistory ~ previewData:', previewData);
-  //   const orderedTicketHistory = previewData.sort(
-  //     (a, b) => b.ticketSlNo - a.ticketSlNo
-  //   );
-
-  //   return (
-  //     <Tabs
-  //       defaultActiveKey={1}
-  //       id="uncontrolled-tab-example"
-  //       className="mb-3 custom-tab">
-  //       {orderedTicketHistory.length > 1 && (
-  //         <Tab title={'Ticket History'} eventKey={0}>
-  //           <TicketHistoryTreeView bookingId={bookingId} />
-  //         </Tab>
-  //       )}
-  //       {orderedTicketHistory
-  //         ?.map((ticket, idx) => {
-  //           return (
-  //             <Tab key={idx} eventKey={idx + 1} title={ticket?.ticketName}>
-  //               <TicketDetails ticket={ticket} currentTicket={idx === 0} />
-  //             </Tab>
-  //           );
-  //         })
-  //         .reverse()}
-  //     </Tabs>
-  //   );
-  // };
 
   return (
     <>
       <div className="table-responsive">
-        <h6>Tour Booking Info</h6>
+        <h6>Visa Booking Info</h6>
         <table className="table table-borderless table-information">
           <tbody>
             <tr className="title">
               <th>Booking Id</th>
-              <th>Booking Date</th>
-              <th>packageName</th>
-              <th>Package Code</th>
-              <th>Name</th>
-              <th>mobileNumber</th>
-            </tr>
-
-            <tr className="data">
-              <td>{previewData?.bookingNumber}</td>
-              <td>{previewData?.bookingDate}</td>
-              {/* <td>
-              {previewData?.bookingDate
-                ? prettyDateTime(previewData?.bookingDate)
-                : 'N/A'}
-            </td>{' '} */}
-              <td>{previewData?.packageName}</td>
-              <td>{previewData?.packageCode}</td>
-              <td>{previewData?.name}</td>
-              <td>{previewData?.mobileNumber}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div className="table-responsive">
-        {/* <h6>Tour Booking Info</h6> */}
-        <table className="table table-borderless table-information">
-          <tbody>
-            <tr className="title">
+              <th>Inquiry Number</th>
+              <th>Contact Name</th>
+              <th>Phone Number</th>
               <th>Email</th>
-              <th>Address</th>
-              <th>Package Mode</th>
-              <th>Travel Mode</th>
-              <th>No Of Nights</th>
-              <th>No Of Days</th>
+              <th>Courier Address</th>
             </tr>
 
             <tr className="data">
-              <td>{previewData?.email}</td>
-              <td>{previewData?.address}</td>
+              <td>{previewData?.id}</td>
+              <td>{previewData?.inquiryNumber}</td>
               {/* <td>
               {previewData?.bookingDate
                 ? prettyDateTime(previewData?.bookingDate)
                 : 'N/A'}
             </td>{' '} */}
-              <td>{previewData?.packageMode}</td>
-              <td>{previewData?.travelMode}</td>
-              <td>{previewData?.noOfNights}</td>
-              <td>{previewData?.noOfDays}</td>
+              <td>{previewData?.contactName}</td>
+              <td>{previewData?.phoneNumber}</td>
+              <td>{previewData?.email}</td>
+              <td>{previewData?.courierAddress}</td>
             </tr>
           </tbody>
         </table>
@@ -97,30 +42,64 @@ const InvoiceVisaHistory = ({ bookingId = '', previewData = [] }) => {
         <table className="table table-borderless table-information">
           <tbody>
             <tr className="title">
-              <th>Journey Date</th>
-              <th>No Of Adults</th>
-              <th>No Of Childs</th>
-              <th>No Of Travellers</th>
-              <th>Tour Direction</th>
-              <th>tourPackageId</th>
+              <th>Visa Service Name</th>
+              <th>No Of Travelers</th>
+              <th>Preferred Journey Date</th>
+              <th>Supplier ID</th>
+              <th>visaInquiryId</th>
+              <th>Visa Type ID</th>
             </tr>
 
             <tr className="data">
-              <td>{previewData?.journeyDate}</td>
-              <td>{previewData?.noOfAdults}</td>
+              <td>{previewData?.visaServiceName}</td>
+              <td>{previewData?.noOfTravellers}</td>
               {/* <td>
               {previewData?.bookingDate
                 ? prettyDateTime(previewData?.bookingDate)
                 : 'N/A'}
             </td>{' '} */}
-              <td>{previewData?.noOfChilds}</td>
-              <td>{previewData?.noOfTravellers}</td>
-              <td>{previewData?.tourDirection}</td>
-              <td>{previewData?.tourPackageId}</td>
+              <td>{previewData?.preferredJourneyDate}</td>
+              <td>{previewData?.supplierId}</td>
+              <td>{previewData?.visaInquiryId}</td>
+              <td>{previewData?.visaTypeId}</td>
             </tr>
           </tbody>
         </table>
       </div>
+      {previewData?.visaBookingTravellerInfo?.length > 0 &&
+        previewData?.visaBookingTravellerInfo.map((travelerInfo, index) => {
+          return (
+            <div key={travelerInfo?.id} className="table-responsive">
+              <h6>Traveler Info {index + 1}</h6>
+              <table className="table table-borderless table-information">
+                <tbody>
+                  <tr className="title">
+                    <th>ID</th>
+                    <th>Inquiry Number</th>
+                    <th>Traveler Name</th>
+                    <th>Nationality</th>
+                    <th>Passport Number</th>
+                    <th>Passport Expiry Date</th>
+                  </tr>
+
+                  <tr className="data">
+                    <td>{travelerInfo?.id}</td>
+                    <td>{travelerInfo?.inquiryNumber}</td>
+                    {/* <td>
+                {previewData?.bookingDate
+                  ? prettyDateTime(previewData?.bookingDate)
+                  : 'N/A'}
+              </td>{' '} */}
+                    <td>{travelerInfo?.travellerName}</td>
+                    <td>{travelerInfo?.nationality}</td>
+                    <td>{travelerInfo?.passportNumber}</td>
+                    <td>{travelerInfo?.passportExpiryDate}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          );
+        })}
     </>
   );
 };

@@ -52,7 +52,7 @@ export const B2CUserHistoryVisa = ({
       centered
       size="xl">
       <Modal.Header closeButton>
-        <Modal.Title>Tour Info</Modal.Title>
+        <Modal.Title>Visa Info</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">
