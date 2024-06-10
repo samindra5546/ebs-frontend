@@ -3,7 +3,7 @@ import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
 const TravelersInfo = ({ data = {} }) => {
-  // console.log('🚀 ~ TravelersInfo ~ data:', data);
+  console.log('🚀 ~ TravelersInfo ~ data:', data);
   const columnsData = [
     { key: 'name', header: () => <span>Name</span> },
     { key: 'mobileNumber', header: () => <span>Mobile Number</span> },
@@ -15,35 +15,21 @@ const TravelersInfo = ({ data = {} }) => {
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const travelersData = [
-    {
-      name: 'Shourov',
-      mobileNumber: '01700',
-      email: 'shourov@foisal.com',
-      gender: 'male',
-      age: 20,
-      passportNid: 'DGLHA'
-    },
-    {
-      name: 'Foisal',
-      mobileNumber: '01600',
-      email: 'foisal@shourov.com',
-      gender: 'male',
-      age: 30,
-      passportNid: 'PIRJG'
-    }
-  ];
-
   return (
     <div className="mx-4">
-      {travelersData && (
-        <DetailsTable
-          title="Travelers Info"
-          columns={columns}
-          data={travelersData}
-          theme="regular"
-        />
-      )}
+      <DetailsTable
+        title="Travelers Info"
+        columns={columns}
+        data={data?.map((traveller) => ({
+          name: traveller?.name,
+          mobileNumber: traveller?.mobile,
+          email: traveller?.email,
+          gender: traveller?.gender,
+          age: traveller?.age,
+          passportNid: traveller?.identityInfo
+        }))}
+        theme="regular"
+      />
     </div>
   );
 };
