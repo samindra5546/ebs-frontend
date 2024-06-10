@@ -88,25 +88,23 @@ const CommonFilterFields = ({
                   field.name === 'ExpireDate' ||
                   field.name == 'ActionDate' ||
                   field.name === 'FromDate' ||
-                  field.name == 'ToDate' ? (
+                  field.name == 'ToDate' ||
+                  field.name === 'StartDate' ||
+                  field.name == 'EndDate' ? (
                   <Col xs={12} sm={6} key={field?.name}>
-                    <div className="position-relative">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validFrom">
-                          {field?.label}
-                        </label>
-                        <div className="col-lg-8">
-                          <DatePickerController
-                            control={control}
-                            name={field?.name}
-                            dateOnly
-                            canEdit
-                            // min={fnMinValueDate(transectiondate?.data)}
-                            // max={fnMaxValueDate()}
-                          />
-                        </div>
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label "
+                        htmlFor="val-validFrom ">
+                        {field?.label}
+                      </label>
+                      <div className="col-lg-8">
+                        <DatePickerController
+                          control={control}
+                          name={field?.name}
+                          dateOnly
+                          canEdit
+                        />
                       </div>
                     </div>
                   </Col>
