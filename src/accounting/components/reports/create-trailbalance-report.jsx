@@ -98,7 +98,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
               <Col
                 key={index}
                 sm={
-                  item?.name === 'BranchSelection' || item?.name === 'dateRange'
+                  item?.name === 'BranchSelection' || item?.name === 'DateRange'
                     ? 12
                     : 6
                 }>
@@ -124,9 +124,10 @@ const CreateTrailbalanceReport = ({ fields }) => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}
@@ -148,7 +149,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                                 : ''
                             }
                           /> */}
-                          <div className="form-group row">
+                          <div className="form-group row mb-3">
                             <label
                               className="col-lg-4 col-form-label"
                               htmlFor="val-validFrom">
@@ -161,13 +162,6 @@ const CreateTrailbalanceReport = ({ fields }) => {
                                 name={field?.name}
                                 dateOnly
                                 canEdit
-                                // weekEnds={
-                                //   !transectiondate?.data?.weekendTransAllowed
-                                //     ? transectiondate?.data?.weekends
-                                //     : ''
-                                // }
-                                // min={fnMinValueDate(transectiondate?.data)}
-                                // max={fnMaxValueDate()}
                                 min={
                                   field.name === 'toDate'
                                     ? new Date(watch('fromDate'))

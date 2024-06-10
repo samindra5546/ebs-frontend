@@ -2,17 +2,17 @@ import React, { useMemo, useState } from 'react';
 import TransactionReportModal from './TransactionReportModal';
 import {
   dateFormatter,
-  formatDateWithTime12H
+  // formatDateWithTime12H
 } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
 // import CommonTable from '../../common/CommonTable';
 import amountFormatter from '../../../utils/other-text';
 import SortingCommonTable from '../../common/SortingCommonTable';
-import formatDate from '../../../utils/formatDate';
+// import formatDate from '../../../utils/formatDate';
 
 const TransactionReportsTable = ({
   data,
-  dataLoading,
+  // dataLoading,
   page,
   size,
   setSize,
@@ -24,6 +24,7 @@ const TransactionReportsTable = ({
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
+
   const columns = useMemo(
     () => [
       {
@@ -44,7 +45,7 @@ const TransactionReportsTable = ({
       {
         header: 'Value Date',
         accessorKey: 'transDate',
-        cell: ({ getValue }) => <>{formatDate(getValue())}</>,
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true
       },
       {
@@ -54,12 +55,14 @@ const TransactionReportsTable = ({
       },
       {
         header: 'Debit Amount',
+        id: 'debitAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
         enableSorting: false
       },
       {
         header: 'Credit Amount',
+        id: 'creditAmount',
         accessorKey: 'total',
         cell: ({ getValue }) => amountFormatter(getValue() || ''),
         enableSorting: false
@@ -69,6 +72,7 @@ const TransactionReportsTable = ({
   );
 
   const tableData = useMemo(() => data?.data, [data]);
+
   // const columns = [
   //   {
   //     field: 'id',
@@ -136,35 +140,36 @@ const TransactionReportsTable = ({
   //   }
   // ];
 
-  const tableHeadings = [
-    {
-      label: 'Account Name',
-      className: '',
-      key: 'genParticular'
-    },
-    { label: 'Voucher Type', className: '', key: 'voucherCategoryName' },
-    {
-      label: 'TXN Date',
-      className: '',
-      key: 'transDate',
-      render: (value) => dateFormatter(value)
-    },
-    { label: 'TNX Number', className: '', key: 'transactionNo' },
-    {
-      label: 'Debit Amount',
-      className: '',
-      key: 'total',
-      render: (value) => amountFormatter(value)
-    },
-    {
-      label: 'Credit Amount',
-      className: '',
-      key: 'total',
-      render: (value) => amountFormatter(value)
-    }
-  ];
+  // const tableHeadings = [
+  //   {
+  //     label: 'Account Name',
+  //     className: '',
+  //     key: 'genParticular'
+  //   },
+  //   { label: 'Voucher Type', className: '', key: 'voucherCategoryName' },
+  //   {
+  //     label: 'TXN Date',
+  //     className: '',
+  //     key: 'transDate',
+  //     render: (value) => dateFormatter(value)
+  //   },
+  //   { label: 'TNX Number', className: '', key: 'transactionNo' },
+  //   {
+  //     label: 'Debit Amount',
+  //     className: '',
+  //     key: 'total',
+  //     render: (value) => amountFormatter(value)
+  //   },
+  //   {
+  //     label: 'Credit Amount',
+  //     className: '',
+  //     key: 'total',
+  //     render: (value) => amountFormatter(value)
+  //   }
+  // ];
 
   // actions
+
   const tableactionIcons = [
     {
       icon: <FaEye color="white" size={16} />, // Edit icon
