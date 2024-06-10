@@ -25,6 +25,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import formatDate from '../../../utils/formatDate';
 import Loading from '../../common/Loading';
 import DatePicker from 'react-datepicker';
+import DatePickerController from '../../common/DatePickerController';
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(''); // for fiscal year Id
@@ -55,11 +56,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         API.GetHolidayYearById + fid
       );
       setDate({
-        startDate: await response?.data?.data?.financialYearStartDate ?? "",
-        endDate: await response?.data?.data?.financialYearEndDate ?? ""
+        startDate: (await response?.data?.data?.financialYearStartDate) ?? '',
+        endDate: (await response?.data?.data?.financialYearEndDate) ?? ''
       });
 
-      const holidayList = await response?.data?.data?.holidayList ?? [];
+      const holidayList = (await response?.data?.data?.holidayList) ?? [];
 
       if (holidayList && holidayList?.length > 0) {
         const _holidayList = holidayList?.map((item) => {
@@ -368,7 +369,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
 
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
-            {isLoading && <Loading/>}
+            {isLoading && <Loading />}
 
             {!isLoading && formData && formData?.length > 0 && (
               <>
@@ -421,6 +422,101 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                             {/* start date field */}
                             <td>
+                              {/* <DatePickerController
+                                control={control}
+                                // name={`holidays.${index}.holidayStartDate`}
+                                onDateSelect={(date) => {
+                                  setFormData((prevFormData) => {
+                                    const newFormData = [...prevFormData];
+                                    newFormData[index].holidayStartDate =
+                                      date || {};
+
+                                    validateStartDateField({
+                                      value: date ? new Date(date) : null,
+                                      name: `holidays.${index}.holidayStartDate`
+                                    });
+
+                                    validateEndDateField({
+                                      value:
+                                        date ||
+                                        newFormData?.[index]?.holidayEndDate
+                                          ? new Date(
+                                              newFormData?.[
+                                                index
+                                              ]?.holidayEndDate
+                                            )
+                                          : null,
+                                      name: `holidays.${index}.holidayEndDate`
+                                    });
+
+                                    if (date) {
+                                      const startDate = new Date(date);
+                                      const endDate = new Date(
+                                        newFormData[index]?.holidayEndDate
+                                      );
+
+                                      if (startDate > endDate) {
+                                        // If start date is after end date, set end date to start date and noOfDays to 1
+                                        newFormData[index].holidayEndDate =
+                                          date || {};
+
+                                        newFormData[index].noOfDays = 1;
+
+                                        validateEndDateField({
+                                          value: date,
+                                          name: `holidays.${index}.holidayEndDate`
+                                        });
+
+                                        validateNumberOfDays({
+                                          value: 1,
+                                          name: `holidays.${index}.noOfDays`
+                                        });
+                                      } else {
+                                        newFormData[index].noOfDays =
+                                          differenceInDays(endDate, startDate) +
+                                          1;
+
+                                        validateNumberOfDays({
+                                          value:
+                                            differenceInDays(
+                                              endDate,
+                                              startDate
+                                            ) + 1,
+                                          name: `holidays.${index}.noOfDays`
+                                        });
+                                      }
+                                      newFormData[index].financialYearId =
+                                        fiscalYearId;
+                                    } else {
+                                      newFormData[index].holidayEndDate = null;
+                                      newFormData[index].noOfDays = null;
+
+                                      validateEndDateField({
+                                        value: null,
+                                        name: `holidays.${index}.holidayEndDate`
+                                      });
+
+                                      validateNumberOfDays({
+                                        value: null,
+                                        name: `holidays.${index}.noOfDays`
+                                      });
+                                    }
+
+                                    return newFormData;
+                                  });
+                                }}
+                                defaultValue={
+                                  formData?.[index]?.holidayStartDate
+                                    ? new Date(
+                                        formData?.[index]?.holidayStartDate
+                                      )
+                                    : null
+                                }
+                                dateOnly
+                                canEdit
+                                // min={new Date(date?.startDate)}
+                                // max={new Date(date?.endDate)}
+                              /> */}
                               <Controller
                                 control={control}
                                 name={`holidays.${index}.holidayStartDate`}
@@ -566,11 +662,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         });
 
                                         if (
-                                          newFormData?.[index]?.holidayStartDate &&
+                                          newFormData?.[index]
+                                            ?.holidayStartDate &&
                                           date
                                         ) {
                                           const startDate = new Date(
-                                            newFormData?.[index]?.holidayStartDate
+                                            newFormData?.[
+                                              index
+                                            ]?.holidayStartDate
                                           );
                                           const endDate = new Date(date);
 
@@ -741,9 +840,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               </LoadingButton>
             )}
 
-            <button
-              className="btn btn-danger mt-2"
-              onClick={handleClear}>
+            <button className="btn btn-danger mt-2" onClick={handleClear}>
               Clear
             </button>
           </div>
@@ -752,3 +849,4 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     </div>
   );
 };
+
