@@ -3,7 +3,6 @@ import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
 const TravelersInfo = ({ data = {} }) => {
-  console.log('🚀 ~ TravelersInfo ~ data:', data);
   const columnsData = [
     { key: 'name', header: () => <span>Name</span> },
     { key: 'mobileNumber', header: () => <span>Mobile Number</span> },

@@ -2,7 +2,7 @@ import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from './DetailsTable';
 
-export const OrderDetails = () => {
+export const OrderDetails = ({ data }) => {
   const columnsData = [
     { key: 'productServices', header: () => <span>Product/Services</span> },
     {
@@ -18,7 +18,7 @@ export const OrderDetails = () => {
       header: () => (
         <p
           className="my-0 text-end text-nowrap"
-          style={{ marginRight: '1.2rem' }}>
+          style={{ marginRight: '0.9rem' }}>
           Amount (BDT)
         </p>
       )
@@ -27,7 +27,7 @@ export const OrderDetails = () => {
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const orderHistoryData = generateOrderHistory({}, true);
+  const orderHistoryData = generateOrderHistory(data, !!data?.refundSummary);
 
   return (
     <div className="mx-4">
@@ -45,6 +45,7 @@ export const OrderDetails = () => {
 };
 
 function generateOrderHistory(data, isRefund) {
+  console.log('🚀 ~ generateOrderHistory ~ data:', data);
   return isRefund
     ? [
         {
@@ -67,9 +68,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2"
+              className={`text-end my-0 pe-2 ${data?.refundSummary?.refundableAmount >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              -30380
+              {data?.refundSummary?.refundableAmount}
             </p>
           )
         },
@@ -78,33 +79,33 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 text-start text-dark">
-              Booking ID 9989667441731
+              Booking ID {data?.tourDetails?.bookingId}
             </p>
           ),
           amount: ''
         },
-        {
-          productServices: '',
-          secondColumn: '',
-          orderSummary: <span>&nbsp;</span>,
-          amount: ''
-        },
-        {
-          productServices: '',
-          secondColumn: '',
-          orderSummary: (
-            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
-              Cancellation Charge
-            </p>
-          ),
-          amount: (
-            <p
-              className="text-end text-dark my-0 pe-2"
-              style={{ marginRight: '16%' }}>
-              2000
-            </p>
-          )
-        },
+        // {
+        //   productServices: '',
+        //   secondColumn: '',
+        //   orderSummary: <span>&nbsp;</span>,
+        //   amount: ''
+        // },
+        // {
+        //   productServices: '',
+        //   secondColumn: '',
+        //   orderSummary: (
+        //     <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
+        //       Cancellation Charge
+        //     </p>
+        //   ),
+        //   amount: (
+        //     <p
+        //       className="text-end text-dark my-0 pe-2"
+        //       style={{ marginRight: '16%' }}>
+        //       2000
+        //     </p>
+        //   )
+        // },
         {
           productServices: '',
           secondColumn: '',
@@ -125,9 +126,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2"
+              className={`text-end my-0 pe-2 ${data?.refundSummary?.subTotal >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              -18000
+              {data?.refundSummary?.subTotal}
             </p>
           )
         },
@@ -143,7 +144,11 @@ function generateOrderHistory(data, isRefund) {
               Form of Payment
             </span>
           ),
-          secondColumn: <span className="d-block ps-5 text-start">Cash</span>,
+          secondColumn: (
+            <span className="d-block ps-5 text-start">
+              {data?.refundSummary?.paymentMode}
+            </span>
+          ),
           orderSummary: (
             <p
               className="my-0 ps-2 text-start text-dark bg-danger-light invoice-font-normal invoice-fw-medium"
@@ -155,7 +160,7 @@ function generateOrderHistory(data, isRefund) {
             <p
               className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium bg-danger-light"
               style={{ marginRight: '16%' }}>
-              -18000
+              {data?.refundSummary?.refundAmount}
             </p>
           )
         },
@@ -188,14 +193,14 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
-              Coupeles Reteat at...
+              {data?.packageName}
             </p>
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2"
+              className={`text-end my-0 pe-2 ${data?.packageTotalPrice >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              30380
+              {data?.packageTotalPrice}
             </p>
           )
         },
@@ -204,7 +209,7 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 text-start text-dark">
-              Dubai, United Arab Emirates
+              {data?.tourCity}, {data?.tourCountry}
             </p>
           ),
           amount: ''
@@ -213,7 +218,9 @@ function generateOrderHistory(data, isRefund) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">2 Adults</p>
+            <p className="my-0 ps-3 text-start text-dark">
+              {data?.travellerCount}
+            </p>
           ),
           amount: ''
         },
@@ -221,7 +228,7 @@ function generateOrderHistory(data, isRefund) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">3 Days 2 Nights</p>
+            <p className="my-0 ps-3 text-start text-dark">{data?.duration}</p>
           ),
           amount: ''
         },
@@ -229,7 +236,9 @@ function generateOrderHistory(data, isRefund) {
           productServices: '',
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">Flight Included</p>
+            <p className="my-0 ps-3 text-start text-dark">
+              Flight {data?.withFlight ? '' : 'Not'} Included
+            </p>
           ),
           amount: ''
         },
@@ -247,9 +256,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2"
+              className={`text-end my-0 pe-2 ${data?.packageTotalPrice >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              30380
+              {data?.subTotal}
             </p>
           )
         },
@@ -263,7 +272,7 @@ function generateOrderHistory(data, isRefund) {
             <p
               className="text-end text-dark my-0 pe-2"
               style={{ marginRight: '16%' }}>
-              380
+              {data?.discount}
             </p>
           )
         },
@@ -279,7 +288,17 @@ function generateOrderHistory(data, isRefund) {
               Form of Payment
             </span>
           ),
-          secondColumn: <span className="d-block ps-5 text-start">Online</span>,
+          secondColumn: Array.isArray(data?.paymentHistoryList) ? (
+            data?.paymentHistoryList.length > 0 ? (
+              <span className="d-block ps-5 text-start">
+                {data?.paymentHistoryList.at(-1)?.paymentMode}
+              </span>
+            ) : (
+              ''
+            )
+          ) : (
+            ''
+          ),
           orderSummary: (
             <p
               className="my-0 ps-2 text-start text-dark bg-primary-light invoice-font-normal invoice-fw-medium"
@@ -289,9 +308,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium bg-primary-light"
+              className={`text-end my-0 pe-2 invoice-font-normal invoice-fw-medium bg-primary-light ${data?.grandTotal >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              30000
+              {data?.grandTotal}
             </p>
           )
         },
@@ -309,9 +328,10 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2"
+              // className="text-end text-dark my-0 pe-2"
+              className={`text-end my-0 pe-2 ${data?.totalPaid >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              20000
+              {data?.totalPaid}
             </p>
           )
         },
@@ -331,9 +351,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium"
+              className={`text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium ${data?.totalDue >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              10000
+              {data?.totalDue}
             </p>
           )
         }
