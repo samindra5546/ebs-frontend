@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
-import useNotificationSetup from '../../components/Notifications/NotificationSetup/useNotificationSetup';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import useNotificationSetup from '../../hooks/NotificationSetup/useNotificationSetup';
 import useFlightCreate from '../../hooks/useFlightCreate';
 
 const NotificationSetup = () => {

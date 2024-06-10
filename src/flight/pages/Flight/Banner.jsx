@@ -9,7 +9,7 @@ import SwitchInputController from '../../../common/components/FormComponents/Swi
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import ImageDropzone from '../../components/Common/ImageDropzone';
-import BannersTable from '../../components/PromotionalActivities/Banner/BannersTable';
+import BannerTable from '../../components/Flight/Banner/BannerTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { imageDimensionChecker } from '../../helpers/utilities';
@@ -211,7 +211,7 @@ const Banner = () => {
               <h4 className="card-title">Banner List</h4>
             </div>
             <div className="card-body">
-              <BannersTable
+              <BannerTable
                 data={bannerData}
                 dataLoading={bannerDataLoading}
                 page={page}

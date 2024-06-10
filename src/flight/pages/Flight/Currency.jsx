@@ -6,7 +6,7 @@ import Select from 'react-select';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import CurrencyTable from '../../components/Configuration/Currency/CurrencyTable';
+import CurrencyTable from '../../components/Flight/CurrencyTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
