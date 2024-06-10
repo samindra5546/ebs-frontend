@@ -10,6 +10,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
 import { FORM_TEXTS } from './../../utils/formText';
 import DatePickerController from '../common/DatePickerController';
+import formatDate from '../../utils/formatDate';
 
 const CreateLedgerReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -50,8 +51,8 @@ const CreateLedgerReport = ({ fields }) => {
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
-      fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate)
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
     });
 
     const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;

@@ -10,6 +10,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import DatePickerController from '../common/DatePickerController';
+import formatDate from '../../utils/formatDate';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -48,8 +49,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
-      fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate)
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
     });
 
     const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
