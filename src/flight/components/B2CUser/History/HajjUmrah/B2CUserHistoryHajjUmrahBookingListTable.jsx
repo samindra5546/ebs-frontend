@@ -258,7 +258,7 @@ export default function B2CUserHistoryHajjUmrahBookingListTable() {
                   : previousBookingDetailsData
               }
               tableLoading={allHajjUmrahBookingsLoading}
-              title="Tour Booking List"
+              // title="Hajj/Umrah Booking List"
             />
 
             <TablePagination

@@ -310,7 +310,7 @@ export default function B2CUserHistoryVisaBookingListTable() {
                   : previousBookingDetailsData
               }
               tableLoading={allBookingsLoading}
-              title="Tour Booking List"
+              // title="Visa Booking List"
             />
 
             <TablePagination

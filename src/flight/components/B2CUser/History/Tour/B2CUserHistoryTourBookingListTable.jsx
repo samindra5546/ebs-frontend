@@ -406,7 +406,7 @@ export default function B2CUserHistoryTourBookingListTable() {
                   : previousBookingDetailsData
               }
               tableLoading={allBookingsLoading}
-              title="Tour Booking List"
+              // title="Tour Booking List"
             />
 
             <TablePagination
