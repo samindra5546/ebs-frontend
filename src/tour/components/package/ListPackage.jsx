@@ -1,12 +1,12 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import * as yup from 'yup';
+import { usePostMutation } from '../../../shared/api/Mutations';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { CustomInput } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
 
@@ -17,49 +17,37 @@ const ListPackage = () => {
     packageName: '',
     packageCode: ''
   };
-  const { control, handleSubmit, reset } = useHookForm({
+  const { control, handleSubmit, reset, getValues } = useHookForm({
     defaultValues,
     schema: yup.object().shape({
       packageName: yup.string().notRequired(),
       packageCode: yup.string().notRequired()
     })
   });
-  const [filterOptions, setFilterOptions] = useState(
-    validFilterOptions(defaultValues)
-  );
 
   const { page, size, setPagination } = useUrlPagination();
 
-  const { data } = useTourQuery(
-    ['package_list', hajjUmrahPackage, page, size, filterOptions],
-    `/tourPackages?isHajjUmrah=${hajjUmrahPackage}`,
-    {
-      onSuccess: (data) => {
-        const { content: _, ...rest } = data;
-        setPagination(rest);
-      },
-      enabled: typeof hajjUmrahPackage === 'boolean'
-    },
-    {
-      pageNumber: page,
-      pageSize: size,
-      ...filterOptions
+  const { data, mutate, isLoading } = usePostMutation('/tourPackages/search', {
+    isDisableToaster: true,
+    onSuccess: (data) => {
+      const { content: _, ...rest } = data;
+      setPagination(rest);
     }
-  );
+  });
 
-  function validFilterOptions(filterObject) {
-    return Object.keys(filterObject).reduce(function (
-      accumulator,
-      currentValue
-    ) {
-      return filterObject[currentValue]
-        ? {
-            ...accumulator,
-            [currentValue]: filterObject[currentValue]
-          }
-        : accumulator;
-    }, {});
-  }
+  // function validFilterOptions(filterObject) {
+  //   return Object.keys(filterObject).reduce(function (
+  //     accumulator,
+  //     currentValue
+  //   ) {
+  //     return filterObject[currentValue]
+  //       ? {
+  //           ...accumulator,
+  //           [currentValue]: filterObject[currentValue]
+  //         }
+  //       : accumulator;
+  //   }, {});
+  // }
 
   const handleHajjUmrahMode = (value) => {
     localStorage.setItem('__tour_package_filter_by_hajj__', value);
@@ -68,8 +56,24 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
-    setFilterOptions(validFilterOptions(values));
+    mutate({
+      pageNumber: page,
+      pageSize: size,
+      isHajjUmrah: hajjUmrahPackage,
+      ...values
+    });
   }
+
+  useEffect(() => {
+    if (page && size && hajjUmrahPackage !== undefined) {
+      mutate({
+        pageNumber: page,
+        pageSize: size,
+        isHajjUmrah: hajjUmrahPackage,
+        ...getValues()
+      });
+    }
+  }, [page, size, hajjUmrahPackage]);
 
   useEffect(() => {
     const isHajjMode = localStorage.getItem('__tour_package_filter_by_hajj__');
@@ -109,9 +113,10 @@ const ListPackage = () => {
           ),
           control
         }}
+        isLoading={isLoading}
         onSearch={handleSubmit(onSubmit)}
         columns={PackageListColumns}
-        data={data?.content || []}
+        data={data}
         title="Package List"
       />
     </Fragment>
