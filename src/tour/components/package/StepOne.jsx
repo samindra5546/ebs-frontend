@@ -1,6 +1,4 @@
 import React from 'react';
-import { Controller } from 'react-hook-form';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
@@ -97,7 +95,7 @@ const StepOne = ({
       'packageMode',
       (isHajjUmrahPackage
         ? dataPackageModeList?.filter(
-            (item) => item?.hajjUmrah == isHajjUmrahPackage
+            (item) => item?.hajjUmrah === isHajjUmrahPackage
           ) ?? []
         : dataPackageModeList)[0]?.value
     );
@@ -112,7 +110,7 @@ const StepOne = ({
     if (!event) return;
 
     const locationId = event?.target?.value;
-    const locationObj = dataLocationList.find((l) => l.id == locationId);
+    const locationObj = dataLocationList.find((l) => l.id === locationId);
 
     if (locationObj) {
       setValue('countryId', locationObj?.countryId);
@@ -294,9 +292,9 @@ const StepOne = ({
                   label="Package Category"
                   options={categories?.filter((i) => {
                     if (isEditMode) {
-                      return i.hajjUmrah == isHajjUmrahPackage;
+                      return i.hajjUmrah === isHajjUmrahPackage;
                     } else {
-                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                      return i.hajjUmrah === isHajjUmrahPackage && i.active;
                     }
                   })}
                   isRequired
@@ -312,9 +310,9 @@ const StepOne = ({
                   label="Package Tag"
                   options={tags?.filter((i) => {
                     if (isEditMode) {
-                      return i.hajjUmrah == isHajjUmrahPackage;
+                      return i.hajjUmrah === isHajjUmrahPackage;
                     } else {
-                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                      return i.hajjUmrah === isHajjUmrahPackage && i.active;
                     }
                   })}
                   isRequired
@@ -364,7 +362,7 @@ const StepOne = ({
                   options={
                     isHajjUmrahPackage
                       ? dataPackageModeList?.filter(
-                          (item) => item?.hajjUmrah == isHajjUmrahPackage
+                          (item) => item?.hajjUmrah === isHajjUmrahPackage
                         )
                       : dataPackageModeList
                   }
@@ -521,7 +519,7 @@ const StepOne = ({
                           id="inlineRadio1"
                           value={1}
                           defaultChecked={
-                            stepOneData?.packageBookingMethod == 1
+                            stepOneData?.packageBookingMethod === 1
                           }
                         />
                         <label
@@ -540,7 +538,7 @@ const StepOne = ({
                           disabled
                           readOnly
                           defaultChecked={
-                            stepOneData?.packageBookingMethod == 2
+                            stepOneData?.packageBookingMethod === 2
                           }
                         />
                         <label

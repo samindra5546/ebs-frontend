@@ -67,10 +67,9 @@ export const BrochureUpload = ({ control, path }) => {
           return (
             <div>
               <div
-                className="form-control pe-0 fs-5 d-flex align-items-center justify-content-between text-truncate text-muted position-relative user-select-none"
+                className="form-control pe-0 fs-5 d-flex align-items-center justify-content-between text-truncate text-muted position-relative user-select-none bg-gray-100"
                 style={{
-                  backgroundColor: '#e9ecef',
-                  border: '1px solid #9568ff'
+                  backgroundColor: 'var(--rgba-primary-1)'
                 }}>
                 <div className="w-100 flex-fill d-flex justify-content-between align-items-center">
                   <span className="fs-6 user-select-none">

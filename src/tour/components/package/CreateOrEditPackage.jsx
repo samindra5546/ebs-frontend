@@ -11,7 +11,7 @@ import StepTwo from '../../components/package/StepTwo';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import TourPageTitle from '../common/TourPageTitle';
 
-const COLOR_CODE = '#362465';
+const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
     status: true,
