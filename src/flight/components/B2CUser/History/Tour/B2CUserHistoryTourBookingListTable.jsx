@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import TablePagination from '../../../Common/TableComponents/TablePagination';
-import { useGetQuery } from '../../../../../shared/api/Mutations';
-import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { CustomTable } from '../../../../../shared/components/table/CustomTable';
+import useTableColumn from '../../../../../shared/hooks/useTableColumn';
+import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
+import TablePagination from '../../../Common/TableComponents/TablePagination';
 import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 
 export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
-  const [open, setOpen] = useState(false);
+  // const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
   const [isCurrent, setIsCurrent] = useState(true);
@@ -21,14 +21,14 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
     []
   );
 
-  const handleOpenUserDetailsModal = () => setOpen(true);
+  // const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => {
-    setOpen(false);
+    // setOpen(false);
     setBookingId(null);
   };
 
-  const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
-    ['userWiseBooking'],
+  const { data: allBookings, isLoading: allBookingsLoading } = useTourQuery(
+    ['history'],
     `/tourBookings/userWiseBooking/${userId}`,
     {
       enabled: !!userId,
@@ -41,8 +41,27 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
         ]);
       }
     },
-    { isHajjUmrah: currentTabId === '6' }
+    {
+      isHajjUmrah: currentTabId === '6'
+    }
   );
+
+  // const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
+  //   ['userWiseBooking'],
+  //   `/tourBookings/userWiseBooking/${userId}`,
+  //   {
+  //     enabled: !!userId,
+  //     onSuccess: (data) => {
+  //       setPreviousBookingDetailsData(() => [
+  //         ...(data?.previousBookingDetails || [])
+  //       ]);
+  //       setCurrentBookingDetailsData(() => [
+  //         ...(data?.currentBookingDetails || [])
+  //       ]);
+  //     }
+  //   },
+  //   { isHajjUmrah: currentTabId === '6' }
+  // );
 
   const bookingTabs = [
     {
@@ -62,7 +81,8 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
           className="btn btn-primary shadow btn-xs sharp me-1"
           title="View Details"
           onClick={() => {
-            handleOpenUserDetailsModal();
+            console.log({ data: row?.original });
+            // handleOpenUserDetailsModal();
             setBookingId(row?.original?.bookingId);
           }}>
           <i className="fas fa-eye"></i>
@@ -231,10 +251,11 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
       </Tabs>
 
       <B2CUserHistoryTour
-        show={open}
+        show={!!bookingId}
         handleClose={handleCloseUserDetailsModal}
         bookingId={bookingId}
       />
     </>
   );
 }
+

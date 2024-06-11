@@ -17,3 +17,4 @@ const WithQueryProviderVisa = ({ currentTabId }) => {
 };
 
 export default WithQueryProviderVisa;
+

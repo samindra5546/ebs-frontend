@@ -1,10 +1,11 @@
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import { useGetQuery } from '../../../../../shared/api/Mutations';
+// import { useGetQuery } from '../../../../../shared/api/Mutations';
+import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
 import InvoiceTourHistory from './InvoiceTourHistory';
 
 export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
-  const { data: previewData, isLoading: previewLoading } = useGetQuery(
+  const { data: previewData, isLoading: previewLoading } = useTourQuery(
     ['previewData'],
     `/tourBookings/preview/${bookingId}`,
     {
@@ -41,3 +42,4 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
     </Modal>
   );
 };
+

@@ -3,19 +3,20 @@ import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import { tourQueryClient } from '../../../../../tour/tour-api/tourQueryClient';
 import B2CUserHistoryHeader from '../../../../components/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../../../../components/B2CUser/History/B2CUserInformation';
 import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
 import B2CUserHistoryGreetingsBookingListTable from '../../../../components/B2CUser/History/Greetings/B2CUserHistoryGreetingsBookingListTable';
 import B2CUserHistoryGroupFareBookingListTable from '../../../../components/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
+import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
+import WithQueryProviderVisa from '../../../../components/B2CUser/History/Visa/WithQueryProviderVisa';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import flightAPI from '../../../../helpers/flightAPI';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
-import WithQueryProvider from '../../../../components/B2CUser/History/Tour/WithQueryProvider';
-import WithQueryProviderVisa from '../../../../components/B2CUser/History/Visa/WithQueryProviderVisa';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -42,8 +43,8 @@ export default function B2CUserHistory() {
       title: 'Meet & Greet'
     },
     4: {
-      component: WithQueryProvider,
-      queryClient: flightQueryClient,
+      component: B2CUserHistoryTourBookingListTable,
+      queryClient: tourQueryClient,
       title: 'Tour'
     },
     5: {
@@ -52,8 +53,8 @@ export default function B2CUserHistory() {
       title: 'Visa'
     },
     6: {
-      component: WithQueryProvider,
-      queryClient: flightQueryClient,
+      component: B2CUserHistoryTourBookingListTable,
+      queryClient: tourQueryClient,
       title: 'Hajj & Umrah'
     }
   };
@@ -158,3 +159,4 @@ export default function B2CUserHistory() {
   );
   //#endregion
 }
+
