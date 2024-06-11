@@ -17,6 +17,7 @@ import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import { getCurrentDate } from '../../utilities/dateFormatter';
+import formatDate from '../../accounting/utils/formatDate';
 
 pdfMake.fonts = {
   poppins: {
@@ -85,6 +86,17 @@ const RequisitionReports = () => {
     // console.log();
   };
 
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      RequiredDateFrom: formatDate(data?.RequiredDateFrom),
+      RequiredDateTo: formatDate(data?.RequiredDateTo),
+      CreatedDateTo: formatDate(data?.CreatedDateTo),
+      CreatedDateFrom: formatDate(data?.CreatedDateFrom)
+    };
+    setSearchValues(queryData);
+  };
+
   return (
     <>
       <PageTitle
@@ -99,7 +111,7 @@ const RequisitionReports = () => {
               <h4 className="card-title">Requisition Reports</h4>
             </div>
             <div className="card-body">
-              <RequisitionFilter setSearchValues={setSearchValues} />
+              <RequisitionFilter setSearchValues={getSearchValues} />
             </div>
           </div>
         </div>
