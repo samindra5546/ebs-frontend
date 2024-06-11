@@ -139,6 +139,14 @@ const HolidaySetup = () => {
     }
   };
 
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      StartDate: formatDate(data?.StartDate),
+      EndDate: formatDate(data?.EndDate)
+    };
+    setSearchValues(queryData);
+  };
   const filterFields = [
     {
       label: 'Fiscal Year Name',
@@ -198,7 +206,7 @@ const HolidaySetup = () => {
             {/* Searching Component  ......................*/}
             {searchlayout === true && (
               <CommonFilterFields
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 fields={filterFields}
                 refetch={refetch}
                 searchAPI={''}

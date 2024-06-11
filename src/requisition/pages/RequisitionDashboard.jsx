@@ -36,6 +36,7 @@ import {
 } from '../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import amountFormatter from '../../accounting/utils/other-text';
+import formatDate from '../../accounting/utils/formatDate';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -288,17 +289,17 @@ function RequisitionDashboard() {
     },
     // requisition from date
     {
-      label: 'Requisition From Date',
+      label: 'Created From Date',
       name: 'createdDateFrom',
       type: 'date',
-      placeholder: 'Select Requisition Form Date'
+      placeholder: 'Select Created Form Date'
     },
     // requisition to date
     {
-      label: 'Requisition To Date',
+      label: 'Created To Date',
       name: 'createdDateTo',
       type: 'date',
-      placeholder: 'Select Requisition To Date'
+      placeholder: 'Select Created To Date'
     }
   ];
 
@@ -516,7 +517,16 @@ function RequisitionDashboard() {
   function handleDashboardItemClick(status) {
     setSearchStatus(status);
   }
-
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      requiredDateFrom: formatDate(data?.requiredDateFrom),
+      requiredDateTo: formatDate(data?.requiredDateTo),
+      createdDateTo: formatDate(data?.createdDateTo),
+      createdDateFrom: formatDate(data?.createdDateFrom)
+    };
+    setSearchValues(queryData);
+  };
   return (
     <Fragment>
       <PageTitle
@@ -548,7 +558,7 @@ function RequisitionDashboard() {
             {searchLayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
                 setSearchPage={setSearchPage}
