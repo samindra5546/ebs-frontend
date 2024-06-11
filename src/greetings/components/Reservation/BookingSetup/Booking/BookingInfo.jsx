@@ -8,13 +8,25 @@ import TextAreaInputController from '../../../../../common/components/FormCompon
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
-const BookingInfo = ({ control }) => {
-  const { data: { data: assigneesOptions = [] } = {} } = useQuery([
-    '/api/Assignee/DropdownForGreetingAssignees'
-  ]);
+const BookingInfo = ({ control, setValue, airportCode } = {}) => {
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/GetDropdownForMappedAirports'
   ]);
+
+  const { data: { data: assigneesOptions = [] } = {} } = useQuery(
+    [
+      `/api/AirportAssigneeMapping/GetAirportAssigneeByAirportCode?code=${airportCode}`
+    ],
+    {
+      enabled: !!airportCode,
+      onSuccess: ({ data }) => {
+        if (data?.length <= 0) {
+          setValue('assigneeId', null);
+        }
+        setValue('assigneeId', data?.[0]?.id);
+      }
+    }
+  );
 
   const formInputs = [
     {
@@ -37,15 +49,6 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'assigneeId',
-      label: 'Assignee',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: assigneesOptions
-      }
-    },
-    {
       name: 'airportCode',
       label: 'Airport',
       required: true,
@@ -53,6 +56,15 @@ const BookingInfo = ({ control }) => {
       inputProps: {
         options: airports,
         valueKey: 'code'
+      }
+    },
+    {
+      name: 'assigneeId',
+      label: 'Assignee',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: assigneesOptions
       }
     }
   ];

@@ -78,7 +78,7 @@ export default function GreetingsAirportAssigneeMapping() {
     }
   });
 
-  // get value
+  // get map
   const { data: { data: airportAssigneeMapForUpdate = {} } = {} } = useQuery(
     [`/api/AirportAssigneeMapping/Get/${mapIDForUpdate}`],
     {
@@ -171,6 +171,21 @@ export default function GreetingsAirportAssigneeMapping() {
     },
     {
       field: 'countryName'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ row }) => {
+        return row.isActive ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        );
+      }
     },
     {
       field: 'actions',
