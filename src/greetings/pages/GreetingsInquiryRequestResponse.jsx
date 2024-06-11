@@ -90,7 +90,7 @@ const GreetingsInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset, watch } = useForm({
+  const { control, handleSubmit, setValue, reset, watch, clearErrors } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponse: { id: 0 } }
@@ -240,6 +240,7 @@ const GreetingsInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
+    clearErrors();
     setValue('inquiryResponse.id', data?.id);
     setValue('inquiryResponse.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponse.responseMessage', data?.responseMessage);

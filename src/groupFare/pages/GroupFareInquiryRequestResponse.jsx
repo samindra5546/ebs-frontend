@@ -322,6 +322,7 @@ const GroupFareInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
+    clearErrors()
     setValue('inquiryResponseDto.id', data?.id);
     setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
