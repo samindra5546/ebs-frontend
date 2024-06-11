@@ -7,7 +7,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
-// import TableDataLoader from '../../components/common/TableDataLoader';
+import TableDataLoader from '../../components/common/TableDataLoader';
 // import TableNoDataFound from '../../components/common/TableNoDataFound';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -16,6 +16,7 @@ import amountFormatter from '../../utils/other-text';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
+import processTransaction from './transactionHelper';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -95,11 +96,19 @@ const FinancialReportPreview = () => {
                 className={`p-2 text-end ${
                   item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
-                {item?.parentAccountBalance > 0
+                {/* {item?.parentAccountBalance > 0
                   ? amountFormatter(item?.parentAccountBalance)
                   : `(${amountFormatter(
                       Math.abs(item?.parentAccountBalance)
-                    )})`}
+                    )})`} */}
+
+                {(() => {
+                  const { amount, transactionType } = processTransaction(
+                    item.accountNo,
+                    item?.parentAccountBalance
+                  );
+                  return `${amount} - ${transactionType}`;
+                })()}
               </td>
 
               {/* pre-parent amount */}
@@ -107,11 +116,18 @@ const FinancialReportPreview = () => {
                 className={`p-2 text-end ${
                   item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
-                {item?.preParentAccountBalance > 0
+                {/* {item?.preParentAccountBalance > 0
                   ? amountFormatter(item?.preParentAccountBalance)
                   : `(${amountFormatter(
                       Math.abs(item?.preParentAccountBalance)
-                    )})`}
+                    )})`} */}
+                {(() => {
+                  const { amount, transactionType } = processTransaction(
+                    item.accountNo,
+                    item?.preParentAccountBalance
+                  );
+                  return `${amount} - ${transactionType}`;
+                })()}
               </td>
             </tr>
             {item.subTrees && renderRows(item.subTrees, level + 1)}
@@ -461,7 +477,7 @@ const FinancialReportPreview = () => {
           </CommonTooltip>
         </div>
 
-        {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
+        <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -517,7 +533,7 @@ const FinancialReportPreview = () => {
               )}
             </tbody>
           </Table>
-        </div> */}
+        </div>
 
         <div className="bg-white rounded px-3 py-4">
           <Table className="table-hover table-responsive">
