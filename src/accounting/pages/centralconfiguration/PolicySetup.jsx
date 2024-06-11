@@ -38,7 +38,8 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, POLICY_TXT, POLICY_LIST_TXT, POLICY_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, POLICY_TXT, POLICY_LIST_TXT, POLICY_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const PolicySetup = () => {
   const {
@@ -138,7 +139,8 @@ const PolicySetup = () => {
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: 'btn-danger'
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
     }
   ];
 
@@ -209,3 +211,4 @@ const PolicySetup = () => {
 };
 
 export default PolicySetup;
+
