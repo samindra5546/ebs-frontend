@@ -144,6 +144,26 @@ const StepTwo = ({
             <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
+                  <FormLabel title="Hotel Details" />
+                  <div className="">
+                    <CustomEditor
+                      value={formData?.travelTips ?? ''}
+                      control={control}
+                      name="travelTips"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.travelTips?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
                   <FormLabel title="Inclusion" />
                   <div className="">
                     <CustomEditor
@@ -174,26 +194,6 @@ const StepTwo = ({
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.exclusion?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Travel Tips" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.travelTips ?? ''}
-                      control={control}
-                      name="travelTips"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.travelTips?.message}
                       </p>
                     )}
                   </div>
