@@ -1,5 +1,6 @@
 import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
+import { DetailsTable } from '../../../../tour/components/BookingDetails/BookingDetailsComponents/DetailsTable';
 
 export const VisaOrderDetails = ({ data }) => {
   const columnsData = [
@@ -30,15 +31,16 @@ export const VisaOrderDetails = ({ data }) => {
 
   return (
     <div className="mx-4">
-      {/* {orderHistoryData && (
-        <DetailsTable
-          title="Order Details"
-          columns={columns}
-          data={orderHistoryData}
-          hasBackgroundImage
-          theme="compressed"
-        />
-      )} */}
+      {/* {orderHistoryData && ( */}
+      <DetailsTable
+        title="Order Details"
+        columns={columns}
+        // data={orderHistoryData}
+        data={[]}
+        hasBackgroundImage
+        theme="compressed"
+      />
+      {/* )} */}
     </div>
   );
 };
