@@ -80,7 +80,7 @@ const ListPackage = () => {
     <Fragment>
       <TourPageTitle
         activeMenu={
-          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+          !hajjUmrahPackage ? `Tour Package List` : `Hajj Package List`
         }
         motherMenu="Dashboard"
       />
