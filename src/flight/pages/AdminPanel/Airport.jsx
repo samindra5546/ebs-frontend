@@ -132,13 +132,11 @@ const Airport = () => {
   };
 
   const setFormValue = (airport) => {
-    setValue('name', airport?.name);
-    setValue('code', airport?.code);
-    setValue('cityId', airport?.cityId);
-    setValue('countryId', airport?.countryId);
-    setValue('isDomestic', airport?.isDomestic);
+    inputFields.forEach(({ name }) => {
+      setValue(name, airport[name]);
+    });
 
-    setFocus('name');
+    setFocus(inputFields[0].name);
     window.scrollTo({
       top: 90,
       behavior: 'smooth'
