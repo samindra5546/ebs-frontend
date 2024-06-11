@@ -30,7 +30,7 @@ const ListPackage = () => {
 
   const { page, size, setPagination } = useUrlPagination();
 
-  const { data, isLoading } = useTourQuery(
+  const { data } = useTourQuery(
     ['package_list', hajjUmrahPackage, page, size, filterOptions],
     `/tourPackages?isHajjUmrah=${hajjUmrahPackage}`,
     {
@@ -95,36 +95,25 @@ const ListPackage = () => {
         <Tab title="Hajj Package" eventKey="hajj"></Tab>
       </Tabs>
 
-      {/* {!isLoading && (
-        <CustomTourTableClient
-          columns={PackageListColumns}
-          data={data?.content || []}
-          title="Package List"
-          serverPagination
-        />
-      )} */}
-
-      {!isLoading && (
-        <CustomTable
-          serverPagination
-          filterProps={{
-            name: 'packageName',
-            placeholder: 'Enter package name',
-            child: (
-              <FilterInputs
-                control={control}
-                reset={reset}
-                onSubmit={handleSubmit(onSubmit)}
-              />
-            ),
-            control
-          }}
-          onSearch={handleSubmit(onSubmit)}
-          columns={PackageListColumns}
-          data={data?.content || []}
-          title="Package List"
-        />
-      )}
+      <CustomTable
+        serverPagination
+        filterProps={{
+          name: 'packageName',
+          placeholder: 'Enter package name',
+          child: (
+            <FilterInputs
+              control={control}
+              reset={reset}
+              onSubmit={handleSubmit(onSubmit)}
+            />
+          ),
+          control
+        }}
+        onSearch={handleSubmit(onSubmit)}
+        columns={PackageListColumns}
+        data={data?.content || []}
+        title="Package List"
+      />
     </Fragment>
   );
 };
