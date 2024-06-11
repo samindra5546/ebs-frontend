@@ -207,6 +207,8 @@ const BookingInfoUpdateForm = ({
               <BookingInfo
                 control={control}
                 setValue={setValue}
+                currentAssigneeId={bookingInfo?.assigneeId}
+                currentAirportCode={bookingInfo?.airportCode}
                 airportCode={airportCode}
                 onFormSubmit={onFormSubmit}
               />

@@ -8,7 +8,13 @@ import TextAreaInputController from '../../../../../common/components/FormCompon
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
-const BookingInfo = ({ control, setValue, airportCode } = {}) => {
+const BookingInfo = ({
+  control,
+  setValue,
+  airportCode,
+  currentAssigneeId,
+  currentAirportCode
+} = {}) => {
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/GetDropdownForMappedAirports'
   ]);
@@ -19,11 +25,12 @@ const BookingInfo = ({ control, setValue, airportCode } = {}) => {
     ],
     {
       enabled: !!airportCode,
-      onSuccess: ({ data }) => {
-        if (data?.length <= 0) {
+      onSuccess: () => {
+        if (currentAirportCode !== airportCode) {
           setValue('assigneeId', null);
+        } else {
+          setValue('assigneeId', currentAssigneeId);
         }
-        setValue('assigneeId', data?.[0]?.id);
       }
     }
   );
