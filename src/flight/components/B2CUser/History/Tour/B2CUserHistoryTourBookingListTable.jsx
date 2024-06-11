@@ -6,6 +6,7 @@ import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
+import { formatToLocaleString } from '../Visa/B2CUserHistoryVisaBookingListTable';
 
 export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
@@ -114,15 +115,24 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
     },
     {
       headerName: 'Package Price',
-      field: 'packageFare'
+      field: 'packageFare',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.packageFare);
+      }
     },
     {
       headerName: 'Total Paid',
-      field: 'paymentReceived'
+      field: 'paymentReceived',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.paymentReceived);
+      }
     },
     {
       headerName: 'Due Amount',
-      field: 'paymentDue'
+      field: 'paymentDue',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.paymentDue);
+      }
     },
     {
       headerName: 'Status',

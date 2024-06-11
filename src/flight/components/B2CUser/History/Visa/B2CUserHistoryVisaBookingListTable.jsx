@@ -7,6 +7,10 @@ import { B2CUserHistoryVisa } from './B2CUserHistoryVisa';
 import { useVisaQuery } from '../../../../../visa/visa-api/visaQueryClient';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
 
+export const formatToLocaleString = (amount) => {
+  return (amount ?? 0).toLocaleString('en-IN');
+};
+
 export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
   // const [open, setOpen] = useState(false);
@@ -78,54 +82,69 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
       headerName: 'Booking Date',
       field: 'bookingDate'
     },
-    // {
-    //   headerName: 'Name',
-    //   field: 'contactName'
-    // },
-    // {
-    //   headerName: 'Email',
-    //   field: 'contactEmail'
-    // },
-    // {
-    //   headerName: 'Phone',
-    //   field: 'contactNumber'
-    // },
-    // {
-    //   headerName: 'Date of Travel',
-    //   field: 'journeyStartDate'
-    // },
-    // {
-    //   headerName: 'Package Name',
-    //   field: 'packageName'
-    // },
-    // {
-    //   headerName: 'Tour Code',
-    //   field: 'tourCode'
-    // },
-    // {
-    //   headerName: 'Location',
-    //   field: 'inquiryLocation'
-    // },
-    // {
-    //   headerName: 'Tour Duration',
-    //   field: 'packageDuration'
-    // },
-    // {
-    //   headerName: 'Package Price',
-    //   field: 'packageFare'
-    // },
-    // {
-    //   headerName: 'Total Paid',
-    //   field: 'paymentReceived'
-    // },
-    // {
-    //   headerName: 'Due Amount',
-    //   field: 'paymentDue'
-    // },
-    // {
-    //   headerName: 'Status',
-    //   field: 'bookingStatus'
-    // },
+    {
+      headerName: 'Name',
+      field: 'contactDetails.name',
+      renderCell: ({ row }) => row?.contactDetails?.name
+    },
+    {
+      headerName: 'Email',
+      field: 'contactDetails.email',
+      renderCell: ({ row }) => row?.contactDetails?.email
+    },
+    {
+      headerName: 'Phone',
+      field: 'contactDetails.number',
+      renderCell: ({ row }) => row?.contactDetails?.number
+    },
+    {
+      headerName: 'Country Name',
+      field: 'bookingDetails.country',
+      renderCell: ({ row }) => row?.bookingDetails?.country
+    },
+    {
+      headerName: 'Visa Type',
+      field: 'bookingDetails.visaType',
+      renderCell: ({ row }) => row?.bookingDetails?.visaType
+    },
+    {
+      headerName: 'Visa Mode',
+      field: 'bookingDetails.visaMode',
+      renderCell: ({ row }) => row?.bookingDetails?.visaMode
+    },
+    {
+      headerName: 'Visa Entry Type',
+      field: 'bookingDetails.visaEntryType',
+      renderCell: ({ row }) => row?.bookingDetails?.visaEntryType
+    },
+    {
+      headerName: 'Total Service Cost',
+      field: 'paymentDetails.serviceFare',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.paymentDetails?.serviceFare);
+      }
+    },
+    {
+      headerName: 'Total Paid',
+      field: 'paymentDetails.paymentReceived',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.paymentDetails?.paymentReceived);
+      }
+    },
+    {
+      headerName: 'Due Amount',
+      field: 'paymentDetails.paymentDue',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.paymentDetails?.paymentDue);
+      }
+    },
+    {
+      headerName: 'Status',
+      field: 'bookingDetails.visaStatus',
+      renderCell: ({ row }) => {
+        return formatToLocaleString(row?.bookingDetails?.visaStatus);
+      }
+    },
     {
       field: 'action',
       headerClasses: 'text-center sticky-col-right',
