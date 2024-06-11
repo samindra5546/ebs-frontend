@@ -84,13 +84,7 @@ const CommonFilterFields = ({
                       </div>
                     </div>
                   </Col>
-                ) : field.name == 'PassDate' ||
-                  field.name === 'ExpireDate' ||
-                  field.name == 'ActionDate' ||
-                  field.name === 'FromDate' ||
-                  field.name == 'ToDate' ||
-                  field.name === 'StartDate' ||
-                  field.name == 'EndDate' ? (
+                ) : field.type == 'date' ? (
                   <Col xs={12} sm={6} key={field?.name}>
                     <div className="form-group mb-3 row">
                       <label

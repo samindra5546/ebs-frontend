@@ -8,6 +8,7 @@ import useGET from '../hooks/useGet';
 // import requisitionAPI from '../helpers/requisitionAPI';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
 import { getCurrentDate } from '../../utilities/dateFormatter';
+import DatePickerController from '../../accounting/components/common/DatePickerController';
 
 const RequisitionFilter = ({ setSearchValues }) => {
   // const [isLoading, setIsLoading] = useState(false);
@@ -300,13 +301,14 @@ const RequisitionFilter = ({ setSearchValues }) => {
                 Required From Date
               </label>
             </div>
-            <div className="col-xl-8">
+            <div className="col-xl-8 mb-3">
               <div>
-                <CommonInputFields
-                  type="date"
-                  placeholder="Select from date"
-                  name="RequiredDateFrom"
+                <DatePickerController
                   control={control}
+                  name="RequiredDateFrom"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
                 />
               </div>
             </div>
@@ -323,11 +325,18 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                <CommonInputFields
+                {/* <CommonInputFields
                   type="date"
                   placeholder="Select to date"
                   name="RequiredDateTo"
                   control={control}
+                /> */}
+                <DatePickerController
+                  control={control}
+                  name="RequiredDateTo"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
                 />
               </div>
             </div>
@@ -344,18 +353,25 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                <CommonInputFields
+                {/* <CommonInputFields
                   type="date"
                   placeholder="Select from date"
                   name="CreatedDateFrom"
                   control={control}
+                /> */}
+                <DatePickerController
+                  control={control}
+                  name="CreatedDateFrom"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
                 />
               </div>
             </div>
           </div>
 
           {/* To Date*/}
-          <div className="col-xl-6 form-group row">
+          <div className="col-xl-6 form-group row mb-3">
             <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
@@ -365,12 +381,19 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                <CommonInputFields
+                {/* <CommonInputFields
                   type="date"
                   placeholder="Select to date"
                   name="CreatedDateTo"
                   control={control}
                   minDate={new Date(watch('CreatedDateFrom'))}
+                /> */}
+                <DatePickerController
+                  control={control}
+                  name="CreatedDateTo"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
                 />
               </div>
             </div>
