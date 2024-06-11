@@ -5,11 +5,11 @@ import B2CUserHistoryVisaBookingListTable from './B2CUserHistoryVisaBookingListT
 import { B2CUserHistoryVisa } from './B2CUserHistoryVisa';
 import { visaQueryClient } from '../../../../../visa/visa-api/visaQueryClient';
 
-const WithQueryProviderVisa = () => {
+const WithQueryProviderVisa = ({ currentTabId }) => {
   return (
     <ModuleContextProvider module="visa">
       <QueryClientProvider client={visaQueryClient}>
-        <B2CUserHistoryVisaBookingListTable />
+        <B2CUserHistoryVisaBookingListTable currentTabId={currentTabId} />
         <B2CUserHistoryVisa />
       </QueryClientProvider>
     </ModuleContextProvider>

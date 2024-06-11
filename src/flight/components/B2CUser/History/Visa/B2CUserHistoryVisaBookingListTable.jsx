@@ -8,9 +8,7 @@ import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { CustomTable } from '../../../../../shared/components/table/CustomTable';
 import { B2CUserHistoryVisa } from './B2CUserHistoryVisa';
 
-const ServiceID = 5;
-
-export default function B2CUserHistoryVisaBookingListTable() {
+export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
@@ -115,7 +113,7 @@ export default function B2CUserHistoryVisaBookingListTable() {
         }}>
         {bookingTabs?.map((bookingTab) => (
           <Tab
-            key={`${ServiceID}-${bookingTab?.id}`}
+            key={`${currentTabId}-${bookingTab?.id}`}
             title={bookingTab?.title}
             eventKey={bookingTab?.id}>
             <CustomTable

@@ -5,11 +5,11 @@ import { tourQueryClient } from '../../../../../tour/tour-api/tourQueryClient';
 import B2CUserHistoryTourBookingListTable from './B2CUserHistoryTourBookingListTable';
 import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 
-const WithQueryProvider = () => {
+const WithQueryProvider = ({ currentTabId }) => {
   return (
     <ModuleContextProvider module="tour">
       <QueryClientProvider client={tourQueryClient}>
-        <B2CUserHistoryTourBookingListTable />
+        <B2CUserHistoryTourBookingListTable currentTabId={currentTabId} />
         <B2CUserHistoryTour />
       </QueryClientProvider>
     </ModuleContextProvider>

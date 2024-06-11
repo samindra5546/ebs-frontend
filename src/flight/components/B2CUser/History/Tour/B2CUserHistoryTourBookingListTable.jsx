@@ -8,9 +8,7 @@ import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { CustomTable } from '../../../../../shared/components/table/CustomTable';
 import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 
-const ServiceID = 4;
-
-export default function B2CUserHistoryTourBookingListTable() {
+export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
   const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
@@ -43,7 +41,7 @@ export default function B2CUserHistoryTourBookingListTable() {
         ]);
       }
     },
-    { isHajjUmrah: false }
+    { isHajjUmrah: currentTabId === '6' }
   );
 
   const bookingTabs = [
@@ -211,7 +209,7 @@ export default function B2CUserHistoryTourBookingListTable() {
         }}>
         {bookingTabs?.map((bookingTab) => (
           <Tab
-            key={`${ServiceID}-${bookingTab?.id}`}
+            key={`${currentTabId}-${bookingTab?.id}`}
             title={bookingTab?.title}
             eventKey={bookingTab?.id}>
             <CustomTable

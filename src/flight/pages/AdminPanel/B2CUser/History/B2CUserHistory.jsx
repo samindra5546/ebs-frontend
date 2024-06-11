@@ -15,7 +15,6 @@ import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
 import WithQueryProvider from '../../../../components/B2CUser/History/Tour/WithQueryProvider';
-import WithQueryProviderHajjUmrah from '../../../../components/B2CUser/History/HajjUmrah/WithQueryProviderhajjUmrah';
 import WithQueryProviderVisa from '../../../../components/B2CUser/History/Visa/WithQueryProviderVisa';
 
 export default function B2CUserHistory() {
@@ -53,7 +52,7 @@ export default function B2CUserHistory() {
       title: 'Visa'
     },
     6: {
-      component: WithQueryProviderHajjUmrah,
+      component: WithQueryProvider,
       queryClient: flightQueryClient,
       title: 'Hajj & Umrah'
     }
@@ -147,7 +146,7 @@ export default function B2CUserHistory() {
               currentTabId.toString() === serviceId.toString() && (
                 <div key={serviceId}>
                   <QueryClientProvider client={service.queryClient}>
-                    <ServiceComponent {...state} />
+                    <ServiceComponent {...state} currentTabId={currentTabId} />
                   </QueryClientProvider>
                 </div>
               )
