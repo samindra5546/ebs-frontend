@@ -1,9 +1,9 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
 
@@ -17,7 +17,7 @@ const ListPackage = () => {
     `/tourPackages?isHajjUmrah=${hajjUmrahPackage}`,
     {
       onSuccess: (data) => {
-        const { content, ...rest } = data;
+        const { content: _, ...rest } = data;
         setPagination(rest);
       },
       enabled: typeof hajjUmrahPackage === 'boolean'
@@ -48,44 +48,6 @@ const ListPackage = () => {
         motherMenu="Dashboard"
       />
 
-      {/* <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <div className="mb-2 d-flex gap-3">
-                <div className="d-flex align-items-center gap-2 user-select-none">
-                  <input
-                    id="tour"
-                    type="radio"
-                    name="isHajjOrUmrah"
-                    onChange={() => handleHajjUmrahMood(false)}
-                    checked={!hajjUmrahPackage}
-                    style={{ height: '20px', width: '20px' }}
-                  />
-                  <label htmlFor="tour" role="button" className="mb-0">
-                    <span style={{ fontSize: '18px' }}>Tour Package</span>
-                  </label>
-                </div>
-
-                <div className="d-flex align-items-center gap-2 user-select-none">
-                  <input
-                    id="hajj"
-                    type="radio"
-                    name="isHajjOrUmrah"
-                    onChange={() => handleHajjUmrahMood(true)}
-                    checked={hajjUmrahPackage}
-                    style={{ height: '20px', width: '20px' }}
-                  />
-                  <label htmlFor="hajj" role="button" className="mb-0">
-                    <span style={{ fontSize: '18px' }}>Hajj Package</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
-
       <CreateOrBackToList path="/package-list/create" title="Create" />
 
       <Tabs
@@ -96,12 +58,21 @@ const ListPackage = () => {
         <Tab title="Hajj Package" eventKey="hajj"></Tab>
       </Tabs>
 
-      {!isLoading && (
+      {/* {!isLoading && (
         <CustomTourTableClient
           columns={PackageListColumns}
           data={data?.content || []}
           title="Package List"
           serverPagination
+        />
+      )} */}
+
+      {!isLoading && (
+        <CustomTable
+          serverPagination
+          columns={PackageListColumns}
+          data={data?.content || []}
+          title="Package List"
         />
       )}
     </Fragment>

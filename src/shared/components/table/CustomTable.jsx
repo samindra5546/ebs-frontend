@@ -8,16 +8,36 @@ import {
   getPaginationRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import CustomTablePagination from './CustomTablePaginations';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import CustomTablePagination from './CustomTablePaginations';
 
+/**
+ * @callback SearchFunction
+ * @param {Object} param - Prop object for the callback function for search
+ */
+
+/**
+ * @component
+ * @param {Object} props - Component props
+ * @param {Array.<Object>} props.columns - Table columns
+ * @param {String} props.title - Table title
+ * @param {Array.<Object>} props.data - Table data
+ * @param {Boolean} [props.serverPagination] - Boolean flag that indicates if the table will use server pagination
+ * @param {Object} [props.filterProps] - Filter configuration for the table
+ * @param {SearchFunction} [props.onSearch] - Callback function to trigger filter search
+ * @param {Boolean} [props.isLoading] - Table loading indicator flag
+ *
+ * @returns {JSX.Element}
+ */
 export const CustomTable = ({
   columns,
   title,
   data = [],
   serverPagination = false,
+  filterProps,
+  onSearch,
   isLoading = false
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
@@ -98,10 +118,14 @@ export const CustomTable = ({
         <div className="card">
           <section className="card-header d-flex justify-content-between gap-2">
             <TableTitle title={title} />
-            <TableGlobalSearch
-              value={globalFilter}
-              setValue={setGlobalFilter}
-            />
+            {serverPagination ? (
+              <TableServerSearch />
+            ) : (
+              <TableGlobalSearch
+                value={globalFilter}
+                setValue={setGlobalFilter}
+              />
+            )}
           </section>
 
           <section className="card-body" style={{ paddingTop: '10px' }}>
@@ -135,6 +159,35 @@ function TableGlobalSearch({ value, setValue }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
+    </div>
+  );
+}
+
+function TableServerSearch({ title, callback }) {
+  const searchRef = useRef(null);
+
+  function handleClick() {
+    console.log(searchRef.current?.value);
+  }
+
+  return (
+    <div className="d-flex gap-2 align-items-center">
+      <input
+        className="form-control"
+        type="text"
+        placeholder="Search"
+        ref={searchRef}
+      />
+
+      <button className="btn btn-primary px-3" onClick={handleClick}>
+        Search
+      </button>
+
+      <div>
+        <div className="d-flex justify-content-center align-items-center rounded-1 bg-primary action-btn-rounded">
+          <i className="fa fa-filter text-white fs-5 d-block" role="button"></i>
+        </div>
+      </div>
     </div>
   );
 }
@@ -173,3 +226,4 @@ function EmptyTable() {
     </tbody>
   );
 }
+
