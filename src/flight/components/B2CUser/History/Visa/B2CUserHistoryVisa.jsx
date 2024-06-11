@@ -1,10 +1,10 @@
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import { useGetQuery } from '../../../../../shared/api/Mutations';
 import InvoiceVisaHistory from './InvoiceVisaHistory';
+import { useVisaQuery } from '../../../../../visa/visa-api/visaQueryClient';
 
 export const B2CUserHistoryVisa = ({ show, handleClose, bookingId }) => {
-  const { data: previewData, isLoading: previewLoading } = useGetQuery(
+  const { data: previewData, isLoading: previewLoading } = useVisaQuery(
     ['previewData'],
     `/visaBooking/preview/${bookingId}`,
     {

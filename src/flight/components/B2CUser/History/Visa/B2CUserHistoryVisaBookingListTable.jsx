@@ -3,14 +3,14 @@ import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
-import { useGetQuery } from '../../../../../shared/api/Mutations';
 import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { CustomTable } from '../../../../../shared/components/table/CustomTable';
 import { B2CUserHistoryVisa } from './B2CUserHistoryVisa';
+import { useVisaQuery } from '../../../../../visa/visa-api/visaQueryClient';
 
 export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
-  const [open, setOpen] = useState(false);
+  // const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
   const [isCurrent, setIsCurrent] = useState(true);
@@ -21,14 +21,31 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
     []
   );
 
-  const handleOpenUserDetailsModal = () => setOpen(true);
+  // const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => {
-    setOpen(false);
+    // setOpen(false);
     setBookingId(null);
   };
 
-  const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
-    ['userWiseVisaBooking'],
+  // const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
+  //   ['userWiseVisaBooking'],
+  //   `/visaBooking/userWiseBooking/${userId}`,
+  //   {
+  //     enabled: !!userId,
+  //     onSuccess: (data) => {
+  //       setPreviousBookingDetailsData(() => [
+  //         ...(data?.previousBookingDetails || [])
+  //       ]);
+  //       setCurrentBookingDetailsData(() => [
+  //         ...(data?.currentBookingDetails || [])
+  //       ]);
+  //     }
+  //   },
+  //   {}
+  // );
+
+  const { data: allBookings, isLoading: allBookingsLoading } = useVisaQuery(
+    ['visaHistory'],
     `/visaBooking/userWiseBooking/${userId}`,
     {
       enabled: !!userId,
@@ -62,7 +79,7 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
           className="btn btn-primary shadow btn-xs sharp me-1"
           title="View Details"
           onClick={() => {
-            handleOpenUserDetailsModal();
+            // handleOpenUserDetailsModal();
             setBookingId(row?.original?.bookingId);
           }}>
           <i className="fas fa-eye"></i>
@@ -135,7 +152,7 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
       </Tabs>
 
       <B2CUserHistoryVisa
-        show={open}
+        show={!!bookingId}
         handleClose={handleCloseUserDetailsModal}
         bookingId={bookingId}
       />

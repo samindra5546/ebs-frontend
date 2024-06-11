@@ -258,4 +258,3 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
     </>
   );
 }
-

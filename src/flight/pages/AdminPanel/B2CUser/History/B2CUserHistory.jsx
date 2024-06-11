@@ -10,13 +10,14 @@ import B2CUserHistoryFlightBookingListTable from '../../../../components/B2CUser
 import B2CUserHistoryGreetingsBookingListTable from '../../../../components/B2CUser/History/Greetings/B2CUserHistoryGreetingsBookingListTable';
 import B2CUserHistoryGroupFareBookingListTable from '../../../../components/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
 import B2CUserHistoryTourBookingListTable from '../../../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
-import WithQueryProviderVisa from '../../../../components/B2CUser/History/Visa/WithQueryProviderVisa';
 import CustomLoading from '../../../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import flightAPI from '../../../../helpers/flightAPI';
 import flightQueryClient from '../../../../helpers/flightQueryClient';
 import greetingsQueryClient from './../../../../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from './../../../../../groupFare/helpers/groupFareQueryClient';
+import B2CUserHistoryVisaBookingListTable from '../../../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
+import { visaQueryClient } from '../../../../../visa/visa-api/visaQueryClient';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -47,8 +48,8 @@ export default function B2CUserHistory() {
       title: 'Tour'
     },
     5: {
-      component: WithQueryProviderVisa,
-      queryClient: flightQueryClient,
+      component: B2CUserHistoryVisaBookingListTable,
+      queryClient: visaQueryClient,
       title: 'Visa'
     },
     6: {
@@ -158,4 +159,3 @@ export default function B2CUserHistory() {
   );
   //#endregion
 }
-
