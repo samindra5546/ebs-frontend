@@ -511,7 +511,7 @@ export default function RequisitionCreateOrUpdate({
                           name={formField?.name}
                           dateOnly
                           canEdit
-                          max={new Date()}
+                          min={new Date()}
                         />
                         {errors?.[formField?.name] && (
                           <p className="text-danger m-0">
