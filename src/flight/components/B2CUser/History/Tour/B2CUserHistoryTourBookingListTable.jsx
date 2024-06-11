@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import { CustomTable } from '../../../../../shared/components/table/CustomTable';
-import useTableColumn from '../../../../../shared/hooks/useTableColumn';
 import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import { B2CUserHistoryTour } from './B2CUserHistoryTour';
+import CustomTable from '../../../Common/TableComponents/CustomTable';
 
 export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
@@ -46,23 +45,6 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
     }
   );
 
-  // const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
-  //   ['userWiseBooking'],
-  //   `/tourBookings/userWiseBooking/${userId}`,
-  //   {
-  //     enabled: !!userId,
-  //     onSuccess: (data) => {
-  //       setPreviousBookingDetailsData(() => [
-  //         ...(data?.previousBookingDetails || [])
-  //       ]);
-  //       setCurrentBookingDetailsData(() => [
-  //         ...(data?.currentBookingDetails || [])
-  //       ]);
-  //     }
-  //   },
-  //   { isHajjUmrah: currentTabId === '6' }
-  // );
-
   const bookingTabs = [
     {
       id: 1,
@@ -74,148 +56,97 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
     }
   ];
 
-  const bookingDetailsAction = (row) => {
-    return (
-      <div className="d-flex gap-1 justify-content-center">
-        <button
-          className="btn btn-primary shadow btn-xs sharp me-1"
-          title="View Details"
-          onClick={() => {
-            console.log({ data: row?.original });
-            // handleOpenUserDetailsModal();
-            setBookingId(row?.original?.bookingId);
-          }}>
-          <i className="fas fa-eye"></i>
-        </button>
-      </div>
-    );
-  };
-
-  const columnsData = [
+  const tableColumns = [
     {
-      key: 'packageName',
-      header: () => <span>package Name</span>
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      key: 'country',
-      header: () => <span>Country</span>
+      headerName: 'Inquiry ID',
+      field: 'requestId'
     },
     {
-      key: 'currency',
-      header: () => <span>Currency</span>
+      headerName: 'Inquiry Date',
+      field: 'requestedDate'
     },
     {
-      key: 'requestId',
-      header: () => <span>Request ID</span>
+      headerName: 'Booking ID',
+      field: 'bookingId'
     },
     {
-      key: 'inquiryLocation',
-      header: () => <span>Inquiry Location</span>
+      headerName: 'Booking Date',
+      field: 'bookingDate'
     },
     {
-      key: 'city',
-      header: () => <span>City</span>
+      headerName: 'Name',
+      field: 'contactName'
     },
     {
-      key: 'bookingNumber',
-      header: () => <span>Booking Number</span>
+      headerName: 'Email',
+      field: 'contactEmail'
     },
     {
-      key: 'travelMode',
-      header: () => <span>Travel Mode</span>
+      headerName: 'Phone',
+      field: 'contactNumber'
     },
     {
-      key: 'bookingDate',
-      header: () => <span>Booking Date</span>
+      headerName: 'Date of Travel',
+      field: 'journeyStartDate'
     },
     {
-      key: 'tourPackageId',
-      header: () => <span>Tour Package ID</span>
+      headerName: 'Package Name',
+      field: 'packageName'
     },
     {
-      key: 'bookingStatus',
-      header: () => <span>Booking Status</span>
+      headerName: 'Tour Code',
+      field: 'tourCode'
     },
     {
-      key: 'cancellationRemarks',
-      header: () => <span>Cancellation Remarks</span>
+      headerName: 'Location',
+      field: 'inquiryLocation'
     },
     {
-      key: 'journeyStartDate',
-      header: () => <span>Journey Start Date</span>
+      headerName: 'Tour Duration',
+      field: 'packageDuration'
     },
     {
-      key: 'bookingId',
-      header: () => <span>Booking ID</span>
+      headerName: 'Package Price',
+      field: 'packageFare'
     },
     {
-      key: 'bookingCancellationRemarks',
-      header: () => <span>Booking Cancellation Remarks</span>
+      headerName: 'Total Paid',
+      field: 'paymentReceived'
     },
     {
-      key: 'numberOfChild',
-      header: () => <span>Number of Child</span>
+      headerName: 'Due Amount',
+      field: 'paymentDue'
     },
     {
-      key: 'contactNumber',
-      header: () => <span>Contact Number</span>
+      headerName: 'Status',
+      field: 'bookingStatus'
     },
     {
-      key: 'requestedDate',
-      header: () => <span>Requested Date</span>
-    },
-    {
-      key: 'contactName',
-      header: () => <span>Contact Name</span>
-    },
-    {
-      key: 'paymentDue',
-      header: () => <span>Payment Due</span>
-    },
-    {
-      key: 'numberOfAdult',
-      header: () => <span>Number of Adult</span>
-    },
-    {
-      key: 'paymentReceived',
-      header: () => <span>Payment Received</span>
-    },
-    {
-      key: 'numberOfInfant',
-      header: () => <span>Number of Infant</span>
-    },
-    {
-      key: 'suitableFor',
-      header: () => <span>Suitable For</span>
-    },
-    {
-      key: 'contactEmail',
-      header: () => <span>Contact Email</span>
-    },
-    {
-      key: 'packageDuration',
-      header: () => <span>Contact Email</span>
-    },
-    {
-      key: 'packageFare',
-      header: () => <span>Package Fare</span>
-    },
-    {
-      key: 'journeyEndDate',
-      header: () => <span>Journey End Date</span>
-    },
-    {
-      key: 'numberOfPeople',
-      header: () => <span>Number of People</span>
-    },
-    {
-      key: 'action',
-      header: () => <span>Action</span>,
-      cell: ({ row }) => bookingDetailsAction(row)
+      field: 'action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <button
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            title="View Details"
+            onClick={() => {
+              // handleOpenUserDetailsModal();
+              setBookingId(row?.bookingId);
+            }}>
+            <i className="fas fa-eye"></i>
+          </button>
+        );
+      }
     }
   ];
-
-  const { columnData } = useTableColumn({ columnsData });
 
   return (
     <>
@@ -233,7 +164,7 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
             title={bookingTab?.title}
             eventKey={bookingTab?.id}>
             <CustomTable
-              columns={columnData}
+              columns={tableColumns}
               data={
                 isCurrent
                   ? currentBookingDetailsData

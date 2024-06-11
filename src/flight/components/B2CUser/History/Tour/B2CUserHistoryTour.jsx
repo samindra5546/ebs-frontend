@@ -5,6 +5,7 @@ import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
 import InvoiceTourHistory from './InvoiceTourHistory';
 
 export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
+  console.log('🚀 ~ B2CUserHistoryTour ~ bookingId:', bookingId);
   const { data: previewData, isLoading: previewLoading } = useTourQuery(
     ['previewData'],
     `/tourBookings/preview/${bookingId}`,
@@ -42,4 +43,3 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
     </Modal>
   );
 };
-
