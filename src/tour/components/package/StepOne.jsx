@@ -4,6 +4,7 @@ import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
+  CustomCheck,
   CustomDatePicker,
   CustomInput,
   CustomSelect
@@ -21,7 +22,6 @@ const StepOne = ({
   categories,
   tags,
   days,
-  loadingContent,
   isEditMode
 }) => {
   const stepOneData = formData?.stepOne;
@@ -135,9 +135,26 @@ const StepOne = ({
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <AppCardHeader title="Package Details">
-            <div className="form-group d-flex align-items-center gap-2">
-              <FormLabel title="Hajj/Umrah" />
+          <AppCardHeader className="align-items-center" title="Package Details">
+            <div className="form-group">
+              <CustomCheck
+                control={control}
+                name="isHajjUmrahPackage"
+                label="Hajj/Umrah"
+                type="switch"
+                position="8/4"
+                inlineLabel
+                isSwitchSingleItem
+                onChange={({ value, handler }) =>
+                  handleIsHajjUmrahToggle(!value, handler)
+                }
+                options={[
+                  { value: true, label: '' },
+                  { value: false, label: '' }
+                ]}
+                defaultValue={stepOneData?.isHajjUmrahPackage}
+              />
+              {/* <FormLabel title="Hajj/Umrah" />
               <div className="form-check form-switch mb-1">
                 <Controller
                   name="isHajjUmrahPackage"
@@ -165,7 +182,7 @@ const StepOne = ({
                     </>
                   )}
                 />
-              </div>
+              </div> */}
             </div>
           </AppCardHeader>
 
@@ -379,6 +396,7 @@ const StepOne = ({
                                   'noOfDays',
                                   parseInt(e?.target?.value) + 1
                                 );
+                                trigger('noOfDays');
                               }
                             })}
                           />
@@ -493,7 +511,7 @@ const StepOne = ({
                   <div className="col-lg-4">
                     <FormLabel title="Package Booking Method" />
                   </div>
-                  <div className="col-lg-6">
+                  <div className="col-lg-5">
                     <div className="d-flex">
                       <div className="form-check form-check-inline cursor-pointer">
                         <input
@@ -538,8 +556,23 @@ const StepOne = ({
                       </div>
                     </div>
                   </div>
-                  <div className="col-lg-2">
-                    <div className="form-group d-flex">
+                  <div className="col-lg-3">
+                    <CustomCheck
+                      control={control}
+                      name="status"
+                      label="Status"
+                      type="switch"
+                      position="8/4"
+                      inlineLabel
+                      isSwitchSingleItem
+                      options={[
+                        { value: true, label: '' },
+                        { value: false, label: '' }
+                      ]}
+                      defaultValue={stepOneData.status}
+                    />
+
+                    {/* <div className="form-group d-flex">
                       <FormLabel title="Status" />
                       <div className="form-check form-switch">
                         <input
@@ -557,7 +590,7 @@ const StepOne = ({
                           </p>
                         )}
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
@@ -569,17 +602,6 @@ const StepOne = ({
           <AppCardHeader title="Brochure & Video" />
 
           <div className="card-body position-relative">
-            {loadingContent?.stepOne?.brochure ? (
-              <div
-                className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  zIndex: 1
-                }}>
-                Loading...
-              </div>
-            ) : null}
-
             <div className="row align-items-center">
               <div className="col-lg-6">
                 <div className="row justify-content-between">
@@ -609,30 +631,22 @@ const StepOne = ({
           </div>
         </div>
 
-        {loadingContent?.stepOne?.images ? (
-          <div className="card">
-            <div className="card-body position-relative">
-              <Loader />
-            </div>
-          </div>
-        ) : (
-          <>
-            <PackageImageTable
-              control={control}
-              setValue={setValue}
-              watch={watch}
-              name="image"
-              errors={errors}
-              isEditMode={false}
-              trigger={trigger}
-            />
-            {errors && (
-              <p className="text-danger m-0">
-                {errors.image?.message || errors.image?.root?.message}
-              </p>
-            )}
-          </>
-        )}
+        <>
+          <PackageImageTable
+            control={control}
+            setValue={setValue}
+            watch={watch}
+            name="image"
+            errors={errors}
+            isEditMode={false}
+            trigger={trigger}
+          />
+          {errors && (
+            <p className="text-danger m-0">
+              {errors.image?.message || errors.image?.root?.message}
+            </p>
+          )}
+        </>
 
         <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
           <button type="submit" className="btn btn-secondary float-end px-5">

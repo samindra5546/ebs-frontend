@@ -18,7 +18,6 @@ const StepThree = ({
   formData,
   setFormData,
   getFormStateValue,
-  loadingContent,
   runtimeBackup,
   setRuntimeBackup
 }) => {
@@ -205,7 +204,6 @@ const StepThree = ({
                     fieldsLength={fields?.length}
                     index={index}
                     remove={remove}
-                    isLoadingContent={loadingContent.stepThree}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -235,11 +233,7 @@ const StepThree = ({
           Previous
         </Button>
 
-        <Button
-          variant="secondary"
-          type="submit"
-          className="px-5"
-          disabled={loadingContent?.stepThree}>
+        <Button variant="secondary" type="submit" className="px-5">
           Continue
         </Button>
       </div>
