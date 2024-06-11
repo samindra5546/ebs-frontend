@@ -3,10 +3,9 @@ import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
-import useTableColumn from '../../../../../shared/hooks/useTableColumn';
-import { CustomTable } from '../../../../../shared/components/table/CustomTable';
 import { B2CUserHistoryVisa } from './B2CUserHistoryVisa';
 import { useVisaQuery } from '../../../../../visa/visa-api/visaQueryClient';
+import CustomTable from '../../../Common/TableComponents/CustomTable';
 
 export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
@@ -26,23 +25,6 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
     // setOpen(false);
     setBookingId(null);
   };
-
-  // const { data: allBookings, isLoading: allBookingsLoading } = useGetQuery(
-  //   ['userWiseVisaBooking'],
-  //   `/visaBooking/userWiseBooking/${userId}`,
-  //   {
-  //     enabled: !!userId,
-  //     onSuccess: (data) => {
-  //       setPreviousBookingDetailsData(() => [
-  //         ...(data?.previousBookingDetails || [])
-  //       ]);
-  //       setCurrentBookingDetailsData(() => [
-  //         ...(data?.currentBookingDetails || [])
-  //       ]);
-  //     }
-  //   },
-  //   {}
-  // );
 
   const { data: allBookings, isLoading: allBookingsLoading } = useVisaQuery(
     ['visaHistory'],
@@ -72,51 +54,97 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
     }
   ];
 
-  const bookingDetailsAction = (row) => {
-    return (
-      <div className="d-flex gap-1 justify-content-center">
-        <button
-          className="btn btn-primary shadow btn-xs sharp me-1"
-          title="View Details"
-          onClick={() => {
-            // handleOpenUserDetailsModal();
-            setBookingId(row?.original?.bookingId);
-          }}>
-          <i className="fas fa-eye"></i>
-        </button>
-      </div>
-    );
-  };
-
-  const columnsData = [
+  const tableColumns = [
     {
-      key: 'bookingId',
-      header: () => <span>Booking ID</span>
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      key: 'requestId',
-      header: () => <span>Request ID</span>
+      headerName: 'Request ID',
+      field: 'requestId'
     },
     {
-      key: 'requestedDate',
-      header: () => <span>Requested Date</span>
+      headerName: 'Request Date',
+      field: 'requestedDate'
     },
     {
-      key: 'contactDetails',
-      header: () => <span>Contact Details</span>
+      headerName: 'Booking ID',
+      field: 'bookingId'
     },
     {
-      key: 'paymentDetails',
-      header: () => <span>Payment Details</span>
+      headerName: 'Booking Date',
+      field: 'bookingDate'
     },
+    // {
+    //   headerName: 'Name',
+    //   field: 'contactName'
+    // },
+    // {
+    //   headerName: 'Email',
+    //   field: 'contactEmail'
+    // },
+    // {
+    //   headerName: 'Phone',
+    //   field: 'contactNumber'
+    // },
+    // {
+    //   headerName: 'Date of Travel',
+    //   field: 'journeyStartDate'
+    // },
+    // {
+    //   headerName: 'Package Name',
+    //   field: 'packageName'
+    // },
+    // {
+    //   headerName: 'Tour Code',
+    //   field: 'tourCode'
+    // },
+    // {
+    //   headerName: 'Location',
+    //   field: 'inquiryLocation'
+    // },
+    // {
+    //   headerName: 'Tour Duration',
+    //   field: 'packageDuration'
+    // },
+    // {
+    //   headerName: 'Package Price',
+    //   field: 'packageFare'
+    // },
+    // {
+    //   headerName: 'Total Paid',
+    //   field: 'paymentReceived'
+    // },
+    // {
+    //   headerName: 'Due Amount',
+    //   field: 'paymentDue'
+    // },
+    // {
+    //   headerName: 'Status',
+    //   field: 'bookingStatus'
+    // },
     {
-      key: 'action',
-      header: () => <span>Action</span>,
-      cell: ({ row }) => bookingDetailsAction(row)
+      field: 'action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <button
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            title="View Details"
+            onClick={() => {
+              // handleOpenUserDetailsModal();
+              setBookingId(row?.bookingId);
+            }}>
+            <i className="fas fa-eye"></i>
+          </button>
+        );
+      }
     }
   ];
-
-  const { columnData } = useTableColumn({ columnsData });
 
   return (
     <>
@@ -134,7 +162,7 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
             title={bookingTab?.title}
             eventKey={bookingTab?.id}>
             <CustomTable
-              columns={columnData}
+              columns={tableColumns}
               data={
                 isCurrent
                   ? currentBookingDetailsData
