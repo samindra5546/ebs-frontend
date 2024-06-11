@@ -8,15 +8,18 @@ import {
   getPaginationRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import { CustomInput } from '../../hook-form-components';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import CustomTablePagination from './CustomTablePaginations';
 
 /**
  * @typedef {Object} FilterProps
+ * @property {String} name - Primary search input name
  * @property {String} placeholder - Placeholder text to show in the single search bar
  * @property {JSX.Element} child - Filter components to render
+ * @property {Object} control - Hook form control
  *
  * @callback SearchCallback
  * @param {Object} param - Prop object for the callback function for search
@@ -125,7 +128,8 @@ export const CustomTable = ({
             <TableTitle title={title} />
             {serverPagination ? (
               <TableServerSearch
-                placeholder={filterProps.placeholder}
+                filterProps={filterProps}
+                onSearch={onSearch}
                 isFilterPanelOpen={isFilterPanelOpen}
                 setIsFilterPanelOpen={setIsFilterPanelOpen}
               />
@@ -137,7 +141,7 @@ export const CustomTable = ({
             )}
           </section>
 
-          {isFilterPanelOpen && filterProps.child && (
+          {isFilterPanelOpen && filterProps?.child && (
             <div className="user-select-none">
               <div className="card mb-3">
                 <div className="card-body py-3">{filterProps.child}</div>
@@ -181,31 +185,29 @@ function TableGlobalSearch({ value, setValue }) {
 }
 
 function TableServerSearch({
-  placeholder,
-  callback,
+  filterProps,
+  onSearch,
   isFilterPanelOpen,
   setIsFilterPanelOpen
 }) {
-  const searchRef = useRef(null);
-
-  function handleSingleSearch() {
-    console.log(searchRef.current?.value);
-  }
-
   function handleFilterToggleButtonClick() {
     setIsFilterPanelOpen?.((prev) => !prev);
   }
 
   return (
     <div className="d-flex gap-2 align-items-center">
-      <input
-        className="form-control"
-        type="text"
-        placeholder={placeholder}
-        ref={searchRef}
-      />
+      {filterProps?.name && filterProps?.control && (
+        <CustomInput
+          control={filterProps.control}
+          name={filterProps.name}
+          {...(filterProps?.placeholder
+            ? { placeholder: filterProps.placeholder }
+            : {})}
+          hideLabel
+        />
+      )}
 
-      <button className="btn btn-primary px-3" onClick={handleSingleSearch}>
+      <button className="btn btn-primary px-3" onClick={onSearch}>
         Search
       </button>
 
