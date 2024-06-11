@@ -14,7 +14,11 @@ import useUrlPagination from '../../hooks/useUrlPagination';
 import CustomTablePagination from './CustomTablePaginations';
 
 /**
- * @callback SearchFunction
+ * @typedef {Object} FilterProps
+ * @property {String} placeholder - Placeholder text to show in the single search bar
+ * @property {JSX.Element} child - Filter components to render
+ *
+ * @callback SearchCallback
  * @param {Object} param - Prop object for the callback function for search
  */
 
@@ -25,8 +29,8 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {String} props.title - Table title
  * @param {Array.<Object>} props.data - Table data
  * @param {Boolean} [props.serverPagination] - Boolean flag that indicates if the table will use server pagination
- * @param {Object} [props.filterProps] - Filter configuration for the table
- * @param {SearchFunction} [props.onSearch] - Callback function to trigger filter search
+ * @param {FilterProps} [props.filterProps] - Filter configuration for the table
+ * @param {SearchCallback} [props.onSearch] - Callback function to trigger filter search
  * @param {Boolean} [props.isLoading] - Table loading indicator flag
  *
  * @returns {JSX.Element}
@@ -41,6 +45,7 @@ export const CustomTable = ({
   isLoading = false
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const {
     page: serverPage,
     size: serverSize,
@@ -119,7 +124,11 @@ export const CustomTable = ({
           <section className="card-header d-flex justify-content-between gap-2">
             <TableTitle title={title} />
             {serverPagination ? (
-              <TableServerSearch />
+              <TableServerSearch
+                placeholder={filterProps.placeholder}
+                isFilterPanelOpen={isFilterPanelOpen}
+                setIsFilterPanelOpen={setIsFilterPanelOpen}
+              />
             ) : (
               <TableGlobalSearch
                 value={globalFilter}
@@ -127,6 +136,14 @@ export const CustomTable = ({
               />
             )}
           </section>
+
+          {isFilterPanelOpen && filterProps.child && (
+            <div className="user-select-none">
+              <div className="card mb-3">
+                <div className="card-body py-3">{filterProps.child}</div>
+              </div>
+            </div>
+          )}
 
           <section className="card-body" style={{ paddingTop: '10px' }}>
             <div className="custom-tour-table-container">
@@ -163,11 +180,20 @@ function TableGlobalSearch({ value, setValue }) {
   );
 }
 
-function TableServerSearch({ title, callback }) {
+function TableServerSearch({
+  placeholder,
+  callback,
+  isFilterPanelOpen,
+  setIsFilterPanelOpen
+}) {
   const searchRef = useRef(null);
 
-  function handleClick() {
+  function handleSingleSearch() {
     console.log(searchRef.current?.value);
+  }
+
+  function handleFilterToggleButtonClick() {
+    setIsFilterPanelOpen?.((prev) => !prev);
   }
 
   return (
@@ -175,17 +201,19 @@ function TableServerSearch({ title, callback }) {
       <input
         className="form-control"
         type="text"
-        placeholder="Search"
+        placeholder={placeholder}
         ref={searchRef}
       />
 
-      <button className="btn btn-primary px-3" onClick={handleClick}>
+      <button className="btn btn-primary px-3" onClick={handleSingleSearch}>
         Search
       </button>
 
-      <div>
-        <div className="d-flex justify-content-center align-items-center rounded-1 bg-primary action-btn-rounded">
-          <i className="fa fa-filter text-white fs-5 d-block" role="button"></i>
+      <div onClick={handleFilterToggleButtonClick} role="button">
+        <div
+          className={`d-flex justify-content-center align-items-center rounded-1 action-btn-rounded ${isFilterPanelOpen ? 'bg-danger' : 'bg-primary'}`}>
+          <i
+            className={`fa text-white fs-5 d-block ${isFilterPanelOpen ? 'fa-times' : 'fa-filter'}`}></i>
         </div>
       </div>
     </div>

@@ -70,6 +70,7 @@ const ListPackage = () => {
       {!isLoading && (
         <CustomTable
           serverPagination
+          filterProps={{ placeholder: 'Hello' }}
           columns={PackageListColumns}
           data={data?.content || []}
           title="Package List"
