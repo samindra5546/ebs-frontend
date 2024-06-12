@@ -1,80 +1,56 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import PushNotificationPermissionListForm from '../../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useValidatedForm from './../../../common/hooks/useValidatedForm';
-
-const dummyPushNotificationLoading = false;
-const dummyPushNotificationType = [
-  {
-    id: 1,
-    name: 'Event Reminder'
-  },
-  {
-    id: 2,
-    name: 'Promotional Offer'
-  },
-  {
-    id: 3,
-    name: 'New And Updates'
-  },
-  {
-    id: 4,
-    name: 'Stock Update'
-  }
-];
-
-const dummyPushNotificationList = [
-  {
-    id: 1,
-    adminUserId: 100,
-    pnpId: 101,
-    name: 'Nabil',
-    email: 'nabil@gmail.com',
-    hasPermisson: false
-  },
-  {
-    id: 2,
-    adminUserId: 101,
-    pnpId: 102,
-    name: 'Kabil',
-    email: 'kabil@gmail.com',
-    hasPermisson: false
-  },
-  {
-    id: 3,
-    adminUserId: 102,
-    pnpId: 103,
-    name: 'Habil',
-    email: 'habil@gmail.com',
-    hasPermisson: true
-  }
-];
 
 export default function PushNotificationPermission() {
   const [roleId, setRoleId] = useState('');
   const [pushNotificationTypeId, setPushNotificationTypeId] = useState('');
 
-  // const { data: { data: pushNotificatoinTypes = [] } = {} } = useQuery([
-  //   `/api/`
-  // ]);
-
-  const { data: { data: roles = [] } = {} } = useQuery([
-    `/api/Role/DropdownForRoles`
-  ]);
-
-  const notificationPermissionSchema = yup.object({
-    // notificationPermissionList: yup.array().of({})
-  });
-
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { isDirty }
-  } = useValidatedForm();
+  } = useForm({
+    // defaultValues: {
+    //   permissionList: pushNotificationPermissionList
+    // }
+  });
+  const { data: { data: pushNotificatoinTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForPushNotificationTypes'
+  ]);
+
+  const { data: { data: roles = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForRoles'
+  ]);
+
+  const {
+    data: { data: pushNotificationPermissionList = [] } = {},
+    isLoading: pushNotificationPermissinListLoading
+  } = useQuery(
+    [
+      `/api/PushNotificationPermission/GetUserwisePushNotificationPermission?PushNotificationTypeId=${pushNotificationTypeId}&RoleId=${roleId}`
+    ],
+    {
+      enabled: !!roleId && !!pushNotificationTypeId,
+      onSuccess: ({ data }) => {
+        console.log('data: ', data);
+        setValue('permissionList', data);
+      }
+    }
+  );
+
+  console.log('dd: ', pushNotificationPermissionList);
+
+  const notificationPermissionSchema = yup.object({
+    // notificationPermissionList: yup.array().of({})
+  });
 
   function handleOnSubmit(data) {
     console.log(data);
@@ -116,7 +92,7 @@ export default function PushNotificationPermission() {
                     <option value={''} hidden>
                       Please select push notification type
                     </option>
-                    {dummyPushNotificationType?.map(({ name, id }) => (
+                    {pushNotificatoinTypes?.map(({ name, id }) => (
                       <option value={id} key={id}>
                         {name} - {id}
                       </option>
@@ -164,12 +140,17 @@ export default function PushNotificationPermission() {
         </div>
 
         <div
-          className={`${dummyPushNotificationType?.length ? 'py-2' : 'py-4'} card-body`}>
-          {!!roleId && dummyPushNotificationLoading ? (
+          className={`${pushNotificationPermissionList?.length ? 'py-2' : 'py-4'} card-body`}>
+          {!!pushNotificationTypeId &&
+          !!roleId &&
+          pushNotificationPermissinListLoading ? (
             <CustomLoading />
-          ) : dummyPushNotificationType && dummyPushNotificationType?.length ? (
+          ) : pushNotificationPermissionList &&
+            pushNotificationPermissionList?.length ? (
             <form onSubmit={handleSubmit(handleOnSubmit)}>
               {/* push notification form list */}
+              <PushNotificationPermissionListForm control={control} />
+
               <div className="mt-3 text-center">
                 <SimpleFormActions
                   isSingleColumn
@@ -181,7 +162,9 @@ export default function PushNotificationPermission() {
             </form>
           ) : (
             <div className="alert alert-warning mb-0" role="alert">
-              <p className="m-0 fs-5">No push notification available.</p>
+              <p className="m-0 fs-5">
+                No Push Notification Permission Available.
+              </p>
             </div>
           )}
         </div>
