@@ -13,7 +13,6 @@ export const formatToLocaleString = (amount) => {
 
 export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
-  // const [open, setOpen] = useState(false);
   const { page, size, setPage } = useUrlPagination();
   const [bookingId, setBookingId] = useState(null);
   const [isCurrent, setIsCurrent] = useState(true);
@@ -24,9 +23,7 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
     []
   );
 
-  // const handleOpenUserDetailsModal = () => setOpen(true);
   const handleCloseUserDetailsModal = () => {
-    // setOpen(false);
     setBookingId(null);
   };
 
@@ -166,8 +163,8 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="View Details"
+            disabled={!row?.bookingId}
             onClick={() => {
-              // handleOpenUserDetailsModal();
               setBookingId(row?.bookingId);
             }}>
             <i className="fas fa-eye"></i>
