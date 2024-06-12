@@ -11,20 +11,15 @@ export const ModuleContext = React.createContext({
 
 const ModuleContextProvider = ({ children, module }) => {
   const [server, setServer] = useState({
-    url: '',
-    instance: undefined
+    baseURL: '',
+    server: undefined
   });
 
   const handleChangeBaseUrl = (url) => {
     setServer({
-      url,
-      instance: createAxiosInstance(url)
+      baseURL: url,
+      server: createAxiosInstance(url)
     });
-  };
-
-  const moduleCtxValue = {
-    baseURL: server.url,
-    server: server.instance
   };
 
   useLayoutEffect(() => {
@@ -47,13 +42,10 @@ const ModuleContextProvider = ({ children, module }) => {
   }, [module]);
 
   return (
-    <ModuleContext.Provider value={moduleCtxValue}>
-      {children}
-    </ModuleContext.Provider>
+    <ModuleContext.Provider value={server}>{children}</ModuleContext.Provider>
   );
 };
 
 ModuleContext.Consumer;
 
 export default ModuleContextProvider;
-
