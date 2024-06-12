@@ -42,6 +42,7 @@ const PushNotificationPermission = lazy(
   () => import('./pages/AdminPanel/PushNotificationPermission.jsx')
 );
 const Airlines = lazy(() => import('./pages/AdminPanel/Airlines.jsx'));
+const Airports = lazy(() => import('./pages/AdminPanel/Airport.jsx'));
 const Company = lazy(() => import('./pages/AdminPanel/Company.jsx'));
 const Branch = lazy(() => import('./pages/AdminPanel/Branch.jsx'));
 const Country = lazy(() => import('./pages/AdminPanel/Country.jsx'));
@@ -219,6 +220,10 @@ const FlightRoutes = [
   {
     path: 'airlines',
     element: <Airlines />
+  },
+  {
+    path: 'airports',
+    element: <Airports />
   },
   {
     path: 'supplier',
