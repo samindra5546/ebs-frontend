@@ -199,6 +199,9 @@ export const VisaBookingListColumns = (handleReset) => [
   columnHelper.accessor('visaEntryType', {
     header: () => <span>Visa Entry Type</span>
   }),
+  columnHelper.accessor('visaMode', {
+    header: () => <span>Visa Mode</span>
+  }),
   columnHelper.accessor('noOfTravellers', {
     header: () => <span>Number of Travelers</span>,
     cell: (data) => <div className="text-center">{data.getValue()}</div>
