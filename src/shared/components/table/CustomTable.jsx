@@ -96,8 +96,9 @@ export const CustomTable = ({
     <div className="row">
       <div className="col-lg-12">
         <div className="card">
-          <section className="card-header d-flex justify-content-between gap-2">
-            <TableTitle title={title} />
+          <section
+            className={`card-header d-flex ${title ? 'justify-content-between' : 'justify-content-end'} gap-2`}>
+            {title && <TableTitle title={title} />}
             <TableGlobalSearch
               value={globalFilter}
               setValue={setGlobalFilter}
