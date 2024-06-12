@@ -3,12 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
 import { FORM_TEXTS } from './../../utils/formText';
+import DatePickerController from '../common/DatePickerController';
+import formatDate from '../../utils/formatDate';
 
 const CreateLedgerReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -21,6 +23,7 @@ const CreateLedgerReport = ({ fields }) => {
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
   };
+
   const {
     handleSubmit,
     setValue,
@@ -38,22 +41,27 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: new Date()
     }
   });
+
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
+    setValue('accTypeId', obj?.accTypeId);
   };
   // track glType's value
   const GLType = watch('glType');
 
   // form submit action
   const _handleSubmit = (data) => {
+    // console.log(data);
     const searchParams = new URLSearchParams({
       ...data,
-      fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate)
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
     });
 
-    window.open(`/ledger-report/preview?${searchParams.toString()}`, '_blank');
+    const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   // form texts
@@ -63,13 +71,15 @@ const CreateLedgerReport = ({ fields }) => {
   useEffect(() => {
     setValue('accountNumber', '');
     setValue('accountName', '');
+    setValue('accTypeId', '');
   }, [GLType]);
 
   useEffect(() => {
-    if (watch('fromDate')) {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
+
   return (
     <div>
       <div className="card-body">
@@ -153,7 +163,7 @@ const CreateLedgerReport = ({ fields }) => {
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={field.name} className="col-md-6">
-                            <CommonInputFields
+                            {/* <CommonInputFields
                               label={field?.label}
                               errors={errors}
                               type={field?.type}
@@ -165,7 +175,38 @@ const CreateLedgerReport = ({ fields }) => {
                                   ? new Date(watch('fromDate'))
                                   : ''
                               }
-                            />
+                            /> */}
+                            <div className="form-group mb-3 row">
+                              <label
+                                className="col-lg-4 col-form-label"
+                                htmlFor="val-validFrom">
+                                {field?.label}
+                                <span className="text-danger">&nbsp;*</span>
+                              </label>
+                              <div className="col-lg-8">
+                                <DatePickerController
+                                  control={control}
+                                  name={field?.name}
+                                  // onDateSelect={(data) =>
+                                  //   setValue(field?.name, data)
+                                  // }
+                                  dateOnly
+                                  canEdit
+                                  // weekEnds={
+                                  //   !transectiondate?.data?.weekendTransAllowed
+                                  //     ? transectiondate?.data?.weekends
+                                  //     : ''
+                                  // }
+                                  // min={fnMinValueDate(transectiondate?.data)}
+                                  // max={fnMaxValueDate()}
+                                  min={
+                                    field.name === 'toDate'
+                                      ? new Date(watch('fromDate'))
+                                      : ''
+                                  }
+                                />
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>

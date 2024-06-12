@@ -45,6 +45,10 @@ function RequisitionCreation() {
     apiEndpoint: API.GET_REQUISITION_PRIORITY_DROPDOWN__URL
   });
 
+  const { data: requisitionDeptData } = useGET({
+    apiEndpoint: API.DROPDOWN_FOR_DEP
+  });
+
   const { data: requisitionTypeData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
@@ -94,7 +98,7 @@ function RequisitionCreation() {
     {
       type: 'date',
       name: 'requisitionDate',
-      label: 'Requisition Date',
+      label: <span style={{ paddingRight: '5px' }}>Requisition Date</span>,
       placeholder: 'Requisition Date',
       disabled: true,
       required: true
@@ -111,7 +115,7 @@ function RequisitionCreation() {
     {
       name: 'requisitionType',
       type: 'dropdown',
-      label: 'Requisition Type',
+      label: <span style={{ paddingRight: '5px' }}>Requisition Type</span>,
       placeholder: 'Select Requisition Type',
       options: requisitionTypeData?.data,
       dataLabel: 'name',
@@ -122,7 +126,7 @@ function RequisitionCreation() {
     {
       name: 'priority',
       type: 'dropdown',
-      label: 'Priority',
+      label: <span style={{ paddingRight: '5px' }}>Priority</span>,
       placeholder: 'Select Priority',
       options: requisitionPriorityData?.data,
       dataLabel: 'name',
@@ -133,18 +137,21 @@ function RequisitionCreation() {
     {
       type: 'date',
       name: 'requiredDate',
-      label: 'Required Date',
+      label: <span style={{ paddingRight: '5px' }}>Required Date</span>,
       placeholder: 'Required Date',
       required: true,
       minDate: new Date()
     },
     // Department
     {
-      type: 'text',
       name: 'department',
-      label: 'Department',
-      placeholder: 'Department',
-      required: true
+      label: <span style={{ paddingRight: '5px' }}>Department</span>,
+      placeholder: 'Select Department',
+      options: requisitionDeptData?.data,
+      dataLabel: 'name',
+      dataValue: 'name',
+      required: true,
+      type: 'dropdown'
     },
     // ApprovedBy
     {

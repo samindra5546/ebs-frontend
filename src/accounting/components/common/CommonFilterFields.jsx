@@ -13,6 +13,8 @@ import { API } from '../../api/endpoints';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import DatePickerController from './DatePickerController';
+import formatDate from '../../utils/formatDate';
 
 const CommonFilterFields = ({
   fields,
@@ -36,6 +38,7 @@ const CommonFilterFields = ({
 
   const _handleSubmit = (data) => {
     setSearchPage && setSearchPage(1);
+
     getSearchFieldsValue(data);
   };
 
@@ -78,6 +81,24 @@ const CommonFilterFields = ({
                             }
                           />
                         </div>
+                      </div>
+                    </div>
+                  </Col>
+                ) : field.type == 'date' ? (
+                  <Col xs={12} sm={6} key={field?.name}>
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label "
+                        htmlFor="val-validFrom ">
+                        {field?.label}
+                      </label>
+                      <div className="col-lg-8">
+                        <DatePickerController
+                          control={control}
+                          name={field?.name}
+                          dateOnly
+                          canEdit
+                        />
                       </div>
                     </div>
                   </Col>

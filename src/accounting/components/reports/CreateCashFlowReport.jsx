@@ -17,8 +17,8 @@ const { PREVIEW, CLEAR } = FORM_TEXTS;
 const CreateCashFlowReport = ({ fields }) => {
   const { userData } = useUserContext();
   const [isDisable, setIsDisable] = useState(false);
-  
-  const {data: branchData} = useGET(API.Branchdropdownyear);
+
+  const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -49,11 +49,10 @@ const CreateCashFlowReport = ({ fields }) => {
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate)
     });
-    console.log(searchParams);
-    window.open(
-      `/${CASH_FLOW_REPORT_PREVIEW_PATH}?${searchParams.toString()}`,
-      '_blank'
-    );
+
+    const previewUrl = `/${CASH_FLOW_REPORT_PREVIEW_PATH}?${searchParams.toString()}`;
+    const existingWindow = window.open(previewUrl, 'cashFlowReportPreview');
+    if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {
@@ -79,7 +78,7 @@ const CreateCashFlowReport = ({ fields }) => {
       const defaultBranch = branchData?.data?.[0];
       getSelectedValue(defaultBranch);
     }
-  }, [branchData])
+  }, [branchData]);
 
   return (
     <div className="card-body">
@@ -107,9 +106,10 @@ const CreateCashFlowReport = ({ fields }) => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}
@@ -175,3 +175,4 @@ const CreateCashFlowReport = ({ fields }) => {
 };
 
 export default CreateCashFlowReport;
+

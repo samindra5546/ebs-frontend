@@ -23,6 +23,8 @@ import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
 import { useUserContext } from '../../../context/UserProvider';
+import useGET from '../../hooks/useGet';
+import amountFormatter from '../../../accounting/utils/other-text';
 
 const headings = [
   {
@@ -101,6 +103,10 @@ export default function RequisitionApprovalCreate({
     requisitionDetails: selectedRequisitionDetails
   };
 
+  const { data: requisitionDropdownUnit } = useGET({
+    apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
+  });
+
   // form hook
   const {
     register,
@@ -109,6 +115,7 @@ export default function RequisitionApprovalCreate({
     reset,
     watch,
     setValue,
+    getValues,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
@@ -124,6 +131,7 @@ export default function RequisitionApprovalCreate({
             {
               itemDescription: '',
               quantity: '',
+              unit: '',
               unitPrice: '',
               amount: 0,
               currencyInformationId: 1
@@ -138,6 +146,7 @@ export default function RequisitionApprovalCreate({
             {
               itemDescription: '',
               quantity: '',
+              unit: '',
               unitPrice: '',
               amount: 0,
               currencyInformationId: 1
@@ -208,6 +217,7 @@ export default function RequisitionApprovalCreate({
         {
           itemDescription: '',
           quantity: '',
+          unit: '',
           unitPrice: '',
           amount: '',
           currencyInformationId: 1
@@ -423,6 +433,7 @@ export default function RequisitionApprovalCreate({
                     <th>SL</th>
                     <th>Item Description</th>
                     <th style={{ width: '150px' }}>Quantity</th>
+                    <th style={{ width: '120px' }}>Unit</th>
                     <th style={{ width: '180px' }}>Unit Price</th>
                     <th style={{ width: '200px' }}>Total Price</th>
                     <th style={{ width: '180px' }}>Currency</th>
@@ -485,16 +496,82 @@ export default function RequisitionApprovalCreate({
                           )}
                         </td>
 
+                        {/* unit */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'dropdown'}
+                            name={`requisitionDetails.${index}.unit`}
+                            errors={errors}
+                            // options={[
+                            //   {
+                            //     id: 1,
+                            //     name: 'Pcs'
+                            //   },
+                            //   {
+                            //     id: 2,
+                            //     name: 'Box'
+                            //   },
+                            //   {
+                            //     id: 3,
+                            //     name: 'Doz'
+                            //   },
+                            //   {
+                            //     id: 4,
+                            //     name: 'Ctn'
+                            //   },
+                            //   {
+                            //     id: 5,
+                            //     name: 'Kg'
+                            //   },
+                            //   // {
+                            //   //   id: 6,
+                            //   //   name: 'G'
+                            //   // },
+                            //   {
+                            //     id: 7,
+                            //     name: 'L'
+                            //   },
+                            //   // {
+                            //   //   id: 8,
+                            //   //   name: 'Ml'
+                            //   // },
+                            //   {
+                            //     id: 9,
+                            //     name: 'M'
+                            //   },
+                            //   {
+                            //     id: 10,
+                            //     name: 'Ft'
+                            //   }
+                            // ]}
+                            options={requisitionDropdownUnit?.data}
+                            dataLabel="name"
+                            dataValue="name"
+                            placeholder="Select"
+                            disabled={true}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {errors?.requisitionDetails[index]?.unit?.message}
+                            </div>
+                          )}
+                        </td>
+
                         {/* unit cost */}
                         <td className="">
                           <CommonInputFields
                             control={control}
-                            type={'number'}
+                            type={'text'}
                             name={`requisitionDetails.${index}.unitPrice`}
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             // onChangeCustom={fnFixTwoDecimal}
                             disabled={true}
+                            value={amountFormatter(
+                              getValues(`requisitionDetails.${index}.unitPrice`)
+                            )}
                           />
 
                           {errors?.requisitionDetails && (
@@ -511,12 +588,14 @@ export default function RequisitionApprovalCreate({
                         <td className="">
                           <CommonInputFields
                             control={control}
-                            type={'number'}
+                            type={'text'}
                             name={`requisitionDetails.${index}.amount`}
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             disabled={true}
-                            // value = {getItemCost(index)}
+                            value={amountFormatter(
+                              getValues(`requisitionDetails.${index}.amount`)
+                            )}
                           />
 
                           {errors?.requisitionDetails && (
@@ -560,11 +639,11 @@ export default function RequisitionApprovalCreate({
                     <td>
                       <CommonInputFields
                         errors={errors}
-                        type={'number'}
+                        type={'text'}
                         name={`totalAmount`}
                         control={control}
                         disabled={true}
-                        value={getTotalAmount()?.toFixed(2)}
+                        value={amountFormatter(getTotalAmount()?.toFixed(2))}
                       />
                     </td>
 
