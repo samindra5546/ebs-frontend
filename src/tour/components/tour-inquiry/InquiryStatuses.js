@@ -11,10 +11,10 @@ export const InquiryStatuses = [
     label: 'Declined',
     value: 3
   },
-  {
-    label: 'Closed',
-    value: 4
-  },
+  // {
+  //   label: 'Closed',
+  //   value: 4
+  // },
   {
     label: 'Booked',
     value: 5
