@@ -257,11 +257,12 @@ const StepTwo = ({
           <AppCardHeader title="More Information" />
           <div className="card-body">
             <div className="row">
-              <div className="col-lg-4">
+              <div className="col-lg-6 mb-4">
                 <div className="form-group mb-3">
                   <FormLabel title="Number of Customer (Adult)" required />
-                  <div className="row">
-                    <div className="col-lg-6">
+                  <div className="row ">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span className="mt-4 fw-bold text-dark">Min</span>
                       <CustomInput
                         defaultValue={formData?.adultMin}
                         placeholder="Min"
@@ -272,7 +273,8 @@ const StepTwo = ({
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span className="mt-4 fw-bold text-dark">Max</span>
                       <CustomInput
                         defaultValue={formData?.adultMax}
                         placeholder="Max"
@@ -286,11 +288,12 @@ const StepTwo = ({
                 </div>
               </div>
 
-              <div className="col-lg-4">
+              <div className="col-lg-6 mb-4">
                 <div className="form-group mb-3">
                   <FormLabel title="Number of Customer (Child)" required />
                   <div className="row">
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span className="mt-4 fw-bold text-dark">Min</span>
                       <CustomInput
                         defaultValue={formData?.childMin}
                         placeholder="Min"
@@ -301,7 +304,9 @@ const StepTwo = ({
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span className="mt-4 fw-bold text-dark">Max</span>
+
                       <CustomInput
                         defaultValue={formData?.childMax}
                         placeholder="Max"
@@ -315,11 +320,13 @@ const StepTwo = ({
                 </div>
               </div>
 
-              <div className="col-lg-4">
+              <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <FormLabel title="Number of Customer (Infant)" required />
                   <div className="row">
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span className="mt-4 fw-bold text-dark">Min</span>
+
                       <CustomInput
                         defaultValue={formData?.infantMin}
                         placeholder="Min"
@@ -330,7 +337,9 @@ const StepTwo = ({
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span className="mt-4 fw-bold text-dark">Max</span>
+
                       <CustomInput
                         defaultValue={formData?.infantMax}
                         placeholder="Max"
@@ -343,21 +352,26 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="row">
               <div className="col-lg-6">
                 <div className="form-group mb-3">
-                  <CustomInput
-                    label="Suitable Customer Number"
-                    defaultValue={formData?.noOfPeopleForDisplay}
-                    placeholder="Suitable Customer Number"
-                    control={control}
-                    name="noOfPeopleForDisplay"
-                  />
+                  <FormLabel title="Suitable Customer Number" />
+                  <div className="row">
+                    <div className="col-lg-12">
+                      <CustomInput
+                        // label="Suitable Customer Number"
+                        defaultValue={formData?.noOfPeopleForDisplay}
+                        placeholder="Suitable Customer Number"
+                        control={control}
+                        name="noOfPeopleForDisplay"
+                        hideLabel
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+
+           
           </div>
         </div>
 
@@ -379,4 +393,3 @@ const StepTwo = ({
 };
 
 export default StepTwo;
-
