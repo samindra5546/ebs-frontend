@@ -3,7 +3,6 @@ import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from '../../../../tour/components/BookingDetails/BookingDetailsComponents/DetailsTable';
 
 export const VisaOrderDetails = ({ data }) => {
-  console.log('🚀 ~ VisaOrderDetails ~ data:', data);
   const columnsData = [
     { key: 'productServices', header: () => <span>Product/Services</span> },
     {
