@@ -80,7 +80,10 @@ const GroupFareBookingSetup = () => {
                 />
               </Tab>
 
-              <Tab title={'Payment Registry & History'} eventKey={1}>
+              <Tab
+                title={'Payment Registry & History'}
+                eventKey={1}
+                disabled={!bookingInfo?.bookingStatus}>
                 <BookingPaymentRegistry
                   bookingInfo={bookingInfo}
                   bookingInfoRefetch={bookingInfoRefetch}

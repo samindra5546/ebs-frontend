@@ -2,7 +2,7 @@ import React from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import CheckBoxInputController from '../../../common/components/FormComponents/CheckBoxInputController';
 
-const MenuActionPermissionForm = ({ control = {}, index }) => {
+const MenuActionPermissionForm = ({ control = {}, index, menuName }) => {
   const { fields, replace } = useFieldArray({
     control,
     name: `permissionList.${index}.menuActionPermissions`,
@@ -34,10 +34,10 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
 
   return (
     <div className="row">
-      <div className="col-12 d-flex justify-content-end align-items-center gap-3 position-relative">
-        <div
-          className={`form-check my-0 py-0 position-aboslute top-0`}
-          style={{ transform: 'translateY(-45px)' }}>
+      <div className="col-12 d-flex justify-content-between align-items-baseline">
+        <h5 className="mx-0 mb-0">{menuName}</h5>
+
+        <div className={`form-check my-0 py-0`}>
           <input
             id={`input-${index}`}
             className="form-check-input"
@@ -48,7 +48,9 @@ const MenuActionPermissionForm = ({ control = {}, index }) => {
             onChange={(e) => handleCheckBoxChange(e?.target?.checked)}
           />
 
-          <label className="form-check-label ms-3" htmlFor={`input-${index}`}>
+          <label
+            className="form-check-label ms-3 fw-medium"
+            htmlFor={`input-${index}`}>
             Check All
           </label>
         </div>
