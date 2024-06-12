@@ -15,13 +15,13 @@ const ListPackage = () => {
 
   const defaultValues = {
     packageName: '',
-    packageCode: ''
+    code: ''
   };
   const { control, handleSubmit, reset, getValues } = useHookForm({
     defaultValues,
     schema: yup.object().shape({
       packageName: yup.string().notRequired(),
-      packageCode: yup.string().notRequired()
+      code: yup.string().notRequired()
     })
   });
 
@@ -40,7 +40,7 @@ const ListPackage = () => {
   });
 
   function validFilterOptions(filterObject) {
-    const validFilters = Object.keys(filterObject).reduce(function (
+    return Object.keys(filterObject).reduce(function (
       accumulator,
       currentValue
     ) {
@@ -51,8 +51,6 @@ const ListPackage = () => {
           }
         : accumulator;
     }, {});
-    console.log('🚀 ~ validFilterOptions ~ validFilters:', validFilters);
-    return validFilters;
   }
 
   const handleHajjUmrahMode = (value) => {
@@ -136,7 +134,7 @@ function FilterInputs({ control, reset, onSubmit }) {
         <div className="col-xl-3 mb-3">
           <CustomInput
             control={control}
-            name="packageCode"
+            name="code"
             label="Package Code"
             placeholder="Enter package code"
             inlineLabel={false}
