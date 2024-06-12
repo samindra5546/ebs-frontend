@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
-import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   Button,
   Col,
@@ -29,7 +29,6 @@ import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from 'sweetalert2';
 import errorMessageHandler from '../../../hooks/errorMessageHandler';
-import styles from './CreateVoucherEntry.module.css';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
 import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
@@ -38,6 +37,8 @@ import AccReactSelectInputController from '../../common/FormController/AccReactS
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
 import { API as ReqAPI } from '../../../../requisition/api/endpoints';
+import DatePickerController from '../../common/DatePickerController';
+import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
@@ -46,7 +47,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [tempId, setTempId] = useState();
   // const [reqNo, setRequisitionNo] = useState('');
   const [reqID, setReqID] = useState('');
-  const [templateId, setTemplateId] = useState('');
+  // const [templateId, setTemplateId] = useState('');
   const [selectedVoucherCategoryCode, setSelectedVoucherCategoryCode] =
     useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
@@ -88,8 +89,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       party: data?.party,
       chequeNo: data?.chequeNo,
       chequeType: data?.chequeType,
-      passDate: data?.passDate,
-      expireDate: data?.expireDate,
+      passDate: formatDate(data?.passDate),
+      expireDate: formatDate(data?.expireDate),
       transactionNo: trNo,
       chequeAmount: data?.totalAmount?.totalCrAmount
     };
@@ -115,6 +116,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         expireDate
       ) {
         await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
+      } else {
+        sectionsToShow.some((item) => item.name === 'chequeInfo')
+          ? notifyError('Cheque not added - Missing Information !')
+          : '';
       }
     } catch (error) {
       axiosErrorHandler(error);
@@ -566,7 +571,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const fetchTempData = async (id) => {
     if (!id) return;
-    setTemplateId(id);
+    // setTemplateId(id);
     try {
       const response = await accountingAxiosInstance.get(
         API.GetAccountingTemplateById + `Id=${id}`
@@ -670,7 +675,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   // clear form state
   const fnClear = () => {
-    setTemplateId(null);
+    // setTemplateId(null);
     setReqAttachments([]);
     if (editItem?.id) {
       reset({
@@ -747,10 +752,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   // Function to check if a date is weekend
-  const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE');
-    return !weekend?.includes(abbreviatedDayName);
-  };
+  // const isWeekend = (date, weekend) => {
+  //   const abbreviatedDayName = format(date, 'EEE');
+  //   return !weekend?.includes(abbreviatedDayName);
+  // };
 
   useEffect(() => {
     !editItem?.id &&
@@ -896,17 +901,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     {
       id: 3,
       name: 'templateInfo',
-      title: 'Template Info',
+      title: 'Save Template Info',
       fields: [
-        {
-          label: 'Select Template',
-          name: 'template',
-          type: 'dropdown',
-          placeholder: 'Select Template',
-          options: tempDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
+        // {
+        //   label: 'Select Template',
+        //   name: 'template',
+        //   type: 'dropdown',
+        //   placeholder: 'Select Template',
+        //   options: tempDropOptions,
+        //   dataLabel: 'name',
+        //   dataValue: 'id'
+        // },
         {
           label: 'Template Name',
           name: 'templateName',
@@ -996,7 +1001,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
 
-  const templateID = watch('template');
+  // const templateID = watch('template');
 
   // const extractAcronym = (inputString) => {
   //   const startIndex = inputString.lastIndexOf('(');
@@ -1051,16 +1056,16 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   // console.log(ReqAttachments?.data);
 
-  const clearChequeRelatedFields = () => {
-    setValue('bankId', '');
-    setValue('bankBranchId', '');
-    setValue('banKAccountId', '');
-    setValue('chequeNo', '');
-    setValue('passDate', '');
-    setValue('expireDate', '');
-    setValue('party', '');
-    setValue('chequeType', '');
-  };
+  // const clearChequeRelatedFields = () => {
+  //   setValue('bankId', '');
+  //   setValue('bankBranchId', '');
+  //   setValue('banKAccountId', '');
+  //   setValue('chequeNo', '');
+  //   setValue('passDate', '');
+  //   setValue('expireDate', '');
+  //   setValue('party', '');
+  //   setValue('chequeType', '');
+  // };
 
   const sectionsToShow = sections.filter((section) => {
     if (section.id === 5) {
@@ -1070,10 +1075,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
     return true;
   });
-
-  const dynamicStyles = {
-    minWidth: templateID && 'auto'
-  };
 
   return (
     <div className="card-body">
@@ -1487,7 +1488,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           {field?.type === 'templateSaveButton' && (
                             <Button
                               onClick={_handleSaveTemplate}
-                              disabled={selectedTempId}>
+                              // disabled={selectedTempId}
+                            >
                               {tempId ? 'Update Template' : field?.label}
                             </Button>
                           )}
@@ -1684,14 +1686,36 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               </Col>
                             ) : (
                               <Col lg={6} md={12} xs={12}>
-                                <CommonInputFields
-                                  type={field?.type}
-                                  name={field?.name}
-                                  label={field?.label}
-                                  errors={errors}
-                                  control={control}
-                                  {...field}
-                                />
+                                {field?.type === 'date' ? (
+                                  <div className="form-group mb-3 row">
+                                    <label
+                                      className="col-lg-4 col-form-label fs-5"
+                                      htmlFor="val-validFrom">
+                                      {field?.label}
+                                      <span className="text-danger">
+                                        &nbsp;*
+                                      </span>
+                                    </label>
+                                    <div className="col-lg-8">
+                                      <DatePickerController
+                                        control={control}
+                                        name={field?.name}
+                                        // onDateSelect={(data) => console.log(data)}
+                                        dateOnly
+                                        canEdit
+                                      />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <CommonInputFields
+                                    type={field?.type}
+                                    name={field?.name}
+                                    label={field?.label}
+                                    errors={errors}
+                                    control={control}
+                                    {...field}
+                                  />
+                                )}
                               </Col>
                             )}
                           </Fragment>
@@ -1703,7 +1727,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               ) : item?.name === 'selectTemplateInfo' ? (
                 <Row>
                   {item?.fields?.map((field, index) => (
-                    <Col key={index}>
+                    <Col key={index} xs={6}>
                       <div className="row mb-3">
                         <div className="col-12 col-lg-4 col-xl-4">
                           <Label label={'Select Template: '} />
@@ -1732,27 +1756,88 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       {field?.type === 'templateSaveButton' && (
                         <Button>{field?.label}</Button>
                       )}
-                      <CommonInputFields
-                        type={field?.type}
-                        name={field?.name}
-                        label={field?.label}
-                        errors={errors}
-                        control={control}
-                        {...field}
-                        {...(field?.name === 'clearingDate' && {
-                          minDate: fnMinValueDate(transectiondate?.data),
-                          maxDate: fnMaxValueDate(),
-                          filterDate: (date) =>
-                            !transectiondate?.data?.weekendTransAllowed
-                              ? isWeekend(
-                                  date,
-                                  transectiondate?.data?.weekends.split(',')
-                                )
-                              : true
-                        })}
-                      />
+                      {field?.type === 'date' ? (
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label fs-5"
+                            htmlFor="val-validFrom">
+                            {field?.label}
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+
+                          <div className="col-lg-8">
+                            <DatePickerController
+                              control={control}
+                              name={field?.name}
+                              // onDateSelect={(data) => console.log(data)}
+                              dateOnly
+                              canEdit
+                              weekEnds={
+                                !transectiondate?.data?.weekendTransAllowed
+                                  ? transectiondate?.data?.weekends
+                                  : ''
+                              }
+                              min={fnMinValueDate(transectiondate?.data)}
+                              max={fnMaxValueDate()}
+                              {...(field?.name === 'transDate'
+                                ? { readOnly: true }
+                                : { readOnly: false })}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <CommonInputFields
+                          type={field?.type}
+                          name={field?.name}
+                          label={field?.label}
+                          errors={errors}
+                          control={control}
+                          {...field}
+                          // {...(field?.name === 'clearingDate' && {
+                          //   minDate: fnMinValueDate(transectiondate?.data),
+                          //   maxDate: fnMaxValueDate(),
+                          //   filterDate: (date) =>
+                          //     !transectiondate?.data?.weekendTransAllowed
+                          //       ? isWeekend(
+                          //           date,
+                          //           transectiondate?.data?.weekends.split(',')
+                          //         )
+                          //       : true
+                          // })}
+                        />
+                      )}
                     </Col>
                   ))}
+                  {/* clearingDate */}
+
+                  {/* <div className="row">
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validFrom">
+                          Test Date
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <DatePickerController
+                            control={control}
+                            name="validFrom"
+                            onDateSelect={(data) => console.log(data)}
+                            dateOnly
+                            canEdit
+                            weekEnds={
+                              !transectiondate?.data?.weekendTransAllowed
+                                ? transectiondate?.data?.weekends
+                                : ''
+                            }
+                            min={fnMinValueDate(transectiondate?.data)}
+                            max={fnMaxValueDate()}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div> */}
                 </Row>
               )}
             </fieldset>

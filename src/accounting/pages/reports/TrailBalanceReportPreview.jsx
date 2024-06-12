@@ -41,7 +41,7 @@ const TrailBalanceReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const location = useLocation();
-  const reportRef = useRef();
+  // const reportRef = useRef();
   // Access search parameters from the location object
   const searchParams = new URLSearchParams(location.search);
   const queryParams = {};
@@ -291,11 +291,15 @@ const TrailBalanceReportPreview = () => {
     [
       { text: `Total Amount`, alignment: 'right', bold: true },
       {
-        text: `${data?.data?.crAmmount || ''}`,
+        text: `${amountFormatter(data?.data?.drAmmount) || ''}`,
         alignment: 'right',
         bold: true
       },
-      { text: `${data?.data?.drAmmount || ''}`, alignment: 'right', bold: true }
+      {
+        text: `${amountFormatter(data?.data?.crAmmount) || ''}`,
+        alignment: 'right',
+        bold: true
+      }
     ]
   ];
 
@@ -520,8 +524,8 @@ const TrailBalanceReportPreview = () => {
           <ReportCustomTreeTable
             columns={columns}
             data={tableData}
-            totalCr={totalCr}
-            totalDr={totalDr}
+            totalCr={amountFormatter(totalCr)}
+            totalDr={amountFormatter(totalDr)}
             summaryText="Total Amount"
           />
         </div>

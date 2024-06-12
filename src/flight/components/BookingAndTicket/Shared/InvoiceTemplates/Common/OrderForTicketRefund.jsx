@@ -3,11 +3,10 @@ import { Table } from 'react-bootstrap';
 
 const OrderForTicketRefund = ({
   orderDetails = {},
+  bookingId,
   paymentMode = '',
   isPaid = false
 }) => {
-  console.log(orderDetails);
-
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
       <Table>
@@ -27,7 +26,7 @@ const OrderForTicketRefund = ({
             <td></td>
             <td>
               <p className="fw-bold">Original Ticket Price</p>
-              <p>Booking ID {orderDetails?.bookingId}</p>
+              <p>Booking ID {bookingId}</p>
             </td>
             <td className="text-end pe-5 colored-refund-text">
               -{orderDetails?.originalTicketPrice?.toLocaleString('en-IN')}
@@ -56,12 +55,19 @@ const OrderForTicketRefund = ({
             </td>
           </tr>
 
-          <tr>
+          <tr className={`${orderDetails?.charge === 0 ? 'd-none' : ''}`}>
             <td></td>
             <td></td>
-            <td>Charge</td>
-            <td className="text-end pe-5 colored-refund-text">
-              -{orderDetails?.charge?.toLocaleString('en-IN')}
+            <td className={'fw-bold text-wrap'}>
+              Other Charge{' '}
+              {!!orderDetails?.remarks && (
+                <span className="fw-normal text-break">
+                  ({orderDetails?.remarks})
+                </span>
+              )}
+            </td>
+            <td className="text-end pe-5">
+              {orderDetails?.charge?.toLocaleString('en-IN')}
             </td>
           </tr>
 

@@ -164,7 +164,11 @@ const GroupFareInquiryList = () => {
       name: 'customerName'
     },
     {
-      name: 'PhoneNumber'
+      label: 'Contact Number',
+      name: 'PhoneNumber',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'NumberOfTravelers',
@@ -183,31 +187,19 @@ const GroupFareInquiryList = () => {
     },
     {
       name: 'JourneyFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        max: new Date()
-      }
+      controller: DatePickerController
     },
     {
       name: 'JourneyToDate',
-      controller: DatePickerController,
-      inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
-      }
+      controller: DatePickerController
     },
     {
       name: 'ReturnFromDate',
       controller: DatePickerController,
-      inputProps: {
-        max: new Date()
-      }
     },
     {
       name: 'ReturnToDate',
-      controller: DatePickerController,
-      inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
-      }
+      controller: DatePickerController
     },
     {
       name: 'inquiryStatus',

@@ -57,6 +57,14 @@ const ReactSelectInputController = ({
               value={!value ? value : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
+              formatOptionLabel={(option) => (
+                <span
+                  style={{
+                    color: '#000000'
+                  }}>
+                  {convertToTitleCase(option[labelKey])}
+                </span>
+              )}
             />
 
             {!hideErrorMessage && !!error && (
@@ -96,3 +104,4 @@ export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
 };
 
 export default ReactSelectInputController;
+
