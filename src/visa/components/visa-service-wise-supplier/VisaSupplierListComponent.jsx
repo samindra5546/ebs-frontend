@@ -8,7 +8,6 @@ export const VisaSupplierListComponent = ({
   isSaveSuccess,
   setIsSaveSuccess
 }) => {
-
   const { data, isLoading, refetch } = useGetQuery(
     ['visa-supplier-list' + isSaveSuccess],
     `/visaSuppliers/getAll`,
@@ -39,7 +38,7 @@ export const VisaSupplierListComponent = ({
       key: 'supplierCode',
       header: () => <span>Supplier Code</span>
     },
-    { key: 'supplierName', header: () => <span>Supplier Name</span> },
+    // { key: 'supplierName', header: () => <span>Supplier Name</span> },
     { key: 'contactPerson', header: () => <span>Contact Person</span> },
     { key: 'phone', header: () => <span>Phone</span> },
     { key: 'email', header: () => <span>Email Address</span> },
@@ -48,19 +47,22 @@ export const VisaSupplierListComponent = ({
     {
       key: 'status',
       header: () => <span>Status</span>,
-      cell: (props) => (
-        <>
-          {props.getValue() ? (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-success me-1"></i> Active
-            </div>
-          ) : (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-danger me-1"></i> Inactive
-            </div>
-          )}
-        </>
-      )
+      cell: (props) => {
+        const status = props.getValue() === 'true' || props.getValue() === true;
+        return (
+          <>
+            {status ? (
+              <div className="d-flex align-items-center">
+                <i className="fa fa-circle text-success me-1"></i> Active
+              </div>
+            ) : (
+              <div className="d-flex align-items-center">
+                <i className="fa fa-circle text-danger me-1"></i> Inactive
+              </div>
+            )}
+          </>
+        );
+      }
     },
     {
       key: 'visaSupplierId',
