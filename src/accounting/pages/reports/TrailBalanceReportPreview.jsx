@@ -41,7 +41,7 @@ const TrailBalanceReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const location = useLocation();
-  const reportRef = useRef();
+  // const reportRef = useRef();
   // Access search parameters from the location object
   const searchParams = new URLSearchParams(location.search);
   const queryParams = {};
@@ -524,8 +524,8 @@ const TrailBalanceReportPreview = () => {
           <ReportCustomTreeTable
             columns={columns}
             data={tableData}
-            totalCr={totalCr}
-            totalDr={totalDr}
+            totalCr={amountFormatter(totalCr)}
+            totalDr={amountFormatter(totalDr)}
             summaryText="Total Amount"
           />
         </div>

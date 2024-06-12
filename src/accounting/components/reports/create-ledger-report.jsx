@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
 import CommonInputFields from '../common/CommonInputFields';
@@ -23,6 +23,7 @@ const CreateLedgerReport = ({ fields }) => {
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
   };
+
   const {
     handleSubmit,
     setValue,
@@ -40,15 +41,18 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: new Date()
     }
   });
+
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
+    setValue('accTypeId', obj?.accTypeId);
   };
   // track glType's value
   const GLType = watch('glType');
 
   // form submit action
   const _handleSubmit = (data) => {
+    // console.log(data);
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: formatDate(data?.fromDate),
@@ -67,6 +71,7 @@ const CreateLedgerReport = ({ fields }) => {
   useEffect(() => {
     setValue('accountNumber', '');
     setValue('accountName', '');
+    setValue('accTypeId', '');
   }, [GLType]);
 
   useEffect(() => {

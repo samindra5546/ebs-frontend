@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { FORM_TEXTS } from '../../utils/formText';
 import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
@@ -54,7 +54,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
     });
 
     const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
-    const existingWindow = window.open(previewUrl, 'trialBalanceReportPreview');
+    const existingWindow = window.open(previewUrl, 'trialBalanceReportPreview2');
     if (existingWindow) existingWindow.focus();
   };
 
