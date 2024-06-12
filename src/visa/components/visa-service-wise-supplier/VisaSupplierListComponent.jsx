@@ -38,7 +38,7 @@ export const VisaSupplierListComponent = ({
       key: 'supplierCode',
       header: () => <span>Supplier Code</span>
     },
-    // { key: 'supplierName', header: () => <span>Supplier Name</span> },
+    { key: 'supplierName', header: () => <span>Supplier Name</span> },
     { key: 'contactPerson', header: () => <span>Contact Person</span> },
     { key: 'phone', header: () => <span>Phone</span> },
     { key: 'email', header: () => <span>Email Address</span> },
