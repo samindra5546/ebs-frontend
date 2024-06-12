@@ -103,6 +103,18 @@ export default function B2CUserHistoryVisaBookingListTable({ currentTabId }) {
       renderCell: ({ row }) => row?.bookingDetails?.country
     },
     {
+      headerName: 'Supplier Name',
+      field: 'supplierName'
+    },
+    {
+      headerName: 'Departure Date',
+      field: 'departureDate'
+    },
+    {
+      headerName: 'Number of Travelers',
+      field: 'numberOfTravelers'
+    },
+    {
       headerName: 'Visa Type',
       field: 'bookingDetails.visaType',
       renderCell: ({ row }) => row?.bookingDetails?.visaType
