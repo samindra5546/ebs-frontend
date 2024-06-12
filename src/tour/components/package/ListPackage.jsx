@@ -27,9 +27,13 @@ const ListPackage = () => {
 
   const { page, size, setPagination } = useUrlPagination();
 
-  const { data, mutate, isLoading } = usePostMutation('/tourPackages/search', {
+  const {
+    data: { data } = {},
+    mutate,
+    isLoading
+  } = usePostMutation('/tourPackages/search', {
     isDisableToaster: true,
-    onSuccess: (data) => {
+    onSuccess: ({ data }) => {
       const { content: _, ...rest } = data;
       setPagination(rest);
     }
@@ -57,7 +61,7 @@ const ListPackage = () => {
 
   function onSubmit(values) {
     mutate({
-      pageNumber: page,
+      pageNumber: 1,
       pageSize: size,
       isHajjUmrah: hajjUmrahPackage,
       ...values
@@ -116,7 +120,7 @@ const ListPackage = () => {
         isLoading={isLoading}
         onSearch={handleSubmit(onSubmit)}
         columns={PackageListColumns}
-        data={data}
+        data={data?.content}
         title="Package List"
       />
     </Fragment>
