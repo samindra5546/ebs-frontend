@@ -527,6 +527,7 @@ function RequisitionDashboard() {
     };
     setSearchValues(queryData);
   };
+
   return (
     <Fragment>
       <PageTitle

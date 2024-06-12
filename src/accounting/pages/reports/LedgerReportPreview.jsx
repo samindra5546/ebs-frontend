@@ -16,6 +16,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import formatTransaction from './transactionHelper';
 // import { render } from 'nprogress';
 
 //pdfMake
@@ -81,8 +82,8 @@ const LedgerReportPreview = () => {
               previousAmount: '',
               transactionAmount: '',
               runningBalance: data?.data[0]?.previousAmount
-                ? Math.abs(data?.data[0]?.previousAmount)
-                : 0
+              // ? Math.abs(data?.data[0]?.previousAmount)
+              // : 0
             }
           ],
           ...data?.data
@@ -106,37 +107,57 @@ const LedgerReportPreview = () => {
     },
     {
       label: 'TXN No',
-      className: 'w-auto text-end',
+      className: 'w-auto',
       key: 'transNo'
     },
     {
       label: 'Account No',
-      className: 'w-auto text-end',
+      className: 'w-auto',
       key: 'accountNo'
     },
     { label: 'Account Name', className: 'w-auto', key: 'accName' },
     {
       label: 'Dr Amount',
-      className: 'w-auto',
+      className: 'w-auto text-end',
       key: 'transactionAmount',
       render: (value) => (value > 0 ? amountFormatter(value) : 0)
     },
     {
       label: 'Cr Amount',
-      className: 'w-auto',
+      className: 'w-auto text-end',
       key: 'transactionAmount',
       render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
     },
     {
       label: 'Balance',
-      className: 'w-auto',
+      className: 'w-auto text-end',
       key: 'runningBalance',
-      render: (value) => amountFormatter(value)
+      render: (value) => {
+        const { amount } = formatTransaction(queryParams?.['accTypeId'], value);
+        return amount;
+      }
+      // render: (value) => amountFormatter(value)
+    },
+    {
+      label: 'TNX Type',
+      className: 'w-auto text-center',
+      key: 'accTypeId',
+      render: (value, row) => {
+        const { transactionType } = formatTransaction(
+          queryParams?.['accTypeId'],
+          row?.runningBalance
+        );
+        return transactionType;
+      }
     }
   ];
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
+      const { transactionType, amount } = formatTransaction(
+        queryParams?.['accTypeId'],
+        obj?.runningBalance
+      );
       return {
         'TXN Date': dateFormatter(obj?.transactionDate),
         'Value Date': dateFormatter(obj?.valueDate),
@@ -151,7 +172,8 @@ const LedgerReportPreview = () => {
           obj?.transactionAmount < 0
             ? amountFormatter(Math.abs(obj?.transactionAmount))
             : 0,
-        Balance: amountFormatter(obj?.runningBalance)
+        Balance: amount,
+        'TNX Type': transactionType
       };
     };
     exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
@@ -221,6 +243,14 @@ const LedgerReportPreview = () => {
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
+    },
+    {
+      text: 'TNX Type',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
     }
   ];
 
@@ -233,26 +263,73 @@ const LedgerReportPreview = () => {
       accName,
       transactionAmount,
       runningBalance
-    }) => ({
-      transactionDate: dateFormatter(transactionDate) || '',
-      valueDate: dateFormatter(valueDate) || '',
-      transNo: transNo || '',
-      accountNo: accountNo || '',
-      accName: accName || '',
-      drAmount: transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
-      crAmount:
-        transactionAmount < 0
-          ? amountFormatter(Math.abs(transactionAmount))
-          : 0,
-      runningBalance: amountFormatter(runningBalance) || ''
-    })
+      // accTypeId
+    }) => {
+      const { transactionType, amount } = formatTransaction(
+        queryParams?.['accTypeId'],
+        runningBalance
+      );
+      return {
+        transactionDate: dateFormatter(transactionDate) || '',
+        valueDate: dateFormatter(valueDate) || '',
+        transNo: transNo || '',
+        accountNo: accountNo || '',
+        accName: accName || '',
+        drAmount:
+          transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
+        crAmount:
+          transactionAmount < 0
+            ? amountFormatter(Math.abs(transactionAmount))
+            : 0,
+        runningBalance: amount || '',
+        // runningBalance: amountFormatter(Math.abs(runningBalance)) || '',
+        transactionType
+      };
+    }
   );
 
-  // console.log(tableRows.map((item) => Object.values(item)));
+  // console.log(tableRows);
 
   const tableBody = [
     tableColumns,
-    ...tableRows.map((item) => Object.values(item))
+    ...tableRows.map((item) => [
+      {
+        text: item['transactionDate'],
+        alignment: ''
+      },
+      {
+        text: item['valueDate'],
+        alignment: ''
+      },
+      {
+        text: item['transNo'],
+        alignment: ''
+      },
+      {
+        text: item['accountNo'],
+        alignment: ''
+      },
+      {
+        text: item['accName'],
+        alignment: ''
+      },
+      {
+        text: item['drAmount'],
+        alignment: 'right'
+      },
+      {
+        text: item['crAmount'],
+        alignment: 'right'
+      },
+      {
+        text: item['runningBalance'],
+        alignment: 'right'
+      },
+      {
+        text: item['transactionType'],
+        alignment: 'center'
+      }
+    ])
   ];
 
   // console.log(tableBody);
@@ -350,7 +427,7 @@ const LedgerReportPreview = () => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [70, 70, '*', 'auto', '*', 60, 60, 60],
+          widths: [55, 55, 100, 70, '*', 70, 70, 70, 40],
           // heights: [20, 50, 70],
 
           body: tableBody

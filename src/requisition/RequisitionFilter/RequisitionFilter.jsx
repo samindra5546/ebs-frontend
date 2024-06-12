@@ -112,7 +112,13 @@ const RequisitionFilter = ({ setSearchValues }) => {
       setValue('CreatedDateTo', watch('CreatedDateFrom'));
     }
   }, [watch('CreatedDateFrom')]);
-
+  useEffect(() => {
+    if (
+      new Date(watch('RequiredDateFrom')) > new Date(watch('RequiredDateTo'))
+    ) {
+      setValue('RequiredDateTo', watch('RequiredDateFrom'));
+    }
+  }, [watch('RequiredDateFrom')]);
   return (
     <>
       <div className="form-validation">
@@ -337,6 +343,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   // onDateSelect={(data) => console.log(data)}
                   dateOnly
                   canEdit
+                  min={new Date(watch('RequiredDateFrom'))}
                 />
               </div>
             </div>
@@ -394,6 +401,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   // onDateSelect={(data) => console.log(data)}
                   dateOnly
                   canEdit
+                  min={new Date(watch('CreatedDateFrom'))}
                 />
               </div>
             </div>
