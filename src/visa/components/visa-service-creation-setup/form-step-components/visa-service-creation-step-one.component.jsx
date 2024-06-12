@@ -115,22 +115,19 @@ export const VisaServiceCreationStepOne = ({
     isLoading: countryLoading,
     refetch: countryRefetch
   } = useGetQuery(
-    [`country-name`],
+    [`country-name + ${countryId}`],
     `countryWiseVisaService/visaCountry/dropDown`,
     {
       onSuccess: (res) => {
         if (!state) return;
-        const data = res.find((item) => item.id === countryId);
-        if (data) {
-          setValue('visaCountryId', data);
-        }
+        inheritFromChanged &&
+          setValue(
+            'visaCountryId',
+            res?.find((i) => i.id == countryId)
+          );
       }
     }
   );
-
-  useEffect(() => {
-    inheritFromChanged && countryRefetch();
-  }, [countryId]);
 
   //entry type
   const {
@@ -201,7 +198,6 @@ export const VisaServiceCreationStepOne = ({
   }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
 
   const onSubmit = (value) => {
-    console.log({ value });
     setFormData((prevFormData) => ({
       ...prevFormData,
       ...value,
