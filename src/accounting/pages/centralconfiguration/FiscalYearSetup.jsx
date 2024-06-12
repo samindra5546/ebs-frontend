@@ -26,7 +26,8 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -101,7 +102,7 @@ const FiscalYearSetup = () => {
 
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  
+
   const handleExport = () => {
     const fileName = 'FinancialData';
     downloadExcel(fiscalExport, searchValues, fileName);
@@ -166,7 +167,7 @@ const FiscalYearSetup = () => {
       tooltip: 'List',
       handler: handleRetainedList,
       bgColor: 'btn-primary'
-    },
+    }
     // {
     //   icon: <MdDelete color="white" size={16} />, // Delete icon
     //   tooltip: 'Delete',
@@ -218,7 +219,14 @@ const FiscalYearSetup = () => {
       dataValue: 'value'
     }
   ];
-
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      FromDate: formatDate(data?.FromDate),
+      ToDate: formatDate(data?.ToDate)
+    };
+    setSearchValues(queryData);
+  };
   return (
     <Fragment>
       <PageTitle
@@ -255,7 +263,7 @@ const FiscalYearSetup = () => {
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 refetch={refetch}
                 searchValues={searchValues}
               />
@@ -284,3 +292,4 @@ const FiscalYearSetup = () => {
 };
 
 export default FiscalYearSetup;
+

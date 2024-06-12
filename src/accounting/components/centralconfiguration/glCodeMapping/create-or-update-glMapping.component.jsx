@@ -35,7 +35,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   //debouncing the search
   // const [debouncedSearchValue] = useDebounce(glcodeValue, 500)
   // const queryParams = { glCode: glcodeValue }
-  
+
   const {
     register,
     handleSubmit,
@@ -106,18 +106,17 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     ) {
       setAddSameData(true);
     } else {
-      if ((data?.glCode?.length !== 0) && data?.branchValue?.id) {
-
+      if (data?.glCode?.length !== 0 && data?.branchValue?.id) {
         const _accNo = data?.virtualAccountNo;
         const _branchCode = data?.branchValue?.code;
 
         const _actualGLCode = await getActualAccountNo(_accNo, _branchCode);
-        
+
         const _data = {
           ...data,
-          actualGLCode: _actualGLCode,
-        }
-        
+          actualGLCode: _actualGLCode
+        };
+
         const newTableData = [...cTableData, _data];
 
         localStorage.setItem('tableData', JSON.stringify(newTableData));
@@ -157,6 +156,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     // clear storage data
     localStorage.removeItem('tableData');
     setTableData([]);
+    setAddSameData(false);
   };
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
@@ -213,39 +213,44 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     isError: IsError
   } = useGET(API.FinancialDateTransection);
 
-  const {data: branchList} = useGET(`${API.GetBranchesByGLId}?glId=${glCodeId}`, {}, glCodeId ? true : false);
+  const { data: branchList } = useGET(
+    `${API.GetBranchesByGLId}?glId=${glCodeId}`,
+    {},
+    glCodeId ? true : false
+  );
 
   const getSelectedValue = (obj) => {
     setValue('branchValue', obj);
     setAddSameData(false);
   };
 
-
   function branchPlaceholder(glCodeId, branchList) {
-    if (!glCodeId || (glCodeId && (branchList?.data?.length > 0))) return "Select Branch";
+    if (!glCodeId || (glCodeId && branchList?.data?.length > 0))
+      return 'Select Branch';
 
-    return "All available brances are mapped";
+    return 'All available brances are mapped';
   }
 
   // get actual GL Code
   async function getActualAccountNo(accountNo, branchCode) {
-    if (accountNo?.length !== 12) return "Invalid GL-Code";
+    if (accountNo?.length !== 12) return 'Invalid GL-Code';
 
     try {
       const glCodeForApiParam = accountNo?.substring(3, 11);
 
-      const actualGLCodeResponse = await accountingAxiosInstance.get(`${API.GetActualSubGLCode}${branchCode}${glCodeForApiParam}`);
+      const actualGLCodeResponse = await accountingAxiosInstance.get(
+        `${API.GetActualSubGLCode}${branchCode}${glCodeForApiParam}`
+      );
 
-      const actualGLCode = actualGLCodeResponse?.data ?? "";
+      const actualGLCode = actualGLCodeResponse?.data ?? '';
 
       if (actualGLCode) return actualGLCode;
-      return "Invalid GL-Code";
+      return 'Invalid GL-Code';
     } catch (error) {
-      toast.error(ErrorResponseHandler(error))
-      return "Invalid GL-Code";
+      toast.error(ErrorResponseHandler(error));
+      return 'Invalid GL-Code';
     }
   }
-  
 
   // side-effects
   useEffect(() => {
@@ -356,7 +361,9 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     errors={errors}
                     type={'dropdown'}
                     name={'branchName'}
-                    disabled={(glCodeId && (branchList?.data?.length > 0)) ? false : true}
+                    disabled={
+                      glCodeId && branchList?.data?.length > 0 ? false : true
+                    }
                     control={control}
                     required={true}
                     options={branchList?.data ?? []}
@@ -516,13 +523,13 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 </thead>
 
                 <tbody>
-                  {!(tableData?.length > 0) &&
-                    <TableNoDataFound 
+                  {!(tableData?.length > 0) && (
+                    <TableNoDataFound
                       colSpan={7}
-                      title='No data added yet'
-                      messageType='primary'
+                      title="No data added yet"
+                      messageType="primary"
                     />
-                  }
+                  )}
 
                   {tableData?.map((item, index) => (
                     <tr key={Math.random()}>
@@ -591,3 +598,4 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     </div>
   );
 };
+
