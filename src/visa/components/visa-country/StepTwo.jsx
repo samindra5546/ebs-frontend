@@ -119,12 +119,15 @@ const StepTwo = ({
                     <div className="d-flex justify-content-between">
                       <button
                         type="button"
-                        style={{ backgroundColor: '#EAE0FF', cursor: 'auto' }}
+                        style={{
+                          backgroundColor: 'var(--rgba-primary-1)',
+                          cursor: 'auto'
+                        }}
                         className="btn  mt-2">
                         {index + 1 >= 10 ? `# ${index + 1}` : `# 0${index + 1}`}
                       </button>
                     </div>
-                   
+
                     <div className="row">
                       <div className="col-lg-11">
                         <div className="col-lg-11 mt-3">
@@ -137,8 +140,6 @@ const StepTwo = ({
                             name={`faq.${index}.question`}
                             hideLabel
                           />
-
-                          
                         </div>
 
                         <div className="col-lg-11 mt-3">
@@ -152,8 +153,6 @@ const StepTwo = ({
                             placeholder="Write Answer Here"
                             name={`faq.${index}.answer`}
                           />
-
-                          
                         </div>
                       </div>
 
