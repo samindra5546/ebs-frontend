@@ -11,7 +11,7 @@ import TravelersInfo from './TravelersInfo';
 const BookingDetailsInvoiceCopy = ({ data }, ref) => {
   return (
     <div
-      className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal"
+      className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
       ref={ref}>
       <BookingDetailsHeader data={data?.header} />
       <BookingDetailsInfo title="Tour" data={data?.tourDetails} />

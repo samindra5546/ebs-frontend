@@ -7,7 +7,7 @@ import { VisaOrderDetails } from './VisaOrderDetails';
 const VisaBookingDetailsInvoice = ({ data }, ref) => {
   return (
     <div
-      className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal"
+      className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
       ref={ref}>
       <BookingDetailsHeader data={data?.header} />
       <BookingDetailsInfo
@@ -19,7 +19,7 @@ const VisaBookingDetailsInvoice = ({ data }, ref) => {
       />
       <div className="customer-details invoice-spacing-between-children">
         <VisaCustomerDetails data={data?.body} />
-        <VisaOrderDetails data={data?.body} />
+        <VisaOrderDetails data={data} />
         <VisaNotice data={data?.body} />
       </div>
     </div>
