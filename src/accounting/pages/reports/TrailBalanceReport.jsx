@@ -154,3 +154,4 @@ const fields = [
 ];
 
 export default TrailBalanceReport;
+

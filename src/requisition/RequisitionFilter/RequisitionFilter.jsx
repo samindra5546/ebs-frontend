@@ -1,22 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
-import AccDatePickerController from '../../accounting/components/common/FormController/AccDatePickerController';
-import AccSelectInputController from '../../accounting/components/common/FormController/AccSelectInputController';
-import {
-  notifyInfo,
-  notifyWarning
-} from '../../flight/components/SharedLayouts/Toaster';
 
 // API Imports
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
-import requisitionAPI from '../helpers/requisitionAPI';
+// import requisitionAPI from '../helpers/requisitionAPI';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
 import { getCurrentDate } from '../../utilities/dateFormatter';
+import DatePickerController from '../../accounting/components/common/DatePickerController';
 
 const RequisitionFilter = ({ setSearchValues }) => {
-  const [isLoading, setIsLoading] = useState(false);
+  // const [isLoading, setIsLoading] = useState(false);
   const trimEmptyValues = (obj) => {
     for (let key in obj) {
       if (obj[key] === '') {
@@ -25,6 +20,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
     }
     return obj;
   };
+
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
     // defaultValues: {
@@ -108,13 +104,21 @@ const RequisitionFilter = ({ setSearchValues }) => {
   //     setValue('CreatedDateTo', watch('CreatedDateFrom'));
   //   }
   // }, [watch('CreatedDateFrom')]);
-
+  const { data: requisitionDeptData } = useGET({
+    apiEndpoint: API.DROPDOWN_FOR_DEP
+  });
   useEffect(() => {
     if (new Date(watch('CreatedDateFrom')) > new Date(watch('CreatedDateTo'))) {
       setValue('CreatedDateTo', watch('CreatedDateFrom'));
     }
   }, [watch('CreatedDateFrom')]);
-
+  useEffect(() => {
+    if (
+      new Date(watch('RequiredDateFrom')) > new Date(watch('RequiredDateTo'))
+    ) {
+      setValue('RequiredDateTo', watch('RequiredDateFrom'));
+    }
+  }, [watch('RequiredDateFrom')]);
   return (
     <>
       <div className="form-validation">
@@ -208,6 +212,20 @@ const RequisitionFilter = ({ setSearchValues }) => {
               </label>
             </div>
             <div className="col-xl-8">
+              <AccReactSelectInputController
+                isClearable={true}
+                control={control}
+                options={
+                  requisitionDeptData?.data?.map((item) => ({
+                    id: item.id,
+                    name: `${item.name}`
+                  })) ?? []
+                }
+                name="Department"
+              />
+            </div>
+
+            {/* <div className="col-xl-8">
               <Controller
                 control={control}
                 name={'Department'}
@@ -225,7 +243,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   </>
                 )}
               />
-            </div>
+            </div> */}
           </div>
 
           {/* Request ID */}
@@ -289,20 +307,14 @@ const RequisitionFilter = ({ setSearchValues }) => {
                 Required From Date
               </label>
             </div>
-            <div className="col-xl-8">
+            <div className="col-xl-8 mb-3">
               <div>
-                {/* <AccDatePickerController
+                <DatePickerController
                   control={control}
-                  name={'RequiredDateFrom'}
-                  placeholder="Select from date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
-                <CommonInputFields
-                  type="date"
-                  placeholder="Select from date"
                   name="RequiredDateFrom"
-                  control={control}
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
                 />
               </div>
             </div>
@@ -319,18 +331,19 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'RequiredDateTo'}
-                  placeholder="Select from date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
-                <CommonInputFields
+                {/* <CommonInputFields
                   type="date"
                   placeholder="Select to date"
                   name="RequiredDateTo"
                   control={control}
+                /> */}
+                <DatePickerController
+                  control={control}
+                  name="RequiredDateTo"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
+                  min={new Date(watch('RequiredDateFrom'))}
                 />
               </div>
             </div>
@@ -347,25 +360,25 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'CreatedDateFrom'}
-                  placeholder="Select from date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
-                <CommonInputFields
+                {/* <CommonInputFields
                   type="date"
                   placeholder="Select from date"
                   name="CreatedDateFrom"
                   control={control}
+                /> */}
+                <DatePickerController
+                  control={control}
+                  name="CreatedDateFrom"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
                 />
               </div>
             </div>
           </div>
 
           {/* To Date*/}
-          <div className="col-xl-6 form-group row">
+          <div className="col-xl-6 form-group row mb-3">
             <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
@@ -375,19 +388,20 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8">
               <div>
-                {/* <AccDatePickerController
-                  control={control}
-                  name={'CreatedDateTo'}
-                  placeholder="Select to date"
-                  dateOnly
-                  max={getCurrentDate()}
-                /> */}
-                <CommonInputFields
+                {/* <CommonInputFields
                   type="date"
                   placeholder="Select to date"
                   name="CreatedDateTo"
                   control={control}
                   minDate={new Date(watch('CreatedDateFrom'))}
+                /> */}
+                <DatePickerController
+                  control={control}
+                  name="CreatedDateTo"
+                  // onDateSelect={(data) => console.log(data)}
+                  dateOnly
+                  canEdit
+                  min={new Date(watch('CreatedDateFrom'))}
                 />
               </div>
             </div>

@@ -718,10 +718,27 @@ export const AutoComplete = ({
                         key={index}
                         onClick={(e) => handleOnChange(option)}
                         style={{ cursor: 'pointer' }}>
-                        <span className="d-block fw-bold">
+                        {/* <span className="d-block fw-bold">
                           {option?.accName}
                         </span>
-                        <span>{option?.label}</span>
+                        <span>{option?.label}</span> */}
+                        <span
+                          className="d-block fw-bold"
+                          style={{
+                            wordWrap: 'break-word',
+                            overflowWrap: 'break-word',
+                            whiteSpace: 'normal'
+                          }}>
+                          {option?.accName}
+                        </span>
+                        <span
+                          style={{
+                            wordWrap: 'break-word',
+                            overflowWrap: 'break-word',
+                            whiteSpace: 'normal'
+                          }}>
+                          {option?.label}
+                        </span>
                       </ListGroup.Item>
                     ))}
                   </ListGroup>

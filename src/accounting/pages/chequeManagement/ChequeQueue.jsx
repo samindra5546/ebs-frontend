@@ -24,6 +24,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
 import ChequeQueueUpdate from './ChequeQueueUpdate';
+import formatDate from '../../utils/formatDate';
 
 const ChequeQueue = () => {
   const { CHEQUE_LIST, MOTHER_MENU, CHEQUE } = BREADCRUMB_TEXT.chequeManagement;
@@ -279,6 +280,15 @@ const ChequeQueue = () => {
       tooltip: 'Action'
     }
   ];
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      PassDate: formatDate(data?.PassDate),
+      ExpireDate: formatDate(data?.ExpireDate),
+      ActionDate: formatDate(data?.ActionDate)
+    };
+    setSearchValues(queryData);
+  };
 
   return (
     <>
@@ -428,7 +438,7 @@ const ChequeQueue = () => {
             {searchLayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
               />
