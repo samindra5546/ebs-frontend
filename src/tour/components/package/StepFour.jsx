@@ -139,7 +139,6 @@ const StepFour = ({
     .required();
 
   const {
-    register,
     handleSubmit,
     setValue,
     getValues,

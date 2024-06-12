@@ -1,7 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 
 export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
   const columnHelper = createColumnHelper();
@@ -46,7 +46,7 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
     }),
     columnHelper.accessor('id', {
       header: () => <span className="d-block text-center">Action</span>,
-      cell: paymentHistoryActionFn
+      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
     })
   ];
 
@@ -58,3 +58,4 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
     />
   );
 };
+
