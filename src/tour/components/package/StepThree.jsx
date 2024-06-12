@@ -18,7 +18,6 @@ const StepThree = ({
   formData,
   setFormData,
   getFormStateValue,
-  loadingContent,
   runtimeBackup,
   setRuntimeBackup
 }) => {
@@ -106,7 +105,7 @@ const StepThree = ({
               position: yup
                 .number()
                 .required('Image Position required')
-                .transform((val, org) => (org == '' ? undefined : val)),
+                .transform((val, org) => (org === '' ? undefined : val)),
               isActive: yup
                 .boolean()
                 .transform((val, orig) => (!orig ? true : val))
@@ -118,7 +117,7 @@ const StepThree = ({
             '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
             (value) => {
               const coverCount = value.filter(
-                (item) => item.position == 2
+                (item) => item.position === 2
               ).length;
               return coverCount === 1;
             }
@@ -205,7 +204,6 @@ const StepThree = ({
                     fieldsLength={fields?.length}
                     index={index}
                     remove={remove}
-                    isLoadingContent={loadingContent.stepThree}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -235,11 +233,7 @@ const StepThree = ({
           Previous
         </Button>
 
-        <Button
-          variant="secondary"
-          type="submit"
-          className="px-5"
-          disabled={loadingContent?.stepThree}>
+        <Button variant="secondary" type="submit" className="px-5">
           Continue
         </Button>
       </div>
