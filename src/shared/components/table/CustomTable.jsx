@@ -126,7 +126,7 @@ export const CustomTable = ({
         <div className="card">
           <section className="card-header d-flex justify-content-between gap-2">
             <TableTitle title={title} />
-            {serverPagination ? (
+            {serverPagination && filterProps ? (
               <TableServerSearch
                 filterProps={filterProps}
                 onSearch={onSearch}
