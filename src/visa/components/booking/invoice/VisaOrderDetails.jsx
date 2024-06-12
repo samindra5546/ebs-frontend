@@ -1,6 +1,7 @@
 import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import { DetailsTable } from '../../../../tour/components/BookingDetails/BookingDetailsComponents/DetailsTable';
+import thankYouImage from '../../../../tour/icons/paid-check.svg';
 
 export const VisaOrderDetails = ({ data }) => {
   const columnsData = [
@@ -30,8 +31,7 @@ export const VisaOrderDetails = ({ data }) => {
   const orderHistoryData = generateOrderHistory(data?.body, !!data?.refund);
 
   return (
-    <div className="mx-4">
-      {/* {orderHistoryData && ( */}
+    <div className="mx-4 position-relative">
       <DetailsTable
         title="Order Details"
         columns={columns}
@@ -39,7 +39,11 @@ export const VisaOrderDetails = ({ data }) => {
         hasBackgroundImage
         theme="compressed"
       />
-      {/* )} */}
+      {data?.body?.totalDue <= 0 && (
+        <div className="position-absolute invoice-thank-you-image">
+          <img src={thankYouImage} />
+        </div>
+      )}
     </div>
   );
 };

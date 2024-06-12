@@ -1,5 +1,6 @@
 import React from 'react';
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
+import thankYouImage from '../../../icons/paid-check.svg';
 import { DetailsTable } from './DetailsTable';
 
 export const OrderDetails = ({ data }) => {
@@ -30,7 +31,7 @@ export const OrderDetails = ({ data }) => {
   const orderHistoryData = generateOrderHistory(data, !!data?.refundSummary);
 
   return (
-    <div className="mx-4">
+    <div className="mx-4 position-relative">
       {orderHistoryData && (
         <DetailsTable
           title="Order Details"
@@ -39,6 +40,12 @@ export const OrderDetails = ({ data }) => {
           hasBackgroundImage
           theme="compressed"
         />
+      )}
+
+      {data?.totalDue <= 0 && (
+        <div className="position-absolute invoice-thank-you-image">
+          <img src={thankYouImage} />
+        </div>
       )}
     </div>
   );

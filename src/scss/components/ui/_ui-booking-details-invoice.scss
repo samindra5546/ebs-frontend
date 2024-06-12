@@ -65,6 +65,22 @@ $invoice-font-weight-medium: 600;
   .customer-details {
     // margin-top: 2rem;
     margin-bottom: 2.5rem;
+
+    .invoice-thank-you-image {
+      inset: 71% auto auto 50%;
+      transform: translateX(-50%);
+
+      img {
+        transform: rotate(-20deg);
+        opacity: 0.5;
+      }
+    }
+
+    // @media print {
+    //   .invoice-thank-you-image {
+    //     inset: auto auto auto auto;
+    //   }
+    // }
   }
   .dynamic-content-body {
     & > p {
