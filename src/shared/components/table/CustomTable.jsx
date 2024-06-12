@@ -10,17 +10,45 @@ import {
 } from '@tanstack/react-table';
 import React, { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import CustomTablePagination from './CustomTablePaginations';
+import { CustomInput } from '../../hook-form-components';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import CustomTablePagination from './CustomTablePaginations';
 
+/**
+ * @typedef {Object} FilterProps
+ * @property {String} name - Primary search input name
+ * @property {String} placeholder - Placeholder text to show in the single search bar
+ * @property {JSX.Element} child - Filter components to render
+ * @property {Object} control - Hook form control
+ *
+ * @callback SearchCallback
+ * @param {Object} param - Prop object for the callback function for search
+ */
+
+/**
+ * @component
+ * @param {Object} props - Component props
+ * @param {Array.<Object>} props.columns - Table columns
+ * @param {String} props.title - Table title
+ * @param {Array.<Object>} props.data - Table data
+ * @param {Boolean} [props.serverPagination] - Boolean flag that indicates if the table will use server pagination
+ * @param {FilterProps} [props.filterProps] - Filter configuration for the table
+ * @param {SearchCallback} [props.onSearch] - Callback function to trigger filter search
+ * @param {Boolean} [props.isLoading] - Table loading indicator flag
+ *
+ * @returns {JSX.Element}
+ */
 export const CustomTable = ({
   columns,
   title,
   data = [],
   serverPagination = false,
+  filterProps,
+  onSearch,
   isLoading = false
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const {
     page: serverPage,
     size: serverSize,
@@ -98,11 +126,28 @@ export const CustomTable = ({
         <div className="card">
           <section className="card-header d-flex justify-content-between gap-2">
             <TableTitle title={title} />
-            <TableGlobalSearch
-              value={globalFilter}
-              setValue={setGlobalFilter}
-            />
+            {serverPagination && filterProps ? (
+              <TableServerSearch
+                filterProps={filterProps}
+                onSearch={onSearch}
+                isFilterPanelOpen={isFilterPanelOpen}
+                setIsFilterPanelOpen={setIsFilterPanelOpen}
+              />
+            ) : (
+              <TableGlobalSearch
+                value={globalFilter}
+                setValue={setGlobalFilter}
+              />
+            )}
           </section>
+
+          {isFilterPanelOpen && filterProps?.child && (
+            <div className="user-select-none">
+              <div className="card mb-3">
+                <div className="card-body py-3">{filterProps.child}</div>
+              </div>
+            </div>
+          )}
 
           <section className="card-body" style={{ paddingTop: '10px' }}>
             <div className="custom-tour-table-container">
@@ -135,6 +180,44 @@ function TableGlobalSearch({ value, setValue }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
+    </div>
+  );
+}
+
+function TableServerSearch({
+  filterProps,
+  onSearch,
+  isFilterPanelOpen,
+  setIsFilterPanelOpen
+}) {
+  function handleFilterToggleButtonClick() {
+    setIsFilterPanelOpen?.((prev) => !prev);
+  }
+
+  return (
+    <div className="d-flex gap-2 align-items-center">
+      {filterProps?.name && filterProps?.control && (
+        <CustomInput
+          control={filterProps.control}
+          name={filterProps.name}
+          {...(filterProps?.placeholder
+            ? { placeholder: filterProps.placeholder }
+            : {})}
+          hideLabel
+        />
+      )}
+
+      <button className="btn btn-primary px-3" onClick={onSearch}>
+        Search
+      </button>
+
+      <div onClick={handleFilterToggleButtonClick} role="button">
+        <div
+          className={`d-flex justify-content-center align-items-center rounded-1 action-btn-rounded ${isFilterPanelOpen ? 'bg-danger' : 'bg-primary'}`}>
+          <i
+            className={`fa text-white fs-5 d-block ${isFilterPanelOpen ? 'fa-times' : 'fa-filter'}`}></i>
+        </div>
+      </div>
     </div>
   );
 }
@@ -173,3 +256,4 @@ function EmptyTable() {
     </tbody>
   );
 }
+
