@@ -11,7 +11,7 @@ import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../../utilities/dateFormatter';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
-import SpecialCouponTable from '../../components/SpecialCoupon/SpecialCouponTable';
+import SpecialCouponTable from '../../components/Flight/SpecialCouponTable';
 import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';

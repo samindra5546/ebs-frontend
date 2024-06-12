@@ -11,8 +11,8 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import B2CServiceTable from '../../components/AdminPanel/B2CServiceTable';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import B2CServiceTable from '../../components/Features/B2CService/B2CServiceTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { imageDimensionChecker } from '../../helpers/utilities';

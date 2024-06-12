@@ -9,7 +9,7 @@ import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleF
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
-import PaymentMethodTable from '../../components/Payment/PaymentMethod/PaymentMethodTable';
+import PaymentMethodTable from '../../components/AdminPanel/PaymentMethod/PaymentMethodTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';

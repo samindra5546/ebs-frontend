@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import FlightArrowIcon from '../../../../../../images/report/flight_arrow_v2.png';
-import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import { invoiceDateFormatter } from '../../../../../../utilities/dateFormatter';
 
 const FlightItinenary = ({
   flightList = [],
@@ -61,7 +61,7 @@ const FlightItinenary = ({
                     </p>
                     <p className="lh-sm mt-2">
                       <small>
-                        {prettyDateTime(flightData?.depatureDate, true)}
+                        {invoiceDateFormatter(flightData?.depatureDate, false)}
                       </small>
                       <br />
                       {!!flightData?.originTerminal && (
@@ -95,7 +95,7 @@ const FlightItinenary = ({
                     </p>
                     <p className="lh-sm mt-2">
                       <small>
-                        {prettyDateTime(flightData?.arivalDate, true)}
+                        {invoiceDateFormatter(flightData?.arivalDate, false)}
                       </small>
                       <br />
                       {!!flightData?.destinationTerminal && (

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import AdvanceFilterIcon from '../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import AdvanceFilter from '../../components/Common/AdvanceFilter/AdvanceFilter';
-import ReissueRequestsTable from '../../components/ActionCenter/ReissueRequests/ReissueRequestsTable';
+import AdvanceFilterIcon from '../../components/Common/AdvanceFilter/AdvanceFilterIcon';
+import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import ReissueRequestsTable from '../../components/Flight/ReissueRequestsTable';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const ReissueRequests = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =

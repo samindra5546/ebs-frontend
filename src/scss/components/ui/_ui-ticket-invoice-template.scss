@@ -54,9 +54,13 @@
 
     th,
     td {
+      text-wrap: wrap;
+      word-break: break-all;
+
       &:first-child {
         border-top-left-radius: $border-radius;
       }
+
       &:last-child {
         border-top-right-radius: $border-radius;
       }
@@ -66,6 +70,7 @@
       &:first-child {
         border-bottom-left-radius: $border-radius;
       }
+
       &:last-child {
         border-bottom-right-radius: $border-radius;
       }
@@ -87,6 +92,7 @@
   .table-first-cell-dashed-border {
     .table {
       tr {
+
         th:first-child,
         td:first-child {
           width: 20%;
@@ -111,7 +117,7 @@
       border-spacing: 0 0.8em;
 
       thead {
-        tr > th {
+        tr>th {
           border: unset !important;
           padding-top: 0 !important;
           padding-bottom: 0 !important;
@@ -129,6 +135,7 @@
             &:first-child {
               border-left: $invoice-common-border;
             }
+
             &:last-child {
               border-right: $invoice-common-border;
             }
@@ -218,7 +225,7 @@
           &::before {
             content: '';
             position: absolute;
-            top: -30px;
+            top: -40px;
             right: 0px;
             height: 6rem;
             width: 8rem;
@@ -251,6 +258,7 @@
             &:first-child {
               border-left: $invoice-common-border;
             }
+
             &:last-child {
               border-right: $invoice-common-border;
             }
@@ -259,9 +267,11 @@
           &:first-child {
             td {
               border-top: $invoice-common-border;
+
               &:first-child {
                 border-top-left-radius: $border-radius;
               }
+
               &:last-child {
                 border-top-right-radius: $border-radius;
               }
@@ -271,9 +281,11 @@
           &:last-child {
             td {
               border-bottom: $invoice-common-border;
+
               &:first-child {
                 border-bottom-left-radius: $border-radius;
               }
+
               &:last-child {
                 border-bottom-right-radius: $border-radius;
               }
@@ -345,6 +357,7 @@
             p {
               color: grey;
             }
+
             p.pre-wrap {
               white-space: pre-wrap;
             }
@@ -357,7 +370,8 @@
             margin: 0 auto;
             opacity: 0.7;
 
-            .circle-1, .circle-2 {
+            .circle-1,
+            .circle-2 {
               top: -4px;
               position: absolute;
               height: .375rem;

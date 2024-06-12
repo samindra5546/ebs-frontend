@@ -1,12 +1,12 @@
-import React, { Fragment, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import RichTextEditor from '../../../flight/components/Common/RichTextEditor';
+import React, { Fragment, useRef, useState } from 'react';
 import * as yup from 'yup';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
-import EmailTemplateTable from '../../../flight/components/Configuration/EmailTemplate/EmailTemplateTable';
+import EmailTemplateTable from '../../../flight/components/AdminPanel/EmailTemplateTable';
+import RichTextEditor from '../../../flight/components/Common/RichTextEditor';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useHookForm from '../../../shared/hooks/useHookForm';
+import mutationToaster from '../../../flight/helpers/mutationToaster';
 import PageTitle from '../../../shared/components/Pagetitle';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
 const MailSetup = () => {
