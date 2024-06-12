@@ -39,19 +39,21 @@ const ListPackage = () => {
     }
   });
 
-  // function validFilterOptions(filterObject) {
-  //   return Object.keys(filterObject).reduce(function (
-  //     accumulator,
-  //     currentValue
-  //   ) {
-  //     return filterObject[currentValue]
-  //       ? {
-  //           ...accumulator,
-  //           [currentValue]: filterObject[currentValue]
-  //         }
-  //       : accumulator;
-  //   }, {});
-  // }
+  function validFilterOptions(filterObject) {
+    const validFilters = Object.keys(filterObject).reduce(function (
+      accumulator,
+      currentValue
+    ) {
+      return filterObject[currentValue] !== ''
+        ? {
+            ...accumulator,
+            [currentValue]: filterObject[currentValue]
+          }
+        : accumulator;
+    }, {});
+    console.log('🚀 ~ validFilterOptions ~ validFilters:', validFilters);
+    return validFilters;
+  }
 
   const handleHajjUmrahMode = (value) => {
     localStorage.setItem('__tour_package_filter_by_hajj__', value);
@@ -68,12 +70,14 @@ const ListPackage = () => {
 
   useEffect(() => {
     if (page && size && hajjUmrahPackage !== undefined) {
-      mutate({
-        pageNumber: page,
-        pageSize: size,
-        isHajjUmrah: hajjUmrahPackage,
-        ...getValues()
-      });
+      mutate(
+        validFilterOptions({
+          pageNumber: page,
+          pageSize: size,
+          isHajjUmrah: hajjUmrahPackage,
+          ...getValues()
+        })
+      );
     }
   }, [page, size, hajjUmrahPackage]);
 
