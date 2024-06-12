@@ -28,7 +28,7 @@ export const VisaOrderDetails = ({ data }) => {
 
   const { columnData: columns } = useTableColumn({ columnsData });
 
-  const orderHistoryData = generateOrderHistory(data?.body, !!data?.refund);
+  const orderHistoryData = generateOrderHistory(data, !!data?.refund);
 
   return (
     <div className="mx-4 position-relative">
@@ -71,9 +71,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className={`text-end my-0 pe-2 ${data?.refundSummary?.refundableAmount >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end my-0 pe-2 ${data?.refund?.refundableAmount >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.refundSummary?.refundableAmount}
+              {data?.refund?.refundableAmount}
             </p>
           )
         },
@@ -82,7 +82,7 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 text-start text-dark">
-              Booking ID {data?.tourDetails?.bookingId}
+              Booking ID {data?.body?.requestId}
             </p>
           ),
           amount: ''
@@ -129,9 +129,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className={`text-end my-0 pe-2 ${data?.refundSummary?.subTotal >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end my-0 pe-2 ${data?.refund?.subTotal >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.refundSummary?.subTotal}
+              {data?.refund?.subTotal}
             </p>
           )
         },
@@ -149,7 +149,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: (
             <span className="d-block ps-5 text-start">
-              {data?.refundSummary?.paymentMode}
+              {data?.refund?.paymentMode}
             </span>
           ),
           orderSummary: (
@@ -163,7 +163,7 @@ function generateOrderHistory(data, isRefund) {
             <p
               className="text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium bg-danger-light"
               style={{ marginRight: '16%' }}>
-              {data?.refundSummary?.refundAmount}
+              {data?.refund?.refundAmount}
             </p>
           )
         },
