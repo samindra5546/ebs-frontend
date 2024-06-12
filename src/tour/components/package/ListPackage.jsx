@@ -12,6 +12,7 @@ import TourPageTitle from '../common/TourPageTitle';
 
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
+  const [search, setSearch] = useState(false);
 
   const defaultValues = {
     packageName: '',
@@ -60,6 +61,7 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
+    setSearch((prev) => !prev);
     setPagination({
       pageNumber: 1,
       pageSize: size
@@ -77,7 +79,7 @@ const ListPackage = () => {
         })
       );
     }
-  }, [page, size, hajjUmrahPackage]);
+  }, [page, size, hajjUmrahPackage, search]);
 
   useEffect(() => {
     const isHajjMode = localStorage.getItem('__tour_package_filter_by_hajj__');
