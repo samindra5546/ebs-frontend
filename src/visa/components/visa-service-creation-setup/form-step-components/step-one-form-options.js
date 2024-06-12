@@ -29,7 +29,7 @@ export const schema = yup.object().shape({
   isActive: yup.boolean(),
 
   visaCountryId: yup
-    .number()
+    .object()
     .typeError('Select a Country')
     // .object()
     // .shape({
@@ -72,7 +72,8 @@ export const schema = yup.object().shape({
     .required('Processing time is required'),
   disclaimer: yup
     .string()
-    .max(100, 'Disclaimer cannot be larger than 100 character'),
+    .max(100, 'Disclaimer cannot be larger than 100 character')
+    .nullable(),
   salesChannel: yup.number().required('Sales channel is required'),
 
   visaFeePerPerson: yup
