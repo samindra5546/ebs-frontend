@@ -1,15 +1,26 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import Select from 'react-select';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import PushNotificationPermissionListForm from '../../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
+import useValidatedForm from './../../../common/hooks/useValidatedForm';
+import { convertToTitleCase } from './../../../visa/visa-utils/helperUtils';
+import useFlightCreate from './../../hooks/useFlightCreate';
 
 export default function PushNotificationPermission() {
   const [roleId, setRoleId] = useState('');
   const [pushNotificationTypeId, setPushNotificationTypeId] = useState('');
+
+  const notificationPermissionSchema = yup.object({
+    permissionList: yup.array().of(
+      yup.object().shape({
+        isActive: yup.boolean().required()
+      })
+    )
+  });
 
   const {
     control,
@@ -17,22 +28,21 @@ export default function PushNotificationPermission() {
     reset,
     setValue,
     formState: { isDirty }
-  } = useForm({
-    // defaultValues: {
-    //   permissionList: pushNotificationPermissionList
-    // }
-  });
-  const { data: { data: pushNotificatoinTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForPushNotificationTypes'
-  ]);
+  } = useValidatedForm(notificationPermissionSchema);
 
-  const { data: { data: roles = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForRoles'
-  ]);
+  const {
+    data: { data: pushNotificatoinTypes = [] } = {},
+    isLoading: pushNotificatoinTypesLoading
+  } = useQuery(['/api/CommonDropdown/DropdownForPushNotificationTypes']);
+
+  const { data: { data: roles = [] } = {}, isLoading: rolesLoading } = useQuery(
+    ['/api/CommonDropdown/DropdownForRoles']
+  );
 
   const {
     data: { data: pushNotificationPermissionList = [] } = {},
-    isLoading: pushNotificationPermissinListLoading
+    isLoading: pushNotificationPermissinListLoading,
+    refetch: pushNotificationPermissinListRefetch
   } = useQuery(
     [
       `/api/PushNotificationPermission/GetUserwisePushNotificationPermission?PushNotificationTypeId=${pushNotificationTypeId}&RoleId=${roleId}`
@@ -46,18 +56,26 @@ export default function PushNotificationPermission() {
     }
   );
 
-  console.log('dd: ', pushNotificationPermissionList);
-
-  const notificationPermissionSchema = yup.object({
-    // notificationPermissionList: yup.array().of({})
+  const {
+    mutate: mutatePushNotificationPermission,
+    isLoading: mutatePushNotificationPermissionLoading
+  } = useFlightCreate({
+    endpoint:
+      '/api/PushNotificationPermission/SaveUserwisePushNotificationPermission',
+    onSuccess: () => {
+      pushNotificationPermissinListRefetch();
+    }
   });
 
+  console.log('dd: ', pushNotificationPermissionList);
+
   function handleOnSubmit(data) {
-    console.log(data);
+    console.log(data?.permissionList?.permissionList);
+    mutatePushNotificationPermission(data?.permissionList);
   }
 
   function handleReset() {
-    reset();
+    reset({ permissionList: pushNotificationPermissionList });
   }
 
   return (
@@ -76,28 +94,25 @@ export default function PushNotificationPermission() {
           <div className="row">
             <div className="col-xl-3">
               <div className="form-group mb-3 row">
-                <label className="col-form-label" htmlFor="val-roleId">
+                <label
+                  className="col-form-label"
+                  htmlFor="push-notification-type-input">
                   Push Notification Type
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
-                  <select
-                    className="form-select"
-                    id="val-roleId"
-                    name="val-roleId"
-                    onChange={(e) => {
-                      setPushNotificationTypeId(e.target.value);
-                    }}
-                    value={pushNotificationTypeId}>
-                    <option value={''} hidden>
-                      Please select push notification type
-                    </option>
-                    {pushNotificatoinTypes?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name} - {id}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    inputId={'push-notification-type-input'}
+                    isLoading={pushNotificatoinTypesLoading}
+                    options={pushNotificatoinTypes}
+                    getOptionLabel={({ name, id } = {}) =>
+                      `${convertToTitleCase(name)} - ${id}`
+                    }
+                    getOptionValue={(option) => option?.id}
+                    classNamePrefix="select"
+                    placeholder={'--- Select ---'}
+                    onChange={(option) => setPushNotificationTypeId(option?.id)}
+                  />
                 </div>
               </div>
             </div>
@@ -109,23 +124,18 @@ export default function PushNotificationPermission() {
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
-                  <select
-                    className="form-select"
-                    id="val-roleId"
-                    name="val-roleId"
-                    onChange={(e) => {
-                      setRoleId(e.target.value);
-                    }}
-                    value={roleId}>
-                    <option value={''} hidden>
-                      Please select role
-                    </option>
-                    {roles?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    inputId={'val-roleId'}
+                    isLoading={rolesLoading}
+                    options={roles}
+                    getOptionLabel={(option) =>
+                      convertToTitleCase(option?.name)
+                    }
+                    getOptionValue={(option) => option?.id}
+                    classNamePrefix="select"
+                    placeholder={'--- Select ---'}
+                    onChange={(option) => setRoleId(option?.id)}
+                  />
                 </div>
               </div>
             </div>
@@ -148,13 +158,12 @@ export default function PushNotificationPermission() {
           ) : pushNotificationPermissionList &&
             pushNotificationPermissionList?.length ? (
             <form onSubmit={handleSubmit(handleOnSubmit)}>
-              {/* push notification form list */}
               <PushNotificationPermissionListForm control={control} />
 
               <div className="mt-3 text-center">
                 <SimpleFormActions
                   isSingleColumn
-                  // isLoading={mutateMenuPermissionLoading}
+                  isLoading={mutatePushNotificationPermissionLoading}
                   disableActions={!isDirty}
                   onFormReset={handleReset}
                 />

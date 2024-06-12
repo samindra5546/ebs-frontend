@@ -1,15 +1,35 @@
 import { Table } from 'react-bootstrap';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import CheckBoxInputController from '../../../../common/components/FormComponents/CheckBoxInputController';
 
 export default function PushNotificationPermissionListForm({ control }) {
-  const { fields } = useFieldArray({
+  const { fields, replace } = useFieldArray({
     control,
     name: 'permissionList',
     keyName: 'fieldId'
   });
 
-  console.log('fields: ', fields);
+  const allPermission = useWatch({
+    control,
+    name: 'permissionList'
+  });
+
+  const activePermission = allPermission?.filter(
+    (permission) => permission?.isActive
+  );
+
+  const isAllChecked = allPermission?.length === activePermission?.length;
+
+  function handleCheckBoxChange(value) {
+    const updatedPermissions = allPermission?.map((permission) => {
+      return {
+        ...permission,
+        isActive: value
+      };
+    });
+
+    replace(updatedPermissions);
+  }
 
   return (
     <Table responsive className="primary-table-bordered table-bordered">
@@ -31,9 +51,9 @@ export default function PushNotificationPermissionListForm({ control }) {
                 className="form-check-input border"
                 type="checkbox"
                 role="checkbox"
-                // defaultValue={isAllChecked}
-                // checked={isAllChecked}
-                // onChange={(e) => handleCheckBoxChange(e?.target?.checked)}
+                defaultValue={isAllChecked}
+                checked={isAllChecked}
+                onChange={(e) => handleCheckBoxChange(e?.target?.checked)}
               />
 
               <label
@@ -49,10 +69,10 @@ export default function PushNotificationPermissionListForm({ control }) {
       <tbody>
         {fields.map((permission, index) => {
           return (
-            <tr key={'fieldId'}>
+            <tr key={permission.fieldId}>
               <th className="text-center">{index + 1}</th>
               <td>{permission?.userName}</td>
-              <td>{permission?.userEmail}</td>
+              <td>{permission?.email}</td>
               <td>
                 <CheckBoxInputController
                   className="text-break"
