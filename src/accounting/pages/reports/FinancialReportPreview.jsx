@@ -16,7 +16,7 @@ import amountFormatter from '../../utils/other-text';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
-import processTransaction from './transactionHelper';
+import formatTransaction from './transactionHelper';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -73,9 +73,9 @@ const FinancialReportPreview = () => {
   const renderRows = (items, level = 0) => {
     return (
       items?.length > 0 &&
-      items?.map((item) => {
+      items?.map((item, ind) => {
         return (
-          <React.Fragment key={item.accountNo}>
+          <React.Fragment key={item.accountNo + ind}>
             <tr
               style={{
                 background: `${level === 0 ? '#e1e1e3' : 'none'} `
@@ -103,8 +103,8 @@ const FinancialReportPreview = () => {
                     )})`} */}
 
                 {(() => {
-                  const { amount, transactionType } = processTransaction(
-                    item.accountNo,
+                  const { amount, transactionType } = formatTransaction(
+                    item.accTypeId,
                     item?.parentAccountBalance
                   );
                   return `${amount} - ${transactionType}`;
@@ -121,9 +121,10 @@ const FinancialReportPreview = () => {
                   : `(${amountFormatter(
                       Math.abs(item?.preParentAccountBalance)
                     )})`} */}
+
                 {(() => {
-                  const { amount, transactionType } = processTransaction(
-                    item.accountNo,
+                  const { amount, transactionType } = formatTransaction(
+                    item.accTypeId,
                     item?.preParentAccountBalance
                   );
                   return `${amount} - ${transactionType}`;
@@ -172,13 +173,29 @@ const FinancialReportPreview = () => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'This Year':
-          obj?.parentAccountBalance > 0
-            ? amountFormatter(obj?.parentAccountBalance)
-            : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+          // obj?.parentAccountBalance > 0
+          //   ? amountFormatter(obj?.parentAccountBalance)
+          //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+
+          (() => {
+            const { amount } = formatTransaction(
+              obj?.accTypeId,
+              obj?.parentAccountBalance
+            );
+            return `${amount}`;
+          })(),
         'Last Year':
-          obj?.preParentAccountBalance > 0
-            ? amountFormatter(obj?.preParentAccountBalance)
-            : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+          // obj?.preParentAccountBalance > 0
+          //   ? amountFormatter(obj?.preParentAccountBalance)
+          //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+
+          (() => {
+            const { amount } = formatTransaction(
+              obj?.accTypeId,
+              obj?.preParentAccountBalance
+            );
+            return `${amount}`;
+          })()
       };
     };
     exportToExcel(
@@ -249,6 +266,7 @@ const FinancialReportPreview = () => {
         parentAccountBalance,
         preParentAccountBalance,
         isParent,
+        accTypeId,
         subTrees
       }) => {
         const currentRow = [
@@ -261,18 +279,34 @@ const FinancialReportPreview = () => {
           },
           {
             text:
-              parentAccountBalance > 0
-                ? amountFormatter(parentAccountBalance)
-                : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
+              // parentAccountBalance > 0
+              //   ? amountFormatter(parentAccountBalance)
+              //   : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
+
+              (() => {
+                const { amount } = formatTransaction(
+                  accTypeId,
+                  parentAccountBalance
+                );
+                return `${amount}`;
+              })(),
+
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
             text:
-              preParentAccountBalance > 0
-                ? amountFormatter(preParentAccountBalance)
-                : `(${amountFormatter(Math.abs(preParentAccountBalance))})`,
+              // preParentAccountBalance > 0
+              //   ? amountFormatter(preParentAccountBalance)
+              //   : `(${amountFormatter(Math.abs(preParentAccountBalance))})`,
+              (() => {
+                const { amount } = formatTransaction(
+                  accTypeId,
+                  preParentAccountBalance
+                );
+                return `${amount}`;
+              })(),
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -404,14 +438,6 @@ const FinancialReportPreview = () => {
       header: '',
       accessorKey: 'accNameNav'
     },
-    // {
-    //   header: 'Account Name',
-    //   accessorKey: 'accountName'
-    // },
-    // {
-    //   header: 'Account Number',
-    //   accessorKey: 'accountNo'
-    // },
     {
       header: 'Account Information',
       accessorKey: 'accountInfo',
@@ -424,22 +450,30 @@ const FinancialReportPreview = () => {
       id: 'drAmount',
       accessorKey: 'parentAccountBalance',
       header: () => `Amount(${transactionDate})`,
-      // enableColumnFilter: true
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0
-          ? amountFormatter(info.getValue())
-          : `(${amountFormatter(Math.abs(info.getValue()))})`
+      cell: (info) => {
+        const { accTypeId, parentAccountBalance } = info.row.original;
+        const { amount } = formatTransaction(accTypeId, parentAccountBalance);
+        return `${amount}`;
+      }
+      // info.getValue() > 0
+      //   ? amountFormatter(info.getValue())
+      //   : `(${amountFormatter(Math.abs(info.getValue()))})`
     },
     {
       id: 'crAmount',
       accessorKey: 'preParentAccountBalance',
       header: () => `Amount(${lastYearDate})`,
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0
-          ? amountFormatter(info.getValue())
-          : `(${amountFormatter(Math.abs(info.getValue()))})`
+      cell: (info) => {
+        const { accTypeId, preParentAccountBalance } = info.row.original;
+        const { amount } = formatTransaction(
+          accTypeId,
+          preParentAccountBalance
+        );
+        return `${amount}`;
+      }
+      // info.getValue() > 0
+      //   ? amountFormatter(info.getValue())
+      //   : `(${amountFormatter(Math.abs(info.getValue()))})`
     }
   ];
 
@@ -477,7 +511,7 @@ const FinancialReportPreview = () => {
           </CommonTooltip>
         </div>
 
-        <div ref={reportRef} className="bg-white rounded px-3 py-4">
+        {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -533,7 +567,7 @@ const FinancialReportPreview = () => {
               )}
             </tbody>
           </Table>
-        </div>
+        </div> */}
 
         <div className="bg-white rounded px-3 py-4">
           <Table className="table-hover table-responsive">
@@ -552,13 +586,8 @@ const FinancialReportPreview = () => {
           <ReportCustomTreeTable
             columns={columns}
             data={tableData}
-            // totalCr={totalCr}
-            // totalDr={totalDr}
             summaryText={
               queryParams?.reportType === 'BS' ? '' : 'Net Profit / Loss :'
-              // data?.data?.difference > 0
-              //   ? 'Net Profit :'
-              //   : 'Net Loss :'
             }
             totalDr={
               queryParams?.reportType === 'BS'
