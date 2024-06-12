@@ -60,11 +60,9 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
-    mutate({
+    setPagination({
       pageNumber: 1,
-      pageSize: size,
-      isHajjUmrah: hajjUmrahPackage,
-      ...values
+      pageSize: size
     });
   }
 
