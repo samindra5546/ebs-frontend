@@ -56,6 +56,14 @@ const AccReactSelectInputController = ({
               value={!value ? value : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
+              formatOptionLabel={(option) => (
+                <span
+                  style={{
+                    color: '#000000'
+                  }}>
+                  {option[labelKey]}
+                </span>
+              )}
             />
 
             {!hideErrorMessage && !!error && (
@@ -95,3 +103,4 @@ export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
 };
 
 export default AccReactSelectInputController;
+

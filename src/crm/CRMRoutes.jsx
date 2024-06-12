@@ -2,7 +2,7 @@ import { lazy } from '@loadable/component';
 
 // CRM action center
 const CRMLeadsCreateForm = lazy(
-  () => import('./components/CRMAllLeads/CRMLeadsCreateForm')
+  () => import('./pages/CRMSupportReports/CRMAllLeads/CRMLeadsCreateForm')
 );
 const CRMMyArchivedRequests = lazy(
   () =>
@@ -69,7 +69,7 @@ const CRMCustomerProfile = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
 );
 const CRMLeadsUpload = lazy(
-  () => import('./components/CRMAllLeads/CRMLeadsUpload')
+  () => import('./pages/CRMSupportReports/CRMAllLeads/CRMLeadsUpload')
 );
 
 const CRMRoutes = [

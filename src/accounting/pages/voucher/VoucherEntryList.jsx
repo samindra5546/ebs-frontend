@@ -25,6 +25,7 @@ import {
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { useUserContext } from '../../../context/UserProvider';
 import CommonModal from '../../components/common/CommonModal';
+import amountFormatter from '../../utils/other-text';
 
 const searchFields = [
   {
@@ -73,7 +74,12 @@ export default function VoucherEntryList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Narration', className: 'w-25', key: 'genParticular' },
-    { label: 'Amount', className: 'w-25', key: 'total' },
+    {
+      label: 'Amount',
+      className: 'w-25',
+      key: 'total',
+      render: (value) => amountFormatter(value)
+    },
     {
       label: (
         <Form.Check
@@ -141,7 +147,12 @@ export default function VoucherEntryList() {
       render: (value) => formatDatewithMonth(value)
     },
     { label: 'Narration', className: 'w-25', key: 'genParticular' },
-    { label: 'Amount', className: 'w-25', key: 'total' }
+    {
+      label: 'Amount',
+      className: 'w-25',
+      key: 'total',
+      render: (value) => amountFormatter(value)
+    }
   ];
 
   const [key, setKey] = useState('unpostedTab');
