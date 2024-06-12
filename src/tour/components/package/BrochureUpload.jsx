@@ -67,19 +67,27 @@ export const BrochureUpload = ({ control, path }) => {
           return (
             <div>
               <div
-                className="form-control fs-5 d-flex align-items-center justify-content-between text-truncate text-muted position-relative user-select-none"
+                className="form-control pe-0 fs-5 d-flex align-items-center justify-content-between text-truncate text-muted position-relative user-select-none bg-gray-100"
                 style={{
-                  backgroundColor: '#e9ecef',
-                  border: '1px solid #9568ff'
+                  backgroundColor: 'var(--rgba-primary-1)'
                 }}>
-                <span className="fs-6 user-select-none">
-                  {value ? processName(value) : 'Choose a File'}
-                </span>
+                <div className="w-100 flex-fill d-flex justify-content-between align-items-center">
+                  <span className="fs-6 user-select-none">
+                    {value ? processName(value) : 'Choose a File'}
+                  </span>
+                  {value && (
+                    <div
+                      className="material-icons text-primary"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => onChange('')}>
+                      close
+                    </div>
+                  )}
+                </div>
                 <div
                   {...getRootProps()}
                   role="button"
-                  className="bg-secondary text-white position-absolute px-3"
-                  style={{ top: 0, right: 0, bottom: 0 }}>
+                  className="bg-secondary text-white px-3">
                   <input {...getInputProps()} />
                   Browse
                 </div>
