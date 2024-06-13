@@ -117,16 +117,28 @@ export const LocationSetup = () => {
 
   const onSubmit = (data) => {
     const { pointsOfInterests = [], locationContents = [] } = data;
-    const poiImages = pointsOfInterests?.reduce((acc, item) => {
+
+    const filteredLocationContents = locationContents.filter(
+      (content) => content.position && content.path
+    );
+
+    const poiImages = pointsOfInterests.reduce((acc, item) => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
     }, []);
-    const locationImages = locationContents.map(
+
+    const locationImages = filteredLocationContents.map(
       (contentItem) => contentItem?.file
     );
+
     delete data.locationTagSorts;
 
-    const sanitizedJsonObject = removeFilePropertiesFromJSON(data);
+    const filteredObject = {
+      ...data,
+      locationContents: filteredLocationContents
+    };
+
+    const sanitizedJsonObject = removeFilePropertiesFromJSON(filteredObject);
 
     convertToFormData(poiImages, locationImages, sanitizedJsonObject).then(
       (converted) => {
@@ -299,7 +311,6 @@ export const LocationSetup = () => {
     }
   };
 
-
   useEffect(() => {
     if (state) {
       updateHandler(state);
@@ -320,8 +331,6 @@ export const LocationSetup = () => {
 
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
-
-   
 
     if (state ? state.pointsOfInterests.length === 0 : fields.length === 0) {
       append({
