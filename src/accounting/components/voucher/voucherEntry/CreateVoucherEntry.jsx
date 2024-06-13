@@ -39,6 +39,7 @@ import PreviewFiles from '../../ui/PreviewFiles';
 import { API as ReqAPI } from '../../../../requisition/api/endpoints';
 import AccDatePickerController from '../../common/AccDatePickerController';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import formatTransaction from '../../../pages/reports/transactionHelper';
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
@@ -530,25 +531,33 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       parseFloat(currentBalance || 0) +
       (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
 
-    if (currAccTypeId === 1 || currAccTypeId === 4) {
-      if (_currentBalance >= 0) {
-        return <span>C.B. : {_currentBalance ?? 0}</span>;
-      }
-      return (
-        <span className="text-danger">
-          C.B. : ({Math.abs(_currentBalance) ?? 0})
-        </span>
-      );
-    } else {
-      if (_currentBalance >= 0) {
-        return (
-          <span className="text-danger">
-            C.B. : {Math.abs(_currentBalance ?? 0)}
-          </span>
-        );
-      }
-      return <span>C.B. : ({Math.abs(_currentBalance ?? 0)})</span>;
-    }
+    const { amount } = formatTransaction(currAccTypeId, _currentBalance);
+
+    return amount.startsWith('(') ? (
+      <span className="text-danger">C.B. : {amount ?? 0 }</span>
+    ) : (
+      <span>C.B. : {amount ?? 0}</span>
+    );
+
+    // if (currAccTypeId === 1 || currAccTypeId === 4) {
+    //   if (_currentBalance >= 0) {
+    //     return <span>C.B. : {_currentBalance ?? 0}</span>;
+    //   }
+    //   return (
+    //     <span className="text-danger">
+    //       C.B. : ({Math.abs(_currentBalance) ?? 0})
+    //     </span>
+    //   );
+    // } else {
+    //   if (_currentBalance >= 0) {
+    //     return (
+    //       <span className="text-danger">
+    //         C.B. : {Math.abs(_currentBalance ?? 0)}
+    //       </span>
+    //     );
+    //   }
+    //   return <span>C.B. : ({Math.abs(_currentBalance ?? 0)})</span>;
+    // }
   }
 
   const getItemFromParentGlTable = (item) => {
