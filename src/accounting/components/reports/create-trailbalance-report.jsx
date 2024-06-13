@@ -9,7 +9,7 @@ import TrailBalanceReportSchema from '../centralconfiguration/validation/trailba
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import DatePickerController from '../common/DatePickerController';
+import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
@@ -157,7 +157,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                               <span className="text-danger">&nbsp;*</span>
                             </label>
                             <div className="col-lg-8">
-                              <DatePickerController
+                              <AccDatePickerController
                                 control={control}
                                 name={field?.name}
                                 dateOnly

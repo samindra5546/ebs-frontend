@@ -13,8 +13,8 @@ import { API } from '../../api/endpoints';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import DatePickerController from './DatePickerController';
-import formatDate from '../../utils/formatDate';
+import AccDatePickerController from './AccDatePickerController';
+// import formatDate from '../../utils/formatDate';
 
 const CommonFilterFields = ({
   fields,
@@ -93,7 +93,7 @@ const CommonFilterFields = ({
                         {field?.label}
                       </label>
                       <div className="col-lg-8">
-                        <DatePickerController
+                        <AccDatePickerController
                           control={control}
                           name={field?.name}
                           dateOnly
