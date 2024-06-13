@@ -26,6 +26,7 @@ import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler'
 import { useUserContext } from '../../../context/UserProvider';
 import CommonModal from '../../components/common/CommonModal';
 import amountFormatter from '../../utils/other-text';
+import formatDate from '../../utils/formatDate';
 
 const searchFields = [
   {
@@ -326,6 +327,14 @@ export default function VoucherEntryList() {
     }
   };
 
+  const getSearchValues = (data) => {
+    const searchQuery = {
+      ...data,
+      TransDate: formatDate(data?.TransDate),
+      ClearingDate: formatDate(data?.ClearingDate)
+    };
+    setSearchValues(searchQuery);
+  };
   return (
     <Fragment>
       <PageTitle
@@ -349,7 +358,7 @@ export default function VoucherEntryList() {
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 refetch={refetch}
               />
             )}

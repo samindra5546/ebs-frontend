@@ -8,7 +8,7 @@ import useGET from '../hooks/useGet';
 // import requisitionAPI from '../helpers/requisitionAPI';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
 import { getCurrentDate } from '../../utilities/dateFormatter';
-import DatePickerController from '../../accounting/components/common/DatePickerController';
+import AccDatePickerController from '../../accounting/components/common/AccDatePickerController';
 
 const RequisitionFilter = ({ setSearchValues }) => {
   // const [isLoading, setIsLoading] = useState(false);
@@ -309,7 +309,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
             </div>
             <div className="col-xl-8 mb-3">
               <div>
-                <DatePickerController
+                <AccDatePickerController
                   control={control}
                   name="RequiredDateFrom"
                   // onDateSelect={(data) => console.log(data)}
@@ -337,7 +337,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   name="RequiredDateTo"
                   control={control}
                 /> */}
-                <DatePickerController
+                <AccDatePickerController
                   control={control}
                   name="RequiredDateTo"
                   // onDateSelect={(data) => console.log(data)}
@@ -366,7 +366,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   name="CreatedDateFrom"
                   control={control}
                 /> */}
-                <DatePickerController
+                <AccDatePickerController
                   control={control}
                   name="CreatedDateFrom"
                   // onDateSelect={(data) => console.log(data)}
@@ -395,7 +395,7 @@ const RequisitionFilter = ({ setSearchValues }) => {
                   control={control}
                   minDate={new Date(watch('CreatedDateFrom'))}
                 /> */}
-                <DatePickerController
+                <AccDatePickerController
                   control={control}
                   name="CreatedDateTo"
                   // onDateSelect={(data) => console.log(data)}
