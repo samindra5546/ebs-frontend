@@ -5,14 +5,17 @@ import { DetailsTable } from './DetailsTable';
 
 export const OrderDetails = ({ data }) => {
   const columnsData = [
-    { key: 'productServices', header: () => <span>Product/Services</span> },
+    {
+      key: 'productServices',
+      header: () => <div className="">Product/Services</div>
+    },
     {
       key: 'secondColumn',
       header: () => <div style={{ width: '260px' }}>&nbsp;</div>
     },
     {
       key: 'orderSummary',
-      header: () => <span className="d-block text-start">Order Summary</span>
+      header: () => <div className="text-start">Order Summary</div>
     },
     {
       key: 'amount',
@@ -198,7 +201,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark invoice-order-details-title">
               {data?.packageName}
             </p>
           ),

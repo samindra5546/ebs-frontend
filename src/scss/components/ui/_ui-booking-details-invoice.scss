@@ -76,6 +76,16 @@ $invoice-font-weight-medium: 600;
       }
     }
 
+    .invoice-order-details-title {
+      max-width: 200px;
+    }
+
+    // @media screen and (max-width: 595px) {
+    //   .order-details-first-column {
+    //     width: 1000px;
+    //   }
+    // }
+
     // @media print {
     //   .invoice-thank-you-image {
     //     inset: auto auto auto auto;
