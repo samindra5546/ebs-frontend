@@ -168,6 +168,12 @@ const GroupFareBookings = () => {
       headerName: 'Total Service Amount'
     },
     {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
+    },
+    {
       field: 'paymentStatusName',
       headerName: 'Payment Status',
       renderCell: ({ value }) => convertToTitleCase(value)

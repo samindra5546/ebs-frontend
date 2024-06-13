@@ -54,6 +54,9 @@
 
     th,
     td {
+      text-wrap: wrap;
+      word-break: break-all;
+
       &:first-child {
         border-top-left-radius: $border-radius;
       }
