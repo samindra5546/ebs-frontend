@@ -48,8 +48,8 @@ export const VisaTypeSetupComponent = () => {
   const { mutate: visaTypeCreateMutate, isLoading: visaTypeLoading } =
     usePostMutation(`/visaTypes`, {
       onSuccess: (response) => {
-        setVisaTypeId(response?.data?.id);
-        setFormValues(response?.data);
+        setVisaTypeId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
       }
     });
 
@@ -57,8 +57,8 @@ export const VisaTypeSetupComponent = () => {
   const { mutate: visaTypeUpdateMutate, isLoading: visaTypeUpdateLoading } =
     usePutMutation(`/visaTypes`, {
       onSuccess: (response) => {
-        setVisaTypeId(response?.data?.id);
-        setFormValues(response?.data);
+        setVisaTypeId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
       }
     });
 
@@ -204,4 +204,3 @@ export const VisaTypeSetupComponent = () => {
     </Fragment>
   );
 };
-

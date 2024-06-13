@@ -219,18 +219,18 @@ export const BookingFormBody = ({
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        totalPackageSalesPriceAfterDiscount: Math.ceil(discountedTotal)
+        totalPackageSalesPriceAfterDiscount: discountedTotal
       }));
 
       if (totalPaidNumeric) {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: Math.ceil(discountedTotal - totalPaidNumeric)
+          totalDue: discountedTotal - totalPaidNumeric
         }));
       } else {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: Math.ceil(discountedTotal)
+          totalDue: discountedTotal
         }));
       }
     }
@@ -317,9 +317,9 @@ export const BookingFormBody = ({
           fetchedFormData?.perPersonCost &&
           parseFloat(fetchedFormData?.perPersonCost?.toFixed(2)),
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
-          ? Math.ceil(fetchedFormData?.packageNetPrice)
+          ? fetchedFormData?.packageNetPrice
           : null,
-        totalDue: Math.ceil(fetchedFormData?.totalDue),
+        totalDue: fetchedFormData?.totalDue,
         totalPaid: parseFloat(fetchedFormData?.totalPaid?.toFixed(2)) || 0
       }));
       setNonInputVariables((prev) => ({
@@ -1471,13 +1471,13 @@ export const BookingFormBody = ({
               <div className="col-md-12 col-lg-10 offset-lg-1 col-xl-9 offset-xl-2 d-flex flex-column align-items-end">
                 <div className="col-12">
                   <TourSmallTextDisplay
-                    name="perPersonCostPrice"
+                    // name="perPersonCostPrice"
                     label="Package Cost Price (Per Person) :"
                     value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     currency="BDT"
                     isRequired
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
 
                   <TourSmallInput
@@ -1535,14 +1535,14 @@ export const BookingFormBody = ({
                   </div>
 
                   <TourSmallTextDisplay
-                    name="packagePriceAfterDefaultMarkup"
+                    // name="packagePriceAfterDefaultMarkup"
                     label="Total Package Price After Default Markup :"
                     value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
                       2
                     )}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
 
                   <div className="form-group row mb-2">
@@ -1759,16 +1759,17 @@ export const BookingFormBody = ({
                   </div>
 
                   <TourSmallTextDisplay
+                    // name="totalPackageSalesPriceAfterDiscount"
                     label="Total Package Sales Price after discount :"
-                    name="totalPackageSalesPriceAfterDiscount"
                     value={numberFormat(
                       Number(
                         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                      )
+                      ),
+                      { method: 'NA' }
                     )}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
                 </div>
 
@@ -1776,25 +1777,40 @@ export const BookingFormBody = ({
 
                 <div className="col-12">
                   <TourSmallTextDisplay
-                    name="totalPaid"
+                    // name="totalPaid"
                     label="Total Paid :"
                     value={numberFormat(nonInputPaymentValues.totalPaid, {
-                      method: 'round'
+                      method: 'NA'
                     })}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
 
                   <TourSmallTextDisplay
-                    name="totalDue"
+                    // name="totalDue"
                     label="Total Due :"
                     value={numberFormat(nonInputPaymentValues.totalDue, {
-                      method: 'round'
+                      method: 'NA'
                     })}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
+                  />
+
+                  <TourSmallTextDisplay
+                    // name="totalDue"
+                    label="Gross Margin :"
+                    value={numberFormat(
+                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
+                        packageCostPrice,
+                      {
+                        method: 'NA'
+                      }
+                    )}
+                    currency="BDT"
+                    // register={register}
+                    // errors={errors}
                   />
                 </div>
 

@@ -18,10 +18,7 @@ const UserProvider = ({ children }) => {
     data: { data: authorizedMenus = [] } = {},
     isLoading: authorizedMenusLoading
   } = useQuery(
-    [
-      `/api/RoleWiseMenu/GetRoleWiseMenuPermission/${userData?.roleId}`,
-      userData?.roleId
-    ],
+    [`/api/RoleWiseMenu/GetRoleWiseMenuPermission`, userData?.roleId],
 
     {
       enabled: !!userData?.roleId

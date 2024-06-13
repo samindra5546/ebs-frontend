@@ -349,15 +349,16 @@ export const PackageTag = () => {
                     </div>
                     <div className="col-lg-3 offset-1 d-flex flex-column justify-content-center">
                       <div
-                        style={{ border: '1px solid #9568FF' }}
-                        className=" px-2 card m-0 d-flex align-items-center justify-content-center">
+                        className="border border-primary px-2 card m-0 d-flex align-items-center justify-content-center">
                         <button
                           type="button"
                           style={{
                             background: colorcode,
                             color: textColorCode,
                             padding: '0.6rem 1.5rem',
-                            borderRadius: '20px'
+                            borderRadius: '20px',
+                            maxWidth: '100%',
+                           
                           }}>
                           {tagName || 'Preview'}
                         </button>

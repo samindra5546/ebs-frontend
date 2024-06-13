@@ -6,14 +6,14 @@ import PackageImageTable from './PackageImageTable';
 
 const ItineraryItem = ({
   control,
+  register,
   setValue,
   watch,
   totalDays,
   itineraryElements,
   index,
   remove,
-  fieldsLength,
-  isLoadingContent
+  fieldsLength
 }) => {
   useEffect(() => {
     if (!itineraryElements?.length) return;
@@ -115,16 +115,10 @@ const ItineraryItem = ({
         />
       </div>
       <div className="mt-4 relative">
-        {isLoadingContent && (
-          <div
-            className="absolute top-1 left-0 w-100 h-100 text-white"
-            style={{ background: 'rgba(0,0,0,0.4)' }}>
-            Loading...
-          </div>
-        )}
         <PackageImageTable
           name={`itineraries.${index}.itineraryContents`}
           control={control}
+          register={register}
           setValue={setValue}
           watch={watch}
           packageContent={{}}

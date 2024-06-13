@@ -60,14 +60,13 @@ export const useGetQuery = (
   queryParam = {}
 ) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return queryDefault;
-
+  // if (!ctx.baseURL || !ctx.server) return queryDefault;
   return useQuery(
     Array.isArray(queryKey)
-      ? [...queryKey, apiEndPoint]
-      : [queryKey, apiEndPoint],
+      ? [...queryKey, apiEndPoint, ctx?.baseURL]
+      : [queryKey, apiEndPoint, ctx?.baseURL],
     async () => {
-      const { data } = await ctx.server.get(apiEndPoint, {
+      const { data = {} } = await ctx.server.get(apiEndPoint, {
         params: queryParam
       });
       return data;
