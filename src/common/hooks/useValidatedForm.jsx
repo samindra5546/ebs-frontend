@@ -1,16 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
-const useValidatedForm = (
-  validationSchema,
-  defaultValues = {},
-  values = {}
-) => {
+const useValidatedForm = (validationSchema, defaultValues = {}) => {
   return useForm({
     mode: 'all',
     resolver: yupResolver(validationSchema),
-    defaultValues,
-    values
+    defaultValues
   });
 };
 

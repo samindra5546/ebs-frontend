@@ -1,12 +1,13 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import PushNotificationPermissionListForm from '../../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useValidatedForm from './../../../common/hooks/useValidatedForm';
 import { convertToTitleCase } from './../../../visa/visa-utils/helperUtils';
 import useFlightCreate from './../../hooks/useFlightCreate';
 
@@ -17,6 +18,12 @@ export default function PushNotificationPermission() {
   const notificationPermissionSchema = yup.object({
     permissionList: yup.array().of(
       yup.object().shape({
+        pushNotificationPermissionId: yup.number().notRequired(),
+        pushNotificationTypeId: yup.number().notRequired(),
+        roleId: yup.number().notRequired(),
+        userId: yup.number().notRequired(),
+        userName: yup.string().notRequired(),
+        email: yup.string().notRequired(),
         isActive: yup.boolean().required()
       })
     )
@@ -60,15 +67,15 @@ export default function PushNotificationPermission() {
     handleSubmit,
     reset,
     formState: { isDirty }
-  } = useValidatedForm(
-    notificationPermissionSchema,
-    {
+  } = useForm({
+    resolver: yupResolver(notificationPermissionSchema),
+    defaultValues: {
       permissionList: pushNotificationPermissionList
     },
-    {
+    values: {
       permissionList: pushNotificationPermissionList
     }
-  );
+  });
 
   function handleOnSubmit(data) {
     mutatePushNotificationPermission(data?.permissionList);
