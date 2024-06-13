@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import {
@@ -130,7 +130,7 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, reset, watch, setValue } = useForm({
+  const { control, reset, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
@@ -138,12 +138,12 @@ const BookingInfoUpdateForm = ({
     }
   });
 
-  const airportCode = watch('airportCode');
+  const airportCode = useWatch({ name: 'airportCode', control });
 
   useQuery(
     [`/api/AirportMapping/AirportMappingGetByCode?code=${airportCode}`],
     {
-      enabled: !bookingInfo?.bookingStatus,
+      enabled: !bookingInfo?.bookingStatus && !!airportCode,
       onSuccess: ({ data }) => {
         setValue('totalSupplierCost', data?.supplierCost);
         setValue('totalSellingPrice', data?.sellingPrice);
@@ -204,7 +204,14 @@ const BookingInfoUpdateForm = ({
                 onFormSubmit={onFormSubmit}
               />
               <hr />
-              <BookingInfo control={control} onFormSubmit={onFormSubmit} />
+              <BookingInfo
+                control={control}
+                setValue={setValue}
+                currentAssigneeId={bookingInfo?.assigneeId}
+                currentAirportCode={bookingInfo?.airportCode}
+                airportCode={airportCode}
+                onFormSubmit={onFormSubmit}
+              />
               <hr />
               <PaymentDetails control={control} onFormSubmit={onFormSubmit} />
               <hr />
