@@ -8,14 +8,15 @@ import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import TableDataLoader from '../../components/common/TableDataLoader';
-import TableNoDataFound from '../../components/common/TableNoDataFound';
+// import TableNoDataFound from '../../components/common/TableNoDataFound';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-
+import amountFormatter from '../../utils/other-text';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
+import formatTransaction from './transactionHelper';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -32,11 +33,6 @@ pdfMake.fonts = {
     bold: 'poppinsBold'
   }
 };
-
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
 
 const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -77,9 +73,9 @@ const FinancialReportPreview = () => {
   const renderRows = (items, level = 0) => {
     return (
       items?.length > 0 &&
-      items?.map((item) => {
+      items?.map((item, ind) => {
         return (
-          <React.Fragment key={item.accountNo}>
+          <React.Fragment key={item.accountNo + ind}>
             <tr
               style={{
                 background: `${level === 0 ? '#e1e1e3' : 'none'} `
@@ -100,11 +96,19 @@ const FinancialReportPreview = () => {
                 className={`p-2 text-end ${
                   item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
-                {item?.parentAccountBalance > 0
-                  ? formatter.format(item?.parentAccountBalance)
-                  : `(${formatter.format(
+                {/* {item?.parentAccountBalance > 0
+                  ? amountFormatter(item?.parentAccountBalance)
+                  : `(${amountFormatter(
                       Math.abs(item?.parentAccountBalance)
-                    )})`}
+                    )})`} */}
+
+                {(() => {
+                  const { amount, transactionType } = formatTransaction(
+                    item.accTypeId,
+                    item?.parentAccountBalance
+                  );
+                  return `${amount} - ${transactionType}`;
+                })()}
               </td>
 
               {/* pre-parent amount */}
@@ -112,11 +116,19 @@ const FinancialReportPreview = () => {
                 className={`p-2 text-end ${
                   item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
-                {item?.preParentAccountBalance > 0
-                  ? formatter.format(item?.preParentAccountBalance)
-                  : `(${formatter.format(
+                {/* {item?.preParentAccountBalance > 0
+                  ? amountFormatter(item?.preParentAccountBalance)
+                  : `(${amountFormatter(
                       Math.abs(item?.preParentAccountBalance)
-                    )})`}
+                    )})`} */}
+
+                {(() => {
+                  const { amount, transactionType } = formatTransaction(
+                    item.accTypeId,
+                    item?.preParentAccountBalance
+                  );
+                  return `${amount} - ${transactionType}`;
+                })()}
               </td>
             </tr>
             {item.subTrees && renderRows(item.subTrees, level + 1)}
@@ -161,13 +173,29 @@ const FinancialReportPreview = () => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'This Year':
-          obj?.parentAccountBalance > 0
-            ? formatter.format(obj?.parentAccountBalance)
-            : `(${formatter.format(Math.abs(obj?.parentAccountBalance))})`,
+          // obj?.parentAccountBalance > 0
+          //   ? amountFormatter(obj?.parentAccountBalance)
+          //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+
+          (() => {
+            const { amount } = formatTransaction(
+              obj?.accTypeId,
+              obj?.parentAccountBalance
+            );
+            return `${amount}`;
+          })(),
         'Last Year':
-          obj?.preParentAccountBalance > 0
-            ? formatter.format(obj?.preParentAccountBalance)
-            : `(${formatter.format(Math.abs(obj?.preParentAccountBalance))})`
+          // obj?.preParentAccountBalance > 0
+          //   ? amountFormatter(obj?.preParentAccountBalance)
+          //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+
+          (() => {
+            const { amount } = formatTransaction(
+              obj?.accTypeId,
+              obj?.preParentAccountBalance
+            );
+            return `${amount}`;
+          })()
       };
     };
     exportToExcel(
@@ -219,12 +247,12 @@ const FinancialReportPreview = () => {
   //       accountInfo: accountName ? `${accountName} (${accountNo})` : '',
   //       pAmount:
   //         parentAccountBalance > 0
-  //           ? formatter.format(parentAccountBalance)
-  //           : `(${formatter.format(Math.abs(parentAccountBalance))})`,
+  //           ? amountFormatter(parentAccountBalance)
+  //           : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
   //       preAmount:
   //         preParentAccountBalance > 0
-  //           ? formatter.format(preParentAccountBalance)
-  //           : `(${formatter.format(Math.abs(preParentAccountBalance))})`
+  //           ? amountFormatter(preParentAccountBalance)
+  //           : `(${amountFormatter(Math.abs(preParentAccountBalance))})`
   //     })
   //   );
 
@@ -238,6 +266,7 @@ const FinancialReportPreview = () => {
         parentAccountBalance,
         preParentAccountBalance,
         isParent,
+        accTypeId,
         subTrees
       }) => {
         const currentRow = [
@@ -250,18 +279,34 @@ const FinancialReportPreview = () => {
           },
           {
             text:
-              parentAccountBalance > 0
-                ? formatter.format(parentAccountBalance)
-                : `(${formatter.format(Math.abs(parentAccountBalance))})`,
+              // parentAccountBalance > 0
+              //   ? amountFormatter(parentAccountBalance)
+              //   : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
+
+              (() => {
+                const { amount } = formatTransaction(
+                  accTypeId,
+                  parentAccountBalance
+                );
+                return `${amount}`;
+              })(),
+
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
             text:
-              preParentAccountBalance > 0
-                ? formatter.format(preParentAccountBalance)
-                : `(${formatter.format(Math.abs(preParentAccountBalance))})`,
+              // preParentAccountBalance > 0
+              //   ? amountFormatter(preParentAccountBalance)
+              //   : `(${amountFormatter(Math.abs(preParentAccountBalance))})`,
+              (() => {
+                const { amount } = formatTransaction(
+                  accTypeId,
+                  preParentAccountBalance
+                );
+                return `${amount}`;
+              })(),
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -298,8 +343,8 @@ const FinancialReportPreview = () => {
       {
         text: `${
           data?.data?.presentDifference > 0
-            ? formatter.format(data?.data?.presentDifference ?? 0)
-            : `(${formatter.format(
+            ? amountFormatter(data?.data?.presentDifference ?? 0)
+            : `(${amountFormatter(
                 Math.abs(data?.data?.presentDifference ?? 0)
               )})`
         }`,
@@ -309,8 +354,8 @@ const FinancialReportPreview = () => {
       {
         text: `${
           data?.data?.pastDifference > 0
-            ? formatter.format(data?.data?.pastDifference ?? 0)
-            : `(${formatter.format(Math.abs(data?.data?.pastDifference) ?? 0)})`
+            ? amountFormatter(data?.data?.pastDifference ?? 0)
+            : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
         }`,
         alignment: 'right',
         bold: true
@@ -393,14 +438,6 @@ const FinancialReportPreview = () => {
       header: '',
       accessorKey: 'accNameNav'
     },
-    // {
-    //   header: 'Account Name',
-    //   accessorKey: 'accountName'
-    // },
-    // {
-    //   header: 'Account Number',
-    //   accessorKey: 'accountNo'
-    // },
     {
       header: 'Account Information',
       accessorKey: 'accountInfo',
@@ -413,22 +450,30 @@ const FinancialReportPreview = () => {
       id: 'drAmount',
       accessorKey: 'parentAccountBalance',
       header: () => `Amount(${transactionDate})`,
-      // enableColumnFilter: true
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0
-          ? formatter.format(info.getValue())
-          : `(${formatter.format(Math.abs(info.getValue()))})`
+      cell: (info) => {
+        const { accTypeId, parentAccountBalance } = info.row.original;
+        const { amount } = formatTransaction(accTypeId, parentAccountBalance);
+        return `${amount}`;
+      }
+      // info.getValue() > 0
+      //   ? amountFormatter(info.getValue())
+      //   : `(${amountFormatter(Math.abs(info.getValue()))})`
     },
     {
       id: 'crAmount',
       accessorKey: 'preParentAccountBalance',
       header: () => `Amount(${lastYearDate})`,
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0
-          ? formatter.format(info.getValue())
-          : `(${formatter.format(Math.abs(info.getValue()))})`
+      cell: (info) => {
+        const { accTypeId, preParentAccountBalance } = info.row.original;
+        const { amount } = formatTransaction(
+          accTypeId,
+          preParentAccountBalance
+        );
+        return `${amount}`;
+      }
+      // info.getValue() > 0
+      //   ? amountFormatter(info.getValue())
+      //   : `(${amountFormatter(Math.abs(info.getValue()))})`
     }
   ];
 
@@ -506,15 +551,15 @@ const FinancialReportPreview = () => {
                   </td>
                   <td colSpan={1} className="p-2 text-end fw-bold">
                     {data?.data?.presentDifference > 0
-                      ? formatter.format(data?.data?.presentDifference ?? 0)
-                      : `(${formatter.format(
+                      ? amountFormatter(data?.data?.presentDifference ?? 0)
+                      : `(${amountFormatter(
                           Math.abs(data?.data?.presentDifference ?? 0)
                         )})`}
                   </td>
                   <td colSpan={2} className="p-2 text-end fw-bold">
                     {data?.data?.pastDifference > 0
-                      ? formatter.format(data?.data?.pastDifference ?? 0)
-                      : `(${formatter.format(
+                      ? amountFormatter(data?.data?.pastDifference ?? 0)
+                      : `(${amountFormatter(
                           Math.abs(data?.data?.pastDifference) ?? 0
                         )})`}
                   </td>
@@ -541,20 +586,15 @@ const FinancialReportPreview = () => {
           <ReportCustomTreeTable
             columns={columns}
             data={tableData}
-            // totalCr={totalCr}
-            // totalDr={totalDr}
             summaryText={
               queryParams?.reportType === 'BS' ? '' : 'Net Profit / Loss :'
-              // data?.data?.difference > 0
-              //   ? 'Net Profit :'
-              //   : 'Net Loss :'
             }
             totalDr={
               queryParams?.reportType === 'BS'
                 ? ''
                 : data?.data?.presentDifference > 0
-                  ? formatter.format(data?.data?.presentDifference ?? 0)
-                  : `(${formatter.format(
+                  ? amountFormatter(data?.data?.presentDifference ?? 0)
+                  : `(${amountFormatter(
                       Math.abs(data?.data?.presentDifference ?? 0)
                     )})`
             }
@@ -562,8 +602,8 @@ const FinancialReportPreview = () => {
               queryParams?.reportType === 'BS'
                 ? ''
                 : data?.data?.pastDifference > 0
-                  ? formatter.format(data?.data?.pastDifference ?? 0)
-                  : `(${formatter.format(
+                  ? amountFormatter(data?.data?.pastDifference ?? 0)
+                  : `(${amountFormatter(
                       Math.abs(data?.data?.pastDifference) ?? 0
                     )})`
             }

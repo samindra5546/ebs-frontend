@@ -54,10 +54,10 @@ const OrderForTicketReIssue = ({
             </td>
           </tr>
 
-          <tr>
+          <tr className={`${orderDetails?.charge === 0 ? 'd-none' : ''}`}>
             <td></td>
             <td></td>
-            <td>Charge</td>
+            <td className="fw-bold">Other Charge</td>
             <td className="text-end pe-5">
               {orderDetails?.charge?.toLocaleString('en-IN')}
             </td>

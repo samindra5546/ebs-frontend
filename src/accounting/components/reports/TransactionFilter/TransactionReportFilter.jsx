@@ -9,7 +9,9 @@ import AccReactSelectInputController from '../../common/FormController/AccReactS
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-import CommonInputFields from '../../common/CommonInputFields';
+// import CommonInputFields from '../../common/CommonInputFields';
+import DatePickerController from '../../common/DatePickerController';
+import formatDate from '../../../utils/formatDate';
 
 const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
@@ -103,8 +105,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
 
   //   onSubmit
   const onSubmit = (data) => {
+    const searchData = {
+      ...data,
+      FromDate: formatDate(data.FromDate),
+      ToDate: formatDate(data.ToDate)
+    };
+
     isEnabled(true);
-    const searchQuery = Object.entries(data)
+    const searchQuery = Object.entries(searchData)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
@@ -270,7 +278,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -278,7 +286,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 name={'FromDate'}
                 // maxDate={new Date()}
               />
-            </div>
+            </div> */}
+            <DatePickerController
+              control={control}
+              name="FromDate"
+              dateOnly
+              canEdit
+              max={new Date()}
+            />
           </div>
         </div>
         {/* To Date*/}
@@ -289,7 +304,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -298,7 +313,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 // maxDate={new Date()}
                 minDate={new Date(watch('FromDate'))}
               />
-            </div>
+            </div> */}
+            <DatePickerController
+              control={control}
+              name="ToDate"
+              dateOnly
+              canEdit
+              min={new Date(watch('FromDate'))}
+            />
           </div>
         </div>
         {/* Date Filter */}

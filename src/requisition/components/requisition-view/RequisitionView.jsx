@@ -14,6 +14,7 @@ import formatDate from '../../../accounting/utils/formatDate';
 import { BsFiletypePdf } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import styles from './itemDescription.module.css';
+import amountFormatter from '../../../accounting/utils/other-text';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -503,9 +504,11 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(
-                              `requisitionDetails.${index}.unitPrice`
-                            )?.toFixed(2)}
+                            {amountFormatter(
+                              getValues(
+                                `requisitionDetails.${index}.unitPrice`
+                              )?.toFixed(2)
+                            )}
                           </div>
                         </td>
 
@@ -532,9 +535,11 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(
-                              `requisitionDetails.${index}.amount`
-                            )?.toFixed(2)}
+                            {amountFormatter(
+                              getValues(
+                                `requisitionDetails.${index}.amount`
+                              )?.toFixed(2)
+                            )}
                           </div>
                         </td>
 
@@ -572,11 +577,11 @@ function RequisitionView({
                     <td>
                       <CommonInputFields
                         errors={errors}
-                        type={'number'}
+                        type={'text'}
                         name={`totalAmount`}
                         control={control}
                         disabled={true}
-                        value={getTotalAmount()?.toFixed(2)}
+                        value={amountFormatter(getTotalAmount()?.toFixed(2))}
                       />
                     </td>
 

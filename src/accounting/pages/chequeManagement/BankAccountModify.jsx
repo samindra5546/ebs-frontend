@@ -174,7 +174,9 @@ const BankAccountModify = () => {
                         <label
                           className="col-lg-4 col-form-label mb-3"
                           htmlFor="val-bankAccountTypeId">
-                          <span style={{paddingRight: '10px'}}>Account Type</span>
+                          <span style={{ paddingRight: '10px' }}>
+                            Account Type
+                          </span>
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">

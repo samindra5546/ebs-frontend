@@ -9,7 +9,7 @@ import useIsSearching from '../../accounting/hooks/useIsSearching';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 import { useUserContext } from '../../context/UserProvider';
 import { API } from '../api/endpoints';
-import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
+// import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
 import RequisitionReportsTable from './RequisitionReportsTable';
 import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
 
@@ -17,6 +17,7 @@ import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import { getCurrentDate } from '../../utilities/dateFormatter';
+import formatDate from '../../accounting/utils/formatDate';
 
 pdfMake.fonts = {
   poppins: {
@@ -36,10 +37,8 @@ const RequisitionReports = () => {
     CreatedDateTo: getCurrentDate(new Date())
   });
   const [searchStatus, setSearchStatus] = useState({});
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [searchPage, setSearchPage] = useState(1);
-
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
@@ -63,18 +62,13 @@ const RequisitionReports = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const {
-    data: allRequisitionData,
-    isLoading: loadingRequisionData,
-    refetch
-  } = useGET({
+  const { data: allRequisitionData, isLoading: loadingRequisionData } = useGET({
     apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      isSearching || searchStatus?.statusCode ? searchPage : pageNo
-    }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
+      // isSearching || searchStatus?.statusCode ? searchPage : page
+      page
+    }&PageSize=${size}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues
   });
-
-  const { page, size, setPage, setSize } = useAccUrlPagination();
 
   const downloadMultiplePdf = (isSinglePagePerReport) => {
     pdfMake
@@ -92,6 +86,17 @@ const RequisitionReports = () => {
     // console.log();
   };
 
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      RequiredDateFrom: formatDate(data?.RequiredDateFrom),
+      RequiredDateTo: formatDate(data?.RequiredDateTo),
+      CreatedDateTo: formatDate(data?.CreatedDateTo),
+      CreatedDateFrom: formatDate(data?.CreatedDateFrom)
+    };
+    setSearchValues(queryData);
+  };
+
   return (
     <>
       <PageTitle
@@ -106,7 +111,7 @@ const RequisitionReports = () => {
               <h4 className="card-title">Requisition Reports</h4>
             </div>
             <div className="card-body">
-              <RequisitionFilter setSearchValues={setSearchValues} />
+              <RequisitionFilter setSearchValues={getSearchValues} />
             </div>
           </div>
         </div>

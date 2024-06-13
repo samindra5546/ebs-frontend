@@ -1,10 +1,9 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
-
-const REQUISITION_BASE_URL__FALLBACK = 'http://192.168.61.26:5301';
+import { PROD_REQUISITION_BASE_URL } from '../../constants/prodVariables';
 
 export const REQUISITION_BASE_URL =
-  import.meta.env.VITE_REQUISITION_BASE_URL ?? REQUISITION_BASE_URL__FALLBACK;
+  import.meta.env.VITE_REQUISITION_BASE_URL ?? PROD_REQUISITION_BASE_URL;
 
 const requisitionAPI = axios.create({ baseURL: REQUISITION_BASE_URL });
 
