@@ -9,7 +9,7 @@ import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
 import { FORM_TEXTS } from './../../utils/formText';
-import DatePickerController from '../common/DatePickerController';
+import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 
 const CreateLedgerReport = ({ fields }) => {
@@ -184,7 +184,7 @@ const CreateLedgerReport = ({ fields }) => {
                                 <span className="text-danger">&nbsp;*</span>
                               </label>
                               <div className="col-lg-8">
-                                <DatePickerController
+                                <AccDatePickerController
                                   control={control}
                                   name={field?.name}
                                   // onDateSelect={(data) =>

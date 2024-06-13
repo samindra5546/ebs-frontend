@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 
-const DatePickerController = ({
+const AccDatePickerController = ({
   name = '',
   control = {},
   defaultValue = null,
@@ -228,5 +228,5 @@ const handleDateDisable = (min, max, date, weekEnds) => {
 // };
 //#endregion
 
-export default DatePickerController;
+export default AccDatePickerController;
 
