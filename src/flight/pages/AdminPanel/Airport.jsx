@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
@@ -17,6 +17,7 @@ import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const Airport = () => {
   const [airportId, setAirportId] = useState('');
+  const [countryId, setCountryId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   // airport List Query
@@ -52,15 +53,18 @@ const Airport = () => {
     }
   );
 
-  // get all cities
-  const { data: { data: allCities = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCities'
-  ]);
-
-  // get all cities
+  // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
     '/api/Country/DropdownForCountries'
   ]);
+
+  // get all cities
+  const { data: { data: allCities = [] } = {} } = useQuery(
+    [`/api/Airport/DropdownForCitiesByCountryId/${countryId}`],
+    {
+      enabled: !!countryId
+    }
+  );
 
   //airport create schema
   const citiesData = allCities.map((city) => city?.id);
@@ -83,22 +87,32 @@ const Airport = () => {
           /^[a-zA-Z0-9]+$/,
           'Airport Code should not contain special characters'
         ),
-      cityId: yup
-        .mixed()
-        .oneOf(citiesData ?? [], 'Choose a City')
-        .required(),
       countryId: yup
         .mixed()
         .oneOf(countriesData ?? [], 'Choose a Country')
+        .required(),
+      cityId: yup
+        .mixed()
+        .oneOf(citiesData ?? [], 'Choose a City')
         .required()
     })
     .required();
 
   // airport submit form
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
     mode: 'all',
     resolver: yupResolver(airport_schema)
   });
+
+  const country_id = watch('countryId');
+
+  useEffect(() => {
+    if (country_id) {
+      setCountryId(country_id);
+    } else {
+      setCountryId('');
+    }
+  }, [country_id]);
 
   // Post Mutation
   const { mutate: airportPostMutation, isLoading: airportPostLoading } =
@@ -155,12 +169,12 @@ const Airport = () => {
       required: true
     },
     {
-      name: 'cityId',
-      label: 'City',
+      name: 'countryId',
+      label: 'Country',
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: allCities
+        options: allCountries
       }
     },
     {
@@ -169,12 +183,12 @@ const Airport = () => {
       required: true
     },
     {
-      name: 'countryId',
-      label: 'Country',
+      name: 'cityId',
+      label: 'City',
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: allCountries
+        options: allCities
       }
     },
     {
