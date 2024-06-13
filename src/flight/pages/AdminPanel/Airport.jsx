@@ -17,8 +17,45 @@ import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const Airport = () => {
   const [airportId, setAirportId] = useState('');
-  const [countryId, setCountryId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+
+  //airport create schema
+  const airport_schema = yup
+    .object({
+      name: yup
+        .string()
+        .required('Airport Name is required')
+        .max(200, 'Airport Name should not be more than 200 characters')
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          'Airport Name should not contain special characters or numbers'
+        ),
+      code: yup
+        .string()
+        .required('Airport Code is required')
+        .max(50, 'Airport Code should not be more than 50 characters')
+        .matches(
+          /^[a-zA-Z0-9]+$/,
+          'Airport Code should not contain special characters'
+        ),
+      countryId: yup
+        .number()
+        .typeError('Please select a Country')
+        .required('Please select a Country'),
+      cityId: yup
+        .number()
+        .typeError('Please select a City')
+        .required('Please select a City')
+    })
+    .required();
+
+  // airport submit form
+  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(airport_schema)
+  });
+
+  const countryId = watch('countryId');
 
   // airport List Query
   const {
@@ -40,9 +77,8 @@ const Airport = () => {
   );
 
   // get single airport
-  const { refetch: singleRefetch } = useQuery(
-    [`/api/Airport/Get/${airportId}`, airportId],
-    {
+  const { data: { data: singleAirport = {} } = {}, refetch: singleRefetch } =
+    useQuery([`/api/Airport/Get/${airportId}`, airportId], {
       enabled: !!airportId,
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
@@ -50,8 +86,13 @@ const Airport = () => {
       onError: ({ response }) => {
         toast.error(response?.data?.message);
       }
+    });
+
+  useEffect(() => {
+    if (singleAirport.countryId !== countryId) {
+      setValue('cityId', null);
     }
-  );
+  }, [countryId]);
 
   // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
@@ -65,54 +106,6 @@ const Airport = () => {
       enabled: !!countryId
     }
   );
-
-  //airport create schema
-  const citiesData = allCities.map((city) => city?.id);
-  const countriesData = allCountries.map((country) => country?.id);
-  const airport_schema = yup
-    .object({
-      name: yup
-        .string()
-        .required('Airport Name is required')
-        .max(200, 'Airport Name should not be more than 200 characters')
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Airport Name should not contain special characters or numbers'
-        ),
-      code: yup
-        .string()
-        .required('Airport Code is required')
-        .max(50, 'Airport Code should not be more than 50 characters')
-        .matches(
-          /^[a-zA-Z0-9]+$/,
-          'Airport Code should not contain special characters'
-        ),
-      countryId: yup
-        .mixed()
-        .oneOf(countriesData ?? [], 'Choose a Country')
-        .required(),
-      cityId: yup
-        .mixed()
-        .oneOf(citiesData ?? [], 'Choose a City')
-        .required()
-    })
-    .required();
-
-  // airport submit form
-  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(airport_schema)
-  });
-
-  const country_id = watch('countryId');
-
-  useEffect(() => {
-    if (country_id) {
-      setCountryId(country_id);
-    } else {
-      setCountryId('');
-    }
-  }, [country_id]);
 
   // Post Mutation
   const { mutate: airportPostMutation, isLoading: airportPostLoading } =
@@ -146,6 +139,7 @@ const Airport = () => {
   };
 
   const setFormValue = (airport) => {
+    reset();
     inputFields.forEach(({ name }) => {
       setValue(name, airport[name]);
     });
