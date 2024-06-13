@@ -23,7 +23,9 @@ const ListPackage = () => {
     location: '',
     tourDirection: '',
     packageMode: '',
-    tourMode: ''
+    tourMode: '',
+    categoryId: '',
+    salesChannel: ''
   };
   const { control, handleSubmit, reset, getValues } = useHookForm({
     defaultValues,
@@ -33,7 +35,9 @@ const ListPackage = () => {
       location: yup.string().notRequired(),
       tourDirection: yup.string().notRequired(),
       packageMode: yup.string().notRequired(),
-      tourMode: yup.string().notRequired()
+      tourMode: yup.string().notRequired(),
+      categoryId: yup.string().notRequired(),
+      salesChannel: yup.string().notRequired()
     })
   });
 
