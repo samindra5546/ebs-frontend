@@ -25,7 +25,7 @@ import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import useGET from '../../hooks/useGet';
-import DatePickerController from '../../../accounting/components/common/DatePickerController';
+import AccDatePickerController from '../../../accounting/components/common/AccDatePickerController';
 
 const headings = [
   {
@@ -506,7 +506,7 @@ export default function RequisitionCreateOrUpdate({
                       </label>
 
                       <div className="col-lg-8">
-                        <DatePickerController
+                        <AccDatePickerController
                           control={control}
                           name={formField?.name}
                           dateOnly

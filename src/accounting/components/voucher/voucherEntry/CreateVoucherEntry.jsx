@@ -37,7 +37,7 @@ import AccReactSelectInputController from '../../common/FormController/AccReactS
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
 import { API as ReqAPI } from '../../../../requisition/api/endpoints';
-import DatePickerController from '../../common/DatePickerController';
+import AccDatePickerController from '../../common/AccDatePickerController';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 
 // main component
@@ -1697,7 +1697,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       </span>
                                     </label>
                                     <div className="col-lg-8">
-                                      <DatePickerController
+                                      <AccDatePickerController
                                         control={control}
                                         name={field?.name}
                                         // onDateSelect={(data) => console.log(data)}
@@ -1766,7 +1766,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           </label>
 
                           <div className="col-lg-8">
-                            <DatePickerController
+                            <AccDatePickerController
                               control={control}
                               name={field?.name}
                               // onDateSelect={(data) => console.log(data)}
@@ -1820,7 +1820,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <DatePickerController
+                          <AccDatePickerController
                             control={control}
                             name="validFrom"
                             onDateSelect={(data) => console.log(data)}
