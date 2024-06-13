@@ -5,6 +5,7 @@ import { Dropdown } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import { useUserContext } from '../../../context/UserProvider';
+import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
 import {
   clearLocalStorage,
   getAccessToken,
@@ -37,6 +38,7 @@ const ProfileMenu = () => {
     });
 
     clearLocalStorage();
+    removeFirebaseServiceWorker();
     queryClient.resetQueries();
     navigate('/login', { state: null });
   };

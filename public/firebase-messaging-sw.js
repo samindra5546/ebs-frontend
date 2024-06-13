@@ -1,12 +1,12 @@
 /* global firebase */
-self.importScripts(
+self?.importScripts(
   'https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js'
 );
-self.importScripts(
+self?.importScripts(
   'https://www.gstatic.com/firebasejs/10.11.1/firebase-messaging-compat.js'
 );
 
-self.addEventListener('notificationclick', (event) => {
+self?.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event?.notification?.data?.FCM_MSG?.data || {};
   const targetUrl = `/?pnType=${data?.pushNotificationType}&pnBid=${data?.bookingId}`;
@@ -22,5 +22,5 @@ const defaultConfig = {
 };
 
 // Initialize Firebase app
-firebase.initializeApp(defaultConfig);
-firebase.messaging();
+firebase?.initializeApp(defaultConfig);
+firebase?.messaging();

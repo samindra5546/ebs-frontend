@@ -1,5 +1,4 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
@@ -46,15 +45,6 @@ const initialState = {
 };
 //#endregion
 
-//#region Notification Server Client
-const notificationServer = axios.create({
-  baseURL: import.meta.env.VITE_NOTIFICATION_SERVER_BASE_URL,
-  headers: {
-    'X-Api-Key': import.meta.env.VITE_NOTIFICATION_SERVER_KEY
-  }
-});
-//#endregion
-
 const NotificationToggle = () => {
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
   const [hasPermission, setHasPermission] = useState(false);
@@ -87,12 +77,10 @@ const NotificationToggle = () => {
       getFirebaseToken()
         .then((firebaseToken) => {
           if (firebaseToken && userData?.id) {
-            notificationServer
-              .post('/api/PushNotification/SubscribeUserDeviceToken', {
-                deviceToken: firebaseToken,
-                userRoleId: userData?.roleId,
+            flightAPI
+              .post('/api/FcmDeviceMapping/Sync', {
                 userId: userData?.id,
-                isAdminUser: true
+                deviceToken: firebaseToken
               })
               .then(() => {
                 setIsSubscribed(true);
@@ -102,7 +90,7 @@ const NotificationToggle = () => {
         })
         .catch((err) => console.error('Firebase token error: ', err));
     }
-  }, [hasPermission, userData?.id, userData?.roleId]);
+  }, [hasPermission, userData?.id]);
 
   useEffect(() => {
     if (isSubscribed) {
@@ -189,7 +177,7 @@ const NotificationToggle = () => {
 
     if (actionPath) handleNavigation(actionPath);
 
-    if (!data?.readBy && !data?.readTime) {
+    if (!data?.readTime) {
       await handleNotificationRead(data?.id);
     }
   };
