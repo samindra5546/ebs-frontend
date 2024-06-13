@@ -102,7 +102,9 @@ export const BookingFormBody = ({
     discountType,
     travelerInformation,
     defaultMarkupType,
-    currentMarkupType
+    currentMarkupType,
+    bookingDate,
+    journeyDate
   ] = useWatch({
     control,
     name: [
@@ -115,7 +117,9 @@ export const BookingFormBody = ({
       'discountType',
       'travelerInformation',
       'defaultMarkupType',
-      'currentMarkupType'
+      'currentMarkupType',
+      'bookingDate',
+      'journeyDate'
     ]
   });
 
@@ -789,6 +793,13 @@ export const BookingFormBody = ({
       (fetchedFormData?.inquiryType === 1 && fetchedFormData?.bookingNumber)
     );
   };
+
+  useEffect(() => {
+    if (bookingDate && journeyDate) {
+      trigger('journeyDate');
+      trigger('bookingDate');
+    }
+  }, [bookingDate, journeyDate]);
 
   return (
     <form onSubmit={onSubmit} noValidate>
