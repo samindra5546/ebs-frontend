@@ -23,14 +23,6 @@ export default function PushNotificationPermission() {
   });
 
   const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { isDirty }
-  } = useValidatedForm(notificationPermissionSchema);
-
-  const {
     data: { data: pushNotificatoinTypes = [] } = {},
     isLoading: pushNotificatoinTypesLoading
   } = useQuery(['/api/CommonDropdown/DropdownForPushNotificationTypes']);
@@ -48,11 +40,7 @@ export default function PushNotificationPermission() {
       `/api/PushNotificationPermission/GetUserwisePushNotificationPermission?PushNotificationTypeId=${pushNotificationTypeId}&RoleId=${roleId}`
     ],
     {
-      enabled: !!roleId && !!pushNotificationTypeId,
-      onSuccess: ({ data }) => {
-        console.log('data: ', data);
-        setValue('permissionList', data);
-      }
+      enabled: !!roleId && !!pushNotificationTypeId
     }
   );
 
@@ -67,10 +55,22 @@ export default function PushNotificationPermission() {
     }
   });
 
-  console.log('dd: ', pushNotificationPermissionList);
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isDirty }
+  } = useValidatedForm(
+    notificationPermissionSchema,
+    {
+      permissionList: pushNotificationPermissionList
+    },
+    {
+      permissionList: pushNotificationPermissionList
+    }
+  );
 
   function handleOnSubmit(data) {
-    console.log(data?.permissionList?.permissionList);
     mutatePushNotificationPermission(data?.permissionList);
   }
 
@@ -81,8 +81,8 @@ export default function PushNotificationPermission() {
   return (
     <div>
       <PageTitle
-        activeMenu={'Menu Action Permission'}
-        motherMenu={'Role Management'}
+        activeMenu={'Push Notification Permission'}
+        motherMenu={'Notification'}
       />
 
       {/* select options */}
