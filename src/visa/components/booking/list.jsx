@@ -46,7 +46,8 @@ const VisaBookingList = () => {
   const advanceSearchSchema = yup
     .object({
       fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
+      toDate: yup.string().optional().nullable(),
+      customerName: yup.mixed().optional().nullable()
     })
     .test({
       test: function (values, schema) {
@@ -54,7 +55,7 @@ const VisaBookingList = () => {
           return (
             value !== null &&
             value !== undefined &&
-            Array.isArray(value) &&
+            (Array.isArray(value) || typeof value == 'object') &&
             value.length !== 0
           );
         });
@@ -114,7 +115,8 @@ const VisaBookingList = () => {
 
   const [queries, setQueries] = useState({
     pageNumber: page,
-    pageSize: size
+    pageSize: size,
+    isAdvancedSearch: false
   });
 
   const navigate = useNavigate();
@@ -252,7 +254,7 @@ const VisaBookingList = () => {
       formData.isBookingDate = true;
     }
     setQueries(() => {
-      mutate(formData);
+      mutate({ ...formData, isAdvancedSearch: true });
 
       return formData;
     });
@@ -263,7 +265,7 @@ const VisaBookingList = () => {
   const handleReset = () => {
     reset();
     setQueries(() => {
-      const data = { pageNumber: 1, pageSize: 10 };
+      const data = { pageNumber: 1, pageSize: 10, isAdvancedSearch: false };
       mutate(data);
       return data;
     });
@@ -360,6 +362,24 @@ const VisaBookingList = () => {
                     label="Visa Booking Status"
                     options={bookingStatuses?.map((option) => ({
                       displayName: option.name,
+                      id: option.value
+                    }))}
+                    inlineLabel={false}
+                    isMultiSelect
+                    conditions={{
+                      getOptionLabel: (option) => option?.displayName,
+                      getOptionValue: (option) => option?.id,
+                      isClearable: true
+                    }}
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <CustomSelect
+                    control={control}
+                    name="paymentStatus"
+                    label="Payment Status"
+                    options={paymentStatuses?.map((option) => ({
+                      displayName: option.label,
                       id: option.value
                     }))}
                     inlineLabel={false}
@@ -503,55 +523,11 @@ const VisaBookingList = () => {
                   )}
                 </div>
 
-                <div className="col-lg-6">
-                  <CustomSelect
-                    control={control}
-                    name="paymentStatus"
-                    label="Payment Status"
-                    options={paymentStatuses?.map((option) => ({
-                      displayName: option.label,
-                      id: option.value
-                    }))}
-                    inlineLabel={false}
-                    isMultiSelect
-                    conditions={{
-                      getOptionLabel: (option) => option?.displayName,
-                      getOptionValue: (option) => option?.id,
-                      isClearable: true
-                    }}
-                  />
-                </div>
-
-                {/* <div className="col-lg-6">
-                  <FormLabel title="Date Range" />
-                  <div className="row">
-                    <div className="col-lg-6">
-                      <CustomDatePicker
-                        control={control}
-                        name="fromDate"
-                        type="date"
-                        dateOnly
-                        hideLabel
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomDatePicker
-                        control={control}
-                        name="toDate"
-                        type="date"
-                        hideLabel
-                        dateOnly
-                      />
-                    </div>
-                    {errors?.date && (
-                      <div className="col-lg-6 mt-2">
-                        <p className="text-danger m-0">
-                          {errors?.date?.message}
-                        </p>
-                      </div>
-                    )}
+                {errors?.search && (
+                  <div className="col-lg-6 mt-2">
+                    <p className="text-danger m-0">{errors?.search?.message}</p>
                   </div>
-                </div> */}
+                )}
               </div>
             </form>
           </Modal.Body>

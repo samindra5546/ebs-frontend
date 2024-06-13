@@ -119,7 +119,7 @@ const BookedPackageListComponent = () => {
     `tourBookings/location/dropDown`,
     {
       enabled: isSearchModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
+      select: (res) => res.map((item) => ({ label: item?.name, value: item?.id }))
     },
     { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
   );

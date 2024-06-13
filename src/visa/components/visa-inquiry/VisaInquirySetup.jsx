@@ -81,7 +81,19 @@ export const VisaInquirySetup = () => {
         .required('Mobile number is required')
         .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       requestDate: yup.string().required('Request Date is required'),
-      journeyDate: yup.string().required('Journey Date is required'),
+      journeyDate: yup
+        .string()
+        .required('Journey Date is required')
+        .test(
+          'is-greater',
+          'Journey Date cannot be earlier than Request Date',
+          function (value) {
+            const { requestDate } = this.parent;
+            return (
+              !requestDate || !value || new Date(value) >= new Date(requestDate)
+            );
+          }
+        ),
       noOfTravellers: yup
         .number()
         .required('No of Travellers is required')

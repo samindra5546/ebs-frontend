@@ -16,6 +16,26 @@ export const validateEmail = (message = 'Invalid email address') => {
     });
 };
 
+export const validateAmount = (min = 1, max = 10) => {
+  return yup
+    .number()
+    .transform((p, o) => (o === '' ? null : Number(o)))
+    .nullable(true)
+    .test(
+      'max-and-min',
+      `Min ${min} digit, Max ${max} digits, after Decimal point 2 digits.`,
+      (value) => {
+        if (value) {
+          const regex = new RegExp(
+            `^(?=.*\\d)\\d{${min},${max}}(\\.\\d{1,2})?$`
+          );
+          return regex.test(value.toString());
+        }
+        return true;
+      }
+    );
+};
+
 export const validateDate = () => {
   return yup.date().notRequired();
   // .transform((current) => {

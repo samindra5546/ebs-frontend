@@ -11,7 +11,7 @@ import StepTwo from '../../components/package/StepTwo';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import TourPageTitle from '../common/TourPageTitle';
 
-const COLOR_CODE = '#362465';
+const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
     status: true,
@@ -54,13 +54,6 @@ const CreateOrEditPackage = () => {
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
-  const [loadingContent, setLoadingContent] = useState({
-    stepOne: {
-      brochure: false,
-      images: false
-    },
-    stepThree: false
-  });
   const [runtimeBackup, setRuntimeBackup] = useState({
     stepTwo: null,
     stepThree: null,
@@ -192,6 +185,7 @@ const CreateOrEditPackage = () => {
                 itineraryElementId: item?.itineraryElement?.id,
                 itineraryContents: item?.itineraryContents?.map((item) => ({
                   ...item,
+                  isActive: true,
                   file: item?.path
                 }))
               };
@@ -291,7 +285,6 @@ const CreateOrEditPackage = () => {
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      loadingContent={loadingContent}
       isEditMode={!!packageId}
     />,
     <StepTwo
@@ -311,7 +304,6 @@ const CreateOrEditPackage = () => {
       formData={formData.stepThree}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      loadingContent={loadingContent}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
     />,
