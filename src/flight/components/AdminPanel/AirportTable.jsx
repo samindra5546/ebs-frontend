@@ -5,7 +5,6 @@ import { deleteConfirmation } from '../../helpers/swalConfirmations';
 import useFlightDelete from '../../hooks/useFlightDelete';
 import CustomTable from '../Common/TableComponents/CustomTable';
 import TablePagination from '../Common/TableComponents/TablePagination';
-import Loader from '../SharedLayouts/Loader';
 
 const AirportTable = ({
   data,
@@ -90,7 +89,7 @@ const AirportTable = ({
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>
-          {deleteLoading && airportId === row?.id ? (
+          {/* {deleteLoading && airportId === row?.id ? (
             <Loader />
           ) : (
             <button
@@ -101,7 +100,7 @@ const AirportTable = ({
               }}>
               <i className="fa fa-trash"></i>
             </button>
-          )}
+          )} */}
         </div>
       )
     }
