@@ -109,6 +109,25 @@ const B2CServiceTable = ({
     },
 
     {
+      headerName: 'Active Featured Icon',
+      field: 'activeFeaturedIconPath',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt="Active Featured Icon"
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+
+    {
       field: 'isFeatured',
       headerName: 'Featured',
       bodyClasses: 'text-center ',
