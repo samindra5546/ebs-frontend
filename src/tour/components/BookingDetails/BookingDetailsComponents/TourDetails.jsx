@@ -55,8 +55,8 @@ function SecondColumn({ data }) {
       <div className="mt-3">
         <div className="row gap-3">
           <div className="col-3">
-            <p className="my-0 invoice-fw-medium text-nowrap">Duration</p>
-            <p className="my-0 invoice-fw-medium text-nowrap">
+            <p className="my-0 invoice-fw-medium">Duration</p>
+            <p className="my-0 invoice-fw-medium lh-base">
               Number of Travelers
             </p>
           </div>
