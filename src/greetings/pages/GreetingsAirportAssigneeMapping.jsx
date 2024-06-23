@@ -50,7 +50,7 @@ export default function GreetingsAirportAssigneeMapping() {
   const {
     data: { data: airportOptions = [] } = {},
     isLoading: airportOptionsLoading
-  } = useQuery(['/api/Common/DropdownForAirports']);
+  } = useQuery(['/api/Common/GetDropdownForMappedAirports']);
 
   const {
     data: { data: assigneeOption = [] } = {},
