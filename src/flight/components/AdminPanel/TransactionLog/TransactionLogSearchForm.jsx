@@ -64,6 +64,9 @@ const TransactionLogSearchForm = ({
           name: convertToTitleCase(type)
         }))
       }
+    },
+    {
+      name: 'logKey'
     }
   ];
 
