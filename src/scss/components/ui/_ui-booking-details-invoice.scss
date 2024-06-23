@@ -63,7 +63,6 @@ $invoice-font-weight-medium: 600;
     margin-top: 1rem;
   }
   .customer-details {
-    // margin-top: 2rem;
     margin-bottom: 2.5rem;
 
     .invoice-thank-you-image {
@@ -78,6 +77,16 @@ $invoice-font-weight-medium: 600;
 
     .invoice-order-details-title {
       max-width: 200px;
+    }
+
+    .invoice-card-column-wrapper {
+      padding: 1rem 3rem;
+    }
+
+    @media print {
+      .invoice-card-column-wrapper {
+        padding: 1rem 2rem;
+      }
     }
 
     // @media screen and (max-width: 595px) {
@@ -126,7 +135,6 @@ $invoice-font-weight-medium: 600;
   }
 
   .booking-info {
-    // font-size: 0.9rem;
     margin: 1rem 0rem;
     .info-container {
       line-height: 0;
@@ -182,7 +190,6 @@ $invoice-font-weight-medium: 600;
   .ticket-card-container {
     border: 2px solid $gray-400;
     border-radius: 5px;
-    // padding: 10px;
 
     .invoice-table-label {
       padding-top: 4.5rem;
@@ -208,7 +215,6 @@ $invoice-font-weight-medium: 600;
           rgba(255, 255, 255, 0) 0%
         );
         background-position: right;
-        // background-size: 1.5px 10px;
         background-size: 1px 10px;
         background-repeat: repeat-y;
       }
@@ -330,8 +336,15 @@ $invoice-font-weight-medium: 600;
       }
 
       // This media query is only for screen resize
-      // It has no effect on the pdf download
+      // It has no effect on the pdf download (using the download button)
       @media screen and (max-width: 1200px) {
+        .order-details-second-column {
+          width: 100px;
+        }
+      }
+
+      // Only intended, and works for printing (using the print button)
+      @media print {
         .order-details-second-column {
           width: 100px;
         }

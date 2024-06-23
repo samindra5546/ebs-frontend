@@ -11,13 +11,7 @@ export const OrderDetails = ({ data }) => {
     },
     {
       key: 'secondColumn',
-      header: () => (
-        <div
-          // style={{ width: '260px' }}
-          className="order-details-second-column">
-          &nbsp;
-        </div>
-      )
+      header: () => <div className="order-details-second-column">&nbsp;</div>
     },
     {
       key: 'orderSummary',

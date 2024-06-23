@@ -30,10 +30,14 @@ export const DetailsCard = ({
         <div className="border border-2 border-light rounded-3 bg-white mt-1">
           <div className="row">
             <div className="border-right-dashed" style={{ width: '25.2%' }}>
-              <div className="px-5 py-3">{firstColumnContent}</div>
+              <div className="invoice-card-column-wrapper">
+                {firstColumnContent}
+              </div>
             </div>
             <div className="col">
-              <div className="px-5 py-3">{secondColumnContent}</div>
+              <div className="invoice-card-column-wrapper">
+                {secondColumnContent}
+              </div>
             </div>
           </div>
         </div>
