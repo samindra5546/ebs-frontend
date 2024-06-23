@@ -7,10 +7,15 @@ self?.importScripts(
 );
 
 self?.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const data = event?.notification?.data?.FCM_MSG?.data || {};
-  const targetUrl = `/?pnType=${data?.pushNotificationType}&pnBid=${data?.bookingId}`;
-  event.waitUntil(self.clients.openWindow(targetUrl));
+  try {
+    event?.notification?.close();
+    const notificationData = event?.notification?.data?.FCM_MSG?.data || {};
+    const notificationDataAsParams = new URLSearchParams(notificationData);
+    const targetUrl = `/?pnAction=pnBgClick&${notificationDataAsParams.toString()}`;
+    event?.waitUntil(self?.clients?.openWindow(targetUrl));
+  } catch (error) {
+    console.error('Error handling notification click:', error);
+  }
 });
 
 // "Default" Firebase configuration (prevents errors)

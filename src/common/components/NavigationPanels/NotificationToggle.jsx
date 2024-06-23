@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useCallback, useEffect, useReducer, useState } from 'react';
+import React, { useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -54,17 +54,60 @@ const NotificationToggle = () => {
   const { userData } = useUserContext();
   const navigate = useNavigate();
 
-  const handleNotificationRouting = useCallback(
-    (type, bookingId) => {
-      if (!type || !bookingId) {
-        navigate('/');
-        return;
-      }
-      const actionPath = getNotificationActionPath(type, bookingId);
-      navigate(actionPath);
-    },
-    [navigate]
+  const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
+    pushNotificationReducer,
+    initialState
   );
+
+  const { refetch: refetchUnreadNotifications } = useQuery(
+    ['push-notification-for-popover'],
+    () =>
+      flightAPI(
+        '/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10'
+      ),
+    {
+      onSuccess: ({ data }) => {
+        dispatch({ type: SET_INITIAL_NOTIFICATIONS, payload: data });
+      }
+    }
+  );
+
+  const { mutateAsync: readNotificationMutationAsync } = useMutation(
+    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
+    {
+      onSuccess: () => {
+        refetchUnreadNotifications();
+      }
+    }
+  );
+
+  const handleViewAllNavigation = () => {
+    setShowNotificationPanel(false);
+    navigate('/push-notification');
+  };
+
+  const handleNavigation = (path) => {
+    setShowNotificationPanel(false);
+    if (path) navigate(path);
+  };
+
+  const handleNotificationRead = async (id) => {
+    if (!id) return;
+    await readNotificationMutationAsync({ id });
+  };
+
+  const handleNotificationOnClick = async (data) => {
+    if (!data || !data?.id) return;
+
+    handleNavigation(
+      getNotificationActionPath(data?.pushNotificationType, data?.bookingId) |
+        '/'
+    );
+
+    if (!data?.readTime) {
+      handleNotificationRead(data?.id);
+    }
+  };
 
   useEffect(() => {
     Notification.requestPermission().then((permission) => {
@@ -111,87 +154,27 @@ const NotificationToggle = () => {
             <small>{payload?.data?.message}</small>
           </div>,
           {
-            onClick: () =>
-              handleNotificationRouting(
-                payload?.data?.pushNotificationType,
-                payload?.data?.bookingId
-              )
+            onClick: () => handleNotificationOnClick(payload?.data)
           }
         );
       });
     }
   }, [isSubscribed]);
 
-  const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
-    pushNotificationReducer,
-    initialState
-  );
-
-  const { refetch: refetchUnreadNotifications } = useQuery(
-    ['push-notification-for-popover'],
-    () =>
-      flightAPI(
-        '/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10'
-      ),
-    {
-      onSuccess: ({ data }) => {
-        dispatch({ type: SET_INITIAL_NOTIFICATIONS, payload: data });
-      }
-    }
-  );
-
-  const { mutateAsync: readNotificationMutationAsync } = useMutation(
-    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
-    {
-      onSuccess: () => {
-        refetchUnreadNotifications();
-      }
-    }
-  );
-
-  const handleViewAllNavigation = () => {
-    setShowNotificationPanel(false);
-    navigate('/push-notification');
-  };
-
-  const handleNavigation = (path) => {
-    if (!path) return;
-
-    navigate(path);
-    setShowNotificationPanel(false);
-  };
-
-  const handleNotificationRead = async (id) => {
-    if (!id) return;
-
-    await readNotificationMutationAsync({ id });
-  };
-
-  const handleNotificationOnClick = async (data) => {
-    if (!data) return;
-
-    const actionPath = getNotificationActionPath(
-      data?.pushNotificationType,
-      data?.bookingId
-    );
-
-    if (actionPath) handleNavigation(actionPath);
-
-    if (!data?.readTime) {
-      await handleNotificationRead(data?.id);
-    }
-  };
-
   useEffect(() => {
     if (pathname !== '/') return;
-    const params = new URLSearchParams(search);
-    const notificationType = params.get('pnType');
-    const bookingId = params.get('pnBid');
+    const notificationDataAsParams = new URLSearchParams(search);
+    const isBackgroundNotificationClick =
+      notificationDataAsParams.get('pnAction') === 'pnBgClick';
 
-    if (notificationType && bookingId) {
-      handleNotificationRouting(notificationType, bookingId);
+    if (isBackgroundNotificationClick) {
+      const notificationData = Object.fromEntries(
+        notificationDataAsParams.entries()
+      );
+
+      handleNotificationOnClick(notificationData);
     }
-  }, [search, pathname, handleNotificationRouting]);
+  }, [search, pathname]);
 
   return (
     <Dropdown
@@ -217,6 +200,7 @@ const NotificationToggle = () => {
             <p>
               You have <strong>{unreadCount}</strong> unread messages
             </p>
+
             {!hasPermission && (
               <small className="text-warning">
                 To enable push notifications, please{' '}
