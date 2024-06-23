@@ -128,7 +128,7 @@ const GreetingsAirportMapping = () => {
       field: 'airportName'
     },
     {
-      field: 'code',
+      field: 'airportCode',
       headerName: 'Airport Code'
     },
     {
@@ -286,4 +286,3 @@ const GreetingsAirportMapping = () => {
 };
 
 export default GreetingsAirportMapping;
-

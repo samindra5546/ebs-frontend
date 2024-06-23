@@ -88,7 +88,7 @@ const GroupFareSupplier = () => {
       name: 'SupplierCode'
     },
     {
-      name: 'SupplierType',
+      name: 'SupplierTypeId',
       controller: SelectInputController,
       inputProps: {
         options: supplierTypeOptions
