@@ -31,7 +31,6 @@ const firebaseConfig = {
 export const firebaseApp = initializeApp(firebaseConfig);
 
 // Initialize Firebase Cloud Messaging and get a reference to the service
-export const firebaseMessaging = getMessaging(firebaseApp);
 const serviceWorkerScope = '/firebase-push-notification-scope';
 
 export const getOrRegisterServiceWorker = async () => {
@@ -55,6 +54,8 @@ export const getFirebaseToken = async () => {
   while (!serviceWorkerRegistration?.active)
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
+  const firebaseMessaging = getMessaging(firebaseApp);
+
   return getToken(firebaseMessaging, {
     vapidKey: firebaseVapidKey,
     serviceWorkerRegistration
@@ -67,6 +68,7 @@ export const removeFirebaseServiceWorker = async () => {
       const registrations = await navigator.serviceWorker.getRegistrations();
       if (registrations?.length < 1) return;
 
+      const firebaseMessaging = getMessaging(firebaseApp);
       deleteToken(firebaseMessaging);
       for (let registration of registrations) {
         await registration.unregister();
@@ -80,5 +82,6 @@ export const removeFirebaseServiceWorker = async () => {
 };
 
 export const registerOnMessageCallback = (callbackFn = () => {}) => {
+  const firebaseMessaging = getMessaging(firebaseApp);
   onMessage(firebaseMessaging, callbackFn);
 };

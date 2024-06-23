@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
@@ -104,6 +104,14 @@ const B2CService = () => {
   let b2cServiceCodeData = b2cServiceCode?.map((item = {}) => `${item?.id}`);
   let platformTypeData = platformTypes?.map((item = {}) => `${item?.id}`);
 
+  function isRequiredActiveFeatureIcon(value, schema) {
+    {
+      return parseInt(value?.[0]) === 1
+        ? schema.required('Active Feature Image Icon is required')
+        : schema.notRequired();
+    }
+  }
+
   const b2c_service_schema = yup
     .object({
       name: yup
@@ -184,6 +192,34 @@ const B2CService = () => {
         } else {
           return yup.string().required('This is required field');
         }
+      }),
+      activeFeaturedIconImage: yup.lazy((value) => {
+        if (value && typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
+            .when('platformType', (value, schema) =>
+              isRequiredActiveFeatureIcon(value, schema)
+            );
+        } else {
+          return yup
+            .string()
+            .when('platformType', (value, schema) =>
+              isRequiredActiveFeatureIcon(value, schema)
+            );
+        }
       })
     })
     .required();
@@ -227,6 +263,10 @@ const B2CService = () => {
       featuredIconImage:
         typeof data.featuredIconImage === 'object'
           ? data.featuredIconImage
+          : null,
+      activeFeaturedIconImage:
+        typeof data.activeFeaturedIconImage === 'object'
+          ? data.activeFeaturedIconImage
           : null
     };
 
@@ -249,6 +289,7 @@ const B2CService = () => {
     setValue('bannerImage', `${data.bannerPath}`);
     setValue('iconImage', `${data.iconPath}`);
     setValue('featuredIconImage', `${data.featuredIconPath}`);
+    setValue('activeFeaturedIconImage', `${data?.activeFeaturedIconPath}`);
     setValue('description', data.description);
     setFocus('name');
     window.scrollTo({
@@ -256,6 +297,11 @@ const B2CService = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const selectedPlatformType = useWatch({
+    name: 'platformType',
+    control
+  });
 
   const formInputs = [
     {
@@ -312,6 +358,15 @@ const B2CService = () => {
       name: 'featuredIconImage',
       label: 'Featured Icon',
       required: true,
+      controller: ImageInputController,
+      inputProps: {
+        recommendation: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`
+      }
+    },
+    {
+      name: 'activeFeaturedIconImage',
+      label: 'Active Featured Icon',
+      required: parseInt(selectedPlatformType) === 1 ? true : false,
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`
