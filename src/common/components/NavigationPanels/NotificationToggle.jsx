@@ -3,9 +3,14 @@ import React, { useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
 import { useUserContext } from '../../../context/UserProvider';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import {
+  getFirebaseToken,
+  registerOnMessageCallback
+} from '../../../utilities/firebaseFcm';
 import NotificationItem from './NotificationItem';
 
 //#region Push Notification Reducer Logic
@@ -110,66 +115,66 @@ const NotificationToggle = () => {
     });
   }, []);
 
-  // useEffect(() => {
-  //   if (hasPermission) {
-  //     getFirebaseToken()
-  //       .then((firebaseToken) => {
-  //         if (firebaseToken && userData?.id) {
-  //           flightAPI
-  //             .post('/api/FcmDeviceMapping/Sync', {
-  //               userId: userData?.id,
-  //               deviceToken: firebaseToken
-  //             })
-  //             .then(() => {
-  //               setIsSubscribed(true);
-  //             })
-  //             .catch((err) => console.error('Subscription error: ', err));
-  //         }
-  //       })
-  //       .catch((err) => console.error('Firebase token error: ', err));
-  //   }
-  // }, [hasPermission, userData?.id]);
+  useEffect(() => {
+    if (hasPermission) {
+      getFirebaseToken()
+        .then((firebaseToken) => {
+          if (firebaseToken && userData?.id) {
+            flightAPI
+              .post('/api/FcmDeviceMapping/Sync', {
+                userId: userData?.id,
+                deviceToken: firebaseToken
+              })
+              .then(() => {
+                setIsSubscribed(true);
+              })
+              .catch((err) => console.error('Subscription error: ', err));
+          }
+        })
+        .catch((err) => console.error('Firebase token error: ', err));
+    }
+  }, [hasPermission, userData?.id]);
 
-  // useEffect(() => {
-  //   if (isSubscribed) {
-  //     registerOnMessageCallback((payload) => {
-  //       if (
-  //         !payload?.data ||
-  //         !payload?.data?.pushNotificationType ||
-  //         !payload?.data?.bookingId
-  //       ) {
-  //         return;
-  //       }
+  useEffect(() => {
+    if (isSubscribed) {
+      registerOnMessageCallback((payload) => {
+        if (
+          !payload?.data ||
+          !payload?.data?.pushNotificationType ||
+          !payload?.data?.bookingId
+        ) {
+          return;
+        }
 
-  //       dispatch({ type: ADD_NEW_NOTIFICATION, payload: payload?.data });
-  //       toast.success(
-  //         <div>
-  //           <strong>{payload?.data?.pushNotificationTypeName}.</strong>
-  //           <br />
-  //           <small>{payload?.data?.message}</small>
-  //         </div>,
-  //         {
-  //           onClick: () => handleNotificationOnClick(payload?.data)
-  //         }
-  //       );
-  //     });
-  //   }
-  // }, [isSubscribed]);
+        dispatch({ type: ADD_NEW_NOTIFICATION, payload: payload?.data });
+        toast.success(
+          <div>
+            <strong>{payload?.data?.pushNotificationTypeName}.</strong>
+            <br />
+            <small>{payload?.data?.message}</small>
+          </div>,
+          {
+            onClick: () => handleNotificationOnClick(payload?.data)
+          }
+        );
+      });
+    }
+  }, [isSubscribed]);
 
-  // useEffect(() => {
-  //   if (pathname !== '/') return;
-  //   const notificationDataAsParams = new URLSearchParams(search);
-  //   const isBackgroundNotificationClick =
-  //     notificationDataAsParams.get('pnAction') === 'pnBgClick';
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const notificationDataAsParams = new URLSearchParams(search);
+    const isBackgroundNotificationClick =
+      notificationDataAsParams.get('pnAction') === 'pnBgClick';
 
-  //   if (isBackgroundNotificationClick) {
-  //     const notificationData = Object.fromEntries(
-  //       notificationDataAsParams.entries()
-  //     );
+    if (isBackgroundNotificationClick) {
+      const notificationData = Object.fromEntries(
+        notificationDataAsParams.entries()
+      );
 
-  //     handleNotificationOnClick(notificationData);
-  //   }
-  // }, [search, pathname]);
+      handleNotificationOnClick(notificationData);
+    }
+  }, [search, pathname]);
 
   return (
     <Dropdown
