@@ -38,6 +38,9 @@ const Notifications = lazy(
 const NotificationSetup = lazy(
   () => import('./pages/AdminPanel/NotificationSetup.jsx')
 );
+const PushNotificationPermission = lazy(
+  () => import('./pages/AdminPanel/PushNotificationPermission.jsx')
+);
 const Airlines = lazy(() => import('./pages/AdminPanel/Airlines.jsx'));
 const Airports = lazy(() => import('./pages/AdminPanel/Airport.jsx'));
 const Company = lazy(() => import('./pages/AdminPanel/Company.jsx'));
@@ -297,6 +300,10 @@ const FlightRoutes = [
   {
     path: 'push-notification',
     element: <Notifications />
+  },
+  {
+    path: 'push-notification-permission',
+    element: <PushNotificationPermission />
   },
   {
     path: 'notification-setup',
