@@ -6,7 +6,9 @@ export const GREETINGS_INQUIRY_REGISTRATION = 600;
 export const ERROR_NOTIFICATION_TYPES = [FAILED_AUTO_TICKET];
 
 export const getNotificationActionPath = (pushNotificationType, bookingId) => {
-  switch (pushNotificationType) {
+  if (isNaN(pushNotificationType)) return '/';
+
+  switch (parseInt(pushNotificationType)) {
     case FAILED_AUTO_TICKET:
       return `/failed-auto-tickets/invoice-registry/${bookingId}`;
 
@@ -20,6 +22,6 @@ export const getNotificationActionPath = (pushNotificationType, bookingId) => {
       return `/greetings-inquiry-request-response/${bookingId}`;
 
     default:
-      return null;
+      return '/';
   }
 };
