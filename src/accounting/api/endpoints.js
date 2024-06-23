@@ -122,6 +122,7 @@ export const API = {
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
+  DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   // All Export API - POST
 
   //branch Export
