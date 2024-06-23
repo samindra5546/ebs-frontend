@@ -382,3 +382,6 @@ $invoice-font-weight-medium: 600;
   margin-top: 1rem;
 }
 
+.no-break-in-print-mode {
+  page-break-inside: avoid !important;
+}

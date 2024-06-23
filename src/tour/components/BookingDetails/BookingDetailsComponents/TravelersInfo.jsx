@@ -17,7 +17,7 @@ const TravelersInfo = ({ data = [] }) => {
   return (
     Array.isArray(data) &&
     data.length > 0 && (
-      <div className="mx-4">
+      <div className="mx-4 no-break-in-print-mode">
         <DetailsTable
           title="Travelers Info"
           columns={columns}

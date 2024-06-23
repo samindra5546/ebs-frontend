@@ -18,7 +18,7 @@ export const PaymentHistory = ({ data = [] }) => {
   return (
     Array.isArray(data) &&
     data.length > 0 && (
-      <div className="mx-4">
+      <div className="mx-4 no-break-in-print-mode">
         <DetailsTable
           label="Tour"
           theme="advanced"
