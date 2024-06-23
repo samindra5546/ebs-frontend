@@ -125,7 +125,12 @@ export const DetailsTable = ({
           <div
             style={{ lineHeight: '100%' }}
             className="d-flex align-items-center bg-light invoice-fw-medium text-dark">
-            <div style={{ transform: 'rotate(-90deg)', marginTop: '3.5rem' }}>
+            <div
+              style={{
+                transform: 'rotate(-90deg)',
+                marginTop: '3.5rem',
+                textWrap: 'nowrap'
+              }}>
               {label}
             </div>
           </div>

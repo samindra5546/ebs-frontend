@@ -187,11 +187,13 @@ $invoice-font-weight-medium: 600;
     .custom-ticket-table {
       margin: 0;
       padding: 0;
+
       .descriptionData {
         overflow: hidden;
         white-space: wrap;
         text-overflow: ellipsis;
       }
+
       .border-right-dashed {
         background-image: linear-gradient(
           $gray-400 50%,
@@ -313,6 +315,18 @@ $invoice-font-weight-medium: 600;
         background-size: auto 85%;
         // background-size: 650px auto;
         background-repeat: no-repeat;
+      }
+
+      .order-details-second-column {
+        width: 220px;
+      }
+
+      // This media query is only for screen resize
+      // It has no effect on the pdf download
+      @media screen and (max-width: 1200px) {
+        .order-details-second-column {
+          width: 100px;
+        }
       }
     }
   }

@@ -11,7 +11,13 @@ export const OrderDetails = ({ data }) => {
     },
     {
       key: 'secondColumn',
-      header: () => <div style={{ width: '260px' }}>&nbsp;</div>
+      header: () => (
+        <div
+          // style={{ width: '260px' }}
+          className="order-details-second-column">
+          &nbsp;
+        </div>
+      )
     },
     {
       key: 'orderSummary',
@@ -65,9 +71,9 @@ function generateOrderHistory(data, isRefund) {
         },
         {
           productServices: (
-            <span className="invoice-font-normal invoice-fw-medium text-dark ms-3">
+            <div className="invoice-font-normal invoice-fw-medium text-dark px-3">
               Tour Package
-            </span>
+            </div>
           ),
           secondColumn: '',
           orderSummary: (
@@ -149,9 +155,9 @@ function generateOrderHistory(data, isRefund) {
         },
         {
           productServices: (
-            <span className="invoice-fw-medium invoice-font-normal text-dark ms-3">
+            <div className="invoice-fw-medium invoice-font-normal text-dark px-3">
               Form of Payment
-            </span>
+            </div>
           ),
           secondColumn: (
             <span className="d-block ps-5 text-start">
@@ -195,9 +201,9 @@ function generateOrderHistory(data, isRefund) {
         },
         {
           productServices: (
-            <span className="invoice-font-normal invoice-fw-medium text-dark ms-3">
+            <div className="invoice-font-normal invoice-fw-medium text-dark px-3">
               Tour Package
-            </span>
+            </div>
           ),
           secondColumn: '',
           orderSummary: (
@@ -293,9 +299,9 @@ function generateOrderHistory(data, isRefund) {
         },
         {
           productServices: (
-            <span className="invoice-fw-medium invoice-font-normal text-dark ms-3">
+            <div className="invoice-fw-medium invoice-font-normal text-dark px-3">
               Form of Payment
-            </span>
+            </div>
           ),
           secondColumn: Array.isArray(data?.paymentHistoryList) ? (
             data?.paymentHistoryList.length > 0 ? (
