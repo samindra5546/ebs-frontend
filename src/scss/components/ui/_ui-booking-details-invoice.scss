@@ -184,6 +184,14 @@ $invoice-font-weight-medium: 600;
     border-radius: 5px;
     // padding: 10px;
 
+    .invoice-table-label {
+      padding-top: 4.5rem;
+      .invoice-table-label-text {
+        transform: rotate(-90deg);
+        text-wrap: nowrap;
+      }
+    }
+
     .custom-ticket-table {
       margin: 0;
       padding: 0;

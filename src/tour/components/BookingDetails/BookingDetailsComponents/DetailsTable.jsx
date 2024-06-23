@@ -64,7 +64,6 @@ export const DetailsTable = ({
             <th
               style={{
                 whiteSpace: 'break-spaces',
-                // 215px
                 ...(label && index === 0 ? { width: '22.4%' } : {})
               }}
               {...(!label ? { colSpan: header.colSpan } : {})}
@@ -85,9 +84,7 @@ export const DetailsTable = ({
 
   const TableBody = () => (
     <tbody
-      className={`invoice-font-sm ${hasBackgroundImage ? 'with-background-image' : ''}`}
-      // {...(hasBackgroundImage ? { className: 'with-background-image' } : {})}
-    >
+      className={`invoice-font-sm ${hasBackgroundImage ? 'with-background-image' : ''}`}>
       {tableInstance.getRowModel().rows?.map((row, index, arr) => (
         <tr
           key={index}
@@ -122,17 +119,8 @@ export const DetailsTable = ({
       <div
         className={`ticket-card-container break-avoid ${label ? 'd-flex' : ''}`}>
         {label && (
-          <div
-            style={{ lineHeight: '100%' }}
-            className="d-flex align-items-center bg-light invoice-fw-medium text-dark">
-            <div
-              style={{
-                transform: 'rotate(-90deg)',
-                marginTop: '3.5rem',
-                textWrap: 'nowrap'
-              }}>
-              {label}
-            </div>
+          <div className="invoice-table-label d-flex align-items-center bg-light invoice-fw-medium text-dark">
+            <div className="invoice-table-label-text">{label}</div>
           </div>
         )}
 
