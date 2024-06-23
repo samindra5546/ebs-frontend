@@ -54,9 +54,7 @@ export const getFirebaseToken = async () => {
   while (!serviceWorkerRegistration?.active)
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  const firebaseMessaging = getMessaging(firebaseApp);
-
-  return getToken(firebaseMessaging, {
+  return getToken(getMessaging(firebaseApp), {
     vapidKey: firebaseVapidKey,
     serviceWorkerRegistration
   });
@@ -68,20 +66,22 @@ export const removeFirebaseServiceWorker = async () => {
       const registrations = await navigator.serviceWorker.getRegistrations();
       if (registrations?.length < 1) return;
 
-      const firebaseMessaging = getMessaging(firebaseApp);
-      deleteToken(firebaseMessaging);
+      deleteToken(getMessaging(firebaseApp));
       for (let registration of registrations) {
         await registration.unregister();
       }
 
       return true;
-    } catch (error) {
+    } catch (_) {
       return false;
     }
   }
 };
 
 export const registerOnMessageCallback = (callbackFn = () => {}) => {
-  const firebaseMessaging = getMessaging(firebaseApp);
-  onMessage(firebaseMessaging, callbackFn);
+  try {
+    onMessage(getMessaging(firebaseApp), callbackFn);
+  } catch (error) {
+    console.error('Failed to register onMessage callback', error);
+  }
 };
