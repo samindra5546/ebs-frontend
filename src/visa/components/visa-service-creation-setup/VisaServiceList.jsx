@@ -21,7 +21,11 @@ const VisaServiceList = () => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const advanceSearchDefault = {
-    status: true
+    status: true,
+    country: null,
+    service: null,
+    mode: null,
+    entryTypes: null
   };
 
   const {
@@ -443,7 +447,8 @@ const VisaServiceList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={handleReset}
+                type="reset"
+                onClick={() => reset(advanceSearchDefault)}
                 disabled={searchDataLoading}>
                 Reset
               </Button>

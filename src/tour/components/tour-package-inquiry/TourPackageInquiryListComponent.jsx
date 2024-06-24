@@ -3,7 +3,7 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -37,6 +37,7 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -411,7 +412,9 @@ const TourPackageInquiryListComponent = () => {
                 <div className="d-flex gap-2 align-items-center">
                   <i className="fa-solid text-warning fa-person-walking-luggage"></i>
 
-                  <span>{dateFormatter(row.original.preferredJourneyDate)}</span>
+                  <span>
+                    {dateFormatter(row.original.preferredJourneyDate)}
+                  </span>
                 </div>
               </WithToolTip>
             </div>
@@ -516,6 +519,10 @@ const TourPackageInquiryListComponent = () => {
   const { columnData: tourPackageInquiryColumn } = useTableColumn({
     columnsData
   });
+
+  useEffect(() => {
+    state && handleHajjUmrahMode(state.isHajj);
+  }, []);
 
   return (
     <Fragment>

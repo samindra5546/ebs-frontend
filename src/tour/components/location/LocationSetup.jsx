@@ -530,7 +530,7 @@ export const LocationSetup = () => {
                                 />
                                 {errors && (
                                   <p className="text-danger m-0">
-                                    {errors?.localCurrency?.message}
+                                    {errors?.localLanguage?.message}
                                   </p>
                                 )}
                               </div>

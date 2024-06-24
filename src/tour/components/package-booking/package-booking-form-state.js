@@ -165,7 +165,7 @@ export function getPackageBookingFormSchema() {
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
-      tourDescription: yup.string().required('Tour description is required'),
+      tourDescription: yup.string().required('Tour Highlights is required'),
       paymentInstruction: yup.string().notRequired(),
       remarks: yup.string().notRequired(),
 
@@ -402,4 +402,3 @@ export function setPackageBookingForm(
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);
   setValue('discount', data?.discount);
 }
-
