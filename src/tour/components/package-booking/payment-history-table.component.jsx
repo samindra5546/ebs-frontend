@@ -8,15 +8,17 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
 
   const paymentHistoryActionFn = (row) => {
     return (
-      <div className="text-center">
-        <button
-          className="btn btn-info shadow btn-xs sharp me-1"
-          onClick={() => {
-            setRowID(row.getValue());
-          }}>
-          <i className="fas fa-envelope"></i>
-        </button>
-      </div>
+      row.getValue() && (
+        <div className="text-center">
+          <button
+            className="btn btn-info shadow btn-xs sharp me-1"
+            onClick={() => {
+              setRowID(row.getValue());
+            }}>
+            <i className="fas fa-envelope"></i>
+          </button>
+        </div>
+      )
     );
   };
 
@@ -46,7 +48,7 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
     }),
     columnHelper.accessor('id', {
       header: () => <span className="d-block text-center">Action</span>,
-      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
+      cell: paymentHistoryActionFn
     })
   ];
 
