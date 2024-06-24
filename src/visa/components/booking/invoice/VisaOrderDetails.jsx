@@ -8,7 +8,7 @@ export const VisaOrderDetails = ({ data }) => {
     { key: 'productServices', header: () => <span>Product/Services</span> },
     {
       key: 'secondColumn',
-      header: () => <div style={{ width: '260px' }}>&nbsp;</div>
+      header: () => <div className="order-details-second-column">&nbsp;</div>
     },
     {
       key: 'orderSummary',

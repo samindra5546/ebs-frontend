@@ -65,7 +65,15 @@ $invoice-font-weight-medium: 600;
 
       img {
         transform: rotate(-20deg);
-        opacity: 0.5;
+        opacity: 0.4;
+      }
+    }
+
+    @media print {
+      .invoice-thank-you-image {
+        img {
+          opacity: 0.3;
+        }
       }
     }
 
