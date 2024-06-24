@@ -72,7 +72,7 @@ export const VisaBookingPaymentHistoryTable = ({
     }),
     columnHelper.accessor('id', {
       header: () => <span className="d-block text-center">Action</span>,
-      cell: paymentHistoryActionFn
+      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
     })
   ];
 

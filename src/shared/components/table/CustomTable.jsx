@@ -245,15 +245,27 @@ function TableLoader() {
   return tablePlaceholder;
 }
 
+// function EmptyTable() {
+//   return (
+//     <tbody>
+//       <tr>
+//         <td colSpan={99} className="text-center py-4">
+//           <div className="text-primary fs-5">No data available.</div>
+//         </td>
+//       </tr>
+//     </tbody>
+//   );
+// }
+
 function EmptyTable() {
   return (
-    <tbody>
-      <tr>
-        <td colSpan={99} className="text-center py-4">
-          <div className="text-primary fs-5">No data available.</div>
-        </td>
-      </tr>
-    </tbody>
+    <div
+      className="d-flex justify-content-center align-items-center "
+      style={{
+        width: '80vw'
+      }}>
+      <div className=" text-primary text-center fs-4">No data available.</div>
+    </div>
   );
 }
 
