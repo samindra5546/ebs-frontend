@@ -13,7 +13,10 @@ import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { numberFormat } from '../../../shared/utils/numberFormat';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  BOOKED_PACKAGES_LIST,
+  PACKAGE_BOOKING
+} from '../../constants/constants';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -99,7 +102,9 @@ export const BookingFormBody = ({
     discountType,
     travelerInformation,
     defaultMarkupType,
-    currentMarkupType
+    currentMarkupType,
+    bookingDate,
+    journeyDate
   ] = useWatch({
     control,
     name: [
@@ -112,7 +117,9 @@ export const BookingFormBody = ({
       'discountType',
       'travelerInformation',
       'defaultMarkupType',
-      'currentMarkupType'
+      'currentMarkupType',
+      'bookingDate',
+      'journeyDate'
     ]
   });
 
@@ -786,6 +793,13 @@ export const BookingFormBody = ({
       (fetchedFormData?.inquiryType === 1 && fetchedFormData?.bookingNumber)
     );
   };
+
+  useEffect(() => {
+    if (bookingDate && journeyDate) {
+      trigger('journeyDate');
+      trigger('bookingDate');
+    }
+  }, [bookingDate, journeyDate]);
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -1842,7 +1856,7 @@ export const BookingFormBody = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => navigate(PACKAGE_BOOKING)}
+                            onClick={() => navigate(BOOKED_PACKAGES_LIST)}
                             className="btn btn-danger">
                             Cancel
                           </button>

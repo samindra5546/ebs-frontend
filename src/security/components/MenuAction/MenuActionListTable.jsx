@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
-import deleteConfirmation from './../../../visa/visa-utils/swal/delete-confirmation';
 import MenuActionAddUpdateModal from './MenuActionAddUpdateModal';
 
 const MenuActionListTable = ({ menu = {} }) => {
@@ -27,7 +27,9 @@ const MenuActionListTable = ({ menu = {} }) => {
 
   const deleteHandler = (id) => {
     if (id) {
-      deleteConfirmation().then((result) => {
+      deleteConfirmation({
+        text: "Warning! Deleting this permission will permanently remove it from all assigned roles and associated menus. You won't be able to revert this action. Proceed?"
+      }).then((result) => {
         if (result.isConfirmed) {
           deleteMenuMutation(id);
         }

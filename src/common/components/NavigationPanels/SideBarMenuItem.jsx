@@ -12,10 +12,12 @@ const SideBarMenuItem = ({
 }) => {
   const [internalExpandedMenuId, setInternalExpandedMenuId] = useState(null);
   const { pathname } = useLocation();
+  const pathnameParts = pathname?.split('/')?.filter(Boolean);
+  const activeMenuPath = pathnameParts[0] ?? '';
 
   const isRootMenu = level === ROOT_MENU_LEVEL;
   const isExpanded = expandedMenuId?.toString() === menu?.id?.toString();
-  const isPathMatched = pathname === `/${menu?.frontendRoute || ''}`;
+  const isPathMatched = activeMenuPath === menu?.frontendRoute;
   const hasChildMenus = Boolean(menu?.children?.length);
 
   const handleMenuExpansion = () => {

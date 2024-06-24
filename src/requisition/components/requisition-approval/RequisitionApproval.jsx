@@ -24,6 +24,7 @@ import RichTextEditorController from '../../../common/components/FormComponents/
 import formatDate from '../../../accounting/utils/formatDate';
 import { useUserContext } from '../../../context/UserProvider';
 import useGET from '../../hooks/useGet';
+import amountFormatter from '../../../accounting/utils/other-text';
 
 const headings = [
   {
@@ -114,6 +115,7 @@ export default function RequisitionApprovalCreate({
     reset,
     watch,
     setValue,
+    getValues,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
@@ -561,12 +563,15 @@ export default function RequisitionApprovalCreate({
                         <td className="">
                           <CommonInputFields
                             control={control}
-                            type={'number'}
+                            type={'text'}
                             name={`requisitionDetails.${index}.unitPrice`}
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             // onChangeCustom={fnFixTwoDecimal}
                             disabled={true}
+                            value={amountFormatter(
+                              getValues(`requisitionDetails.${index}.unitPrice`)
+                            )}
                           />
 
                           {errors?.requisitionDetails && (
@@ -583,12 +588,14 @@ export default function RequisitionApprovalCreate({
                         <td className="">
                           <CommonInputFields
                             control={control}
-                            type={'number'}
+                            type={'text'}
                             name={`requisitionDetails.${index}.amount`}
                             errors={errors}
                             onKeyPress={allowOnlyIntegerNumber}
                             disabled={true}
-                            // value = {getItemCost(index)}
+                            value={amountFormatter(
+                              getValues(`requisitionDetails.${index}.amount`)
+                            )}
                           />
 
                           {errors?.requisitionDetails && (
@@ -632,11 +639,11 @@ export default function RequisitionApprovalCreate({
                     <td>
                       <CommonInputFields
                         errors={errors}
-                        type={'number'}
+                        type={'text'}
                         name={`totalAmount`}
                         control={control}
                         disabled={true}
-                        value={getTotalAmount()?.toFixed(2)}
+                        value={amountFormatter(getTotalAmount()?.toFixed(2))}
                       />
                     </td>
 

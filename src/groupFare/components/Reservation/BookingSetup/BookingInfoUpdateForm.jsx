@@ -234,7 +234,7 @@ const BookingInfoUpdateForm = ({
       : bookingPassengers;
 
     Object.entries(data).forEach(([key, value]) => {
-      setValue(key, value);
+      setValue(key, data?.bookingStatus ? value : value || '');
     });
 
     setValue('bookingPassengers', bookingPassengersData);

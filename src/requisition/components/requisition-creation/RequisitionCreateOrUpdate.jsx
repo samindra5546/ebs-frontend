@@ -25,6 +25,7 @@ import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import useGET from '../../hooks/useGet';
+import DatePickerController from '../../../accounting/components/common/DatePickerController';
 
 const headings = [
   {
@@ -491,6 +492,31 @@ export default function RequisitionCreateOrUpdate({
                         />
                         {errors?.[formField?.name] && (
                           <p className="text-danger m-0">Please Select User</p>
+                        )}
+                      </div>
+                    </div>
+                  ) : formField?.name === 'requiredDate' ? (
+                    <div className="form-group mb-3 row mb-3">
+                      <label
+                        className="col-lg-4 col-form-label mt-0 fs-5"
+                        htmlFor={formField?.name}>
+                        {formField?.label}
+
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+
+                      <div className="col-lg-8">
+                        <DatePickerController
+                          control={control}
+                          name={formField?.name}
+                          dateOnly
+                          canEdit
+                          min={new Date()}
+                        />
+                        {errors?.[formField?.name] && (
+                          <p className="text-danger m-0">
+                            Please Select Required Date
+                          </p>
                         )}
                       </div>
                     </div>

@@ -53,7 +53,12 @@ const CreateFinancialReport = ({ fields }) => {
     });
 
     const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
-    const existingWindow = window.open(previewUrl, 'financialReportPreview');
+
+    let existingWindow = null;
+    if (data?.reportType === 'BS')
+      existingWindow = window.open(previewUrl, 'financialReportPreviewBS');
+    else existingWindow = window.open(previewUrl, 'financialReportPreviewIS');
+
     if (existingWindow) existingWindow.focus();
   };
 
@@ -115,9 +120,10 @@ const CreateFinancialReport = ({ fields }) => {
                             name={field?.name}
                             required={true}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}
