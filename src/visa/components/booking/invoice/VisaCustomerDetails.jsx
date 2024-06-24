@@ -13,7 +13,7 @@ export const VisaCustomerDetails = ({ data }) => {
   const { columnData: columns } = useTableColumn({ columnsData });
 
   return (
-    <div className="mx-4">
+    <div className="mx-4 no-break-in-print-mode">
       <DetailsTable
         title="Customer Details"
         columns={columns}
