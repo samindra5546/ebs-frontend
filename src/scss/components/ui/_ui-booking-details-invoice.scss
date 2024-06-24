@@ -181,6 +181,12 @@ $invoice-font-weight-medium: 600;
       }
     }
 
+    @media print {
+      .invoice-table-label {
+        padding-top: 5.5rem;
+      }
+    }
+
     .custom-ticket-table {
       margin: 0;
       padding: 0;
