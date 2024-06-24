@@ -9,37 +9,38 @@ export const VisaBookingPaymentHistoryTable = ({
   setRowID = () => {}
 }) => {
   const columnHelper = createColumnHelper();
-  const { claimGenerationListDataResponse, claimGenerationBookingResponse } =
-    paymentData;
+  const { claimGenerationListDataResponse } = paymentData;
 
   const paymentHistoryActionFn = (row) => {
     return (
-      <div className="text-end">
-        {row.row.index == 0 && !row?.row?.original?.paymentAmount && (
+      row.getValue() && (
+        <div className="text-end">
+          {row.row.index == 0 && !row?.row?.original?.paymentAmount && (
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              type="button"
+              onClick={() => {
+                setClaimData((prevState) => ({
+                  ...prevState,
+                  id: row.getValue(),
+                  amount: row.row.getValue('claimAmount'),
+                  updateMode: true,
+                  updateValue: row.row.getValue('claimAmount')
+                }));
+              }}>
+              <i className="fas fa-pen"></i>
+            </button>
+          )}
           <button
             className="btn btn-info shadow btn-xs sharp me-1"
             type="button"
             onClick={() => {
-              setClaimData((prevState) => ({
-                ...prevState,
-                id: row.getValue(),
-                amount: row.row.getValue('claimAmount'),
-                updateMode: true,
-                updateValue: row.row.getValue('claimAmount')
-              }));
+              setRowID(row.getValue());
             }}>
-            <i className="fas fa-pen"></i>
+            <i className="fas fa-envelope"></i>
           </button>
-        )}
-        <button
-          className="btn btn-info shadow btn-xs sharp me-1"
-          type="button"
-          onClick={() => {
-            setRowID(row.getValue());
-          }}>
-          <i className="fas fa-envelope"></i>
-        </button>
-      </div>
+        </div>
+      )
     );
   };
 
@@ -71,7 +72,7 @@ export const VisaBookingPaymentHistoryTable = ({
     }),
     columnHelper.accessor('id', {
       header: () => <span className="d-block text-center">Action</span>,
-      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
+      cell: paymentHistoryActionFn
     })
   ];
 
