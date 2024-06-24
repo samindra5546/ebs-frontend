@@ -47,7 +47,7 @@ export const VisaCountryDndComponent = () => {
     mutate({
       countryWiseOrders: countries?.map((country, index) => ({
         visaCountryId: country?.visaCountryId,
-        countryOrder: index
+        countryOrder: index + 1
       }))
     });
   }
