@@ -119,7 +119,8 @@ const BookedPackageListComponent = () => {
     `tourBookings/location/dropDown`,
     {
       enabled: isSearchModalOpen,
-      select: (res) => res.map((item) => ({ label: item?.name, value: item?.id }))
+      select: (res) =>
+        res.map((item) => ({ label: item?.name, value: item?.id }))
     },
     { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
   );
@@ -223,6 +224,7 @@ const BookedPackageListComponent = () => {
 
   const advanceSearchDefault = {
     inquiryNumber: null,
+    bookingNumber: null,
     location: null,
     mobile: null,
     name: null,
@@ -613,33 +615,9 @@ const BookedPackageListComponent = () => {
     columnHelper.accessor('packageName', {
       header: () => <span>Package Name</span>,
       cell: (p) => {
-        return (
-          <TableCellLargeText cellValue={p.getValue()} />
-          // <OverlayTrigger
-          //   placement="top"
-          //   overlay={
-          //     <Tooltip placement="top" className="in" id="tooltip-top">
-          //       {p.getValue()}
-          //     </Tooltip>
-          //   }>
-          //   <span
-          //     style={{ maxWidth: '10rem' }}
-          //     className="d-inline-block text-truncate">
-          //     {p.getValue()}
-          //   </span>
-          // </OverlayTrigger>
-        );
+        return <TableCellLargeText cellValue={p.getValue()} />;
       }
     }),
-    // columnHelper.accessor('location', {
-    //   header: () => <span>Location</span>
-    // }),
-    //
-    // columnHelper.accessor('journeyDate', {
-    //   header: () => <span>Date of Travel</span>,
-    //   accessorFn: (data) => dateFormatter(data?.journeyDate),
-    //   cell: (p) => <div className="text-break">{p.getValue()}</div>
-    // }),
 
     columnHelper.accessor('customerTypes', {
       header: () => <span>Tour Duration</span>,
@@ -767,52 +745,6 @@ const BookedPackageListComponent = () => {
         motherMenu="Dashboard"
         pageContent={`Booked Package Inquiry`}
       />
-      {/* <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <div className="mb-2 ">
-                <div></div>
-                <input
-                  id="tour"
-                  className="mt-2"
-                  type="radio"
-                  name="isHajjOrUmrah"
-                  value={false}
-                  onChange={() => handleHajjUmrahMood(false)}
-                  checked={!hajjUmrahPackage}
-                  style={{
-                    height: '20px',
-                    width: '20px',
-                    ...(hajjUmrahPackage ? { cursor: 'pointer' } : null)
-                  }}
-                />
-                <label htmlFor="tour" className="ms-2 me-3">
-                  <span style={{ fontSize: '18px' }}>Tour Package</span>
-                </label>
-
-                <input
-                  id="hajj"
-                  className="mt-2"
-                  type="radio"
-                  name="isHajjOrUmrah"
-                  value={true}
-                  onChange={() => handleHajjUmrahMood(true)}
-                  checked={hajjUmrahPackage}
-                  style={{
-                    height: '20px',
-                    width: '20px',
-                    ...(!hajjUmrahPackage ? { cursor: 'pointer' } : null)
-                  }}
-                />
-                <label htmlFor="hajj" className="ms-2 ">
-                  <span style={{ fontSize: '18px' }}>Hajj Package</span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
 
       <div className="d-flex justify-content-end mb-4">
         <Button
@@ -892,4 +824,3 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
-
