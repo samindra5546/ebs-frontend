@@ -205,15 +205,15 @@ $invoice-font-weight-medium: 600;
         text-overflow: ellipsis;
       }
 
-      .border-right-dashed {
-        background-image: linear-gradient(
-          $gray-400 50%,
-          rgba(255, 255, 255, 0) 0%
-        );
-        background-position: right;
-        background-size: 1px 10px;
-        background-repeat: repeat-y;
-      }
+      // .border-right-dashed {
+      //   background-image: linear-gradient(
+      //     $gray-400 50%,
+      //     rgba(255, 255, 255, 0) 0%
+      //   );
+      //   background-position: right;
+      //   background-size: 1px 10px;
+      //   background-repeat: repeat-y;
+      // }
 
       .inner-table {
         width: 40%;
