@@ -998,7 +998,7 @@ export const BookingFormBody = ({
                     type="number"
                     name="noOfNights"
                     label="No. of Nights"
-                    placeholder="Enter the number of nights"
+                    placeholder="Enter number of nights"
                     onChange={(e) => {
                       if (!Number.isNaN(parseInt(e.target.value))) {
                         setValue('noOfDays', parseInt(e.target.value) + 1);
@@ -1084,7 +1084,7 @@ export const BookingFormBody = ({
                     disabled
                     name="noOfDays"
                     label="No. of Days"
-                    placeholder="Enter the number of days"
+                    placeholder="Enter number of days"
                     isRequired
                     register={register}
                     errors={errors}
@@ -1094,7 +1094,7 @@ export const BookingFormBody = ({
               <div className="col-xl-12">
                 <AppTextarea
                   name="tourDescription"
-                  label="Tour Description"
+                  label="Tour Highlights"
                   placeholder="Enter tour description"
                   rows={5}
                   isRequired
@@ -1102,22 +1102,22 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <AppInput
+                <AppTextarea
                   name="paymentInstruction"
                   label="Payment Instruction"
                   placeholder="Enter payment instruction"
                   twoColumns
-                  register={register}
-                  errors={errors}
+                  rows={3}
+                  control={control}
                 />
 
-                <AppInput
+                <AppTextarea
                   name="remarks"
                   label="Remarks"
                   placeholder="Enter remarks"
                   twoColumns
-                  register={register}
-                  errors={errors}
+                  rows={3}
+                  control={control}
                 />
 
                 <div className="form-group mb-3 row">
@@ -1880,4 +1880,3 @@ export const BookingFormBody = ({
     </form>
   );
 };
-

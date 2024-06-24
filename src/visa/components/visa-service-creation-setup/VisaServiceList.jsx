@@ -31,10 +31,10 @@ const VisaServiceList = () => {
   const debouncedVisaServiceSearch = useDebounce(visaServiceSearch, 500);
   const advanceSearchDefault = {
     status: true,
-    entryTypes: '',
-    mode: '',
-    service: '',
-    country: ''
+    country: null,
+    service: null,
+    mode: null,
+    entryTypes: null
   };
 
   const {
@@ -472,10 +472,10 @@ const VisaServiceList = () => {
                 Search
               </Button>
               <Button
-                type="button"
                 variant="outline-secondary"
                 className="px-5"
-                onClick={handleReset}
+                type="reset"
+                onClick={() => reset(advanceSearchDefault)}
                 disabled={searchDataLoading}>
                 Reset
               </Button>
@@ -495,3 +495,4 @@ const VisaServiceList = () => {
 };
 
 export default VisaServiceList;
+

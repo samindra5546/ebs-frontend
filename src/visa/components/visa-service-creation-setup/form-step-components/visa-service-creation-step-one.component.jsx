@@ -365,7 +365,7 @@ export const VisaServiceCreationStepOne = ({
                 <div className="text-nowrap d-flex gap-2 align-items-center">
                   <label
                     role="button"
-                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
+                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold pe-none"
                     htmlFor="isActive">
                     Status
                   </label>

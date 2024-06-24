@@ -734,6 +734,10 @@ const BookedPackageListComponent = () => {
     })
   ];
 
+    useEffect(() => {
+      state && handleHajjUmrahMode(state.isHajj);
+    }, []);
+
   return (
     <Fragment>
       <PageTitle
