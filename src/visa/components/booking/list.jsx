@@ -256,7 +256,7 @@ const VisaBookingList = () => {
     setQueries(() => {
       mutate({ ...formData, isAdvancedSearch: true });
 
-      return formData;
+      return { ...formData, isAdvancedSearch: true };
     });
   };
 

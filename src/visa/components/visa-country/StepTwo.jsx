@@ -4,6 +4,8 @@ import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
+import { CustomInput } from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const StepTwo = ({
   prevStep,
@@ -110,100 +112,82 @@ const StepTwo = ({
           <div className="card">
             <AppCardHeader title="Questions and Answers" />
 
-            <div className="card-body">
+            <div className="card-body ">
               {fields.map((field, index) => (
                 <Fragment key={index}>
-                  <div className="row">
-                    <div className="col-md-1 mt-3" style={{ width: '80px' }}>
-                      <label className="form-label fw-bold mb-3">
-                        SL No
-                        <span className="text-danger">&nbsp;</span>
-                      </label>
-                      <span
-                        style={{
-                          backgroundColor: '#F4F4F4',
-                          padding: '5px 10px',
-                          border: '1px solid #F4F4F0',
-                          borderRadius: '5px',
-                          marginTop: '25px'
-                        }}>
-                        {('0' + Number(index + 1)).slice(-2)}
-                      </span>
-                    </div>
-
-                    <input
-                      className="form-control"
-                      placeholder="Write serialNumber"
-                      {...register(`faq.${index}.serialNumber`)}
-                      value={index + 1}
-                      type="hidden"
-                    />
-
-                    <div className="col-md-5 mt-3">
-                      <label
-                        className="form-label fw-bold"
-                        htmlFor={`faq.${index}.question`}>
-                        Question
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <input
-                        className="form-control"
-                        placeholder="Write Question Here"
-                        {...register(`faq.${index}.question`)}
-                        id={`faq.${index}.question`}
-                      />
-
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.faq?.[index]?.question?.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="col-md-5 mt-3">
-                      <label
-                        className="form-label fw-bold"
-                        htmlFor={`faq.${index}.answer`}>
-                        Answer
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <input
-                        className="form-control"
-                        placeholder="Write Answer Here"
-                        {...register(`faq.${index}.answer`)}
-                        id={`faq.${index}.answer`}
-                      />
-
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.faq?.[index]?.answer?.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="col-md-1 mt-5 d-flex gap-2">
+                  <div className="row border rounded border-2 mb-3">
+                    <div className="d-flex justify-content-between">
                       <button
                         type="button"
-                        className="btn btn-lg btn-success shadow px-2 py-0"
-                        onClick={() => append({ question: '', answer: '' })}>
-                        <i className="bi bi-plus-circle-fill"></i>
+                        style={{
+                          backgroundColor: 'var(--rgba-primary-1)',
+                          cursor: 'auto'
+                        }}
+                        className="btn  mt-2">
+                        {index + 1 >= 10 ? `# ${index + 1}` : `# 0${index + 1}`}
                       </button>
-                      {index > 0 ? (
+                    </div>
+
+                    <div className="row">
+                      <input
+                        className="form-control"
+                        placeholder="Write serialNumber"
+                        {...register(`faq.${index}.serialNumber`)}
+                        value={index + 1}
+                        type="hidden"
+                      />
+
+                      <div className="col-lg-11">
+                        <div className="col-lg-11 mt-3">
+                          <FormLabel title="Question" required />
+
+                          <CustomInput
+                            control={control}
+                            className="form-control"
+                            placeholder="Write Question Here"
+                            name={`faq.${index}.question`}
+                            hideLabel
+                          />
+                        </div>
+
+                        <div className="col-lg-11 mt-3">
+                          <FormLabel title="Answer" required />
+
+                          <CustomInput
+                            control={control}
+                            hideLabel
+                            isMultiline
+                            className="form-control"
+                            placeholder="Write Answer Here"
+                            name={`faq.${index}.answer`}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="col-lg-1 d-flex gap-2 mt-5">
                         <button
                           type="button"
-                          className="btn btn-lg btn-danger shadow px-2 py-0"
-                          onClick={() => remove(index)}>
-                          <i className="bi bi-trash-fill"></i>
+                          className="btn btn-lg btn-success shadow px-2 py-0"
+                          onClick={() => append({ question: '', answer: '' })}>
+                          <i className="bi bi-plus-circle-fill"></i>
                         </button>
-                      ) : (
-                        <button
-                          disabled
-                          type="button"
-                          className="btn btn-lg btn-danger shadow px-2 py-0"
-                          onClick={() => remove(index)}>
-                          <i className="bi bi-trash-fill"></i>
-                        </button>
-                      )}
+                        {index > 0 ? (
+                          <button
+                            type="button"
+                            className="btn btn-lg btn-danger shadow px-2 py-0"
+                            onClick={() => remove(index)}>
+                            <i className="bi bi-trash-fill"></i>
+                          </button>
+                        ) : (
+                          <button
+                            disabled
+                            type="button"
+                            className="btn btn-lg btn-danger shadow px-2 py-0"
+                            onClick={() => remove(index)}>
+                            <i className="bi bi-trash-fill"></i>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </Fragment>

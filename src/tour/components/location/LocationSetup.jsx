@@ -635,7 +635,7 @@ export const LocationSetup = () => {
                           <div className="col-xl-6">
                             <div className="form-group mb-3 row align-items-center">
                               <label
-                                className="col-lg-4 col-form-label"
+                                className="col-lg-4 col-form-label pe-none"
                                 htmlFor="isActive">
                                 Status
                                 <span className="text-danger ps-1">*</span>
