@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TicketActionModal from './TicketActions/TicketActionModal';
 
 const TicketCanceledStatus = 7;
 const TicketVoidStatus = 8;
+const TicketRefundRequest = 9;
 const TicketRefundedStatus = 10;
+const TicketReissueRequest = 11;
 
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+const RejectableStatus = [TicketRefundRequest, TicketReissueRequest];
 
 const TicketActions = ({ ticketData = {} }) => {
   const [actionType, setActionType] = useState('');
@@ -32,6 +36,14 @@ const TicketActions = ({ ticketData = {} }) => {
 
   const { mutate: ticketCancelMutation } = useFlightUpdate({
     endpoint: `/api/Booking/TicketStatusUpdateForCancel/${bookingId}`,
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      navigate(-1);
+    }
+  });
+
+  const { mutate: ticketRejectMutation } = useFlightCreate({
+    endpoint: `/api/Booking/RejectBookingRequest/${bookingId}`,
     idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
@@ -71,6 +83,21 @@ const TicketActions = ({ ticketData = {} }) => {
 
     if (isConfirmed) {
       ticketCancelMutation();
+    }
+  };
+
+  const handleRejected = async () => {
+    const { isConfirmed } = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'This request will revert to previous boooking state!',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Confirm'
+    });
+
+    if (isConfirmed) {
+      ticketRejectMutation();
     }
   };
 
@@ -133,6 +160,13 @@ const TicketActions = ({ ticketData = {} }) => {
         ![...NotEditableStatuses, TicketCanceledStatus].includes(
           bookingFinalStatus
         )
+    },
+    {
+      title: 'REJECTED',
+      action: handleRejected,
+      enabled:
+        ['reissue-requests', 'refund-requests'].includes(parentMenu) &&
+        RejectableStatus.includes(bookingFinalStatus)
     }
   ];
 
