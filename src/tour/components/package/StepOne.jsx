@@ -443,6 +443,7 @@ const StepOne = ({
                     control={control}
                     name="activityDuration"
                     isRequired
+                    isNumberLeftAlign
                     type="number"
                     conditions={{ min: 0 }}
                   />
