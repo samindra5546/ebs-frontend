@@ -159,7 +159,9 @@ const NotificationToggle = () => {
       align="end"
       show={showNotificationPanel}
       onToggle={() => setShowNotificationPanel((prev) => !prev)}>
-      <Dropdown.Toggle className="nav-link i-false c-pointer header-nav-toggle notification_toggle">
+      <Dropdown.Toggle
+        className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
+        variant="">
         <FaBell />
         {!!unreadCount && (
           <span className="badge badge-pill badge-danger notification_badge">
