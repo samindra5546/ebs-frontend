@@ -24,8 +24,8 @@ import { SearchLoader } from '../../../assets';
 import CommonInputFields from '../../common/CommonInputFields';
 import formatDate from '../../../utils/formatDate';
 import Loading from '../../common/Loading';
-import DatePicker from 'react-datepicker';
-import DatePickerController from '../../common/DatePickerController';
+// import DatePicker from 'react-datepicker';
+import AccDatePickerController from '../../common/AccDatePickerController';
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(''); // for fiscal year Id
@@ -429,7 +429,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   <span className="text-danger">&nbsp;*</span>
                                 </label> */}
 
-                              <DatePickerController
+                              <AccDatePickerController
                                 control={control}
                                 name={`holidays.${index}.holidayStartDate`}
                                 onDateSelect={(date) => {
@@ -729,7 +729,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   />
                                 )}
                               /> */}
-                              <DatePickerController
+                              <AccDatePickerController
                                 control={control}
                                 name={`holidays.${index}.holidayEndDate`}
                                 onDateSelect={(date) => {

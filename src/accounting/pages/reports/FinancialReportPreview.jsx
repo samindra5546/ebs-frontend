@@ -36,17 +36,18 @@ pdfMake.fonts = {
 
 const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
-const FinancialReportPreview = () => {
+const FinancialReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const location = useLocation();
-  const reportRef = useRef();
+  // const reportRef = useRef();
+
   // Access search parameters from the location object
-  const searchParams = new URLSearchParams(location.search);
-  const queryParams = {};
-  for (const [key, value] of searchParams.entries()) {
-    queryParams[key] = value;
-  }
+  // const searchParams = new URLSearchParams(location.search);
+  const queryParams = params;
+  // for (const [key, value] of searchParams.entries()) {
+  //   queryParams[key] = value;
+  // }
 
   const {
     data,
@@ -481,13 +482,13 @@ const FinancialReportPreview = () => {
 
   return (
     <div>
-      <PageTitle
+      {/* <PageTitle
         activeMenu={FINANCE_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={FINANCE_PREVIEW_TXT}
-      />
+      /> */}
 
-      <div className="p-5 bg-white rounded ">
+      <div className="bg-white rounded">
         <div className="d-flex justify-content-end gap-2 mb-2 me-3">
           <CommonTooltip text={'PDF'}>
             <button

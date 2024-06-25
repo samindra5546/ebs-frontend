@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Button, Form, Tabs, Tab } from 'react-bootstrap';
-import { MdModeEditOutline } from 'react-icons/md';
+import { MdModeEditOutline, MdDelete } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
@@ -26,6 +26,9 @@ import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler'
 import { useUserContext } from '../../../context/UserProvider';
 import CommonModal from '../../components/common/CommonModal';
 import amountFormatter from '../../utils/other-text';
+import formatDate from '../../utils/formatDate';
+import useDelete from '../../hooks/use-delete';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 const searchFields = [
   {
@@ -269,6 +272,28 @@ export default function VoucherEntryList() {
     }
   }
 
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
+  const deleteUnPostedVoucher = API.DeleteUnPostedVoucherById;
+  const { mutate: DeleteDetail, isLoading: Loading } = useDelete(
+    deleteUnPostedVoucher,
+    onSuccess
+  );
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          DeleteDetail(id);
+        }
+      });
+    }
+  };
+
   const handleView = (item) => {
     setIsView(true);
     setShow(true);
@@ -295,7 +320,22 @@ export default function VoucherEntryList() {
         if (userData?.id === item?.createdBy) {
           return true;
         }
-
+        return false;
+      }
+    },
+    {
+      // icon:
+      //   key === 'postedTab' ? null : (
+      //     <MdModeEditOutline color="white" size={16} />
+      //   ),
+      icon: <MdDelete color="white" size={16} />,
+      handler: (item) => handleDelete(item),
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      isShow: (item) => {
+        if (key === 'unpostedTab' && userData?.id === item?.createdBy) {
+          return true;
+        }
         return false;
       }
     },
@@ -326,6 +366,14 @@ export default function VoucherEntryList() {
     }
   };
 
+  const getSearchValues = (data) => {
+    const searchQuery = {
+      ...data,
+      TransDate: formatDate(data?.TransDate),
+      ClearingDate: formatDate(data?.ClearingDate)
+    };
+    setSearchValues(searchQuery);
+  };
   return (
     <Fragment>
       <PageTitle
@@ -349,7 +397,7 @@ export default function VoucherEntryList() {
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 refetch={refetch}
               />
             )}

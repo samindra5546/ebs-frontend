@@ -133,23 +133,26 @@ const LedgerReportPreview = () => {
       className: 'w-auto text-end',
       key: 'runningBalance',
       render: (value) => {
-        const { amount } = formatTransaction(queryParams?.['accTypeId'], value);
-        return amount;
+        const { amount, transactionType } = formatTransaction(
+          queryParams?.['accTypeId'],
+          value
+        );
+        return `${amount} ${transactionType}`;
       }
       // render: (value) => amountFormatter(value)
-    },
-    {
-      label: 'TNX Type',
-      className: 'w-auto text-center',
-      key: 'accTypeId',
-      render: (value, row) => {
-        const { transactionType } = formatTransaction(
-          queryParams?.['accTypeId'],
-          row?.runningBalance
-        );
-        return transactionType;
-      }
     }
+    // {
+    //   label: 'TNX Type',
+    //   className: 'w-auto text-center',
+    //   key: 'accTypeId',
+    //   render: (value, row) => {
+    //     const { transactionType } = formatTransaction(
+    //       queryParams?.['accTypeId'],
+    //       row?.runningBalance
+    //     );
+    //     return transactionType;
+    //   }
+    // }
   ];
 
   const handleExportExcel = () => {
@@ -173,7 +176,7 @@ const LedgerReportPreview = () => {
             ? amountFormatter(Math.abs(obj?.transactionAmount))
             : 0,
         Balance: amount,
-        'TNX Type': transactionType
+        '': transactionType
       };
     };
     exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
@@ -243,15 +246,15 @@ const LedgerReportPreview = () => {
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
-    },
-    {
-      text: 'TNX Type',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
     }
+    // {
+    //   text: 'TNX Type',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // }
   ];
 
   const tableRows = dataArr?.map(
@@ -322,13 +325,13 @@ const LedgerReportPreview = () => {
         alignment: 'right'
       },
       {
-        text: item['runningBalance'],
+        text: `${item['runningBalance']} ${item['transactionType']}`,
         alignment: 'right'
-      },
-      {
-        text: item['transactionType'],
-        alignment: 'center'
       }
+      // {
+      //   text: item['transactionType'],
+      //   alignment: 'center'
+      // }
     ])
   ];
 
@@ -427,7 +430,7 @@ const LedgerReportPreview = () => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [55, 55, 100, 70, '*', 70, 70, 70, 40],
+          widths: [55, 55, 100, 70, '*', 70, 70, 75],
           // heights: [20, 50, 70],
 
           body: tableBody

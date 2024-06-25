@@ -10,7 +10,7 @@ import AccSelectInputController from '../../common/FormController/AccSelectInput
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 // import CommonInputFields from '../../common/CommonInputFields';
-import DatePickerController from '../../common/DatePickerController';
+import AccDatePickerController from '../../common/AccDatePickerController';
 import formatDate from '../../../utils/formatDate';
 
 const TransactionReportFilter = ({ setQuery, isEnabled }) => {
@@ -287,7 +287,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 // maxDate={new Date()}
               />
             </div> */}
-            <DatePickerController
+            <AccDatePickerController
               control={control}
               name="FromDate"
               dateOnly
@@ -314,7 +314,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 minDate={new Date(watch('FromDate'))}
               />
             </div> */}
-            <DatePickerController
+            <AccDatePickerController
               control={control}
               name="ToDate"
               dateOnly

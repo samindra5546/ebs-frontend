@@ -10,6 +10,9 @@ const GreetingsAssignee = lazy(() => import('./pages/GreetingsAssignee'));
 const GreetingsAirportMapping = lazy(
   () => import('./pages/GreetingsAirportMapping')
 );
+const GreetingsAirportAssigneeMapping = lazy(
+  () => import('./pages/GreetingsAirportAssigneeMapping')
+);
 
 // -- Reservation
 const GreetingsInquiryList = lazy(() => import('./pages/GreetingsInquiryList'));
@@ -62,6 +65,10 @@ const GreetingsRoutes = [
   {
     path: 'greetings-booking-setup/:bookingId',
     element: <GreetingsBookingSetup />
+  },
+  {
+    path: 'greetings-airport-assignee-map',
+    element: <GreetingsAirportAssigneeMapping />
   }
 ];
 
