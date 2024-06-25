@@ -110,7 +110,9 @@ const StepOne = ({
     if (!event) return;
 
     const locationId = event?.target?.value;
-    const locationObj = dataLocationList.find((l) => l.id === locationId);
+    const locationObj = dataLocationList.find(
+      (l) => l.id === parseInt(locationId)
+    );
 
     if (locationObj) {
       setValue('countryId', locationObj?.countryId);
