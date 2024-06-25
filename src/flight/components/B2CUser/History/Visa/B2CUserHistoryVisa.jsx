@@ -48,7 +48,7 @@ export const B2CUserHistoryVisa = ({ show, handleClose, bookingId }) => {
       centered
       size="xl">
       <Modal.Header closeButton>
-        <Modal.Title>Visa Info</Modal.Title>
+        <Modal.Title>Visa Invoice</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">
