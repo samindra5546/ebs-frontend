@@ -465,6 +465,7 @@ const StepOne = ({
                           readOnly={isEditMode}
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
 
@@ -474,6 +475,7 @@ const StepOne = ({
                           name="packageEndDate"
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
                     </div>
