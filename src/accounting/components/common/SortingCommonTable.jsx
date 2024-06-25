@@ -10,6 +10,7 @@ import {
 import CommonTooltip from './CommonTooltip';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
+import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 
 const SortingCommonTable = ({
   columns,
@@ -20,7 +21,8 @@ const SortingCommonTable = ({
   setPage,
   size,
   setSize,
-  totalPages
+  totalPages,
+  isLoading = false
 }) => {
   function CActionButton({ action, index, item }) {
     return (
@@ -74,147 +76,158 @@ const SortingCommonTable = ({
   });
 
   return (
-    <div>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <th scope="col" key={header.id} colSpan={header.colSpan}>
-                    {header.isPlaceholder ? null : (
-                      <div
-                        onClick={header.column.getToggleSortingHandler()}
-                        style={{
-                          cursor: header.column.getCanSort()
-                            ? 'pointer'
-                            : 'auto'
-                        }}>
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}{' '}
-                        {''}
-                        {header.column.getCanSort() && (
-                          <>
-                            {header.column.getIsSorted() ? (
-                              header.column.getIsSorted() === 'desc' ? (
-                                <BsArrowDown />
-                              ) : (
-                                <BsArrowUp />
-                              )
-                            ) : (
-                              <BsArrowDownUp />
-                            )}
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </th>
-                );
-              })}
-
-              {actionIcons && (
-                <th
-                  scope="col"
-                  className="text-center sticky-col-right"
-                  style={{
-                    width: '5%',
-                    ...(isActionSticky ? { ...stickyCSS } : {})
-                  }}>
-                  Action
-                </th>
-              )}
-            </tr>
-          ))}
-        </thead>
-
-        <tbody>
-          <>
-            {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
-              <>
-                {table.getRowModel().rows.map((row) => {
+    <>
+      <div>
+        <Table responsive className="primary-table-bordered table-bordered">
+          <thead className="thead-primary">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
                   return (
-                    <tr key={row.id}>
-                      {row.getVisibleCells().map((cell) => {
-                        return (
-                          <td key={cell.id}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </td>
-                        );
-                      })}
-                      {/* <td>
-                                                <button
-                                                    className="btn btn-primary"
-                                                    onClick={() => onActionClick(row.original)}
-                                                >
-                                                    Action
-                                                </button>
-                                            </td> */}
-                      {actionIcons && (
-                        <td
-                          className="sticky-col-right"
+                    <th scope="col" key={header.id} colSpan={header.colSpan}>
+                      {header.isPlaceholder ? null : (
+                        <div
+                          onClick={header.column.getToggleSortingHandler()}
                           style={{
-                            ...(isActionSticky
-                              ? { ...stickyCSS, backgroundColor: '#fff' }
-                              : {})
+                            cursor: header.column.getCanSort()
+                              ? 'pointer'
+                              : 'auto'
                           }}>
-                          <div className="d-flex gap-1 justify-content-center">
-                            {actionIcons?.map((action, index) => (
-                              <Fragment key={index}>
-                                <CActionButton
-                                  action={action}
-                                  index={index}
-                                  item={row.original}
-                                />
-                              </Fragment>
-                            ))}
-                          </div>
-                        </td>
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}{' '}
+                          {''}
+                          {header.column.getCanSort() && (
+                            <>
+                              {header.column.getIsSorted() ? (
+                                header.column.getIsSorted() === 'desc' ? (
+                                  <BsArrowDown />
+                                ) : (
+                                  <BsArrowUp />
+                                )
+                              ) : (
+                                <BsArrowDownUp />
+                              )}
+                            </>
+                          )}
+                        </div>
                       )}
-                    </tr>
+                    </th>
                   );
                 })}
-              </>
-            ) : (
-              <tr className="text-center">
-                <td colSpan={columnCount} className="text-center text-danger">
-                  Sorry! No Data Found.
-                </td>
+
+                {actionIcons && (
+                  <th
+                    scope="col"
+                    className="text-center sticky-col-right"
+                    style={{
+                      width: '5%',
+                      ...(isActionSticky ? { ...stickyCSS } : {})
+                    }}>
+                    Action
+                  </th>
+                )}
               </tr>
-            )}
-          </>
-        </tbody>
-      </Table>
+            ))}
+          </thead>
 
-      <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
-        <div>
-          <select
-            name="page"
-            id="page"
-            className="form-select"
-            value={size}
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}>
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
+          {isLoading ? (
+            <TableLoaderSkeleton rowCount={10} />
+          ) : (
+            <tbody>
+              <>
+                {table.getRowModel().rows &&
+                table.getRowModel().rows.length > 0 ? (
+                  <>
+                    {table.getRowModel().rows.map((row) => {
+                      return (
+                        <tr key={row.id}>
+                          {row.getVisibleCells().map((cell) => {
+                            return (
+                              <td key={cell.id}>
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext()
+                                )}
+                              </td>
+                            );
+                          })}
+                          {/* <td>
+                                                    <button
+                                                        className="btn btn-primary"
+                                                        onClick={() => onActionClick(row.original)}
+                                                    >
+                                                        Action
+                                                    </button>
+                                                </td> */}
+                          {actionIcons && (
+                            <td
+                              className="sticky-col-right"
+                              style={{
+                                ...(isActionSticky
+                                  ? { ...stickyCSS, backgroundColor: '#fff' }
+                                  : {})
+                              }}>
+                              <div className="d-flex gap-1 justify-content-center">
+                                {actionIcons?.map((action, index) => (
+                                  <Fragment key={index}>
+                                    <CActionButton
+                                      action={action}
+                                      index={index}
+                                      item={row.original}
+                                    />
+                                  </Fragment>
+                                ))}
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </>
+                ) : (
+                  <tr className="text-center">
+                    <td
+                      colSpan={columnCount}
+                      className="text-center text-danger">
+                      Sorry! No Data Found.
+                    </td>
+                  </tr>
+                )}
+              </>
+            </tbody>
+          )}
+        </Table>
 
-        <ReactPagination
-          currentPage={page || 1}
-          setCurrentPage={setPage}
-          totalPages={totalPages || 1}
-        />
+        {dataList?.length > 0 && (
+          <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
+            <div>
+              <select
+                name="page"
+                id="page"
+                className="form-select"
+                value={size}
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  setPage(1);
+                }}>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+
+            <ReactPagination
+              currentPage={page || 1}
+              setCurrentPage={setPage}
+              totalPages={totalPages || 1}
+            />
+          </div>
+        )}
       </div>
-    </div>
+    </>
   );
 };
 

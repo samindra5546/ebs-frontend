@@ -331,7 +331,7 @@ export default function VoucherEntryList() {
       icon: <MdDelete color="white" size={16} />,
       handler: (item) => handleDelete(item),
       bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      tooltip: 'Delete',
       isShow: (item) => {
         if (key === 'unpostedTab' && userData?.id === item?.createdBy) {
           return true;
