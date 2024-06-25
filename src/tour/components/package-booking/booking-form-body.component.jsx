@@ -13,7 +13,10 @@ import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { numberFormat } from '../../../shared/utils/numberFormat';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  BOOKED_PACKAGES_LIST,
+  PACKAGE_BOOKING
+} from '../../constants/constants';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -99,7 +102,9 @@ export const BookingFormBody = ({
     discountType,
     travelerInformation,
     defaultMarkupType,
-    currentMarkupType
+    currentMarkupType,
+    bookingDate,
+    journeyDate
   ] = useWatch({
     control,
     name: [
@@ -112,7 +117,9 @@ export const BookingFormBody = ({
       'discountType',
       'travelerInformation',
       'defaultMarkupType',
-      'currentMarkupType'
+      'currentMarkupType',
+      'bookingDate',
+      'journeyDate'
     ]
   });
 
@@ -787,6 +794,13 @@ export const BookingFormBody = ({
     );
   };
 
+  useEffect(() => {
+    if (bookingDate && journeyDate) {
+      trigger('journeyDate');
+      trigger('bookingDate');
+    }
+  }, [bookingDate, journeyDate]);
+
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -984,7 +998,7 @@ export const BookingFormBody = ({
                     type="number"
                     name="noOfNights"
                     label="No. of Nights"
-                    placeholder="Enter the number of nights"
+                    placeholder="Enter number of nights"
                     onChange={(e) => {
                       if (!Number.isNaN(parseInt(e.target.value))) {
                         setValue('noOfDays', parseInt(e.target.value) + 1);
@@ -1070,7 +1084,7 @@ export const BookingFormBody = ({
                     disabled
                     name="noOfDays"
                     label="No. of Days"
-                    placeholder="Enter the number of days"
+                    placeholder="Enter number of days"
                     isRequired
                     register={register}
                     errors={errors}
@@ -1080,7 +1094,7 @@ export const BookingFormBody = ({
               <div className="col-xl-12">
                 <AppTextarea
                   name="tourDescription"
-                  label="Tour Description"
+                  label="Tour Highlights"
                   placeholder="Enter tour description"
                   rows={5}
                   isRequired
@@ -1088,22 +1102,22 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <AppInput
+                <AppTextarea
                   name="paymentInstruction"
                   label="Payment Instruction"
                   placeholder="Enter payment instruction"
                   twoColumns
-                  register={register}
-                  errors={errors}
+                  rows={3}
+                  control={control}
                 />
 
-                <AppInput
+                <AppTextarea
                   name="remarks"
                   label="Remarks"
                   placeholder="Enter remarks"
                   twoColumns
-                  register={register}
-                  errors={errors}
+                  rows={3}
+                  control={control}
                 />
 
                 <div className="form-group mb-3 row">
@@ -1842,7 +1856,7 @@ export const BookingFormBody = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => navigate(PACKAGE_BOOKING)}
+                            onClick={() => navigate(BOOKED_PACKAGES_LIST)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1866,4 +1880,3 @@ export const BookingFormBody = ({
     </form>
   );
 };
-

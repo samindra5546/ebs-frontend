@@ -224,7 +224,7 @@ export const PackageTag = () => {
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="val-tagName">
                           Tag Name
                           <span className="text-danger">&nbsp;*</span>
@@ -247,7 +247,7 @@ export const PackageTag = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-tagDescription">
+                          htmlFor="val-tagDescription pe-none">
                           Description
                         </label>
                         <div className="col-lg-6">
@@ -266,7 +266,7 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="tagIdentifierId">
                           Tag Identifier
                         </label>
@@ -296,7 +296,7 @@ export const PackageTag = () => {
                       <div className=" form-group mb-3 row">
                         <label
                           className="col-lg-8 col-form-label"
-                          htmlFor="val-colorCode">
+                          htmlFor="val-colorCode pe-none">
                           Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -320,7 +320,7 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-8 col-form-label"
+                          className="col-lg-8 col-form-label pe-none"
                           htmlFor="val-textColorCode">
                           Text Color Code
                           <span className="text-danger">&nbsp;*</span>
@@ -348,8 +348,7 @@ export const PackageTag = () => {
                       </div>
                     </div>
                     <div className="col-lg-3 offset-1 d-flex flex-column justify-content-center">
-                      <div
-                        className="border border-primary px-2 card m-0 d-flex align-items-center justify-content-center">
+                      <div className="border border-primary px-2 card m-0 d-flex align-items-center justify-content-center">
                         <button
                           type="button"
                           style={{
@@ -357,8 +356,7 @@ export const PackageTag = () => {
                             color: textColorCode,
                             padding: '0.6rem 1.5rem',
                             borderRadius: '20px',
-                            maxWidth: '100%',
-                           
+                            maxWidth: '100%'
                           }}>
                           {tagName || 'Preview'}
                         </button>
@@ -368,7 +366,7 @@ export const PackageTag = () => {
                     <div className="row">
                       <div className="form-group mb-3 row align-items-center">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="val-hajjUmrah">
                           Is Hajj/Umrah
                         </label>
@@ -397,7 +395,7 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row align-items-center">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="val-isActive">
                           Status
                         </label>

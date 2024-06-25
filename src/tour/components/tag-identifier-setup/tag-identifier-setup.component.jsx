@@ -9,7 +9,7 @@ export const TagIdentifierSetup = () => {
 
   const { data: dataLocations, isLoading: isFirstTableLoading } = useGetQuery(
     ['location-dropdown-data'],
-    `/locations/locationDropdown`
+    `/packageTags/locations`
   );
 
   const {
