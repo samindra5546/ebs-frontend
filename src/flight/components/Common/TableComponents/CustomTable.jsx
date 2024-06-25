@@ -91,7 +91,7 @@ const renderColumn = (
       key={`table-body-cell-for${field}-${item?.id ?? index}`}
       className={`${bodyClasses}`}>
       {renderCell({
-        index: index + 1,
+        index,
         row: item,
         value: item[field] ?? ''
       })}
