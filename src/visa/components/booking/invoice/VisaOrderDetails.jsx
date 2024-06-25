@@ -196,14 +196,14 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
-              {data?.country}
+              {data?.body?.visaCountry}
             </p>
           ),
           amount: (
             <p
-              className={`text-end my-0 pe-2 ${data?.totalPrice >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end my-0 pe-2 ${data?.body?.totalPrice >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.totalPrice}
+              {data?.body?.totalPrice}
             </p>
           )
         },
@@ -212,7 +212,7 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 text-start text-dark">
-              {data?.serviceName}
+              {data?.body?.serviceName}
             </p>
           ),
           amount: ''
@@ -222,8 +222,8 @@ function generateOrderHistory(data, isRefund) {
           secondColumn: '',
           orderSummary: (
             <p className="my-0 ps-3 text-start text-dark">
-              {data?.travellerCount} Adult
-              {data?.travellerCount !== 1 ? 's' : ''}
+              {data?.body?.travellerCount} Adult
+              {data?.body?.travellerCount !== 1 ? 's' : ''}
             </p>
           ),
           amount: ''
@@ -232,7 +232,7 @@ function generateOrderHistory(data, isRefund) {
         //   productServices: '',
         //   secondColumn: '',
         //   orderSummary: (
-        //     <p className="my-0 ps-3 text-start text-dark">{data?.duration}</p>
+        //     <p className="my-0 ps-3 text-start text-dark">{data?.body?.duration}</p>
         //   ),
         //   amount: ''
         // },
@@ -241,7 +241,7 @@ function generateOrderHistory(data, isRefund) {
         //   secondColumn: '',
         //   orderSummary: (
         //     <p className="my-0 ps-3 text-start text-dark">
-        //       Flight {data?.withFlight ? '' : 'Not'} Included
+        //       Flight {data?.body?.withFlight ? '' : 'Not'} Included
         //     </p>
         //   ),
         //   amount: ''
@@ -260,9 +260,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className={`text-end my-0 pe-2 ${data?.totalPrice >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end my-0 pe-2 ${data?.body?.totalPrice >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.totalPrice}
+              {data?.body?.totalPrice}
             </p>
           )
         },
@@ -276,7 +276,7 @@ function generateOrderHistory(data, isRefund) {
             <p
               className="text-end text-dark my-0 pe-2"
               style={{ marginRight: '16%' }}>
-              {data?.discount}
+              {data?.body?.discount}
             </p>
           )
         },
@@ -293,7 +293,9 @@ function generateOrderHistory(data, isRefund) {
             </span>
           ),
           secondColumn: (
-            <span className="d-block ps-5 text-start">{data?.paymentForm}</span>
+            <span className="d-block ps-5 text-start">
+              {data?.body?.paymentForm}
+            </span>
           ),
           orderSummary: (
             <p
@@ -304,9 +306,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className={`text-end my-0 pe-2 invoice-font-normal invoice-fw-medium bg-primary-light ${data?.grandTotal >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end my-0 pe-2 invoice-font-normal invoice-fw-medium bg-primary-light ${data?.body?.grandTotal >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.grandTotal}
+              {data?.body?.grandTotal}
             </p>
           )
         },
@@ -325,9 +327,9 @@ function generateOrderHistory(data, isRefund) {
           amount: (
             <p
               // className="text-end text-dark my-0 pe-2"
-              className={`text-end my-0 pe-2 ${data?.totalPaid >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end my-0 pe-2 ${data?.body?.totalPaid >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.totalPaid}
+              {data?.body?.totalPaid}
             </p>
           )
         },
@@ -347,9 +349,9 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: (
             <p
-              className={`text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium ${data?.totalDue >= 0 ? 'text-dark' : 'text-danger'}`}
+              className={`text-end text-dark my-0 pe-2 invoice-font-normal invoice-fw-medium ${data?.body?.totalDue >= 0 ? 'text-dark' : 'text-danger'}`}
               style={{ marginRight: '16%' }}>
-              {data?.totalDue}
+              {data?.body?.totalDue}
             </p>
           )
         }
