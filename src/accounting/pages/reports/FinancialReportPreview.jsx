@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState, useMemo } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useLocation } from 'react-router-dom';
+// import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
@@ -39,7 +39,7 @@ const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 const FinancialReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const location = useLocation();
+  // const location = useLocation();
   // const reportRef = useRef();
 
   // Access search parameters from the location object

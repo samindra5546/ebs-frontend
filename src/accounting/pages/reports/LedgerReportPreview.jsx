@@ -2,8 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useLocation } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+// import { useLocation } from 'react-router-dom';
+// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
@@ -43,17 +43,20 @@ pdfMake.fonts = {
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
   BREADCRUMB_TEXT.report;
 
-const LedgerReportPreview = () => {
+const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const location = useLocation();
+  // const location = useLocation();
   const reportRef = useRef();
+
   // Access search parameters from the location object
-  const searchParams = new URLSearchParams(location.search);
-  const queryParams = {};
-  for (const [key, value] of searchParams.entries()) {
-    queryParams[key] = value;
-  }
+  // const searchParams = new URLSearchParams(location.search);
+  // const queryParams = {};
+  // for (const [key, value] of searchParams.entries()) {
+  //   queryParams[key] = value;
+  // }
+
+  const queryParams = params;
 
   const {
     data,
@@ -474,13 +477,13 @@ const LedgerReportPreview = () => {
 
   return (
     <div>
-      <PageTitle
+      {/* <PageTitle
         activeMenu={LEDGER_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_PREVIEW_TXT}
-      />
+      /> */}
 
-      <div className="p-5 bg-white rounded">
+      <div className="bg-white rounded">
         <div className="d-flex justify-content-end gap-2 mb-2 me-3">
           <CommonTooltip text={'PDF'}>
             <button
@@ -538,22 +541,22 @@ const LedgerReportPreview = () => {
                 </td>
                 <td className="p-2 text-end ">
                   Date Range:{' '}
-                  {`${dateFormatter(queryParams?.fromDate)} - ${dateFormatter(queryParams?.toDate)}`}
+                  {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
                 </td>
               </tr>
             </thead>
           </Table>
-          {dataArr?.length > 0 && (
-            <div>
-              <CommonTable
-                isLoading={ledgerDataLoading}
-                headings={headingsLedgerReports}
-                data={dataArr}
-                page={0}
-                disablePagination={true}
-                size={0}></CommonTable>
-            </div>
-          )}
+          {/* {dataArr?.length > 0 && (
+            <div> */}
+          <CommonTable
+            // isLoading={ledgerDataLoading}
+            headings={headingsLedgerReports}
+            data={dataArr}
+            page={0}
+            disablePagination={true}
+            size={0}></CommonTable>
+          {/* </div>
+          )} */}
         </div>
       </div>
     </div>

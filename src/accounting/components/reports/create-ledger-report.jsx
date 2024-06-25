@@ -12,7 +12,7 @@ import { FORM_TEXTS } from './../../utils/formText';
 import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 
-const CreateLedgerReport = ({ fields }) => {
+const CreateLedgerReport = ({ fields, setFields }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
     setShowModal(false);
@@ -52,16 +52,22 @@ const CreateLedgerReport = ({ fields }) => {
 
   // form submit action
   const _handleSubmit = (data) => {
-    // console.log(data);
-    const searchParams = new URLSearchParams({
+    const filterFields = {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate)
-    });
+    };
+    setFields(filterFields);
 
-    const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
-    const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
-    if (existingWindow) existingWindow.focus();
+    // const searchParams = new URLSearchParams({
+    //   ...data,
+    //   fromDate: formatDate(data?.fromDate),
+    //   toDate: formatDate(data?.toDate)
+    // });
+
+    // const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
+    // const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
+    // if (existingWindow) existingWindow.focus();
   };
 
   // form texts
