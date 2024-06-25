@@ -48,7 +48,7 @@ function FinancialReport() {
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">Financial Report Filters</span>
+                  <span className="fs-5 fw-bold">Financial Report Filters Test</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <CreateFinancialReport
