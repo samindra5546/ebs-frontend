@@ -70,7 +70,7 @@ const TrailBalanceReport = () => {
             <Accordion activeKey={isAccordion1Open ? '1' : null}>
               <AccordionItem eventKey="1">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">Trial Balance Report</span>
+                  <span className="fs-5 fw-bold">Trial Balance Report Preview</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <TrailBalanceReportPreview params={params} />
