@@ -6,7 +6,12 @@ import BookingDetailsInvoiceCopy from '../../../../../tour/components/BookingDet
 import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
 import { exportPdfAndSaveAsync } from '../../../../../utilities/exportPdfUtils';
 
-export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
+export const B2CUserHistoryTour = ({
+  show,
+  handleClose,
+  bookingId,
+  currentTabId
+}) => {
   // const { data: previewData, isLoading: previewLoading } = useTourQuery(
   //   ['previewData'],
   //   `/tourBookings/preview/${bookingId}`,
@@ -48,7 +53,9 @@ export const B2CUserHistoryTour = ({ show, handleClose, bookingId }) => {
       centered
       size="xl">
       <Modal.Header closeButton>
-        <Modal.Title>Tour Invoice</Modal.Title>
+        <Modal.Title>
+          {currentTabId === '4' ? 'Tour' : 'Hajj/Umrah'} Invoice
+        </Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">
