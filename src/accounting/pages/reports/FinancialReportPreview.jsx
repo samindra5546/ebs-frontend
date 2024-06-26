@@ -173,30 +173,30 @@ const FinancialReportPreview = ({ params }) => {
       return {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
-        'This Year':
-          // obj?.parentAccountBalance > 0
-          //   ? amountFormatter(obj?.parentAccountBalance)
-          //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+        'This Year': obj?.parentAccountBalance,
+        // obj?.parentAccountBalance > 0
+        //   ? amountFormatter(obj?.parentAccountBalance)
+        //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
 
-          (() => {
-            const { amount } = formatTransaction(
-              obj?.accTypeId,
-              obj?.parentAccountBalance
-            );
-            return `${amount}`;
-          })(),
-        'Last Year':
-          // obj?.preParentAccountBalance > 0
-          //   ? amountFormatter(obj?.preParentAccountBalance)
-          //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+        // (() => {
+        //   const { amount } = formatTransaction(
+        //     obj?.accTypeId,
+        //     obj?.parentAccountBalance
+        //   );
+        //   return `${amount}`;
+        // })(),
+        'Last Year': obj?.preParentAccountBalance
+        // obj?.preParentAccountBalance > 0
+        //   ? amountFormatter(obj?.preParentAccountBalance)
+        //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
 
-          (() => {
-            const { amount } = formatTransaction(
-              obj?.accTypeId,
-              obj?.preParentAccountBalance
-            );
-            return `${amount}`;
-          })()
+        // (() => {
+        //   const { amount } = formatTransaction(
+        //     obj?.accTypeId,
+        //     obj?.preParentAccountBalance
+        //   );
+        //   return `${amount}`;
+        // })()
       };
     };
     exportToExcel(

@@ -172,13 +172,16 @@ const LedgerReportPreview = ({ params }) => {
         'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
-            ? amountFormatter(obj?.transactionAmount)
-            : 0,
+            ? obj?.transactionAmount
+            : // ? amountFormatter(obj?.transactionAmount)
+              0,
         'Cr. Amount':
           obj?.transactionAmount < 0
-            ? amountFormatter(Math.abs(obj?.transactionAmount))
-            : 0,
-        Balance: amount,
+            ? Math.abs(obj?.transactionAmount)
+            : // ? amountFormatter(Math.abs(obj?.transactionAmount))
+              0,
+        Balance: obj?.runningBalance,
+        // Balance: amount,
         '': transactionType
       };
     };

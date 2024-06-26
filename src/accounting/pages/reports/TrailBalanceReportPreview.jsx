@@ -115,12 +115,14 @@ const TrailBalanceReportPreview = ({ params }) => {
         'Account Name': obj?.accountName,
         'Dr. Amount':
           obj?.parentAccountBalance > 0
-            ? amountFormatter(obj?.parentAccountBalance)
-            : 0,
+            ? obj?.parentAccountBalance
+            : // ? amountFormatter(obj?.parentAccountBalance)
+              0,
         'Cr. Amount':
           obj?.parentAccountBalance < 0
-            ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-            : 0
+            ? Math.abs(obj?.parentAccountBalance)
+            : // ? amountFormatter(Math.abs(obj?.parentAccountBalance))
+              0
       };
     };
     exportToExcel(
