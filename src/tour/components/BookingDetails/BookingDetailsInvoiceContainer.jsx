@@ -1,13 +1,13 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Modal } from 'react-bootstrap';
+import { useReactToPrint } from 'react-to-print';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import MailConfiguration from '../../../shared/components/MailConfiguration';
 import {
   exportPdfAndSaveAsync,
   exportPdfFile
 } from '../../../utilities/exportPdfUtils';
-import React, { useEffect, useRef, useState } from 'react';
-import { Modal } from 'react-bootstrap';
-import { useReactToPrint } from 'react-to-print';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
-import MailConfiguration from '../../../shared/components/MailConfiguration';
 
 const BookingInvoiceModal = ({
   rowId = null,
@@ -100,7 +100,9 @@ const BookingInvoiceModal = ({
           {/* Modal body Section  */}
           <div>
             {/* Button Section  */}
-            <div className="d-flex justify-content-end">
+            <div
+              className="d-flex justify-content-end"
+              style={{ marginRight: '2.5rem' }}>
               {selectedComponent === 'invoicePreview' && (
                 <div className="d-flex gap-3">
                   <button
@@ -149,3 +151,4 @@ const BookingInvoiceModal = ({
 };
 
 export default BookingInvoiceModal;
+
