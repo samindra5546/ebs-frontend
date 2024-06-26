@@ -483,82 +483,91 @@ const LedgerReportPreview = ({ params }) => {
         pageContent={LEDGER_PREVIEW_TXT}
       /> */}
 
-      <div className="bg-white rounded">
-        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={'PDF'}>
-            <button
-              onClick={() =>
-                // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
-                printPDF(docDef, LEDGER_TXT)
-              }
-              className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading || ledgerDataLoading}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
+      {Object.values(queryParams).length > 0 ? (
+        <div className="bg-white rounded">
+          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'PDF'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
+                  printPDF(docDef, LEDGER_TXT)
+                }
+                className={`btn btn-success shadow sharp me-1`}
+                disabled={isLoading || ledgerDataLoading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
 
-          <CommonTooltip text={'Excel'}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading || ledgerDataLoading}>
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip>
+            <CommonTooltip text={'Excel'}>
+              <button
+                onClick={handleExportExcel}
+                className={`btn btn-info shadow sharp me-1`}
+                disabled={isLoading || ledgerDataLoading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </div>
+
+          <div ref={reportRef} className="bg-white rounded px-3 py-4">
+            <Table className=" table-hover table-responsive">
+              <thead className="thead-white "></thead>
+              <thead>
+                <tr className="fs-4 fw-bold text-center">
+                  <td colSpan={6} className="text-center">
+                    Subsidiary Ledger Wise Details Ledger Report
+                  </td>
+                </tr>
+
+                <tr className="  ">
+                  <td className="p-2  text-start">
+                    Branch Code: {dataArr[1]?.branchCode}
+                  </td>
+                  <td className="p-2  text-center ml-2">
+                    Account No: {queryParams?.['accountNumber']}{' '}
+                  </td>
+                  <td className="p-2  text-end">
+                    {/* Previous Amount:{' '}
+        {dataArr[0]?.previousAmount
+          ? Math.abs(dataArr[0]?.previousAmount)
+          : 0} */}
+                  </td>
+                </tr>
+
+                <tr className=" ">
+                  <td className="p-2  text-start">
+                    Branch Name: {dataArr[1]?.branchName}
+                  </td>
+                  <td className="p-2  text-center">
+                    Account Name: {queryParams?.['accountName'] || ''}
+                  </td>
+                  <td className="p-2 text-end ">
+                    Date Range:{' '}
+                    {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
+                  </td>
+                </tr>
+              </thead>
+            </Table>
+
+            {/* {dataArr?.length > 0 && (
+  <div> */}
+            <CommonTable
+              isLoading={ledgerDataLoading}
+              headings={headingsLedgerReports}
+              data={dataArr}
+              page={0}
+              disablePagination={true}
+              size={0}></CommonTable>
+            {/* </div>
+)} */}
+          </div>
         </div>
-
-        <div ref={reportRef} className="bg-white rounded px-3 py-4">
-          <Table className=" table-hover table-responsive">
-            <thead className="thead-white "></thead>
-            <thead>
-              <tr className="fs-4 fw-bold text-center">
-                <td colSpan={6} className="text-center">
-                  Subsidiary Ledger Wise Details Ledger Report
-                </td>
-              </tr>
-
-              <tr className="  ">
-                <td className="p-2  text-start">
-                  Branch Code: {dataArr[1]?.branchCode}
-                </td>
-                <td className="p-2  text-center ml-2">
-                  Account No: {queryParams?.['accountNumber']}{' '}
-                </td>
-                <td className="p-2  text-end">
-                  {/* Previous Amount:{' '}
-                  {dataArr[0]?.previousAmount
-                    ? Math.abs(dataArr[0]?.previousAmount)
-                    : 0} */}
-                </td>
-              </tr>
-
-              <tr className=" ">
-                <td className="p-2  text-start">
-                  Branch Name: {dataArr[1]?.branchName}
-                </td>
-                <td className="p-2  text-center">
-                  Account Name: {queryParams?.['accountName'] || ''}
-                </td>
-                <td className="p-2 text-end ">
-                  Date Range:{' '}
-                  {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
-                </td>
-              </tr>
-            </thead>
-          </Table>
-          {/* {dataArr?.length > 0 && (
-            <div> */}
-          <CommonTable
-            // isLoading={ledgerDataLoading}
-            headings={headingsLedgerReports}
-            data={dataArr}
-            page={0}
-            disablePagination={true}
-            size={0}></CommonTable>
-          {/* </div>
-          )} */}
+      ) : (
+        <div className="alert alert-info" role="alert">
+          <p className="m-0 text-success text-center fs-5">
+            Please filter to view <strong>ledger</strong> data
+          </p>
         </div>
-      </div>
+      )}
     </div>
   );
 };

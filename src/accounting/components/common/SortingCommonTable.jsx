@@ -22,7 +22,7 @@ const SortingCommonTable = ({
   size,
   setSize,
   totalPages,
-  isLoading = false
+  isLoading
 }) => {
   function CActionButton({ action, index, item }) {
     return (

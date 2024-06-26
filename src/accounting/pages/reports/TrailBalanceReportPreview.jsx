@@ -432,32 +432,32 @@ const TrailBalanceReportPreview = ({ params }) => {
         motherMenu={REPORT_TITLE_TXT}
         pageContent={TRAILBALANCE_PREVIEW_TXT}
       /> */}
+      {Object.values(queryParams).length > 0 ? (
+        <div className="bg-white rounded ">
+          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'PDF'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDF(docDef, 'Trial Balance Report')
+                }
+                className={`btn btn-success shadow sharp me-1`}
+                disabled={isLoading || trialBalanceDataLoading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
 
-      <div className="bg-white rounded ">
-        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={'PDF'}>
-            <button
-              onClick={() =>
-                // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                printPDF(docDef, 'Trial Balance Report')
-              }
-              className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading || trialBalanceDataLoading}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
+            <CommonTooltip text={'Excel'}>
+              <button
+                onClick={handleExportExcel}
+                className={`btn btn-info shadow sharp me-1`}
+                disabled={isLoading || trialBalanceDataLoading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </div>
 
-          <CommonTooltip text={'Excel'}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading || trialBalanceDataLoading}>
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip>
-        </div>
-
-        {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
+          {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -507,31 +507,39 @@ const TrailBalanceReportPreview = ({ params }) => {
           </Table>
         </div> */}
 
-        <div className="bg-white rounded px-3 py-4">
-          <Table className="table-hover table-responsive">
-            <thead className="thead-primary">
-              <tr className="fs-4 fw-bold text-center">
-                <td className="text-center">Trial Balance Report</td>
-              </tr>
-              <tr className="fs-4 fw-bold text-center">
-                <td className="text-center">
-                  {dateFormatter(queryParams?.fromDate)}
-                  &emsp; To &emsp;
-                  {dateFormatter(queryParams?.toDate)}
-                </td>
-              </tr>
-            </thead>
-          </Table>
+          <div className="bg-white rounded px-3 py-4">
+            <Table className="table-hover table-responsive">
+              <thead className="thead-primary">
+                <tr className="fs-4 fw-bold text-center">
+                  <td className="text-center">Trial Balance Report</td>
+                </tr>
+                <tr className="fs-4 fw-bold text-center">
+                  <td className="text-center">
+                    {dateFormatter(queryParams?.fromDate)}
+                    &emsp; To &emsp;
+                    {dateFormatter(queryParams?.toDate)}
+                  </td>
+                </tr>
+              </thead>
+            </Table>
 
-          <ReportCustomTreeTable
-            columns={columns}
-            data={tableData}
-            totalCr={amountFormatter(totalCr)}
-            totalDr={amountFormatter(totalDr)}
-            summaryText="Total Amount"
-          />
+            <ReportCustomTreeTable
+              columns={columns}
+              data={tableData}
+              totalCr={amountFormatter(totalCr)}
+              totalDr={amountFormatter(totalDr)}
+              summaryText="Total Amount"
+              isLoading={trialBalanceDataLoading}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="alert alert-info" role="alert">
+          <p className="m-0 text-success text-center fs-5">
+            Please filter to view <strong>trial balance</strong> data
+          </p>
+        </div>
+      )}
     </div>
   );
 };
