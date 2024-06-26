@@ -1,10 +1,13 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import * as yup from 'yup';
-import { usePostMutation } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { CustomInput } from '../../../shared/hook-form-components';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
@@ -16,13 +19,25 @@ const ListPackage = () => {
 
   const defaultValues = {
     packageName: '',
-    code: ''
+    code: '',
+    location: '',
+    tourDirection: '',
+    packageMode: '',
+    tourMode: '',
+    categoryId: '',
+    salesChannel: ''
   };
   const { control, handleSubmit, reset, getValues } = useHookForm({
     defaultValues,
     schema: yup.object().shape({
       packageName: yup.string().notRequired(),
-      code: yup.string().notRequired()
+      code: yup.string().notRequired(),
+      location: yup.string().notRequired(),
+      tourDirection: yup.string().notRequired(),
+      packageMode: yup.string().notRequired(),
+      tourMode: yup.string().notRequired(),
+      categoryId: yup.string().notRequired(),
+      salesChannel: yup.string().notRequired()
     })
   });
 
@@ -130,6 +145,59 @@ const ListPackage = () => {
 };
 
 function FilterInputs({ control, reset, onSubmit }) {
+  const { data: dataTourDirectionDropdown } = useGetQuery(
+    ['tour-direction-dropdown'],
+    '/tourPackages/tourDirections',
+    {
+      select: (result) =>
+        result?.map((tourDirection) => ({
+          label: tourDirection?.value,
+          value: tourDirection?.name
+        }))
+    }
+  );
+
+  const { data: dataPackageModeDropdown } = useGetQuery(
+    ['package-mode-dropdown'],
+    '/tourPackages/packageModes',
+    {
+      select: (result) =>
+        result?.map((packageMode) => ({
+          label: packageMode?.displayName,
+          value: packageMode?.name
+        }))
+    }
+  );
+
+  const { data: dataTravelModeDropdown } = useGetQuery(
+    ['travel-mode-dropdown'],
+    '/tourPackages/travelModes',
+    {
+      select: (result) =>
+        result?.map((travelMode) => ({
+          label: travelMode?.value,
+          value: travelMode?.name
+        }))
+    }
+  );
+
+  const { data: dataCategoryDropdown } = useGetQuery(
+    ['category-dropdown'],
+    '/tourPackages/categoryDropdown'
+  );
+
+  const { data: salesChannelDropdown } = useGetQuery(
+    ['sales-channel-dropdown'],
+    '/tourPackages/salesChannels',
+    {
+      select: (result) =>
+        result?.map((salesChannel) => ({
+          label: salesChannel?.value,
+          value: salesChannel?.intValue
+        }))
+    }
+  );
+
   return (
     <form onSubmit={onSubmit}>
       <div className="row">
@@ -142,7 +210,60 @@ function FilterInputs({ control, reset, onSubmit }) {
             inlineLabel={false}
           />
         </div>
-
+        <div className="col-xl-3 mb-3">
+          <CustomInput
+            control={control}
+            name="location"
+            label="Location"
+            placeholder="Enter location"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="tourDirection"
+            options={dataTourDirectionDropdown}
+            label="Tour Direction"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="packageMode"
+            options={dataPackageModeDropdown}
+            label="Package Mode"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="tourMode"
+            options={dataTravelModeDropdown}
+            label="Tour Mode"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="categoryId"
+            options={dataCategoryDropdown}
+            label="Package Category"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="salesChannel"
+            options={salesChannelDropdown}
+            label="Sales Channel"
+            inlineLabel={false}
+          />
+        </div>
         <div className="form-group mb-3 row gap-2">
           <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
             <button type="submit" className="btn btn-primary px-3">

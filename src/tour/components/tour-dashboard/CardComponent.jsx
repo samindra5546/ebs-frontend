@@ -18,7 +18,9 @@ export const CardComponent = ({
           <div
             onClick={() =>
               navigate(`${tourLink.url}`, {
-                state: false
+                state: {
+                  isHajj: false
+                }
               })
             }
             style={
@@ -43,7 +45,9 @@ export const CardComponent = ({
               <div
                 onClick={() =>
                   navigate(`${hajjLink.url}`, {
-                    state: true
+                    state: {
+                      isHajj: true
+                    }
                   })
                 }
                 // to={hajjLink.isActive ? hajjLink.url : '#'}

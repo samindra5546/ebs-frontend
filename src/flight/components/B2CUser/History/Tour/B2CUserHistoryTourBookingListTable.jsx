@@ -3,10 +3,10 @@ import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import { useTourQuery } from '../../../../../tour/tour-api/tourQueryClient';
-import TablePagination from '../../../Common/TableComponents/TablePagination';
-import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
+import TablePagination from '../../../Common/TableComponents/TablePagination';
 import { formatToLocaleString } from '../Visa/B2CUserHistoryVisaBookingListTable';
+import { B2CUserHistoryTour } from './B2CUserHistoryTour';
 
 export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
   const { id: userId } = useParams();
@@ -192,6 +192,7 @@ export default function B2CUserHistoryTourBookingListTable({ currentTabId }) {
         show={!!bookingId}
         handleClose={handleCloseUserDetailsModal}
         bookingId={bookingId}
+        currentTabId={currentTabId}
       />
     </>
   );

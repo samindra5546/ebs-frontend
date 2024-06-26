@@ -55,8 +55,16 @@ const locationSetupScheme = yup
       .string()
       .trim()
       .max(500, 'Description must not exceed 500 characters'),
-    localCurrency: yup.string().trim().nullable(),
-    localLanguage: yup.string().trim().nullable(),
+    localCurrency: yup
+      .string()
+      .max(30, 'local currency cannot be larger than 30 character')
+      .trim()
+      .nullable(),
+    localLanguage: yup
+      .string()
+      .max(100, 'language cannot be larger than 100 character')
+      .trim()
+      .nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
     locationMapLink: yup.string().required('Location Map Link is required'),
