@@ -181,7 +181,7 @@ const TransactionReports = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
 
-  // getting All data
+  // getting table data
   const {
     isLoading: transactionReportsLoading,
     data: transactionReportsData = {}
@@ -199,7 +199,6 @@ const TransactionReports = () => {
     }
   );
 
-  // console.log('page & size---', page, size);
   // get transaction data
   const {
     data,
@@ -274,7 +273,7 @@ const TransactionReports = () => {
               </div>
             </div>
             <div className="card-body">
-              {transactionReportsData?.data ? (
+              {/* {transactionReportsData?.data ? ( */}
                 <TransactionReportsTable
                   data={transactionReportsData?.data}
                   dataLoading={transactionReportsLoading}
@@ -283,13 +282,13 @@ const TransactionReports = () => {
                   size={size}
                   setSize={setSize}
                 />
-              ) : (
+              {/* ) : (
                 <div className="alert alert-info" role="alert">
                   <p className="m-0 text-success text-center fs-5">
                     Please filter to view <strong>transaction</strong> data
                   </p>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         </div>

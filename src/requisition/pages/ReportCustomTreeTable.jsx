@@ -8,13 +8,15 @@ import {
 import React, { memo, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import TableLoaderSkeleton from '../../flight/components/SharedLayouts/TableLoaderSkeleton';
 
 const ReportCustomTreeTable = ({
   columns,
   data,
   totalCr = null,
   totalDr = null,
-  summaryText = null
+  summaryText = null,
+  isLoading
 }) => {
   const [expanded, setExpanded] = useState({});
 
@@ -216,7 +218,9 @@ const ReportCustomTreeTable = ({
             </tr>
           ))}
         </thead>
-
+        {isLoading ? (
+          <TableLoaderSkeleton rowCount={10} />
+        ) :(
         <tbody>
           <>
             {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
@@ -273,6 +277,8 @@ const ReportCustomTreeTable = ({
             )}
           </>
         </tbody>
+        )}
+        
       </Table>
     </div>
   );
