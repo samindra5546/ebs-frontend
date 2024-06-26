@@ -31,7 +31,6 @@ const LedgerReportSummary = () => {
   const handleAccordion1Toggle = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
-
   return (
     <div>
       <PageTitle
