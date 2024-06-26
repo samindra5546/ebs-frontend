@@ -11,7 +11,7 @@ import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -40,10 +40,10 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
-  BREADCRUMB_TEXT.report;
+// const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
+//   BREADCRUMB_TEXT.report;
 
-const LedgerReportPreview = ({ params }) => {
+const LedgerReportSummaryPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   // const location = useLocation();
@@ -480,8 +480,8 @@ const LedgerReportPreview = ({ params }) => {
 
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
-          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-            {/* <CommonTooltip text={'PDF'}>
+          {/* <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
@@ -500,8 +500,8 @@ const LedgerReportPreview = ({ params }) => {
                 disabled={isLoading || ledgerDataLoading}>
                 <SiMicrosoftexcel className="fs-3" />
               </button>
-            </CommonTooltip> */}
-          </div>
+            </CommonTooltip>
+          </div> */}
 
           <div ref={reportRef} className="bg-white rounded px-3 py-4">
             {/* <Table className=" table-hover table-responsive">
@@ -554,7 +554,7 @@ const LedgerReportPreview = ({ params }) => {
       ) : (
         <div className="alert alert-info" role="alert">
           <p className="m-0 text-success text-center fs-5">
-            Please filter to view <strong>ledger</strong> data
+            Please filter to view <strong>ledger summary</strong> data
           </p>
         </div>
       )}
@@ -562,5 +562,5 @@ const LedgerReportPreview = ({ params }) => {
   );
 };
 
-export default LedgerReportPreview;
+export default LedgerReportSummaryPreview;
 

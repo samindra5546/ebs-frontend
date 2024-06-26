@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
-// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { FORM_TEXTS } from '../../utils/formText';
 import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
@@ -107,11 +106,13 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
+
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
     setValue('accTypeId', obj?.accTypeId);
   };
+
   const GLType = watch('glType');
 
   return (
@@ -221,18 +222,8 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
                                 <AccDatePickerController
                                   control={control}
                                   name={field?.name}
-                                  // onDateSelect={(data) =>
-                                  //   setValue(field?.name, data)
-                                  // }
                                   dateOnly
                                   canEdit
-                                  // weekEnds={
-                                  //   !transectiondate?.data?.weekendTransAllowed
-                                  //     ? transectiondate?.data?.weekends
-                                  //     : ''
-                                  // }
-                                  // min={fnMinValueDate(transectiondate?.data)}
-                                  // max={fnMaxValueDate()}
                                   min={
                                     field.name === 'toDate'
                                       ? new Date(watch('fromDate'))
