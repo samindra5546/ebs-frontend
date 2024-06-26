@@ -30,7 +30,7 @@ const VisaServiceList = () => {
   const debouncedCountryNameSearch = useDebounce(countryNameSearch, 500);
   const debouncedVisaServiceSearch = useDebounce(visaServiceSearch, 500);
   const advanceSearchDefault = {
-    status: true,
+    status: null,
     country: null,
     service: null,
     mode: null,
@@ -115,7 +115,7 @@ const VisaServiceList = () => {
       countryIds: [],
       modeIds: [],
       entryTypeIds: [],
-      isActive: true
+      isActive: null
     };
 
     if (data?.country)
@@ -292,8 +292,8 @@ const VisaServiceList = () => {
       serviceIds: [],
       countryIds: [],
       modeIds: [],
-      entryTypeIds: []
-      // isActive: true
+      entryTypeIds: [],
+     isActive: null
     });
   };
 
