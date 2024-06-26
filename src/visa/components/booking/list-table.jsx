@@ -49,6 +49,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
   const { mutate: sendMailMutate } = useVisaPost(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
+      handleReset();
     }
   });
 
@@ -58,7 +59,6 @@ const VisaBookingActionColumn = (props, handleReset) => {
       onSuccess: (res) => {
         setShouldGetCancellationEmail(true);
         Swal.fire('Cancelled!', `Visa booking has been cancelled.`, 'success');
-        handleReset();
       }
     }
   );
@@ -75,6 +75,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
       }
     });
   };
+
   return Object.keys(actionableStatus)?.includes(
     props.original?.visaBookingStatus
   ) ? (
@@ -114,6 +115,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
             onClose={() => {
               setShowCancellationMailModal(false);
               setShouldGetCancellationEmail(false);
+              handleReset();
             }}
           />
         )}
@@ -185,7 +187,6 @@ export const VisaBookingListColumns = (handleReset) => [
         </div>
       );
     }
-   
   }),
 
   columnHelper.accessor('countryName', {
@@ -198,12 +199,14 @@ export const VisaBookingListColumns = (handleReset) => [
   columnHelper.accessor('visaEntryType', {
     header: () => <span>Visa Entry Type</span>
   }),
+  columnHelper.accessor('visaMode', {
+    header: () => <span>Visa Mode</span>
+  }),
   columnHelper.accessor('noOfTravellers', {
     header: () => <span>Number of Travelers</span>,
     cell: (data) => <div className="text-center">{data.getValue()}</div>
   }),
 
- 
   columnHelper.accessor('netServiceAmountAfterDiscBooking', {
     header: () => <span>Total Service Amount</span>,
     cell: ({ row }) => {
@@ -282,14 +285,15 @@ export const VisaBookingListColumns = (handleReset) => [
                 {row?.original.refundStatus}
               </span>
             </OverlayTrigger>
-          ) }
+          )}
         </div>
       );
     }
   }),
- 
+
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
     cell: ({ row }) => VisaBookingActionColumn(row, handleReset)
   })
 ];
+

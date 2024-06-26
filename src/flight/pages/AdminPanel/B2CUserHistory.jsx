@@ -14,14 +14,16 @@ import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import flightAPI from '../../helpers/flightAPI';
 import flightQueryClient from '../../helpers/flightQueryClient';
+import B2CUserHistoryTourBookingListTable from '../../components/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
+import { tourQueryClient } from '../../../tour/tour-api/tourQueryClient';
+import { visaQueryClient } from '../../../visa/visa-api/visaQueryClient';
+import B2CUserHistoryVisaBookingListTable from '../../components/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
 
 export default function B2CUserHistory() {
   //#region defination
   const [currentTabId, setCurretTabId] = useState(1);
   const navigate = useNavigate();
-
   const { id: userId } = useParams();
-
   const { setPage } = useUrlPagination();
 
   const serviceList = {
@@ -41,12 +43,19 @@ export default function B2CUserHistory() {
       title: 'Meet & Greet'
     },
     4: {
-      queryClient: flightQueryClient,
+      component: B2CUserHistoryTourBookingListTable,
+      queryClient: tourQueryClient,
       title: 'Tour'
     },
     5: {
-      queryClient: flightQueryClient,
+      component: B2CUserHistoryVisaBookingListTable,
+      queryClient: visaQueryClient,
       title: 'Visa'
+    },
+    6: {
+      component: B2CUserHistoryTourBookingListTable,
+      queryClient: tourQueryClient,
+      title: 'Hajj & Umrah'
     }
   };
 
@@ -116,7 +125,7 @@ export default function B2CUserHistory() {
             activeKey={currentTabId}
             onSelect={(key) => {
               setCurretTabId(key);
-              setFirstPage();
+              // setFirstPage();
             }}>
             {serviceListForMap.map(([serviceId, service]) => {
               return (
@@ -138,7 +147,7 @@ export default function B2CUserHistory() {
               currentTabId.toString() === serviceId.toString() && (
                 <div key={serviceId}>
                   <QueryClientProvider client={service.queryClient}>
-                    <ServiceComponent />
+                    <ServiceComponent currentTabId={currentTabId} />
                   </QueryClientProvider>
                 </div>
               )
@@ -150,3 +159,4 @@ export default function B2CUserHistory() {
   );
   //#endregion
 }
+

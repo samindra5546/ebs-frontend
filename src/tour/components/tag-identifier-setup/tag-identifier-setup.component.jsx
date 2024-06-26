@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
 
 export const TagIdentifierSetup = () => {
   const [tagIdentifiers, setTagIdentifiers] = useState([]);
   const [selectedTagIdentifierId, setSelectedTagIdentifierId] = useState(null);
+  const [secondaryList, setSecondaryList] = useState([]);
 
   const { data: dataLocations, isLoading: isFirstTableLoading } = useGetQuery(
     ['location-dropdown-data'],
-    `/locations/locationDropdown`
+    `/packageTags/locations`
   );
 
   const {
@@ -58,16 +59,18 @@ export const TagIdentifierSetup = () => {
     mutate(payload);
   };
 
-  function handleProcessSecondTableData() {
-    return isTagSortedLocationsFetchSuccess
-      ? dataTagSortedLocations
+  useEffect(() => {
+    if (selectedTagIdentifierId && dataTagSortedLocations) {
+      setSecondaryList(
+        dataTagSortedLocations
           ?.filter(
             (locationTag) =>
               locationTag?.tagIdentifierId === parseInt(selectedTagIdentifierId)
           )
           ?.filter((location) => location?.locationId)
-      : [];
-  }
+      );
+    }
+  }, [selectedTagIdentifierId]);
 
   return (
     <div>
@@ -112,7 +115,7 @@ export const TagIdentifierSetup = () => {
         firstTableData={dataLocations}
         isFirstTableLoading={isFirstTableLoading}
         secondTableTitle="Tag Sorted Locations"
-        secondTableData={handleProcessSecondTableData()}
+        secondTableData={secondaryList}
         isSecondTableLoading={isTagSortedLocationsLoading}
         onSubmit={handleSubmit}
         submitLoading={isLoading}

@@ -76,13 +76,13 @@ const StepFour = ({
       netPrice: yup
         .number()
         .transform((val, orig) => (orig === '' ? 0 : val))
-        .min(1, 'Net price must positive number!')
+        .min(1, 'Package cost price must positive number')
         .max(
           configs.MAX_INPUT_DIGIT,
-          `Net price cannot be more than ${configs.MAX_INPUT_DIGIT}`
+          `Package cost price cannot be more than ${configs.MAX_INPUT_DIGIT}`
         )
         .typeError('Package cost price will be number')
-        .required('Net price required!'),
+        .required('Package cost price is required!'),
       isCurrentMarkupInPercentage: yup
         .boolean()
         .required('Current Markup type is required'),
@@ -139,7 +139,6 @@ const StepFour = ({
     .required();
 
   const {
-    register,
     handleSubmit,
     setValue,
     getValues,

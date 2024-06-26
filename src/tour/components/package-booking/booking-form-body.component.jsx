@@ -13,7 +13,10 @@ import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { numberFormat } from '../../../shared/utils/numberFormat';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  BOOKED_PACKAGES_LIST,
+  PACKAGE_BOOKING
+} from '../../constants/constants';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -99,7 +102,9 @@ export const BookingFormBody = ({
     discountType,
     travelerInformation,
     defaultMarkupType,
-    currentMarkupType
+    currentMarkupType,
+    bookingDate,
+    journeyDate
   ] = useWatch({
     control,
     name: [
@@ -112,7 +117,9 @@ export const BookingFormBody = ({
       'discountType',
       'travelerInformation',
       'defaultMarkupType',
-      'currentMarkupType'
+      'currentMarkupType',
+      'bookingDate',
+      'journeyDate'
     ]
   });
 
@@ -134,7 +141,7 @@ export const BookingFormBody = ({
         packageCostPriceNumeric +
         packageCostPriceNumeric * (defaultMarkupNumeric / 100);
     }
-    if (calculatedPackagePriceAfterDefaultMarkup) {
+    if (calculatedPackagePriceAfterDefaultMarkup >= 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
         packagePriceAfterDefaultMarkup: parseFloat(
@@ -155,7 +162,7 @@ export const BookingFormBody = ({
       nonInputPaymentValues.defaultMarkup
     );
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    if (currentMarkupNumeric) {
+    if (currentMarkupNumeric >= 0) {
       if (parseInt(currentMarkupType) === 1) {
         calculatedTotalPackageSalesPrice =
           packageCostPriceNumeric + currentMarkupNumeric;
@@ -174,7 +181,7 @@ export const BookingFormBody = ({
           packageCostPriceNumeric * (defaultMarkupNumeric / 100);
       }
     }
-    if (calculatedTotalPackageSalesPrice) {
+    if (calculatedTotalPackageSalesPrice >= 0) {
       setValue(
         'totalPackageSalesPrice',
         parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
@@ -182,7 +189,7 @@ export const BookingFormBody = ({
           shouldValidate: true
         }
       );
-    } else if (packageCostPriceNumeric) {
+    } else if (packageCostPriceNumeric >= 0) {
       setValue(
         'totalPackageSalesPrice',
         parseFloat(packageCostPriceNumeric.toFixed(2)),
@@ -207,7 +214,7 @@ export const BookingFormBody = ({
     const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
 
     let discountedTotal = totalPackageSalesPriceNumeric;
-    if (discountNumeric) {
+    if (discountNumeric >= 0) {
       if (parseInt(discountType) === 1) {
         discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
       } else if (parseInt(discountType) === 2) {
@@ -219,18 +226,18 @@ export const BookingFormBody = ({
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        totalPackageSalesPriceAfterDiscount: Math.ceil(discountedTotal)
+        totalPackageSalesPriceAfterDiscount: discountedTotal
       }));
 
       if (totalPaidNumeric) {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: Math.ceil(discountedTotal - totalPaidNumeric)
+          totalDue: discountedTotal - totalPaidNumeric
         }));
       } else {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: Math.ceil(discountedTotal)
+          totalDue: discountedTotal
         }));
       }
     }
@@ -317,9 +324,9 @@ export const BookingFormBody = ({
           fetchedFormData?.perPersonCost &&
           parseFloat(fetchedFormData?.perPersonCost?.toFixed(2)),
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
-          ? Math.ceil(fetchedFormData?.packageNetPrice)
+          ? fetchedFormData?.packageNetPrice
           : null,
-        totalDue: Math.ceil(fetchedFormData?.totalDue),
+        totalDue: fetchedFormData?.totalDue,
         totalPaid: parseFloat(fetchedFormData?.totalPaid?.toFixed(2)) || 0
       }));
       setNonInputVariables((prev) => ({
@@ -540,7 +547,7 @@ export const BookingFormBody = ({
   // this uses client-side react-select component search
   const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useGetQuery(
-    ['tour-packages'],
+    ['tour-packages', fetchedFormData],
     '/tourPackages/package-code/active-all',
     {
       select: (data) => {
@@ -564,9 +571,41 @@ export const BookingFormBody = ({
         }
 
         return dropdownData;
-      }
+      },
+      enabled: shouldCallPackageDropdownApi(inquiryId, bookingId)
+    },
+    {
+      // isHajjUmrah=false for general inquiries
+      // isHajjUmrah=true for tour-package inquiries
+      // isHajjUmrah=null for no-inquiry bookings
+      isHajjUmrah: fetchedFormData ? fetchedFormData?.inquiryType !== 1 : null
     }
   );
+
+  function shouldCallPackageDropdownApi(inquiryId, bookingId) {
+    if (bookingId) {
+      // no need to call the dropdown API for booking
+      return false;
+    } else if (inquiryId) {
+      // no booking is present, lets see if the inquiry is general or tour-package
+      if (!fetchedFormData) {
+        // no fetchedFormData yet, don't call the API
+        return false;
+      } else {
+        // fetchedFormData received, call the API
+        if (fetchedFormData?.inquiryType === 1) {
+          // general inquiry, call the API
+          return true;
+        } else {
+          // tour package inquiry, don't call the API
+          return false;
+        }
+      }
+    } else {
+      // it's a no-inquiry booking, so call the API
+      return true;
+    }
+  }
 
   // data for tour directions
   const { data: tourDirections } = useGetQuery(
@@ -754,6 +793,13 @@ export const BookingFormBody = ({
       (fetchedFormData?.inquiryType === 1 && fetchedFormData?.bookingNumber)
     );
   };
+
+  useEffect(() => {
+    if (bookingDate && journeyDate) {
+      trigger('journeyDate');
+      trigger('bookingDate');
+    }
+  }, [bookingDate, journeyDate]);
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -949,9 +995,10 @@ export const BookingFormBody = ({
                 />
                 {!nonInputVariables?.isPackageActivityBased ? (
                   <AppInput
+                    type="number"
                     name="noOfNights"
                     label="No. of Nights"
-                    placeholder="Enter the number of nights"
+                    placeholder="Enter number of nights"
                     onChange={(e) => {
                       if (!Number.isNaN(parseInt(e.target.value))) {
                         setValue('noOfDays', parseInt(e.target.value) + 1);
@@ -1037,7 +1084,7 @@ export const BookingFormBody = ({
                     disabled
                     name="noOfDays"
                     label="No. of Days"
-                    placeholder="Enter the number of days"
+                    placeholder="Enter number of days"
                     isRequired
                     register={register}
                     errors={errors}
@@ -1047,7 +1094,7 @@ export const BookingFormBody = ({
               <div className="col-xl-12">
                 <AppTextarea
                   name="tourDescription"
-                  label="Tour Description"
+                  label="Tour Highlights"
                   placeholder="Enter tour description"
                   rows={5}
                   isRequired
@@ -1055,22 +1102,22 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <AppInput
+                <AppTextarea
                   name="paymentInstruction"
                   label="Payment Instruction"
                   placeholder="Enter payment instruction"
                   twoColumns
-                  register={register}
-                  errors={errors}
+                  rows={3}
+                  control={control}
                 />
 
-                <AppInput
+                <AppTextarea
                   name="remarks"
                   label="Remarks"
                   placeholder="Enter remarks"
                   twoColumns
-                  register={register}
-                  errors={errors}
+                  rows={3}
+                  control={control}
                 />
 
                 <div className="form-group mb-3 row">
@@ -1438,13 +1485,13 @@ export const BookingFormBody = ({
               <div className="col-md-12 col-lg-10 offset-lg-1 col-xl-9 offset-xl-2 d-flex flex-column align-items-end">
                 <div className="col-12">
                   <TourSmallTextDisplay
-                    name="perPersonCostPrice"
+                    // name="perPersonCostPrice"
                     label="Package Cost Price (Per Person) :"
                     value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     currency="BDT"
                     isRequired
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
 
                   <TourSmallInput
@@ -1464,6 +1511,7 @@ export const BookingFormBody = ({
                     isRequired
                     register={register}
                     errors={errors}
+                    type="number"
                   />
 
                   <div className="form-group row mb-2">
@@ -1501,14 +1549,14 @@ export const BookingFormBody = ({
                   </div>
 
                   <TourSmallTextDisplay
-                    name="packagePriceAfterDefaultMarkup"
+                    // name="packagePriceAfterDefaultMarkup"
                     label="Total Package Price After Default Markup :"
                     value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
                       2
                     )}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
 
                   <div className="form-group row mb-2">
@@ -1589,7 +1637,7 @@ export const BookingFormBody = ({
                     <div className="col-4" style={{ fontSize: '1rem' }}>
                       <div className="d-flex align-items-center">
                         <input
-                          type="text"
+                          type="number"
                           className="form-control"
                           id="currentMarkup"
                           {...register('currentMarkup')}
@@ -1700,7 +1748,7 @@ export const BookingFormBody = ({
                     <div className="col-4" style={{ fontSize: '1rem' }}>
                       <div className="d-flex align-items-center">
                         <input
-                          type="text"
+                          type="number"
                           className="form-control"
                           id="discount"
                           {...register('discount')}
@@ -1725,16 +1773,17 @@ export const BookingFormBody = ({
                   </div>
 
                   <TourSmallTextDisplay
+                    // name="totalPackageSalesPriceAfterDiscount"
                     label="Total Package Sales Price after discount :"
-                    name="totalPackageSalesPriceAfterDiscount"
                     value={numberFormat(
                       Number(
                         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                      )
+                      ),
+                      { method: 'NA' }
                     )}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
                 </div>
 
@@ -1742,25 +1791,40 @@ export const BookingFormBody = ({
 
                 <div className="col-12">
                   <TourSmallTextDisplay
-                    name="totalPaid"
+                    // name="totalPaid"
                     label="Total Paid :"
                     value={numberFormat(nonInputPaymentValues.totalPaid, {
-                      method: 'round'
+                      method: 'NA'
                     })}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
                   />
 
                   <TourSmallTextDisplay
-                    name="totalDue"
+                    // name="totalDue"
                     label="Total Due :"
                     value={numberFormat(nonInputPaymentValues.totalDue, {
-                      method: 'round'
+                      method: 'NA'
                     })}
                     currency="BDT"
-                    register={register}
-                    errors={errors}
+                    // register={register}
+                    // errors={errors}
+                  />
+
+                  <TourSmallTextDisplay
+                    // name="totalDue"
+                    label="Gross Margin :"
+                    value={numberFormat(
+                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
+                        packageCostPrice,
+                      {
+                        method: 'NA'
+                      }
+                    )}
+                    currency="BDT"
+                    // register={register}
+                    // errors={errors}
                   />
                 </div>
 
@@ -1792,7 +1856,7 @@ export const BookingFormBody = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => navigate(PACKAGE_BOOKING)}
+                            onClick={() => navigate(BOOKED_PACKAGES_LIST)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1816,4 +1880,3 @@ export const BookingFormBody = ({
     </form>
   );
 };
-

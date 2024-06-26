@@ -24,6 +24,8 @@ const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inquirySearch, setInquirySearch] = useState('');
   const [customerNameSearch, setCustomerNameSearch] = useState('');
+  const [serviceNameSearch, setServiceNameSearch] = useState('');
+  const [countryNameSearch, setCountryNameSearch] = useState('');
   const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
@@ -46,7 +48,8 @@ const VisaBookingList = () => {
   const advanceSearchSchema = yup
     .object({
       fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
+      toDate: yup.string().optional().nullable(),
+      customerName: yup.mixed().optional().nullable()
     })
     .test({
       test: function (values, schema) {
@@ -54,7 +57,7 @@ const VisaBookingList = () => {
           return (
             value !== null &&
             value !== undefined &&
-            Array.isArray(value) &&
+            (Array.isArray(value) || typeof value == 'object') &&
             value.length !== 0
           );
         });
@@ -114,7 +117,8 @@ const VisaBookingList = () => {
 
   const [queries, setQueries] = useState({
     pageNumber: page,
-    pageSize: size
+    pageSize: size,
+    isAdvancedSearch: false
   });
 
   const navigate = useNavigate();
@@ -153,9 +157,11 @@ const VisaBookingList = () => {
 
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
   const debouncedCustomerNameSearchTerm = useDebounce(customerNameSearch, 500);
+  const debouncedServiceName = useDebounce(serviceNameSearch, 500);
+  const debouncedCountryName = useDebounce(countryNameSearch, 500);
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
-    ['inquiry-number', debouncedInquirySearchTerm],
+    [`inquiry-number, ${debouncedInquirySearchTerm}`],
     '/visaBooking/visaBookingInquiryNumber',
     {
       enabled: isModalOpen
@@ -165,10 +171,13 @@ const VisaBookingList = () => {
     }
   );
   const { data: services, isLoading: isServicesLoading } = useGetQuery(
-    ['services'],
+    [`services , ${debouncedServiceName}`],
     '/countryWiseVisaService/countryWiseVisaService/dropDown',
     {
       enabled: isModalOpen
+    },
+    {
+      visaServiceName: debouncedServiceName
     }
   );
   const { data: modes, isLoading: isModesLoading } = useGetQuery(
@@ -179,10 +188,13 @@ const VisaBookingList = () => {
     }
   );
   const { data: countries, isLoading: isCountriesLoading } = useGetQuery(
-    ['countries'],
+    [`countries , ${debouncedCountryName}`],
     '/countryWiseVisaService/visaCountry/dropDown',
     {
       enabled: isModalOpen
+    },
+    {
+      countryName: debouncedCountryName
     }
   );
   const { data: bookingStatuses, isLoading: isbookingStatuseLoading } =
@@ -206,10 +218,19 @@ const VisaBookingList = () => {
       setInquirySearch(newValue);
     }
   };
-
   const handleCustomerNameSearch = (newValue, action) => {
     if (action?.action == 'input-change') {
       setCustomerNameSearch(newValue);
+    }
+  };
+  const handleServiceNameSearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setServiceNameSearch(newValue);
+    }
+  };
+  const handleCountryNameSearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setCountryNameSearch(newValue);
     }
   };
 
@@ -252,9 +273,9 @@ const VisaBookingList = () => {
       formData.isBookingDate = true;
     }
     setQueries(() => {
-      mutate(formData);
+      mutate({ ...formData, isAdvancedSearch: true });
 
-      return formData;
+      return { ...formData, isAdvancedSearch: true };
     });
   };
 
@@ -263,7 +284,7 @@ const VisaBookingList = () => {
   const handleReset = () => {
     reset();
     setQueries(() => {
-      const data = { pageNumber: 1, pageSize: 10 };
+      const data = { pageNumber: 1, pageSize: 10, isAdvancedSearch: false };
       mutate(data);
       return data;
     });
@@ -339,13 +360,14 @@ const VisaBookingList = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomSelect
+                  <CustomAdvanceSelect
                     control={control}
                     name="service"
                     label="Visa Service Name"
                     options={services}
                     inlineLabel={false}
                     isMultiSelect
+                    onSearch={handleServiceNameSearch}
                     conditions={{
                       getOptionLabel: (option) => option?.displayName,
                       getOptionValue: (option) => option?.id,
@@ -374,6 +396,24 @@ const VisaBookingList = () => {
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
+                    name="paymentStatus"
+                    label="Payment Status"
+                    options={paymentStatuses?.map((option) => ({
+                      displayName: option.label,
+                      id: option.value
+                    }))}
+                    inlineLabel={false}
+                    isMultiSelect
+                    conditions={{
+                      getOptionLabel: (option) => option?.displayName,
+                      getOptionValue: (option) => option?.id,
+                      isClearable: true
+                    }}
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <CustomSelect
+                    control={control}
                     name="mode"
                     label="Visa Mode"
                     options={modes}
@@ -387,13 +427,14 @@ const VisaBookingList = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomSelect
+                  <CustomAdvanceSelect
                     control={control}
                     name="country"
                     label="Country"
                     options={countries}
                     inlineLabel={false}
                     isMultiSelect
+                    onSearch={handleCountryNameSearch}
                     conditions={{
                       getOptionLabel: (option) => option?.displayName,
                       getOptionValue: (option) => option?.id,
@@ -408,7 +449,7 @@ const VisaBookingList = () => {
                     label="Booking Customer Name"
                     options={customerNames}
                     inlineLabel={false}
-                    handleSearch={handleCustomerNameSearch}
+                    onSearch={handleCustomerNameSearch}
                     conditions={{
                       getOptionLabel: (option) => option?.displayName,
                       getOptionValue: (option) => option?.name,
@@ -503,55 +544,11 @@ const VisaBookingList = () => {
                   )}
                 </div>
 
-                <div className="col-lg-6">
-                  <CustomSelect
-                    control={control}
-                    name="paymentStatus"
-                    label="Payment Status"
-                    options={paymentStatuses?.map((option) => ({
-                      displayName: option.label,
-                      id: option.value
-                    }))}
-                    inlineLabel={false}
-                    isMultiSelect
-                    conditions={{
-                      getOptionLabel: (option) => option?.displayName,
-                      getOptionValue: (option) => option?.id,
-                      isClearable: true
-                    }}
-                  />
-                </div>
-
-                {/* <div className="col-lg-6">
-                  <FormLabel title="Date Range" />
-                  <div className="row">
-                    <div className="col-lg-6">
-                      <CustomDatePicker
-                        control={control}
-                        name="fromDate"
-                        type="date"
-                        dateOnly
-                        hideLabel
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomDatePicker
-                        control={control}
-                        name="toDate"
-                        type="date"
-                        hideLabel
-                        dateOnly
-                      />
-                    </div>
-                    {errors?.date && (
-                      <div className="col-lg-6 mt-2">
-                        <p className="text-danger m-0">
-                          {errors?.date?.message}
-                        </p>
-                      </div>
-                    )}
+                {errors?.search && (
+                  <div className="col-lg-6 mt-2">
+                    <p className="text-danger m-0">{errors?.search?.message}</p>
                   </div>
-                </div> */}
+                )}
               </div>
             </form>
           </Modal.Body>

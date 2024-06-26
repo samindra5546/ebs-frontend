@@ -22,6 +22,7 @@ export const VisaServiceCreationStepOne = ({
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
   const [inheritFromChanged, setInheritFromChanged] = useState(true);
+  const [countryId, setCountryId] = useState('');
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
@@ -39,6 +40,7 @@ export const VisaServiceCreationStepOne = ({
   });
 
   const setFormFunction = (item, updateVisaCountryId = true) => {
+    setCountryId(item?.visaCountryId);
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
@@ -113,12 +115,20 @@ export const VisaServiceCreationStepOne = ({
     isLoading: countryLoading,
     refetch: countryRefetch
   } = useGetQuery(
-    [`country-name`],
+    [`country-name + ${countryId}`],
     `countryWiseVisaService/visaCountry/dropDown`,
     {
-      onSuccess: (data) => {}
+      onSuccess: (res) => {
+        if (!state) return;
+        inheritFromChanged &&
+          setValue(
+            'visaCountryId',
+            res?.find((i) => i.id == countryId)
+          );
+      }
     }
   );
+
   //entry type
   const {
     data: entryTypeList,
@@ -168,6 +178,10 @@ export const VisaServiceCreationStepOne = ({
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
 
+  const handleContryChange = (e) => {
+    setValue('visaCountryId', e);
+  };
+
   useEffect(() => {
     const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
     const serviceChargePerPerson =
@@ -186,7 +200,8 @@ export const VisaServiceCreationStepOne = ({
   const onSubmit = (value) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
-      ...value
+      ...value,
+      visaCountryId: value?.visaCountryId?.id
     }));
     nextStep();
   };
@@ -213,15 +228,13 @@ export const VisaServiceCreationStepOne = ({
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6 mb-sm-3">
-                <CustomSelect
+                <CustomAdvanceSelect
                   isRequired
                   name="visaCountryId"
                   control={control}
                   label="Country name"
-                  options={countryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
-                  }))}
+                  onChange={handleContryChange}
+                  options={countryList}
                 />
               </div>
 
@@ -352,7 +365,7 @@ export const VisaServiceCreationStepOne = ({
                 <div className="text-nowrap d-flex gap-2 align-items-center">
                   <label
                     role="button"
-                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
+                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold pe-none"
                     htmlFor="isActive">
                     Status
                   </label>

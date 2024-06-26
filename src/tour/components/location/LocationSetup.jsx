@@ -47,13 +47,7 @@ export const LocationSetup = () => {
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
     usePutFormData({
-      apiEndPoint: `/locations/${locationSetupId}`,
-      options: {
-        onSuccess: (res) => {
-
-          console.log({res})
-        }
-      }
+      apiEndPoint: `/locations/${locationSetupId}`
     });
 
   const { data: tagIdentifierResponse, refetch } = useGetQuery(
@@ -123,16 +117,28 @@ export const LocationSetup = () => {
 
   const onSubmit = (data) => {
     const { pointsOfInterests = [], locationContents = [] } = data;
-    const poiImages = pointsOfInterests?.reduce((acc, item) => {
+
+    const filteredLocationContents = locationContents.filter(
+      (content) => content.position && content.path
+    );
+
+    const poiImages = pointsOfInterests.reduce((acc, item) => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
     }, []);
-    const locationImages = locationContents.map(
+
+    const locationImages = filteredLocationContents.map(
       (contentItem) => contentItem?.file
     );
+
     delete data.locationTagSorts;
 
-    const sanitizedJsonObject = removeFilePropertiesFromJSON(data);
+    const filteredObject = {
+      ...data,
+      locationContents: filteredLocationContents
+    };
+
+    const sanitizedJsonObject = removeFilePropertiesFromJSON(filteredObject);
 
     convertToFormData(poiImages, locationImages, sanitizedJsonObject).then(
       (converted) => {
@@ -326,7 +332,7 @@ export const LocationSetup = () => {
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
 
-    if (fields.length === 0) {
+    if (state ? state.pointsOfInterests.length === 0 : fields.length === 0) {
       append({
         poiName: '',
         description: '',
@@ -533,7 +539,7 @@ export const LocationSetup = () => {
                                 />
                                 {errors && (
                                   <p className="text-danger m-0">
-                                    {errors?.localCurrency?.message}
+                                    {errors?.localLanguage?.message}
                                   </p>
                                 )}
                               </div>
@@ -629,7 +635,7 @@ export const LocationSetup = () => {
                           <div className="col-xl-6">
                             <div className="form-group mb-3 row align-items-center">
                               <label
-                                className="col-lg-4 col-form-label"
+                                className="col-lg-4 col-form-label pe-none"
                                 htmlFor="isActive">
                                 Status
                                 <span className="text-danger ps-1">*</span>
