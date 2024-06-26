@@ -120,7 +120,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { control, handleSubmit, setValue, reset, watch, clearErrors } =
     useForm({
       resolver: yupResolver(inquiryResponseSchema),
-      mode: 'all',
+      mode: 'onChange',
       defaultValues: { inquiryResponseDto: { id: 0 } }
     });
 
@@ -322,7 +322,7 @@ const GroupFareInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
-    clearErrors()
+    clearErrors();
     setValue('inquiryResponseDto.id', data?.id);
     setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
