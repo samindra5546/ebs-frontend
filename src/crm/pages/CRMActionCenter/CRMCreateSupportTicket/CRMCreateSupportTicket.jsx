@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
 import * as yup from 'yup';
+import PhoneNumberInputController from '../../../../common/components/FormComponents/PhoneNumberInputController';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import useCrmCreate from '../../../hooks/useCrmCreate';
-import PhoneNumberInputController from '../../../../common/components/FormComponents/PhoneNumberInputController';
 
 const CRMCreateSupportTicket = () => {
   // serach text
@@ -86,7 +86,7 @@ const CRMCreateSupportTicket = () => {
     reset,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(createSupportTicketSchema)
   });
   // user search form

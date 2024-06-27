@@ -25,7 +25,7 @@ const CustomInvoice = ({
     handleSubmit,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(customInvoiceSchema)
   });
 

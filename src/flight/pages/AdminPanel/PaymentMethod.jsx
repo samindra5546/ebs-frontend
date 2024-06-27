@@ -8,8 +8,8 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import ImageDropzone from '../../components/Common/ImageDropzone';
 import PaymentMethodTable from '../../components/AdminPanel/PaymentMethod/PaymentMethodTable';
+import ImageDropzone from '../../components/Common/ImageDropzone';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
@@ -182,7 +182,7 @@ const PaymentMethod = () => {
 
   // payment method submit form
   const { handleSubmit, setValue, reset, setFocus, control } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),

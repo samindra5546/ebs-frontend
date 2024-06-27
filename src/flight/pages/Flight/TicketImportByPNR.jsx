@@ -211,7 +211,7 @@ const TicketImportByPNR = () => {
   });
 
   const { control, handleSubmit, setValue } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(ticketImportSchema)
   });
 
