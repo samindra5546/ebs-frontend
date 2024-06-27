@@ -42,7 +42,7 @@ const Campaign = () => {
     reset,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(campaign_schema),
     defaultValues: {
       image: undefined

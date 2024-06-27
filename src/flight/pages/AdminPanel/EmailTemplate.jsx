@@ -52,7 +52,7 @@ const EmailTemplate = () => {
     clearErrors,
     watch
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 

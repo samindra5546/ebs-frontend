@@ -122,6 +122,7 @@ const NotificationToggle = () => {
       registerOnMessageCallback((payload) => {
         const { data = {} } = payload || {};
         if (data?.pushNotificationType && data?.bookingId) {
+          console.info('Foreground Notification: ', data);
           dispatch({ type: INSERT_NEW_NOTIFICATION, payload: data });
           toast.success(
             <div>
@@ -145,6 +146,7 @@ const NotificationToggle = () => {
         setSearchParams();
         try {
           const decodedData = JSON.parse(atob(notificationBase64));
+          console.info('Background Notification: ', decodedData);
           handleNotificationOnClickAsync(decodedData);
         } catch (error) {
           console.error('Failed to decode and parse notification data:', error);

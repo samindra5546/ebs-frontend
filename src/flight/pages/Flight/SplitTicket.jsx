@@ -122,7 +122,7 @@ const SplitTicket = () => {
   });
 
   const { control, handleSubmit, setValue, reset, getValues } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(splitTicketValidationSchema)
   });
 
