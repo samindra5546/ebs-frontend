@@ -93,31 +93,31 @@ export const BookingFormBody = ({
   }, [nonInputVariables?.isPackageActivityBased]);
 
   const [
-    packageCostPrice,
-    currentMarkup,
-    totalPackageSalesPrice,
-    discount,
+    // packageCostPrice,
+    // currentMarkup,
+    // totalPackageSalesPrice,
+    // discount,
     tourCode,
     inquiryLocation,
     discountType,
     travelerInformation,
     defaultMarkupType,
-    currentMarkupType,
+    // currentMarkupType,
     bookingDate,
     journeyDate
   ] = useWatch({
     control,
     name: [
-      'packageCostPrice',
-      'currentMarkup',
-      'totalPackageSalesPrice',
-      'discount',
+      // 'packageCostPrice',
+      // 'currentMarkup',
+      // 'totalPackageSalesPrice',
+      // 'discount',
       'tourCode',
       'inquiryLocation',
       'discountType',
       'travelerInformation',
       'defaultMarkupType',
-      'currentMarkupType',
+      // 'currentMarkupType',
       'bookingDate',
       'journeyDate'
     ]
@@ -125,128 +125,196 @@ export const BookingFormBody = ({
 
   const [otherPolicy, setOtherPolicy] = useState(null);
 
-  useEffect(() => {
-    const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    const defaultMarkupNumeric = parseFloat(
-      nonInputPaymentValues.defaultMarkup
-    );
+  /**
+   * @typedef {Object} InputReturnValue
+   * @property {Number} packageCostPrice - package cost price
+   *
+   * @param {('packageCostPrice' | '')[]} names - names of the inputs that we require value of
+   * @returns {InputReturnValue}
+   */
+  function inputValueAccessor(names) {
+    return names?.reduce((accumulator, currentValue) => {
+      return {
+        ...accumulator,
+        [currentValue]: parseFloat(getValues(currentValue))
+      };
+    }, {});
+  }
 
-    // package price after applying default markup
-    let calculatedPackagePriceAfterDefaultMarkup = 0;
-    if (parseInt(defaultMarkupType) === 1) {
-      calculatedPackagePriceAfterDefaultMarkup =
-        packageCostPriceNumeric + defaultMarkupNumeric;
-    } else if (parseInt(defaultMarkupType) === 2) {
-      calculatedPackagePriceAfterDefaultMarkup =
-        packageCostPriceNumeric +
-        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-    }
-    if (calculatedPackagePriceAfterDefaultMarkup >= 0) {
-      setNonInputPaymentValues((prev) => ({
-        ...prev,
-        packagePriceAfterDefaultMarkup: parseFloat(
-          calculatedPackagePriceAfterDefaultMarkup?.toFixed(2)
-        )
-      }));
-    }
-  }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
+  /**
+   * @typedef {Object} NonInputReturnValue
+   * @property {Number} defaultMarkup - default markup
+   *
+   * @param {('defaultMarkup' | "")[]} names - names of the inputs that we require value of
+   * @returns {NonInputReturnValue}
+   */
+  function nonInputValueAccessor(names) {
+    return names?.reduce((accumulator, currentValue) => {
+      return {
+        ...accumulator,
+        [currentValue]: parseFloat(nonInputPaymentValues[currentValue])
+      };
+    }, {});
+  }
 
-  useEffect(() => {
-    // total package sales price
-    let calculatedTotalPackageSalesPrice = 0;
+  /**
+   * @param {Object} params
+   * @param {('input' | 'api')} params.source - indicates which source to take data from
+   * @param {Object} params.data - if params.source is 'api', then this will contain the data from the api, otherwise undefined
+   */
+  function handleTotalPackageCostPriceChange(params) {
+    let data = {};
 
-    // if there is currentMarkup, then don't consider default markup for calculation
-    // else keep the calculated package sales price with default markup.
-    const currentMarkupNumeric = parseFloat(currentMarkup);
-    const defaultMarkupNumeric = parseFloat(
-      nonInputPaymentValues.defaultMarkup
-    );
-    const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    if (currentMarkupNumeric >= 0) {
-      if (parseInt(currentMarkupType) === 1) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric + currentMarkupNumeric;
-      } else if (parseInt(currentMarkupType) === 2) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric +
-          packageCostPriceNumeric * (currentMarkupNumeric / 100);
-      }
+    if (params.source === 'input') {
+      const { packageCostPrice } = inputValueAccessor(['packageCostPrice']);
+      const { defaultMarkup } = nonInputValueAccessor(['defaultMarkup']);
+      data = { packageCostPrice, defaultMarkup };
     } else {
-      if (parseInt(defaultMarkupType) === 1) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric + defaultMarkupNumeric;
-      } else if (parseInt(defaultMarkupType) === 2) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric +
-          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-      }
+      data = params?.data;
     }
-    if (calculatedTotalPackageSalesPrice >= 0) {
-      setValue(
-        'totalPackageSalesPrice',
-        parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
-        {
-          shouldValidate: true
-        }
-      );
-    } else if (packageCostPriceNumeric >= 0) {
-      setValue(
-        'totalPackageSalesPrice',
-        parseFloat(packageCostPriceNumeric.toFixed(2)),
-        {
-          shouldValidate: true
-        }
-      );
-    }
-  }, [
-    packageCostPrice,
-    currentMarkup,
-    nonInputPaymentValues.defaultMarkup,
-    defaultMarkupType,
-    currentMarkupType
-  ]);
 
-  useEffect(() => {
-    // total package sales price after discount
-    // discountedTotal is totalPackageSalesPriceAfterDiscount
-    const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
-    const discountNumeric = parseFloat(discount);
-    const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
+    const { packageCostPrice, defaultMarkup } = data;
 
-    let discountedTotal = totalPackageSalesPriceNumeric;
-    if (discountNumeric >= 0) {
-      if (parseInt(discountType) === 1) {
-        discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-      } else if (parseInt(discountType) === 2) {
-        discountedTotal =
-          totalPackageSalesPriceNumeric -
-          totalPackageSalesPriceNumeric * (discountNumeric / 100);
-      }
+    /**
+     * Setting the package price after default markup
+     * @type {(1 | 2)} 1 = amount, 2 = percentage
+     */
+    const defaultMarkupType = parseInt(getValues('defaultMarkupType'));
+    let packagePriceAfterDefaultMarkup = '';
+    if (defaultMarkupType === 1) {
+      packagePriceAfterDefaultMarkup = packageCostPrice + defaultMarkup;
+    } else {
+      packagePriceAfterDefaultMarkup =
+        packageCostPrice + packageCostPrice * (defaultMarkup / 100);
     }
-    if (discountedTotal >= 0 || discountedTotal < 0) {
-      setNonInputPaymentValues((prev) => ({
-        ...prev,
-        totalPackageSalesPriceAfterDiscount: discountedTotal
-      }));
+    setNonInputPaymentValues((prev) => ({
+      ...prev,
+      packagePriceAfterDefaultMarkup
+    }));
+  }
 
-      if (totalPaidNumeric) {
-        setNonInputPaymentValues((prev) => ({
-          ...prev,
-          totalDue: discountedTotal - totalPaidNumeric
-        }));
-      } else {
-        setNonInputPaymentValues((prev) => ({
-          ...prev,
-          totalDue: discountedTotal
-        }));
-      }
-    }
-  }, [
-    totalPackageSalesPrice,
-    discount,
-    nonInputPaymentValues.totalPaid,
-    discountType
-  ]);
+  // useEffect(() => {
+  //   const packageCostPriceNumeric = parseFloat(packageCostPrice);
+  //   const defaultMarkupNumeric = parseFloat(
+  //     nonInputPaymentValues.defaultMarkup
+  //   );
+
+  //   // package price after applying default markup
+  //   let calculatedPackagePriceAfterDefaultMarkup = 0;
+  //   if (parseInt(defaultMarkupType) === 1) {
+  //     calculatedPackagePriceAfterDefaultMarkup =
+  //       packageCostPriceNumeric + defaultMarkupNumeric;
+  //   } else if (parseInt(defaultMarkupType) === 2) {
+  //     calculatedPackagePriceAfterDefaultMarkup =
+  //       packageCostPriceNumeric +
+  //       packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+  //   }
+  //   if (calculatedPackagePriceAfterDefaultMarkup >= 0) {
+  //     setNonInputPaymentValues((prev) => ({
+  //       ...prev,
+  //       packagePriceAfterDefaultMarkup: parseFloat(
+  //         calculatedPackagePriceAfterDefaultMarkup?.toFixed(2)
+  //       )
+  //     }));
+  //   }
+  // }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
+
+  // useEffect(() => {
+  //   // total package sales price
+  //   let calculatedTotalPackageSalesPrice = 0;
+
+  //   // if there is currentMarkup, then don't consider default markup for calculation
+  //   // else keep the calculated package sales price with default markup.
+  //   const currentMarkupNumeric = parseFloat(currentMarkup);
+  //   const defaultMarkupNumeric = parseFloat(
+  //     nonInputPaymentValues.defaultMarkup
+  //   );
+  //   const packageCostPriceNumeric = parseFloat(packageCostPrice);
+  //   if (currentMarkupNumeric >= 0) {
+  //     if (parseInt(currentMarkupType) === 1) {
+  //       calculatedTotalPackageSalesPrice =
+  //         packageCostPriceNumeric + currentMarkupNumeric;
+  //     } else if (parseInt(currentMarkupType) === 2) {
+  //       calculatedTotalPackageSalesPrice =
+  //         packageCostPriceNumeric +
+  //         packageCostPriceNumeric * (currentMarkupNumeric / 100);
+  //     }
+  //   } else {
+  //     if (parseInt(defaultMarkupType) === 1) {
+  //       calculatedTotalPackageSalesPrice =
+  //         packageCostPriceNumeric + defaultMarkupNumeric;
+  //     } else if (parseInt(defaultMarkupType) === 2) {
+  //       calculatedTotalPackageSalesPrice =
+  //         packageCostPriceNumeric +
+  //         packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+  //     }
+  //   }
+  //   if (calculatedTotalPackageSalesPrice >= 0) {
+  //     setValue(
+  //       'totalPackageSalesPrice',
+  //       parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
+  //       {
+  //         shouldValidate: true
+  //       }
+  //     );
+  //   } else if (packageCostPriceNumeric >= 0) {
+  //     setValue(
+  //       'totalPackageSalesPrice',
+  //       parseFloat(packageCostPriceNumeric.toFixed(2)),
+  //       {
+  //         shouldValidate: true
+  //       }
+  //     );
+  //   }
+  // }, [
+  //   packageCostPrice,
+  //   currentMarkup,
+  //   nonInputPaymentValues.defaultMarkup,
+  //   defaultMarkupType,
+  //   currentMarkupType
+  // ]);
+
+  // useEffect(() => {
+  //   // total package sales price after discount
+  //   // discountedTotal is totalPackageSalesPriceAfterDiscount
+  //   const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
+  //   const discountNumeric = parseFloat(discount);
+  //   const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
+
+  //   let discountedTotal = totalPackageSalesPriceNumeric;
+  //   if (discountNumeric >= 0) {
+  //     if (parseInt(discountType) === 1) {
+  //       discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
+  //     } else if (parseInt(discountType) === 2) {
+  //       discountedTotal =
+  //         totalPackageSalesPriceNumeric -
+  //         totalPackageSalesPriceNumeric * (discountNumeric / 100);
+  //     }
+  //   }
+  //   if (discountedTotal >= 0 || discountedTotal < 0) {
+  //     setNonInputPaymentValues((prev) => ({
+  //       ...prev,
+  //       totalPackageSalesPriceAfterDiscount: discountedTotal
+  //     }));
+
+  //     if (totalPaidNumeric) {
+  //       setNonInputPaymentValues((prev) => ({
+  //         ...prev,
+  //         totalDue: discountedTotal - totalPaidNumeric
+  //       }));
+  //     } else {
+  //       setNonInputPaymentValues((prev) => ({
+  //         ...prev,
+  //         totalDue: discountedTotal
+  //       }));
+  //     }
+  //   }
+  // }, [
+  //   totalPackageSalesPrice,
+  //   discount,
+  //   nonInputPaymentValues.totalPaid,
+  //   discountType
+  // ]);
 
   const {
     fields: travelers,
@@ -434,7 +502,9 @@ export const BookingFormBody = ({
         fetchedFormData?.isPackageDefaultMarkupInPercentage,
       IsPackageCurrentMarkUpInPercentage:
         fetchedFormData?.isPackageCurrentMarkUpInPercentage,
-      isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
+      // isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
+      isCurrentMarkUpBookingInPercentage:
+        parseInt(getValues('currentMarkupType')) !== 1,
       discount: data?.discount,
       packageNetPrice:
         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
@@ -1504,6 +1574,9 @@ export const BookingFormBody = ({
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Total Package Cost Price :"
+                    onChange={() =>
+                      handleTotalPackageCostPriceChange({ source: 'input' })
+                    }
                     currency="BDT"
                     isRequired
                     register={register}
@@ -1569,7 +1642,11 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="currentMarkupAmount"
-                                    checked={parseInt(currentMarkupType) === 1}
+                                    checked={
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
@@ -1579,12 +1656,16 @@ export const BookingFormBody = ({
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(currentMarkupType) === 1
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(currentMarkupType) === 1
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1598,7 +1679,11 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="currentMarkupPercentage"
-                                    checked={parseInt(currentMarkupType) === 2}
+                                    checked={
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
@@ -1608,12 +1693,16 @@ export const BookingFormBody = ({
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(currentMarkupType) === 2
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(currentMarkupType) === 2
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1637,7 +1726,7 @@ export const BookingFormBody = ({
                           {...register('currentMarkup')}
                           style={{ textAlign: 'right' }}
                         />
-                        {parseInt(currentMarkupType) === 1 ? (
+                        {parseInt(getValues('currentMarkupType')) === 1 ? (
                           <strong className="text-end" style={{ width: '5ch' }}>
                             BDT
                           </strong>
@@ -1797,7 +1886,7 @@ export const BookingFormBody = ({
                     currency="BDT"
                   />
 
-                  <TourSmallTextDisplay
+                  {/* <TourSmallTextDisplay
                     label="Gross Margin :"
                     value={numberFormat(
                       nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
@@ -1807,7 +1896,7 @@ export const BookingFormBody = ({
                       }
                     )}
                     currency="BDT"
-                  />
+                  /> */}
 
                   {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
                     0 && (
