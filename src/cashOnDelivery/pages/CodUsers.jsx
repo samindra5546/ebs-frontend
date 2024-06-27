@@ -33,6 +33,13 @@ const CodUsers = () => {
       .required('User name is required')
       .max(200, 'User name should be less than 200 characters'),
     phone: yup.string().required('Phone number is required'),
+    password: yup
+      .string()
+      .matches(
+        /^(?=.*[A-Z])(?=.*[a-z])(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
+        'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
+      )
+      .required('Password is required'),
     email: validateEmail()
       .required('Email is required')
       .max(200, 'Email should be less than 200 characters'),
@@ -71,7 +78,8 @@ const CodUsers = () => {
       }
     },
     {
-      name: 'password'
+      name: 'password',
+      required: true
     },
     {
       name: 'phone',
