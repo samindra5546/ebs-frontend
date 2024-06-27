@@ -48,8 +48,7 @@ const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
 const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [transactionId, setTransactionId] = useState('');
-  const [transactionFrom, setTransactionFrom] = useState('');
-  const [transactionTo, setTransactionTo] = useState('');
+
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
 
@@ -491,8 +490,6 @@ const LedgerReportPreview = ({ params }) => {
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
         setTransactionId(item?.transactionId);
-        setTransactionFrom(queryParams?.fromDate);
-        setTransactionTo(queryParams?.toDate);
         setShow(true);
       },
       bgColor: 'btn-primary',
@@ -600,8 +597,7 @@ const LedgerReportPreview = ({ params }) => {
           show={show}
           handleClose={handleClose}
           id={transactionId}
-          // status={status}
-          drillFilters={`PostingType=both&PostingStatus=both&DateFilter=vd&FromDate=${transactionFrom}&ToDate=${transactionTo}`}
+          status={'both'}
         />
       )}
     </div>
