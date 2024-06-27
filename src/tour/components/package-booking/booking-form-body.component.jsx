@@ -1826,6 +1826,16 @@ export const BookingFormBody = ({
                     // register={register}
                     // errors={errors}
                   />
+
+                  {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
+                    0 && (
+                    <div
+                      style={{ textAlign: 'right' }}
+                      className="text-warning mt-3">
+                      <i className="fa-solid fa-circle-info"></i> Total Package
+                      Sales Price after discount is negative
+                    </div>
+                  )}
                 </div>
 
                 <div className="col-12 mt-3">
@@ -1880,3 +1890,4 @@ export const BookingFormBody = ({
     </form>
   );
 };
+
