@@ -180,7 +180,7 @@ const PaymentExpireTimeLimit = () => {
 
   // markup submit form
   const { control, handleSubmit, reset, setValue } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(general_configuration_schema)
   });
 
@@ -302,4 +302,3 @@ const PaymentExpireTimeLimit = () => {
 };
 
 export default PaymentExpireTimeLimit;
-

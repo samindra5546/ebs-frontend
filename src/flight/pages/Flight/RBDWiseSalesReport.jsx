@@ -63,7 +63,7 @@ const RBDWiseSalesReport = () => {
 
   //  Hook form for  validation  and  form  handling //
   const { handleSubmit, reset, control, watch } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(filter_schema),
     defaultValues: defaultValues
   });

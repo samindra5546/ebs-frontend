@@ -90,11 +90,12 @@ const GreetingsInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset, watch, clearErrors } = useForm({
-    resolver: yupResolver(inquiryResponseSchema),
-    mode: 'all',
-    defaultValues: { inquiryResponse: { id: 0 } }
-  });
+  const { control, handleSubmit, setValue, reset, watch, clearErrors } =
+    useForm({
+      resolver: yupResolver(inquiryResponseSchema),
+      mode: 'onChange',
+      defaultValues: { inquiryResponse: { id: 0 } }
+    });
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'

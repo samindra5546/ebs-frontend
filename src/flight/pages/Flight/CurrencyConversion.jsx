@@ -98,7 +98,7 @@ const CurrencyConversion = () => {
     reset,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(currencyConvSchema)
   });
 

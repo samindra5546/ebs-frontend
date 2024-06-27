@@ -1,13 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import { toFormData } from 'multipart-object';
 import React, { useState } from 'react';
-import * as yup from 'yup';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 import PaymentEmailConfiguration from './PaymentEmailConfiguration';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import { toFormData } from 'multipart-object';
 
 const PaymentEmailModal = ({
   open = false,
@@ -52,7 +52,7 @@ const PaymentEmailModal = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 
@@ -117,4 +117,3 @@ const PaymentEmailModal = ({
 };
 
 export default PaymentEmailModal;
-
