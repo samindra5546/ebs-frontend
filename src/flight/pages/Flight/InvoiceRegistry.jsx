@@ -58,6 +58,7 @@ const InvoiceRegistry = () => {
             <div className="mb-4">
               <InvoiceRegistryTable
                 bookingId={bookingId}
+                ticketData={ticketData}
                 allInvoices={allInvoices}
                 allInvoicesLoading={allInvoicesLoading}
                 refetchAllInvoices={refetchAllInvoices}
