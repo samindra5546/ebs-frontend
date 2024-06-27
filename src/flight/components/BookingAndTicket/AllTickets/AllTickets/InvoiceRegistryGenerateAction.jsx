@@ -1,11 +1,28 @@
 import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import GenerateInvoice from './Popups/GenerateInvoice';
 
+const TicketVoidStatus = 8;
+const TicketRefundedStatus = 10;
+
+const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+
 const InvoiceRegistryGenerateAction = ({
-  actionEnabled = false,
+  ticketData = {},
   refetchAllInvoices = console.log
 }) => {
   const [modalShow, setModalShow] = useState(false);
+  const { parentMenu = '' } = useParams();
+
+  const actionEnabled =
+    [
+      'escalated-tickets',
+      'failed-auto-tickets',
+      'refund-requests',
+      'reissue-requests',
+      'all-tickets'
+    ].includes(parentMenu) &&
+    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
 
   return (
     <div className="custom-button">
