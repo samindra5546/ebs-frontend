@@ -161,6 +161,33 @@ export const BookingFormBody = ({
 
   /**
    * @param {Object} params
+   * @param {(1 | 2)} params.valueType - determines if the value is amount (1) or percentage (2)
+   * @param {('markup' | 'discount')} params.operationType - determines if the operation is a markup or discount
+   * @param {Number} params.mainValue - the value to perform operation on
+   * @param {Number} params.operationValue - the value to use when performing operation
+   */
+  function markupOrDiscountCalculator(params) {
+    if (params.valueType === 1) {
+      if (params.operationType === 'markup') {
+        return params.mainValue + params.operationValue;
+      } else {
+        return params.mainValue - params.operationValue;
+      }
+    } else {
+      if (params.operationType === 'markup') {
+        return (
+          params.mainValue + params.mainValue * (params.operationValue / 100)
+        );
+      } else {
+        return (
+          params.mainValue - params.mainValue * (params.operationValue / 100)
+        );
+      }
+    }
+  }
+
+  /**
+   * @param {Object} params
    * @param {('input' | 'api')} params.source - indicates which source to take data from
    * @param {Object} params.data - if params.source is 'api', then this will contain the data from the api, otherwise undefined
    */
@@ -179,39 +206,28 @@ export const BookingFormBody = ({
       data = params?.data;
     }
 
-    console.log('🚀 ~ handleTotalPackageCostPriceChange ~ data:', data);
     const { packageCostPrice, defaultMarkup, currentMarkup, discount } = data;
 
-    /**
-     * Setting the package price after default markup
-     * @type {(1 | 2)} 1 = amount, 2 = percentage
-     */
-    const defaultMarkupType = parseInt(getValues('defaultMarkupType'));
-    let packagePriceAfterDefaultMarkup = '';
-    if (defaultMarkupType === 1) {
-      packagePriceAfterDefaultMarkup = packageCostPrice + defaultMarkup;
-    } else {
-      packagePriceAfterDefaultMarkup =
-        packageCostPrice + packageCostPrice * (defaultMarkup / 100);
-    }
+    // Setting the package price after default markup
+    const packagePriceAfterDefaultMarkup = markupOrDiscountCalculator({
+      mainValue: packageCostPrice,
+      operationValue: defaultMarkup,
+      operationType: 'markup',
+      valueType: parseInt(getValues('defaultMarkupType'))
+    });
+
     setNonInputPaymentValues((prev) => ({
       ...prev,
       packagePriceAfterDefaultMarkup
     }));
 
-    /**
-     * Setting the package price after current markup
-     * @type {(1 | 2)} 1 = amount, 2 = percentage
-     */
-    const currentMarkupType = parseInt(getValues('currentMarkupType'));
-    let packagePriceAfterCurrentMarkup = '';
-
-    if (currentMarkupType === 1) {
-      packagePriceAfterCurrentMarkup = packageCostPrice + currentMarkup;
-    } else {
-      packagePriceAfterCurrentMarkup =
-        packageCostPrice + packageCostPrice * (currentMarkup / 100);
-    }
+    // Setting the package price after current markup
+    const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
+      mainValue: packageCostPrice,
+      operationValue: currentMarkup,
+      operationType: 'markup',
+      valueType: parseInt(getValues('currentMarkupType'))
+    });
 
     // If current markup exists, then only apply current markup to package price
     const packagePriceAfterMarkup = currentMarkup
@@ -219,19 +235,13 @@ export const BookingFormBody = ({
       : packagePriceAfterDefaultMarkup;
     setValue('totalPackageSalesPrice', packagePriceAfterMarkup);
 
-    /**
-     * Setting the package price after applying discount
-     * @type {(1 | 2)} 1 = amount, 2 = percentage
-     */
-    const discountType = parseInt(getValues('discountType'));
-    let totalPackageSalesPriceAfterDiscount = '';
-
-    if (discountType === 1) {
-      totalPackageSalesPriceAfterDiscount = packagePriceAfterMarkup - discount;
-    } else {
-      totalPackageSalesPriceAfterDiscount =
-        packagePriceAfterMarkup - packagePriceAfterMarkup * (discount / 100);
-    }
+    // Setting the package price after applying discount
+    const totalPackageSalesPriceAfterDiscount = markupOrDiscountCalculator({
+      mainValue: packagePriceAfterMarkup,
+      operationValue: discount,
+      operationType: 'discount',
+      valueType: parseInt(getValues('discountType'))
+    });
 
     setNonInputPaymentValues((prev) => ({
       ...prev,
