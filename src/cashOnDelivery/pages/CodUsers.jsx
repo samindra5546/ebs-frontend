@@ -36,7 +36,7 @@ const CodUsers = () => {
     password: yup
       .string()
       .matches(
-        /^(?=.*[A-Z])(?=.*[a-z])(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
+        /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
         'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
       )
       .required('Password is required'),
@@ -64,7 +64,8 @@ const CodUsers = () => {
   const formInputs = [
     {
       name: 'userCode',
-      required: true
+      required: true,
+      hideField: !!codUserIdForUpdate
     },
     {
       name: 'userName',
@@ -116,6 +117,7 @@ const CodUsers = () => {
       controller: SwitchInputController
     }
   ];
+  const filterFormInput = formInputs.filter((inp) => !inp.hideField);
 
   const setFormValues = (data) => {
     reset();
@@ -276,6 +278,8 @@ const CodUsers = () => {
     if (!isConfirmed) return;
 
     codUserDeleteMutation(id);
+    setCodUserIdForUpdate(null);
+    reset();
   };
 
   //#endregion
@@ -295,7 +299,7 @@ const CodUsers = () => {
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
+            <SimpleFormBuilder control={control} formInputs={filterFormInput} />
 
             <SimpleFormActions
               onFormReset={handleFormReset}
