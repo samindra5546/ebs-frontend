@@ -8,6 +8,11 @@ import InvoiceTicketHistory from '../../components/BookingAndTicket/AllTickets/A
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
+const TicketVoidStatus = 8;
+const TicketRefundedStatus = 10;
+
+const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+
 const InvoiceRegistry = () => {
   const { bookingId = '', parentMenu = '' } = useParams();
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
@@ -31,6 +36,16 @@ const InvoiceRegistry = () => {
     isLoading: ticketHistoryLoading
   } = useQuery([`/api/AllTicket/GetETicketHistory/${bookingId}`]);
 
+  const actionEnabled =
+    [
+      'escalated-tickets',
+      'failed-auto-tickets',
+      'refund-requests',
+      'reissue-requests',
+      'all-tickets'
+    ].includes(parentMenu) &&
+    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+
   return (
     <>
       <PageTitle
@@ -50,13 +65,14 @@ const InvoiceRegistry = () => {
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
             <InvoiceRegistryGenerateAction
-              ticketData={ticketData}
+              actionEnabled={actionEnabled}
               refetchAllInvoices={refetchAllInvoices}
             />
           </div>
           <div className="card-body">
             <div className="mb-4">
               <InvoiceRegistryTable
+                actionEnabled={actionEnabled}
                 bookingId={bookingId}
                 ticketData={ticketData}
                 allInvoices={allInvoices}
