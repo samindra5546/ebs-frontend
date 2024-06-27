@@ -118,7 +118,7 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'travelTime'
     },
     {
-      name: 'group',
+      name: 'journeyGroup',
       controller: SelectInputController,
       props: {
         options: FLIGHT_GROUPS
