@@ -601,8 +601,7 @@ const LedgerReportPreview = ({ params }) => {
           handleClose={handleClose}
           id={transactionId}
           // status={status}
-          drillFilters={true}
-          // drillFilters={`PostingType=both&PostingStatus=both&DateFilter=vd&FromDate=${transactionFrom}&ToDate=${transactionTo}`}
+          drillFilters={`PostingType=both&PostingStatus=both&DateFilter=vd&FromDate=${transactionFrom}&ToDate=${transactionTo}`}
         />
       )}
     </div>

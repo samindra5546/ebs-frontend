@@ -164,7 +164,7 @@ const TransactionReportModal = ({
     useQuery(
       [
         drillFilters
-          ? `/api/Report/Transaction?TransactionId=${id}&PostingStatus=both`
+          ? `/api/Report/Transaction?TransactionId=${id}&${drillFilters}`
           : `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
         id
       ],
