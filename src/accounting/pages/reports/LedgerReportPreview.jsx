@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
+import { FaList } from 'react-icons/fa';
 // import { useLocation } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
@@ -17,6 +18,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
+import TransactionReportModal from '../../components/reports/TransactionReports/TransactionReportModal';
 // import { render } from 'nprogress';
 
 //pdfMake
@@ -45,6 +47,11 @@ const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
 
 const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [transactionId, setTransactionId] = useState('');
+  const [transactionFrom, setTransactionFrom] = useState('');
+  const [transactionTo, setTransactionTo] = useState('');
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
 
   // const location = useLocation();
   const reportRef = useRef();
@@ -478,6 +485,21 @@ const LedgerReportPreview = ({ params }) => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const actionIcons = [
+    {
+      icon: <FaList color="white" size={16} />, // Edit icon
+      handler: (item) => {
+        // console.log({ ...item, ...queryParams });
+        setTransactionId(item?.transactionId);
+        setTransactionFrom(queryParams?.fromDate);
+        setTransactionTo(queryParams?.toDate);
+        setShow(true);
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
+    }
+  ];
+
   return (
     <div>
       {/* <PageTitle
@@ -559,7 +581,9 @@ const LedgerReportPreview = ({ params }) => {
               data={dataArr}
               page={0}
               disablePagination={true}
-              size={0}></CommonTable>
+              size={0}
+              actionIcons={actionIcons}
+              isActionSticky></CommonTable>
             {/* </div>
 )} */}
           </div>
@@ -570,6 +594,16 @@ const LedgerReportPreview = ({ params }) => {
             Please filter to view <strong>ledger</strong> data
           </p>
         </div>
+      )}
+      {!!transactionId && (
+        <TransactionReportModal
+          show={show}
+          handleClose={handleClose}
+          id={transactionId}
+          // status={status}
+          drillFilters={true}
+          // drillFilters={`PostingType=both&PostingStatus=both&DateFilter=vd&FromDate=${transactionFrom}&ToDate=${transactionTo}`}
+        />
       )}
     </div>
   );

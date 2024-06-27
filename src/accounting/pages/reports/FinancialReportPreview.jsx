@@ -2,21 +2,23 @@ import React, { useCallback, useRef, useState, useMemo } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-// import { useLocation } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { useNavigate, useLocation } from 'react-router-dom';
+// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import TableDataLoader from '../../components/common/TableDataLoader';
+// import TableDataLoader from '../../components/common/TableDataLoader';
 // import TableNoDataFound from '../../components/common/TableNoDataFound';
 import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 import formatTransaction from './transactionHelper';
+import { FaList } from 'react-icons/fa';
+import formatDate from '../../utils/formatDate';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -34,10 +36,11 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
+// const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
 const FinancialReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   // const location = useLocation();
   // const reportRef = useRef();
@@ -480,6 +483,34 @@ const FinancialReportPreview = ({ params }) => {
 
   const tableData = dataArr;
 
+  const actionIcons = [
+    {
+      icon: <FaList color="white" size={16} />, // Edit icon
+      handler: (item) => {
+        // setTransactionId(item?.id);
+        // setStatus(item?.postingStatus ? 'pv' : 'uv');
+        // handleShow();
+        // console.log(item);
+        navigate('/ledger-report-summary', {
+          state: {
+            filtering: {
+              dateFilter: queryParams?.dateFilter,
+              isIgnoreZero: queryParams?.isIgnoreZero,
+              IsIgnoreClosingYear: queryParams?.isIgnorClosingYear,
+              accountNumber: item?.accountNo,
+              accTypeId: item?.accTypeId,
+              accountName: item?.accountName,
+              fromDate: formatDate(item?.previousStartDate),
+              toDate: formatDate(item?.transactionDate)
+            }
+          }
+        });
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
+    }
+  ];
+
   return (
     <div>
       {/* <PageTitle
@@ -609,6 +640,7 @@ const FinancialReportPreview = ({ params }) => {
                       )})`
               }
               isLoading={financialDataLoading}
+              actionIcons={actionIcons}
             />
           </div>
         </div>

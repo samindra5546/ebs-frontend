@@ -9,6 +9,7 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import LedgerReportPreview from './LedgerReportPreview';
+import { useLocation } from 'react-router-dom';
 
 const { REPORT_TITLE_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -16,6 +17,15 @@ const LedgerReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  const location = useLocation();
+  const filteringData = location.state?.filtering;
+
+  useEffect(() => {
+    if (filteringData) {
+      setParams(filteringData);
+    }
+  }, [filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -52,7 +62,11 @@ const LedgerReport = () => {
                   <span className="fs-5 fw-bold">Ledger Report Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CreateLedgerReport fields={fields} setFields={setParams} />
+                  <CreateLedgerReport
+                    fields={fields}
+                    setFields={setParams}
+                    filtering={filteringData}
+                  />
                 </AccordionBody>
               </AccordionItem>
             </Accordion>

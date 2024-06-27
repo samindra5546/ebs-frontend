@@ -2,9 +2,11 @@ import React, { useRef, useState } from 'react';
 // import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-// import { useLocation } from 'react-router-dom';
+import { FaList } from 'react-icons/fa';
+
+import { useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+// import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
@@ -17,6 +19,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
+import formatDate from '../../utils/formatDate';
 // import { render } from 'nprogress';
 
 //pdfMake
@@ -46,7 +49,7 @@ const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
 const LedgerReportSummaryPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  // const location = useLocation();
+  const navigate = useNavigate();
   const reportRef = useRef();
 
   // Access search parameters from the location object
@@ -389,6 +392,54 @@ const LedgerReportSummaryPreview = ({ params }) => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const getFirstAndLastDayOfMonth = (year, month) => {
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    return { firstDay, lastDay };
+  };
+
+  // // Usage
+  // const year = 2024;
+  // const month = 4; // May (month index starts from 0)
+  // const { firstDay, lastDay } = getFirstAndLastDayOfMonth(year, month);
+
+  // console.log(`First day: ${firstDay.toDateString()}`); // Output: "First day: Wed May 01 2024"
+  // console.log(`Last day: ${lastDay.toDateString()}`); // Output: "Last day: Fri May 31 2024"
+
+  const actionIcons = [
+    {
+      icon: <FaList color="white" size={16} />, // Edit icon
+      handler: (item) => {
+        // console.log({ ...item });
+        const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
+          item?.year,
+          item?.month - 1
+        );
+        if (item?.monthName !== 'Opening Balance') {
+          navigate('/ledger-report', {
+            state: {
+              filtering: {
+                dateFilter: queryParams?.dateFilter,
+                // isIgnoreZero: queryParams?.isIgnoreZero,
+                // isIgnorClosingYear: queryParams?.isIgnorClosingYear,
+
+                accountNumber: queryParams?.accountNumber,
+                accTypeId: queryParams?.accTypeId,
+                accountName: queryParams?.accountName,
+
+                fromDate: formatDate(firstDay),
+                toDate: formatDate(lastDay),
+                glType: 'c'
+              }
+            }
+          });
+        }
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
+    }
+  ];
+
   return (
     <div>
       {/* <PageTitle
@@ -465,7 +516,9 @@ const LedgerReportSummaryPreview = ({ params }) => {
               data={dataArr}
               page={0}
               disablePagination={true}
-              size={0}></CommonTable>
+              size={0}
+              actionIcons={actionIcons}
+              isActionSticky></CommonTable>
             {/* </div>
 )} */}
           </div>

@@ -150,14 +150,22 @@ function transactionDetailsPDF({
     .download(`Transaction Report ${Date.now()}`);
 }
 
-const TransactionReportModal = ({ show, handleClose, id, status }) => {
+const TransactionReportModal = ({
+  show,
+  handleClose,
+  id,
+  status,
+  drillFilters = ''
+}) => {
   const reportRef = useRef();
 
   //.........getting Transaction report details data.........//
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
     useQuery(
       [
-        `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+        drillFilters
+          ? `/api/Report/Transaction?TransactionId=${id}&PostingStatus=both`
+          : `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
         id
       ],
       {

@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
 import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields from '../common/CommonInputFields';
-import useGET from '../../hooks/use-get.hook';
+// import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
@@ -15,7 +15,7 @@ import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
-const CreateLedgerSummaryReport = ({ fields, setFields }) => {
+const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   // const { userData } = useUserContext();
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
@@ -26,10 +26,25 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
     if (!obj) return;
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
+    setValue('accTypeId', obj?.accTypeId);
   };
   // const [isDisable, setIsDisable] = useState(false);
 
   // const { data: branchData } = useGET(API.Branchdropdownyear);
+
+  useEffect(() => {
+    // console.log(filtering);
+    if (filtering) {
+      setValue('accTypeId', filtering?.accTypeId);
+      setValue('accountName', filtering?.accountName);
+      setValue('accountNumber', filtering?.accountNumber);
+      setValue('dateFilter', filtering?.dateFilter);
+      setValue('fromDate', filtering?.fromDate);
+      setValue('toDate', filtering?.toDate);
+      setValue('isIgnorClosingYear', filtering?.isIgnorClosingYear);
+      setValue('isIgnoreZero', filtering?.isIgnoreZero);
+    }
+  }, [filtering]);
 
   const {
     register,
@@ -113,7 +128,8 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
     setValue('accTypeId', obj?.accTypeId);
   };
 
-  const GLType = watch('glType');
+  const GLType = 'c';
+  // const GLType = watch('glType');
 
   return (
     <div className="card-body">

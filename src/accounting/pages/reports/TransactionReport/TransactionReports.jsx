@@ -226,12 +226,14 @@ const TransactionReports = () => {
     null,
     isTransactionReportEnabled
   );
+
   useEffect(() => {
     if (isTransactionReportEnabled) {
       setIsAccordion0Open(false);
       setIsAccordion1Open(true);
     }
   }, [isTransactionReportEnabled]);
+  
   return (
     <>
       <PageTitle

@@ -9,6 +9,7 @@ import {
 } from 'react-bootstrap';
 import CreateLedgerSummaryReport from '../../components/reports/CreateLedgerSummaryReport';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
+import { useLocation } from 'react-router-dom';
 
 const LedgerReportSummary = () => {
   const { REPORT_TITLE_TXT, LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
@@ -16,6 +17,17 @@ const LedgerReportSummary = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  const location = useLocation();
+  const filteringData = location.state?.filtering;
+
+  // console.log(filteringData);
+
+  useEffect(() => {
+    if (filteringData) {
+      setParams(filteringData);
+    }
+  }, [filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -52,6 +64,7 @@ const LedgerReportSummary = () => {
                   <CreateLedgerSummaryReport
                     fields={fields}
                     setFields={setParams}
+                    filtering={filteringData}
                   />
                 </AccordionBody>
               </AccordionItem>
