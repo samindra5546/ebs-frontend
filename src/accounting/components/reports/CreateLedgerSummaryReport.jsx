@@ -4,7 +4,6 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
 import { FORM_TEXTS } from '../../utils/formText';
-import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
@@ -12,6 +11,7 @@ import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
+import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -42,7 +42,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
     watch,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(TrailBalanceReportSchema),
+    resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
       dateFilter: 'vd',
       // accType: '',
@@ -167,7 +167,10 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
                                     dataValue="accountNo"
                                     placeholder={field?.placeholder}
                                     onPasteAutoFill
+                                    required={field?.required}
                                   />
+                                  <span className="text-danger">&nbsp;*</span>
+
                                   <Button
                                     className="position-absolute top-0 p-2"
                                     variant="outline-primary"

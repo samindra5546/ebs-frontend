@@ -138,7 +138,9 @@ const CreateLedgerReport = ({ fields, setFields }) => {
                                     dataValue="accountNo"
                                     placeholder={field?.placeholder}
                                     onPasteAutoFill
+                                    required={field?.required}
                                   />
+
                                   <Button
                                     className="position-absolute top-0 p-2"
                                     variant="outline-primary"
