@@ -761,7 +761,6 @@ export const CustomFieldLayout = ({
   name,
   children
 }) => {
-  console.log('required----', required);
   return (
     <Form.Group className="mb-3">
       <Row>

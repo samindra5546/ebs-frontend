@@ -167,6 +167,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
                                     dataValue="accountNo"
                                     placeholder={field?.placeholder}
                                     onPasteAutoFill
+                                    required={field?.required}
                                   />
                                   <span className="text-danger">&nbsp;*</span>
 
