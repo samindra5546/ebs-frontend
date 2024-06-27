@@ -1,17 +1,18 @@
 import { Fragment, useState } from 'react';
-import { AiFillMail, AiFillPrinter, AiFillEdit } from 'react-icons/ai';
+import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
-import DownloadInvoice from './Popups/DownloadInvoice';
-import SendInvoiceEmail from './Popups/SendInvoiceEmail';
+import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
-import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
+import DownloadInvoice from './Popups/DownloadInvoice';
+import SendInvoiceEmail from './Popups/SendInvoiceEmail';
 
 const InvoiceRegistryTable = ({
+  actionEnabled = false,
   allInvoicesLoading = false,
   allInvoices = [],
   refetchAllInvoices
@@ -116,16 +117,19 @@ const InvoiceRegistryTable = ({
       headerClasses: 'w-5 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn p-0"
-            title="Edit Invoice"
-            disabled={!row?.hasInvoiceEditable}
-            onClick={() => {
-              setInvoiceId(row.id);
-              setInvoiceTypeId(row?.invoiceTypeId);
-            }}>
-            <AiFillEdit className="cusotom-icon" />
-          </button>
+          {!!actionEnabled && (
+            <button
+              className="btn p-0"
+              title="Edit Invoice"
+              disabled={!row?.hasInvoiceEditable}
+              onClick={() => {
+                setInvoiceId(row.id);
+                setInvoiceTypeId(row?.invoiceTypeId);
+              }}>
+              <AiFillEdit className="cusotom-icon" />
+            </button>
+          )}
+
           <button
             className="btn p-0"
             title="Print Invoice"
