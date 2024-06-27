@@ -99,9 +99,9 @@ export const BookingFormBody = ({
     // discount,
     tourCode,
     inquiryLocation,
-    discountType,
+    // discountType,
     travelerInformation,
-    defaultMarkupType,
+    // defaultMarkupType,
     // currentMarkupType,
     bookingDate,
     journeyDate
@@ -114,9 +114,9 @@ export const BookingFormBody = ({
       // 'discount',
       'tourCode',
       'inquiryLocation',
-      'discountType',
+      // 'discountType',
       'travelerInformation',
-      'defaultMarkupType',
+      // 'defaultMarkupType',
       // 'currentMarkupType',
       'bookingDate',
       'journeyDate'
@@ -128,8 +128,10 @@ export const BookingFormBody = ({
   /**
    * @typedef {Object} InputReturnValue
    * @property {Number} packageCostPrice - package cost price
+   * @property {Number} currentMarkup - current markup
+   * @property {Number} discount - discount
    *
-   * @param {('packageCostPrice' | '')[]} names - names of the inputs that we require value of
+   * @param {('packageCostPrice' | 'currentMarkup' | 'discount')[]} names - names of the inputs that we require value of
    * @returns {InputReturnValue}
    */
   function inputValueAccessor(names) {
@@ -166,14 +168,19 @@ export const BookingFormBody = ({
     let data = {};
 
     if (params.source === 'input') {
-      const { packageCostPrice } = inputValueAccessor(['packageCostPrice']);
+      const { packageCostPrice, currentMarkup, discount } = inputValueAccessor([
+        'packageCostPrice',
+        'currentMarkup',
+        'discount'
+      ]);
       const { defaultMarkup } = nonInputValueAccessor(['defaultMarkup']);
-      data = { packageCostPrice, defaultMarkup };
+      data = { packageCostPrice, defaultMarkup, currentMarkup, discount };
     } else {
       data = params?.data;
     }
 
-    const { packageCostPrice, defaultMarkup } = data;
+    console.log('🚀 ~ handleTotalPackageCostPriceChange ~ data:', data);
+    const { packageCostPrice, defaultMarkup, currentMarkup, discount } = data;
 
     /**
      * Setting the package price after default markup
@@ -190,6 +197,54 @@ export const BookingFormBody = ({
     setNonInputPaymentValues((prev) => ({
       ...prev,
       packagePriceAfterDefaultMarkup
+    }));
+
+    /**
+     * Setting the package price after current markup
+     * @type {(1 | 2)} 1 = amount, 2 = percentage
+     */
+    const currentMarkupType = parseInt(getValues('currentMarkupType'));
+    let packagePriceAfterCurrentMarkup = '';
+
+    if (currentMarkupType === 1) {
+      packagePriceAfterCurrentMarkup = packageCostPrice + currentMarkup;
+    } else {
+      packagePriceAfterCurrentMarkup =
+        packageCostPrice + packageCostPrice * (currentMarkup / 100);
+    }
+
+    // If current markup exists, then only apply current markup to package price
+    const packagePriceAfterMarkup = currentMarkup
+      ? packagePriceAfterCurrentMarkup
+      : packagePriceAfterDefaultMarkup;
+    setValue('totalPackageSalesPrice', packagePriceAfterMarkup);
+
+    /**
+     * Setting the package price after applying discount
+     * @type {(1 | 2)} 1 = amount, 2 = percentage
+     */
+    const discountType = parseInt(getValues('discountType'));
+    let totalPackageSalesPriceAfterDiscount = '';
+
+    if (discountType === 1) {
+      totalPackageSalesPriceAfterDiscount = packagePriceAfterMarkup - discount;
+    } else {
+      totalPackageSalesPriceAfterDiscount =
+        packagePriceAfterMarkup - packagePriceAfterMarkup * (discount / 100);
+    }
+
+    setNonInputPaymentValues((prev) => ({
+      ...prev,
+      totalPackageSalesPriceAfterDiscount
+    }));
+
+    const totalDue =
+      totalPackageSalesPriceAfterDiscount - nonInputPaymentValues.totalPaid;
+
+    // Setting the total due
+    setNonInputPaymentValues((prev) => ({
+      ...prev,
+      totalDue
     }));
   }
 
@@ -497,7 +552,7 @@ export const BookingFormBody = ({
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
-      isDiscountInPercentage: parseInt(discountType) !== 1,
+      isDiscountInPercentage: parseInt(getValues('discountType')) !== 1,
       isPackageDefaultMarkupInPercentage:
         fetchedFormData?.isPackageDefaultMarkupInPercentage,
       IsPackageCurrentMarkUpInPercentage:
@@ -1605,7 +1660,7 @@ export const BookingFormBody = ({
                           readOnly={true}
                           style={{ textAlign: 'right' }}
                         />
-                        {parseInt(defaultMarkupType) === 1 ? (
+                        {parseInt(getValues('defaultMarkupType')) === 1 ? (
                           <strong className="text-end" style={{ width: '5ch' }}>
                             BDT
                           </strong>
@@ -1769,7 +1824,9 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="amount"
-                                    checked={parseInt(discountType) === 1}
+                                    checked={
+                                      parseInt(getValues('discountType')) === 1
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
@@ -1779,12 +1836,12 @@ export const BookingFormBody = ({
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(discountType) === 1
+                                      parseInt(getValues('discountType')) === 1
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(discountType) === 1
+                                      parseInt(getValues('discountType')) === 1
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1798,7 +1855,9 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="percentage"
-                                    checked={parseInt(discountType) === 2}
+                                    checked={
+                                      parseInt(getValues('discountType')) === 2
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
@@ -1808,12 +1867,12 @@ export const BookingFormBody = ({
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(discountType) === 2
+                                      parseInt(getValues('discountType')) === 2
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(discountType) === 2
+                                      parseInt(getValues('discountType')) === 2
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1837,7 +1896,7 @@ export const BookingFormBody = ({
                           {...register('discount')}
                           style={{ textAlign: 'right' }}
                         />
-                        {parseInt(discountType) === 1 ? (
+                        {parseInt(getValues('discountType')) === 1 ? (
                           <strong className="text-end" style={{ width: '5ch' }}>
                             BDT
                           </strong>
