@@ -27,7 +27,7 @@ const SendInquiryRegistrationEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 
@@ -119,4 +119,3 @@ const SendInquiryRegistrationEmail = ({
 };
 
 export default SendInquiryRegistrationEmail;
-

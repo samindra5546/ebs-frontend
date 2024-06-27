@@ -98,7 +98,7 @@ const SMSTemplate = () => {
     formState: { errors },
     watch
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
   //getting notification option data
