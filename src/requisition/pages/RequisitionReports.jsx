@@ -148,7 +148,7 @@ const RequisitionReports = () => {
               </div>
             </div>
             <div className="card-body">
-              {allRequisitionData?.data ? (
+              {/* {allRequisitionData?.data ? ( */}
                 <RequisitionReportsTable
                   data={allRequisitionData?.data ?? []}
                   dataLoading={loadingRequisionData}
@@ -157,13 +157,13 @@ const RequisitionReports = () => {
                   size={size}
                   setSize={setSize}
                 />
-              ) : (
-                <div className="alert alert-info" role="alert">
-                  <p className="m-0 text-success text-center fs-5">
-                    Please filter to view <strong>requisition</strong> data
-                  </p>
-                </div>
-              )}
+              {/* // ) : (
+              //   <div className="alert alert-info" role="alert">
+              //     <p className="m-0 text-success text-center fs-5">
+              //       Please filter to view <strong>requisition</strong> data
+              //     </p>
+              //   </div>
+              // )} */}
             </div>
           </div>
         </div>

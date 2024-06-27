@@ -110,7 +110,9 @@ const StepOne = ({
     if (!event) return;
 
     const locationId = event?.target?.value;
-    const locationObj = dataLocationList.find((l) => l.id === locationId);
+    const locationObj = dataLocationList.find(
+      (l) => l.id === parseInt(locationId)
+    );
 
     if (locationObj) {
       setValue('countryId', locationObj?.countryId);
@@ -441,6 +443,7 @@ const StepOne = ({
                     control={control}
                     name="activityDuration"
                     isRequired
+                    isNumberLeftAlign
                     type="number"
                     conditions={{ min: 0 }}
                   />
@@ -463,6 +466,7 @@ const StepOne = ({
                           readOnly={isEditMode}
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
 
@@ -472,6 +476,7 @@ const StepOne = ({
                           name="packageEndDate"
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
                     </div>

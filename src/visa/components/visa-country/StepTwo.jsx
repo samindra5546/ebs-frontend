@@ -129,6 +129,14 @@ const StepTwo = ({
                     </div>
 
                     <div className="row">
+                      <input
+                        className="form-control"
+                        placeholder="Write serialNumber"
+                        {...register(`faq.${index}.serialNumber`)}
+                        value={index + 1}
+                        type="hidden"
+                      />
+
                       <div className="col-lg-11">
                         <div className="col-lg-11 mt-3">
                           <FormLabel title="Question" required />
@@ -208,3 +216,4 @@ const StepTwo = ({
 };
 
 export default StepTwo;
+

@@ -11,17 +11,30 @@ import {
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomSelect } from '../../../shared/hook-form-components';
+import {
+  CustomSelect,
+  CustomAdvanceSelect
+} from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 
 const VisaServiceList = () => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [countryNameSearch, setCountryNameSearch] = useState('');
+  const [visaServiceSearch, setVisaServiceSearch] = useState('');
+
+  const debouncedCountryNameSearch = useDebounce(countryNameSearch, 500);
+  const debouncedVisaServiceSearch = useDebounce(visaServiceSearch, 500);
   const advanceSearchDefault = {
-    status: true
+    status: null,
+    country: null,
+    service: null,
+    mode: null,
+    entryTypes: null
   };
 
   const {
@@ -54,19 +67,25 @@ const VisaServiceList = () => {
   //get country name list dropdown
   const { data: countryNameList, isLoading: isCountryNameLoading } =
     useGetQuery(
-      ['country-list'],
+      [`country-list , ${debouncedCountryNameSearch}`],
       '/countryWiseVisaService/visaCountry/dropDown',
       {
         enabled: isModalOpen
+      },
+      {
+        countryName: debouncedCountryNameSearch
       }
     );
 
   //get visa service name dropdown
   const { data: services, isLoading: isServicesLoading } = useGetQuery(
-    ['services'],
+    [`services, ${debouncedVisaServiceSearch}`],
     '/countryWiseVisaService/countryWiseVisaService/dropDown',
     {
       enabled: isModalOpen
+    },
+    {
+      visaServiceName: debouncedVisaServiceSearch
     }
   );
 
@@ -96,7 +115,7 @@ const VisaServiceList = () => {
       countryIds: [],
       modeIds: [],
       entryTypeIds: [],
-      isActive: true
+      isActive: null
     };
 
     if (data?.country)
@@ -268,14 +287,25 @@ const VisaServiceList = () => {
   }, []);
 
   const handleReset = () => {
-    reset();
+    reset(advanceSearchDefault);
     mutate({
       serviceIds: [],
       countryIds: [],
       modeIds: [],
-      entryTypeIds: []
-      // isActive: true
+      entryTypeIds: [],
+     isActive: null
     });
+  };
+
+  const handleCountrySearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setCountryNameSearch(newValue);
+    }
+  };
+  const handleVisaServiceSearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setVisaServiceSearch(newValue);
+    }
   };
 
   return (
@@ -320,28 +350,29 @@ const VisaServiceList = () => {
             <form>
               <div className="row g-4 position-relative">
                 <div className="col-lg-6">
-                  <CustomSelect
+                  <CustomAdvanceSelect
                     control={control}
                     name="country"
                     label="Country"
                     options={countryNameList}
-                    inlineLabel={false}
-                    // handleSearch={handleSearchInquiry}
                     isMultiSelect
+                    inlineLabel={false}
+                    onSearch={handleCountrySearch}
                     conditions={{
                       getOptionLabel: (option) => option?.displayName,
-                      getOptionValue: (option) => option?.id,
+                      getOptionValue: (option) => option?.name,
                       isClearable: true
                     }}
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomSelect
+                  <CustomAdvanceSelect
                     control={control}
                     name="service"
                     label="Visa Service Name"
                     options={services}
                     inlineLabel={false}
+                    onSearch={handleVisaServiceSearch}
                     isMultiSelect
                     conditions={{
                       getOptionLabel: (option) => option?.displayName,
@@ -443,7 +474,8 @@ const VisaServiceList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={handleReset}
+                type="reset"
+                onClick={() => reset(advanceSearchDefault)}
                 disabled={searchDataLoading}>
                 Reset
               </Button>
@@ -463,3 +495,4 @@ const VisaServiceList = () => {
 };
 
 export default VisaServiceList;
+

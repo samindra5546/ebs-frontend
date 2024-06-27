@@ -201,7 +201,6 @@ const Users = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setUserId(id);
           userDeleteMutate(id);
         }
       });

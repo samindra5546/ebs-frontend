@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { InquiryStatuses } from './InquiryStatuses';
-import { CustomDatePicker, CustomSelect } from '../../../shared/hook-form-components/index';
+import {
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
 import FormLabel from '../../../shared/components/FormLabel';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 
 export const AdvanceSearchComponentForInquiry = ({
   isModalOpen = false,
@@ -22,14 +26,24 @@ export const AdvanceSearchComponentForInquiry = ({
   onSubmit,
   errors
 }) => {
+  const [searchStateInternal, setSearchStateInternal] = useState({});
+
+  // Debounced search state
+  const debouncedSearchState = useDebounce(searchStateInternal, 500);
+
+  // Update search state with debounce
   const handleSearchState = (newValue, action, keyName) => {
-    setSearchState((prev) => {
+    setSearchStateInternal((prev) => {
       return {
         ...prev,
         [keyName]: newValue
       };
     });
   };
+
+  useEffect(() => {
+    setSearchState(debouncedSearchState);
+  }, [debouncedSearchState, setSearchState]);
 
   return (
     <Modal

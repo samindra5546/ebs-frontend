@@ -5,17 +5,49 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState, Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import TableLoaderSkeleton from '../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+
+function CActionButton({ action, index, item }) {
+  return (
+    <CommonTooltip text={action?.tooltip}>
+      <button
+        key={index}
+        onClick={() => {
+          action?.handler(item);
+          // scrollToTopOnAction();
+        }}
+        className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
+        style={{
+          backgroundColor: action?.bgColor
+        }} // Set the background color
+        disabled={action?.disableHandler && action?.disableHandler(item)}>
+        {action?.icon}
+      </button>
+    </CommonTooltip>
+  );
+}
 
 const ReportCustomTreeTable = ({
   columns,
   data,
   totalCr = null,
   totalDr = null,
-  summaryText = null
+  summaryText = null,
+  isLoading,
+  actionIcons,
+  isActionSticky = true,
+  checkPermission = false
 }) => {
+  const stickyCSS = {
+    position: 'sticky',
+    right: '0',
+    zIndex: '1'
+  };
+
   const [expanded, setExpanded] = useState({});
 
   // columns
@@ -213,66 +245,121 @@ const ReportCustomTreeTable = ({
                   </th>
                 );
               })}
+
+              {actionIcons && (
+                <th
+                  scope="col"
+                  className="text-center sticky-col-right"
+                  style={{
+                    width: '5%',
+                    ...(isActionSticky ? { ...stickyCSS } : {})
+                  }}>
+                  Action
+                </th>
+              )}
             </tr>
           ))}
         </thead>
-
-        <tbody>
-          <>
-            {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
-              <>
-                {table.getRowModel().rows.map((row) => {
-                  return (
-                    <tr
-                      key={row.id}
-                      className={
-                        row.original?.isParent.toUpperCase() === 'P'
-                          ? 'fw-bold'
-                          : ''
-                      }>
-                      {row.getVisibleCells().map((cell, index) => {
-                        const isLastTwoColumns =
-                          index >= row.getVisibleCells().length - 2;
-                        return (
+        {isLoading ? (
+          <TableLoaderSkeleton rowCount={10} />
+        ) : (
+          <tbody>
+            <>
+              {table.getRowModel().rows &&
+              table.getRowModel().rows.length > 0 ? (
+                <>
+                  {table.getRowModel().rows.map((row) => {
+                    const isParent =
+                      row.original?.isParent.toUpperCase() === 'P';
+                    return (
+                      <tr
+                        key={row.id}
+                        className={
+                          row.original?.isParent.toUpperCase() === 'P'
+                            ? 'fw-bold'
+                            : ''
+                        }>
+                        {row.getVisibleCells().map((cell, index) => {
+                          const isLastTwoColumns =
+                            index >= row.getVisibleCells().length - 2;
+                          return (
+                            <td
+                              key={cell.id}
+                              className={isLastTwoColumns ? 'text-end' : ''}>
+                              <span
+                                className="d-inline-block"
+                                //   style={fnSelectedRowStyle({
+                                //     cellValue: cell.getValue(cell.column.id)
+                                //   })}
+                              >
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext()
+                                )}
+                              </span>
+                            </td>
+                          );
+                        })}
+                        {!isParent && actionIcons && (
                           <td
-                            key={cell.id}
-                            className={isLastTwoColumns ? 'text-end' : ''}>
-                            <span
-                              className="d-inline-block"
-                              //   style={fnSelectedRowStyle({
-                              //     cellValue: cell.getValue(cell.column.id)
-                              //   })}
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
-                            </span>
+                            className="sticky-col-right"
+                            style={{
+                              ...(isActionSticky
+                                ? { ...stickyCSS, backgroundColor: '#fff' }
+                                : {})
+                            }}>
+                            <div className="d-flex gap-1 justify-content-center">
+                              {actionIcons?.map((action, index) => (
+                                <Fragment key={index}>
+                                  {checkPermission ? (
+                                    action?.isShow &&
+                                    action?.isShow(row.original) ? (
+                                      <CActionButton
+                                        action={action}
+                                        index={index}
+                                        item={row.original}
+                                      />
+                                    ) : (
+                                      <button
+                                        disabled
+                                        className="btn btn-xs sharp me-1"
+                                      />
+                                    )
+                                  ) : (
+                                    <CActionButton
+                                      action={action}
+                                      index={index}
+                                      item={row.original}
+                                    />
+                                  )}
+                                </Fragment>
+                              ))}
+                            </div>
                           </td>
-                        );
-                      })}
+                        )}
+                      </tr>
+                    );
+                  })}
+                  {summaryText && (
+                    <tr className="text-center">
+                      <td colSpan="2" className="fw-bold text-end">
+                        {summaryText}
+                      </td>
+                      <td className="fw-bold text-end">{totalDr}</td>
+                      <td className="fw-bold text-end">{totalCr}</td>
                     </tr>
-                  );
-                })}
-                {summaryText && (
-                  <tr className="text-center">
-                    <td colSpan="2" className="fw-bold text-end">
-                      {summaryText}
-                    </td>
-                    <td className="fw-bold text-end">{totalDr}</td>
-                    <td className="fw-bold text-end">{totalCr}</td>
-                  </tr>
-                )}
-              </>
-            ) : (
-              <tr className="text-center">
-                <td colSpan="4" className="text-center text-danger">
-                  Sorry! No Data Found.
-                </td>
-              </tr>
-            )}
-          </>
-        </tbody>
+                  )}
+                </>
+              ) : (
+                <tr className="text-center">
+                  <td colSpan="4" className="text-center text-danger">
+                    Sorry! No Data Found.
+                  </td>
+                </tr>
+              )}
+            </>
+          </tbody>
+        )}
       </Table>
     </div>
   );
