@@ -169,7 +169,6 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
                                     onPasteAutoFill
                                     required={field?.required}
                                   />
-                                  <span className="text-danger">&nbsp;*</span>
 
                                   <Button
                                     className="position-absolute top-0 p-2"
