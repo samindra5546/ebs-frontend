@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Table } from 'react-bootstrap';
+// import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 // import { useLocation } from 'react-router-dom';
@@ -11,7 +11,7 @@ import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -40,8 +40,8 @@ pdfMake.fonts = {
   }
 };
 
-// const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
-//   BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
+  BREADCRUMB_TEXT.report;
 
 const LedgerReportSummaryPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -60,10 +60,10 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
   const {
     data,
-    isLoading: ledgerDataLoading,
-    isError,
-    error,
-    refetch
+    isLoading: ledgerDataLoading
+    // isError,
+    // error,
+    // refetch
   } = useGET(
     API.GetLedgerReportSummary,
     queryParams,
@@ -157,64 +157,62 @@ const LedgerReportSummaryPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate),
-        'Value Date': dateFormatter(obj?.valueDate),
-        'TXN No.': obj?.transNo,
-        'Account No.': obj?.accountNo,
-        'Account Name': obj?.accName,
-        'Dr. Amount':
-          obj?.transactionAmount > 0
-            ? obj?.transactionAmount
-            : // ? amountFormatter(obj?.transactionAmount)
-              0,
-        'Cr. Amount':
-          obj?.transactionAmount < 0
-            ? Math.abs(obj?.transactionAmount)
-            : // ? amountFormatter(Math.abs(obj?.transactionAmount))
-              0,
+        // 'TXN Date': dateFormatter(obj?.transactionDate),
+        // 'Value Date': dateFormatter(obj?.valueDate),
+        // 'TXN No.': obj?.transNo,
+        // 'Account No.': obj?.accountNo,
+        Particular: obj?.monthName,
+        'Dr. Amount': obj?.totalDrAmount,
+        'Cr. Amount': obj?.totalCrAmount,
         Balance: obj?.runningBalance,
         // Balance: amount,
         '': transactionType
       };
     };
-    exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
+    exportToExcel(
+      dataArr,
+      'Ledger Report',
+      setIsLoading,
+      transformProperties,
+      true
+    );
   };
 
   const tableColumns = [
+    // {
+    //   text: 'TNX Date',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
+    // {
+    //   text: 'Value Date',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
+    // {
+    //   text: 'TNX No',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
+    // {
+    //   text: 'Account No',
+    //   bold: true,
+    //   alignment: 'center',
+    //   color: '#fff',
+    //   fillColor: '#9568ff',
+    //   border: [false, false, false, false]
+    // },
     {
-      text: 'TNX Date',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Value Date',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'TNX No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Account Name',
+      text: 'Particular',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -224,7 +222,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
     {
       text: 'Dr Amount',
       bold: true,
-      alignment: 'center',
+      alignment: 'right',
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
@@ -232,7 +230,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
     {
       text: 'Cr Amount',
       bold: true,
-      alignment: 'center',
+      alignment: 'right',
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
@@ -240,7 +238,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
     {
       text: 'Balance',
       bold: true,
-      alignment: 'center',
+      alignment: 'right',
       color: '#fff',
       fillColor: '#9568ff',
       border: [false, false, false, false]
@@ -255,35 +253,27 @@ const LedgerReportSummaryPreview = ({ params }) => {
     // }
   ];
 
+  // {
+  //   previousAmount: '',
+  //   year: '',
+  //   month: '',
+  //   monthName: 'Opening Balance',
+  //   totalDrAmount: '',
+  //   totalCrAmount: '',
+  //   runningBalance: data?.data[0]?.previousAmount
+  // }
+
   const tableRows = dataArr?.map(
-    ({
-      transNo,
-      transactionDate,
-      valueDate,
-      accountNo,
-      accName,
-      transactionAmount,
-      runningBalance
-      // accTypeId
-    }) => {
+    ({ monthName, runningBalance, totalCrAmount, totalDrAmount }) => {
       const { transactionType, amount } = formatTransaction(
         queryParams?.['accTypeId'],
         runningBalance
       );
       return {
-        transactionDate: dateFormatter(transactionDate) || '',
-        valueDate: dateFormatter(valueDate) || '',
-        transNo: transNo || '',
-        accountNo: accountNo || '',
-        accName: accName || '',
-        drAmount:
-          transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
-        crAmount:
-          transactionAmount < 0
-            ? amountFormatter(Math.abs(transactionAmount))
-            : 0,
+        monthName: monthName || '',
+        drAmount: totalDrAmount,
+        crAmount: totalCrAmount,
         runningBalance: amount || '',
-        // runningBalance: amountFormatter(Math.abs(runningBalance)) || '',
         transactionType
       };
     }
@@ -295,23 +285,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
     tableColumns,
     ...tableRows.map((item) => [
       {
-        text: item['transactionDate'],
-        alignment: ''
-      },
-      {
-        text: item['valueDate'],
-        alignment: ''
-      },
-      {
-        text: item['transNo'],
-        alignment: ''
-      },
-      {
-        text: item['accountNo'],
-        alignment: ''
-      },
-      {
-        text: item['accName'],
+        text: item['monthName'],
         alignment: ''
       },
       {
@@ -326,10 +300,6 @@ const LedgerReportSummaryPreview = ({ params }) => {
         text: `${item['runningBalance']} ${item['transactionType']}`,
         alignment: 'right'
       }
-      // {
-      //   text: item['transactionType'],
-      //   alignment: 'center'
-      // }
     ])
   ];
 
@@ -337,7 +307,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
-    pageOrientation: 'landscape',
+    pageOrientation: 'portrait',
     styles: {
       header: {
         fontSize: 14,
@@ -349,65 +319,16 @@ const LedgerReportSummaryPreview = ({ params }) => {
       {
         fontSize: 8,
         table: {
-          widths: [70, 70, '*', '*', '*', 60, 60, 60],
+          widths: ['*', '*', '*', '*'],
           body: [
             [
               {
-                text: 'Subsidiary Ledger Wise Details Ledger Report',
-                colSpan: 8,
+                text: 'Month Wise Ledger Summary Report',
+                colSpan: 4,
                 alignment: 'center',
                 style: 'header'
               },
               {},
-              {},
-              {},
-              {},
-              {},
-              {},
-              {}
-            ],
-            [
-              {
-                text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
-                alignment: 'left',
-                colSpan: 2
-              },
-              {},
-              {
-                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
-                alignment: 'center',
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
-                alignment: 'right',
-                colSpan: 3,
-                color: '#fff'
-              },
-              {},
-              {}
-            ],
-            [
-              {
-                text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
-                alignment: 'left',
-                colSpan: 2
-              },
-              {},
-              {
-                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
-                alignment: 'center',
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
-                alignment: 'right',
-                colSpan: 3
-              },
               {},
               {}
             ]
@@ -428,9 +349,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [55, 55, 100, 70, '*', 70, 70, 75],
-          // heights: [20, 50, 70],
-
+          widths: ['*', '*', '*', '*'],
           body: tableBody
         },
         layout: {
@@ -480,7 +399,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
-          {/* <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
@@ -501,7 +420,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
                 <SiMicrosoftexcel className="fs-3" />
               </button>
             </CommonTooltip>
-          </div> */}
+          </div>
 
           <div ref={reportRef} className="bg-white rounded px-3 py-4">
             {/* <Table className=" table-hover table-responsive">

@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useUserContext } from '../../../context/UserProvider';
+// import { useUserContext } from '../../../context/UserProvider';
 import { FORM_TEXTS } from '../../utils/formText';
 import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
@@ -16,7 +16,7 @@ import SearchModal from '../common/SearchModal';
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
 const CreateLedgerSummaryReport = ({ fields, setFields }) => {
-  const { userData } = useUserContext();
+  // const { userData } = useUserContext();
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
     setShowModal(false);
@@ -27,9 +27,9 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
   };
-  const [isDisable, setIsDisable] = useState(false);
+  // const [isDisable, setIsDisable] = useState(false);
 
-  const { data: branchData } = useGET(API.Branchdropdownyear);
+  // const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -76,30 +76,30 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
     // if (existingWindow) existingWindow.focus();
   };
 
-  const getSelectedValue = (obj) => {
-    // setValue('branchName', obj?.name ?? '');
-    // setValue('branchId', obj?.id ?? '');
+  // const getSelectedValue = (obj) => {
+  //   // setValue('branchName', obj?.name ?? '');
+  //   // setValue('branchId', obj?.id ?? '');
 
-    if (obj?.name) {
-      setIsDisable(false);
-    } else {
-      setIsDisable(true);
-    }
-  };
+  //   if (obj?.name) {
+  //     setIsDisable(false);
+  //   } else {
+  //     setIsDisable(true);
+  //   }
+  // };
 
   // custom drop-down-label maker
-  const fnCustomLabel = (label) => {
-    const fLabel = `${label.name} - ${label.code}`;
-    return fLabel;
-  };
+  // const fnCustomLabel = (label) => {
+  //   const fLabel = `${label.name} - ${label.code}`;
+  //   return fLabel;
+  // };
 
   // side-effects
-  useEffect(() => {
-    if (branchData) {
-      const defaultBranch = branchData?.data?.[0];
-      getSelectedValue(defaultBranch);
-    }
-  }, [branchData]);
+  // useEffect(() => {
+  //   if (branchData) {
+  //     const defaultBranch = branchData?.data?.[0];
+  //     getSelectedValue(defaultBranch);
+  //   }
+  // }, [branchData]);
 
   useEffect(() => {
     if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
@@ -198,19 +198,6 @@ const CreateLedgerSummaryReport = ({ fields, setFields }) => {
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={field.name} className="col-md-6">
-                            {/* <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                              minDate={
-                                field.name === 'toDate'
-                                  ? new Date(watch('fromDate'))
-                                  : ''
-                              }
-                            /> */}
                             <div className="form-group mb-3 row">
                               <label
                                 className="col-lg-4 col-form-label"
