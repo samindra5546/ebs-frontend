@@ -195,7 +195,7 @@ const ChargeManagement = () => {
 
   // markup submit form
   const { control, handleSubmit, reset, setValue } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(charge_management_schema)
   });
 

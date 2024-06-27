@@ -109,7 +109,7 @@ const PaymentMethodBankInformation = () => {
     reset,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(paymentMethodBankInfoSchema)
   });
 
