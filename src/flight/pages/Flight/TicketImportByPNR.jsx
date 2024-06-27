@@ -161,6 +161,8 @@ const TicketImportByPNR = () => {
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
           isReturning: yup.boolean().required('Is Returning is required'),
+          originTerminal: yup.string().notRequired(),
+          destinationTerminal: yup.string().notRequired(),
           journeyGroup: yup
             .number()
             .typeError('Journey group is required')
