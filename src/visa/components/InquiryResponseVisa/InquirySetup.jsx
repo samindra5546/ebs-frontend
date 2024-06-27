@@ -74,7 +74,10 @@ const InquirySetup = () => {
         then: () =>
           yup
             .date()
-            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            // .min(
+            //   moment(new Date()).subtract(1, 'day').toDate(),
+            //   'Next Reminder Date has to be upcoming days'
+            // )
             .required('Date is required for Reminder status')
             .typeError('Put a valid next reminder date'),
         otherwise: () => yup.string().notRequired()
@@ -536,9 +539,7 @@ const InquirySetup = () => {
                                         id="nextReminderDate"
                                         name={'nextReminderDate'}
                                         control={control}
-                                        min={moment(new Date())
-                                          .add(1, 'days')
-                                          .toDate()}
+                                        min={moment(new Date()).toDate()}
                                       />
                                     </div>
                                   </div>

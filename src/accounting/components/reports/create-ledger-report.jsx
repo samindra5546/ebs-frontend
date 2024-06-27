@@ -12,7 +12,7 @@ import { FORM_TEXTS } from './../../utils/formText';
 import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 
-const CreateLedgerReport = ({ fields }) => {
+const CreateLedgerReport = ({ fields, setFields, filtering }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
     setShowModal(false);
@@ -52,27 +52,47 @@ const CreateLedgerReport = ({ fields }) => {
 
   // form submit action
   const _handleSubmit = (data) => {
-    // console.log(data);
-    const searchParams = new URLSearchParams({
+    const filterFields = {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate)
-    });
+    };
+    setFields(filterFields);
 
-    const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
-    const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
-    if (existingWindow) existingWindow.focus();
+    // const searchParams = new URLSearchParams({
+    //   ...data,
+    //   fromDate: formatDate(data?.fromDate),
+    //   toDate: formatDate(data?.toDate)
+    // });
+
+    // const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
+    // const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
+    // if (existingWindow) existingWindow.focus();
   };
 
   // form texts
   const { PREVIEW, CLEAR } = FORM_TEXTS;
 
+  // useEffect(() => {
+  //   console.log(filtering);
+  // }, [filtering]);
+
   // side effects
   useEffect(() => {
-    setValue('accountNumber', '');
-    setValue('accountName', '');
-    setValue('accTypeId', '');
-  }, [GLType]);
+    if (filtering) {
+      setValue('accTypeId', filtering?.accTypeId);
+      // setValue('glType', 'c');
+      setValue('accountName', filtering?.accountName);
+      setValue('accountNumber', filtering?.accountNumber);
+      setValue('dateFilter', filtering?.dateFilter);
+      setValue('fromDate', filtering?.fromDate);
+      setValue('toDate', filtering?.toDate);
+    } else {
+      setValue('accountNumber', '');
+      setValue('accountName', '');
+      setValue('accTypeId', '');
+    }
+  }, [GLType, filtering]);
 
   useEffect(() => {
     if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
@@ -132,7 +152,9 @@ const CreateLedgerReport = ({ fields }) => {
                                     dataValue="accountNo"
                                     placeholder={field?.placeholder}
                                     onPasteAutoFill
+                                    required={field?.required}
                                   />
+
                                   <Button
                                     className="position-absolute top-0 p-2"
                                     variant="outline-primary"

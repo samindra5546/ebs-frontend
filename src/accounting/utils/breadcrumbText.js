@@ -93,6 +93,7 @@ export const BREADCRUMB_TEXT = {
     FINANCE_TXT: 'Financial Statement Report',
     FINANCE_PREVIEW_TXT: 'Financial Statement Report Preview',
     LEDGER_TXT: 'Ledger Report',
+    LEDGER_SUM_TXT: 'Ledger Summary Report',
     LEDGER_PREVIEW_TXT: 'Ledger Report Preview',
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',

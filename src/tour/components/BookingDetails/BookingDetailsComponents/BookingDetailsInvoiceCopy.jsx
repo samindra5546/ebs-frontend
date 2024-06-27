@@ -1,32 +1,38 @@
 import React, { forwardRef } from 'react';
 import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
-import CustomerDetailsCard from './CustomerDetailsCard';
-import DotterHeader from './DotterHeader';
-import ListView from './ListView';
-import PaymentDetailsCard from './PaymentDetailsCard';
+import CustomerDetails from './CustomerDetails';
+import { Notice } from './Notice';
+import { OrderDetails } from './OrderDetails';
+import { PaymentHistory } from './PaymentHistory';
+import { TourDetails } from './TourDetails';
+import TravelersInfo from './TravelersInfo';
 
 const BookingDetailsInvoiceCopy = ({ data }, ref) => {
   return (
     <div
-      className="bg-white  container booking-invoice-container pt-4 mb-5"
+      className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
       ref={ref}>
-      <BookingDetailsHeader data={data} />
-      <BookingDetailsInfo data={data} />
-      <div className="customer-details">
-        <DotterHeader headerText="Customer Details" />
-        <CustomerDetailsCard data={data} />
-        <DotterHeader headerText="Payment Details" />
-        <PaymentDetailsCard props={data} />
+      <BookingDetailsHeader data={data?.header} />
+      <BookingDetailsInfo title="Tour" data={data?.tourDetails} />
+      <div className="customer-details invoice-spacing-between-children">
+        <CustomerDetails data={data?.customerDetails} />
+        <TourDetails data={data?.tourDetails} />
+        <TravelersInfo data={data?.travellerDetailsList} />
+        <OrderDetails
+          data={{
+            ...data?.orderSummary,
+            paymentHistoryList: data?.paymentHistoryList,
+            refundSummary: data?.refundSummary,
+            tourDetails: data?.tourDetails
+          }}
+        />
+        <PaymentHistory data={data?.paymentHistoryList} />
+        <Notice data={data?.tourDetails} />
       </div>
-
-      <ListView
-        htmlContent={data?.data?.tourDescription}
-        title={'Tour Description'}
-      />
-      <ListView htmlContent={data?.data?.policies} title={'Policies'} />
     </div>
   );
 };
 
 export default forwardRef(BookingDetailsInvoiceCopy);
+

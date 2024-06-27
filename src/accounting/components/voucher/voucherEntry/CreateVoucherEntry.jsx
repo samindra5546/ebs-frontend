@@ -534,7 +534,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     const { amount } = formatTransaction(currAccTypeId, _currentBalance);
 
     return amount.startsWith('(') ? (
-      <span className="text-danger">C.B. : {amount ?? 0 }</span>
+      <span className="text-danger">C.B. : {amount ?? 0}</span>
     ) : (
       <span>C.B. : {amount ?? 0}</span>
     );

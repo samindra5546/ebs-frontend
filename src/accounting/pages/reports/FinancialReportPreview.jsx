@@ -2,21 +2,23 @@ import React, { useCallback, useRef, useState, useMemo } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useLocation } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { useNavigate, useLocation } from 'react-router-dom';
+// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import TableDataLoader from '../../components/common/TableDataLoader';
+// import TableDataLoader from '../../components/common/TableDataLoader';
 // import TableNoDataFound from '../../components/common/TableNoDataFound';
 import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 import formatTransaction from './transactionHelper';
+import { FaList } from 'react-icons/fa';
+import formatDate from '../../utils/formatDate';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -34,19 +36,21 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
+// const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
-const FinancialReportPreview = () => {
+const FinancialReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const location = useLocation();
-  const reportRef = useRef();
+  // const location = useLocation();
+  // const reportRef = useRef();
+
   // Access search parameters from the location object
-  const searchParams = new URLSearchParams(location.search);
-  const queryParams = {};
-  for (const [key, value] of searchParams.entries()) {
-    queryParams[key] = value;
-  }
+  // const searchParams = new URLSearchParams(location.search);
+  const queryParams = params;
+  // for (const [key, value] of searchParams.entries()) {
+  //   queryParams[key] = value;
+  // }
 
   const {
     data,
@@ -172,30 +176,30 @@ const FinancialReportPreview = () => {
       return {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
-        'This Year':
-          // obj?.parentAccountBalance > 0
-          //   ? amountFormatter(obj?.parentAccountBalance)
-          //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
+        'This Year': obj?.parentAccountBalance,
+        // obj?.parentAccountBalance > 0
+        //   ? amountFormatter(obj?.parentAccountBalance)
+        //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
 
-          (() => {
-            const { amount } = formatTransaction(
-              obj?.accTypeId,
-              obj?.parentAccountBalance
-            );
-            return `${amount}`;
-          })(),
-        'Last Year':
-          // obj?.preParentAccountBalance > 0
-          //   ? amountFormatter(obj?.preParentAccountBalance)
-          //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
+        // (() => {
+        //   const { amount } = formatTransaction(
+        //     obj?.accTypeId,
+        //     obj?.parentAccountBalance
+        //   );
+        //   return `${amount}`;
+        // })(),
+        'Last Year': obj?.preParentAccountBalance
+        // obj?.preParentAccountBalance > 0
+        //   ? amountFormatter(obj?.preParentAccountBalance)
+        //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
 
-          (() => {
-            const { amount } = formatTransaction(
-              obj?.accTypeId,
-              obj?.preParentAccountBalance
-            );
-            return `${amount}`;
-          })()
+        // (() => {
+        //   const { amount } = formatTransaction(
+        //     obj?.accTypeId,
+        //     obj?.preParentAccountBalance
+        //   );
+        //   return `${amount}`;
+        // })()
       };
     };
     exportToExcel(
@@ -479,39 +483,67 @@ const FinancialReportPreview = () => {
 
   const tableData = dataArr;
 
+  const actionIcons = [
+    {
+      icon: <FaList color="white" size={16} />, // Edit icon
+      handler: (item) => {
+        // setTransactionId(item?.id);
+        // setStatus(item?.postingStatus ? 'pv' : 'uv');
+        // handleShow();
+        // console.log(item);
+        navigate('/ledger-report-summary', {
+          state: {
+            filtering: {
+              dateFilter: queryParams?.dateFilter,
+              isIgnoreZero: queryParams?.isIgnoreZero,
+              IsIgnoreClosingYear: queryParams?.isIgnorClosingYear,
+              accountNumber: item?.accountNo,
+              accTypeId: item?.accTypeId,
+              accountName: item?.accountName,
+              fromDate: formatDate(item?.previousStartDate),
+              toDate: formatDate(item?.transactionDate)
+            }
+          }
+        });
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
+    }
+  ];
+
   return (
     <div>
-      <PageTitle
+      {/* <PageTitle
         activeMenu={FINANCE_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={FINANCE_PREVIEW_TXT}
-      />
+      /> */}
+      {Object.values(queryParams).length > 0 ? (
+        <div className="bg-white rounded">
+          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'PDF'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Financial Report')
+                  printPDF(docDef, 'Financial Report')
+                }
+                className={`btn btn-success shadow sharp me-1`}
+                disabled={isLoading || financialDataLoading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
 
-      <div className="p-5 bg-white rounded ">
-        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={'PDF'}>
-            <button
-              onClick={() =>
-                // exportPdfAndSaveAsync(reportRef, 'Financial Report')
-                printPDF(docDef, 'Financial Report')
-              }
-              className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading || financialDataLoading}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
+            <CommonTooltip text={'Excel'}>
+              <button
+                onClick={handleExportExcel}
+                className={`btn btn-info shadow sharp me-1`}
+                disabled={isLoading || financialDataLoading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </div>
 
-          <CommonTooltip text={'Excel'}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading || financialDataLoading}>
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip>
-        </div>
-
-        {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
+          {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -569,47 +601,56 @@ const FinancialReportPreview = () => {
           </Table>
         </div> */}
 
-        <div className="bg-white rounded px-3 py-4">
-          <Table className="table-hover table-responsive">
-            <thead className="thead-primary">
-              <tr className="fs-4 fw-bold text-center">
-                <td className="text-center">
-                  {(queryParams?.reportType === 'BS'
-                    ? 'Statement of Financial Position As on '
-                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
-                    transactionDate}
-                </td>
-              </tr>
-            </thead>
-          </Table>
+          <div className="bg-white rounded px-3 py-4">
+            <Table className="table-hover table-responsive">
+              <thead className="thead-primary">
+                <tr className="fs-4 fw-bold text-center">
+                  <td className="text-center">
+                    {(queryParams?.reportType === 'BS'
+                      ? 'Statement of Financial Position As on '
+                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
+                      transactionDate}
+                  </td>
+                </tr>
+              </thead>
+            </Table>
 
-          <ReportCustomTreeTable
-            columns={columns}
-            data={tableData}
-            summaryText={
-              queryParams?.reportType === 'BS' ? '' : 'Net Profit / Loss :'
-            }
-            totalDr={
-              queryParams?.reportType === 'BS'
-                ? ''
-                : data?.data?.presentDifference > 0
-                  ? amountFormatter(data?.data?.presentDifference ?? 0)
-                  : `(${amountFormatter(
-                      Math.abs(data?.data?.presentDifference ?? 0)
-                    )})`
-            }
-            totalCr={
-              queryParams?.reportType === 'BS'
-                ? ''
-                : data?.data?.pastDifference > 0
-                  ? amountFormatter(data?.data?.pastDifference ?? 0)
-                  : `(${amountFormatter(
-                      Math.abs(data?.data?.pastDifference) ?? 0
-                    )})`
-            }
-          />
+            <ReportCustomTreeTable
+              columns={columns}
+              data={tableData}
+              summaryText={
+                queryParams?.reportType === 'BS' ? '' : 'Net Profit / Loss :'
+              }
+              totalDr={
+                queryParams?.reportType === 'BS'
+                  ? ''
+                  : data?.data?.presentDifference > 0
+                    ? amountFormatter(data?.data?.presentDifference ?? 0)
+                    : `(${amountFormatter(
+                        Math.abs(data?.data?.presentDifference ?? 0)
+                      )})`
+              }
+              totalCr={
+                queryParams?.reportType === 'BS'
+                  ? ''
+                  : data?.data?.pastDifference > 0
+                    ? amountFormatter(data?.data?.pastDifference ?? 0)
+                    : `(${amountFormatter(
+                        Math.abs(data?.data?.pastDifference) ?? 0
+                      )})`
+              }
+              isLoading={financialDataLoading}
+              actionIcons={actionIcons}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="alert alert-info" role="alert">
+          <p className="m-0 text-success text-center fs-5">
+            Please filter to view <strong>financial</strong> data
+          </p>
+        </div>
+      )}
     </div>
   );
 };

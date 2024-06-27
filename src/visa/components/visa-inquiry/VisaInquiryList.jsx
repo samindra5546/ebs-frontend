@@ -14,7 +14,8 @@ import {
 import {
   BookingAction,
   DeclineAction,
-  ResponseAction
+  ResponseAction,
+  TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
@@ -357,7 +358,7 @@ const VisaInquiryList = () => {
                 placement="top"
                 overlay={
                   <Tooltip placement="top" className="in" id="tooltip-top">
-                    Preffered Journey Date
+                    Preferred Journey Date
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center">
@@ -374,10 +375,12 @@ const VisaInquiryList = () => {
       header: () => <span>No Of Travellers</span>
     }),
     columnHelper.accessor('remarks', {
-      header: () => <span>Remarks</span>
+      header: () => <span>Remarks</span>,
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('visaType', {
-      header: () => <span>Service Type</span>
+      header: () => <span>Service Type</span>,
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('visaModeName', {
       header: () => <span>Visa Mode</span>
@@ -388,18 +391,20 @@ const VisaInquiryList = () => {
       cell: ({ row }) => {
         return (
           <div>
-            <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  Next Reminder Date
-                </Tooltip>
-              }>
-              <div className="d-flex gap-2 align-items-center">
-                <i className="fa-regular fa-calendar text-secondary"></i>
-                <span>{row.original.nextReminderDate}</span>
-              </div>
-            </OverlayTrigger>
+            {row.original.nextReminderDate && (
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Next Reminder Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{row.original.nextReminderDate}</span>
+                </div>
+              </OverlayTrigger>
+            )}
           </div>
         );
       }

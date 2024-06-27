@@ -1,6 +1,6 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { dateFormatter } from '../../../shared/utils/dateFormatter';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -80,17 +80,31 @@ export function getPackageBookingFormSchema() {
       invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid date')
         .when(['journeyDate'], {
           is: (journeyDate) => journeyDate,
           then: (schema) =>
-            schema.max(
-              yup.ref('journeyDate'),
-              'Booking date can not exceed journey date'
-            ),
+            schema.test({
+              name: 'booking-date-less-equal-to-journey-date',
+              test: (value, context) => {
+                const bookingDate = value;
+                const journeyDate = context.parent.journeyDate;
+
+                if (bookingDate && journeyDate) {
+                  // test
+                  return (
+                    dateFormatter(bookingDate) <= dateFormatter(journeyDate)
+                  );
+                } else {
+                  // don't test and just let it pass
+                  return true;
+                }
+              },
+              message: 'Booking date must not exceed journey date'
+            }),
           otherwise: (schema) => schema
         })
-        .transform((val, orig) => (orig == '' ? undefined : val))
-        .typeError('Invalid date')
         .required('Booking date is required'),
       mobileNumber: yup
         .string()
@@ -161,11 +175,34 @@ export function getPackageBookingFormSchema() {
       journeyDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
-        .min(today, 'Journey date can not be any previous date')
         .typeError('Invalid date')
+        .min(today, 'Journey date can not be any previous date')
+        .when(['bookingDate'], {
+          is: (bookingDate) => bookingDate,
+          then: (schema) =>
+            schema.test({
+              name: 'journey-date-greater-equal-to-booking-date',
+              test: (value, context) => {
+                const journeyDate = value;
+                const bookingDate = context.parent.bookingDate;
+
+                if (journeyDate && bookingDate) {
+                  // test
+                  return (
+                    dateFormatter(journeyDate) >= dateFormatter(bookingDate)
+                  );
+                } else {
+                  // don't test and just let it pass
+                  return true;
+                }
+              },
+              message: 'Journey date must not be less than booking date'
+            }),
+          otherwise: (schema) => schema
+        })
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
-      tourDescription: yup.string().required('Tour description is required'),
+      tourDescription: yup.string().required('Tour Highlights is required'),
       paymentInstruction: yup.string().notRequired(),
       remarks: yup.string().notRequired(),
 
@@ -230,7 +267,8 @@ export function getPackageBookingFormSchema() {
     },
     [
       ['activityDuration', 'noOfNights'],
-      ['activityDuration', 'noOfDays']
+      ['activityDuration', 'noOfDays'],
+      ['bookingDate', 'journeyDate']
     ]
   );
 }
@@ -402,4 +440,3 @@ export function setPackageBookingForm(
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);
   setValue('discount', data?.discount);
 }
-

@@ -1,6 +1,6 @@
 import FileSaver from 'file-saver';
-import crmAPI from '../crmAPI';
 import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
+import crmAPI from '../crmAPI';
 
 export const crmDownloadExcelCsvFile = async ({
   payload,
@@ -35,7 +35,7 @@ export const crmDownloadExcelCsvFileGet = async ({
   setIsLoading = () => {}
 }) => {
   try {
-    setIsLoading(true)
+    setIsLoading(true);
     const response = await crmAPI.get(apiEndoint, {
       timeout: 3000,
       responseType: 'blob'
@@ -47,13 +47,14 @@ export const crmDownloadExcelCsvFileGet = async ({
       type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);
-    
+
     setIsLoading(false);
   } catch (error) {
     error.response.data.text().then((value) => {
       let e = JSON.parse(value);
       handleOnErrorValidationMessage({ response: { data: e } });
     });
+  } finally {
     setIsLoading(false);
   }
 };

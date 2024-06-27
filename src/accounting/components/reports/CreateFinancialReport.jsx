@@ -12,7 +12,7 @@ import { API } from '../../api/endpoints';
 
 const { CLEAR, PREVIEW } = FORM_TEXTS;
 
-const CreateFinancialReport = ({ fields }) => {
+const CreateFinancialReport = ({ fields, setFields }) => {
   const { userData } = useUserContext();
   const [isDisable, setIsDisable] = useState(false);
 
@@ -44,22 +44,23 @@ const CreateFinancialReport = ({ fields }) => {
 
   const _handleSubmit = (data) => {
     const { fromDate, toDate, ...filteredWithOutFromDateAndToDate } = data;
+    setFields(filteredWithOutFromDateAndToDate);
     // console.log(filteredWithOutFromDateAndToDate);
 
-    const searchParams = new URLSearchParams({
-      ...filteredWithOutFromDateAndToDate
-      // fromDate: dateFormatter(data?.fromDate),
-      // toDate: dateFormatter(data?.toDate)
-    });
+    // const searchParams = new URLSearchParams({
+    //   ...filteredWithOutFromDateAndToDate
+    //   // fromDate: dateFormatter(data?.fromDate),
+    //   // toDate: dateFormatter(data?.toDate)
+    // });
 
-    const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
+    // const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
 
-    let existingWindow = null;
-    if (data?.reportType === 'BS')
-      existingWindow = window.open(previewUrl, 'financialReportPreviewBS');
-    else existingWindow = window.open(previewUrl, 'financialReportPreviewIS');
+    // let existingWindow = null;
+    // if (data?.reportType === 'BS')
+    //   existingWindow = window.open(previewUrl, 'financialReportPreviewBS');
+    // else existingWindow = window.open(previewUrl, 'financialReportPreviewIS');
 
-    if (existingWindow) existingWindow.focus();
+    // if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {
