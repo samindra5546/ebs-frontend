@@ -42,7 +42,7 @@ const RedisCashClear = () => {
 
   // markup submit form
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(redis_schema)
   });
 
@@ -121,4 +121,3 @@ const RedisCashClear = () => {
 };
 
 export default RedisCashClear;
-

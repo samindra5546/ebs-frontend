@@ -198,7 +198,7 @@ const HotDeals = () => {
   // hot deals submit form
   const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
     useForm({
-      mode: 'all',
+      mode: 'onChange',
       resolver: yupResolver(
         hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
       )

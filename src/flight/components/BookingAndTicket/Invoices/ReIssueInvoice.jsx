@@ -42,7 +42,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     setValue,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(reissueInvoiceSchema)
   });
 

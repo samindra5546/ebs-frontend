@@ -187,7 +187,7 @@ const HeroBanner = () => {
   // hook form
   const { handleSubmit, setValue, clearErrors, setFocus, control, reset } =
     useForm({
-      mode: 'all',
+      mode: 'onChange',
       resolver: yupResolver(
         heroBannerId ? heroBannerUpdateSchema : heroBannerSchema
       )

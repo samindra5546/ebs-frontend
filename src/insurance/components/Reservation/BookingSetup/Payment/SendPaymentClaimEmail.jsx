@@ -28,7 +28,7 @@ const SendPaymentClaimEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 
@@ -145,4 +145,3 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
-

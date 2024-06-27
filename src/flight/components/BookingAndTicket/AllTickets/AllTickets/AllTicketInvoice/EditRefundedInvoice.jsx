@@ -88,7 +88,7 @@ const EditRefundedInvoice = ({
     setValue,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(refundInvoiceSchema)
   });
 
