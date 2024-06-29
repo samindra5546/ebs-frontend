@@ -7,6 +7,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
         <tbody>
           <tr className="title">
             <th>Booking Id</th>
+            <th>Unique Transaction Id</th>
             <th>Platform Type</th>
             <th>Supplier</th>
             <th>Supplier PNR</th>
@@ -16,6 +17,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
 
           <tr className="data">
             <td>{bookingInfo?.bookingCode || 'N/A'}</td>
+            <td>{bookingInfo?.uniqueTransID || 'N/A'}</td>
             <td>{bookingInfo?.platformType || 'N/A'}</td>
             <td>{bookingInfo?.supplierName || 'N/A'}</td>
             <td>{bookingInfo?.supplierPnr || 'N/A'}</td>
