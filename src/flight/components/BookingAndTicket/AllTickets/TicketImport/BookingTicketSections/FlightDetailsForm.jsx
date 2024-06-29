@@ -136,7 +136,8 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'techStops',
       required: false,
       props: {
-        type: 'number'
+        type: 'number',
+        defaultValue: 0
       }
     },
     {
