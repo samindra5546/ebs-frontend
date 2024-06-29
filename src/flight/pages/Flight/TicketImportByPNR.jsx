@@ -163,6 +163,10 @@ const TicketImportByPNR = () => {
           isReturning: yup.boolean().required('Is Returning is required'),
           originTerminal: yup.string().notRequired(),
           destinationTerminal: yup.string().notRequired(),
+          techStops: yup
+            .number()
+            .transform((p, o) => (o === '' ? null : p))
+            .notRequired(),
           journeyGroup: yup
             .number()
             .typeError('Journey group is required')
