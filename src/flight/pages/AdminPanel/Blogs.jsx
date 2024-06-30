@@ -123,7 +123,7 @@ const Blogs = () => {
 
   // submit form
   const { handleSubmit, setValue, setFocus, reset, control } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(schema)
   });
 

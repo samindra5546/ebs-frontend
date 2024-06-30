@@ -24,7 +24,7 @@ const SplitTicketNumberForm = ({
     handleSubmit,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(splitTicketNumberFormSchema)
   });
 

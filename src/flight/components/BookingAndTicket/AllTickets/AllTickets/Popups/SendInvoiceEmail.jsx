@@ -31,7 +31,7 @@ const SendInvoiceEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 

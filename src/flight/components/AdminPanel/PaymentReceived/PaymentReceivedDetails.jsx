@@ -63,7 +63,7 @@ const PaymentReceivedDetails = ({
     handleSubmit,
     reset: resetForm
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(schema)
   });
 

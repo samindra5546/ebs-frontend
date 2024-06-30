@@ -158,7 +158,7 @@ const HolidayPackages = () => {
     control,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(holiday_packages_schema)
   });
 
