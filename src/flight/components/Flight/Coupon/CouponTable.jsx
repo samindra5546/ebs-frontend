@@ -83,6 +83,40 @@ const CouponTable = ({
       renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
     },
     {
+      headerName: 'Blog URL',
+      field: 'resourcePath',
+      renderCell: ({ value }) =>
+        value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        )
+    },
+    {
+      headerName: 'Exteral Link',
+      field: 'externalLink',
+      renderCell: ({ value }) =>
+        value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        )
+    },
+    {
       field: 'isActive',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
