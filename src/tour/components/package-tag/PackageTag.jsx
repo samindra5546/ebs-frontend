@@ -131,8 +131,7 @@ export const PackageTag = () => {
     defaultValues: {
       isActive: true,
       isApplicableForHajjUmrah: false,
-      colorCode: '#000000',
-      textColorCode: '#dddddd'
+      colorCode: '#F3F3F3'
     }
   });
 
