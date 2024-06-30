@@ -40,7 +40,8 @@ const CommonTable = ({
   children,
   isActionSticky = false,
   checkPermission = false,
-  hasScrollAnimation = true
+  hasScrollAnimation = true,
+  summaryRow = null
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -86,56 +87,59 @@ const CommonTable = ({
             {data?.data?.length === 0 || data?.length === 0 ? (
               <TableNoDataFound colSpan={headings?.length + 2} />
             ) : (
-              (data?.data || data)?.map((item, index) => (
-                <tr key={index}>
-                  <td>{(page - 1) * size + index + 1}</td>
-                  {headings?.map((heading, colIndex) => (
-                    <td key={colIndex} className={heading.className}>
-                      {heading.render
-                        ? heading.render(item[heading.key], item)
-                        : item[heading.key]}
-                    </td>
-                  ))}
-                  {actionIcons && (
-                    <td
-                      className="sticky-col-right"
-                      style={{
-                        ...(isActionSticky
-                          ? { ...stickyCSS, backgroundColor: '#fff' }
-                          : {})
-                      }}>
-                      <div className="d-flex gap-1 justify-content-center">
-                        {actionIcons?.map((action, index) => (
-                          <Fragment key={index}>
-                            {checkPermission ? (
-                              action?.isShow && action?.isShow(item) ? (
+              <>
+                {(data?.data || data)?.map((item, index) => (
+                  <tr key={index}>
+                    <td>{(page - 1) * size + index + 1}</td>
+                    {headings?.map((heading, colIndex) => (
+                      <td key={colIndex} className={heading.className}>
+                        {heading.render
+                          ? heading.render(item[heading.key], item)
+                          : item[heading.key]}
+                      </td>
+                    ))}
+                    {actionIcons && (
+                      <td
+                        className="sticky-col-right"
+                        style={{
+                          ...(isActionSticky
+                            ? { ...stickyCSS, backgroundColor: '#fff' }
+                            : {})
+                        }}>
+                        <div className="d-flex gap-1 justify-content-center">
+                          {actionIcons?.map((action, index) => (
+                            <Fragment key={index}>
+                              {checkPermission ? (
+                                action?.isShow && action?.isShow(item) ? (
+                                  <CActionButton
+                                    action={action}
+                                    index={index}
+                                    item={item}
+                                    hasScrollAnimation={hasScrollAnimation}
+                                  />
+                                ) : (
+                                  <button
+                                    disabled
+                                    className="btn btn-xs sharp me-1"
+                                  />
+                                )
+                              ) : (
                                 <CActionButton
                                   action={action}
                                   index={index}
                                   item={item}
                                   hasScrollAnimation={hasScrollAnimation}
                                 />
-                              ) : (
-                                <button
-                                  disabled
-                                  className="btn btn-xs sharp me-1"
-                                />
-                              )
-                            ) : (
-                              <CActionButton
-                                action={action}
-                                index={index}
-                                item={item}
-                                hasScrollAnimation={hasScrollAnimation}
-                              />
-                            )}
-                          </Fragment>
-                        ))}
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))
+                              )}
+                            </Fragment>
+                          ))}
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+                {summaryRow ? summaryRow : ''}
+              </>
             )}
             {children}
           </tbody>
