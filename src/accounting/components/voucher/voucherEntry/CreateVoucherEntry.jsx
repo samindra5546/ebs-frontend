@@ -568,7 +568,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   }
 
   const getItemFromParentGlTable = (item) => {
-    item.id = Date.now();
+    // item.id = Date.now();
+    // console.log(item)
+    // console.log(allGlFiltered)
 
     const accountExists = allGlFiltered.some(
       (account) => account.accountNo === item.accountNo
@@ -581,6 +583,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         return acc;
       }, {});
 
+      // console.log([...allGlFiltered, newAccountConsistent])
       setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
     }
 
@@ -1909,6 +1912,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           size={'lg'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
+          hasScrollAnimation={false}
         />
       </div>
     </div>

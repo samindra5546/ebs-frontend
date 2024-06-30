@@ -7,14 +7,14 @@ import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
 
-function CActionButton({ action, index, item }) {
+function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
     <CommonTooltip text={action?.tooltip}>
       <button
         key={index}
         onClick={() => {
           action?.handler(item);
-          scrollToTopOnAction();
+          hasScrollAnimation ? scrollToTopOnAction() : '';
         }}
         className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
         style={{
@@ -39,7 +39,8 @@ const CommonTable = ({
   disablePagination = false,
   children,
   isActionSticky = false,
-  checkPermission = false
+  checkPermission = false,
+  hasScrollAnimation = true
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -112,6 +113,7 @@ const CommonTable = ({
                                   action={action}
                                   index={index}
                                   item={item}
+                                  hasScrollAnimation={hasScrollAnimation}
                                 />
                               ) : (
                                 <button
@@ -124,6 +126,7 @@ const CommonTable = ({
                                 action={action}
                                 index={index}
                                 item={item}
+                                hasScrollAnimation={hasScrollAnimation}
                               />
                             )}
                           </Fragment>

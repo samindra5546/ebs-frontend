@@ -24,7 +24,8 @@ const ShowSearchList = ({
   searchPage,
   setPage,
   setSearchPage,
-  search
+  search,
+  hasScrollAnimation = true
 }) => {
   const handleEdit = (item) => {
     getItemFromParentGlTable(item, 'setData');
@@ -50,16 +51,18 @@ const ShowSearchList = ({
 
   if (isLoading) {
     return (
-      <div className='justify-content-center align-items-center gap-3 p-3 text-center' style={{ height: '100vh', marginTop: "30px" }}>
+      <div
+        className="justify-content-center align-items-center gap-3 p-3 text-center"
+        style={{ height: '100vh', marginTop: '30px' }}>
+        <div className="spinner-border text-primary" role="status"></div>
 
-        <div className="spinner-border text-primary" role="status">
-        </div>
-
-        <span className="d-inline-block p-1" style={{ fontSize: '16px', color: "#9568ff" }}>
+        <span
+          className="d-inline-block p-1"
+          style={{ fontSize: '16px', color: '#9568ff' }}>
           Loading...
         </span>
       </div>
-    )
+    );
   }
 
   if (!isLoading && !(tableData?.data?.length > 0)) {
@@ -71,7 +74,7 @@ const ShowSearchList = ({
           style={{ width: '400px', height: '400px' }}
         />
       </div>
-    )
+    );
   }
 
   return (
@@ -86,6 +89,7 @@ const ShowSearchList = ({
         size={size}
         setSize={setSize}
         refetch={refetch}
+        hasScrollAnimation={hasScrollAnimation}
         action
       />
     </div>
@@ -101,7 +105,8 @@ const SearchModal = ({
   criteria,
   showHeadOffice,
   category,
-  status
+  status,
+  hasScrollAnimation = true
 }) => {
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
@@ -135,8 +140,10 @@ const SearchModal = ({
       &pageNumber=${search ? searchPage : page}
       &pageSize=${pagesize}
       &showHeadOffice=${showHeadOffice ?? false}` +
-      `${params ? params : ''}`
-  ,{},show);
+      `${params ? params : ''}`,
+    {},
+    show
+  );
 
   const _handleSubmit = (formData) => {
     const { accountType, accountName, categoryId, accountNo } = formData;
@@ -163,8 +170,8 @@ const SearchModal = ({
   const resetClose = () => {
     reset();
     setParams('');
-    setPage(1)
-    setSearchPage(1)
+    setPage(1);
+    setSearchPage(1);
   };
 
   return (
@@ -178,7 +185,7 @@ const SearchModal = ({
             <Form onSubmit={handleSubmit(_handleSubmit)}>
               <div className="row mx-auto ">
                 <div className="col-xl-12">
-                {/* Searching Criteria field */}
+                  {/* Searching Criteria field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -221,7 +228,7 @@ const SearchModal = ({
                       />
                     </div>
                   </div>
-                  
+
                   {/* account type field */}
                   <div className="form-group mb-3 row">
                     <label
@@ -374,9 +381,11 @@ const SearchModal = ({
         size={pagesize}
         setSize={setSize}
         isLoading={isLoading}
+        hasScrollAnimation={hasScrollAnimation}
       />
     </CommonModal>
   );
 };
 
 export default SearchModal;
+
