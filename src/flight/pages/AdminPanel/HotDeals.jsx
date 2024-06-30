@@ -90,8 +90,10 @@ const HotDeals = () => {
         .required(),
       resourcePath: yup
         .string()
-        .required('Blog Resource Path is required')
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
+      externalLink: yup
+        .string()
+        .max(2000, 'External Link should be less than 2000 characters'),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -129,8 +131,10 @@ const HotDeals = () => {
         .required(),
       resourcePath: yup
         .string()
-        .required('Blog Resource Path is required')
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
+      externalLink: yup
+        .string()
+        .max(2000, 'External Link should be less than 2000 characters'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -224,6 +228,7 @@ const HotDeals = () => {
     setValue('name', data.name);
     setValue('description', data.description);
     setValue('resourcePath', data.resourcePath);
+    setValue('externalLink', data.externalLink);
     setValue('image', data.imageUrl);
     setValue('platformType', `${data.platformType}`);
     setValue('serviceCode', `${data.serviceCode}`);
@@ -260,14 +265,6 @@ const HotDeals = () => {
     },
 
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active'
-      }
-    },
-    {
       name: 'serviceCode',
       label: 'Service',
       required: true,
@@ -278,8 +275,11 @@ const HotDeals = () => {
     },
     {
       name: 'resourcePath',
-      label: 'Blog Resource Path',
-      required: true
+      label: 'Blog Resource Path'
+    },
+    {
+      name: 'externalLink',
+      label: 'External Link'
     },
     {
       name: 'image',
@@ -299,6 +299,14 @@ const HotDeals = () => {
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
       }
     }
   ];
