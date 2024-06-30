@@ -38,7 +38,7 @@ const AdvanceFilter = ({
 
   //  Hook form for  validation  and  form  handling //
   const { register, handleSubmit, reset, control } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(filter_schema)
   });
 

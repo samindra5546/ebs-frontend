@@ -201,7 +201,7 @@ const Company = () => {
 
   // company submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(company_schema)
   });
 

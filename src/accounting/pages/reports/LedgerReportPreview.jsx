@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -49,6 +49,9 @@ const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [transactionId, setTransactionId] = useState('');
 
+  const [totalCr, setTotalCr] = useState(0);
+  const [totalDr, setTotalDr] = useState(0);
+
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
 
@@ -66,10 +69,11 @@ const LedgerReportPreview = ({ params }) => {
 
   const {
     data,
-    isLoading: ledgerDataLoading,
-    isError,
-    error,
-    refetch
+    isLoading: ledgerDataLoading
+    // isError,
+    // error,
+    // refetch,
+    // isSuccess
   } = useGET(
     API.GetLedgerReports,
     queryParams,
@@ -100,6 +104,30 @@ const LedgerReportPreview = ({ params }) => {
       : [];
 
   // console.log(dataArr[0]?.branchCode );
+
+  const calculateTotals = (data) => {
+    let totalDr = 0;
+    let totalCr = 0;
+
+    data?.forEach((transaction) => {
+      if (transaction.transactionAmount > 0) {
+        totalDr += transaction.transactionAmount;
+      } else if (transaction.transactionAmount < 0) {
+        totalCr += transaction.transactionAmount * -1;
+      }
+    });
+
+    return {
+      totalDr,
+      totalCr: -totalCr // Adding '-' to totalCr
+    };
+  };
+
+  useEffect(() => {
+    const { totalDr, totalCr } = calculateTotals(data?.data);
+    setTotalCr(totalCr);
+    setTotalDr(totalDr);
+  }, [data]);
 
   const headingsLedgerReports = [
     {
@@ -344,7 +372,26 @@ const LedgerReportPreview = ({ params }) => {
       //   text: item['transactionType'],
       //   alignment: 'center'
       // }
-    ])
+    ]),
+    [
+      {},
+      {},
+      {},
+      {},
+      {
+        text: 'Total',
+        alignment: ''
+      },
+      {
+        text: amountFormatter(totalDr),
+        alignment: 'right'
+      },
+      {
+        text: amountFormatter(Math.abs(totalCr)),
+        alignment: 'right'
+      },
+      {}
+    ]
   ];
 
   // console.log(tableBody);
@@ -570,8 +617,6 @@ const LedgerReportPreview = ({ params }) => {
               </thead>
             </Table>
 
-            {/* {dataArr?.length > 0 && (
-  <div> */}
             <CommonTable
               isLoading={ledgerDataLoading}
               headings={headingsLedgerReports}
@@ -580,9 +625,21 @@ const LedgerReportPreview = ({ params }) => {
               disablePagination={true}
               size={0}
               actionIcons={actionIcons}
-              isActionSticky></CommonTable>
-            {/* </div>
-)} */}
+              isActionSticky
+              summaryRow={
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td>Total</td>
+                  <td className="text-end">{amountFormatter(totalDr)}</td>
+                  <td className="text-end">
+                    {amountFormatter(Math.abs(totalCr))}
+                  </td>
+                </tr>
+              }></CommonTable>
           </div>
         </div>
       ) : (

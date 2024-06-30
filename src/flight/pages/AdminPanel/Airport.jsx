@@ -51,7 +51,7 @@ const Airport = () => {
 
   // airport submit form
   const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(airport_schema)
   });
 
