@@ -284,8 +284,7 @@ const HotDeals = () => {
       label: 'Blog Resource Path'
     },
     {
-      name: 'externalLink',
-      label: 'External Link'
+      name: 'externalLink'
     },
     {
       name: 'image',
