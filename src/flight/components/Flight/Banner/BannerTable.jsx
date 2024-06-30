@@ -25,7 +25,7 @@ const BannerTable = ({
   // Delete mutation
   const { mutate: bannerDeleteMutation, isLoading: bannerDeleteLoading } =
     useFlightDelete({
-      endpoint: `/api/Banner/Delete/${bannerId}`,
+      endpoint: `/api/Banner/Delete`,
       enabled: !!bannerId,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
@@ -39,7 +39,7 @@ const BannerTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setBannerId(id);
-          bannerDeleteMutation();
+          bannerDeleteMutation(id);
         }
       });
     }
@@ -99,6 +99,7 @@ const BannerTable = ({
             </th>
             <th scope="col">Name</th>
             <th scope="col">Blog URL</th>
+            <th scope="col">External Link</th>
             <th scope="col" style={{ width: '10%' }}>
               Status
             </th>

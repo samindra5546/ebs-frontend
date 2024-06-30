@@ -71,30 +71,32 @@ const Banner = () => {
       .required('This field is required'),
     resourcePath: yup
       .string()
-      .required('Blog resource Path required')
-      .max(2000, 'Blog Resource Path should be less than 2000 characters'),
-    image: yup.lazy((value) => {
-      if (typeof value === 'object') {
-        return yup
-          .mixed()
-          .test('fileSize', 'Maximum file size 2MB', (value) => {
-            return value?.size <= 2 * 1024 * 1024;
-          })
-          .test(
-            'fileDimension',
-            `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-            async (value) => {
-              if (typeof value !== 'string') {
-                return await imageDimensionChecker(value, 1024, 1024);
-              }
-              return true;
-            }
-          )
-          .required('Image is required');
-      } else {
-        return yup.string().notRequired();
-      }
-    })
+      .max(2000, 'Blog Resource Path should be less than 2000 characters')
+      .notRequired(),
+    externalLink: yup
+      .string()
+      .url('Please input valid url')
+      .max(2000, 'External Link should be less than 2000 characters')
+      .notRequired(),
+    image: yup
+      .mixed()
+      .required('This field is required')
+      .test('fileSize', 'Maximum file size 2MB', (value) => {
+        if (typeof value !== 'string') {
+          return value?.size <= 2 * 1024 * 1024;
+        }
+        return true;
+      })
+      .test(
+        'fileDimension',
+        `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+        async (value) => {
+          if (typeof value !== 'string') {
+            return await imageDimensionChecker(value, 1024, 1024);
+          }
+          return true;
+        }
+      )
   });
 
   // hook form
@@ -125,6 +127,7 @@ const Banner = () => {
 
     setValue('name', data?.name);
     setValue('resourcePath', data?.resourcePath);
+    setValue('externalLink', data?.externalLink);
     setValue('isActive', data?.isActive);
     setValue('image', data?.imageUrl);
 
@@ -139,12 +142,20 @@ const Banner = () => {
       required: true
     },
     {
-      name: 'resourcePath',
-      label: 'Blog Resource Path',
-      required: true,
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
       inputProps: {
-        placeholder: 'Enter Resource Path'
+        activeText: 'Active'
       }
+    },
+    {
+      name: 'resourcePath',
+      label: 'Blog Resource Path'
+    },
+    {
+      name: 'externalLink',
+      label: 'External Link'
     },
     {
       name: 'image',
@@ -155,14 +166,6 @@ const Banner = () => {
         lengthInfo: `(Recommended size: Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`,
         aspectRatioInfo: 6 / 2,
         registerName: 'image'
-      }
-    },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active'
       }
     }
   ];
@@ -221,6 +224,7 @@ const Banner = () => {
                 refetch={refetch}
                 setId={setBannerId}
                 id={bannerId}
+                reset={reset}
               />
             </div>
           </div>
