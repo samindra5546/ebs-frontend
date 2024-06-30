@@ -11,7 +11,7 @@ const getBgColorClass = (logName) => {
     return 'b2c-background';
   } else if (logNameLower?.includes('admin')) {
     return 'admin-background';
-  } else if (logNameLower?.includes('supplier')) {
+  } else if (logNameLower?.includes('-supplier-')) {
     return 'supplier-background';
   } else {
     return 'other-background';
