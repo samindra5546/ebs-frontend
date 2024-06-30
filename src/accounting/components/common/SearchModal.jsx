@@ -92,7 +92,7 @@ const ShowSearchList = ({
   );
 };
 
-// serarch Modal Component .......................
+// search Modal Component .......................
 const SearchModal = ({
   show,
   onClose,
