@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -278,7 +279,7 @@ const GroupFareInquiryRequestResponse = () => {
       inputProps: {
         min: new Date(),
         max: journeyFormDate
-          ? new Date(journeyFormDate).setHours(23, 59, 59)
+          ? moment(journeyFormDate).subtract(1, 'days').endOf('day').toDate()
           : null,
         readOnly:
           watch('inquiryResponseDto.inquiryStatus') ===
