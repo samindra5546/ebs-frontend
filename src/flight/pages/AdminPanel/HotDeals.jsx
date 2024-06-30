@@ -90,10 +90,13 @@ const HotDeals = () => {
         .required(),
       resourcePath: yup
         .string()
-        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
+        .max(2000, 'Blog Resource Path should be less than 2000 characters')
+        .notRequired(),
       externalLink: yup
         .string()
-        .max(2000, 'External Link should be less than 2000 characters'),
+        .url('Please input valid url')
+        .max(2000, 'External Link should be less than 2000 characters')
+        .notRequired(),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -131,10 +134,13 @@ const HotDeals = () => {
         .required(),
       resourcePath: yup
         .string()
-        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
+        .max(2000, 'Blog Resource Path should be less than 2000 characters')
+        .notRequired(),
       externalLink: yup
         .string()
-        .max(2000, 'External Link should be less than 2000 characters'),
+        .url('Please input valid url')
+        .max(2000, 'External Link should be less than 2000 characters')
+        .notRequired(),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
