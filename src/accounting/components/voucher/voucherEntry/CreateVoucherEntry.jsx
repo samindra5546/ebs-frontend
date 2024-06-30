@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { format } from 'date-fns';
+// import { format } from 'date-fns';
 import { Fragment, useEffect, useState } from 'react';
 import {
   Button,
@@ -45,6 +45,7 @@ import formatTransaction from '../../../pages/reports/transactionHelper';
 function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
+  const [allGlFiltered, setAllGlFiltered] = useState([]);
   const [tempId, setTempId] = useState();
   // const [reqNo, setRequisitionNo] = useState('');
   const [reqID, setReqID] = useState('');
@@ -75,12 +76,19 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
-  const { data: { data: allGL } = {}, refetch: allGlRefetch } =
-    useGET(`${API.GlCode}?getAll=true`) ?? {};
+  const {
+    data: { data: allGL } = {},
+    refetch: allGlRefetch,
+    isSuccess: coaLoaded
+  } = useGET(`${API.GlCode}?getAll=true`) ?? {};
+  // const temp = allGL?.map((item) => ({ ...item }));
 
   //  console.log(allGL)
 
-  const allGlFiltered = allGL?.map((item) => ({ ...item }));
+  useEffect(() => {
+    const temp = allGL?.map((item) => ({ ...item }));
+    setAllGlFiltered(temp);
+  }, [coaLoaded]);
 
   const reqForAddCheque = async (data, trNo) => {
     const payload = {
@@ -365,9 +373,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           title: voucherEntryResponse?.data?.message,
           text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
-        }).then((res) => {
-          if (res.isConfirmed) navigate(voucher_list_route__path);
-        });
+        }).then(() => navigate(voucher_list_route__path));
       }
 
       //if file upload then create or modify request
@@ -409,14 +415,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               title: voucherEntryResponse?.data?.message,
               text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
-            }).then((res) => {
-              if (res.isConfirmed) {
-                // reset();
-                // closebtn();
-                setIsMutationLoading(false);
-                navigate(voucher_list_route__path);
-              }
-            });
+            }).then(() => navigate(voucher_list_route__path));
+            // .then((res) => {
+            //   if (res.isConfirmed) {
+            //     // reset();
+            //     // closebtn();
+            //     setIsMutationLoading(false);
+            //     navigate(voucher_list_route__path);
+            //   }
+            // });
           } catch (error) {
             setIsMutationLoading(false);
             axiosErrorHandler(error);
@@ -561,6 +568,25 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   }
 
   const getItemFromParentGlTable = (item) => {
+    // item.id = Date.now();
+    // console.log(item)
+    // console.log(allGlFiltered)
+
+    const accountExists = allGlFiltered.some(
+      (account) => account.accountNo === item.accountNo
+    );
+
+    if (!accountExists) {
+      const keys = Object.keys(allGlFiltered[0]);
+      const newAccountConsistent = keys.reduce((acc, key) => {
+        acc[key] = item[key] !== undefined ? item[key] : '';
+        return acc;
+      }, {});
+
+      // console.log([...allGlFiltered, newAccountConsistent])
+      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+    }
+
     setValue(`${modalName}.accountNo`, item?.accountNo);
     setValue(`${modalName}.accName`, item?.accName);
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
@@ -1886,6 +1912,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           size={'lg'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
+          hasScrollAnimation={false}
         />
       </div>
     </div>
