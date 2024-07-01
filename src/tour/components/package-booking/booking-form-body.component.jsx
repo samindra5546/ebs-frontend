@@ -267,7 +267,7 @@ export const BookingFormBody = ({
 
     const { packageCostPrice, defaultMarkup, currentMarkup, discount } = data;
 
-    if (packageCostPrice) {
+    if (packageCostPrice && packageCostPrice > 0) {
       // Setting the package price after default markup
       const packagePriceAfterDefaultMarkup = markupOrDiscountCalculator({
         mainValue: packageCostPrice,
