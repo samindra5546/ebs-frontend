@@ -172,78 +172,91 @@ export const BookingFormBody = ({
 
     const { packageCostPrice, defaultMarkup, currentMarkup, discount } = data;
 
-    // Setting the package price after default markup
-    const packagePriceAfterDefaultMarkup = markupOrDiscountCalculator({
-      mainValue: packageCostPrice,
-      operationValue: defaultMarkup,
-      operationType: 'markup',
-      valueType: parseInt(getValues('defaultMarkupType'))
-    });
+    if (packageCostPrice) {
+      // Setting the package price after default markup
+      const packagePriceAfterDefaultMarkup = markupOrDiscountCalculator({
+        mainValue: packageCostPrice,
+        operationValue: defaultMarkup,
+        operationType: 'markup',
+        valueType: parseInt(getValues('defaultMarkupType'))
+      });
 
-    setValue(
-      'packagePriceAfterDefaultMarkup',
-      numberFormat(packagePriceAfterDefaultMarkup, {
-        method: 'NA',
-        maxFractionDigits: 2
-      })
-    );
+      setValue(
+        'packagePriceAfterDefaultMarkup',
+        numberFormat(packagePriceAfterDefaultMarkup, {
+          method: 'NA',
+          maxFractionDigits: 2
+        })
+      );
 
-    // Setting the package price after current markup
-    const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
-      mainValue: packageCostPrice,
-      operationValue: currentMarkup,
-      operationType: 'markup',
-      valueType: parseInt(getValues('currentMarkupType'))
-    });
+      // Setting the package price after current markup
+      const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
+        mainValue: packageCostPrice,
+        operationValue: currentMarkup,
+        operationType: 'markup',
+        valueType: parseInt(getValues('currentMarkupType'))
+      });
 
-    // If current markup exists, then only apply current markup to package price
-    const packagePriceAfterMarkup = currentMarkup
-      ? packagePriceAfterCurrentMarkup
-      : packagePriceAfterDefaultMarkup;
-    setValue('totalPackageSalesPrice', packagePriceAfterMarkup);
+      // If current markup exists, then only apply current markup to package price
+      const packagePriceAfterBothMarkups = currentMarkup
+        ? packagePriceAfterCurrentMarkup
+        : packagePriceAfterDefaultMarkup;
+      setValue('totalPackageSalesPrice', packagePriceAfterBothMarkups);
 
-    // Setting the package price after applying discount
-    const totalPackageSalesPriceAfterDiscount = markupOrDiscountCalculator({
-      mainValue: packagePriceAfterMarkup,
-      operationValue: discount,
-      operationType: 'discount',
-      valueType: parseInt(getValues('discountType'))
-    });
+      // Setting the package price after applying discount
+      const totalPackageSalesPriceAfterDiscount = discount
+        ? markupOrDiscountCalculator({
+            mainValue: packagePriceAfterBothMarkups,
+            operationValue: discount,
+            operationType: 'discount',
+            valueType: parseInt(getValues('discountType'))
+          })
+        : packagePriceAfterBothMarkups;
 
-    setValue(
-      'totalPackageSalesPriceAfterDiscount',
-      numberFormat(totalPackageSalesPriceAfterDiscount, {
-        method: 'NA'
-      })
-    );
+      setValue(
+        'totalPackageSalesPriceAfterDiscount',
+        numberFormat(totalPackageSalesPriceAfterDiscount, {
+          method: 'NA'
+        })
+      );
 
-    const totalDue =
-      totalPackageSalesPriceAfterDiscount - getValues('totalPaid');
+      const totalPaid = getValues('totalPaid');
 
-    // Setting the total due
-    setValue(
-      'totalDue',
-      numberFormat(totalDue, {
-        method: 'NA'
-      })
-    );
+      const totalDue = totalPaid
+        ? totalPackageSalesPriceAfterDiscount - totalPaid
+        : totalPackageSalesPriceAfterDiscount;
 
-    // Setting the gross margin
-    setValue(
-      'grossMargin',
-      numberFormat(totalPackageSalesPriceAfterDiscount - packageCostPrice, {
-        method: 'NA'
-      })
-    );
+      // Setting the total due
+      setValue(
+        'totalDue',
+        numberFormat(totalDue, {
+          method: 'NA'
+        })
+      );
 
-    if (totalPackageSalesPriceAfterDiscount < 0) {
-      if (!showNegativeSalesPriceWarning) {
-        setShowNegativeSalesPriceWarning(true);
+      // Setting the gross margin
+      setValue(
+        'grossMargin',
+        numberFormat(totalPackageSalesPriceAfterDiscount - packageCostPrice, {
+          method: 'NA'
+        })
+      );
+
+      if (totalPackageSalesPriceAfterDiscount < 0) {
+        if (!showNegativeSalesPriceWarning) {
+          setShowNegativeSalesPriceWarning(true);
+        }
+      } else {
+        if (showNegativeSalesPriceWarning) {
+          setShowNegativeSalesPriceWarning(false);
+        }
       }
     } else {
-      if (showNegativeSalesPriceWarning) {
-        setShowNegativeSalesPriceWarning(false);
-      }
+      setValue('packagePriceAfterDefaultMarkup', '');
+      setValue('totalPackageSalesPrice', '');
+      setValue('totalPackageSalesPriceAfterDiscount', '');
+      setValue('totalDue', '');
+      setValue('grossMargin', '');
     }
   }
 
