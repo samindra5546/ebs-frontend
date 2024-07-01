@@ -3,11 +3,16 @@ import { useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { useInView } from 'react-intersection-observer';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
+import { useUserContext } from '../../../context/UserProvider';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import {
+  getFirebaseToken,
+  registerOnMessageCallback
+} from '../../../utilities/firebaseFcm';
 import NotificationItem from './NotificationItem';
-import PushNotificationListener from './PushNotificationListener';
 
 //#region Push Notification Reducer Logic
 const SET_API_PUSH_NOTIFICATION_LIST = 'SET_API_PUSH_NOTIFICATION_LIST';
@@ -41,6 +46,12 @@ function pushNotificationReducer(state, action) {
 
 const NotificationToggle = () => {
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
+  const [hasPermission, setHasPermission] = useState(false);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const { pathname } = useLocation();
+  const { userData } = useUserContext();
   const [ref, inView] = useInView();
   const navigate = useNavigate();
 
@@ -82,6 +93,67 @@ const NotificationToggle = () => {
       fetchNextPage();
     }
   }, [inView]);
+
+  useEffect(() => {
+    Notification.requestPermission().then((permission) => {
+      setHasPermission(permission === 'granted');
+    });
+  }, []);
+
+  useEffect(() => {
+    if (hasPermission) {
+      getFirebaseToken()
+        .then((firebaseToken) => {
+          if (firebaseToken && userData?.id) {
+            flightAPI
+              .post('/api/FcmDeviceMapping/Sync', {
+                deviceToken: firebaseToken
+              })
+              .then(() => setIsSubscribed(true))
+              .catch((err) => console.error('Subscription error: ', err));
+          }
+        })
+        .catch((err) => console.error('Firebase token error: ', err));
+    }
+  }, [hasPermission, userData?.id]);
+
+  useEffect(() => {
+    if (isSubscribed) {
+      registerOnMessageCallback((payload) => {
+        const { data = {} } = payload || {};
+        if (data?.pushNotificationType && data?.bookingId) {
+          console.info('Foreground Notification: ', data);
+          handleNewNotificationInsert(data);
+          toast.success(
+            <div>
+              <strong>{data?.pushNotificationTypeName}.</strong>
+              <br />
+              <small>{data?.message}</small>
+            </div>,
+            {
+              onClick: () => handleNotificationOnClickAsync(data)
+            }
+          );
+        }
+      });
+    }
+  }, [isSubscribed]);
+
+  useEffect(() => {
+    if (pathname === '/') {
+      const notificationBase64 = searchParams.get('pnBgClick');
+      if (notificationBase64) {
+        setSearchParams();
+        try {
+          const decodedData = JSON.parse(atob(notificationBase64));
+          console.info('Background Notification: ', decodedData);
+          handleNotificationOnClickAsync(decodedData);
+        } catch (error) {
+          console.error('Failed to decode and parse notification data:', error);
+        }
+      }
+    }
+  }, []);
 
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
     (payload) => flightAPI.put('/api/PushNotification/Update', payload),
@@ -142,10 +214,19 @@ const NotificationToggle = () => {
               You have <strong>{unreadCount}</strong> unread messages
             </p>
 
-            <PushNotificationListener
-              handleNotificationOnClickAsync={handleNotificationOnClickAsync}
-              handleNewNotificationInsert={handleNewNotificationInsert}
-            />
+            {!hasPermission && (
+              <small className="text-warning">
+                To enable push notifications, please{' '}
+                <a
+                  href="https://support.google.com/chrome/answer/3220216?co=GENIE.Platform%3DDesktop&hl=en"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent">
+                  follow this instructions
+                </a>
+                .
+              </small>
+            )}
           </ListGroupItem>
 
           <div className="notification_container_list">
