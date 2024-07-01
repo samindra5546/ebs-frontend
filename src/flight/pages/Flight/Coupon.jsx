@@ -183,7 +183,7 @@ const Coupon = () => {
     watch,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(couponSchemaWithDate),
     defaultValues
   });

@@ -115,7 +115,7 @@ const TopAirlines = () => {
   // hook form
   const { handleSubmit, setValue, clearErrors, setFocus, control, reset } =
     useForm({
-      mode: 'all',
+      mode: 'onChange',
       resolver: yupResolver(
         topAirlineId ? topAirlines_update_schema : topAirlines_schema
       ),

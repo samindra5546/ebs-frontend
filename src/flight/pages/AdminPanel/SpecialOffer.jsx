@@ -206,7 +206,7 @@ const SpecialOffers = () => {
   // special offers submit form
   const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
     useForm({
-      mode: 'all',
+      mode: 'onChange',
       resolver: yupResolver(
         specialOffersId
           ? specialoffers_update_schema

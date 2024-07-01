@@ -75,7 +75,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     formState: { errors },
     setValue
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(refundInvoiceSchema)
   });
 

@@ -66,7 +66,7 @@ function FinancialReport() {
             <Accordion activeKey={isAccordion1Open ? '1' : null}>
               <AccordionItem eventKey="1">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">Financial Report</span>
+                  <span className="fs-5 fw-bold">Financial Report Preview</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <FinancialReportPreview params={params} />

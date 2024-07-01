@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 
 const useValidatedForm = (validationSchema, defaultValues = {}) => {
   return useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema),
     defaultValues
   });

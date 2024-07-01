@@ -15,7 +15,7 @@ export const API = {
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
   GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
-
+  
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
   getallWeekend: `${ApiPrefix}/WeekEnd/GetAll?`, //getall
@@ -149,6 +149,7 @@ export const API = {
   //reports API
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
+  
   //trail balance report
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
@@ -157,6 +158,7 @@ export const API = {
 
   // ledger report
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
+  GetLedgerReportSummary: `${ApiPrefix}/Report/LedgerSummary`,
 
   //Periodical Process
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get

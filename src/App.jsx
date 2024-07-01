@@ -20,6 +20,7 @@ import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
+import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
@@ -34,6 +35,7 @@ import RequisitionRoutes from './requisition/RequisitionRoutes';
 import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
+import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
@@ -112,6 +114,11 @@ const MainApp = () => {
             },
             {
               path: '',
+              element: <AssetManagementAdminOutlet />,
+              children: AssetManagementRoutes
+            },
+            {
+              path: '',
               element: <RequisitionAdminOutlet />,
               children: RequisitionRoutes
             },
@@ -138,6 +145,11 @@ const MainApp = () => {
               path: '',
               element: <CodAdminOutlet />,
               children: CodRoutes
+            },
+            {
+              path: '',
+              element: <CodAdminOutlet />,
+              children: AccountingRoutes
             },
             // inner 404 page
             {

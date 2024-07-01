@@ -131,7 +131,7 @@ const BookingInfoUpdateForm = ({
     .required();
 
   const { control, reset, setValue } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
       bookingPassengers: [{}]
