@@ -131,8 +131,8 @@ export const PackageTag = () => {
     defaultValues: {
       isActive: true,
       isApplicableForHajjUmrah: false,
-      colorCode: '#000000',
-      textColorCode: '#dddddd'
+      colorCode: '#F3F3F3',
+      textColorCode: '#333333'
     }
   });
 
@@ -328,7 +328,6 @@ export const PackageTag = () => {
                         <div className="col-lg-4">
                           <input
                             type="color"
-                            defaultValue={'#fff'}
                             className="form-control"
                             style={{
                               width: 'unset',

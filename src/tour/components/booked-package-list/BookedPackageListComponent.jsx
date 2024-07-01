@@ -403,11 +403,11 @@ const BookedPackageListComponent = () => {
   );
 
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    isDisableToaster: false,
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
       setShowCancellationMailModal(false);
-    },
-    isDisableToaster: true
+    }
   });
 
   // decline mutate
@@ -734,9 +734,9 @@ const BookedPackageListComponent = () => {
     })
   ];
 
-    useEffect(() => {
-      state && handleHajjUmrahMode(state.isHajj);
-    }, []);
+  useEffect(() => {
+    state && handleHajjUmrahMode(state.isHajj);
+  }, []);
 
   return (
     <Fragment>
