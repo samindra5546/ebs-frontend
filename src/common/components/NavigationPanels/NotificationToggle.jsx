@@ -54,9 +54,7 @@ const NotificationToggle = () => {
   const { refetch: refetchUnreadNotifications } = useQuery(
     ['user-notifications'],
     () =>
-      flightAPI(
-        '/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10'
-      ),
+      flightAPI('/api/PushNotification/GetAllByUser?PageNumber=1&PageSize=20'),
     {
       onSuccess: ({ data }) => {
         dispatch({ type: SET_NOTIFICATIONS_LIST, payload: data || {} });
@@ -106,7 +104,6 @@ const NotificationToggle = () => {
           if (firebaseToken && userData?.id) {
             flightAPI
               .post('/api/FcmDeviceMapping/Sync', {
-                userId: userData.id,
                 deviceToken: firebaseToken
               })
               .then(() => setIsSubscribed(true))
