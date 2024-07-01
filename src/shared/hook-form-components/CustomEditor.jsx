@@ -2,6 +2,10 @@ import JoditEditor from 'jodit-react';
 import React from 'react';
 
 function CustomEditor({ value, onChange }) {
+  return <RootRichtextEditor value={value} onChange={onChange} />;
+}
+
+export const RootRichtextEditor = ({ value, onChange }) => {
   const editorButtons = [
     'bold',
     'italic',
@@ -26,24 +30,30 @@ function CustomEditor({ value, onChange }) {
     'cut',
     'copy',
     'paste',
-    'selectall'
+    'selectall',
+    'preview',
+    // 'source'
   ];
 
-  const bodyEditorConfig = {
+  const editorConfig = {
     minHeight: 350,
     buttons: editorButtons,
     buttonsXS: editorButtons,
     buttonsSM: editorButtons,
     buttonsMD: editorButtons,
-    toolbarButtonSize: 'middle'
+    toolbarButtonSize: 'middle',
+    toolbarSticky: true,
+    saveModeInStorage: true,
+    showTooltip: true,
+    showTooltipDelay: 100,
   };
   return (
     <JoditEditor
       value={value}
       onBlur={(value) => onChange(value)}
-      config={bodyEditorConfig}
+      config={editorConfig}
     />
   );
-}
+};
 
 export default CustomEditor;
