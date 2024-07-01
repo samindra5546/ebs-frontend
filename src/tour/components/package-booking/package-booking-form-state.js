@@ -177,7 +177,16 @@ export function getPackageBookingFormSchema() {
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
-        .min(today, 'Journey date can not be any previous date')
+        .test((value, context) =>
+          context.options.context?.bookingNumber
+            ? true
+            : value < today
+              ? context.createError({
+                  message: 'Journey date can not be any previous date'
+                })
+              : true
+        )
+        // .min(today, 'Journey date can not be any previous date')
         .when(['bookingDate'], {
           is: (bookingDate) => bookingDate,
           then: (schema) =>
