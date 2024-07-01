@@ -50,8 +50,6 @@ export const BookingFormBody = ({
   const warningMessageRef = useRef(null);
 
   const navigate = useNavigate();
-  const [showNegativeSalesPriceWarning, setShowNegativeSalesPriceWarning] =
-    useState(false);
 
   const {
     control,

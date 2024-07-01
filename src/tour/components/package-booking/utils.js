@@ -209,10 +209,6 @@ export function handleTotalPackageCostPriceChange(params) {
       operationType: 'markup',
       valueType: parseInt(getValues('defaultMarkupType'))
     });
-    console.log(
-      '🚀 ~ handleTotalPackageCostPriceChange ~ packagePriceAfterDefaultMarkup:',
-      packagePriceAfterDefaultMarkup
-    );
 
     setValue(
       'packagePriceAfterDefaultMarkup',
@@ -239,7 +235,7 @@ export function handleTotalPackageCostPriceChange(params) {
 }
 
 export function maxTwoDigitsAfterDecimal(number) {
-  return number
+  return isDefinitelyNumber(number)
     ? // numberFormat(number, {
       //     method: 'NA',
       //     maxFractionDigits: 2
@@ -248,3 +244,6 @@ export function maxTwoDigitsAfterDecimal(number) {
     : '';
 }
 
+export function isDefinitelyNumber(number) {
+  return typeof number === 'number' && !Number.isNaN(number);
+}
