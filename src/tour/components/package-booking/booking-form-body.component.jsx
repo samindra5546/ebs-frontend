@@ -150,6 +150,85 @@ export const BookingFormBody = ({
   }
 
   /**
+   * @param {Object} data
+   * @param {Object} data.packageCostPrice - Total package cost price
+   * @param {Object} data.currentMarkup - Current markup
+   * @param {Object} data.packagePriceAfterDefaultMarkup - Package sales price after applying the default markup
+   * @param {Object} data.discount - Discount applicable
+   */
+  function handleCurrentMarkupChange(data) {
+    const {
+      packageCostPrice,
+      currentMarkup,
+      packagePriceAfterDefaultMarkup,
+      discount
+    } = data;
+
+    // Setting the package price after current markup
+    const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
+      mainValue: packageCostPrice,
+      operationValue: currentMarkup,
+      operationType: 'markup',
+      valueType: parseInt(getValues('currentMarkupType'))
+    });
+
+    // If current markup exists, then only apply current markup to package price
+    const packagePriceAfterBothMarkups = currentMarkup
+      ? packagePriceAfterCurrentMarkup
+      : packagePriceAfterDefaultMarkup;
+    setValue('totalPackageSalesPrice', packagePriceAfterBothMarkups);
+
+    // Setting the package price after applying discount
+    const totalPackageSalesPriceAfterDiscount = discount
+      ? markupOrDiscountCalculator({
+          mainValue: packagePriceAfterBothMarkups,
+          operationValue: discount,
+          operationType: 'discount',
+          valueType: parseInt(getValues('discountType'))
+        })
+      : packagePriceAfterBothMarkups;
+
+    setValue(
+      'totalPackageSalesPriceAfterDiscount',
+      numberFormat(totalPackageSalesPriceAfterDiscount, {
+        method: 'NA'
+      })
+    );
+
+    const totalPaid = getValues('totalPaid');
+
+    const totalDue = totalPaid
+      ? totalPackageSalesPriceAfterDiscount - totalPaid
+      : totalPackageSalesPriceAfterDiscount;
+
+    // Setting the total due
+    setValue(
+      'totalDue',
+      numberFormat(totalDue, {
+        method: 'NA'
+      })
+    );
+
+    // Setting the gross margin
+    setValue(
+      'grossMargin',
+      numberFormat(totalPackageSalesPriceAfterDiscount - packageCostPrice, {
+        method: 'NA'
+      })
+    );
+
+    if (totalPackageSalesPriceAfterDiscount < 0) {
+      if (!showNegativeSalesPriceWarning) {
+        setShowNegativeSalesPriceWarning(true);
+      }
+    } else {
+      if (showNegativeSalesPriceWarning) {
+        setShowNegativeSalesPriceWarning(false);
+      }
+    }
+  }
+
+  /**
    * @param {Object} params
    * @param {('input' | 'api')} params.source - indicates which source to take data from
    * @param {Object} params.data - if params.source is 'api', then this will contain the data from the api, otherwise undefined
@@ -165,7 +244,12 @@ export const BookingFormBody = ({
           'discount',
           'defaultMarkup'
         ]);
-      data = { packageCostPrice, defaultMarkup, currentMarkup, discount };
+      data = {
+        packageCostPrice,
+        defaultMarkup,
+        currentMarkup,
+        discount
+      };
     } else {
       data = params?.data;
     }
@@ -189,68 +273,12 @@ export const BookingFormBody = ({
         })
       );
 
-      // Setting the package price after current markup
-      const packagePriceAfterCurrentMarkup = markupOrDiscountCalculator({
-        mainValue: packageCostPrice,
-        operationValue: currentMarkup,
-        operationType: 'markup',
-        valueType: parseInt(getValues('currentMarkupType'))
+      handleCurrentMarkupChange({
+        currentMarkup,
+        discount,
+        packageCostPrice,
+        packagePriceAfterDefaultMarkup
       });
-
-      // If current markup exists, then only apply current markup to package price
-      const packagePriceAfterBothMarkups = currentMarkup
-        ? packagePriceAfterCurrentMarkup
-        : packagePriceAfterDefaultMarkup;
-      setValue('totalPackageSalesPrice', packagePriceAfterBothMarkups);
-
-      // Setting the package price after applying discount
-      const totalPackageSalesPriceAfterDiscount = discount
-        ? markupOrDiscountCalculator({
-            mainValue: packagePriceAfterBothMarkups,
-            operationValue: discount,
-            operationType: 'discount',
-            valueType: parseInt(getValues('discountType'))
-          })
-        : packagePriceAfterBothMarkups;
-
-      setValue(
-        'totalPackageSalesPriceAfterDiscount',
-        numberFormat(totalPackageSalesPriceAfterDiscount, {
-          method: 'NA'
-        })
-      );
-
-      const totalPaid = getValues('totalPaid');
-
-      const totalDue = totalPaid
-        ? totalPackageSalesPriceAfterDiscount - totalPaid
-        : totalPackageSalesPriceAfterDiscount;
-
-      // Setting the total due
-      setValue(
-        'totalDue',
-        numberFormat(totalDue, {
-          method: 'NA'
-        })
-      );
-
-      // Setting the gross margin
-      setValue(
-        'grossMargin',
-        numberFormat(totalPackageSalesPriceAfterDiscount - packageCostPrice, {
-          method: 'NA'
-        })
-      );
-
-      if (totalPackageSalesPriceAfterDiscount < 0) {
-        if (!showNegativeSalesPriceWarning) {
-          setShowNegativeSalesPriceWarning(true);
-        }
-      } else {
-        if (showNegativeSalesPriceWarning) {
-          setShowNegativeSalesPriceWarning(false);
-        }
-      }
     } else {
       setValue('packagePriceAfterDefaultMarkup', '');
       setValue('totalPackageSalesPrice', '');
