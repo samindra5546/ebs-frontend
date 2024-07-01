@@ -65,7 +65,7 @@ const BookingInvoiceModal = ({
     onSuccess: () => {
       handleClose();
     },
-    isDisableToaster: true
+    isDisableToaster: false
   });
   return (
     <div>
@@ -151,4 +151,3 @@ const BookingInvoiceModal = ({
 };
 
 export default BookingInvoiceModal;
-
