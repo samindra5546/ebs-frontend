@@ -42,7 +42,7 @@
   }
 
   &.is-fixed {
-    @include colorWithOpacity($accent, 0.08);
+    @include colorWithOpacity(background-color, '', $accent, 0.08);
     backdrop-filter: blur(6px);
   }
 

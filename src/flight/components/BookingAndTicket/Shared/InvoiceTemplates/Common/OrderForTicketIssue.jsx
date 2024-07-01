@@ -117,10 +117,10 @@ const OrderForTicketIssue = ({
             </td>
             <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
-              <div className="fw-bold colored-cell ps-1">
+              <p className="fw-bold colored-cell ps-1">
                 You pay (for {travellerCount}{' '}
                 {travellerCount > 1 ? 'travelers' : 'traveller'})
-              </div>
+              </p>
               {!!totalSavingAmount && (
                 <p className="text-success ps-1">You Save</p>
               )}

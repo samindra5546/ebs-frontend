@@ -148,7 +148,7 @@
     margin-bottom: 10px;
 
     .accordion-button {
-      @include colorWithOpacity($accent, 0.13);
+      @include colorWithOpacity(background-color, '', $accent, 0.13);
       font-weight: 600;
       font-size: 14px;
     }

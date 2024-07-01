@@ -1,6 +1,6 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { RiInformationFill } from 'react-icons/ri';
+import { RiInformationLine } from 'react-icons/ri';
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
 
 const BaggageAllowence = ({ flightSegmentData = {} }) => {
@@ -85,7 +85,7 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               </td>
               <td className="w-5">
                 <div className="d-flex justify-content-center align-items-center">
-                  <RiInformationFill className="fs-4 text-accent" />
+                  <RiInformationLine className="fs-4" color="#FFBB33" />
                 </div>
               </td>
             </tr>
