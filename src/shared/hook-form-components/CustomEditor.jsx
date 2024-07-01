@@ -32,10 +32,10 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'paste',
     'selectall',
     'preview',
-    'source'
+    // 'source'
   ];
 
-  const bodyEditorConfig = {
+  const editorConfig = {
     minHeight: 350,
     buttons: editorButtons,
     buttonsXS: editorButtons,
@@ -46,48 +46,12 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     saveModeInStorage: true,
     showTooltip: true,
     showTooltipDelay: 100,
-    askBeforePasteFromWord: false,
-    pasteFromWord: {
-      enable: true,
-      convertUnitsToPixel: true
-    },
-    beautifyHTML: false,
-    defaultActionOnPaste: 'insert_as_html'
-    // /**
-    //  * Ask before paste HTML in WYSIWYG mode
-    //  */
-    // askBeforePasteHTML: true,
-
-    // /**
-    //  * When the user inserts a snippet of HTML, the plugin will prompt for the insertion method.
-    //  * If the user inserts the same fragment again, the previously selected option will be used without prompting for confirmation.
-    //  */
-    // memorizeChoiceWhenPasteFragment: true,
-
-    // /**
-    //  * Handle pasted text - similar to HTML
-    //  */
-    // processPasteHTML: true,
-    // /**
-    //  * Show the paste dialog if the html is similar to what MSWord gives when copying.
-    //  */
-    // // askBeforePasteFromWord: true,
-
-    // /**
-    //  * Handle pasting of HTML - similar to a fragment copied from MSWord
-    //  */
-    // // processPasteFromWord: true,
-
-    // /**
-    //  * Default insert method from word, if not define, it will use defaultActionOnPaste instead
-    //  */
-    // defaultActionOnPasteFromWord: 'insert_as_html'
   };
   return (
     <JoditEditor
       value={value}
       onBlur={(value) => onChange(value)}
-      config={bodyEditorConfig}
+      config={editorConfig}
     />
   );
 };
