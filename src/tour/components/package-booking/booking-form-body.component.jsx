@@ -11,7 +11,6 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { numberFormat } from '../../../shared/utils/numberFormat';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   BOOKED_PACKAGES_LIST,
@@ -37,7 +36,10 @@ import {
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
-import { handleTotalPackageCostPriceChange } from './utils';
+import {
+  handleTotalPackageCostPriceChange,
+  maxTwoDigitsAfterDecimal
+} from './utils';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -106,129 +108,6 @@ export const BookingFormBody = ({
 
   const [otherPolicy, setOtherPolicy] = useState(null);
 
-  // useEffect(() => {
-  //   const packageCostPriceNumeric = parseFloat(packageCostPrice);
-  //   const defaultMarkupNumeric = parseFloat(
-  //     nonInputPaymentValues.defaultMarkup
-  //   );
-
-  //   // package price after applying default markup
-  //   let calculatedPackagePriceAfterDefaultMarkup = 0;
-  //   if (parseInt(defaultMarkupType) === 1) {
-  //     calculatedPackagePriceAfterDefaultMarkup =
-  //       packageCostPriceNumeric + defaultMarkupNumeric;
-  //   } else if (parseInt(defaultMarkupType) === 2) {
-  //     calculatedPackagePriceAfterDefaultMarkup =
-  //       packageCostPriceNumeric +
-  //       packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-  //   }
-  //   if (calculatedPackagePriceAfterDefaultMarkup >= 0) {
-  //     setNonInputPaymentValues((prev) => ({
-  //       ...prev,
-  //       packagePriceAfterDefaultMarkup: parseFloat(
-  //         calculatedPackagePriceAfterDefaultMarkup?.toFixed(2)
-  //       )
-  //     }));
-  //   }
-  // }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
-
-  // useEffect(() => {
-  //   // total package sales price
-  //   let calculatedTotalPackageSalesPrice = 0;
-
-  //   // if there is currentMarkup, then don't consider default markup for calculation
-  //   // else keep the calculated package sales price with default markup.
-  //   const currentMarkupNumeric = parseFloat(currentMarkup);
-  //   const defaultMarkupNumeric = parseFloat(
-  //     nonInputPaymentValues.defaultMarkup
-  //   );
-  //   const packageCostPriceNumeric = parseFloat(packageCostPrice);
-  //   if (currentMarkupNumeric >= 0) {
-  //     if (parseInt(currentMarkupType) === 1) {
-  //       calculatedTotalPackageSalesPrice =
-  //         packageCostPriceNumeric + currentMarkupNumeric;
-  //     } else if (parseInt(currentMarkupType) === 2) {
-  //       calculatedTotalPackageSalesPrice =
-  //         packageCostPriceNumeric +
-  //         packageCostPriceNumeric * (currentMarkupNumeric / 100);
-  //     }
-  //   } else {
-  //     if (parseInt(defaultMarkupType) === 1) {
-  //       calculatedTotalPackageSalesPrice =
-  //         packageCostPriceNumeric + defaultMarkupNumeric;
-  //     } else if (parseInt(defaultMarkupType) === 2) {
-  //       calculatedTotalPackageSalesPrice =
-  //         packageCostPriceNumeric +
-  //         packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-  //     }
-  //   }
-  //   if (calculatedTotalPackageSalesPrice >= 0) {
-  //     setValue(
-  //       'totalPackageSalesPrice',
-  //       parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
-  //       {
-  //         shouldValidate: true
-  //       }
-  //     );
-  //   } else if (packageCostPriceNumeric >= 0) {
-  //     setValue(
-  //       'totalPackageSalesPrice',
-  //       parseFloat(packageCostPriceNumeric.toFixed(2)),
-  //       {
-  //         shouldValidate: true
-  //       }
-  //     );
-  //   }
-  // }, [
-  //   packageCostPrice,
-  //   currentMarkup,
-  //   nonInputPaymentValues.defaultMarkup,
-  //   defaultMarkupType,
-  //   currentMarkupType
-  // ]);
-
-  // useEffect(() => {
-  //   // total package sales price after discount
-  //   // discountedTotal is totalPackageSalesPriceAfterDiscount
-  //   const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
-  //   const discountNumeric = parseFloat(discount);
-  //   const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
-
-  //   let discountedTotal = totalPackageSalesPriceNumeric;
-  //   if (discountNumeric >= 0) {
-  //     if (parseInt(discountType) === 1) {
-  //       discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-  //     } else if (parseInt(discountType) === 2) {
-  //       discountedTotal =
-  //         totalPackageSalesPriceNumeric -
-  //         totalPackageSalesPriceNumeric * (discountNumeric / 100);
-  //     }
-  //   }
-  //   if (discountedTotal >= 0 || discountedTotal < 0) {
-  //     setNonInputPaymentValues((prev) => ({
-  //       ...prev,
-  //       totalPackageSalesPriceAfterDiscount: discountedTotal
-  //     }));
-
-  //     if (totalPaidNumeric) {
-  //       setNonInputPaymentValues((prev) => ({
-  //         ...prev,
-  //         totalDue: discountedTotal - totalPaidNumeric
-  //       }));
-  //     } else {
-  //       setNonInputPaymentValues((prev) => ({
-  //         ...prev,
-  //         totalDue: discountedTotal
-  //       }));
-  //     }
-  //   }
-  // }, [
-  //   totalPackageSalesPrice,
-  //   discount,
-  //   nonInputPaymentValues.totalPaid,
-  //   discountType
-  // ]);
-
   const {
     fields: travelers,
     append: appendTraveler,
@@ -273,6 +152,26 @@ export const BookingFormBody = ({
     }
   );
 
+  const { data: dataGeneralPolicy, isSuccess: isGeneralPolicyFetchSuccess } =
+    useGetQuery(['general_policy'], `/generalPolicies`);
+
+  useEffect(() => {
+    if (dataGeneralPolicy?.defaultMarkup >= 0) {
+      setValue(
+        'defaultMarkup',
+        parseFloat(maxTwoDigitsAfterDecimal(dataGeneralPolicy?.defaultMarkup))
+      );
+
+      setValue(
+        'defaultMarkupType',
+        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
+          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+          ? 2
+          : 1
+      );
+    }
+  }, [dataGeneralPolicy?.defaultMarkup]);
+
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
@@ -300,24 +199,35 @@ export const BookingFormBody = ({
 
       setPackageBookingForm(fetchedFormData, setValue, locations);
 
-      fetchedFormData?.perPersonCost &&
-        setValue(
-          'perPersonCostPrice',
-          fetchedFormData?.perPersonCost?.toFixed(2)
-        );
-      fetchedFormData?.packageNetPrice &&
-        setValue(
-          'totalPackageSalesPriceAfterDiscount',
-          fetchedFormData?.packageNetPrice
-        );
-      setValue('totalDue', fetchedFormData?.totalDue);
-      // setValue('totalPaid', parseFloat(fetchedFormData?.totalPaid?.toFixed(2)));
-      setValue(
-        'totalPaid',
-        numberFormat(fetchedFormData?.totalPaid, {
-          method: 'NA'
-        })
-      );
+      isGeneralPolicyFetchSuccess &&
+        calculatePayment({
+          source: 'api',
+          data: {
+            currentMarkup: fetchedFormData?.currentMarkup,
+            discount: fetchedFormData?.discount,
+            packageCostPrice: fetchedFormData?.packageTotalCostPrice,
+            defaultMarkup: dataGeneralPolicy?.defaultMarkup
+          }
+        });
+
+      // fetchedFormData?.perPersonCost &&
+      //   setValue(
+      //     'perPersonCostPrice',
+      //     fetchedFormData?.perPersonCost?.toFixed(2)
+      //   );
+      // fetchedFormData?.packageNetPrice &&
+      //   setValue(
+      //     'totalPackageSalesPriceAfterDiscount',
+      //     fetchedFormData?.packageNetPrice
+      //   );
+      // setValue('totalDue', fetchedFormData?.totalDue);
+      // // setValue('totalPaid', parseFloat(fetchedFormData?.totalPaid?.toFixed(2)));
+      // setValue(
+      //   'totalPaid',
+      //   numberFormat(fetchedFormData?.totalPaid, {
+      //     method: 'NA'
+      //   })
+      // );
 
       setNonInputVariables((prev) => ({
         ...prev,
@@ -352,7 +262,12 @@ export const BookingFormBody = ({
       }
       appendChildAge(ageArray);
     }
-  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
+  }, [
+    fetchedFormData?.id,
+    fetchedFormData?.tourInquiryId,
+    locations,
+    isGeneralPolicyFetchSuccess
+  ]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -526,7 +441,8 @@ export const BookingFormBody = ({
         data?.perPersonCost &&
           setValue(
             'perPersonCostPrice',
-            parseFloat(data?.perPersonCost?.toFixed(2))
+            maxTwoDigitsAfterDecimal(data?.perPersonCost)
+            // parseFloat(data?.perPersonCost?.toFixed(2))
           );
 
         setNonInputVariables((prev) => ({
@@ -689,28 +605,6 @@ export const BookingFormBody = ({
         }))
     }
   );
-
-  const { data: dataGeneralPolicy } = useGetQuery(
-    ['general_policy'],
-    `/generalPolicies`
-  );
-
-  useEffect(() => {
-    if (dataGeneralPolicy?.defaultMarkup >= 0) {
-      setValue(
-        'defaultMarkup',
-        parseFloat(dataGeneralPolicy?.defaultMarkup?.toFixed(2))
-      );
-
-      setValue(
-        'defaultMarkupType',
-        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
-          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
-          ? 2
-          : 1
-      );
-    }
-  }, [dataGeneralPolicy?.defaultMarkup]);
 
   /**
    * Number of travelers
@@ -1532,14 +1426,7 @@ export const BookingFormBody = ({
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Total Package Cost Price :"
-                    onChange={
-                      () => calculatePayment({ source: 'input' })
-                      // handleTotalPackageCostPriceChange({
-                      //   source: 'input',
-                      //   getValues,
-                      //   setValue
-                      // })
-                    }
+                    onChange={() => calculatePayment({ source: 'input' })}
                     currency="BDT"
                     isRequired
                     register={register}
@@ -1613,11 +1500,6 @@ export const BookingFormBody = ({
                                       field.onChange(e);
                                       trigger('currentMarkup');
                                       calculatePayment({ source: 'input' });
-                                      // handleTotalPackageCostPriceChange({
-                                      //   source: 'input',
-                                      //   getValues,
-                                      //   setValue
-                                      // });
                                     }}
                                     value={1}
                                   />
@@ -1656,11 +1538,6 @@ export const BookingFormBody = ({
                                       field.onChange(e);
                                       trigger('currentMarkup');
                                       calculatePayment({ source: 'input' });
-                                      // handleTotalPackageCostPriceChange({
-                                      //   source: 'input',
-                                      //   getValues,
-                                      //   setValue
-                                      // });
                                     }}
                                     value={2}
                                   />
@@ -1753,11 +1630,6 @@ export const BookingFormBody = ({
                                       field.onChange(e);
                                       trigger('discount');
                                       calculatePayment({ source: 'input' });
-                                      // handleTotalPackageCostPriceChange({
-                                      //   source: 'input',
-                                      //   getValues,
-                                      //   setValue
-                                      // });
                                     }}
                                     value={1}
                                   />
@@ -1790,11 +1662,6 @@ export const BookingFormBody = ({
                                       field.onChange(e);
                                       trigger('discount');
                                       calculatePayment({ source: 'input' });
-                                      // handleTotalPackageCostPriceChange({
-                                      //   source: 'input',
-                                      //   getValues,
-                                      //   setValue
-                                      // });
                                     }}
                                     value={2}
                                   />

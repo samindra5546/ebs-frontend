@@ -1,5 +1,3 @@
-import { numberFormat } from '../../../shared/utils/numberFormat';
-
 /**
  * @typedef {Object} PaymentValues
  * @property {Number} packageCostPrice - Total package cost price
@@ -85,9 +83,7 @@ function handleDiscountChange(params) {
 
   setValue(
     'totalPackageSalesPriceAfterDiscount',
-    numberFormat(totalPackageSalesPriceAfterDiscount, {
-      method: 'NA'
-    })
+    maxTwoDigitsAfterDecimal(totalPackageSalesPriceAfterDiscount)
   );
 
   const totalPaid = getValues('totalPaid');
@@ -97,19 +93,14 @@ function handleDiscountChange(params) {
     : totalPackageSalesPriceAfterDiscount;
 
   // Setting the total due
-  setValue(
-    'totalDue',
-    numberFormat(totalDue, {
-      method: 'NA'
-    })
-  );
+  setValue('totalDue', maxTwoDigitsAfterDecimal(totalDue));
 
   // Setting the gross margin
   setValue(
     'grossMargin',
-    numberFormat(totalPackageSalesPriceAfterDiscount - packageCostPrice, {
-      method: 'NA'
-    })
+    maxTwoDigitsAfterDecimal(
+      totalPackageSalesPriceAfterDiscount - packageCostPrice
+    )
   );
 
   // if (totalPackageSalesPriceAfterDiscount < 0) {
@@ -155,7 +146,10 @@ function handleCurrentMarkupChange(params) {
   const packagePriceAfterBothMarkups = currentMarkup
     ? packagePriceAfterCurrentMarkup
     : packagePriceAfterDefaultMarkup;
-  setValue('totalPackageSalesPrice', packagePriceAfterBothMarkups);
+  setValue(
+    'totalPackageSalesPrice',
+    maxTwoDigitsAfterDecimal(packagePriceAfterBothMarkups)
+  );
 
   handleDiscountChange({
     data: {
@@ -215,13 +209,14 @@ export function handleTotalPackageCostPriceChange(params) {
       operationType: 'markup',
       valueType: parseInt(getValues('defaultMarkupType'))
     });
+    console.log(
+      '🚀 ~ handleTotalPackageCostPriceChange ~ packagePriceAfterDefaultMarkup:',
+      packagePriceAfterDefaultMarkup
+    );
 
     setValue(
       'packagePriceAfterDefaultMarkup',
-      numberFormat(packagePriceAfterDefaultMarkup, {
-        method: 'NA',
-        maxFractionDigits: 2
-      })
+      maxTwoDigitsAfterDecimal(packagePriceAfterDefaultMarkup)
     );
 
     handleCurrentMarkupChange({
@@ -241,5 +236,15 @@ export function handleTotalPackageCostPriceChange(params) {
     setValue('totalDue', '');
     setValue('grossMargin', '');
   }
+}
+
+export function maxTwoDigitsAfterDecimal(number) {
+  return number
+    ? // numberFormat(number, {
+      //     method: 'NA',
+      //     maxFractionDigits: 2
+      //   })
+      number?.toFixed(2)
+    : '';
 }
 

@@ -1,6 +1,7 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import { maxTwoDigitsAfterDecimal } from './utils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -434,10 +435,21 @@ export function setPackageBookingForm(
   setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
-  setValue('packageSalesPriceWeb', data?.packageSalesPriceWeb);
-  setValue('packageCostPrice', data?.packageTotalCostPrice);
-  setValue('currentMarkup', data?.currentMarkup);
-  setValue('totalPackageSalesPrice', data?.packageSalesPrice);
-  setValue('discount', data?.discount);
+  setValue('perPersonCostPrice', maxTwoDigitsAfterDecimal(data?.perPersonCost));
+  setValue(
+    'packageSalesPriceWeb',
+    maxTwoDigitsAfterDecimal(data?.packageSalesPriceWeb)
+  );
+  setValue(
+    'packageCostPrice',
+    maxTwoDigitsAfterDecimal(data?.packageTotalCostPrice)
+  );
+  setValue('currentMarkup', maxTwoDigitsAfterDecimal(data?.currentMarkup));
+  setValue(
+    'totalPackageSalesPrice',
+    maxTwoDigitsAfterDecimal(data?.packageSalesPrice)
+  );
+  setValue('discount', maxTwoDigitsAfterDecimal(data?.discount));
+  setValue('totalPaid', maxTwoDigitsAfterDecimal(data?.totalPaid));
 }
 
