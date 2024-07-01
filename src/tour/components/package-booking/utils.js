@@ -1,7 +1,7 @@
 import { numberFormat } from '../../../shared/utils/numberFormat';
 
 /**
- * @typedef {Object} ApiData
+ * @typedef {Object} PaymentValues
  * @property {Number} packageCostPrice - Total package cost price
  * @property {Number} currentMarkup - Current markup
  * @property {Number} discount - Discount applicable
@@ -171,7 +171,7 @@ function handleCurrentMarkupChange(params) {
 /**
  * @param {Object} params
  * @param {('input' | 'api')} params.source - indicates which source to take data from
- * @param {Object} [params.data] - if params.source is 'api', then this will contain the data from the api, otherwise undefined
+ * @param {PaymentValues} [params.data] - if params.source is 'api', then this will contain the data from the api, otherwise undefined
  * @param {*} params.getValues - the react hook form getValues method
  * @param {*} params.setValue - the react hook form setValue method
  */
@@ -179,7 +179,7 @@ export function handleTotalPackageCostPriceChange(params) {
   const { getValues, setValue } = params;
 
   /**
-   * @type {ApiData}
+   * @type {PaymentValues}
    */
   let data = {};
 

@@ -783,6 +783,27 @@ export const BookingFormBody = ({
     );
   };
 
+  /**
+   * @typedef {Object} PaymentValues
+   * @property {Number} packageCostPrice - Total package cost price
+   * @property {Number} currentMarkup - Current markup
+   * @property {Number} discount - Discount applicable
+   * @property {Number} defaultMarkup - Default markup
+   */
+  /**
+   * @param {Object} params
+   * @param {('input' | 'api')} params.source - the source of the data
+   * @param {PaymentValues} [params.data] - data supplied by the api response
+   */
+  function calculatePayment({ source, data }) {
+    handleTotalPackageCostPriceChange({
+      source,
+      getValues,
+      setValue,
+      ...(source === 'api' ? { data } : {})
+    });
+  }
+
   useEffect(() => {
     if (bookingDate && journeyDate) {
       trigger('journeyDate');
@@ -1496,12 +1517,13 @@ export const BookingFormBody = ({
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Total Package Cost Price :"
-                    onChange={() =>
-                      handleTotalPackageCostPriceChange({
-                        source: 'input',
-                        getValues,
-                        setValue
-                      })
+                    onChange={
+                      () => calculatePayment({ source: 'input' })
+                      // handleTotalPackageCostPriceChange({
+                      //   source: 'input',
+                      //   getValues,
+                      //   setValue
+                      // })
                     }
                     currency="BDT"
                     isRequired
@@ -1523,9 +1545,6 @@ export const BookingFormBody = ({
                         <input
                           type="text"
                           className="form-control"
-                          // value={nonInputPaymentValues.defaultMarkup?.toFixed(
-                          //   2
-                          // )}
                           id="defaultMarkup"
                           {...register('defaultMarkup')}
                           readOnly={true}
@@ -1578,6 +1597,12 @@ export const BookingFormBody = ({
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('currentMarkup');
+                                      calculatePayment({ source: 'input' });
+                                      // handleTotalPackageCostPriceChange({
+                                      //   source: 'input',
+                                      //   getValues,
+                                      //   setValue
+                                      // });
                                     }}
                                     value={1}
                                   />
@@ -1615,6 +1640,12 @@ export const BookingFormBody = ({
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('currentMarkup');
+                                      calculatePayment({ source: 'input' });
+                                      // handleTotalPackageCostPriceChange({
+                                      //   source: 'input',
+                                      //   getValues,
+                                      //   setValue
+                                      // });
                                     }}
                                     value={2}
                                   />
@@ -1650,7 +1681,10 @@ export const BookingFormBody = ({
                           type="number"
                           className="form-control"
                           id="currentMarkup"
-                          {...register('currentMarkup')}
+                          {...register('currentMarkup', {
+                            onChange: () =>
+                              calculatePayment({ source: 'input' })
+                          })}
                           style={{ textAlign: 'right' }}
                         />
                         {parseInt(getValues('currentMarkupType')) === 1 ? (
@@ -1703,6 +1737,12 @@ export const BookingFormBody = ({
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('discount');
+                                      calculatePayment({ source: 'input' });
+                                      // handleTotalPackageCostPriceChange({
+                                      //   source: 'input',
+                                      //   getValues,
+                                      //   setValue
+                                      // });
                                     }}
                                     value={1}
                                   />
@@ -1734,6 +1774,12 @@ export const BookingFormBody = ({
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('discount');
+                                      calculatePayment({ source: 'input' });
+                                      // handleTotalPackageCostPriceChange({
+                                      //   source: 'input',
+                                      //   getValues,
+                                      //   setValue
+                                      // });
                                     }}
                                     value={2}
                                   />
@@ -1765,7 +1811,10 @@ export const BookingFormBody = ({
                           type="number"
                           className="form-control"
                           id="discount"
-                          {...register('discount')}
+                          {...register('discount', {
+                            onChange: () =>
+                              calculatePayment({ source: 'input' })
+                          })}
                           style={{ textAlign: 'right' }}
                         />
                         {parseInt(getValues('discountType')) === 1 ? (
@@ -1785,17 +1834,6 @@ export const BookingFormBody = ({
                       )}
                     </div>
                   </div>
-
-                  {/* <TourSmallTextDisplay
-                    label="Total Package Sales Price after discount :"
-                    value={numberFormat(
-                      Number(
-                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                      ),
-                      { method: 'NA' }
-                    )}
-                    currency="BDT"
-                  /> */}
 
                   <TourSmallInput
                     isDisabled
