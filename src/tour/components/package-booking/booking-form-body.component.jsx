@@ -802,6 +802,15 @@ export const BookingFormBody = ({
       setValue,
       ...(source === 'api' ? { data } : {})
     });
+    if (getValues('totalPackageSalesPriceAfterDiscount') < 0) {
+      if (!showNegativeSalesPriceWarning) {
+        setShowNegativeSalesPriceWarning(true);
+      }
+    } else {
+      if (showNegativeSalesPriceWarning) {
+        setShowNegativeSalesPriceWarning(false);
+      }
+    }
   }
 
   useEffect(() => {
