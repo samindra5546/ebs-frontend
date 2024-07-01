@@ -1,6 +1,6 @@
-import JoditEditor from 'jodit-react';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import { RootRichtextEditor } from './CustomEditor';
 
 const MyJoditEditor = ({ control, value = '', name }) => {
   return (
@@ -9,19 +9,7 @@ const MyJoditEditor = ({ control, value = '', name }) => {
       control={control}
       defaultValue={value}
       render={({ field }) => (
-        <JoditEditor
-          config={{
-            // removeButtons : ['fullsize'],
-            minHeight: 200,
-            uploader: {
-              insertImageAsBase64URI: true
-            }
-          }}
-          value={field.value}
-          // onChange={control}
-          // onChange={field.onChange}
-          onBlur={(newValue) => field.onChange(newValue)}
-        />
+        <RootRichtextEditor value={field.value} onChange={field.onChange} />
       )}
     />
   );
