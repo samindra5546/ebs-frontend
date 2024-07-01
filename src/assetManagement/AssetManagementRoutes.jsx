@@ -1,12 +1,14 @@
 import { lazy } from '@loadable/component';
 import React from 'react';
 
-const TestPage = lazy(() => import('./pages/TestParentMenu/TestPage'));
+const CategoryList = lazy(
+  () => import('./pages/CategoryManagement/CategoryList')
+);
 
 const AssetManagementRoutes = [
   {
-    path: 'asset-test-page',
-    element: <TestPage />
+    path: 'asset-category',
+    element: <CategoryList />
   }
 ];
 
