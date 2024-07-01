@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
@@ -45,6 +45,8 @@ export const BookingFormBody = ({
   setSelectedPackage,
   fetchedFormData
 }) => {
+  const warningMessageRef = useRef(null);
+
   const navigate = useNavigate();
   const [showNegativeSalesPriceWarning, setShowNegativeSalesPriceWarning] =
     useState(false);
@@ -802,13 +804,17 @@ export const BookingFormBody = ({
       setValue,
       ...(source === 'api' ? { data } : {})
     });
-    if (getValues('totalPackageSalesPriceAfterDiscount') < 0) {
-      if (!showNegativeSalesPriceWarning) {
-        setShowNegativeSalesPriceWarning(true);
+
+    if (
+      warningMessageRef.current &&
+      getValues('totalPackageSalesPriceAfterDiscount') < 0
+    ) {
+      if (warningMessageRef.current.style.display === 'none') {
+        warningMessageRef.current.style.display = 'block';
       }
     } else {
-      if (showNegativeSalesPriceWarning) {
-        setShowNegativeSalesPriceWarning(false);
+      if (warningMessageRef.current.style.display === 'block') {
+        warningMessageRef.current.style.display = 'none';
       }
     }
   }
@@ -1884,14 +1890,13 @@ export const BookingFormBody = ({
                     errors={errors}
                   />
 
-                  {showNegativeSalesPriceWarning && (
-                    <div
-                      style={{ textAlign: 'right' }}
-                      className="text-warning mt-3">
-                      <i className="fa-solid fa-circle-info"></i> Total Package
-                      Sales Price after discount is negative
-                    </div>
-                  )}
+                  <div
+                    ref={warningMessageRef}
+                    style={{ textAlign: 'right', display: 'none' }}
+                    className="text-warning mt-3">
+                    <i className="fa-solid fa-circle-info"></i> Total Package
+                    Sales Price after discount is negative
+                  </div>
                 </div>
 
                 <div className="col-12 mt-3">
