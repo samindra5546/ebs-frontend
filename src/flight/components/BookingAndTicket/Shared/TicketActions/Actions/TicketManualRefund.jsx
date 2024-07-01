@@ -38,7 +38,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
   });
 
   const { control, watch, handleSubmit, setValue, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(manualRefund_schema)
   });
   //#endregion

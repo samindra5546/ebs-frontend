@@ -118,7 +118,15 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'travelTime'
     },
     {
-      name: 'group',
+      name: 'originTerminal',
+      required: false
+    },
+    {
+      name: 'destinationTerminal',
+      required: false
+    },
+    {
+      name: 'journeyGroup',
       controller: SelectInputController,
       props: {
         options: FLIGHT_GROUPS
@@ -128,7 +136,8 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'techStops',
       required: false,
       props: {
-        type: 'number'
+        type: 'number',
+        defaultValue: 0
       }
     },
     {

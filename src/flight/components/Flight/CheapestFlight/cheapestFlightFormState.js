@@ -29,7 +29,7 @@ function getCheapestFlightsFormSchema() {
 
 export function getCheapestFlightsForm() {
   return useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(getCheapestFlightsFormSchema()),
     defaultValues: {
       tripTypeId: 0,

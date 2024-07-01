@@ -96,7 +96,7 @@ const Country = () => {
 
   // Module submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(countrySchema)
   });
 

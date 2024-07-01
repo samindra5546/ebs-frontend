@@ -212,7 +212,7 @@ const BookingInfoUpdateForm = ({
     .required();
 
   const { control, setValue, reset, watch, clearErrors } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(bookingInfoUpdateSchema)
   });
 

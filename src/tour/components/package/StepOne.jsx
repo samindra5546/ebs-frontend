@@ -130,6 +130,16 @@ const StepOne = ({
     setValue('activityDuration', 0);
     handler(value);
   };
+  const handleDayChange = (v, handler) => {
+    if (v.find((item) => item.value === 'ALL')) {
+      handler(days);
+    } else {
+      handler(v);
+    }
+  };
+  const handleOptionDisabled = (v, selected) => {
+    return v.value === 'ALL' && selected?.length > 0;
+  };
 
   return (
     <div>
@@ -490,8 +500,12 @@ const StepOne = ({
                   defaultValue={stepOneData?.selectionOfDays}
                   name="selectionOfDays"
                   label="Tour Operation Days"
-                  options={days}
+                  options={
+                    days && [{ value: 'ALL', label: 'Everyday' }, ...days]
+                  }
                   isRequired
+                  isOptionDisabled={handleOptionDisabled}
+                  handleChange={handleDayChange}
                   isMultiSelect
                 />
               </div>
@@ -662,4 +676,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-
