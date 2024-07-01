@@ -106,7 +106,6 @@ const NotificationToggle = () => {
           if (firebaseToken && userData?.id) {
             flightAPI
               .post('/api/FcmDeviceMapping/Sync', {
-                userId: userData.id,
                 deviceToken: firebaseToken
               })
               .then(() => setIsSubscribed(true))
