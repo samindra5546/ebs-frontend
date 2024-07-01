@@ -38,6 +38,14 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 
+/**
+ * @typedef {Object} ApiData
+ * @property {Number} packageCostPrice - Total package cost price
+ * @property {Number} currentMarkup - Current markup
+ * @property {Number} discount - Discount applicable
+ * @property {Number} defaultMarkup - Default markup
+ */
+
 export const BookingFormBody = ({
   inquiryId,
   bookingId,
@@ -234,6 +242,9 @@ export const BookingFormBody = ({
    * @param {Object} params.data - if params.source is 'api', then this will contain the data from the api, otherwise undefined
    */
   function handleTotalPackageCostPriceChange(params) {
+    /**
+     * @type {ApiData}
+     */
     let data = {};
 
     if (params.source === 'input') {
