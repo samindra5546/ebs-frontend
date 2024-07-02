@@ -9,7 +9,7 @@ import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
@@ -364,10 +364,10 @@ const CreateOrEditPackage = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           !packageId
-            ? 'Package List / Package Creation'
+            ? 'Package List / Package Setup'
             : 'Package List / Update Package '
         }
         motherMenu="Package"

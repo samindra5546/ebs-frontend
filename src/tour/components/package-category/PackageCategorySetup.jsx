@@ -230,17 +230,8 @@ export const PackageCategorySetup = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu={
-          showCategoryList
-            ? `Category List`
-            : `Package Category List / Package Category Setup`
-        }
-        motherMenu="Policy"
-        pageContent={
-          showCategoryList
-            ? `Category List`
-            : `Package Category List / Package Category Setup`
-        }
+        activeMenu={`Package Category List / Package Category Setup`}
+        motherMenu="Package Category"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">
