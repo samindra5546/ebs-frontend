@@ -59,7 +59,7 @@ export function getPackageBookingFormSchema() {
         .notRequired(),
       emailAddress: yup
         .string()
-        .email('Email is not properly formatted')
+        .email('Not a valid Email Address')
         .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
