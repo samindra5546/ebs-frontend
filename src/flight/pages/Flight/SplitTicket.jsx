@@ -147,8 +147,8 @@ const SplitTicket = () => {
     useFlightCreate({
       endpoint: '/api/AllTicket/AddSplitTicket',
       idempotencyKey: bookingId,
-      onSuccess: () => {
-        navigate('/all-tickets');
+      onSuccess: (res) => {
+        navigate(`/all-tickets/invoice-registry/${res.data.data?.bookingId}`);
       }
     });
 

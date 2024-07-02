@@ -93,7 +93,7 @@ const InvoiceRegistryTable = ({
       field: 'amount',
       headerName: (
         <>
-          Invoice <br /> Amount <br /> (BDT)
+          Invoice <br /> Amount
         </>
       ),
       renderCell: ({ value }) => value?.toLocaleString('en-IN') ?? 0
