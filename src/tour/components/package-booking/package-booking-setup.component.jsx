@@ -15,17 +15,10 @@ export const PackageBookingSetup = () => {
 };
 
 const BookingForm = ({ inquiryId, bookingId }) => {
-  // const [activeTab, setActiveTab] = useState('setup');
   const [fetchedFormData, setFetchedFormData] = useState();
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
-
-  // useEffect(() => {
-  //   if (!bookingId && !selectedPackage?.id) {
-  //     setActiveTab('setup');
-  //   }
-  // }, [bookingId, selectedPackage?.id]);
 
   return (
     <div>
@@ -60,20 +53,6 @@ const BookingForm = ({ inquiryId, bookingId }) => {
           />
         </Tab>
       </Tabs>
-
-      {/* {activeTab === 'setup' ? (
-        <BookingFormBody
-          inquiryId={inquiryId}
-          bookingId={bookingId}
-          setSelectedPackage={setSelectedPackage}
-          fetchedFormData={fetchedFormData}
-        />
-      ) : (
-        <BookingPayment
-          bookingInfo={selectedBooking}
-          selectedPackage={selectedPackage}
-        />
-      )} */}
     </div>
   );
 };

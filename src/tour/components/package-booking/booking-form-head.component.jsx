@@ -28,12 +28,6 @@ export const BookingFormHead = ({
     }
   });
 
-  // useEffect(() => {
-  //   if (!bookingId && !selectedPackage?.id) {
-  //     setActiveTab('setup');
-  //   }
-  // }, [bookingId, selectedPackage?.id]);
-
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
 
@@ -231,40 +225,6 @@ export const BookingFormHead = ({
           </div>
         </div>
       </div>
-
-      {/* <div className="d-flex mb-4" style={{ width: 'fit-content' }}>
-        <div
-          role="button"
-          onClick={() => {
-            setActiveTab('setup');
-          }}
-          className={`user-select-none px-3 py-2 border-bottom ${
-            activeTab === 'setup'
-              ? 'fw-bold border-primary border-4'
-              : 'border-light border-2'
-          }`}>
-          Booking
-        </div>
-        <div
-          role="button"
-          onClick={() => {
-            if (bookingId && selectedPackage?.id) {
-              setActiveTab('payment');
-            }
-          }}
-          style={
-            bookingId && selectedPackage?.id ? {} : { cursor: 'not-allowed' }
-          }
-          className={`${
-            bookingId && selectedPackage?.id ? '' : 'text-muted'
-          } user-select-none px-3 py-2 border-bottom border-2 ${
-            activeTab === 'payment'
-              ? 'fw-bold border-primary border-4'
-              : 'border-light border-2'
-          }`}>
-          Payment Request & History
-        </div>
-      </div> */}
     </div>
   );
 };
