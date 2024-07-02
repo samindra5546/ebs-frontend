@@ -743,6 +743,17 @@ export const BookingFormBody = ({
                   register={register}
                   errors={errors}
                 />
+                {/* <div className="col-lg-10">
+                  <CustomInput
+                    name="invoiceAddress"
+                    control={control}
+                    isRequired
+                    label="Invoice Address"
+                    placeholder="Invoice address here"
+                    isMultiline
+                    position="5/7"
+                  />
+                </div> */}
                 <AppInput
                   isRequired
                   name="invoiceAddress"
@@ -750,6 +761,7 @@ export const BookingFormBody = ({
                   placeholder="Invoice address here"
                   register={register}
                   errors={errors}
+                  isMultiline
                 />
               </div>
               <div className="col-xl-6">
