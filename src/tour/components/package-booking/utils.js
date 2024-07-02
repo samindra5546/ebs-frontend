@@ -102,16 +102,6 @@ function handleDiscountChange(params) {
       totalPackageSalesPriceAfterDiscount - packageCostPrice
     )
   );
-
-  // if (totalPackageSalesPriceAfterDiscount < 0) {
-  //   if (!showNegativeSalesPriceWarning) {
-  //     setShowNegativeSalesPriceWarning(true);
-  //   }
-  // } else {
-  //   if (showNegativeSalesPriceWarning) {
-  //     setShowNegativeSalesPriceWarning(false);
-  //   }
-  // }
 }
 
 /**
@@ -247,3 +237,4 @@ export function maxTwoDigitsAfterDecimal(number) {
 export function isDefinitelyNumber(number) {
   return typeof number === 'number' && !Number.isNaN(number);
 }
+
