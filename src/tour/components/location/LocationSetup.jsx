@@ -353,9 +353,8 @@ export const LocationSetup = () => {
   return (
     <>
       <PageTitle
-        activeMenu={'Location Setup'}
+        activeMenu={'Location List / Location Setup'}
         motherMenu="Location"
-        pageContent="Location Setup"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">

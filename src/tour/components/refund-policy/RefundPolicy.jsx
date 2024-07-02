@@ -241,9 +241,8 @@ export const RefundPolicy = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu="Refund Policy"
-        motherMenu="Tour Configuration"
-        pageContent="Refund Policy"
+        activeMenu="Refund Policy List / Refund Policy Setup"
+        motherMenu="Refund Policy"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">

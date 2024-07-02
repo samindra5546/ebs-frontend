@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../common/FormLabel';
-import { CustomInput, CustomSelect } from '../hook-form-components/index';
 import PackageImageTable from './PackageImageTable';
+import { CustomInput, CustomSelect } from '../../../shared/hook-form-components';
 
 const ItineraryItem = ({
   control,

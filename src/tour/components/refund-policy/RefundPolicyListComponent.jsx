@@ -96,7 +96,6 @@ const RefundPolicyListComponent = () => {
       <PageTitle
         activeMenu={'Refund Policy List'}
         motherMenu="Refund Policy"
-        pageContent={'Refund Policy List : Refund Policy'}
       />
 
       <CreateOrBackToList

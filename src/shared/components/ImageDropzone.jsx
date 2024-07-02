@@ -5,7 +5,7 @@ import { sizeOfFile } from '../utils/helperUtils';
 
 const ImageDropzone = ({
   control,
-  lenghtInfo,
+  lengthInfo,
   widthInfo,
   aspectRatioInfo,
   registerName
@@ -46,7 +46,7 @@ const ImageDropzone = ({
                         fontSize: '12px',
                         fontStyle: 'italic'
                       }}>
-                      {lenghtInfo}
+                      {lengthInfo}
                       <br />
                       <span className="px-4">Use Only SVG Image</span>
                     </p>
@@ -98,4 +98,4 @@ const ImageDropzone = ({
   );
 };
 
-export default ImageDropzone
+export default ImageDropzone;

@@ -81,5 +81,4 @@ const CustomAmountInput = ({
   );
 };
 
-export default CustomAmountInput;
 
