@@ -14,6 +14,7 @@ import {
 } from './IntegratedDataConfig';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { Button } from 'react-bootstrap';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -21,8 +22,8 @@ const getRandomId = () => {
 
 const EachRow = ({ name, value }) => {
   return (
-    <div className="row">
-      <div className="col-6 fs-5">{name}</div>
+    <div className="row align-items-center">
+      <div className="col-6 fs-5">{`${name} => `}</div>
       <div className="col-6 fs-5">{value}</div>
     </div>
   );
@@ -78,7 +79,7 @@ const TreeNode = forwardRef(
         case 3:
           return 'Voucher Types - Particular Map';
         case 4:
-          return 'COA-Particular Map';
+          return 'Chart of Account - Particular Map';
         default:
           return '';
       }
@@ -103,30 +104,39 @@ const TreeNode = forwardRef(
             ref={nodeRef}
             style={{
               display: 'flex',
-              gap: '10px'
+              gap: '15px'
             }}>
             <div
               style={{
                 background: bgCol ?? '',
                 borderRadius: '5px',
-                minWidth: '400px'
+                minWidth: '400px',
+                marginBottom: '15px'
               }}
-              className={`p-3 mb-2`}>
-              <div className="d-flex justify-content-between">
-                <p
-                  className="fs-4"
-                  onClick={toggleExpanded}
-                  style={{
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column'
-                  }}>
-                  <strong>
-                    {expanded ? '[-] ' : '[+] '}
-                    {`Level ${level + 1}:`}
-                  </strong>{' '}
-                  <span>{levelDecider(level)}</span>
-                </p>
+              className={`p-3`}>
+              <div className="d-flex justify-content-between align-items-center">
+                {!(level >= 4) && (
+                  <Button
+                    className="fs-4"
+                    onClick={toggleExpanded}
+                    size="sm"
+                    // variant="outline-primary"
+                    style={
+                      {
+                        // cursor: level === 4 ? '' : 'pointer',
+                        // display: 'flex',
+                        // flexDirection: 'column'
+                      }
+                    }>
+                    {/* <strong> */}
+                    {/* {level === 4 ? '' : expanded ? '[-] ' : '[+] '} */}
+                    {`Level : ${level + 1}`}
+                    {/* </strong>{' '} */}
+                  </Button>
+                )}
+                <strong className="mx-3 text-center">
+                  {levelDecider(level)}
+                </strong>
 
                 {canModify && (
                   <div
@@ -134,7 +144,7 @@ const TreeNode = forwardRef(
                       display: 'flex',
                       alignItems: 'center'
                     }}>
-                    <CommonTooltip text="Edit">
+                    <CommonTooltip text="Edit" placement={'bottom'}>
                       <button
                         onClick={() => {
                           console.log('Edit');
@@ -148,7 +158,7 @@ const TreeNode = forwardRef(
                       </button>
                     </CommonTooltip>
 
-                    <CommonTooltip text="Delete">
+                    <CommonTooltip text="Delete" placement={'bottom'}>
                       <button
                         onClick={() => {
                           console.log('Delete');
