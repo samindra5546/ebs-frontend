@@ -135,7 +135,7 @@ const Banner = () => {
 
   // hook form
   const { handleSubmit, setValue, setFocus, control, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(bannerId ? bannerUpdateSchema : bannerCreateSchema),
     defaultValues: {
       image: undefined
