@@ -12,9 +12,9 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomAdvanceSelect,
+  CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import ReportTable from './ReportTable';
 
 const TourPackageReport = () => {

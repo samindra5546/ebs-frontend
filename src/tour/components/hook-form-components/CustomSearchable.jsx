@@ -76,5 +76,4 @@ const CustomSearchable = ({
   );
 };
 
-export default CustomSearchable;
 

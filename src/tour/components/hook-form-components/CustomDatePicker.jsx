@@ -123,7 +123,6 @@ const CustomDatePicker = ({
   );
 };
 
-export default CustomDatePicker;
 
 function range(start, end, step) {
   // Initialize an empty array to store the range

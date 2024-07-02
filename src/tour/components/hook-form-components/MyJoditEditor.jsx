@@ -36,4 +36,3 @@ const MyJoditEditor = ({ control, value = '', name }) => {
   );
 };
 
-export default MyJoditEditor;

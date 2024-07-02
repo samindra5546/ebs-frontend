@@ -31,9 +31,18 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'copy',
     'paste',
     'selectall',
-    'preview',
+    'preview'
     // 'source'
   ];
+
+  const handleCleanup = (content) => {
+    const cleanedContent = content.replace(
+      /<p>(\s|&nbsp;)*<br>(\s|&nbsp;)*<\/p>/gi,
+      ''
+    );
+
+    return cleanedContent;
+  };
 
   const editorConfig = {
     minHeight: 350,
@@ -45,12 +54,15 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     toolbarSticky: true,
     saveModeInStorage: true,
     showTooltip: true,
-    showTooltipDelay: 100,
+    showTooltipDelay: 100
   };
   return (
     <JoditEditor
       value={value}
-      onBlur={(value) => onChange(value)}
+      onBlur={(newValue) => {
+        const cleanedValue = handleCleanup(newValue);
+        onChange(cleanedValue);
+      }}
       config={editorConfig}
     />
   );

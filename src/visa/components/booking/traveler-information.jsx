@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../../tour/components/hook-form-components';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
+import { CustomDatePicker, CustomInput, CustomSelect } from '../../../shared/hook-form-components';
 
 const TravelerInformation = ({
   control,
