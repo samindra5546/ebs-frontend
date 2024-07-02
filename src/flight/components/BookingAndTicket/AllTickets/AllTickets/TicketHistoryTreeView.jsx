@@ -75,7 +75,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
 
   const titleRender = (node) => {
     return (
-      <div style={{ display: 'flex', alignItems: 'center' }}>
+      <div className="d-flex align-items-center">
         <span>{node.title}</span> &nbsp;-&nbsp;
         {node.isActive ? (
           <span className="text-success">
@@ -89,8 +89,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
         &nbsp;- {convertToTitleCase(node?.finalStatusName)}
         {node.isActive && parseInt(bookingId) !== node.bookingId ? (
           <button
-            style={{ marginLeft: 8 }}
-            className="bg-primary text-white px-2 rounded"
+            className="bg-primary text-white px-2 rounded ms-2"
             onClick={(event) => handleButtonClick(event, node)}>
             Go to Ticket Details
           </button>
@@ -104,7 +103,6 @@ const TicketHistoryTreeView = ({ bookingId }) => {
     const splitTicketId = node.key.split('-');
     const bookingId = splitTicketId[splitTicketId.length - 1];
     const finalUrl = getUrlByTicketFinalStatus(node.finalStatus, bookingId);
-    console.log(finalUrl);
     window.open(finalUrl, '_blank');
   };
 
