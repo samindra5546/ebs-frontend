@@ -46,7 +46,8 @@ export const BookingFormBody = ({
   setSelectedPackage,
   fetchedFormData
 }) => {
-  const warningMessageRef = useRef(null);
+  const finalPriceWarningMessageRef = useRef(null);
+  const grossMarginWarningMessageRef = useRef(null);
 
   const navigate = useNavigate();
 
@@ -698,15 +699,25 @@ export const BookingFormBody = ({
     });
 
     if (
-      warningMessageRef.current &&
+      finalPriceWarningMessageRef.current &&
       getValues('totalPackageSalesPriceAfterDiscount') < 0
     ) {
-      if (warningMessageRef.current.style.display === 'none') {
-        warningMessageRef.current.style.display = 'block';
+      if (finalPriceWarningMessageRef.current.style.display === 'none') {
+        finalPriceWarningMessageRef.current.style.display = 'block';
       }
     } else {
-      if (warningMessageRef.current.style.display === 'block') {
-        warningMessageRef.current.style.display = 'none';
+      if (finalPriceWarningMessageRef.current.style.display === 'block') {
+        finalPriceWarningMessageRef.current.style.display = 'none';
+      }
+    }
+
+    if (grossMarginWarningMessageRef.current && getValues('grossMargin') < 0) {
+      if (grossMarginWarningMessageRef.current.style.display === 'none') {
+        grossMarginWarningMessageRef.current.style.display = 'block';
+      }
+    } else {
+      if (grossMarginWarningMessageRef.current.style.display === 'block') {
+        grossMarginWarningMessageRef.current.style.display = 'none';
       }
     }
   }
@@ -945,7 +956,7 @@ export const BookingFormBody = ({
                 {nonInputVariables?.isPackageActivityBased ? (
                   <AppInput
                     name="activityDuration"
-                    label="Activity Duration"
+                    label="Activity Duration (In Hours)"
                     placeholder="Enter the activity duration"
                     isRequired
                     register={register}
@@ -1737,6 +1748,18 @@ export const BookingFormBody = ({
                     register={register}
                     errors={errors}
                   />
+
+                  <div
+                    ref={finalPriceWarningMessageRef}
+                    style={{
+                      textAlign: 'right',
+                      display: 'none',
+                      fontSize: '0.815rem'
+                    }}
+                    className="text-warning mt-3">
+                    <i className="fa-solid fa-circle-info"></i> Total Package
+                    Sales Price after discount is negative
+                  </div>
                 </div>
 
                 <hr className="w-100" />
@@ -1770,11 +1793,15 @@ export const BookingFormBody = ({
                   />
 
                   <div
-                    ref={warningMessageRef}
-                    style={{ textAlign: 'right', display: 'none' }}
+                    ref={grossMarginWarningMessageRef}
+                    style={{
+                      textAlign: 'right',
+                      display: 'none',
+                      fontSize: '0.815rem'
+                    }}
                     className="text-warning mt-3">
-                    <i className="fa-solid fa-circle-info"></i> Total Package
-                    Sales Price after discount is negative
+                    <i className="fa-solid fa-circle-info"></i> Gross margin is
+                    negative
                   </div>
                 </div>
 
