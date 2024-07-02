@@ -740,11 +740,7 @@ const BookedPackageListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={`Booked Package Inquiry`}
-        motherMenu="Dashboard"
-        pageContent={`Booked Package Inquiry`}
-      />
+      <PageTitle activeMenu={`Booked Package List`} motherMenu="Dashboard" />
 
       <div className="d-flex justify-content-end mb-4">
         <Button

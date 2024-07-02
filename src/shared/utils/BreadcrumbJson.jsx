@@ -1,0 +1,142 @@
+export const BREADCRUMB_TEXT = {
+  tourBreadcrumbs: {
+    LOCATION_LIST: {
+      path: 'location-list',
+      name: 'Location / Location List'
+    },
+    LOCATION_SETUP: {
+      path: 'location-list/create',
+      name: 'Location / Location List / Location Setup'
+    },
+    PACKAGE_LIST: {
+      path: 'package-list',
+      name: 'Package / Package List'
+    },
+    PACKAGE_SETUP: {
+      path: 'package-list/create',
+      name: 'Package / Package List / Package Creation'
+    },
+    GENERAL_POLICY: {
+      path: 'general-policy',
+      name: 'Tour Configuration / General Policy'
+    },
+    CHILD_POLICY_LIST: {
+      path: 'child-policy-list',
+      name: 'Child Policy / Child Policy List'
+    },
+    CHILD_POLICY_SETUP: {
+      path: 'child-policy-list/create',
+      name: 'Child Policy / Child Policy List / Child Policy Setup'
+    },
+    REFUND_POLICY_LIST: {
+      path: 'refund-policy-list',
+      name: 'Refund Policy / Refund Policy List'
+    },
+    REFUND_POLICY_SETUP: {
+      path: 'refund-policy-list/create',
+      name: 'Refund Policy / Refund Policy List / Refund Policy Setup'
+    },
+    PACKAGE_CATEGORY_LIST: {
+      path: 'package-category-list',
+      name: 'Package Category / Package Category List'
+    },
+    PACKAGE_CATEGORY_SETUP: {
+      path: 'package-category-list/create',
+      name: 'Package Category / Package Category List / Package Category Setup'
+    },
+    PACKAGE_TAG_LIST: {
+      path: 'package-tag-list',
+      name: 'Package Tag / Package Tag List'
+    },
+    PACKAGE_TAG_SETUP: {
+      path: 'package-tag-list/create',
+      name: 'Package Tag / Package Tag List / Package Tag Setup'
+    },
+    TAG_IDENTIFIER_SETUP: {
+      path: 'tag-identifier',
+      name: 'Tag / Tag Identifier'
+    },
+    TOUR_PACKAGE_REPORT: {
+      path: 'tour-package-report',
+      name: 'Reports / Tour Package Report'
+    },
+    CREATE_INQUIRY: {
+      path: 'package-inquiry',
+      name: 'Package / Package Inquiry'
+    },
+    GENERAL_INQUIRY: {
+      path: 'general-inquiry',
+      name: 'Tour Inquiry / General Inquiries'
+    },
+    PACKAGE_INQUIRY_LIST: {
+      path: 'tour-package-inquiry',
+      name: 'Dashboard / Package Inquiry List'
+    },
+    INQUIRY_RESPONSE: {
+      path: 'inquiry-response',
+      name: 'Package / Package Inquiry Response'
+    },
+    BOOKED_PACKAGE_LIST: {
+      path: 'booked-package',
+      name: 'Dashboard / Booked Package List'
+    },
+    PACKAGE_BOOKING: {
+      path: 'package-booking',
+      name: 'Tour Package / Package Booking'
+    }
+  },
+  visaBreadcrumbs: {
+    COUNTRY_WISE_VISA_SERVICE_LIST: {
+      path: 'visa-service-list',
+      name: 'Visa Service / Country Wise Visa Service List'
+    },
+    COUNTRY_WISE_VISA_SERVICE_SETUP: {
+      path: 'visa-service-list/create',
+      name: 'Visa Service Visa Service List / Country Wise Visa Service Creation'
+    },
+    SERVICE_WISE_SUPPLIER: {
+      path: 'service-wise-supplier',
+      name: 'Visa Configurations / Service Wise Supplier List'
+    },
+    SERVICE_PROVIDING_COUNTRY_LIST: {
+      path: 'visa-country-list',
+      name: 'Visa Service Configuration / Service Providing Country Setup List'
+    },
+    SERVICE_PROVIDING_COUNTRY_SETUP: {
+      path: 'visa-country-list/create',
+      name: 'Visa Service Configurations / Service Providing Country List / Service Providing Country Setup'
+    },
+    VISA_TYPE_LIST: {
+      path: 'visa-type-list',
+      name: 'Visa Service Configuration / Visa Type List'
+    },
+    VISA_REPORT: {
+      path: 'visa-report',
+      name: 'Reports / Visa Package'
+    },
+    VISA_INQUIRY_REQUEST_LIST: {
+      path: 'visa-inquiry-list',
+      name: 'Visa Service / Visa Inquiry List'
+    },
+    VISA_INQUIRY_RESPONSE: {
+      path: 'inquiry-response-visa',
+      name: 'Visa Service / Visa Inquiry Request Response'
+    },
+    VISA_INQUIRY_REGISTRATION: {
+      path: 'visa-inquiry',
+      name: 'Visa Service / Visa Service Inquiry Registration'
+    },
+    VISA_SERVICE_BOOKING_LIST: {
+      path: 'visa-booking-list',
+      name: 'Visa Service / Visa Service Booking List'
+    },
+    VISA_SERVICE_BOOKING_SETUP: {
+      path: 'visa-booking-list/create',
+      name: 'Visa Service / Visa Service Booking'
+    },
+    TRAVELER_WISE_SERVICE_UPDATE: {
+      path: 'traveler-status',
+      name: 'Visa Service / Traveler Wise Status Update'
+    }
+  }
+};
