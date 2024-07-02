@@ -188,9 +188,11 @@ const NotificationToggle = () => {
                   }
                 />
 
-                {unreadCount > 10 && idx === notificationList.length - 5 && (
-                  <div ref={fetchMoreRef} />
-                )}
+                {unreadCount > 10 &&
+                  notificationList?.length >= 10 &&
+                  idx === notificationList?.length - 5 && (
+                    <div ref={fetchMoreRef} />
+                  )}
               </Fragment>
             ))}
 
