@@ -108,8 +108,9 @@ export const BookingFormHead = ({
   const { data: inquiryDropdown } = useGetQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
     `/tourInquiryResponses/inquiryNumber/list${
-      debouncedTourInquirySearchTerm &&
-      `?inquiryNumber=${debouncedTourInquirySearchTerm}`
+      debouncedTourInquirySearchTerm
+        ? `?inquiryNumber=${debouncedTourInquirySearchTerm}`
+        : ''
     }`,
     {
       select: (data) => {
@@ -136,8 +137,9 @@ export const BookingFormHead = ({
   const { data: bookingDropdown } = useGetQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
-      debouncedTourBookingSearchTerm &&
-      `?bookingNumber=${debouncedTourBookingSearchTerm}`
+      debouncedTourBookingSearchTerm
+        ? `?bookingNumber=${debouncedTourBookingSearchTerm}`
+        : ''
     }`,
     {
       select: (data) => {
