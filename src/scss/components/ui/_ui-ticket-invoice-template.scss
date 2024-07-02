@@ -87,9 +87,11 @@
     border-radius: $border-radius;
 
     .table {
-      th {
-        background-color: $background-color;
-        font-weight: 600;
+      thead {
+        th {
+          background-color: $background-color;
+          font-weight: 600;
+        }
       }
     }
   }

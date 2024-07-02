@@ -17,15 +17,17 @@ const FlightItinenary = ({
         <thead>
           <tr>
             <th>
-              <p className="fw-bold">{segmentName}</p>
+              <p className="font-w600">{segmentName}</p>
             </th>
             <th>
-              <p className="fw-bold">
+              <p className="font-w600">
                 {fromAirport} &#8640; {toAirport}
               </p>
             </th>
             <th colSpan={2}>
-              <p className="text-end">Total Journey Time: {segmentDuration}</p>
+              <p className="text-end fw-normal">
+                Total Journey Time: {segmentDuration}
+              </p>
             </th>
           </tr>
         </thead>
@@ -42,7 +44,7 @@ const FlightItinenary = ({
                         crossOrigin="anonymous"
                       />
                     </div>
-                    <h5 className="fw-bold lh-sm m-0">
+                    <h5 className="fw-semibold lh-sm m-0">
                       {flightData?.airlineCode}-{flightData?.flightNumber}
                     </h5>
                     <h6>{flightData?.airlineModel}</h6>
@@ -53,7 +55,7 @@ const FlightItinenary = ({
                     <p>
                       <small>{flightData?.originCity}</small>
                     </p>
-                    <p className="text-wrap text-break lh-sm fw-bold">
+                    <p className="text-wrap text-break lh-sm font-w600">
                       {flightData?.originAirportCode}-{' '}
                       {flightData?.originAirportName}
                     </p>
@@ -85,7 +87,7 @@ const FlightItinenary = ({
                     <p>
                       <small>{flightData?.destinationCity}</small>
                     </p>
-                    <p className="text-wrap text-break lh-sm fw-bold">
+                    <p className="text-wrap text-break lh-sm font-w600">
                       {flightData?.destinationAirportCode}-{' '}
                       {flightData?.destinationAirportName}
                     </p>
