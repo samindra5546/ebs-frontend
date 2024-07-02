@@ -38,7 +38,7 @@ const fields = [
     options: [
       {
         value: 'pv',
-        label: 'Posting Voucher'
+        label: 'Posted Voucher'
       },
       {
         value: 'uv',

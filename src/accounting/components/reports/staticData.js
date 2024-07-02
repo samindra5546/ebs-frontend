@@ -2,7 +2,7 @@ export const transactionFilterData = {
   postingStatus: [
     {
       id: 'pv',
-      name: 'Posting Voucher'
+      name: 'Posted Voucher'
     },
     {
       id: 'uv',

@@ -14,7 +14,7 @@ import formatDate from '../../utils/formatDate';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
-const CreateTrailbalanceReport = ({ fields }) => {
+const CreateTrailbalanceReport = ({ fields, setFields }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
@@ -47,15 +47,22 @@ const CreateTrailbalanceReport = ({ fields }) => {
   });
 
   const _handleSubmit = (data) => {
-    const searchParams = new URLSearchParams({
+    const filterFields = {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate)
-    });
+    };
+    setFields(filterFields);
+    
+    // const searchParams = new URLSearchParams({
+    //   ...data,
+    //   fromDate: formatDate(data?.fromDate),
+    //   toDate: formatDate(data?.toDate)
+    // });
 
-    const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
-    const existingWindow = window.open(previewUrl, 'trialBalanceReportPreview2');
-    if (existingWindow) existingWindow.focus();
+    // const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
+    // const existingWindow = window.open(previewUrl, 'trialBalanceReportPreview2');
+    // if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {

@@ -179,7 +179,7 @@ const Branch = () => {
 
   // Module submit form
   const { handleSubmit, setValue, setFocus, reset, control, watch } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(branch_schema)
   });
 

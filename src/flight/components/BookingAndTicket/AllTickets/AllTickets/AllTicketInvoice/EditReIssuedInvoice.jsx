@@ -50,7 +50,7 @@ const EditReIssuedInvoice = ({
     setValue,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(reissueInvoiceSchema)
   });
 

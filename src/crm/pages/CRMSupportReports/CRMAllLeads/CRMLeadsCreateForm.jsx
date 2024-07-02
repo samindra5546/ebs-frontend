@@ -82,7 +82,7 @@ const CRMLeadsCreateForm = () => {
     setFocus,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(leadsSchema)
   });
 

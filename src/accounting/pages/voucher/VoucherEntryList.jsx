@@ -76,7 +76,7 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Narration', className: 'w-25', key: 'genParticular' },
+    { label: 'Account Name', className: 'w-25', key: 'genParticular' },
     {
       label: 'Amount',
       className: 'w-25',
@@ -149,7 +149,7 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Narration', className: 'w-25', key: 'genParticular' },
+    { label: 'Account Name', className: 'w-25', key: 'genParticular' },
     {
       label: 'Amount',
       className: 'w-25',
@@ -331,7 +331,7 @@ export default function VoucherEntryList() {
       icon: <MdDelete color="white" size={16} />,
       handler: (item) => handleDelete(item),
       bgColor: 'btn-primary',
-      tooltip: 'Edit',
+      tooltip: 'Delete',
       isShow: (item) => {
         if (key === 'unpostedTab' && userData?.id === item?.createdBy) {
           return true;
