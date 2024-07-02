@@ -9,6 +9,7 @@ import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import BannerDraggableItem from './BannerDraggableItem';
 
@@ -25,7 +26,7 @@ const BannerTable = ({
   // Delete mutation
   const { mutate: bannerDeleteMutation, isLoading: bannerDeleteLoading } =
     useFlightDelete({
-      endpoint: `/api/Banner/Delete/${bannerId}`,
+      endpoint: '/api/Banner/Delete',
       enabled: !!bannerId,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
@@ -39,7 +40,7 @@ const BannerTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setBannerId(id);
-          bannerDeleteMutation();
+          bannerDeleteMutation(id);
         }
       });
     }
@@ -112,7 +113,7 @@ const BannerTable = ({
         </thead>
         {dataLoading || reorderLoading ? (
           <TableLoaderSkeleton rowCount={size} />
-        ) : (
+        ) : data?.data?.length > 0 ? (
           <tbody>
             <DndContext
               collisionDetection={closestCenter}
@@ -135,6 +136,8 @@ const BannerTable = ({
               </SortableContext>
             </DndContext>
           </tbody>
+        ) : (
+          <TableEmptyMessage />
         )}
       </Table>
     </div>
