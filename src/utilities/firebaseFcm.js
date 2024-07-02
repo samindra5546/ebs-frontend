@@ -80,7 +80,7 @@ export const removeFirebaseServiceWorker = async () => {
 
 export const registerOnMessageCallback = (callbackFn = () => {}) => {
   try {
-    onMessage(getMessaging(firebaseApp), callbackFn);
+    return onMessage(getMessaging(firebaseApp), callbackFn);
   } catch (error) {
     console.error('Failed to register onMessage callback', error);
   }
