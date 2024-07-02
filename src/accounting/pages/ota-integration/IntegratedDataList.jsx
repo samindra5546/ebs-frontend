@@ -9,7 +9,7 @@ import TableNoDataFound from '../../components/common/TableNoDataFound';
 import AccTableLoaderSkeleton from '../../components/common/AccTableComponents/AccTableLoaderSkeleton';
 
 //test import
-import { sampleData, sampleData2, sampleData3 } from './testData';
+// import { sampleData, sampleData2, sampleData3 } from './testData';
 
 const IntegratedDataList = () => {
   // const [searchLayout, setSearchLayout] = useState(false);
