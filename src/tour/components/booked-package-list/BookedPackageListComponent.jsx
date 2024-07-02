@@ -29,6 +29,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -46,14 +47,6 @@ const BookedPackageListComponent = () => {
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
-  const {
-    page: page,
-    size: size,
-    setPage,
-    setSize,
-    setPagination
-  } = useUrlPagination();
-
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -66,12 +59,27 @@ const BookedPackageListComponent = () => {
     isBookingDate: ''
   });
 
+  const debouncedBookingIdSearch = useDebounce(searchState?.bookingNumber, 500);
+  const debouncedInquiryIdSearch = useDebounce(searchState?.inquiryId, 500);
+  const debouncedPackageSearch = useDebounce(searchState?.package, 500);
+  const debouncedUserNameSearch = useDebounce(searchState?.name, 500);
+  const debouncedMobileSearch = useDebounce(searchState?.mobile, 500);
+  const debouncedLocationSearch = useDebounce(searchState?.location, 500);
+
+  const {
+    page: page,
+    size: size,
+    setPage,
+    setSize,
+    setPagination
+  } = useUrlPagination();
+
   const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId, hajjUmrahPackage],
+    [debouncedInquiryIdSearch, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     { enabled: isSearchModalOpen },
     {
-      inquiryNumber: searchState?.inquiryId,
+      inquiryNumber: debouncedInquiryIdSearch,
       inquiryType: null,
       isHajjUmrah: hajjUmrahPackage
     }
@@ -108,52 +116,52 @@ const BookedPackageListComponent = () => {
   ];
 
   const { data: bookingNumbers } = useGetQuery(
-    [searchState?.bookingNumber, hajjUmrahPackage],
+    [debouncedBookingIdSearch, hajjUmrahPackage],
     `tourBookings/bookingNumber/dropDown`,
     { enabled: isSearchModalOpen },
-    { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
+    { bookingNumber: debouncedBookingIdSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: locations } = useGetQuery(
-    [searchState?.location, hajjUmrahPackage],
+    [debouncedLocationSearch, hajjUmrahPackage],
     `tourBookings/location/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) =>
         res.map((item) => ({ label: item?.name, value: item?.id }))
     },
-    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
+    { inquiryLocation: debouncedLocationSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: names } = useGetQuery(
-    [searchState?.name, hajjUmrahPackage],
+    [debouncedUserNameSearch, hajjUmrahPackage],
     `tourBookings/customerName/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
-    { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
+    { customerName: debouncedUserNameSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: mobileNumbers } = useGetQuery(
-    [searchState?.mobile, hajjUmrahPackage],
+    [debouncedMobileSearch, hajjUmrahPackage],
     `tourBookings/mobile/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
     {
-      mobileNumber: searchState?.mobile,
+      mobileNumber: debouncedMobileSearch,
       isHajjUmrah: hajjUmrahPackage
     }
   );
 
   const { data: packageNames } = useGetQuery(
-    [searchState?.package, hajjUmrahPackage],
+    [debouncedPackageSearch, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     { enabled: isSearchModalOpen },
     {
-      packageName: searchState?.package,
+      packageName: debouncedPackageSearch,
       isHajjUmrah: hajjUmrahPackage
     }
   );
