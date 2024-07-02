@@ -39,8 +39,13 @@ const CategoryManagementInfo = () => {
   const [size, setSize] = useState(20);
 
   const headings = [
-    { label: 'Bank Name', className: '', key: 'bankName' },
-    { label: 'Bank Short Name', className: '', key: 'bankShortName' }
+    { label: 'Category Name', className: '', key: 'categoryName' },
+    {
+      label: 'Category Description',
+      className: '',
+      key: 'categoryDescription'
+    },
+    { label: 'Parent Gl Code', className: '', key: 'parentGlCode' }
     // { label: 'Created Info', className: '', key: 'createdAt' }
   ];
 
