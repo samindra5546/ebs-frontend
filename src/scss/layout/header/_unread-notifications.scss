@@ -26,6 +26,20 @@
         &::-webkit-scrollbar {
           width: 0.2rem;
         }
+
+        .load_more {
+          &_container {
+            display: flex;
+            justify-content: center;
+            padding: 5px 0;
+          }
+
+          &_btn {
+            height: 25px !important;
+            padding: 0 10px;
+            border-radius: 0.75rem;
+          }
+        }
       }
     }
 
@@ -105,6 +119,8 @@
 
       .notification_body {
         font-size: 14px;
+        line-height: 1.3;
+        padding-bottom: 5px;
         // font-weight: 500;
       }
     }
