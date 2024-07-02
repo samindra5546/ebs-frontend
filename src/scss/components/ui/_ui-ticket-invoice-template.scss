@@ -369,32 +369,6 @@
               white-space: pre-wrap;
             }
           }
-
-          .between-lines {
-            width: 6.875rem;
-            border-top: 1px solid $primary;
-            position: relative;
-            margin: 0 auto;
-            opacity: 0.7;
-
-            .circle-1,
-            .circle-2 {
-              top: -4px;
-              position: absolute;
-              height: .375rem;
-              width: .375rem;
-              border-radius: .375rem;
-              background-color: $secondary;
-            }
-
-            .circle-1 {
-              left: 0;
-            }
-
-            .circle-2 {
-              right: 0;
-            }
-          }
         }
       }
     }

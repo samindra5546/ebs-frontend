@@ -1,9 +1,6 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import {
-  dateFormatter,
-  prettyDateTime
-} from '../../../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../../../../utilities/dateFormatter';
 
 export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
   const {
@@ -26,10 +23,10 @@ export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
       <Table>
         <thead>
           <tr>
-            <th className="fw-bold">Product/ Services</th>
+            <th className="font-w600">Product/ Services</th>
             <th></th>
-            <th className="fw-bold">Order Summery</th>
-            <th className="text-end pe-5 fw-bold">Amount (BDT)</th>
+            <th className="font-w600">Order Summery</th>
+            <th className="text-end pe-5 font-w600">Amount (BDT)</th>
           </tr>
         </thead>
 
@@ -39,7 +36,7 @@ export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
             <td></td>
             <td>
               <div className="d-flex flex-column align-items-start justify-content-start ps-1">
-                <span className="fw-bold">
+                <span className="font-w600">
                   {destinationCityName} ({airportCode})
                 </span>
                 <span>{flightNumber}</span>
@@ -47,7 +44,7 @@ export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
                 <span>{numberOfTravelers} Persons</span>
               </div>
             </td>
-            <td className="fw-bold text-end pe-5 align-top">
+            <td className="font-w600 text-end pe-5 align-top">
               {totalSellingPrice?.toLocaleString('en-IN')}
             </td>
           </tr>
@@ -74,10 +71,10 @@ export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
             <td></td>
             <td></td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell ps-1">Grand Total</p>
+              <p className="font-w600 colored-cell ps-1">Grand Total</p>
             </td>
             <td className="text-end ps-0 pe-4">
-              <p className="fw-bold colored-cell pe-4">
+              <p className="font-w600 colored-cell pe-4">
                 {netInvoiceAmount?.toLocaleString('en-IN')}
               </p>
             </td>
@@ -85,7 +82,7 @@ export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
 
           <tr>
             <td className="py-0">
-              <p className="fw-bold">Form of Payment</p>
+              <p className="font-w600">Form of Payment</p>
             </td>
             <td
               className={
@@ -107,10 +104,10 @@ export default function OrderDetailsForMeetNGreet({ orderDetailsData = {} }) {
             <td></td>
             <td></td>
             <td className="pe-0 pt-0">
-              <p className="fw-bold ps-1">Total Due Amount</p>
+              <p className="font-w600 ps-1">Total Due Amount</p>
             </td>
             <td className="text-end ps-0 pe-4">
-              <p className="fw-bold pe-4">
+              <p className="font-w600 pe-4">
                 {totalDueAmount?.toLocaleString('en-IN')}
               </p>
             </td>
