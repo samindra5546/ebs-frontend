@@ -100,6 +100,7 @@ const BannerTable = ({
             </th>
             <th scope="col">Name</th>
             <th scope="col">Blog URL</th>
+            <th scope="col">External Link</th>
             <th scope="col" style={{ width: '10%' }}>
               Status
             </th>
