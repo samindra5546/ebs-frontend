@@ -15,14 +15,14 @@ const handleTokenSynchronization = async (firebaseToken) => {
 
   try {
     const today = new Date().toISOString().slice(0, 10);
-    const lastSyncDate = getLastFcmTokenSyncDate()?.slice(0, 10);
-    if (lastSyncDate === today) return true;
+    const lastSync = getLastFcmTokenSyncDate();
+    if (lastSync === `${today}:${firebaseToken}`) return true;
 
     const { status } = await flightAPI.post('/api/FcmDeviceMapping/Sync', {
       deviceToken: firebaseToken
     });
     if ([200, 201].includes(status)) {
-      setLastFcmTokenSyncDate(new Date());
+      setLastFcmTokenSyncDate(`${today}:${firebaseToken}`);
       return true;
     }
   } catch (err) {
