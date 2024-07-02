@@ -72,7 +72,7 @@ function handleDiscountChange(params) {
     params.data || {};
 
   // Setting the package price after applying discount
-  const totalPackageSalesPriceAfterDiscount = discount
+  const totalPackageSalesPriceAfterDiscount = isDefinitelyNumber(discount)
     ? markupOrDiscountCalculator({
         mainValue: packagePriceAfterBothMarkups,
         operationValue: discount,
@@ -88,7 +88,7 @@ function handleDiscountChange(params) {
 
   const totalPaid = getValues('totalPaid');
 
-  const totalDue = totalPaid
+  const totalDue = isDefinitelyNumber(totalPaid)
     ? totalPackageSalesPriceAfterDiscount - totalPaid
     : totalPackageSalesPriceAfterDiscount;
 
@@ -133,7 +133,7 @@ function handleCurrentMarkupChange(params) {
   });
 
   // If current markup exists, then only apply current markup to package price
-  const packagePriceAfterBothMarkups = currentMarkup
+  const packagePriceAfterBothMarkups = isDefinitelyNumber(currentMarkup)
     ? packagePriceAfterCurrentMarkup
     : packagePriceAfterDefaultMarkup;
   setValue(
