@@ -62,7 +62,7 @@ const SplitTicketFormTable = ({
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index
+      renderCell: ({ index }) => index + 1
     },
     {
       field: 'eTicketNumber',

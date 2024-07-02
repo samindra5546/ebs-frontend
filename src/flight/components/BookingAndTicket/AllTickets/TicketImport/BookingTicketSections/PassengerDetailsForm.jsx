@@ -58,11 +58,20 @@ const PassengerDetailsForm = ({ control = {} }) => {
       {passengerDetails?.map((passenger, index) => (
         <div key={passenger?.bookingPassengerId} className="row">
           {index !== 0 && <hr className="mt-3" />}
+
           <div className="col-xl-12">
             <h5>
               <u>Passenger {index + 1}:</u>
             </h5>
           </div>
+
+          {!!passenger?.remarks && (
+            <div
+              className="alert alert-warning text-dark px-3 py-2 fs-14"
+              role="alert">
+              {passenger?.remarks}
+            </div>
+          )}
 
           {formInputs?.map(
             ({
