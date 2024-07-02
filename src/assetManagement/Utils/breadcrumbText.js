@@ -15,8 +15,8 @@ export const BREADCRUMB_TEXT = {
     // CHEQUE: 'Cheque Queue',
     // CHEQUE_LIST: 'Cheque Queue List',
 
-    BANK_MODIFY_CREATE: 'Create',
-    BANK_MODIFY_UPDATE: 'Update'
+    CATEGORY_MODIFY_CREATE: 'Create',
+    CATEGORY_MODIFY_UPDATE: 'Update'
   }
 };
 

@@ -23,6 +23,7 @@ import usePut from '../hooks/use-put.hook';
 
 import styles from './common.module.css';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { useNavigate } from 'react-router-dom';
 
 const CategoryManagementInfo = () => {
   const { CATEGORY_LIST, MOTHER_MENU, CATEGORY_INFO } =
@@ -37,6 +38,7 @@ const CategoryManagementInfo = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const navigate = useNavigate();
 
   const headings = [
     { label: 'Category Name', className: '', key: 'categoryName' },
@@ -57,6 +59,9 @@ const CategoryManagementInfo = () => {
 
   const handleAddBtn = () => {
     setIsAdd(true);
+    navigate(`create`, {
+      state: { data: {}, mode: 'create' }
+    });
   };
 
   const modalClose = () => {
@@ -216,7 +221,7 @@ const CategoryManagementInfo = () => {
               refetch={refetch}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {/* {isAdd && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -298,7 +303,7 @@ const CategoryManagementInfo = () => {
                   </form>
                 </div>
               </CommonModal>
-            )}
+            )} */}
 
             {/*...................... Filter Component  ......................*/}
             {searchLayout && (

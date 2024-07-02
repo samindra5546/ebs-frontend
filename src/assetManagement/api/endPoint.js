@@ -1,6 +1,8 @@
 const ApiPrefix = 'api';
 
 export const API = {
+  ChartOfParentAccountGetByGLCodeAndTypeId: `${ApiPrefix}/ChartOfParentAccount/GetByGLCodeAndTypeId`, // get
+
   //Category CRUD
   ADD_CATEGORY: `${ApiPrefix}/Category/Add`,
   CATEGORY_LIST: `${ApiPrefix}/Category/GetAll`,
