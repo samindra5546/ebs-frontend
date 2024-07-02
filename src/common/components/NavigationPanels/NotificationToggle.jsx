@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
-import { useEffect, useReducer, useState } from 'react';
+import { Fragment, useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { useInView } from 'react-intersection-observer';
@@ -49,7 +49,7 @@ const NotificationToggle = () => {
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
   const [liveNotificationEnabled, setLiveNotificationEnabled] = useState(false);
 
-  const [ref, inView] = useInView();
+  const [fetchMoreRef, fetchMoreRefInView] = useInView();
   const navigate = useNavigate();
 
   const [{ unreadNotifications, unreadCount }, notificationDispatcher] =
@@ -81,10 +81,10 @@ const NotificationToggle = () => {
   });
 
   useEffect(() => {
-    if (inView && hasNextPage) {
+    if (fetchMoreRefInView && hasNextPage) {
       fetchNextPage();
     }
-  }, [inView]);
+  }, [fetchMoreRefInView]);
 
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
     (payload) => flightAPI.put('/api/PushNotification/Update', payload),
@@ -178,13 +178,20 @@ const NotificationToggle = () => {
           </ListGroupItem>
 
           <div className="notification_container_list">
-            {unreadNotifications?.map((notification, idx) => (
-              <NotificationItem
-                key={`${notification?.id}_${idx + 1}`}
-                notificationData={notification}
-                handleNotificationReadAsync={handleNotificationReadAsync}
-                handleNotificationOnClickAsync={handleNotificationOnClickAsync}
-              />
+            {unreadNotifications?.map((notification, idx, notificationList) => (
+              <Fragment key={`${notification?.id}_${idx + 1}`}>
+                <NotificationItem
+                  notificationData={notification}
+                  handleNotificationReadAsync={handleNotificationReadAsync}
+                  handleNotificationOnClickAsync={
+                    handleNotificationOnClickAsync
+                  }
+                />
+
+                {unreadCount > 10 && idx === notificationList.length - 5 && (
+                  <div ref={fetchMoreRef} />
+                )}
+              </Fragment>
             ))}
 
             {!!hasNextPage && (
@@ -192,14 +199,11 @@ const NotificationToggle = () => {
                 <button
                   type="button"
                   className="btn btn-primary load_more_btn"
-                  ref={ref}
                   disabled={isFetchingNextPage}
                   onClick={() => fetchNextPage()}>
                   {isFetchingNextPage
-                    ? 'Fetching more notifications...'
-                    : hasNextPage
-                      ? 'Fetch More Notification'
-                      : 'No more notifications'}
+                    ? 'Loading more notifications...'
+                    : 'Load more notifications'}
                 </button>
               </div>
             )}
