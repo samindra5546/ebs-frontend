@@ -1,4 +1,7 @@
-import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../../utilities/dateFormatter';
 
 const PassengerDetails = ({ passengers = [] }) => {
   return (
@@ -7,9 +10,11 @@ const PassengerDetails = ({ passengers = [] }) => {
         <tbody>
           <tr className="title">
             <th>Name</th>
+            <th>Date of Birth</th>
             <th>Type</th>
             <th>Contact Number</th>
             <th>E-mail</th>
+            <th>Passenger Key</th>
             <th>E-ticket Number</th>
             <th>Ticket Issue Date</th>
           </tr>
@@ -17,9 +22,11 @@ const PassengerDetails = ({ passengers = [] }) => {
             return (
               <tr className="data" key={passenger?.id}>
                 <td>{passenger?.name || 'N/A'}</td>
+                <td>{dateFormatter(passenger?.dateOfBirth) || 'N/A'}</td>
                 <td>{passenger?.type || 'N/A'}</td>
                 <td>{passenger?.phone || 'N/A'}</td>
                 <td>{passenger?.email || 'N/A'}</td>
+                <td>{passenger?.uniquePassengerCode || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>
                   {passenger?.ticketIssueDate
