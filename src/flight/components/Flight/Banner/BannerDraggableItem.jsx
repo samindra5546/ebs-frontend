@@ -62,13 +62,32 @@ const BannerDraggableItem = ({
         {bannerItem?.name}
       </td>
       <td>
-        <a
-          href={bannerItem?.action}
-          target="_blank"
-          rel="noreferrer"
-          className="ellipsis-container">
-          {bannerItem?.action}
-        </a>
+        {bannerItem?.action ? (
+          <a
+            href={bannerItem?.action}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        )}
+      </td>
+      <td>
+        {bannerItem?.externalLink ? (
+          <a
+            href={bannerItem?.externalLink}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        )}
       </td>
 
       <td {...attributes} {...listeners}>

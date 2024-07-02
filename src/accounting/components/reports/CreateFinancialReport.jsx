@@ -3,12 +3,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+// import { dateFormatter } from '../../../utilities/dateFormatter';
+import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
 import FinancialReportValidationSchema from '../centralconfiguration/validation/financialReportValidationSchema';
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import AccDatePickerController from '../common/AccDatePickerController';
 
 const { CLEAR, PREVIEW } = FORM_TEXTS;
 
@@ -44,7 +46,10 @@ const CreateFinancialReport = ({ fields, setFields }) => {
 
   const _handleSubmit = (data) => {
     const { fromDate, toDate, ...filteredWithOutFromDateAndToDate } = data;
-    setFields(filteredWithOutFromDateAndToDate);
+    setFields({
+      ...filteredWithOutFromDateAndToDate,
+      toDate: formatDate(data?.toDate)
+    });
     // console.log(filteredWithOutFromDateAndToDate);
 
     // const searchParams = new URLSearchParams({
@@ -94,13 +99,7 @@ const CreateFinancialReport = ({ fields, setFields }) => {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields.map((item, index) => (
-              <Col
-                key={index}
-                lg={
-                  item?.name === 'BranchSelection' || item?.name === 'dateRange'
-                    ? 12
-                    : 6
-                }>
+              <Col key={index} lg={item?.name === 'BranchSelection' ? 12 : 6}>
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
@@ -132,15 +131,23 @@ const CreateFinancialReport = ({ fields, setFields }) => {
                   ) : item?.name === 'dateRange' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                          />
+                        <div key={index}>
+                          <div className="form-group row mb-3">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-validFrom">
+                              {field?.label}
+                              {/* <span className="text-danger">&nbsp;*</span> */}
+                            </label>
+                            <div className="col-lg-8">
+                              <AccDatePickerController
+                                control={control}
+                                name={field?.name}
+                                dateOnly
+                                canEdit
+                              />
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>
