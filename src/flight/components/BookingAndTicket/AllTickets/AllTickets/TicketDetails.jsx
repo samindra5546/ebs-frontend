@@ -5,8 +5,8 @@ import PassengerDetails from '../../Shared/PassengerDetails';
 import TicketActions from '../../Shared/TicketActions';
 import TicketDetailsHeader from '../../Shared/TicketDetailsHeader';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
-import Remarks from './Remarks';
 import TicketBookingInfo from './TicketBookingInfo';
+import TicketRemarks from './TicketRemarks';
 import TicketStatus from './TicketStatus';
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
@@ -37,12 +37,12 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       <FareDetails ticket={ticket} />
 
-      <Remarks type="booking" content={ticket?.bookingRemarks} />
-      <Remarks type="escalated" content={ticket?.escalatedRemarks} />
-      <Remarks type="payment" content={ticket?.paymentRemarks} />
-      <Remarks type="reissue" content={ticket?.reissueRemarks} />
-      <Remarks type="refund" content={ticket?.refundRemarks} />
-      <Remarks type="ticket" content={ticket?.ticketRemarks} />
+      <TicketRemarks type="booking" content={ticket?.bookingRemarks} />
+      <TicketRemarks type="escalated" content={ticket?.escalatedRemarks} />
+      <TicketRemarks type="payment" content={ticket?.paymentRemarks} />
+      <TicketRemarks type="reissue" content={ticket?.reissueRemarks} />
+      <TicketRemarks type="refund" content={ticket?.refundRemarks} />
+      <TicketRemarks type="ticket" content={ticket?.ticketRemarks} />
 
       <br />
 
