@@ -1,7 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useEffect, useReducer, useState } from 'react';
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
+import { useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
+import { useInView } from 'react-intersection-observer';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
@@ -14,18 +15,23 @@ import {
 import NotificationItem from './NotificationItem';
 
 //#region Push Notification Reducer Logic
-const SET_NOTIFICATIONS_LIST = 'SET_NOTIFICATIONS_LIST';
-const INSERT_NEW_NOTIFICATION = 'INSERT_NEW_NOTIFICATION';
+const SET_API_PUSH_NOTIFICATION_LIST = 'SET_API_PUSH_NOTIFICATION_LIST';
+const INSERT_LIVE_PUSH_NOTIFICATION = 'INSERT_LIVE_PUSH_NOTIFICATION';
 
 function pushNotificationReducer(state, action) {
   switch (action?.type) {
-    case SET_NOTIFICATIONS_LIST:
+    case SET_API_PUSH_NOTIFICATION_LIST:
+      const mergedList = action.payload?.reduce(
+        (acc, page = {}) => acc.concat(page?.data || []),
+        []
+      );
+      const totalRecords = action.payload?.[0]?.totalRecords || 0;
       return {
-        unreadNotifications: action?.payload?.data?.data || [],
-        unreadCount: action?.payload?.data?.totalRecords || 0
+        unreadNotifications: mergedList,
+        unreadCount: totalRecords
       };
 
-    case INSERT_NEW_NOTIFICATION:
+    case INSERT_LIVE_PUSH_NOTIFICATION:
       const slicedNotifications = state?.unreadNotifications?.slice(0, 19);
       return {
         unreadNotifications: [action?.payload, ...slicedNotifications],
@@ -46,50 +52,47 @@ const NotificationToggle = () => {
 
   const { pathname } = useLocation();
   const { userData } = useUserContext();
+  const [ref, inView] = useInView();
   const navigate = useNavigate();
 
-  const [{ unreadNotifications = [], unreadCount = 0 } = {}, dispatch] =
-    useReducer(pushNotificationReducer);
+  const [
+    { unreadNotifications = [], unreadCount = 0 } = {},
+    notificationDispatcher
+  ] = useReducer(pushNotificationReducer);
 
-  const { refetch: refetchUnreadNotifications } = useQuery(
-    ['user-notifications'],
-    () =>
-      flightAPI('/api/PushNotification/GetAllByUser?PageNumber=1&PageSize=20'),
-    {
-      onSuccess: ({ data }) => {
-        dispatch({ type: SET_NOTIFICATIONS_LIST, payload: data || {} });
-      }
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch: refetchNotifications
+  } = useInfiniteQuery({
+    queryKey: ['/api/PushNotification/GetAllByUser'],
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: true,
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    queryFn: ({ pageParam = 1, queryKey, signal }) =>
+      flightAPI(`${queryKey[0]}?PageNumber=${pageParam}&PageSize=10`, {
+        signal
+      }).then((res) => res?.data?.data),
+    getNextPageParam: (lastPage = {}, allPages = []) =>
+      lastPage?.hasNextPage ? allPages?.length + 1 : undefined,
+    onSuccess: ({ pages = [] }) => {
+      notificationDispatcher({
+        type: SET_API_PUSH_NOTIFICATION_LIST,
+        payload: pages
+      });
     }
-  );
+  });
 
-  const { mutateAsync: readNotificationMutationAsync } = useMutation(
-    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
-    {
-      onSuccess: () => {
-        refetchUnreadNotifications();
-      }
+  useEffect(() => {
+    if (inView && hasNextPage) {
+      fetchNextPage();
     }
-  );
-
-  const handleNavigation = (path) => {
-    setShowNotificationPanel(false);
-    if (path) navigate(path);
-  };
-
-  const handleNotificationReadAsync = async (id) => {
-    if (id) await readNotificationMutationAsync({ id });
-  };
-
-  const handleNotificationOnClickAsync = async (data) => {
-    if (!isNaN(data?.id) && data?.id > 0) {
-      handleNavigation(
-        getNotificationActionPath(data.pushNotificationType, data.bookingId) ||
-          '/'
-      );
-
-      if (!data?.readTime) await handleNotificationReadAsync(data?.id);
-    }
-  };
+  }, [inView]);
 
   useEffect(() => {
     Notification.requestPermission().then((permission) => {
@@ -120,7 +123,7 @@ const NotificationToggle = () => {
         const { data = {} } = payload || {};
         if (data?.pushNotificationType && data?.bookingId) {
           console.info('Foreground Notification: ', data);
-          dispatch({ type: INSERT_NEW_NOTIFICATION, payload: data });
+          handleNewNotificationInsert(data);
           toast.success(
             <div>
               <strong>{data?.pushNotificationTypeName}.</strong>
@@ -151,6 +154,40 @@ const NotificationToggle = () => {
       }
     }
   }, []);
+
+  const { mutateAsync: readNotificationMutationAsync } = useMutation(
+    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
+    {
+      onSuccess: refetchNotifications
+    }
+  );
+
+  const handleNavigation = (path) => {
+    setShowNotificationPanel(false);
+    if (path) navigate(path);
+  };
+
+  const handleNotificationReadAsync = async (id) => {
+    if (id) await readNotificationMutationAsync({ id });
+  };
+
+  const handleNotificationOnClickAsync = async (data) => {
+    if (!isNaN(data?.id) && data?.id > 0) {
+      handleNavigation(
+        getNotificationActionPath(data.pushNotificationType, data.bookingId) ||
+          '/'
+      );
+
+      if (!data?.readTime) await handleNotificationReadAsync(data?.id);
+    }
+  };
+
+  const handleNewNotificationInsert = (pnDto) => {
+    notificationDispatcher({
+      type: INSERT_LIVE_PUSH_NOTIFICATION,
+      payload: pnDto
+    });
+  };
 
   return (
     <Dropdown
@@ -193,7 +230,7 @@ const NotificationToggle = () => {
           </ListGroupItem>
 
           <div className="notification_container_list">
-            {unreadNotifications.map((notification, idx) => (
+            {unreadNotifications?.map((notification, idx) => (
               <NotificationItem
                 key={`${notification?.id}_${idx + 1}`}
                 notificationData={notification}
@@ -201,6 +238,23 @@ const NotificationToggle = () => {
                 handleNotificationOnClickAsync={handleNotificationOnClickAsync}
               />
             ))}
+
+            {!!hasNextPage && (
+              <div className="load_more_container">
+                <button
+                  type="button"
+                  className="btn btn-primary load_more_btn"
+                  ref={ref}
+                  disabled={isFetchingNextPage}
+                  onClick={() => fetchNextPage()}>
+                  {isFetchingNextPage
+                    ? 'Fetching more notifications...'
+                    : hasNextPage
+                      ? 'Fetch More Notification'
+                      : 'No more notifications'}
+                </button>
+              </div>
+            )}
           </div>
 
           <ListGroupItem

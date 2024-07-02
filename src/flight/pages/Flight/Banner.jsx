@@ -61,7 +61,43 @@ const Banner = () => {
     });
 
   //validation schema
-  const bannerSchema = yup.object({
+  const bannerCreateSchema = yup.object({
+    name: yup
+      .string()
+      .matches(
+        /^[a-zA-Z\s]+$/,
+        'Banner name must contain only letters and spaces'
+      )
+      .required('This field is required'),
+    resourcePath: yup
+      .string()
+      .required('Blog resource Path required')
+      .max(2000, 'Blog Resource Path should be less than 2000 characters'),
+    // image: yup.lazy((value) => {
+    //   if (typeof value === 'object') {
+    image: yup
+      .mixed()
+      .test('fileSize', 'Maximum file size 2MB', (value) => {
+        return value?.size <= 2 * 1024 * 1024;
+      })
+      .test(
+        'fileDimension',
+        `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+        async (value) => {
+          if (typeof value !== 'string') {
+            return await imageDimensionChecker(value, 1024, 1024);
+          }
+          return true;
+        }
+      )
+      .required('Image is required')
+    //   }
+    //  else {
+    //     return yup.string().notRequired();
+    //   }
+    // })
+  });
+  const bannerUpdateSchema = yup.object({
     name: yup
       .string()
       .matches(
@@ -102,7 +138,7 @@ const Banner = () => {
   // hook form
   const { handleSubmit, setValue, setFocus, control, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(bannerSchema),
+    resolver: yupResolver(bannerId ? bannerUpdateSchema : bannerCreateSchema),
     defaultValues: {
       image: undefined
     }
