@@ -161,7 +161,7 @@ const fields = [
   {
     id: 6,
     name: 'dateRange',
-    title: 'Date Range',
+    title: 'Date',
     options: [
       {
         label: 'As On Date',
