@@ -12,6 +12,7 @@ import FormLabel from '../common/FormLabel';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
+import { defaultConfirmation } from '../../../shared/utils/swal';
 
 const StepOne = ({
   nextStep,
@@ -141,6 +142,15 @@ const StepOne = ({
     return v.value === 'ALL' && selected?.length > 0;
   };
 
+  const onStatusChange = ({ value, handler }) => {
+    defaultConfirmation().then((result) => {
+      if (result.isConfirmed) {
+        handler(!value);
+      }
+    });
+
+    handler(value);
+  };
   return (
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
@@ -155,6 +165,7 @@ const StepOne = ({
                 position="8/4"
                 inlineLabel
                 isSwitchSingleItem
+                disabled={isEditMode}
                 onChange={({ value, handler }) =>
                   handleIsHajjUmrahToggle(!value, handler)
                 }
@@ -587,6 +598,7 @@ const StepOne = ({
                         { value: false, label: '' }
                       ]}
                       defaultValue={stepOneData.status}
+                      onChange={onStatusChange}
                     />
 
                     {/* <div className="form-group d-flex">
