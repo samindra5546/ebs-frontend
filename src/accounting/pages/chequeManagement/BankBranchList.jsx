@@ -86,7 +86,7 @@ const BankBranchList = () => {
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
-  
+
   // Get all bank dropdown list
   const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
 

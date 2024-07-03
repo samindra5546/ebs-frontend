@@ -15,6 +15,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-category/create',
     element: <CategoryCreateOrModify />
+  },
+  {
+    path: 'asset-category/update',
+    element: <CategoryCreateOrModify />
   }
 ];
 

@@ -6,7 +6,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
 import { useNavigate, useLocation } from 'react-router-dom';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
-// import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
+import CategoryManagementAddSchema from '../components/centralConfiguration/categoryManagementAddSchema';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 //CRUD HOOKS
 import { API } from '../api/endPoint';
@@ -33,7 +33,7 @@ const CategoryCreateOrModify = () => {
   const location = useLocation();
 
   const MODE = location.state?.mode;
-  const BRANCH_INFO = location.state?.data;
+  const CATEGORY_INFOS = location.state?.data;
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -45,17 +45,10 @@ const CategoryCreateOrModify = () => {
 
   const fnClear = () => {
     if (MODE === 'update') {
-      setValue('bankName', BRANCH_INFO?.bankName);
+      setValue('bankName', CATEGORY_INFOS?.bankName);
       setValue('branchName', BRANCH_INFO?.branchName);
       setValue('email', BRANCH_INFO?.email);
       setValue('fax', BRANCH_INFO?.fax);
-      setValue('landPhoneNo', BRANCH_INFO?.landPhoneNo);
-      setValue('mobileNo', BRANCH_INFO?.mobileNo);
-      setValue('postalCode', BRANCH_INFO?.postalCode);
-      setValue('swiftCode', BRANCH_INFO?.swiftCode);
-      setValue('website', BRANCH_INFO?.website);
-      setValue('bankId', BRANCH_INFO?.bankId);
-      setValue('address', BRANCH_INFO?.address);
     } else {
       reset();
     }
@@ -64,58 +57,52 @@ const CategoryCreateOrModify = () => {
   const handleCloseModal = () => {
     setShowModal(false);
   };
-  //Create Bank Branch
-  const addBankBranchEndPint = API.ADD_BANK_BRANCH;
-  const { mutate: AddBranch, isLoading: addBranchInProgress } = usePost(
-    addBankBranchEndPint,
+  //Create Category
+  const addCategoryEndPoint = API.ADD_CATEGORY;
+  const { mutate: AddCategory, isLoading: addCategoryInProgress } = usePost(
+    addCategoryEndPoint,
     onSuccess
   );
 
-  //Update Bank
-  const bankBranchUpdateEndpoint = API.UPDATE_BANK_BRANCH;
-  const { mutate: UpdateBranch, isLoading: updateBranchInProgress } = usePut(
-    bankBranchUpdateEndpoint,
-    onSuccess
-  );
-
-  // Get all bank list
-  const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
+  //Update Category
+  const updateCategoryEndPoint = API.UPDATE_CATEGORY;
+  const { mutate: UpdateCategory, isLoading: updateCategoryInProgress } =
+    usePut(updateCategoryEndPoint, onSuccess);
 
   const {
     register,
     handleSubmit,
     setValue,
-    setFocus,
+    watch,
     reset,
-    clearErrors,
     control,
     formState: { errors }
   } = useForm({
-    // resolver: yupResolver(chequeMgmtBankBranchAddSchema(BankDropDown)),
-    // defaultValues: {
-    //   isActive: true
-    // },
-
+    resolver: yupResolver(CategoryManagementAddSchema),
+    defaultValues: {
+      isActive: false
+    },
     values: {
-      bankName: BRANCH_INFO?.bankName,
-      branchName: BRANCH_INFO?.branchName,
-      email: BRANCH_INFO?.email,
-      fax: BRANCH_INFO?.fax,
-      landPhoneNo: BRANCH_INFO?.landPhoneNo,
-      mobileNo: BRANCH_INFO?.mobileNo,
-      postalCode: BRANCH_INFO?.postalCode,
-      swiftCode: BRANCH_INFO?.swiftCode,
-      website: BRANCH_INFO?.website,
-      bankId: BRANCH_INFO?.bankId,
-      address: BRANCH_INFO?.address
+      categoryName: CATEGORY_INFOS?.name,
+      accParent: CATEGORY_INFOS?.parentGLId,
+      categoryDescription: CATEGORY_INFOS?.description,
+      isActive: CATEGORY_INFOS?.status
     }
   });
 
   const onSubmit = (data) => {
-    if (MODE === 'create') AddBranch(data);
+    const {
+      accTypeId: parentGLId,
+      isActive,
+      categoryName: name,
+      categoryDescription: description
+    } = data;
+
+    if (MODE === 'create')
+      AddCategory({ name, description, isActive, parentGLId });
     else {
-      data.id = BRANCH_INFO?.id;
-      UpdateBranch(data);
+      data.id = CATEGORY_INFOS?.id;
+      UpdateCategory(data);
     }
   };
   const handleKeyPress = (event) => {
@@ -129,7 +116,7 @@ const CategoryCreateOrModify = () => {
   const fields = [
     {
       label: 'Category Name',
-      name: 'templateName',
+      name: 'categoryName',
       type: 'text',
       placeholder: 'Enter Category Name',
       required: true
@@ -146,7 +133,7 @@ const CategoryCreateOrModify = () => {
     },
     {
       label: 'Category Description',
-      name: 'genParticular',
+      name: 'categoryDescription',
       type: 'textarea',
       placeholder: 'Enter description',
       style: { minHeight: '100px' },
@@ -154,7 +141,7 @@ const CategoryCreateOrModify = () => {
     },
     {
       label: 'Status',
-      name: 'accStatus',
+      name: 'isActive',
       placeholder: 'Check Status',
       type: 'status'
     }
@@ -167,7 +154,12 @@ const CategoryCreateOrModify = () => {
         setValue(key, value);
       });
   };
-
+  function setCommonInputFieldValues(obj) {
+    setValue('accParent', obj?.accountNo);
+    setValue('accParentName', obj?.accName);
+    setValue('accParentId', obj?.id);
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+  }
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
 
@@ -177,6 +169,7 @@ const CategoryCreateOrModify = () => {
     setValue('currencyCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
   };
+
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
 
@@ -202,8 +195,6 @@ const CategoryCreateOrModify = () => {
           MODE === 'update' ? CATEGORY_MODIFY_UPDATE : CATEGORY_MODIFY_CREATE
         ]}
       />
-
-      {/* <div ref={inputFormRef} /> */}
 
       <div className="row">
         <div className="col-lg-12">
@@ -265,7 +256,6 @@ const CategoryCreateOrModify = () => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
-                            onUseMemo={false}
                             {...field}
                             {...(field?.name === 'accountNo'
                               ? { getSelectedValue: getSelectedValueAutoCom }
@@ -310,9 +300,10 @@ const CategoryCreateOrModify = () => {
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    // disabled={addBankInProgress || updateBankInProgress}
-                  >
-                    Save
+                    disabled={
+                      addCategoryInProgress || updateCategoryInProgress
+                    }>
+                    {MODE === 'create' ? 'Save' : 'Update'}
                   </button>
                 </div>
                 <SearchModal

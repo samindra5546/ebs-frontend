@@ -9,7 +9,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 // import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
 // import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonFilterFields from '../../accounting/components/common/CommonModal';
+import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
@@ -24,6 +24,8 @@ import usePut from '../hooks/use-put.hook';
 import styles from './common.module.css';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { useNavigate } from 'react-router-dom';
+import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 
 const CategoryManagementInfo = () => {
   const { CATEGORY_LIST, MOTHER_MENU, CATEGORY_INFO } =
@@ -41,20 +43,37 @@ const CategoryManagementInfo = () => {
   const navigate = useNavigate();
 
   const headings = [
-    { label: 'Category Name', className: '', key: 'categoryName' },
+    { label: 'Category Name', className: '', key: 'name' },
     {
       label: 'Category Description',
       className: '',
-      key: 'categoryDescription'
+      key: 'description'
     },
-    { label: 'Parent Gl Code', className: '', key: 'parentGlCode' }
-    // { label: 'Created Info', className: '', key: 'createdAt' }
+    { label: 'Parent Gl Code', className: '', key: 'parentGLId' },
+    {
+      label: 'Status',
+      className: 'w-20 text-center',
+      key: 'status',
+      render: (value) => {
+        if (value === false) {
+          return (
+            <CommonTooltip text="Inactive" placement="top">
+              ❌
+            </CommonTooltip>
+          );
+        } else {
+          return (
+            <CommonTooltip text="Active" placement="top">
+              ✔️
+            </CommonTooltip>
+          );
+        }
+      }
+    }
   ];
 
   const handleEdit = (data) => {
-    setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(data);
+    navigate(`update`, { state: { data, mode: 'update' } });
   };
 
   const handleAddBtn = () => {
@@ -71,22 +90,22 @@ const CategoryManagementInfo = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Bank';
+    const fileName = 'Category';
     downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
   const searchFields = [
     {
-      label: 'Bank Name',
-      name: 'bankName',
+      label: 'Category Name',
+      name: 'name',
       type: 'text',
-      placeholder: 'Enter Bank Name'
+      placeholder: 'Enter Category Name'
     },
     {
-      label: 'Bank Short Name',
-      name: 'bankShortName',
-      type: 'text',
-      placeholder: 'Enter Bank Short Name'
+      label: 'Status',
+      name: 'isActive',
+      placeholder: 'Check Status',
+      type: 'status'
     }
   ];
 
@@ -116,24 +135,17 @@ const CategoryManagementInfo = () => {
     fnClear();
   };
 
-  //Create Bank
-  const addBankEndPint = API.ADD_BANK;
-  const { mutate: AddBank, isLoading: addBankInProgress } = usePost(
-    addBankEndPint,
-    onSuccess
-  );
-
   //Update Bank
-  const bankUpdateEndpoint = API.UPDATE_BANK;
-  const { mutate: UpdateBank, isLoading: updateBankInProgress } = usePut(
-    bankUpdateEndpoint,
-    onSuccess
-  );
+  // const bankUpdateEndpoint = API.UPDATE_BANK;
+  // const { mutate: UpdateBank, isLoading: updateBankInProgress } = usePut(
+  //   bankUpdateEndpoint,
+  //   onSuccess
+  // );
 
-  //Delete Bank
-  const bankDeleteEndpoint = API.DEL_BANK;
-  const { mutate, isLoading: Loading } = useDelete(
-    bankDeleteEndpoint,
+  //Delete Category
+  const categoryDeleteEndPoint = API.DEL_CATEGORY;
+  const { mutate: deleteCategory, isLoading: Loading } = useDelete(
+    categoryDeleteEndPoint,
     onSuccess
   );
 
@@ -142,7 +154,7 @@ const CategoryManagementInfo = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          mutate(id);
+          deleteCategory(id);
         }
       });
     }
@@ -195,9 +207,10 @@ const CategoryManagementInfo = () => {
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get all bank list
+  // Get all Category list
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.BANK_LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.CATEGORY_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
 
@@ -220,91 +233,6 @@ const CategoryManagementInfo = () => {
               excelIsLoading={excelLoading}
               refetch={refetch}
             />
-            {/*...................... Modal Form ......................*/}
-            {/* {isAdd && (
-              <CommonModal show={true}>
-                <div>
-                  <div className="d-flex justify-content-between">
-                    <h3>Add Category Info</h3>
-                    <div
-                      onClick={modalClose}
-                      className={styles.hoverEffectPointer}>
-                      <MdClose size={16} />
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleSubmit(onSubmit)}>
-                    <>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-bankName">
-                          Category Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankName"
-                            name="val-bankName"
-                            placeholder="New Bank"
-                            {...register('bankName')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-bankShortName">
-                          Category Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankShortName"
-                            name="val-bankShortName"
-                            placeholder="Enter Bank Short Name"
-                            {...register('bankShortName')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankShortName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="d-flex justify-content-end gap-3 mt-4">
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={fnClear}
-                          disabled={addBankInProgress || updateBankInProgress}>
-                          Reset
-                        </button>
-
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={addBankInProgress || updateBankInProgress}>
-                          Save
-                        </button>
-                      </div>
-                    </>{' '}
-                  </form>
-                </div>
-              </CommonModal>
-            )} */}
-
             {/*...................... Filter Component  ......................*/}
             {searchLayout && (
               <CommonFilterFields
