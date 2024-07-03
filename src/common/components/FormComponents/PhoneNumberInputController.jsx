@@ -24,7 +24,7 @@ const PhoneNumberInputController = ({
           if (!countryCodeValue) {
             countryCodeOnChange(defaultCountryCode);
           }
-        }, []);
+        }, [countryCodeValue]);
 
         return (
           <Controller
