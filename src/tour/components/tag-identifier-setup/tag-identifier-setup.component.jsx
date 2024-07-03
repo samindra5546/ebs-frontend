@@ -76,7 +76,7 @@ export const TagIdentifierSetup = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={`Tag Identifier / Tag Identifier Setup`}
+        activeMenu={`Tag / Tag Identifier Setup`}
         motherMenu="Tag Identifier"
       />
       <div className="card">
