@@ -47,6 +47,7 @@ const HeroBanner = () => {
     {
       enabled: !!heroBannerId,
       onSuccess: ({ data = {} }) => {
+        reset()
         setFormValues(data);
       }
     }

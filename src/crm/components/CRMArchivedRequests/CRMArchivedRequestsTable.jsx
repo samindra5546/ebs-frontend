@@ -4,9 +4,16 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 
-const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
+const CRMArchivedRequestsTable = ({ data, dataLoading, page, size }) => {
   // Table Columns
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'supportCode',
       headerName: <>Support ID</>
