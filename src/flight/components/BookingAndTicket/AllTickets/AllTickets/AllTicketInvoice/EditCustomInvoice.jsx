@@ -59,7 +59,7 @@ const EditCustomInvoice = ({
     setValue,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(customInvoiceSchema)
   });
 

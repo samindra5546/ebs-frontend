@@ -192,7 +192,7 @@ const DynamicDiscount = () => {
     );
 
   const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(dynamicDiscountSchemaWithDates)
   });
 

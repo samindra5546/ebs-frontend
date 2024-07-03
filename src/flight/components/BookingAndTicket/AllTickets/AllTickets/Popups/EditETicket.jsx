@@ -63,7 +63,7 @@ const EditETicket = ({
     reset,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(passengerInfoValidationScheme)
   });
 

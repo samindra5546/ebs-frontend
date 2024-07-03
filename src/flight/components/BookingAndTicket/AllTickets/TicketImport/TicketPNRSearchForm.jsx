@@ -24,7 +24,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
     .required();
 
   const { control, handleSubmit } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(ticketInfoQuery_schema),
     defaultValues: {
       SupplierPnr: routerState?.supplierPnr,

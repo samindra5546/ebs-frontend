@@ -161,11 +161,17 @@ const TicketImportByPNR = () => {
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
           isReturning: yup.boolean().required('Is Returning is required'),
-          group: yup
+          originTerminal: yup.string().notRequired(),
+          destinationTerminal: yup.string().notRequired(),
+          techStops: yup
             .number()
-            .typeError('Group is required')
-            .required('Group is required')
-            .min(1, 'Group is required'),
+            .transform((p, o) => (o === '' ? null : p))
+            .notRequired(),
+          journeyGroup: yup
+            .number()
+            .typeError('Journey group is required')
+            .required('Journey group is required')
+            .min(1, 'Journey group is required'),
           adultBaggageUnit: yup
             .string()
             .notRequired()
@@ -211,7 +217,7 @@ const TicketImportByPNR = () => {
   });
 
   const { control, handleSubmit, setValue } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(ticketImportSchema)
   });
 

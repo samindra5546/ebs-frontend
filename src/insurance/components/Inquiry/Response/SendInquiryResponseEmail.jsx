@@ -27,7 +27,7 @@ const SendInquiryResponseEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 
@@ -121,4 +121,3 @@ const SendInquiryResponseEmail = ({
 };
 
 export default SendInquiryResponseEmail;
-

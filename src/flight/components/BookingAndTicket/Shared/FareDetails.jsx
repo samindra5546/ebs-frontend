@@ -12,73 +12,87 @@ const FareDetails = ({ ticket = {} }) => {
           <tr className="title">
             <th>SL</th>
             <th>Type</th>
-            <th>Base Fare (BDT)</th>
-            <th>Tax (BDT)</th>
-            <th>AIT (BDT)</th>
             <th>Person</th>
-            <th>Total</th>
+            <th className="text-end">Base Fare</th>
+            <th className="text-end">Tax</th>
+            <th className="text-end">AIT &nbsp;</th>
+            <th className="text-end" colSpan={2}>
+              Total
+            </th>
           </tr>
           {ticket?.eTicketHistoryFareDetails?.map((fare, index) => {
             return (
               <tr className="" key={index}>
                 <td>{index + 1}</td>
                 <td>{getPassengerType(fare?.type, segregateChildType)}</td>
-                <td>{fare?.baseSellingPrice?.toLocaleString('en-IN') ?? 0}</td>
-                <td>{fare?.taxSellingPrice?.toLocaleString('en-IN') ?? 0}</td>
-                <td>{fare?.ait?.toLocaleString('en-IN') ?? 0}</td>
                 <td>{fare?.count}</td>
-                <td>{fare?.totalAmount?.toLocaleString('en-IN') ?? 0}</td>
+                <td className="text-end">
+                  {fare?.baseSellingPrice?.toLocaleString('en-IN') ?? 0}
+                </td>
+                <td className="text-end">
+                  {fare?.taxSellingPrice?.toLocaleString('en-IN') ?? 0}
+                </td>
+                <td className="text-end">
+                  {fare?.ait?.toLocaleString('en-IN') ?? 0} &nbsp;
+                </td>
+                <td className="text-end" colSpan={2}>
+                  {fare?.totalAmount?.toLocaleString('en-IN') ?? 0}
+                </td>
               </tr>
             );
           })}
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td className="title">Sub Total</td>
-            <td className="title">
+            <td className="title text-end">
               {' '}
               {ticket?.totalGrossSellingPrice?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td>Travel Insurance</td>
-            <td>
+            <td className="text-end">
               {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td>Platform Fees</td>
-            <td>
+            <td className="text-end">
               {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           {/* <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td>Gateway Charge</td>
             <td>{ticket?.totalGatewayCharge?.toLocaleString('en-IN') ?? 0}</td>
           </tr> */}
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td>Coupon (-)</td>
-            <td>{ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}</td>
+            <td className="text-end">
+              {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
           </tr>
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td>Discount (-)</td>
-            <td>{ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}</td>
+            <td className="text-end">
+              {ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}
+            </td>
           </tr>
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td>Special Coupon (-)</td>
-            <td>
+            <td className="text-end">
               {ticket?.totalSpecialCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
-            <td colSpan={5}></td>
+            <td colSpan={6}></td>
             <td className="title">Grand Total</td>
-            <td className="title">
+            <td className="title text-end">
               {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
