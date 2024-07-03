@@ -83,7 +83,7 @@ function handleDiscountChange(params) {
 
   setValue(
     'totalPackageSalesPriceAfterDiscount',
-    maxTwoDigitsAfterDecimal(totalPackageSalesPriceAfterDiscount)
+    maxTwoDigitsAfterDecimal(totalPackageSalesPriceAfterDiscount, true)
   );
 
   const totalPaid = getValues('totalPaid');
@@ -224,13 +224,15 @@ export function handleTotalPackageCostPriceChange(params) {
   }
 }
 
-export function maxTwoDigitsAfterDecimal(number) {
+export function maxTwoDigitsAfterDecimal(number, makeCeil = false) {
   return isDefinitelyNumber(number)
     ? // numberFormat(number, {
       //     method: 'NA',
       //     maxFractionDigits: 2
       //   })
-      number?.toFixed(2)
+      makeCeil
+      ? Math.ceil(number)
+      : number?.toFixed(2)
     : '';
 }
 
