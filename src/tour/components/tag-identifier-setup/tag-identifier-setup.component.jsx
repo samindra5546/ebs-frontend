@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
-import TourPageTitle from '../common/TourPageTitle';
 
 export const TagIdentifierSetup = () => {
   const [tagIdentifiers, setTagIdentifiers] = useState([]);
@@ -77,7 +76,7 @@ export const TagIdentifierSetup = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={`Tag Identifier / Tag Identifier Setup`}
+        activeMenu={`Tag / Tag Identifier Setup`}
         motherMenu="Tag Identifier"
       />
       <div className="card">
