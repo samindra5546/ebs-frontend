@@ -108,8 +108,10 @@ const BankAccountModify = () => {
     const regex = /^[0-9]+$/;
     if (regex.test(value)) {
       setValue('bankAccountNo', value);
+      clearErrors('bankAccountNo');
     } else {
       setValue('bankAccountNo', value.slice(0, -1));
+      clearErrors('bankAccountNo');
     }
   };
   return (
@@ -309,9 +311,10 @@ const BankAccountModify = () => {
                               control={control}
                               inputDisable={true}
                               placeholder={'Enter Subsidiary Ledger'}
-                              getSelectedValue={(obj) =>
-                                setValue('chartofAccountId', obj?.id)
-                              }
+                              getSelectedValue={(obj) => {
+                                setValue('chartofAccountId', obj?.id);
+                                clearErrors('chartofAccountId');
+                              }}
                               defaultValue={ACCOUNT_INFO?.accountNo}
                             />
                             {errors && (
