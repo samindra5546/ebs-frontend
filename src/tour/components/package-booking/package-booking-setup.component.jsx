@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
-import TourPageTitle from '../common/TourPageTitle';
 import { BookingFormBody } from './booking-form-body.component';
 import { BookingFormHead } from './booking-form-head.component';
 import { BookingPayment } from './booking-payment.component';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
@@ -22,7 +22,7 @@ const BookingForm = ({ inquiryId, bookingId }) => {
 
   return (
     <div>
-      <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <BookingFormHead
         inquiryId={inquiryId}

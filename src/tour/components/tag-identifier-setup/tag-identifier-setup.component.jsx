@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
 
 export const TagIdentifierSetup = () => {
@@ -74,6 +75,10 @@ export const TagIdentifierSetup = () => {
 
   return (
     <div>
+      <PageTitle
+        activeMenu={`Tag Identifier / Tag Identifier Setup`}
+        motherMenu="Tag Identifier"
+      />
       <div className="card">
         <div className="card-body">
           <div className="row">
@@ -124,4 +129,3 @@ export const TagIdentifierSetup = () => {
     </div>
   );
 };
-
