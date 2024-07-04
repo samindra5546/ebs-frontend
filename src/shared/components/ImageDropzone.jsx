@@ -8,23 +8,27 @@ const ImageDropzone = ({
   lengthInfo,
   widthInfo,
   aspectRatioInfo,
-  registerName
+  registerName,
+  accept,
+  setValue = () => {},
+  filePathName,
+  directive
 }) => {
   return (
     <Controller
       control={control}
       name={registerName}
-      render={({ field: { onChange, value }, formState: { errors } }) => (
+      render={({ field: { onChange, value }, fieldState: { error } }) => (
         <Fragment>
           <Dropzone
             onDrop={(files) => {
               onChange(files[0]);
+              setValue && filePathName && setValue(filePathName, files[0].name);
             }}
             noClick
-            accept={{
-              'image/svg': ['.svg']
-            }}>
-            {({ getRootProps, getInputProps, open }) => (
+            maxFiles={1}
+            accept={accept}>
+            {({ getRootProps, getInputProps, open, fileRejections ,}) => (
               <div
                 {...getRootProps({
                   className: 'dropzone col-lg-10',
@@ -38,17 +42,16 @@ const ImageDropzone = ({
                 {!value ? (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drag and drop your image here...
+                      Select File from your Local Device
                     </p>
                     <p
-                      className="text-primary "
+                      className="text-warning "
                       style={{
-                        fontSize: '12px',
-                        fontStyle: 'italic'
+                        fontSize: '12px'
                       }}>
                       {lengthInfo}
                       <br />
-                      <span className="px-4">Use Only SVG Image</span>
+                      {directive && <span className="px-4">{directive}</span>}
                     </p>
 
                     <button
@@ -85,13 +88,11 @@ const ImageDropzone = ({
             )}
           </Dropzone>
           {!!value && typeof value !== 'string' && (
-            <p className="m-0 fs-12">
+            <p className="mt-1 fs-12">
               {value?.name} ({sizeOfFile(value?.size)})
             </p>
           )}
-          {!!errors && (
-            <p className="text-danger m-0">{errors[registerName]?.message}</p>
-          )}
+          {!!error && <p className="text-danger m-0">{error?.message}</p>}
         </Fragment>
       )}
     />

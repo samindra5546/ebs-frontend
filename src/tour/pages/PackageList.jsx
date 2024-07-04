@@ -1,12 +1,6 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import ListPackage from '../components/package/ListPackage';
 
-const PackageList = () => {
-  return (
-    <Fragment>
-      <ListPackage />
-    </Fragment>
-  );
-};
+const PackageList = () => <ListPackage />;
 
 export default PackageList;
