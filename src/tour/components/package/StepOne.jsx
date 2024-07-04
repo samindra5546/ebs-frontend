@@ -143,11 +143,13 @@ const StepOne = ({
   };
 
   const onStatusChange = ({ value, handler }) => {
-    defaultConfirmation().then((result) => {
-      if (result.isConfirmed) {
-        handler(!value);
+    defaultConfirmation({ text: 'This will change the status' }).then(
+      (result) => {
+        if (result.isConfirmed) {
+          handler(!value);
+        }
       }
-    });
+    );
 
     handler(value);
   };
@@ -175,7 +177,6 @@ const StepOne = ({
                 ]}
                 defaultValue={stepOneData?.isHajjUmrahPackage}
               />
-              
             </div>
           </AppCardHeader>
 
