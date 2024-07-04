@@ -3,8 +3,15 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 
-const CRMAllTravelersTable = ({ data, dataLoading }) => {
+const CRMAllTravelersTable = ({ data, dataLoading, page, size }) => {
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'firstName',
       headerName: <>First Name</>
