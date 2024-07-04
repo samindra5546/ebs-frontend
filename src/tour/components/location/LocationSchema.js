@@ -85,7 +85,7 @@ const locationSetupScheme = yup
       })
     ),
     countryId: yup.string().required('Country is required'),
-    cityId: yup.string().required('City is required'),
+    cityId: yup.mixed().required('City is required'),
     locationContents: yup.array().of(locationContentSchema),
     //   .min(1, 'Image must have at least 1 item'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)

@@ -15,6 +15,11 @@ import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import {
+  CustomAdvanceSelect,
+  CustomSelect,
+  CustomInput
+} from '../../../shared/hook-form-components';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -32,10 +37,30 @@ export const LocationSetup = () => {
     locationName: '',
     isActive: true,
     pointsOfInterests: [],
-    locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
+    locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
+    cityId: null
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
   const [locationTagSorts, setLocationTagSorts] = useState([]);
+
+  // Location submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    getValues,
+    reset,
+    resetField,
+    control,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(locationSetupScheme),
+    defaultValues: initialFormData
+  });
 
   // location create mutation
   const { mutate: locationCreateMutate } = usePostMutation('/locations', {
@@ -67,28 +92,18 @@ export const LocationSetup = () => {
     refetch: cityRefetch,
     isLoading: cityIsLoading
   } = useGetQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
-    enabled: !!countryId
-  });
+    enabled: !!countryId,
+    select: (res) =>
+      res.map((item) => ({ label: item?.cityName, value: item?.id })),
+    onSuccess: (res) => {
+      if (!state) return;
 
-  // Location submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    getValues,
-    reset,
-    resetField,
-    control,
-    watch,
-    setError,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(locationSetupScheme),
-    defaultValues: initialFormData
+      setValue(
+        'cityId',
+        res?.find((i) => i.value === state?.city.id)
+      );
+    }
   });
-
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
     const formData = new FormData();
 
@@ -135,7 +150,8 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
-      locationContents: filteredLocationContents
+      locationContents: filteredLocationContents,
+      cityId: data?.cityId?.value
     };
 
     const sanitizedJsonObject = removeFilePropertiesFromJSON(filteredObject);
@@ -311,18 +327,17 @@ export const LocationSetup = () => {
     }
   };
 
+  const handleCountryChange = (e, handler) => {
+    setCountryId(e.target.value);
+    setValue('cityId', '');
+    handler(e);
+  };
+
   useEffect(() => {
     if (state) {
       updateHandler(state);
     }
   }, [state, tagIdentifierResponse, countryResponse]);
-
-  useEffect(() => {
-    if (state && watch('cityId')) {
-      setValue('cityId', state?.city?.id);
-      // setValue("countryId", state?.country?.id)
-    }
-  }, [state, cityResponse]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -375,49 +390,30 @@ export const LocationSetup = () => {
                 <div className="card-body">
                   <div className="form-validation">
                     <div className="row">
-                      <div className="col-xl-12">
+                      <div className="col-xl-8">
                         <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="locationName"
-                            className="col-lg-2 col-form-label">
-                            Location Name
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <div className="col-lg-9">
-                            <input
-                              type="text"
-                              className="form-control"
-                              placeholder="Enter location name"
-                              {...register('locationName')}
-                            />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.locationName?.message}
-                              </p>
-                            )}
-                          </div>
+                          
+
+                          <CustomInput
+                            position="3/9"
+                            name="locationName"
+                            control={control}
+                            label="Location Name"
+                            placeholder="Enter location name"
+                            handleChange={handleCountryChange}
+                          />
                         </div>
-                        <div className="col-xl-12">
+                        <div className="col-xl-8">
                           <div className="form-group mb-3 row">
-                            <label
-                              htmlFor="description"
-                              className="col-lg-2 col-form-label">
-                              Description
-                            </label>
-                            <div className="col-lg-9">
-                              <textarea
-                                rows={5}
-                                type="text"
-                                className="form-txtarea form-control"
-                                placeholder="Write Location description here"
-                                {...register('description')}
-                              />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors?.description?.message}
-                                </p>
-                              )}
-                            </div>
+                            <CustomInput
+                              position="3/9"
+                              isMultiline
+                              name="description"
+                              control={control}
+                              label="Description"
+                              placeholder="Write Location description here"
+                              handleChange={handleCountryChange}
+                            />
                           </div>
                         </div>
 
@@ -425,63 +421,37 @@ export const LocationSetup = () => {
                           <div className="row">
                             <div className="col-xl-6">
                               <div className="form-group mb-3 row">
-                                <label
-                                  className="col-lg-4 col-form-label"
-                                  htmlFor="countryId">
-                                  Location Country
-                                  <span className="text-danger ps-1">*</span>
-                                </label>
-                                <div className="col-lg-6">
-                                  <select
-                                    className="form-select"
-                                    {...register('countryId', {
-                                      onChange: (e) => {
-                                        setCountryId(e.target.value);
-                                        setValue('cityId', '');
-                                      }
-                                    })}>
-                                    <option value={''}>--Select--</option>
-                                    {countryResponse?.map((item) => (
-                                      <option key={item.id} value={item.id}>
-                                        {item.name}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  {errors && (
-                                    <p className="text-danger m-0">
-                                      {errors.countryId?.message}
-                                    </p>
-                                  )}
-                                </div>
+                                <CustomSelect
+                                  isRequired
+                                  name="countryId"
+                                  control={control}
+                                  label="Location Country"
+                                  placeholder="Select Country"
+                                  options={countryResponse?.map((item) => ({
+                                    label: item?.name,
+                                    value: item?.id
+                                  }))}
+                                  handleChange={handleCountryChange}
+                                />
                               </div>
                             </div>
-                            <div className="col-xl-6">
+                            <div className="col-xl-5">
                               <div className="form-group mb-3 row">
-                                <label
-                                  className="col-lg-4 col-form-label"
-                                  htmlFor="cityId">
-                                  City
-                                  <span className="text-danger ps-1">*</span>
-                                </label>
-                                <div className="col-lg-6">
-                                  <select
-                                    className="form-select"
-                                    // defaultValue={''}
-                                    {...register('cityId')}>
-                                    <option value="">--Select--</option>
-                                    {cityResponse?.map((item) => (
-                                      <option key={item?.id} value={item?.id}>
-                                        {item?.cityName}
-                                      </option>
-                                    ))}
-                                  </select>
+                                <CustomAdvanceSelect
+                                  isRequired
+                                  control={control}
+                                  name="cityId"
+                                  label="City"
+                                  options={cityResponse}
+                                  placeholder="Select A City"
+                                  // inlineLabel={false}
 
-                                  {errors && (
-                                    <p className="text-danger m-0">
-                                      {errors.cityId?.message}
-                                    </p>
-                                  )}
-                                </div>
+                                  // conditions={{
+                                  //   getOptionLabel: (option) => option?.label,
+                                  //   getOptionValue: (option) => option?.value,
+                                  //   isClearable: true
+                                  // }}
+                                />
                               </div>
                             </div>
                           </div>
