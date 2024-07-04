@@ -61,6 +61,7 @@ const CRMContactInquiry = () => {
       `/api/Report/GetContactInquiry?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
