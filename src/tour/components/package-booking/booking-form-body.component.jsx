@@ -1917,5 +1917,7 @@ function isNumber(value) {
     const parsedValue = Number(value); // Number(number) will return NaN for strings containing characters other than numbers
     return !Number.isNaN(parsedValue); // if it's NaN, then this will return false, otherwise this will return true for true numbers
   }
+
+  return false; // for all other cases like undefined or null etc.
 }
 
