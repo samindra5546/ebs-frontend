@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 // import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -48,6 +48,9 @@ const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
 
 const LedgerReportSummaryPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
+
+  const [totalCr, setTotalCr] = useState(0);
+  const [totalDr, setTotalDr] = useState(0);
 
   const navigate = useNavigate();
   const reportRef = useRef();
@@ -303,7 +306,25 @@ const LedgerReportSummaryPreview = ({ params }) => {
         text: `${item['runningBalance']} ${item['transactionType']}`,
         alignment: 'right'
       }
-    ])
+    ]),
+    [
+      {
+        text: 'Total',
+        alignment: '',
+        bold: true
+      },
+      {
+        text: amountFormatter(totalDr),
+        alignment: 'right',
+        bold: true
+      },
+      {
+        text: amountFormatter(totalCr),
+        alignment: 'right',
+        bold: true
+      },
+      {}
+    ]
   ];
 
   // console.log(tableBody);
@@ -408,7 +429,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={16} />, // Edit icon
+      icon: <FaList color="white" size={14} />, // Edit icon
       handler: (item) => {
         // console.log({ ...item });
         const { firstDay, lastDay } = getFirstAndLastDayOfMonth(
@@ -439,6 +460,27 @@ const LedgerReportSummaryPreview = ({ params }) => {
       tooltip: 'Details'
     }
   ];
+
+  const calculateTotals = (data) => {
+    let totalDr = 0;
+    let totalCr = 0;
+
+    data?.forEach((transaction) => {
+      totalDr += Math.abs(transaction.totalDrAmount);
+      totalCr += Math.abs(transaction.totalCrAmount);
+    });
+
+    return {
+      totalDr,
+      totalCr // Adding '-' to totalCr
+    };
+  };
+
+  useEffect(() => {
+    const { totalDr, totalCr } = calculateTotals(data?.data);
+    setTotalCr(totalCr);
+    setTotalDr(totalDr);
+  }, [data]);
 
   return (
     <div>
@@ -518,7 +560,22 @@ const LedgerReportSummaryPreview = ({ params }) => {
               disablePagination={true}
               size={0}
               actionIcons={actionIcons}
-              isActionSticky></CommonTable>
+              isActionSticky>
+              {dataArr?.length > 0 && (
+                <tr>
+                  <td colSpan={2} className="text-end">
+                    <strong>Total</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>{amountFormatter(totalDr)}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>{amountFormatter(Math.abs(totalCr))}</strong>
+                  </td>
+                </tr>
+              )}
+            </CommonTable>
+
             {/* </div>
 )} */}
           </div>

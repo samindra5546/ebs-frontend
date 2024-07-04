@@ -271,29 +271,19 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <Table responsive className="table-bordered table-container">
               <thead className="thead-primary">
                 <tr>
-                  <th
-                    scope="col"
-                    className="fs-6 fw-normal text-uppercase py-1">
+                  <th scope="col" className="fs-6 fw-normal py-1">
                     Account No
                   </th>
-                  <th
-                    scope="col"
-                    className="fs-6 fw-normal text-uppercase py-1">
+                  <th scope="col" className="fs-6 fw-normal py-1">
                     Account Name
                   </th>
-                  <th
-                    scope="col"
-                    className="fs-6 fw-normal text-uppercase py-1 text-end">
+                  <th scope="col" className="fs-6 fw-normal py-1 text-end">
                     Dr. Amount
                   </th>
-                  <th
-                    scope="col"
-                    className="fs-6 fw-normal text-uppercase py-1 text-end">
+                  <th scope="col" className="fs-6 fw-normal py-1 text-end">
                     Cr. Amount
                   </th>
-                  <th
-                    scope="col"
-                    className="fs-6 fw-normal text-uppercase py-1">
+                  <th scope="col" className="fs-6 fw-normal py-1">
                     Remarks / Note
                   </th>
                 </tr>
@@ -330,9 +320,17 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                 )}
                 <tr>
                   <td colSpan="1"></td>
-                  <td className="text-end">Total Amount :</td>
-                  <td className="text-end">{total ?? 'N/A'}</td>
-                  <td className="text-end">{total ?? 'N/A'}</td>
+                  <td className="text-end">
+                    {' '}
+                    <strong>Total Amount :</strong>
+                  </td>
+                  <td className="text-end">
+                    {' '}
+                    <strong>{total ?? 'N/A'}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong> {total ?? 'N/A'}</strong>
+                  </td>
                 </tr>
               </tbody>
             </Table>
