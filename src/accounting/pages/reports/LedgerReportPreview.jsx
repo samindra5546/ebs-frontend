@@ -380,15 +380,18 @@ const LedgerReportPreview = ({ params }) => {
       {},
       {
         text: 'Total',
-        alignment: ''
+        alignment: '',
+        bold: true
       },
       {
         text: amountFormatter(totalDr),
-        alignment: 'right'
+        alignment: 'right',
+        bold: true
       },
       {
         text: amountFormatter(Math.abs(totalCr)),
-        alignment: 'right'
+        alignment: 'right',
+        bold: true
       },
       {}
     ]
@@ -533,7 +536,7 @@ const LedgerReportPreview = ({ params }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={16} />, // Edit icon
+      icon: <FaList color="white" size={14} />, // Edit icon
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
         setTransactionId(item?.transactionId);
@@ -625,21 +628,21 @@ const LedgerReportPreview = ({ params }) => {
               disablePagination={true}
               size={0}
               actionIcons={actionIcons}
-              isActionSticky
-              summaryRow={
+              isActionSticky>
+              {dataArr?.length > 0 && (
                 <tr>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td>Total</td>
-                  <td className="text-end">{amountFormatter(totalDr)}</td>
+                  <td colSpan={6} className="text-end">
+                    <strong>Total</strong>
+                  </td>
                   <td className="text-end">
-                    {amountFormatter(Math.abs(totalCr))}
+                    <strong>{amountFormatter(totalDr)}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>{amountFormatter(Math.abs(totalCr))}</strong>
                   </td>
                 </tr>
-              }></CommonTable>
+              )}
+            </CommonTable>
           </div>
         </div>
       ) : (
