@@ -380,15 +380,18 @@ const LedgerReportPreview = ({ params }) => {
       {},
       {
         text: 'Total',
-        alignment: ''
+        alignment: '',
+        bold: true,
       },
       {
         text: amountFormatter(totalDr),
-        alignment: 'right'
+        alignment: 'right',
+        bold: true,
       },
       {
         text: amountFormatter(Math.abs(totalCr)),
-        alignment: 'right'
+        alignment: 'right',
+        bold: true,
       },
       {}
     ]
@@ -633,10 +636,14 @@ const LedgerReportPreview = ({ params }) => {
                   <td></td>
                   <td></td>
                   <td></td>
-                  <td>Total</td>
-                  <td className="text-end">{amountFormatter(totalDr)}</td>
+                  <td>
+                    <strong>Total</strong>
+                  </td>
                   <td className="text-end">
-                    {amountFormatter(Math.abs(totalCr))}
+                    <strong>{amountFormatter(totalDr)}</strong>
+                  </td>
+                  <td className="text-end">
+                    <strong>{amountFormatter(Math.abs(totalCr))}</strong>
                   </td>
                 </tr>
               }></CommonTable>
