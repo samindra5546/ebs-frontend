@@ -801,24 +801,6 @@ export const BookingFormBody = ({
     }
   }, [bookingDate, journeyDate]);
 
-  console.log(
-    'after discount ' +
-      isNumber(nonInputPaymentValues.totalPackageSalesPriceAfterDiscount)
-  );
-  console.log('packageCostPrice ' + isNumber(packageCostPrice));
-  console.log(
-    'grossMargin amount ' +
-      Number(
-        numberFormat(
-          nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
-            packageCostPrice,
-          {
-            method: 'NA'
-          }
-        )
-      )
-  );
-
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
