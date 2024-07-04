@@ -1784,6 +1784,19 @@ export const BookingFormBody = ({
                     // register={register}
                     // errors={errors}
                   />
+
+                  {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
+                    0 && (
+                    <div
+                      style={{
+                        textAlign: 'right',
+                        fontSize: '0.815rem'
+                      }}
+                      className="text-warning mt-3">
+                      <i className="fa-solid fa-circle-info"></i> Total Package
+                      Sales Price after discount is negative
+                    </div>
+                  )}
                 </div>
 
                 <hr className="w-100" />
@@ -1832,15 +1845,24 @@ export const BookingFormBody = ({
                     // errors={errors}
                   />
 
-                  {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
-                    0 && (
-                    <div
-                      style={{ textAlign: 'right' }}
-                      className="text-warning mt-3">
-                      <i className="fa-solid fa-circle-info"></i> Total Package
-                      Sales Price after discount is negative
-                    </div>
-                  )}
+                  {isNumber(
+                    nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                  ) &&
+                    isNumber(packageCostPrice) &&
+                    Number(
+                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
+                        packageCostPrice
+                    ) < 0 && (
+                      <div
+                        style={{
+                          textAlign: 'right',
+                          fontSize: '0.815rem'
+                        }}
+                        className="text-warning mt-3">
+                        <i className="fa-solid fa-circle-info"></i> Gross margin
+                        is negative
+                      </div>
+                    )}
                 </div>
 
                 <div className="col-12 mt-3">
