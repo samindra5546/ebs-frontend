@@ -53,7 +53,8 @@ const FilterFormBuilderWithExport = ({
 
   const onFormReset = () => {
     reset({ ...defaultValues });
-    setQueryFilters('');
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
   };
 
   useEffect(() => {
