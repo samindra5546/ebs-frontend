@@ -1,31 +1,32 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import FlightArrowIcon from '../../../../../../images/report/flight_arrow_v2.png';
+import flyPlaneIcon from '../../../../../../images/invoice/flyPlane.svg';
 import { invoiceDateFormatter } from '../../../../../../utilities/dateFormatter';
 
 const FlightItinenary = ({
   flightList = [],
   segmentName = '',
-  segmentRoute = '',
+  departureAirportCode = '',
+  arrivalAirportCode = '',
   segmentDuration = ''
 }) => {
-  const [fromAirport, toAirport] = segmentRoute.split('-');
-
   return (
     <div className="invoice-secondary-table-container table-first-cell-dashed-border">
       <Table>
         <thead>
           <tr>
             <th>
-              <p className="fw-bold">{segmentName}</p>
+              <p className="font-w600">{segmentName}</p>
             </th>
             <th>
-              <p className="fw-bold">
-                {fromAirport} &#8640; {toAirport}
+              <p className="font-w600">
+                {departureAirportCode} &#8640; {arrivalAirportCode}
               </p>
             </th>
             <th colSpan={2}>
-              <p className="text-end">Total Journey Time: {segmentDuration}</p>
+              <p className="text-end fw-normal">
+                Total Journey Time: {segmentDuration}
+              </p>
             </th>
           </tr>
         </thead>
@@ -42,7 +43,7 @@ const FlightItinenary = ({
                         crossOrigin="anonymous"
                       />
                     </div>
-                    <h5 className="fw-bold lh-sm m-0">
+                    <h5 className="fw-semibold lh-sm m-0">
                       {flightData?.airlineCode}-{flightData?.flightNumber}
                     </h5>
                     <h6>{flightData?.airlineModel}</h6>
@@ -53,11 +54,9 @@ const FlightItinenary = ({
                     <p>
                       <small>{flightData?.originCity}</small>
                     </p>
-                    <p className="text-wrap lh-sm">
-                      <strong>
-                        {flightData?.originAirportCode}-{' '}
-                        {flightData?.originAirportName}
-                      </strong>
+                    <p className="text-wrap text-break lh-sm font-w600">
+                      {flightData?.originAirportCode}-{' '}
+                      {flightData?.originAirportName}
                     </p>
                     <p className="lh-sm mt-2">
                       <small>
@@ -75,7 +74,7 @@ const FlightItinenary = ({
                 <td>
                   <div className="d-flex flex-column align-items-center justify-content-center">
                     <div className="flight-arrow-icon">
-                      <img src={FlightArrowIcon} alt="" />
+                      <img src={flyPlaneIcon} alt="fly-icon" />
                     </div>
                     <p>
                       {flightData?.cabinClass} ({flightData?.bookingClass})
@@ -87,11 +86,9 @@ const FlightItinenary = ({
                     <p>
                       <small>{flightData?.destinationCity}</small>
                     </p>
-                    <p className="text-wrap lh-sm">
-                      <strong>
-                        {flightData?.destinationAirportCode}-{' '}
-                        {flightData?.destinationAirportName}
-                      </strong>
+                    <p className="text-wrap text-break lh-sm font-w600">
+                      {flightData?.destinationAirportCode}-{' '}
+                      {flightData?.destinationAirportName}
                     </p>
                     <p className="lh-sm mt-2">
                       <small>

@@ -75,7 +75,7 @@ const FlightDetailsForm = ({ control = {} }) => {
       }
     },
     {
-      name: 'depatureDate',
+      name: 'departureDate',
       controller: DatePickerController,
       props: {
         min: new Date()
