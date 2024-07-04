@@ -75,27 +75,27 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         {/* Flight Itinenary */}
         <div className="break-avoid">
           <SectionHeader headerText="Itinenary" />
-          {/* Departing */}
-          {!!ticketData?.itinerary?.depatureAirportCode && (
-            <FlightItinenary
-              segmentName="Departing"
-              segmentRoute={ticketData?.itinerary?.depatureAirportCode}
-              segmentDuration={ticketData?.itinerary?.depatureTravelTime}
-              flightList={ticketData?.itinerary?.depatureSegments}
-            />
-          )}
+        </div>
 
-          {/* Returning */}
-          {!!ticketData?.itinerary?.returnAirportCode && (
-            <div className="mt-4">
-              <FlightItinenary
-                segmentName="Returning"
-                segmentRoute={ticketData?.itinerary?.returnAirportCode}
-                segmentDuration={ticketData?.itinerary?.returnTravelTime}
-                flightList={ticketData?.itinerary?.returnSegments}
-              />
-            </div>
-          )}
+        <div className="break-avoid">
+          {ticketData?.itineraries?.map((item, idx) => {
+            return (
+              !!item?.itinerarySegmentName &&
+              !!item?.itinerarySegments?.length && (
+                <div
+                  key={item?.itinerarySegmentName}
+                  className={idx !== 0 ? 'mt-4' : ''}>
+                  <FlightItinenary
+                    segmentName={item?.itinerarySegmentName}
+                    departureAirportCode={item?.departureAirportCode}
+                    arrivalAirportCode={item?.arrivalAirportCode}
+                    segmentDuration={item?.totalTravelTime}
+                    flightList={item?.itinerarySegments}
+                  />
+                </div>
+              )
+            );
+          })}
         </div>
 
         {/* Baggage Allowence */}

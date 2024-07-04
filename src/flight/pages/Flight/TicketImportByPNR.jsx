@@ -136,7 +136,7 @@ const TicketImportByPNR = () => {
                 return `${value}` !== `${ctx.parent.originAirportId}`;
               }
             }),
-          depatureDate: validateDate()
+          departureDate: validateDate()
             .required('Departure Date is required')
             .min(
               getCurrentUTCMinDate(),
@@ -145,7 +145,7 @@ const TicketImportByPNR = () => {
           arivalDate: validateDate()
             .required('Arrival Date is required')
             .min(
-              yup.ref('depatureDate'),
+              yup.ref('departureDate'),
               'Arrival date must be greater than departure date'
             ),
           airlineId: yup

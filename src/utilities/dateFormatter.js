@@ -32,13 +32,13 @@ export const prettyDateTime = (date, descriptive = false, withDay = false) => {
 // for invoice
 export const invoiceDateFormatter = (date, isHeader = true) => {
   if (!date) return '';
+  const momentDate = moment(date?.slice(0, 19));
 
   if (isHeader) {
-    const momentDate = moment(date?.slice(0, 19));
     return momentDate.format('DD-MM-YYYY, ddd');
   }
 
-  return moment().format('hh:mm, DD MMM YYYY');
+  return momentDate.format('hh:mm, DD MMM YYYY');
 };
 
 export const getCurrentDateTime = () => {
