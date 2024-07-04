@@ -381,17 +381,17 @@ const LedgerReportPreview = ({ params }) => {
       {
         text: 'Total',
         alignment: '',
-        bold: true,
+        bold: true
       },
       {
         text: amountFormatter(totalDr),
         alignment: 'right',
-        bold: true,
+        bold: true
       },
       {
         text: amountFormatter(Math.abs(totalCr)),
         alignment: 'right',
-        bold: true,
+        bold: true
       },
       {}
     ]
@@ -628,15 +628,10 @@ const LedgerReportPreview = ({ params }) => {
               disablePagination={true}
               size={0}
               actionIcons={actionIcons}
-              isActionSticky
-              summaryRow={
+              isActionSticky>
+              {dataArr?.length > 0 && (
                 <tr>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                  <td>
+                  <td colSpan={6} className="text-end">
                     <strong>Total</strong>
                   </td>
                   <td className="text-end">
@@ -646,7 +641,8 @@ const LedgerReportPreview = ({ params }) => {
                     <strong>{amountFormatter(Math.abs(totalCr))}</strong>
                   </td>
                 </tr>
-              }></CommonTable>
+              )}
+            </CommonTable>
           </div>
         </div>
       ) : (
