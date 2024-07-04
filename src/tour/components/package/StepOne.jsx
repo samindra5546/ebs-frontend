@@ -8,7 +8,7 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import FormLabel from '../common/FormLabel';
+import FormLabel from '../../../shared/components/FormLabel';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
@@ -153,7 +153,7 @@ const StepOne = ({
   };
   return (
     <div>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
             <div className="form-group">
@@ -175,35 +175,7 @@ const StepOne = ({
                 ]}
                 defaultValue={stepOneData?.isHajjUmrahPackage}
               />
-              {/* <FormLabel title="Hajj/Umrah" />
-              <div className="form-check form-switch mb-1">
-                <Controller
-                  name="isHajjUmrahPackage"
-                  control={control}
-                  defaultValue={stepOneData?.isHajjUmrahPackage}
-                  render={({ field }) => (
-                    <>
-                      <input
-                        {...field}
-                        onChange={(e) =>
-                          handleIsHajjUmrahToggle(e, field.onChange)
-                        }
-                        style={{ marginLeft: '-20px' }}
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="isHajjUmrahPackage"
-                        defaultChecked={stepOneData?.isHajjUmrahPackage}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.isHajjUmrahPackage?.message}
-                        </p>
-                      )}
-                    </>
-                  )}
-                />
-              </div> */}
+              
             </div>
           </AppCardHeader>
 

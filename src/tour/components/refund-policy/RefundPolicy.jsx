@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
@@ -258,20 +259,13 @@ export const RefundPolicy = () => {
 
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
+                <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-policy-name">
-                          Refund Policy Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel title="Refund Policy Name" />
+                        </div>
                         <div className="col-lg-6">
                           <input
                             type="text"
@@ -289,11 +283,10 @@ export const RefundPolicy = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="description">
-                          Description
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel title="Description" />
+                        </div>
+
                         <div className="col-lg-6">
                           <MyJoditEditor
                             id="description"
@@ -308,11 +301,10 @@ export const RefundPolicy = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="status">
-                          Status
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel title="Status" />
+                        </div>
+
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
                             <input
@@ -403,4 +395,3 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
-

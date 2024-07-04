@@ -3,7 +3,7 @@ import React from 'react';
 const FormLabel = ({ title = '', id, required = false, xl = false }) => {
   return (
     <label
-      className={`form-label fw-bold text-dark ${xl ? '' : 'fs-5'} mb-0 pe-none`}
+      className={`col-form-label   ${xl ? '' : 'fs-5'} mb-0 pe-none`}
       htmlFor={id}
       style={{ fontSize: 19 }}>
       {title}
