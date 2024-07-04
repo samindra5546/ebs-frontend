@@ -17,21 +17,21 @@ export default function OrderDetailsForGroupFare({ orderDetailsData = {} }) {
       <Table>
         <thead>
           <tr>
-            <th className="fw-bold">Product/ Services</th>
+            <th className="font-w600">Product/ Services</th>
             <th></th>
-            <th className="fw-bold">Order Summery</th>
-            <th className="text-end pe-5 fw-bold">Amount (BDT)</th>
+            <th className="font-w600">Order Summery</th>
+            <th className="text-end pe-5 font-w600">Amount (BDT)</th>
           </tr>
         </thead>
 
         <tbody>
           <tr>
             <td className="pb-0">
-              <p className="fw-bold">Group Fare</p>
+              <p className="font-w600">Group Fare</p>
             </td>
             <td></td>
             <td></td>
-            <td className="fw-bold text-end pe-5 pb-0">
+            <td className="font-w600 text-end pe-5 pb-0">
               {totalSellingPrice?.toLocaleString('en-IN')}
             </td>
           </tr>
@@ -51,10 +51,10 @@ export default function OrderDetailsForGroupFare({ orderDetailsData = {} }) {
             <td></td>
             <td></td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell ps-1">Grand Total</p>
+              <p className="font-w600 colored-cell ps-1">Grand Total</p>
             </td>
             <td className="text-end ps-0 pe-4">
-              <p className="fw-bold colored-cell pe-4">
+              <p className="font-w600 colored-cell pe-4">
                 {netInvoiceAmount?.toLocaleString('en-IN')}
               </p>
             </td>
@@ -62,7 +62,7 @@ export default function OrderDetailsForGroupFare({ orderDetailsData = {} }) {
 
           <tr>
             <td className="py-0">
-              <p className="fw-bold">Form of Payment</p>
+              <p className="font-w600">Form of Payment</p>
             </td>
             <td
               className={
@@ -84,10 +84,10 @@ export default function OrderDetailsForGroupFare({ orderDetailsData = {} }) {
             <td></td>
             <td></td>
             <td className="pe-0 pt-0">
-              <p className="fw-bold ps-1">Total Due Amount</p>
+              <p className="font-w600 ps-1">Total Due Amount</p>
             </td>
             <td className="text-end ps-0 pe-4 pt-0">
-              <p className="fw-bold pe-4">
+              <p className="font-w600 pe-4">
                 {totalDueAmount?.toLocaleString('en-IN')}
               </p>
             </td>

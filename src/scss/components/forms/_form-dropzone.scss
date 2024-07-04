@@ -1,6 +1,6 @@
 .dropzone {
+  @include colorWithOpacity(border, 2px dashed, $primary, .69);
   position: relative;
-  border: 2px dashed #9568ffb0 !important;
   min-height: 80px;
   border-radius: 0.625rem;
   background: repeating-linear-gradient(
@@ -95,7 +95,7 @@
       transition: all 0.15s ease-in;
 
       :hover {
-        background-color: #eb5757;
+        background-color: var(--danger);
         border-radius: 50px;
         color: white;
         transition: all 0.15s ease-in;
