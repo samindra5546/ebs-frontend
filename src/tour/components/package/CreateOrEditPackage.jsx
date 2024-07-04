@@ -263,6 +263,7 @@ const CreateOrEditPackage = () => {
     if (packageId) {
       refetch();
     }
+    scrollToForm();
   };
 
   const nextStep = () => {
