@@ -43,8 +43,8 @@ const BankAccountList = () => {
   };
 
   useEffect(() => {
-    setSearchValues({ ...externalFilter });
-    setSearchLayout(true);
+    setSearchValues(externalFilter ? { ...externalFilter } : {});
+    setSearchLayout(externalFilter ? true : false);
   }, [externalFilter]);
 
   const handleAddBtn = () => {
@@ -179,6 +179,7 @@ const BankAccountList = () => {
               handleExport={handleExport}
               enableExport
               excelIsLoading={excelLoading}
+              refetch={refetch}
             />
 
             {/*...................... Filter Component  ......................*/}
