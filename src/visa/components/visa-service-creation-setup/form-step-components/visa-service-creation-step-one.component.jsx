@@ -117,7 +117,7 @@ export const VisaServiceCreationStepOne = ({
     refetch: countryRefetch
   } = useGetQuery(
     [`country-name + ${countryId}`],
-    `countryWiseVisaService/visaCountry/dropDown`,
+    `/visaInquiries/active/countryNames/DropDown`,
     {
       onSuccess: (res) => {
         if (!state) return;

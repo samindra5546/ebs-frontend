@@ -355,7 +355,7 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-              <div className="col-lg-6 mt-4">
+              <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <FormLabel title="Suitable Customer Number" />
                   <div className="row">

@@ -1,9 +1,9 @@
 import Swal from 'sweetalert2';
 
-const defaultConfirmation = () => {
+const defaultConfirmation = ({ text }) => {
   return Swal.fire({
     title: 'Are you sure?',
-    text: 'This will change the value',
+    text: text || 'This will change the value',
     icon: 'question',
     showCancelButton: true,
     confirmButtonColor: '#9568FF',
