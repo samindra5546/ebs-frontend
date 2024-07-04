@@ -2,9 +2,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { Fragment } from 'react';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import {
+  CustomDatePicker,
   CustomImageUpload,
   CustomInput,
   CustomSelect

@@ -76,7 +76,6 @@ const LocationListComponent = () => {
       <PageTitle
         activeMenu={'Location List'}
         motherMenu="Location"
-        pageContent={'Location List : Location'}
       />
 
       <CreateOrBackToList path="/location-list/create" type={'create'} refetch={refetch} />

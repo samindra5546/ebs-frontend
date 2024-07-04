@@ -175,7 +175,6 @@ export const ChildPolicySetup = () => {
       <PageTitle
         activeMenu="Child Policy Setup"
         motherMenu="Child Policy / Child Policy List"
-        pageContent="Child Policy"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1 mb-2">

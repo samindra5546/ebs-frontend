@@ -36,7 +36,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         })
         .test(
           'imageDimensions',
-          'Image width must be at least 1920px',
+          'Image width must be at least 1024px',
           async (file) => {
             if (!file) return true; // If no file is provided, don't perform the validation.
             if (typeof file === 'string') return true;
@@ -47,7 +47,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 if (!img.width) resolve(false); // Ensure that the width and height properties exist.
 
                 // Define your criteria for width and height here.
-                const width = 1920;
+                const width = 1024;
 
                 resolve(img.width >= width);
               };
@@ -83,7 +83,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         })
         .test(
           'imageDimensions',
-          'Image width must be at least 1920px',
+          'Image width must be at least 1024px',
           async (file) => {
             if (!file) return true; // If no file is provided, don't perform the validation.
             if (typeof file === 'string') return true;
@@ -94,7 +94,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 if (!img.width) resolve(false); // Ensure that the width and height properties exist.
 
                 // Define your criteria for width and height here.
-                const width = 1920;
+                const width = 1024;
 
                 resolve(img.width >= width);
               };
@@ -440,7 +440,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
-                    lengthInfo={`Min width 1920px`}
+                    lengthInfo={`Min width 1024px`}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
                     registerName={'bannerFile'}

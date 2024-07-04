@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import FileSaver from 'file-saver';
-import { useContext } from 'react';
-import { ModuleContext } from '../contexts/ModuleContext';
+import { useApiContext } from '../contexts/ApiClientContext';
 import MutationToaster from './MutationToaster';
 
 const queryDefault = {
@@ -59,14 +58,13 @@ export const useGetQuery = (
   options = {},
   queryParam = {}
 ) => {
-  const ctx = useContext(ModuleContext);
-  // if (!ctx.baseURL || !ctx.server) return queryDefault;
+  const backend = useApiContext();
   return useQuery(
     Array.isArray(queryKey)
-      ? [...queryKey, apiEndPoint, ctx?.baseURL]
-      : [queryKey, apiEndPoint, ctx?.baseURL],
+      ? [...queryKey, apiEndPoint]
+      : [queryKey, apiEndPoint],
     async () => {
-      const { data = {} } = await ctx.server.get(apiEndPoint, {
+      const { data = {} } = await backend.axiosInstance.get(apiEndPoint, {
         params: queryParam
       });
       return data;
@@ -79,13 +77,15 @@ export const useGetQuery = (
 };
 
 export const usePostMutation = (apiEndPoint, options = {}, config) => {
-  const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+  const backend = useApiContext();
+
   return useMutation(
     (payload) => {
       return options?.isDisableToaster
-        ? ctx.server.post(apiEndPoint, payload, config)
-        : MutationToaster(ctx.server.post(apiEndPoint, payload, config));
+        ? backend.axiosInstance.post(apiEndPoint, payload, config)
+        : MutationToaster(
+            backend.axiosInstance.post(apiEndPoint, payload, config)
+          );
     },
     {
       ...options
@@ -94,19 +94,18 @@ export const usePostMutation = (apiEndPoint, options = {}, config) => {
 };
 
 export const usePutMutation = (apiEndPoint, options, config) => {
-  const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+  const backend = useApiContext();
 
   return useMutation(
     ({ id, ...rest }) => {
       return options?.isDisableToaster
-        ? ctx.server.put(
+        ? backend.axiosInstance.put(
             id ? `${apiEndPoint}/${id}` : apiEndPoint,
             rest,
             config
           )
         : MutationToaster(
-            ctx.server.put(
+            backend.axiosInstance.put(
               id ? `${apiEndPoint}/${id}` : apiEndPoint,
               rest,
               config
@@ -118,25 +117,25 @@ export const usePutMutation = (apiEndPoint, options, config) => {
 };
 
 export const usePutFormData = ({ apiEndPoint, options, config }) => {
-  const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+  const backend = useApiContext();
 
   return useMutation(
     (payload) => {
-      return MutationToaster(ctx.server.put(apiEndPoint, payload, config));
+      return MutationToaster(
+        backend.axiosInstance.put(apiEndPoint, payload, config)
+      );
     },
     { ...options }
   );
 };
 
 export const usePatchMutation = (apiEndPoint, options, ...config) => {
-  const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+  const backend = useApiContext();
 
   return useMutation(
     ({ id, ...payload }) =>
       MutationToaster(
-        ctx.server.patch(
+        backend.axiosInstance.patch(
           id ? `${apiEndPoint}/${id}` : apiEndPoint,
           payload,
           config
@@ -147,11 +146,10 @@ export const usePatchMutation = (apiEndPoint, options, ...config) => {
 };
 
 export const useDeleteMutation = (apiEndPoint, options, config = {}) => {
-  const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+  const backend = useApiContext();
 
   return useMutation(
-    (id) => ctx.server.delete(`${apiEndPoint}/${id}`, config),
+    (id) => backend.axiosInstance.delete(`${apiEndPoint}/${id}`, config),
     {
       ...options
     }
@@ -159,12 +157,11 @@ export const useDeleteMutation = (apiEndPoint, options, config = {}) => {
 };
 
 export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
-  const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+  const backend = useApiContext();
 
   return useMutation(
     (payload) =>
-      ctx.server.post(apiEndPoint, payload, {
+      backend.axiosInstance.post(apiEndPoint, payload, {
         ...config,
         responseType: 'blob'
       }),

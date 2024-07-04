@@ -1,13 +1,13 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   DeleteAction,
   EditAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
-import { useGetQuery } from '../../../shared/api/Mutations';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const PackageTagListComponent = () => {
@@ -108,11 +108,7 @@ const PackageTagListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={'Package Tag List'}
-        motherMenu="Policy"
-        pageContent={'Package Tag List : Package Tag'}
-      />
+      <PageTitle activeMenu="Package Tag List" motherMenu="Package Tag" />
 
       <div className="d-flex justify-content-end mb-4">
         <button

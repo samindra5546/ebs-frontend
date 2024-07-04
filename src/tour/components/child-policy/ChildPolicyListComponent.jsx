@@ -70,7 +70,6 @@ const ChildPolicyListComponent = () => {
       <PageTitle
         activeMenu={'Child Policy List'}
         motherMenu="Child Policy"
-        pageContent={'Child Policy List : Child Policy'}
       />
 
       <div className="mb-4">
