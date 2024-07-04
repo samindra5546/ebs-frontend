@@ -536,7 +536,7 @@ const LedgerReportPreview = ({ params }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={16} />, // Edit icon
+      icon: <FaList color="white" size={14} />, // Edit icon
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
         setTransactionId(item?.transactionId);
