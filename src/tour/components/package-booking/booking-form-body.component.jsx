@@ -12,7 +12,6 @@ import { CustomDatePicker } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { numberFormat } from '../../../shared/utils/numberFormat';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   BOOKED_PACKAGES_LIST,
   PACKAGE_BOOKING
@@ -69,7 +68,8 @@ export const BookingFormBody = ({
     trigger
   } = useHookForm({
     schema: getPackageBookingFormSchema(),
-    defaultValues: packageBookingFormDefaultValues
+    defaultValues: packageBookingFormDefaultValues,
+    context: { bookingNumber: fetchedFormData?.bookingNumber }
   });
 
   const nonInputVariablesInitial = {
@@ -801,9 +801,6 @@ export const BookingFormBody = ({
     }
   }, [bookingDate, journeyDate]);
 
-  console.log(nonInputPaymentValues.totalPackageSalesPriceAfterDiscount);
-  console.log(packageCostPrice);
-
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -1057,7 +1054,6 @@ export const BookingFormBody = ({
                       isRequired
                       name="journeyDate"
                       label="Journey Date"
-                      min={dateFormatter(new Date())}
                       hideLabel
                       control={control}
                     />
