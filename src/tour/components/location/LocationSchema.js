@@ -22,7 +22,10 @@ const locationContentSchema = yup.object().shape({
 });
 
 const pointOfInterestSchema = yup.object({
-  poiName: yup.string().required('Name Required'),
+  poiName: yup
+    .string()
+    .max(255, 'Point of interest name should not exceed 255 character')
+    .required('Name Required'),
   description: yup.string().nullable(),
   isActive: yup.boolean(),
   pointsOfInterestContents: yup.array().of(

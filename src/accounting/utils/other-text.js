@@ -5,10 +5,14 @@ export const INVALID_TRANSACTION_NUMBER_TEXT =
   'Transaction Number is not valid.';
 
 const amountFormatter = (amt) => {
+  let formattedAmt = parseFloat(amt?.toFixed(2));
+
   return new Intl.NumberFormat('en-IN', {
     style: 'decimal',
-    currency: 'BDT'
-  }).format(amt);
+    currency: 'BDT',
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+  }).format(formattedAmt);
 };
 
 export default amountFormatter;

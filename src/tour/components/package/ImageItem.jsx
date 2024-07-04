@@ -1,8 +1,8 @@
-import FormLabel from '../common/FormLabel';
 import React from 'react';
 import { Controller } from 'react-hook-form';
-import PackageTourImageDropzone from './PackageTourImageDropzone';
+import FormLabel from '../../../shared/components/FormLabel';
 import { CustomSelect } from '../../../shared/hook-form-components';
+import PackageTourImageDropzone from './PackageTourImageDropzone';
 
 export const ImageItem = ({
   name,
@@ -125,4 +125,3 @@ export const ImageItem = ({
     </div>
   );
 };
-

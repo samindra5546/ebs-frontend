@@ -80,6 +80,23 @@ const GreetingsInquiryRequestResponse = () => {
               value[0] !== INQUIRY_DECLINED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
+                    .test(
+                      'journeyDate',
+                      'Next reminder date cannot exceed Journey Date',
+                      function (val) {
+                        const nextDate = new Date(
+                          val.getTime() + val.getTimezoneOffset() * 60000
+                        );
+                        const journeyDate = moment(flightFormDate)
+                          .subtract(1, 'days')
+                          .endOf('day')
+                          .toDate();
+
+                        return (
+                          !journeyDate || moment(nextDate).isBefore(journeyDate)
+                        );
+                      }
+                    )
                     .min(
                       getCurrentUTCMinDate(),
                       'Must be greater than current date time'

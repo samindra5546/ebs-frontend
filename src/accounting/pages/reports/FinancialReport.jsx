@@ -157,6 +157,19 @@ const fields = [
         label: 'Transaction Date'
       }
     ]
+  },
+  {
+    id: 6,
+    name: 'dateRange',
+    title: 'Date',
+    options: [
+      {
+        label: 'As On Date',
+        name: 'toDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      }
+    ]
   }
 ];
 export default FinancialReport;

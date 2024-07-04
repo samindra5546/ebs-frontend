@@ -12,7 +12,6 @@ import { CustomDatePicker } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { numberFormat } from '../../../shared/utils/numberFormat';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   BOOKED_PACKAGES_LIST,
   PACKAGE_BOOKING
@@ -69,7 +68,8 @@ export const BookingFormBody = ({
     trigger
   } = useHookForm({
     schema: getPackageBookingFormSchema(),
-    defaultValues: packageBookingFormDefaultValues
+    defaultValues: packageBookingFormDefaultValues,
+    context: { bookingNumber: fetchedFormData?.bookingNumber }
   });
 
   const nonInputVariablesInitial = {
@@ -1054,7 +1054,6 @@ export const BookingFormBody = ({
                       isRequired
                       name="journeyDate"
                       label="Journey Date"
-                      min={dateFormatter(new Date())}
                       hideLabel
                       control={control}
                     />
@@ -1785,6 +1784,19 @@ export const BookingFormBody = ({
                     // register={register}
                     // errors={errors}
                   />
+
+                  {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
+                    0 && (
+                    <div
+                      style={{
+                        textAlign: 'right',
+                        fontSize: '0.815rem'
+                      }}
+                      className="text-warning mt-3">
+                      <i className="fa-solid fa-circle-info"></i> Total Package
+                      Sales Price after discount is negative
+                    </div>
+                  )}
                 </div>
 
                 <hr className="w-100" />
@@ -1815,27 +1827,42 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     // name="totalDue"
                     label="Gross Margin :"
-                    value={numberFormat(
-                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
-                        packageCostPrice,
-                      {
-                        method: 'NA'
-                      }
-                    )}
+                    value={
+                      isNumber(
+                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      ) && isNumber(packageCostPrice)
+                        ? numberFormat(
+                            nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
+                              packageCostPrice,
+                            {
+                              method: 'NA'
+                            }
+                          )
+                        : ''
+                    }
                     currency="BDT"
                     // register={register}
                     // errors={errors}
                   />
 
-                  {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
-                    0 && (
-                    <div
-                      style={{ textAlign: 'right' }}
-                      className="text-warning mt-3">
-                      <i className="fa-solid fa-circle-info"></i> Total Package
-                      Sales Price after discount is negative
-                    </div>
-                  )}
+                  {isNumber(
+                    nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                  ) &&
+                    isNumber(packageCostPrice) &&
+                    Number(
+                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
+                        packageCostPrice
+                    ) < 0 && (
+                      <div
+                        style={{
+                          textAlign: 'right',
+                          fontSize: '0.815rem'
+                        }}
+                        className="text-warning mt-3">
+                        <i className="fa-solid fa-circle-info"></i> Gross margin
+                        is negative
+                      </div>
+                    )}
                 </div>
 
                 <div className="col-12 mt-3">
@@ -1890,4 +1917,25 @@ export const BookingFormBody = ({
     </form>
   );
 };
+
+/**
+ * This function checks if a supplied value is truly a number or not
+ * @param {(Number | String)} number - a value, can be in Number or String data type
+ * @returns {Boolean} - true for a number, false for a non-number
+ */
+function isNumber(value) {
+  if (typeof value === 'number') {
+    return !Number.isNaN(value); // if it's a valid number, then this will return true
+  }
+
+  if (typeof value === 'string') {
+    if (value === '') {
+      return false;
+    }
+    const parsedValue = Number(value); // Number(number) will return NaN for strings containing characters other than numbers
+    return !Number.isNaN(parsedValue); // if it's NaN, then this will return false, otherwise this will return true for true numbers
+  }
+
+  return false; // for all other cases like undefined or null etc.
+}
 

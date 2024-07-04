@@ -109,7 +109,23 @@ const HotDealsTable = ({
           <span>Not Available</span>
         )
     },
-
+    {
+      headerName: 'Exteral Link',
+      field: 'externalLink',
+      renderCell: ({ value }) =>
+        value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
     {
       field: 'isTrending',
       headerName: 'Is Trending',

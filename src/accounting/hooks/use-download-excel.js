@@ -17,7 +17,7 @@ const useExcelDownload = () => {
           responseType: 'blob' // Specify responseType as 'blob' to receive binary data
         }
       );
-      console.log('Response', response);
+      // console.log('Response', response);
       //check response
       if (response.status !== 200) {
         throw new Error('Failed to fetch data');

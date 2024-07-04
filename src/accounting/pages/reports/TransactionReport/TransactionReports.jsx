@@ -117,8 +117,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               [
                 { text: 'Total Amount: ', style: 'number', colSpan: 2 },
                 {},
-                { text: master?.total ?? '', style: 'number' },
-                { text: master?.total ?? '', style: 'number' },
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
                 ''
               ]
             ],

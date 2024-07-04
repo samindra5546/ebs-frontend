@@ -44,7 +44,7 @@ const TransactionReportsTable = ({
       },
       {
         header: 'Value Date',
-        accessorKey: 'transDate',
+        accessorKey: 'clearingDate',
         cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true
       },

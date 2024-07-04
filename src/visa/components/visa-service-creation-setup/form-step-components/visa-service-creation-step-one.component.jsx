@@ -3,6 +3,7 @@ import { Button } from 'react-bootstrap';
 import { useWatch } from 'react-hook-form';
 import { useGetQuery } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
+import FormLabel from '../../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
   CustomAmountInput,
@@ -116,7 +117,7 @@ export const VisaServiceCreationStepOne = ({
     refetch: countryRefetch
   } = useGetQuery(
     [`country-name + ${countryId}`],
-    `countryWiseVisaService/visaCountry/dropDown`,
+    `/visaInquiries/active/countryNames/DropDown`,
     {
       onSuccess: (res) => {
         if (!state) return;
@@ -363,12 +364,9 @@ export const VisaServiceCreationStepOne = ({
               </div>
               <div className="col-xl-6">
                 <div className="text-nowrap d-flex gap-2 align-items-center">
-                  <label
-                    role="button"
-                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold pe-none"
-                    htmlFor="isActive">
-                    Status
-                  </label>
+                  <div className="col-lg-4">
+                    <FormLabel title="Status" />
+                  </div>
                   <div className="col-lg-6 form-check form-switch">
                     <input
                       defaultChecked={
