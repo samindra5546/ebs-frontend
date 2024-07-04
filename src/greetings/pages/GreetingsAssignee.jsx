@@ -44,7 +44,12 @@ const GreetingsAssignee = () => {
           return true;
         }),
       designation: yup.string().required('Designation is required'),
-      organization: yup.string().required('Organization is required')
+      organization: yup.string().required('Organization is required'),
+      remarks: yup
+        .string()
+        .notRequired()
+        .max(200, 'Remarks should not exceed 200 characters'),
+      isActive: yup.bool().required('Status is required')
     })
     .required();
 
