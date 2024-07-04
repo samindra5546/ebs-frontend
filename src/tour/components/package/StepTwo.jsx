@@ -4,9 +4,12 @@ import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
+import {
+  CustomEditor,
+  CustomInput
+} from '../../../shared/hook-form-components';
 import { configs } from '../../tour-configs/config';
-import FormLabel from '../common/FormLabel';
-import { CustomEditor, CustomInput } from '../hook-form-components';
 
 const StepTwo = ({
   nextStep,
@@ -262,7 +265,7 @@ const StepTwo = ({
                   <FormLabel title="Number of Customer (Adult)" required />
                   <div className="row ">
                     <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span className="mt-4 fw-bold text-dark">Min</span>
+                      <span>Min</span>
                       <CustomInput
                         defaultValue={formData?.adultMin}
                         placeholder="Min"
@@ -274,7 +277,7 @@ const StepTwo = ({
                     </div>
 
                     <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span className="mt-4 fw-bold text-dark">Max</span>
+                      <span>Max</span>
                       <CustomInput
                         defaultValue={formData?.adultMax}
                         placeholder="Max"
@@ -293,7 +296,7 @@ const StepTwo = ({
                   <FormLabel title="Number of Customer (Child)" required />
                   <div className="row">
                     <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span className="mt-4 fw-bold text-dark">Min</span>
+                      <span>Min</span>
                       <CustomInput
                         defaultValue={formData?.childMin}
                         placeholder="Min"
@@ -305,7 +308,7 @@ const StepTwo = ({
                     </div>
 
                     <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span className="mt-4 fw-bold text-dark">Max</span>
+                      <span>Max</span>
 
                       <CustomInput
                         defaultValue={formData?.childMax}
@@ -321,11 +324,11 @@ const StepTwo = ({
               </div>
 
               <div className="col-lg-6">
-                <div className="form-group mb-3">
+                <div className="form-group ">
                   <FormLabel title="Number of Customer (Infant)" required />
                   <div className="row">
                     <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span className="mt-4 fw-bold text-dark">Min</span>
+                      <span>Min</span>
 
                       <CustomInput
                         defaultValue={formData?.infantMin}
@@ -338,7 +341,7 @@ const StepTwo = ({
                     </div>
 
                     <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
-                      <span className="mt-4 fw-bold text-dark">Max</span>
+                      <span>Max</span>
 
                       <CustomInput
                         defaultValue={formData?.infantMax}
@@ -358,7 +361,6 @@ const StepTwo = ({
                   <div className="row">
                     <div className="col-lg-12">
                       <CustomInput
-                        // label="Suitable Customer Number"
                         defaultValue={formData?.noOfPeopleForDisplay}
                         placeholder="Suitable Customer Number"
                         control={control}
@@ -370,8 +372,6 @@ const StepTwo = ({
                 </div>
               </div>
             </div>
-
-           
           </div>
         </div>
 

@@ -56,7 +56,7 @@ export const PolicyTypeTable = ({ control, errors, setValue, cleanErrors }) => {
   }, [data]);
 
   return (
-    <Table responsive className="form-table">
+    <Table responsive className="form-table mt-5">
       <thead>
         <tr>
           <th>

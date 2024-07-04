@@ -339,10 +339,10 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
           </div>
         </div>
         {/* UserId */}
-        {/* <div className="col-xl-4 form-group mb-3 row ">
+        <div className="col-xl-4 form-group mb-3 row ">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-UserId`}>
-              Entry User
+              User
             </label>
           </div>
           <div className="col-xl-7">
@@ -353,7 +353,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
               isClearable
             />
           </div>
-        </div> */}
+        </div>
         {/* action button  */}
         <div className="col-xl-12 form-group mb-3">
           <div className="d-flex align-items-center  flex-wrap gap-2 ">

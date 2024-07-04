@@ -4,6 +4,8 @@ export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://18.138.20.165:6002';
 export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://18.138.20.165:6003';
 export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://18.138.20.165:6004';
 export const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:6005';
+export const PROD_TOUR_BASE_URL = 'http://18.138.20.165:1005/api/v1';
+export const PROD_VISA_BASE_URL = 'http://18.138.20.165:1006/api/v1';
 
 export const PROD_AUTH_ADMIN_BASE_URL =
   'http://pre-b2c-admin-api.firsttrip.com/auth';

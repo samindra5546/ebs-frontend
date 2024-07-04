@@ -145,9 +145,8 @@ const GeneralPolicy = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="General Policy"
-        motherMenu="Tour Configuration"
-        pageContent="General Policy"
+        activeMenu="General Policy List & Setup"
+        motherMenu="General Policy"
       />
 
       {/* <div className="d-flex justify-content-between align-items-center p-1">

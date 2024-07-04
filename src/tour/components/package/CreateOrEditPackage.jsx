@@ -9,7 +9,8 @@ import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { scrollToForm } from '../../../shared/utils/helperUtils';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
@@ -262,14 +263,17 @@ const CreateOrEditPackage = () => {
     if (packageId) {
       refetch();
     }
+    scrollToForm();
   };
 
   const nextStep = () => {
     setStep((current) => current + 1);
+    scrollToForm();
   };
 
   const prevStep = () => {
     setStep((current) => current - 1);
+    scrollToForm();
   };
 
   const getFormStateValue = ({ step, key }) => {
@@ -364,10 +368,10 @@ const CreateOrEditPackage = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           !packageId
-            ? 'Package List / Package Creation'
+            ? 'Package List / Package Setup'
             : 'Package List / Update Package '
         }
         motherMenu="Package"
@@ -444,4 +448,3 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
     </div>
   );
 };
-

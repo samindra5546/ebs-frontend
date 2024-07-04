@@ -11,7 +11,7 @@ import {
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
-import TourPageTitle from '../common/TourPageTitle';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
@@ -103,11 +103,11 @@ const ListPackage = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           !hajjUmrahPackage ? `Tour Package List` : `Hajj Package List`
         }
-        motherMenu="Dashboard"
+        motherMenu="Package"
       />
 
       <CreateOrBackToList path="/package-list/create" title="Create" />

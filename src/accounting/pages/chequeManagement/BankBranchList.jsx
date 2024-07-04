@@ -12,6 +12,7 @@ import CommonTable from '../../components/common/CommonTable';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
+import { FaList } from 'react-icons/fa';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -38,6 +39,17 @@ const BankBranchList = () => {
     setIsAdd(true);
     navigate(`${CHEQUE_MODIFY_CREATE}`, {
       state: { data: {}, mode: 'create' }
+    });
+  };
+
+  const navigateWithFilter = (item) => {
+    navigate('/cheque-bank-acc', {
+      state: {
+        filtering: {
+          bankId: item?.bankId,
+          bankBranchId: item?.id
+        }
+      }
     });
   };
 
@@ -86,7 +98,7 @@ const BankBranchList = () => {
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
-  
+
   // Get all bank dropdown list
   const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
 
@@ -115,6 +127,12 @@ const BankBranchList = () => {
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete'
+    },
+    {
+      icon: <FaList color="white" size={14} />, // Delete icon
+      handler: navigateWithFilter,
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
     }
   ];
 

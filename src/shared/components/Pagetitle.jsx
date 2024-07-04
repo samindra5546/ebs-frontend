@@ -1,11 +1,14 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import { IoMdArrowRoundBack } from 'react-icons/io';
-import { useNavigate } from 'react-router-dom';
+// import { IoMdArrowRoundBack } from 'react-icons/io';
+import { Link, useLocation } from 'react-router-dom';
+import { BREADCRUMB_TEXT } from '../utils/BreadcrumbJson';
 
 const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
-  const navigate = useNavigate();
+  const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
+
+  const currentPath = location?.pathname;
 
   if (subMenus?.length) {
     subMenus?.reverse()?.forEach((menu) => {
@@ -13,38 +16,44 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
     });
   }
 
+  const findBreadcrumb = (breadcrumbs, dataPath) => {
+    for (const category in breadcrumbs) {
+      for (const key in breadcrumbs[category]) {
+        if (breadcrumbs[category][key].path === dataPath) {
+          return breadcrumbs[category][key];
+        }
+      }
+    }
+    return null;
+  };
+
+  const matchedBreadcrumb = findBreadcrumb(BREADCRUMB_TEXT, currentPath);
+
+  const nameParts = matchedBreadcrumb?.name?.split(' / ') || [];
+  const firstPart = nameParts[0] || '';
+  const secondPart = nameParts[1] || '';
+  const thirdPart = nameParts[2] || '';
+
   return (
     <>
       <Helmet>
         <title>{headerTitle} - FirstTrip - Admin</title>
       </Helmet>
+
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">
           <ol className="breadcrumb">
-            <li className="breadcrumb-item active">
-              {motherMenu}
-              {/* <Link to={`/${path[path.length - 1]}`}>{motherMenu}</Link> */}
+            <li className="breadcrumb-item">{firstPart}</li>
+            <li
+              className={`breadcrumb-item ${matchedBreadcrumb?.listPath ? 'active text-underline-hover' : ''}`}>
+              {matchedBreadcrumb?.listPath ? (
+                <Link to={`/${matchedBreadcrumb?.listPath}`}>{secondPart}</Link>
+              ) : (
+                <li className="breadcrumb-item text-nowrap">{secondPart}</li>
+              )}
             </li>
-            <li className="breadcrumb-item  ">
-              {/* <Link to={`/${path[path.length - 1]}`}>{activeMenu}</Link> */}
-              {activeMenu}
-            </li>
-            {!!subMenus?.length &&
-              subMenus?.map((menu, i) => (
-                <li key={i} className="breadcrumb-item">
-                  {menu}
-                </li>
-              ))}
+            {thirdPart && <li className="breadcrumb-item">{thirdPart}</li>}
           </ol>
-          <div>
-            {isBack && (
-              <IoMdArrowRoundBack
-                className="text-primary cursor-pointer"
-                style={{ fontSize: '26px', cursor: 'pointer' }}
-                onClick={() => navigate(-1)}
-              />
-            )}
-          </div>
         </div>
       </div>
     </>
