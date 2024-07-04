@@ -120,3 +120,10 @@ Fixing Order => Base + Typography >> General Layout + Grid >> Page Layout + Comp
   -ms-transform: scale(1.5);
   -o-transform: scale(1.5);
 }
+
+// color mixer
+@mixin colorWithOpacity($property: background-color, $propertyValue: '', $color: $primary, $opacity: 1) {
+  $propertyValue: if($propertyValue == "", "", $propertyValue); 
+  $rgba-color: rgba($color, $opacity);
+  #{$property}: #{$propertyValue} #{$rgba-color} !important;
+}

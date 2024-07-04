@@ -257,7 +257,8 @@ const SpecialOffers = () => {
       label: 'Is Trending',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -275,7 +276,8 @@ const SpecialOffers = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {

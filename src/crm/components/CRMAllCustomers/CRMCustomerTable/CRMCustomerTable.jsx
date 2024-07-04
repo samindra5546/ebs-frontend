@@ -7,9 +7,16 @@ import {
   timeFormatter
 } from '../../../../utilities/dateFormatter';
 
-const CRMCustomerTable = ({ data, dataLoading }) => {
+const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
   const navigate = useNavigate();
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'customerId',
       headerName: <>Customer ID</>

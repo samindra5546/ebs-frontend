@@ -22,7 +22,7 @@
     thead {
       th {
         background-color: #efefef !important;
-        color: #703e97 !important;
+        color: var(--accent) !important;
         font-size: 14px !important;
         font-weight: 600;
       }
@@ -52,7 +52,7 @@
 
 .passenger-info-header {
   p {
-    color: #703e97;
+    color: var(--accent);
     font-size: 16px;
     font-weight: bold;
   }
@@ -63,13 +63,13 @@
     margin: 0 !important;
     padding: 0;
     span {
-      color: #703e97;
+      color: var(--accent);
     }
   }
   .title {
     background-color: #efefef;
     font-weight: bold;
-    color: #703e97;
+    color: var(--accent);
     th {
       padding: 5px !important;
     }
@@ -94,7 +94,7 @@
 
 .custom-button {
   button {
-    background-color: #703e97;
+    background-color: var(--accent);
     border-radius: 30px;
     height: 35px !important;
     color: #fff !important;
@@ -103,12 +103,12 @@
 }
 .custom-tab {
   .nav-link.active {
-    background-color: #703e97 !important;
+    background-color: var(--accent) !important;
     color: #fff;
   }
 }
 .cusotom-icon {
-  color: #9568ff;
+  color: var(--primary);
   font-size: 25px;
 }
 

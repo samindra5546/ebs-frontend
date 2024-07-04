@@ -96,6 +96,7 @@ $colors: map-merge(
 );
 
 $primary: #9568ff !default;
+$accent: #703e97 !default;
 $secondary: #362465 !default;
 $success: #00a389 !default;
 $info: #58bad7 !default;
@@ -103,10 +104,15 @@ $warning: #f0a901 !default;
 $danger: #eb5757 !default;
 $light: #c8c8c8 !default;
 $dark: #6e6e6e;
+$brand: #db0011;
 
 :root {
   --primary: #{$primary};
+  --accent: #{$accent};
   --secondary: #{$secondary};
+  --success: #{$success};
+  --danger: #{$danger};
+  --light: #{$light};
   --secondary-dark: #{darken($secondary, 10)};
   --primary-hover: #{darken($primary, 10)};
   --primary-dark: #{darken($primary, 30)};

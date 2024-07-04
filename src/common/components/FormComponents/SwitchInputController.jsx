@@ -6,6 +6,7 @@ const SwitchInputController = ({
   name = '',
   defaultValue = true,
   activeText = '',
+  inactiveText = '',
   readOnly = false
 }) => {
   return (
@@ -25,9 +26,15 @@ const SwitchInputController = ({
             onChange={onChange}
           />
 
-          {!!activeText && (
+          {!!activeText && !!value && (
             <label className="form-check-label ms-3" htmlFor={`input-${name}`}>
               {activeText}
+            </label>
+          )}
+
+          {!!inactiveText && !value && (
+            <label className="form-check-label ms-3" htmlFor={`input-${name}`}>
+              {inactiveText}
             </label>
           )}
         </div>
