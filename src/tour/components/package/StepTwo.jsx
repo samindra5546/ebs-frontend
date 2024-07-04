@@ -6,8 +6,7 @@ import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { configs } from '../../tour-configs/config';
 import FormLabel from '../common/FormLabel';
-import CustomEditor from '../../../shared/hook-form-components/CustomEditor';
-import { CustomInput } from '../../../shared/hook-form-components';
+import { CustomEditor, CustomInput } from '../../../shared/hook-form-components';
 
 const StepTwo = ({
   nextStep,
