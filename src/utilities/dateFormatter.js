@@ -38,7 +38,7 @@ export const invoiceDateFormatter = (date, isHeader = true) => {
     return momentDate.format('DD-MM-YYYY, ddd');
   }
 
-  return momentDate.format('hh:mm, DD MMM YYYY');
+  return momentDate.format('HH:mm, DD MMM YYYY');
 };
 
 export const getCurrentDateTime = () => {
