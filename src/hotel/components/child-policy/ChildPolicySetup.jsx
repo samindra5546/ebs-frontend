@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
 import { useLocation } from 'react-router-dom';
 import { ChildPolicyMethod } from './ChildPolicyMethod';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -10,6 +9,7 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 
 export const ChildPolicySetup = () => {
   const {state} = useLocation();

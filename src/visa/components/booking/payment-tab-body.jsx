@@ -3,10 +3,10 @@ import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import { CustomInput } from '../../../tour/components/hook-form-components';
 import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingPaymentClaimTable } from './payment-claim-table';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
+import { CustomInput } from '../../../shared/hook-form-components';
 
 const VisaBookingPaymentTabBody = ({
   paymentData,

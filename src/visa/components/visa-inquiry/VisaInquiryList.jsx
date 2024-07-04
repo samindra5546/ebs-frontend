@@ -102,6 +102,7 @@ const VisaInquiryList = () => {
   const { data: countries } = useGetQuery(
     [searchState?.country],
     '/visaInquiries/countryNames/DropDown',
+    '/countryWiseVisaService/visaCountry/dropDown',
     { enabled: isModalOpen },
     { searchText: searchState?.country }
   );
