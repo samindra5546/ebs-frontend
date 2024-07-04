@@ -88,7 +88,8 @@ const GreetingsAssignee = () => {
       required: true,
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {
