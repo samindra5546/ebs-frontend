@@ -801,6 +801,9 @@ export const BookingFormBody = ({
     }
   }, [bookingDate, journeyDate]);
 
+  console.log(nonInputPaymentValues.totalPackageSalesPriceAfterDiscount);
+  console.log(packageCostPrice);
+
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -1815,13 +1818,19 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     // name="totalDue"
                     label="Gross Margin :"
-                    value={numberFormat(
-                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
-                        packageCostPrice,
-                      {
-                        method: 'NA'
-                      }
-                    )}
+                    value={
+                      isNumber(
+                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      ) && isNumber(packageCostPrice)
+                        ? numberFormat(
+                            nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
+                              packageCostPrice,
+                            {
+                              method: 'NA'
+                            }
+                          )
+                        : ''
+                    }
                     currency="BDT"
                     // register={register}
                     // errors={errors}
@@ -1890,4 +1899,23 @@ export const BookingFormBody = ({
     </form>
   );
 };
+
+/**
+ * This function checks if a supplied value is truly a number or not
+ * @param {(Number | String)} number - a value, can be in Number or String data type
+ * @returns {Boolean} - true for a number, false for a non-number
+ */
+function isNumber(value) {
+  if (typeof value === 'number') {
+    return !Number.isNaN(value); // if it's a valid number, then this will return true
+  }
+
+  if (typeof value === 'string') {
+    if (value === '') {
+      return false;
+    }
+    const parsedValue = Number(value); // Number(number) will return NaN for strings containing characters other than numbers
+    return !Number.isNaN(parsedValue); // if it's NaN, then this will return false, otherwise this will return true for true numbers
+  }
+}
 
