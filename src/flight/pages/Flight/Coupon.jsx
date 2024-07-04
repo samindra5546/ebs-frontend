@@ -365,9 +365,11 @@ const Coupon = () => {
     },
     {
       name: 'isActive',
+      label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {
