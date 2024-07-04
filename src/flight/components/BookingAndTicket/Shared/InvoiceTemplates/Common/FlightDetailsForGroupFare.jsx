@@ -1,16 +1,17 @@
-import { Table } from "react-bootstrap";
+import { Table } from 'react-bootstrap';
+import flyPlaneIcon from '../../../../../../images/invoice/flyPlane.svg';
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
-import { dateFormatter } from "../../../../../../utilities/dateFormatter";
+import { dateFormatter } from '../../../../../../utilities/dateFormatter';
 
-export default function FlightDetailsForGroupFare({flightData = {}}) {
+export default function FlightDetailsForGroupFare({ flightData = {} }) {
   const {
-    originAirportCode, 
+    originAirportCode,
     originAirportName,
     originCityName,
-    destinationAirportCode, 
+    destinationAirportCode,
     destinationAirportName,
-    destinationCityName, 
-    journeyDate, 
+    destinationCityName,
+    journeyDate,
     returnDate,
     serviceDescription,
     bookingClassDetails
@@ -22,20 +23,24 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
         <thead>
           <tr>
             <th>
-              <p className="fw-bold">{flightData?.tripTypeName || 'N/A'}</p>
+              <p className="font-w600">{flightData?.tripTypeName || 'N/A'}</p>
             </th>
             <th>
-              <p className="fw-bold d-inline-flex gap-1">
+              <p className="font-w600 d-inline-flex gap-1">
                 <span>{originAirportCode || 'N/A'}</span>
                 <span className="poisition-relative arrow-container">
                   <span>&#8640;</span>
-                  <span className="position-absolute second-arrow d-inline-block">&#8640;</span>
+                  <span className="position-absolute second-arrow d-inline-block">
+                    &#8640;
+                  </span>
                 </span>
                 <span>{destinationAirportCode || 'N/A'}</span>
               </p>
             </th>
             <th colSpan={2}>
-              <p className="text-end r">Requested Id: {flightData?.bookingCode || 'N/A'}</p>
+              <p className="text-end r">
+                Requested Id: {flightData?.bookingCode || 'N/A'}
+              </p>
             </th>
           </tr>
         </thead>
@@ -50,7 +55,7 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
                 </div>
 
                 <div className="d-flex flex-column gap-0">
-                  <strong>Departing</strong>
+                  <span className="font-w600">Departing</span>
                   <span>{dateFormatter(journeyDate)}</span>
                 </div>
               </div>
@@ -70,34 +75,37 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
                 </div>
 
                 <div className="d-flex flex-column gap-0">
-                  <strong>Returning</strong>
+                  <span className="font-w600">Returning</span>
                   <span>{dateFormatter(returnDate)}</span>
                 </div>
               </div>
             </td>
 
             <td>
-              <strong>
-                {originAirportCode} - <span className="text-wrap">{originAirportName}</span>
-              </strong>
+              <span className="font-w600">
+                {originAirportCode} -{' '}
+                <span className="text-wrap text-break">
+                  {originAirportName}
+                </span>
+              </span>
             </td>
 
             <td>
-              <div className="between-lines">
-                <div className="circle-1"></div>
-                <div className="circle-2"></div>
-              </div>
+              <img src={flyPlaneIcon} alt="fly-icon" />
             </td>
 
             <td>
-              <strong>{destinationAirportCode}- <span className="text-wrap">{destinationAirportName}</span></strong>
+              <span className="font-w600">
+                {destinationAirportCode}-{' '}
+                <span className="text-wrap text-break">
+                  {destinationAirportName}
+                </span>
+              </span>
             </td>
           </tr>
 
           <tr>
-            <td>
-              {/* dsd */}
-            </td>
+            <td>{/* dsd */}</td>
             <td colSpan={3} className="text-dark">
               <div className="sit-info row justify-content-center align-items-center w-100 mx-0">
                 {bookingClassDetails?.map((bcd, index) => (
@@ -116,9 +124,9 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
           </tr>
 
           <tr>
-            <td className="text-center align-top p-0 m-0">
+            <td className="text-center align-top p-0 m-0 font-w600">
               {/* flight-info */}
-              <strong className="d-inline-block">Flight Info</strong>
+              Flight Info
             </td>
 
             <td colSpan={3}>
@@ -130,5 +138,5 @@ export default function FlightDetailsForGroupFare({flightData = {}}) {
         </tbody>
       </Table>
     </div>
-  )
+  );
 }
