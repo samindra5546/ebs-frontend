@@ -47,7 +47,7 @@ const HeroBanner = () => {
     {
       enabled: !!heroBannerId,
       onSuccess: ({ data = {} }) => {
-        reset()
+        reset();
         setFormValues(data);
       }
     }
@@ -199,7 +199,8 @@ const HeroBanner = () => {
       ...data,
       image: typeof data.image === 'object' ? data.image : null,
       homeAdsImage:
-        typeof data.homeAdsImage === 'object' ? data.homeAdsImage : null
+        typeof data.homeAdsImage === 'object' ? data.homeAdsImage : null,
+      isHomeAdsImageDeleted: !data.homeAdsImage
     };
     if (!heroBannerId) {
       addHeroBannerMutate(payload);
