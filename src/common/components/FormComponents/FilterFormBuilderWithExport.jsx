@@ -27,8 +27,6 @@ const FilterFormBuilderWithExport = ({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
 
-
-
   const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data, e) => {
@@ -53,18 +51,11 @@ const FilterFormBuilderWithExport = ({
     setPage(1);
   };
 
-  // const onFormReset = () => {
-  //   reset({ ...defaultValues });
-  //   setQueryFilters('');
-  // };
-
- 
-
-    const onFormReset = () => {
-      reset({ ...defaultValues });
-      const defaultParams = new URLSearchParams(defaultValues).toString();
-      setQueryFilters(defaultParams);
-    };
+  const onFormReset = () => {
+    reset({ ...defaultValues });
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
+  };
 
   useEffect(() => {
     if (typeof defaultValues === 'object') {
