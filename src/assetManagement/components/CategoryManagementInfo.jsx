@@ -26,12 +26,14 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import accountingAxiosInstance from '../../accounting/utils/accountingAxiosInstance';
 
 const CategoryManagementInfo = () => {
   const { CATEGORY_LIST, MOTHER_MENU, CATEGORY_INFO } =
     BREADCRUMB_TEXT.categoryManagement;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const [editData, setEditData] = useState();
 
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
@@ -71,9 +73,21 @@ const CategoryManagementInfo = () => {
       }
     }
   ];
+  const fetchEditData = async (id) => {
+    const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
+    try {
+      const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
+         console.log("Response---",response?.data.data);
+      setEditData(response?.data?.data);
+    } catch (error) {
+      throw new Error('Error fetching data from API');
+    }
+  };
 
   const handleEdit = (data) => {
-    navigate(`update`, { state: { data, mode: 'update' } });
+    
+    fetchEditData(data?.id);
+    // navigate(`update`, { state: { data, mode: 'update' } });
   };
 
   const handleAddBtn = () => {
@@ -160,14 +174,7 @@ const CategoryManagementInfo = () => {
     }
   };
 
-  const onSubmit = (data) => {
-    if (isUpdating) {
-      data.id = editableItem?.id;
-      UpdateBank(data);
-    } else {
-      AddBank(data);
-    }
-  };
+
 
   // clear form data
   const fnClear = () => {
