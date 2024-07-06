@@ -40,8 +40,7 @@ const CommonTable = ({
   children,
   isActionSticky = false,
   checkPermission = false,
-  hasScrollAnimation = true,
-  summaryRow = null
+  hasScrollAnimation = true
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -138,7 +137,6 @@ const CommonTable = ({
                     )}
                   </tr>
                 ))}
-                {summaryRow ? summaryRow : ''}
               </>
             )}
             {children}

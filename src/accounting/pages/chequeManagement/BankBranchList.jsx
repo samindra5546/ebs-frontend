@@ -12,6 +12,7 @@ import CommonTable from '../../components/common/CommonTable';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
+import { FaList } from 'react-icons/fa';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -38,6 +39,17 @@ const BankBranchList = () => {
     setIsAdd(true);
     navigate(`${CHEQUE_MODIFY_CREATE}`, {
       state: { data: {}, mode: 'create' }
+    });
+  };
+
+  const navigateWithFilter = (item) => {
+    navigate('/cheque-bank-acc', {
+      state: {
+        filtering: {
+          bankId: item?.bankId,
+          bankBranchId: item?.id
+        }
+      }
     });
   };
 
@@ -93,6 +105,7 @@ const BankBranchList = () => {
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'branchName' },
+    { label: 'Routing No.', className: '', key: 'routingNumber' },
     { label: 'Swift Code', className: '', key: 'swiftCode' },
     { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
@@ -115,6 +128,12 @@ const BankBranchList = () => {
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete'
+    },
+    {
+      icon: <FaList color="white" size={14} />, // Delete icon
+      handler: navigateWithFilter,
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
     }
   ];
 
@@ -148,6 +167,12 @@ const BankBranchList = () => {
       name: 'swiftCode',
       type: 'text',
       placeholder: 'Enter Bank Swift Code'
+    },
+    {
+      label: 'Routing Number',
+      name: 'routingNumber',
+      type: 'text',
+      placeholder: 'Enter Bank Routing Number'
     }
   ];
 
@@ -168,6 +193,7 @@ const BankBranchList = () => {
               handleExport={handleExport}
               enableExport
               excelIsLoading={excelLoading}
+              refetch={refetch}
             />
 
             {/*...................... Filter Component  ......................*/}

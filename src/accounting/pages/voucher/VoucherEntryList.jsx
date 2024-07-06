@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Button, Form, Tabs, Tab } from 'react-bootstrap';
 import { MdModeEditOutline, MdDelete } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-
+import { useQuery } from '@tanstack/react-query';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
@@ -30,33 +30,6 @@ import formatDate from '../../utils/formatDate';
 import useDelete from '../../hooks/use-delete';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
-const searchFields = [
-  {
-    label: 'Transaction Number',
-    name: 'TransNo',
-    type: 'text',
-    placeholder: 'Enter Transaction Number'
-  },
-  {
-    label: 'Transaction Date',
-    name: 'TransDate',
-    type: 'date',
-    placeholder: 'Enter Transaction Date'
-  },
-  {
-    label: 'Clearing  Date',
-    name: 'ClearingDate',
-    type: 'date',
-    placeholder: 'Enter Clearing Date'
-  },
-  {
-    label: 'General Particular',
-    name: 'GenParticular',
-    type: 'text',
-    placeholder: 'Enter GenParticular '
-  }
-];
-
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT, VOUCHER_LIST } =
   BREADCRUMB_TEXT.voucher;
 
@@ -76,7 +49,7 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Account Name', className: 'w-25', key: 'genParticular' },
+    { label: 'Account Name', className: 'w-25', key: 'accountName' },
     {
       label: 'Amount',
       className: 'w-25',
@@ -149,7 +122,7 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Account Name', className: 'w-25', key: 'genParticular' },
+    { label: 'Account Name', className: 'w-25', key: 'accountName' },
     {
       label: 'Amount',
       className: 'w-25',
@@ -159,7 +132,7 @@ export default function VoucherEntryList() {
   ];
 
   const [key, setKey] = useState('unpostedTab');
-  const [isView, setIsView] = useState(false);
+  // const [isView, setIsView] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [searchlayout, setSearchLayout] = useState(false);
   const [postData, setPostDate] = useState([]);
@@ -174,10 +147,11 @@ export default function VoucherEntryList() {
   const { userData } = useUserContext();
   const [show, setShow] = useState(false);
   const [postalEditModal, setPostedEditModal] = useState(false);
-  const [postedInfo, setPostedInfo] = useState(false);
+  // const [postedInfo, setPostedInfo] = useState(false);
   const handleClose = () => setShow(false);
   const handlePostalEditModalClose = () => setPostedEditModal(false);
-  const handleShow = () => setShow(true);
+  // const handleShow = () => setShow(true);
+
   const { data, isLoading, isError, error, refetch } = useGET(
     (key === 'unpostedTab'
       ? API.GetAllTransaction
@@ -187,6 +161,43 @@ export default function VoucherEntryList() {
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false&IsClosingYear=false`,
     searchValues
   );
+
+  const { data: { data: usersData = [] } = {} } = useQuery([
+    '/api/User/DropdownForUsers'
+  ]);
+
+  const searchFields = [
+    {
+      label: 'Transaction Number',
+      name: 'TransNo',
+      type: 'text',
+      placeholder: 'Enter Transaction Number'
+    },
+    {
+      label: 'Transaction Date',
+      name: 'TransDate',
+      type: 'date',
+      placeholder: 'Enter Transaction Date'
+    },
+    {
+      label: 'Clearing  Date',
+      name: 'ClearingDate',
+      type: 'date',
+      placeholder: 'Enter Clearing Date'
+    },
+    {
+      label: 'General Particular',
+      name: 'GenParticular',
+      type: 'text',
+      placeholder: 'Enter GenParticular '
+    },
+    {
+      label: 'User',
+      name: 'UserId',
+      type: 'reactInputDropDown',
+      options: usersData
+    }
+  ];
 
   const alltransaction = API.AllTransactionExport;
   const allreview = API.AllReviewExport;
@@ -295,7 +306,7 @@ export default function VoucherEntryList() {
   };
 
   const handleView = (item) => {
-    setIsView(true);
+    // setIsView(true);
     setShow(true);
     if (key === 'postedTab') {
       const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
@@ -374,6 +385,7 @@ export default function VoucherEntryList() {
     };
     setSearchValues(searchQuery);
   };
+
   return (
     <Fragment>
       <PageTitle
@@ -425,7 +437,7 @@ export default function VoucherEntryList() {
                     setKey(k);
                     setVoucherInfo({});
                     setVoucherDetails([]);
-                    setIsView(false);
+                    // setIsView(false);
                   }}>
                   <Tab eventKey="unpostedTab" title="Unposted List">
                     <CommonTable
