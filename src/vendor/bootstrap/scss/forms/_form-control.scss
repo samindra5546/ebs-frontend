@@ -14,7 +14,7 @@
   color: #000 !important;
   background-color: $input-bg;
   background-clip: padding-box;
-  border: $input-border-width solid #9568ff !important;
+  border: $input-border-width solid var(--primary) !important;
   appearance: none; // Fix appearance for date inputs in Safari
 
   // Note: This has no effect on <select>s in some browsers, due to the limited stylability of `<select>`s in CSS.
