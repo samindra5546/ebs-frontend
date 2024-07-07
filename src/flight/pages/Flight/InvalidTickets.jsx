@@ -54,8 +54,6 @@ const InvalidTickets = () => {
       title: 'Do you want to cancel the booking?',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Yes',
       cancelButtonText: 'No'
     });

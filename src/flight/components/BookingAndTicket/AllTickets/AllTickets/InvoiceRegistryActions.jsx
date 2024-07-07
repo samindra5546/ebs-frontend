@@ -80,8 +80,6 @@ const InvoiceRegistryActions = ({
       title: 'Are you sure?',
       text: 'Are you sure you want to approve this ticket? Once approved, you can only refund or re-issue it later.',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Approve'
     });
 
@@ -119,8 +117,6 @@ const InvoiceRegistryActions = ({
       },
       text: 'Are you sure you want to escalate this ticket? Escalating a ticket means it will be sent to a higher level of support for further assistance.',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Escalate'
     });
 
