@@ -5,7 +5,10 @@ import { PaymentHistoryTable } from '../package-booking/payment-history-table.co
 export const TableView = ({ bookingNumber }) => {
   const { data: fetchedData, isSuccess } = useGetQuery(
     ['package-booking-payment'],
-    `/claimGeneration?bookingNumber=${bookingNumber}`
+    `/claimGeneration?bookingNumber=${bookingNumber}`,
+    {
+      enabled: !!bookingNumber
+    }
   );
 
   return (
