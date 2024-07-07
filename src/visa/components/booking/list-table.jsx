@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import {
   CancelAction,
   EditAction,
+  MailAction,
   UpdateAction,
   ViewAction
 } from '../../../shared/components/table/CustomTableActions';
@@ -93,7 +94,16 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
               });
             }}
           />
-          <ViewAction onCLick={() => handleModalOpen?.(props?.original?.id)} />
+          <ViewAction
+            onCLick={() =>
+              handleModalOpen?.(props?.original?.id, 'payment_history')
+            }
+          />
+          <MailAction
+            onCLick={() =>
+              handleModalOpen?.(props?.original?.id, 'mail_invoice')
+            }
+          />
           <UpdateAction
             onCLick={() => {
               navigate('/traveller-status', {

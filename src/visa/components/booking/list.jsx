@@ -19,6 +19,7 @@ import {
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingListColumns } from './list-table';
 import { TableView } from './TableView';
 
@@ -34,6 +35,7 @@ const VisaBookingList = () => {
   const [bookingId, setBookingId] = useState('');
   const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
     useState(false);
+  const [rowId, setRowID] = useState(false);
   // const [queries, setQueries] = useState();
 
   const advanceSearchDefault = {
@@ -304,9 +306,13 @@ const VisaBookingList = () => {
     });
   }, [page, size]);
 
-  function handleModalOpen(bookingId) {
+  function handleModalOpen(bookingId, modalType) {
     setBookingId(bookingId);
-    setShowPaymentHistoryTableModal(true);
+    if (modalType === 'payment_history') {
+      setShowPaymentHistoryTableModal(true);
+    } else if (modalType === 'mail_invoice') {
+      setRowID(bookingId);
+    }
   }
 
   return (
@@ -607,6 +613,13 @@ const VisaBookingList = () => {
         }}>
         <TableView bookingId={bookingId} />
       </CustomModal>
+
+      <VisaBookingInvoiceModal
+        notificationArea="VISA_BOOKING_PAYMENT"
+        bookingId={bookingId}
+        setShow={setRowID}
+        show={rowId}
+      />
     </Fragment>
   );
 };
