@@ -15,6 +15,10 @@ import {
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { Button } from 'react-bootstrap';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../api/endpoints';
+import useDelete from '../../hooks/use-delete';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -37,12 +41,12 @@ const TreeNode = forwardRef(
       level = 0,
       bgCol = '#E6E6FA',
       canModify = true,
-      onExpand
+      onExpand,
+      refetch
     },
     ref
   ) => {
     const [expanded, setExpanded] = useState(false);
-    const [isDeleted, setIsDeleted] = useState(false);
     const nodeRef = useRef(null);
     const childNodeRefs = useRef([]);
 
@@ -96,177 +100,215 @@ const TreeNode = forwardRef(
       }
     };
 
+    const onSuccess = (message) => {
+      notifySuccess(message);
+      refetch();
+    };
+
+    // Delete Operation
+    const opsDeleteEndpoint = API.DEL_OPERATION;
+    const voucherTypeDeleteEndpoint = API.DEL_VOUCHER_TYPE;
+    const voucherTypeParticularDeleteEndpoint = API.DEL_VOUCHER_TYPE_PARTICULAR;
+    const COA_ParticularDeleteEndpoint = API.DEL_VOUCHER_PARTICULAR_GL_MAP_API;
+
+    const getEndPoint = () => {
+      switch (level) {
+        case 1:
+          return opsDeleteEndpoint;
+        case 2:
+          return voucherTypeDeleteEndpoint;
+        case 3:
+          return voucherTypeParticularDeleteEndpoint;
+        case 4:
+          return COA_ParticularDeleteEndpoint;
+
+        default:
+          return;
+      }
+    };
+
+    const { mutate, isLoading: delLoading } = useDelete(
+      getEndPoint(),
+      onSuccess
+    );
+
+    const handleDelete = (item) => {
+      let id = item?.id;
+      if (id) {
+        deleteConfirmation().then((result) => {
+          if (result.isConfirmed) {
+            mutate(id);
+          }
+        });
+      }
+    };
+
     return (
-      <>
-        {' '}
-        {!isDeleted && (
-          <div
-            ref={nodeRef}
-            style={{
-              display: 'flex',
-              gap: '15px'
-            }}>
-            <div
-              style={{
-                background: bgCol ?? '',
-                borderRadius: '5px',
-                minWidth: '400px',
-                marginBottom: '15px'
-              }}
-              className={`p-3`}>
-              <div className="d-flex justify-content-between align-items-center">
-                {!(level >= 4) && (
-                  <Button
-                    className="fs-4"
-                    onClick={toggleExpanded}
-                    size="sm"
-                    // variant="outline-primary"
-                    style={
-                      {
-                        // cursor: level === 4 ? '' : 'pointer',
-                        // display: 'flex',
-                        // flexDirection: 'column'
-                      }
-                    }>
-                    {/* <strong> */}
-                    {/* {level === 4 ? '' : expanded ? '[-] ' : '[+] '} */}
-                    {`Level : ${level + 1}`}
-                    {/* </strong>{' '} */}
-                  </Button>
-                )}
-                <strong className="mx-3 text-center">
-                  {levelDecider(level)}
-                </strong>
+      <div
+        ref={nodeRef}
+        style={{
+          display: 'flex',
+          gap: '15px'
+        }}>
+        <div
+          style={{
+            background: bgCol ?? '',
+            borderRadius: '5px',
+            minWidth: '400px',
+            marginBottom: '15px'
+          }}
+          className={`p-3`}>
+          <div className="d-flex justify-content-between align-items-center">
+            {/* {!(level >= 4) && ( */}
+            <Button
+              className="fs-4"
+              onClick={toggleExpanded}
+              size="sm"
+              // variant="outline-primary"
+              disabled={level === 4}
+              style={
+                {
+                  // cursor: level === 4 ? '' : 'pointer',
+                  // display: 'flex',
+                  // flexDirection: 'column'
+                }
+              }>
+              {/* <strong> */}
+              {/* {level === 4 ? '' : expanded ? '[-] ' : '[+] '} */}
+              {level === 4 ? 'Final' : `Level : ${level + 1}`}
+              {/* </strong>{' '} */}
+            </Button>
+            {/* )} */}
+            <strong className="mx-3 text-center">{levelDecider(level)}</strong>
 
-                {canModify && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center'
-                    }}>
-                    <CommonTooltip text="Edit" placement={'bottom'}>
-                      <button
-                        onClick={() => {
-                          console.log('Edit');
-                          console.log(node);
-                        }}
-                        className={`btn shadow btn-xs sharp me-1`}
-                        style={{
-                          backgroundColor: 'var(--primary)'
-                        }}>
-                        <MdModeEditOutline color="white" size={16} />
-                      </button>
-                    </CommonTooltip>
-
-                    <CommonTooltip text="Delete" placement={'bottom'}>
-                      <button
-                        onClick={() => {
-                          console.log('Delete');
-                          console.log(node);
-                          setIsDeleted(true);
-                        }}
-                        className={`btn shadow btn-xs sharp me-1`}
-                        style={{
-                          backgroundColor: '#eb5757'
-                        }}>
-                        <MdDelete color="white" size={16} />
-                      </button>
-                    </CommonTooltip>
-                  </div>
-                )}
-              </div>
-
+            {canModify && (
               <div
-                style={{ border: '1px solid white', borderRadius: '5px' }}
-                className="p-3 mt-3">
-                <div className="row mb-2">
-                  <div className="col-6">
-                    <strong>Properties</strong>
-                  </div>
-                  <div className="col-6">
-                    <strong>Values</strong>
-                  </div>
-                </div>
+                style={{
+                  display: 'flex',
+                  alignItems: 'center'
+                }}>
+                <CommonTooltip text="Edit" placement={'bottom'}>
+                  <button
+                    onClick={() => {
+                      console.log('Edit');
+                      console.log(node);
+                    }}
+                    className={`btn shadow btn-xs sharp me-1`}
+                    style={{
+                      backgroundColor: 'var(--primary)'
+                    }}>
+                    <MdModeEditOutline color="white" size={16} />
+                  </button>
+                </CommonTooltip>
 
-                {cols.length > 0 &&
-                  cols.map((col) => (
-                    <div key={getRandomId()} style={{}}>
-                      {col.objectKey ? (
-                        <EachRow
-                          name={col.name}
-                          value={booleanToString(
-                            node[col.objectKey]?.[col.accessor]
-                          )}
-                        />
-                      ) : (
-                        <EachRow
-                          name={col.name}
-                          value={booleanToString(node[col.accessor])}
-                        />
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
-
-            {expanded && (
-              <div>
-                {node.operations?.map((operation, index) => (
-                  <TreeNode
-                    level={1}
-                    key={getRandomId()}
-                    node={operation}
-                    cols={OperationsColumn}
-                    bgCol={'#BB8FCE'}
-                    onExpand={onExpand}
-                    ref={(el) => (childNodeRefs.current[index] = el)}
-                  />
-                ))}
-                {node.voucherTypes?.map((voucher, index) => (
-                  <TreeNode
-                    level={2}
-                    key={getRandomId()}
-                    node={voucher}
-                    cols={VoucherTypesColumn}
-                    bgCol={'#ABEBC6 '}
-                    onExpand={onExpand}
-                    ref={(el) => (childNodeRefs.current[index] = el)}
-                  />
-                ))}
-                {node.voucherTypeAndParticularMaps?.map((voucherMap, index) => (
-                  <TreeNode
-                    level={3}
-                    key={getRandomId()}
-                    node={voucherMap}
-                    cols={VoucherTypeAndParticularMapsColumns}
-                    bgCol={'#1df1fc'}
-                    onExpand={onExpand}
-                    ref={(el) => (childNodeRefs.current[index] = el)}
-                  />
-                ))}
-                {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
-                  (chartMap, index) => (
-                    <TreeNode
-                      level={4}
-                      key={getRandomId()}
-                      node={chartMap}
-                      cols={ChartOfAccountAndParticularMapsColumns}
-                      bgCol={'#ffbd80'}
-                      onExpand={onExpand}
-                      ref={(el) => (childNodeRefs.current[index] = el)}
-                    />
-                  )
-                )}
+                <CommonTooltip text="Delete" placement={'bottom'}>
+                  <button
+                    onClick={() => handleDelete(node)}
+                    className={`btn shadow btn-xs sharp me-1`}
+                    disabled={delLoading}
+                    style={{
+                      backgroundColor: '#eb5757'
+                    }}>
+                    <MdDelete color="white" size={16} />
+                  </button>
+                </CommonTooltip>
               </div>
             )}
           </div>
+
+          <div
+            style={{ border: '1px solid white', borderRadius: '5px' }}
+            className="p-3 mt-3">
+            <div className="row mb-2">
+              <div className="col-6">
+                <strong>Properties</strong>
+              </div>
+              <div className="col-6">
+                <strong>Values</strong>
+              </div>
+            </div>
+
+            {cols.length > 0 &&
+              cols.map((col) => (
+                <div key={getRandomId()} style={{}}>
+                  {col.objectKey ? (
+                    <EachRow
+                      name={col.name}
+                      value={booleanToString(
+                        node[col.objectKey]?.[col.accessor]
+                      )}
+                    />
+                  ) : (
+                    <EachRow
+                      name={col.name}
+                      value={booleanToString(node[col.accessor])}
+                    />
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
+
+        {expanded && (
+          <div>
+            {node.operations?.map((operation, index) => (
+              <TreeNode
+                level={1}
+                key={getRandomId()}
+                node={operation}
+                cols={OperationsColumn}
+                bgCol={'#BB8FCE'}
+                onExpand={onExpand}
+                refetch={refetch}
+                ref={(el) => (childNodeRefs.current[index] = el)}
+              />
+            ))}
+            {node.voucherTypes?.map((voucher, index) => (
+              <TreeNode
+                level={2}
+                key={getRandomId()}
+                node={voucher}
+                cols={VoucherTypesColumn}
+                bgCol={'#ABEBC6 '}
+                onExpand={onExpand}
+                refetch={refetch}
+                ref={(el) => (childNodeRefs.current[index] = el)}
+              />
+            ))}
+            {node.voucherTypeAndParticularMaps?.map((voucherMap, index) => (
+              <TreeNode
+                level={3}
+                key={getRandomId()}
+                node={voucherMap}
+                cols={VoucherTypeAndParticularMapsColumns}
+                bgCol={'#1df1fc'}
+                onExpand={onExpand}
+                refetch={refetch}
+                ref={(el) => (childNodeRefs.current[index] = el)}
+              />
+            ))}
+            {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
+              (chartMap, index) => (
+                <TreeNode
+                  level={4}
+                  key={getRandomId()}
+                  node={chartMap}
+                  cols={ChartOfAccountAndParticularMapsColumns}
+                  bgCol={'#ffbd80'}
+                  onExpand={onExpand}
+                  refetch={refetch}
+                  ref={(el) => (childNodeRefs.current[index] = el)}
+                />
+              )
+            )}
+          </div>
         )}
-      </>
+      </div>
     );
   }
 );
 
-const IntegratedDataView = ({ data }) => {
+const IntegratedDataView = ({ data, refetch }) => {
   const containerRef = useRef(null);
 
   const handleNodeExpand = (nodeRef) => {
@@ -284,6 +326,7 @@ const IntegratedDataView = ({ data }) => {
           cols={ServicesColumn}
           canModify={false}
           onExpand={handleNodeExpand}
+          refetch={refetch}
         />
       ))}
     </div>
