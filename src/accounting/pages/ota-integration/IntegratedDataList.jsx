@@ -12,14 +12,12 @@ import AccTableLoaderSkeleton from '../../components/common/AccTableComponents/A
 // import { sampleData, sampleData2, sampleData3 } from './testData';
 
 const IntegratedDataList = () => {
-  // const [searchLayout, setSearchLayout] = useState(false);
-
   const {
     data,
-    isLoading
+    isLoading,
     // isError,
     // error,
-    // refetch
+    refetch
   } = useGET(API.ALL_INTEGRATED_DATA);
 
   return (
@@ -44,7 +42,7 @@ const IntegratedDataList = () => {
                   <AccTableLoaderSkeleton />
                 </table>
               ) : data?.data?.length > 0 ? (
-                <IntegratedDataView data={data?.data ?? []} />
+                <IntegratedDataView data={data?.data ?? []} refetch={refetch} />
               ) : (
                 <table className="table">
                   <tbody>
