@@ -161,8 +161,10 @@ const TicketImportByPNR = () => {
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
           isReturning: yup.boolean().required('Is Returning is required'),
-          originTerminal: yup.string().notRequired(),
-          destinationTerminal: yup.string().notRequired(),
+          originTerminal: yup.string().required('Origin Terminal is required'),
+          destinationTerminal: yup
+            .string()
+            .required('Destination Terminal is required'),
           techStops: yup
             .number()
             .transform((p, o) => (o === '' ? null : p))

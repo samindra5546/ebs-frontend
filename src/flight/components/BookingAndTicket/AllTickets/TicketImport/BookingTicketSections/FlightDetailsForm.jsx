@@ -119,11 +119,11 @@ const FlightDetailsForm = ({ control = {} }) => {
     },
     {
       name: 'originTerminal',
-      required: false
+      required: true
     },
     {
       name: 'destinationTerminal',
-      required: false
+      required: true
     },
     {
       name: 'journeyGroup',
