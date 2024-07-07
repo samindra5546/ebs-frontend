@@ -77,6 +77,7 @@ const ManualRefund = () => {
             </div>
             <div className="card-body">
               <ManualRefundSubmission
+                receiveAmount={bookingData?.receiveAmount}
                 serviceId={serviceId}
                 bookingOrRequestID={bookingId}
                 successCallback={refetchBookingData}
