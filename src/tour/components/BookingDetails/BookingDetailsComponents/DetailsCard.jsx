@@ -16,7 +16,7 @@ export const DetailsCard = ({
         {/* Card header section */}
         <div className="d-flex justify-content-between text-dark px-2">
           <div>
-            <p className="my-0 invoice-fw-medium">Tour Code</p>
+            <p className="my-0 invoice-fw-medium">Package Name</p>
             <p className="my-0">{data?.tourCode}</p>
           </div>
 
