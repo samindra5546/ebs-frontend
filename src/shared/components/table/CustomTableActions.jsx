@@ -26,6 +26,9 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
+export const ViewAction = ({ onCLick }) => {
+  return <ActionButton type="view" onCLick={onCLick} />;
+};
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
@@ -205,3 +208,4 @@ export const WithToolTip = ({ text, children }) => {
     </OverlayTrigger>
   );
 };
+
