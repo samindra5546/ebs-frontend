@@ -15,6 +15,7 @@ import {
   BOOKED_PACKAGES_LIST,
   PACKAGE_BOOKING
 } from '../../constants/constants';
+import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -23,6 +24,7 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import { handleTotalPackageCostPriceChange } from './bookingPaymentCalculationFunctions';
 import {
   getChildAgesArray,
   getPackageBookingFormSchema,
@@ -35,10 +37,6 @@ import {
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
-import {
-  handleTotalPackageCostPriceChange,
-  maxTwoDigitsAfterDecimal
-} from './utils';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -158,7 +156,9 @@ export const BookingFormBody = ({
     if (dataGeneralPolicy?.defaultMarkup >= 0) {
       setValue(
         'defaultMarkup',
-        parseFloat(maxTwoDigitsAfterDecimal(dataGeneralPolicy?.defaultMarkup))
+        parseFloat(
+          maxTwoDigitsAfterDecimal({ number: dataGeneralPolicy?.defaultMarkup })
+        )
       );
 
       setValue(
@@ -440,7 +440,7 @@ export const BookingFormBody = ({
         data?.perPersonCost &&
           setValue(
             'perPersonCostPrice',
-            maxTwoDigitsAfterDecimal(data?.perPersonCost)
+            maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
             // parseFloat(data?.perPersonCost?.toFixed(2))
           );
 

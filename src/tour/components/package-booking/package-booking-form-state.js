@@ -1,7 +1,7 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
-import { maxTwoDigitsAfterDecimal } from './utils';
+import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -444,21 +444,27 @@ export function setPackageBookingForm(
   setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
-  setValue('perPersonCostPrice', maxTwoDigitsAfterDecimal(data?.perPersonCost));
+  setValue(
+    'perPersonCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
+  );
   setValue(
     'packageSalesPriceWeb',
-    maxTwoDigitsAfterDecimal(data?.packageSalesPriceWeb)
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
   );
   setValue(
     'packageCostPrice',
-    maxTwoDigitsAfterDecimal(data?.packageTotalCostPrice)
+    maxTwoDigitsAfterDecimal({ number: data?.packageTotalCostPrice })
   );
-  setValue('currentMarkup', maxTwoDigitsAfterDecimal(data?.currentMarkup));
+  setValue(
+    'currentMarkup',
+    maxTwoDigitsAfterDecimal({ number: data?.currentMarkup })
+  );
   setValue(
     'totalPackageSalesPrice',
-    maxTwoDigitsAfterDecimal(data?.packageSalesPrice)
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPrice })
   );
-  setValue('discount', maxTwoDigitsAfterDecimal(data?.discount));
-  setValue('totalPaid', maxTwoDigitsAfterDecimal(data?.totalPaid));
+  setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
+  setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 }
 
