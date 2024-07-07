@@ -171,7 +171,7 @@ const StepThree = ({
   };
 
   return (
-    <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+    <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
       <div className="card">
         <AppCardHeader
           className={!isItineraryShown ? 'border-bottom-0' : ''}
