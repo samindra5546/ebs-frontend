@@ -73,19 +73,9 @@ const CategoryManagementInfo = () => {
       }
     }
   ];
-  const fetchEditData = async (id) => {
-    const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
-    try {
-      const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-      console.log('Response---', response?.data.data);
-      setEditData(response?.data?.data);
-    } catch (error) {
-      throw new Error('Error fetching data from API');
-    }
-  };
 
   const handleEdit = async (data) => {
-    const id = data.parentGLId;
+    const id = data.id;
     const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     let result;
 
@@ -137,24 +127,24 @@ const CategoryManagementInfo = () => {
     }
   ];
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    // control,
-    setValue,
-    // clearErrors,
-    formState: { errors }
-  } = useForm({
-    // resolver: yupResolver(chequeMgmtBankAddSchema),
-    // defaultValues: {
-    //   isActive: true
-    // },
-    values: {
-      bankName: editableItem?.bankName,
-      bankShortName: editableItem?.bankShortName
-    }
-  });
+  // const {
+  //   register,
+  //   handleSubmit,
+  //   reset,
+  //   // control,
+  //   setValue,
+  //   // clearErrors,
+  //   formState: { errors }
+  // } = useForm({
+  //   // resolver: yupResolver(chequeMgmtBankAddSchema),
+  //   // defaultValues: {
+  //   //   isActive: true
+  //   // },
+  //   values: {
+  //     bankName: editableItem?.bankName,
+  //     bankShortName: editableItem?.bankShortName
+  //   }
+  // });
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -162,13 +152,6 @@ const CategoryManagementInfo = () => {
     refetch();
     fnClear();
   };
-
-  //Update Bank
-  // const bankUpdateEndpoint = API.UPDATE_BANK;
-  // const { mutate: UpdateBank, isLoading: updateBankInProgress } = usePut(
-  //   bankUpdateEndpoint,
-  //   onSuccess
-  // );
 
   //Delete Category
   const categoryDeleteEndPoint = API.DEL_CATEGORY;
@@ -185,25 +168,6 @@ const CategoryManagementInfo = () => {
           deleteCategory(id);
         }
       });
-    }
-  };
-
-  // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('bankName', editableItem?.bankName);
-      setValue('bankShortName', editableItem?.bankShortName);
-    } else {
-      reset();
-    }
-  };
-
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
-
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
     }
   };
 

@@ -35,7 +35,6 @@ const CategoryCreateOrModify = ({ editItem }) => {
   const MODE = location.state?.mode;
   const CATEGORY_INFOS = location.state?.data;
 
-  console.log('Catgeory Infos----', CATEGORY_INFOS);
   const onSuccess = (message) => {
     notifySuccess(message);
     // modalClose();
@@ -46,10 +45,11 @@ const CategoryCreateOrModify = ({ editItem }) => {
 
   const fnClear = () => {
     if (MODE === 'update') {
-      setValue('bankName', CATEGORY_INFOS?.bankName);
-      setValue('branchName', BRANCH_INFO?.branchName);
-      setValue('email', BRANCH_INFO?.email);
-      setValue('fax', BRANCH_INFO?.fax);
+      setValue('categoryName', CATEGORY_INFOS?.name);
+      setValue('accParent', CATEGORY_INFOS?.accountNo);
+      setValue('isActive', CATEGORY_INFOS?.status == 'InActive' ? false : true);
+      setValue('accParentName', CATEGORY_INFOS?.accName);
+      setValue('parentGLId', CATEGORY_INFOS?.parentGLId);
     } else {
       reset();
     }
@@ -87,35 +87,34 @@ const CategoryCreateOrModify = ({ editItem }) => {
       categoryName: CATEGORY_INFOS?.name,
       accParent: CATEGORY_INFOS?.accountNo,
       categoryDescription: CATEGORY_INFOS?.description,
-      isActive: CATEGORY_INFOS?.status,
-      accParentName: CATEGORY_INFOS?.accName
+      isActive: CATEGORY_INFOS?.status == 'InActive' ? false : true,
+      accParentName: CATEGORY_INFOS?.accName,
+      parentGLId: CATEGORY_INFOS?.parentGLId
     }
   });
 
   const onSubmit = (data) => {
-    console.log('AAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaa');
-    const {
-      accParentId: parentGLId,
-      isActive,
-      categoryName: name,
-      categoryDescription: description
-    } = data;
-
-    if (MODE === 'create')
+    if (MODE === 'create') {
+      const {
+        accParentId: parentGLId,
+        isActive,
+        categoryName: name,
+        categoryDescription: description
+      } = data;
       AddCategory({ name, description, isActive, parentGLId });
-    else {
+    } else {
       let id = CATEGORY_INFOS?.id;
+      const {
+        parentGLId,
+        isActive,
+        categoryName: name,
+        categoryDescription: description
+      } = data;
+
       UpdateCategory({ id, name, description, isActive, parentGLId });
     }
   };
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
 
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
   const fields = [
     {
       label: 'Category Name',
@@ -317,15 +316,15 @@ const CategoryCreateOrModify = ({ editItem }) => {
                     {MODE === 'create' ? 'Save' : 'Update'}
                   </button>
                 </div>
-                <SearchModal
-                  show={showModal}
-                  onClose={handleCloseModal}
-                  size={'lg'}
-                  criteria={'p'}
-                  getItemFromParentGlTable={getItemFromParentGlTable}
-                  status={true}
-                />
               </form>
+              <SearchModal
+                show={showModal}
+                onClose={handleCloseModal}
+                size={'lg'}
+                criteria={'p'}
+                getItemFromParentGlTable={getItemFromParentGlTable}
+                status={true}
+              />
             </div>
           </div>
         </div>
