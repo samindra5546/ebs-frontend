@@ -82,7 +82,7 @@ const ManualRefundSubmission = ({
     refundDate: validateDate().required('This is required'),
     transactionReferenceNumber: yup
       .string()
-      .notRequired()
+      .required('Transaction Reference Number is required')
       .max(20, 'The field cannot be more than 20 characters.')
   });
 
@@ -161,7 +161,8 @@ const ManualRefundSubmission = ({
     },
     {
       name: 'transactionReferenceNumber',
-      label: 'TXN Reference'
+      label: 'TXN Reference',
+      required: true
     }
   ];
 
