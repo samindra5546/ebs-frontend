@@ -1,21 +1,23 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { Fragment, useState } from 'react';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
   CancelAction,
   EditAction,
-  UpdateAction
+  MailAction,
+  UpdateAction,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
 import CustomMailModal from '../../../tour/components/common/CustomMailModal';
 import { cancelConfirmation } from '../../../tour/tour-utils/swal';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   useVisaPost,
   useVisaPut,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const columnHelper = createColumnHelper();
 
@@ -31,12 +33,13 @@ export const nonActionableStatus = Object.freeze({
   Cancelled: 'Cancelled'
 });
 
-const VisaBookingActionColumn = (props, handleReset) => {
+const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
+  const navigate = useNavigate();
+
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
     useState(false);
-  const navigate = useNavigate();
 
   const { data: mailData } = useVisaQuery(
     ['tour-booking-cancellation-mail-data', props?.original?.id],
@@ -91,10 +94,15 @@ const VisaBookingActionColumn = (props, handleReset) => {
               });
             }}
           />
-          <CancelAction
-            onCLick={() => {
-              handleCancel(props);
-            }}
+          <ViewAction
+            onCLick={() =>
+              handleModalOpen?.(props?.original?.id, 'payment_history')
+            }
+          />
+          <MailAction
+            onCLick={() =>
+              handleModalOpen?.(props?.original?.id, 'mail_invoice')
+            }
           />
           <UpdateAction
             onCLick={() => {
@@ -103,6 +111,11 @@ const VisaBookingActionColumn = (props, handleReset) => {
                   inquiryNumber: props?.original?.inquiryNumber
                 }
               });
+            }}
+          />
+          <CancelAction
+            onCLick={() => {
+              handleCancel(props);
             }}
           />
         </div>
@@ -124,7 +137,7 @@ const VisaBookingActionColumn = (props, handleReset) => {
   ) : null;
 };
 
-export const VisaBookingListColumns = (handleReset) => [
+export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
@@ -293,7 +306,8 @@ export const VisaBookingListColumns = (handleReset) => [
 
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: ({ row }) => VisaBookingActionColumn(row, handleReset)
+    cell: ({ row }) =>
+      VisaBookingActionColumn(row, handleReset, handleModalOpen)
   })
 ];
 
