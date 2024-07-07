@@ -7,6 +7,7 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
@@ -18,7 +19,9 @@ import {
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingListColumns } from './list-table';
+import { TableView } from './TableView';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,6 +32,10 @@ const VisaBookingList = () => {
   const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
+  const [bookingId, setBookingId] = useState('');
+  const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
+    useState(false);
+  const [rowId, setRowID] = useState(false);
   // const [queries, setQueries] = useState();
 
   const advanceSearchDefault = {
@@ -122,6 +129,7 @@ const VisaBookingList = () => {
   });
 
   const navigate = useNavigate();
+
   const { mutate, data, isLoading } = usePostMutation(`/visaBooking/getAll`, {
     isDisableToaster: true,
     onSuccess: (res) => {
@@ -297,6 +305,15 @@ const VisaBookingList = () => {
       return updatedState;
     });
   }, [page, size]);
+
+  function handleModalOpen(bookingId, modalType) {
+    setBookingId(bookingId);
+    if (modalType === 'payment_history') {
+      setShowPaymentHistoryTableModal(true);
+    } else if (modalType === 'mail_invoice') {
+      setRowID(bookingId);
+    }
+  }
 
   return (
     <Fragment>
@@ -581,13 +598,31 @@ const VisaBookingList = () => {
 
       <CustomTable
         isLoading={isLoading}
-        columns={VisaBookingListColumns(handleReset)}
+        columns={VisaBookingListColumns(handleReset, handleModalOpen)}
         data={data?.data?.content}
         title="Visa Service Booking List"
         serverPagination
+      />
+
+      <CustomModal
+        title="Payment History"
+        showModal={showPaymentHistoryTableModal}
+        onClose={() => {
+          setBookingId('');
+          setShowPaymentHistoryTableModal(false);
+        }}>
+        <TableView bookingId={bookingId} />
+      </CustomModal>
+
+      <VisaBookingInvoiceModal
+        notificationArea="VISA_BOOKING_PAYMENT"
+        bookingId={bookingId}
+        setShow={setRowID}
+        show={rowId}
       />
     </Fragment>
   );
 };
 
 export default VisaBookingList;
+
