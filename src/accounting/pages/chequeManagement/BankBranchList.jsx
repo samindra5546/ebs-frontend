@@ -105,6 +105,7 @@ const BankBranchList = () => {
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'branchName' },
+    { label: 'Routing No.', className: '', key: 'routingNumber' },
     { label: 'Swift Code', className: '', key: 'swiftCode' },
     { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
@@ -166,6 +167,12 @@ const BankBranchList = () => {
       name: 'swiftCode',
       type: 'text',
       placeholder: 'Enter Bank Swift Code'
+    },
+    {
+      label: 'Routing Number',
+      name: 'routingNumber',
+      type: 'text',
+      placeholder: 'Enter Bank Routing Number'
     }
   ];
 
@@ -186,6 +193,7 @@ const BankBranchList = () => {
               handleExport={handleExport}
               enableExport
               excelIsLoading={excelLoading}
+              refetch={refetch}
             />
 
             {/*...................... Filter Component  ......................*/}
