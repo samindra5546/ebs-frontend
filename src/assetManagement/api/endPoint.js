@@ -8,6 +8,7 @@ export const API = {
   UPDATE_CATEGORY: `${ApiPrefix}/Category/Update`,
   DEL_CATEGORY: `${ApiPrefix}/Category/Delete`,
   DROPDOWN_CATEGORY: `${ApiPrefix}/Category/DropdownForCategories`,
-  EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`
+  EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`,
+  GetParentGlById: `${ApiPrefix}/ChartOfParentAccount/Get`
 };
 

@@ -20,7 +20,7 @@ import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../accounting/components/common/SearchModal';
 // import errorMessageHandler from '../hooks/';
 
-const CategoryCreateOrModify = ({editItem}) => {
+const CategoryCreateOrModify = ({ editItem }) => {
   const [showModal, setShowModal] = useState(false);
   const {
     MOTHER_MENU,
@@ -35,6 +35,7 @@ const CategoryCreateOrModify = ({editItem}) => {
   const MODE = location.state?.mode;
   const CATEGORY_INFOS = location.state?.data;
 
+  console.log('Catgeory Infos----', CATEGORY_INFOS);
   const onSuccess = (message) => {
     notifySuccess(message);
     // modalClose();
@@ -84,15 +85,17 @@ const CategoryCreateOrModify = ({editItem}) => {
     },
     values: {
       categoryName: CATEGORY_INFOS?.name,
-      accParent: CATEGORY_INFOS?.parentGLId,
+      accParent: CATEGORY_INFOS?.accountNo,
       categoryDescription: CATEGORY_INFOS?.description,
-      isActive: CATEGORY_INFOS?.status
+      isActive: CATEGORY_INFOS?.status,
+      accParentName: CATEGORY_INFOS?.accName
     }
   });
 
   const onSubmit = (data) => {
+    console.log('AAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaa');
     const {
-      accTypeId: parentGLId,
+      accParentId: parentGLId,
       isActive,
       categoryName: name,
       categoryDescription: description
@@ -101,8 +104,8 @@ const CategoryCreateOrModify = ({editItem}) => {
     if (MODE === 'create')
       AddCategory({ name, description, isActive, parentGLId });
     else {
-      data.id = CATEGORY_INFOS?.id;
-      UpdateCategory(data);
+      let id = CATEGORY_INFOS?.id;
+      UpdateCategory({ id, name, description, isActive, parentGLId });
     }
   };
   const handleKeyPress = (event) => {
@@ -131,20 +134,7 @@ const CategoryCreateOrModify = ({editItem}) => {
       placeholder: 'Enter Parent GL code',
       required: true
     },
-    {
-      label: 'Parent GL Name',
-      name: 'accParentName',
-      type: 'text',
-      placeholder: 'Parent GL Name',
-      required: false,
-      disabled: true
-    },
-    {
-      label: 'Status',
-      name: 'isActive',
-      placeholder: 'Check Status',
-      type: 'status'
-    },
+
     {
       label: 'Category Description',
       name: 'categoryDescription',
@@ -153,7 +143,21 @@ const CategoryCreateOrModify = ({editItem}) => {
       style: { minHeight: '100px' },
       required: true
     },
-    
+    {
+      label: 'Parent GL Name',
+      name: 'accParentName',
+      type: 'text',
+      placeholder: 'Parent GL Name',
+      required: false,
+      disabled: true
+    },
+
+    {
+      label: 'Status',
+      name: 'isActive',
+      placeholder: 'Check Status',
+      type: 'status'
+    }
 
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
@@ -171,7 +175,6 @@ const CategoryCreateOrModify = ({editItem}) => {
   }
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
-
     setCommonInputFieldValues(obj);
     setValue('accTypeId', obj?.accTypeId);
     setValue('accTypeName', obj?.accTypeName);
@@ -181,8 +184,6 @@ const CategoryCreateOrModify = ({editItem}) => {
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
-
-    setEditFn(null);
 
     obj &&
       Object.entries(obj).map(([key, value]) => {
@@ -268,23 +269,15 @@ const CategoryCreateOrModify = ({editItem}) => {
                             {...field}
                             {...(field?.name === 'accountNo'
                               ? { getSelectedValue: getSelectedValueAutoCom }
-                              : field?.name === 'accParent' &&
-                              editItem?.accTypeId &&
-                              editItem?.currencyInformationId
-                            ? {
-                                asyncOptionsUrl:
-                                  API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                  `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
-                                getSelectedValue: getSelectedValueParentGlName
-                              }
-                            : field?.name === 'accParent'
-                              ? {
-                                  asyncOptionsUrl:
-                                    API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                    `?isActive=true&glCode=`,
-                                  getSelectedValue: getSelectedValueParentGlName
-                                }
-                              : null)}
+                              : field?.name === 'accParent'
+                                ? {
+                                    asyncOptionsUrl:
+                                      API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                                      `?isActive=true&glCode=`,
+                                    getSelectedValue:
+                                      getSelectedValueParentGlName
+                                  }
+                                : null)}
                           />
                           {field?.name === 'accParent' && (
                             <Button
@@ -311,7 +304,7 @@ const CategoryCreateOrModify = ({editItem}) => {
                     onClick={fnClear}
                     disabled={
                       addCategoryInProgress || updateCategoryInProgress
-                    }                  >
+                    }>
                     Reset
                   </button>
 
@@ -320,8 +313,7 @@ const CategoryCreateOrModify = ({editItem}) => {
                     className="btn btn-primary"
                     disabled={
                       addCategoryInProgress || updateCategoryInProgress
-                    }
-                    >
+                    }>
                     {MODE === 'create' ? 'Save' : 'Update'}
                   </button>
                 </div>

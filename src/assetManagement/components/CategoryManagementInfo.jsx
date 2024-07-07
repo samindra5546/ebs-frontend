@@ -77,17 +77,31 @@ const CategoryManagementInfo = () => {
     const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-         console.log("Response---",response?.data.data);
+      console.log('Response---', response?.data.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');
     }
   };
 
-  const handleEdit = (data) => {
-    
-    fetchEditData(data?.id);
-    // navigate(`update`, { state: { data, mode: 'update' } });
+  const handleEdit = async (data) => {
+    const id = data.parentGLId;
+    const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
+    let result;
+
+    try {
+      const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
+      result = response?.data?.data;
+    } catch (error) {
+      throw new Error('Error fetching data from API');
+    }
+    const newData = {
+      ...data,
+      ...result
+    };
+    data = newData;
+
+    navigate(`update`, { state: { data, mode: 'update' } });
   };
 
   const handleAddBtn = () => {
@@ -173,8 +187,6 @@ const CategoryManagementInfo = () => {
       });
     }
   };
-
-
 
   // clear form data
   const fnClear = () => {
