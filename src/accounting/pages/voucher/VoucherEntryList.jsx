@@ -49,7 +49,7 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Account Name', className: 'w-25', key: 'genParticular' },
+    { label: 'Account Name', className: 'w-25', key: 'accountName' },
     {
       label: 'Amount',
       className: 'w-25',
@@ -122,7 +122,7 @@ export default function VoucherEntryList() {
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Account Name', className: 'w-25', key: 'genParticular' },
+    { label: 'Account Name', className: 'w-25', key: 'accountName' },
     {
       label: 'Amount',
       className: 'w-25',
