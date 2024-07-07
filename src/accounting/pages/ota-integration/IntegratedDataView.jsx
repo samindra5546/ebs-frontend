@@ -19,6 +19,11 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
 import useDelete from '../../hooks/use-delete';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import { useForm } from 'react-hook-form';
+import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
+import useGET from '../../hooks/use-get.hook';
+import usePut from '../../hooks/use-put.hook';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -29,6 +34,161 @@ const EachRow = ({ name, value }) => {
     <div className="row align-items-center">
       <div className="col-6 fs-5">{`${name} => `}</div>
       <div className="col-6 fs-5">{value}</div>
+    </div>
+  );
+};
+
+const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
+  const serviceDropDown = [
+    {
+      name: 'Flight',
+      id: 1
+    },
+    {
+      name: 'Tour',
+      id: 2
+    },
+    {
+      name: 'Visa',
+      id: 3
+    },
+    {
+      name: 'TravelInsurance',
+      id: 4
+    },
+    {
+      name: 'GroupFare',
+      id: 5
+    },
+    {
+      name: 'MeetAndGreet',
+      id: 6
+    },
+    {
+      name: 'Hotel',
+      id: 7
+    },
+    {
+      name: 'Umrah',
+      id: 8
+    },
+    {
+      name: 'CashOnDelivery',
+      id: 9
+    }
+  ];
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="form-group mb-3 row">
+          <div className="col-12">
+            <CommonInputFields
+              name={'operationName'}
+              placeholder="Operation Name"
+              type={'text'}
+              control={control}
+              label={'Operation:'}
+              // errors={errors}
+              // readOnly
+            />
+          </div>
+          <div className="col-12">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-serviceId`}>
+                  Service:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={serviceDropDown}
+                  name="serviceId"
+                  // onInputChange={setTransactionId}
+                  // isClearable
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end">
+          <button type="submit" className="btn btn-primary" disabled={false}>
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
+  const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
+  const OperationOptions =
+    operationDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: item.name
+    })) ?? [];
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="form-group mb-3 row">
+          <div className="col-12">
+            <CommonInputFields
+              name={'voucherName'}
+              placeholder="Voucher Name"
+              type={'text'}
+              control={control}
+              label={'Voucher:'}
+              // errors={errors}
+              // readOnly
+            />
+          </div>
+
+          <div className="col-12">
+            <CommonInputFields
+              name={'code'}
+              placeholder="Code"
+              type={'text'}
+              control={control}
+              label={'Code:'}
+              // errors={errors}
+              // readOnly
+            />
+          </div>
+
+          <div className="col-12">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-serviceId`}>
+                  Operation:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={OperationOptions}
+                  name="operationId"
+                  // onInputChange={setTransactionId}
+                  // isClearable
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end">
+          <button type="submit" className="btn btn-primary" disabled={false}>
+            Update
+          </button>
+        </div>
+      </form>
     </div>
   );
 };
@@ -47,8 +207,25 @@ const TreeNode = forwardRef(
     ref
   ) => {
     const [expanded, setExpanded] = useState(false);
+    const [showForm, setShowForm] = useState(false);
     const nodeRef = useRef(null);
     const childNodeRefs = useRef([]);
+
+    const {
+      // register,
+      handleSubmit,
+      reset,
+      control,
+      setValue,
+      // clearErrors,
+      formState: { errors }
+    } = useForm({
+      // resolver: yupResolver(operationAddSchema),
+      // values: {
+      // operationName: editableItem?.operationName,
+      // serviceId: editableItem?.serviceId
+      // }
+    });
 
     useImperativeHandle(ref, () => ({
       scrollIntoView: () => {
@@ -70,6 +247,7 @@ const TreeNode = forwardRef(
 
     const toggleExpanded = () => {
       setExpanded((prev) => !prev);
+      setShowForm(false);
     };
 
     const levelDecider = (level) => {
@@ -111,16 +289,55 @@ const TreeNode = forwardRef(
     const voucherTypeParticularDeleteEndpoint = API.DEL_VOUCHER_TYPE_PARTICULAR;
     const COA_ParticularDeleteEndpoint = API.DEL_VOUCHER_PARTICULAR_GL_MAP_API;
 
+    // Update Operation
+    const opsUpdateEndpoint = API.UPDATE_OPERATION;
+    const voucherTypeUpdateEndpoint = API.UPDATE_VOUCHER_TYPE;
+    const voucherTypeParticularUpdateEndpoint =
+      API.UPDATE_VOUCHER_TYPE_PARTICULAR;
+    const COA_ParticularUpdateEndpoint =
+      API.UPDATE_VOUCHER_PARTICULAR_GL_MAP_API;
+
     const getEndPoint = () => {
       switch (level) {
         case 1:
-          return opsDeleteEndpoint;
+          return { del: opsDeleteEndpoint, put: opsUpdateEndpoint };
         case 2:
-          return voucherTypeDeleteEndpoint;
+          return {
+            del: voucherTypeDeleteEndpoint,
+            put: voucherTypeUpdateEndpoint
+          };
         case 3:
-          return voucherTypeParticularDeleteEndpoint;
+          return {
+            del: voucherTypeParticularDeleteEndpoint,
+            put: voucherTypeParticularUpdateEndpoint
+          };
         case 4:
-          return COA_ParticularDeleteEndpoint;
+          return {
+            del: COA_ParticularDeleteEndpoint,
+            put: COA_ParticularUpdateEndpoint
+          };
+
+        default:
+          return;
+      }
+    };
+
+    const setInitialValues = () => {
+      reset();
+      switch (level) {
+        case 1:
+          setValue('operationName', node?.operationName);
+          setValue('serviceId', node?.serviceId);
+          setValue('id', node?.id);
+
+          break;
+        case 2:
+          setValue('operationId', node?.operationId);
+          setValue('voucherName', node?.voucherName);
+          setValue('code', node?.code);
+          setValue('id', node?.id);
+
+          break;
 
         default:
           return;
@@ -128,12 +345,15 @@ const TreeNode = forwardRef(
     };
 
     const { mutate, isLoading: delLoading } = useDelete(
-      getEndPoint(),
+      getEndPoint()?.del,
       onSuccess
     );
 
-    const handleDelete = (item) => {
-      let id = item?.id;
+    const { mutate: updateMutation, isLoading: updateOperationInProgress } =
+      usePut(getEndPoint()?.put, onSuccess);
+
+    const handleDelete = () => {
+      let id = node?.id;
       if (id) {
         deleteConfirmation().then((result) => {
           if (result.isConfirmed) {
@@ -141,6 +361,17 @@ const TreeNode = forwardRef(
           }
         });
       }
+    };
+
+    const onSubmit = (data) => {
+      updateMutation(data);
+    };
+
+    const handleEdit = () => {
+      setShowForm((prev) => !prev);
+      console.log(node);
+      console.log(level);
+      setInitialValues();
     };
 
     return (
@@ -189,11 +420,9 @@ const TreeNode = forwardRef(
                 }}>
                 <CommonTooltip text="Edit" placement={'bottom'}>
                   <button
-                    onClick={() => {
-                      console.log('Edit');
-                      console.log(node);
-                    }}
+                    onClick={handleEdit}
                     className={`btn shadow btn-xs sharp me-1`}
+                    disabled={updateOperationInProgress}
                     style={{
                       backgroundColor: 'var(--primary)'
                     }}>
@@ -203,7 +432,7 @@ const TreeNode = forwardRef(
 
                 <CommonTooltip text="Delete" placement={'bottom'}>
                   <button
-                    onClick={() => handleDelete(node)}
+                    onClick={handleDelete}
                     className={`btn shadow btn-xs sharp me-1`}
                     disabled={delLoading}
                     style={{
@@ -247,6 +476,37 @@ const TreeNode = forwardRef(
                 </div>
               ))}
           </div>
+
+          {level === 1 && (
+            <>
+              {showForm && (
+                <div
+                  style={{ border: '1px solid white', borderRadius: '5px' }}
+                  className="p-3 mt-3">
+                  <UpdateOperationForm
+                    handleSubmit={handleSubmit}
+                    onSubmit={onSubmit}
+                    control={control}
+                  />
+                </div>
+              )}
+            </>
+          )}
+          {level === 2 && (
+            <>
+              {showForm && (
+                <div
+                  style={{ border: '1px solid white', borderRadius: '5px' }}
+                  className="p-3 mt-3">
+                  <UpdateVoucherTypeForm
+                    handleSubmit={handleSubmit}
+                    onSubmit={onSubmit}
+                    control={control}
+                  />
+                </div>
+              )}
+            </>
+          )}
         </div>
 
         {expanded && (
