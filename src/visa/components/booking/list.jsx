@@ -608,7 +608,6 @@ const VisaBookingList = () => {
         title="Payment History"
         showModal={showPaymentHistoryTableModal}
         onClose={() => {
-          setBookingId('');
           setShowPaymentHistoryTableModal(false);
         }}>
         <TableView bookingId={bookingId} />

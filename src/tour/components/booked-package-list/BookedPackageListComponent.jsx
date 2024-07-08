@@ -840,7 +840,6 @@ const BookedPackageListComponent = () => {
         title="Payment History"
         showModal={showPaymentHistoryTableModal}
         onClose={() => {
-          setBookingNumber('');
           setShowPaymentHistoryTableModal(false);
         }}>
         <TableView bookingNumber={bookingNumber} />
