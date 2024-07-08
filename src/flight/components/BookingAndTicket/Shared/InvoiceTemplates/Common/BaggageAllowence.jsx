@@ -2,16 +2,20 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 import { RiInformationLine } from 'react-icons/ri';
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
+import { warningColorCode } from '../../../../../../utilities/colorCode';
 
-const BaggageAllowence = ({ flightSegmentData = {} }) => {
+const BaggageAllowence = ({ flightSegmentData = [] }) => {
   return (
     <div className="break-avoid baggage-details-container table-first-cell-dashed-border mt-5">
       <p className="ps-4 py-2 font-w600">Baggage Allowence</p>
-      <BaggageAllowenceTable
-        segmentData={flightSegmentData?.depatureSegments}
-      />
-
-      <BaggageAllowenceTable segmentData={flightSegmentData?.returnSegments} />
+      {flightSegmentData?.map((segment, idx) => {
+        return (
+          <BaggageAllowenceTable
+            key={`${segment?.departureAirportCode}-${idx}`}
+            segmentData={segment?.itinerarySegments}
+          />
+        );
+      })}
     </div>
   );
 };
@@ -85,7 +89,10 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               </td>
               <td className="w-5">
                 <div className="d-flex justify-content-center align-items-center">
-                  <RiInformationLine className="fs-4" color="#FFBB33" />
+                  <RiInformationLine
+                    className="fs-4"
+                    color={warningColorCode}
+                  />
                 </div>
               </td>
             </tr>

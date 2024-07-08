@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { warningColorCode } from '../../../../utilities/colorCode';
 
 const HighestSellingSuppliersChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
@@ -26,7 +27,7 @@ const HighestSellingSuppliersChart = ({ cData }) => {
           }
         }
       },
-      colors: ['#F0A901'],
+      colors: [warningColorCode],
       legend: {
         show: false,
         position: 'top',

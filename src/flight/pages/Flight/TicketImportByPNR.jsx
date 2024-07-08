@@ -149,8 +149,8 @@ const TicketImportByPNR = () => {
               'Arrival date must be greater than departure date'
             ),
           airlineId: yup
-            .number()
-            .typeError('Airline is required')
+            .number('Airline is required')
+            .transform((p, o) => (!o ? null : p))
             .required('Airline is required'),
           flightNumber: yup.string().required('Flight Number is required'),
           cabinClassId: yup
@@ -160,9 +160,10 @@ const TicketImportByPNR = () => {
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
-          isReturning: yup.boolean().required('Is Returning is required'),
-          originTerminal: yup.string().notRequired(),
-          destinationTerminal: yup.string().notRequired(),
+          originTerminal: yup.string().required('Origin Terminal is required'),
+          destinationTerminal: yup
+            .string()
+            .required('Destination Terminal is required'),
           techStops: yup
             .number()
             .transform((p, o) => (o === '' ? null : p))
@@ -256,8 +257,6 @@ const TicketImportByPNR = () => {
       title: 'Are you sure?',
       text: 'Current booking details will be replaced permanently!',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm'
     });
 
