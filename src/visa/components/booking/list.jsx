@@ -135,7 +135,7 @@ const VisaBookingList = () => {
     onSuccess: (res) => {
       isModalOpen && setIsModalOpen(false);
       if (!res) return;
-      const { content, ...rest } = res.data;
+      const { content: _, ...rest } = res.data;
       setPagination(rest);
     }
   });
@@ -168,7 +168,7 @@ const VisaBookingList = () => {
   const debouncedServiceName = useDebounce(serviceNameSearch, 500);
   const debouncedCountryName = useDebounce(countryNameSearch, 500);
 
-  const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
+  const { data: inquiryData } = useGetQuery(
     [`inquiry-number, ${debouncedInquirySearchTerm}`],
     '/visaBooking/visaBookingInquiryNumber',
     {
@@ -178,7 +178,7 @@ const VisaBookingList = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const { data: services, isLoading: isServicesLoading } = useGetQuery(
+  const { data: services } = useGetQuery(
     [`services , ${debouncedServiceName}`],
     '/countryWiseVisaService/countryWiseVisaService/dropDown',
     {
@@ -188,14 +188,14 @@ const VisaBookingList = () => {
       visaServiceName: debouncedServiceName
     }
   );
-  const { data: modes, isLoading: isModesLoading } = useGetQuery(
+  const { data: modes } = useGetQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
     {
       enabled: isModalOpen
     }
   );
-  const { data: countries, isLoading: isCountriesLoading } = useGetQuery(
+  const { data: countries } = useGetQuery(
     [`countries , ${debouncedCountryName}`],
     '/countryWiseVisaService/visaCountry/dropDown',
     {
@@ -205,21 +205,23 @@ const VisaBookingList = () => {
       countryName: debouncedCountryName
     }
   );
-  const { data: bookingStatuses, isLoading: isbookingStatuseLoading } =
-    useGetQuery(['bookingStatuses'], '/visaBooking/bookingStatusDropdown', {
+  const { data: bookingStatuses } = useGetQuery(
+    ['bookingStatuses'],
+    '/visaBooking/bookingStatusDropdown',
+    {
       enabled: isModalOpen
-    });
-  const { data: customerNames, isLoading: isCustomerNamesLoading } =
-    useGetQuery(
-      ['customer-names', debouncedCustomerNameSearchTerm],
-      '/visaBooking/customerName/dropDown',
-      {
-        enabled: isModalOpen
-      },
-      {
-        customerName: debouncedCustomerNameSearchTerm
-      }
-    );
+    }
+  );
+  const { data: customerNames } = useGetQuery(
+    ['customer-names', debouncedCustomerNameSearchTerm],
+    '/visaBooking/customerName/dropDown',
+    {
+      enabled: isModalOpen
+    },
+    {
+      customerName: debouncedCustomerNameSearchTerm
+    }
+  );
 
   const handleSearchInquiry = (newValue, action) => {
     if (action?.action == 'input-change') {
@@ -286,8 +288,6 @@ const VisaBookingList = () => {
       return { ...formData, isAdvancedSearch: true };
     });
   };
-
-  const refetchVisaBookingList = () => mutate(queries);
 
   const handleReset = () => {
     reset();
