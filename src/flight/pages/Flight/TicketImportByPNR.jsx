@@ -256,8 +256,6 @@ const TicketImportByPNR = () => {
       title: 'Are you sure?',
       text: 'Current booking details will be replaced permanently!',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm'
     });
 

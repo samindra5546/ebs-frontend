@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { successColorCode } from '../../../../utilities/colorCode';
 
 const HighestSellingRoutesChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
@@ -26,7 +27,7 @@ const HighestSellingRoutesChart = ({ cData }) => {
           }
         }
       },
-      colors: ['#00A389'],
+      colors: [successColorCode],
       legend: {
         show: false,
         position: 'top',

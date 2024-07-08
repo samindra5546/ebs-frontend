@@ -43,7 +43,7 @@
 
     .rs-picker-toggle-active {
       background-color: $input-focus-bg;
-      box-shadow: 0 0 0 0.35rem rgba(149, 104, 255, 0.25) !important;
+      box-shadow: 0 0 0 0.35rem var(--rgba-primary-2) !important;
       outline: 0;
     }
   }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { primaryColorCode } from '../../../../utilities/colorCode';
 
 const HighestSellingAirlinesChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
@@ -23,7 +24,7 @@ const HighestSellingAirlinesChart = ({ cData }) => {
 
       stroke: {
         width: [4],
-        colors: ['#9568ff'],
+        colors: [primaryColorCode],
         curve: 'straight'
       },
 
@@ -31,11 +32,11 @@ const HighestSellingAirlinesChart = ({ cData }) => {
         type: 'text',
         categories: cData?.map((item = {}, idx) => item.airlineName)
       },
-      colors: ['#9568ff'],
+      colors: [primaryColorCode],
       markers: {
         size: [6],
         strokeWidth: [4],
-        strokeColors: ['#9568ff'],
+        strokeColors: [primaryColorCode],
         border: 0,
         colors: ['#fff'],
         hover: {
