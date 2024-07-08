@@ -65,6 +65,7 @@ const CRMAllTravelers = lazy(
 const CRMAllLeads = lazy(
   () => import('./pages/CRMSupportReports/CRMAllLeads/CRMAllLeads')
 );
+const CRMContactInquiry = lazy(() => import('./pages/CRMContactInquiry'));
 const CRMCustomerProfile = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
 );
@@ -144,6 +145,10 @@ const CRMRoutes = [
   {
     path: 'my-archived-requests',
     element: <CRMMyArchivedRequests />
+  },
+  {
+    path: 'crm-contact-inquiry',
+    element: <CRMContactInquiry />
   }
 ];
 

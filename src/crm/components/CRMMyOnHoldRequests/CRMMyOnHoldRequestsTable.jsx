@@ -12,7 +12,13 @@ import {
   resolveConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
 
-const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
+const CRMMyOnHoldRequestsTable = ({
+  data,
+  dataLoading,
+  refetch,
+  page,
+  size
+}) => {
   const [supportId, setSupportId] = useState('');
   const [userId, setUserId] = useState('');
 
@@ -22,6 +28,13 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   ]);
   // Table Columns
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'supportCode',
       headerName: <>Support ID</>

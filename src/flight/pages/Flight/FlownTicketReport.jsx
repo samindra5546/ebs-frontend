@@ -105,11 +105,10 @@ const FlownTicketReport = () => {
                   className="primary-table-bordered table-bordered">
                   <thead className="thead-primary text-center">
                     <tr
-                      className="text-white"
+                      className="text-white bg-primary"
                       style={{
                         whiteSpace: 'nowrap',
-                        fontWeight: 'bold',
-                        backgroundColor: '#824dff'
+                        fontWeight: 'bold'
                       }}>
                       <td colSpan={2}></td>
                       <td></td>
