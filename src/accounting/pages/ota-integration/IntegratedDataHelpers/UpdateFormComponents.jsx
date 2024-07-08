@@ -365,6 +365,7 @@ export const UpdateCOAParticularForm = ({
                   control={control}
                   options={ParticularTypeOptions}
                   name="voucherParticularId"
+                  readOnly
                 />
               </div>
             </div>
