@@ -392,6 +392,7 @@ export const LocationSetup = () => {
                   <div className="form-validation">
                     <div className="form-group mb-3 row col-lg-8">
                       <CustomInput
+                        isRequired
                         position="3/9"
                         name="locationName"
                         control={control}
@@ -512,7 +513,6 @@ export const LocationSetup = () => {
                       <div className="col-xl-6">
                         <div className="form-group mb-3 row">
                           <CustomInput
-                            isRequired
                             name="localCurrency"
                             control={control}
                             label="Local Currency"
