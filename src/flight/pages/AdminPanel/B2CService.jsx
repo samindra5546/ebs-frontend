@@ -333,7 +333,8 @@ const B2CService = () => {
       label: 'Featured Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {

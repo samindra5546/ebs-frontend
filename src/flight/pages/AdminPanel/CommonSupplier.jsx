@@ -126,7 +126,8 @@ const CommonSupplier = () => {
       name: 'isActive',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {

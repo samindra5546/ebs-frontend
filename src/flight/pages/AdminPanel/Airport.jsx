@@ -189,7 +189,11 @@ const Airport = () => {
       name: 'isDomestic',
       label: 'Is Domestic',
       switchLabel: 'Is Domestic',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     }
   ];
 
