@@ -93,7 +93,16 @@ const EscalatedTicketsTable = ({
     },
     {
       field: 'pax',
-      headerName: 'Pax'
+      headerName: 'Pax',
+      renderCell: ({ value }) => {
+        return value?.split(',')?.map((p, i) => {
+          return (
+            <p key={i} className="m-0">
+              {p}
+            </p>
+          );
+        });
+      }
     },
     {
       field: 'primaryTravelerName',

@@ -182,7 +182,8 @@ const Banner = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {

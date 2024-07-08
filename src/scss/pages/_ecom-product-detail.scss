@@ -263,7 +263,7 @@
     height: 2.5rem;
     padding: 0.5rem 0.75rem;
     background: #ffffff;
-    border: 0.0625rem solid #c8c8c8;
+    border: 0.0625rem solid var(--light);
     &:hover,
     &:focus,
     &.active {
@@ -273,17 +273,17 @@
   }
   .form-control {
     height: 2.5rem;
-    border-top: 0.0625rem solid #c8c8c8;
-    border-bottom: 0.0625rem solid #c8c8c8;
-    border-left: 0rem solid #c8c8c8;
-    border-right: 0.0625rem solid #c8c8c8;
+    border-top: 0.0625rem solid var(--light);
+    border-bottom: 0.0625rem solid var(--light);
+    border-left: 0rem solid var(--light);
+    border-right: 0.0625rem solid var(--light);
     &:hover,
     &:focus,
     &:active {
-      border-top: 0.0625rem solid #c8c8c8;
-      border-bottom: 0.0625rem solid #c8c8c8;
-      border-left: 0rem solid #c8c8c8;
-      border-right: 0rem solid #c8c8c8;
+      border-top: 0.0625rem solid var(--light);
+      border-bottom: 0.0625rem solid var(--light);
+      border-left: 0rem solid var(--light);
+      border-right: 0rem solid var(--light);
     }
   }
 }

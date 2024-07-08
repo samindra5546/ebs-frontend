@@ -8,11 +8,11 @@ const PassengerInfo = ({ passengerList = [] }) => {
       <Table>
         <thead>
           <tr>
-            <th className="fw-bold">Name</th>
-            <th className="fw-bold">Passenger Type</th>
-            <th className="fw-bold">Status</th>
-            <th className="fw-bold">Ticket Number</th>
-            <th className="fw-bold">Date of Issues</th>
+            <th>Name</th>
+            <th>Passenger Type</th>
+            <th>Status</th>
+            <th>Ticket Number</th>
+            <th>Date of Issues</th>
           </tr>
         </thead>
         <tbody>
