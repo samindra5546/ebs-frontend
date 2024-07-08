@@ -327,7 +327,6 @@ const VisaBookingList = () => {
       <div className="d-flex justify-content-end gap-2 mb-4">
         <button
           className="btn btn-secondary"
-          style={{ backgroundColor: '#362465', color: 'white' }}
           onClick={() => {
             navigate('/visa-booking-list/create');
           }}>
@@ -625,4 +624,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-

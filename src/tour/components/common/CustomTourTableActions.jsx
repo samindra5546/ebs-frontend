@@ -164,29 +164,7 @@ export const CustomCell = ({ props }) => {
   );
 };
 
-export const CreateOrBackToList = ({ path, title, refetch }) => {
-  const navigate = useNavigate();
 
-  return (
-    <div className="d-flex justify-content-end mb-3">
-      <button
-        className="btn btn-secondary"
-        style={
-          !!path && path.includes('-list')
-            ? { backgroundColor: '#EAE0FF', color: 'black' }
-            : { backgroundColor: '#362465', color: 'white' }
-        }
-        onClick={() => {
-          navigate(path);
-          refetch && refetch();
-        }}>
-        {title}
-      </button>
-    </div>
-  );
-};
 
-const SimpleTableHeader = ({ title = 'Header' }) => {
-  return <span> {title}</span>;
-};
+
 

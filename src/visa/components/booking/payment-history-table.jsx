@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { dateFormatter } from '../../visa-utils/dateFormatter';
 
 export const VisaBookingPaymentHistoryTable = ({
@@ -83,11 +83,10 @@ export const VisaBookingPaymentHistoryTable = ({
   ];
 
   return (
-    <CustomTourTableClient
+    <CustomTable
       columns={PaymentHistoryColumns}
       data={claimGenerationListDataResponse}
       title="Payment History List"
     />
   );
 };
-
