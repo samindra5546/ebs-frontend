@@ -146,6 +146,7 @@ $brand: #db0011;
   --font-family-base: #{$font-family-base};
   --font-family-title: #{$font-family-base};
   --title: #{$headings-color};
+  --toastify-icon-color-success: #{$success} !important;
 }
 
 $theme-colors: (
