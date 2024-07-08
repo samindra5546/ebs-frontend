@@ -69,7 +69,7 @@ const FlightDetailsForm = ({ control = {} }) => {
       : parseInt(journeyType) === 2
         ? ROUND_TRIP_OPTIONS
         : FLIGHT_GROUPS;
-console.log(errors)
+
   const formInputs = [
     {
       name: 'originAirportId',
@@ -131,12 +131,10 @@ console.log(errors)
       name: 'travelTime'
     },
     {
-      name: 'originTerminal',
-      required: true
+      name: 'originTerminal'
     },
     {
-      name: 'destinationTerminal',
-      required: true
+      name: 'destinationTerminal'
     },
     {
       name: 'journeyGroup',
