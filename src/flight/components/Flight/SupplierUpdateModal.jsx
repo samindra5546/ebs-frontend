@@ -1,10 +1,10 @@
 import React from 'react';
 import { Modal } from 'react-bootstrap';
-import { FadeLoader } from 'react-spinners';
 import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
+import CustomLoading from '../SharedLayouts/CustomLoading';
 
 const SupplierUpdateModal = ({
   show,
@@ -31,9 +31,7 @@ const SupplierUpdateModal = ({
       </Modal.Header>
       <Modal.Body className="py-3">
         {dataLoading ? (
-          <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
-            <FadeLoader color="#9568ff" size={30} loading={true} />
-          </div>
+          <CustomLoading fullscreen={false} />
         ) : (
           <div className="form-validation">
             <form onSubmit={handleSubmit(onSubmit)}>

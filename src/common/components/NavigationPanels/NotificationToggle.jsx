@@ -87,7 +87,7 @@ const NotificationToggle = () => {
   }, [fetchMoreRefInView]);
 
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
-    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
+    ({ id }) => flightAPI.put(`/api/PushNotification/MarkAsRead/${id}`),
     {
       onSuccess: refetchNotifications
     }

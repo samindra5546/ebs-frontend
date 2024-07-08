@@ -5,14 +5,19 @@ import DatePickerController from '../../../../../../common/components/FormCompon
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
-import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
   id: index + 1,
-  name: `Group ${index + 1}`
+  name: `Trip ${index + 1}`
 }));
+
+const ONE_WAY_TRIP_OPTIONS = [{ name: 'Depart', id: 1 }];
+const ROUND_TRIP_OPTIONS = [
+  { name: 'Depart', id: 1 },
+  { name: 'Return', id: 2 }
+];
 
 const FlightDetailsForm = ({ control = {} }) => {
   const {
@@ -56,6 +61,14 @@ const FlightDetailsForm = ({ control = {} }) => {
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
+
+  const journeyType = useWatch({ control, name: 'tripTypeId' });
+  const journeyTypeOptions =
+    parseInt(journeyType) === 1
+      ? ONE_WAY_TRIP_OPTIONS
+      : parseInt(journeyType) === 2
+        ? ROUND_TRIP_OPTIONS
+        : FLIGHT_GROUPS;
 
   const formInputs = [
     {
@@ -118,18 +131,16 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'travelTime'
     },
     {
-      name: 'originTerminal',
-      required: false
+      name: 'originTerminal'
     },
     {
-      name: 'destinationTerminal',
-      required: false
+      name: 'destinationTerminal'
     },
     {
       name: 'journeyGroup',
       controller: SelectInputController,
       props: {
-        options: FLIGHT_GROUPS
+        options: journeyTypeOptions
       }
     },
     {
@@ -139,11 +150,6 @@ const FlightDetailsForm = ({ control = {} }) => {
         type: 'number',
         defaultValue: 0
       }
-    },
-    {
-      name: 'isReturning',
-      required: true,
-      controller: SwitchInputController
     }
   ];
 
