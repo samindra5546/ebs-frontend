@@ -12,18 +12,24 @@ import {
   VoucherTypeAndParticularMapsColumns,
   ChartOfAccountAndParticularMapsColumns
 } from './IntegratedDataConfig';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { Button } from 'react-bootstrap';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../../api/endpoints';
+import useDelete from '../../../hooks/use-delete';
+// import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
-import useGET from '../../hooks/use-get.hook';
-import usePut from '../../hooks/use-put.hook';
+// import AccReactSelectInputController from '../../../components/common/FormController/AccReactSelectInputController';
+// import useGET from '../../../hooks/use-get.hook';
+import usePut from '../../../hooks/use-put.hook';
+import {
+  UpdateOperationForm,
+  UpdateVoucherTypeForm,
+  UpdateVoucherTypeParticularForm,
+  UpdateCOAParticularForm
+} from './UpdateFormComponents';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -34,161 +40,6 @@ const EachRow = ({ name, value }) => {
     <div className="row align-items-center">
       <div className="col-6 fs-5">{`${name} => `}</div>
       <div className="col-6 fs-5">{value}</div>
-    </div>
-  );
-};
-
-const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
-  const serviceDropDown = [
-    {
-      name: 'Flight',
-      id: 1
-    },
-    {
-      name: 'Tour',
-      id: 2
-    },
-    {
-      name: 'Visa',
-      id: 3
-    },
-    {
-      name: 'TravelInsurance',
-      id: 4
-    },
-    {
-      name: 'GroupFare',
-      id: 5
-    },
-    {
-      name: 'MeetAndGreet',
-      id: 6
-    },
-    {
-      name: 'Hotel',
-      id: 7
-    },
-    {
-      name: 'Umrah',
-      id: 8
-    },
-    {
-      name: 'CashOnDelivery',
-      id: 9
-    }
-  ];
-
-  return (
-    <div>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="form-group mb-3 row">
-          <div className="col-12">
-            <CommonInputFields
-              name={'operationName'}
-              placeholder="Operation Name"
-              type={'text'}
-              control={control}
-              label={'Operation:'}
-              // errors={errors}
-              // readOnly
-            />
-          </div>
-          <div className="col-12">
-            <div className="row">
-              <div className="col-4">
-                <label
-                  className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
-                  Service:
-                </label>
-              </div>
-              <div className="col-8">
-                <AccReactSelectInputController
-                  control={control}
-                  options={serviceDropDown}
-                  name="serviceId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="d-flex justify-content-end">
-          <button type="submit" className="btn btn-primary" disabled={false}>
-            Update
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-};
-
-const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
-  const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
-  const OperationOptions =
-    operationDropdownList?.data?.map((item) => ({
-      id: item.id,
-      name: item.name
-    })) ?? [];
-
-  return (
-    <div>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="form-group mb-3 row">
-          <div className="col-12">
-            <CommonInputFields
-              name={'voucherName'}
-              placeholder="Voucher Name"
-              type={'text'}
-              control={control}
-              label={'Voucher:'}
-              // errors={errors}
-              // readOnly
-            />
-          </div>
-
-          <div className="col-12">
-            <CommonInputFields
-              name={'code'}
-              placeholder="Code"
-              type={'text'}
-              control={control}
-              label={'Code:'}
-              // errors={errors}
-              // readOnly
-            />
-          </div>
-
-          <div className="col-12">
-            <div className="row">
-              <div className="col-4">
-                <label
-                  className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
-                  Operation:
-                </label>
-              </div>
-              <div className="col-8">
-                <AccReactSelectInputController
-                  control={control}
-                  options={OperationOptions}
-                  name="operationId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="d-flex justify-content-end">
-          <button type="submit" className="btn btn-primary" disabled={false}>
-            Update
-          </button>
-        </div>
-      </form>
     </div>
   );
 };
@@ -217,7 +68,9 @@ const TreeNode = forwardRef(
       reset,
       control,
       setValue,
+      // getValues,
       // clearErrors,
+      watch,
       formState: { errors }
     } = useForm({
       // resolver: yupResolver(operationAddSchema),
@@ -338,6 +191,38 @@ const TreeNode = forwardRef(
           setValue('id', node?.id);
 
           break;
+        case 3:
+          setValue('operationId', node?.operationId);
+          setValue('transactionType', node?.transactionType);
+          setValue('voucherParticularId', node?.voucherParticularId);
+          setValue('transactionType', node?.transactionType);
+          setValue('voucherTypeId', node?.voucherTypeId);
+          setValue('id', node?.id);
+
+          break;
+
+        case 4:
+          setValue('voucherParticularId', node?.voucherParticularId);
+          setValue('chartOfAccountId', node?.chartOfAccountId);
+          setValue('chartOfAccountName', node?.chartofAccount?.accName); //e
+          setValue('chartOfAccountNumber', node?.chartofAccount?.accountNo); //e
+          setValue('supplierId', node?.supplierId);
+          setValue('chartOfParentAccountId', node?.chartOfParentAccountId);
+          setValue(
+            'chartOfParentAccountName',
+            node?.chartOfParentAccount?.accName
+          ); //e
+          setValue(
+            'chartOfParentAccountNumber',
+            node?.chartOfParentAccount?.accountNo
+          ); //e
+          setValue(
+            'isDefault',
+            node?.isDefault === true ? 1 : node?.isDefault === false ? 2 : ''
+          );
+          setValue('id', node?.id);
+
+          break;
 
         default:
           return;
@@ -364,13 +249,22 @@ const TreeNode = forwardRef(
     };
 
     const onSubmit = (data) => {
-      updateMutation(data);
+      let formData = data;
+      if (level === 4) {
+        const {
+          chartOfAccountName,
+          chartOfAccountNumber,
+          chartOfParentAccountName,
+          chartOfParentAccountNumber,
+          ...rest
+        } = data;
+        formData = rest;
+      }
+      updateMutation(formData);
     };
 
     const handleEdit = () => {
       setShowForm((prev) => !prev);
-      console.log(node);
-      console.log(level);
       setInitialValues();
     };
 
@@ -385,7 +279,7 @@ const TreeNode = forwardRef(
           style={{
             background: bgCol ?? '',
             borderRadius: '5px',
-            minWidth: '400px',
+            minWidth: level > 2 ? '600px' : '400px',
             marginBottom: '15px'
           }}
           className={`p-3`}>
@@ -502,6 +396,38 @@ const TreeNode = forwardRef(
                     handleSubmit={handleSubmit}
                     onSubmit={onSubmit}
                     control={control}
+                  />
+                </div>
+              )}
+            </>
+          )}
+          {level === 3 && (
+            <>
+              {showForm && (
+                <div
+                  style={{ border: '1px solid white', borderRadius: '5px' }}
+                  className="p-3 mt-3">
+                  <UpdateVoucherTypeParticularForm
+                    handleSubmit={handleSubmit}
+                    onSubmit={onSubmit}
+                    control={control}
+                    watch={watch}
+                  />
+                </div>
+              )}
+            </>
+          )}
+          {level === 4 && (
+            <>
+              {showForm && (
+                <div
+                  style={{ border: '1px solid white', borderRadius: '5px' }}
+                  className="p-3 mt-3">
+                  <UpdateCOAParticularForm
+                    handleSubmit={handleSubmit}
+                    onSubmit={onSubmit}
+                    control={control}
+                    setValue={setValue}
                   />
                 </div>
               )}

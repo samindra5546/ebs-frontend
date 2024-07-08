@@ -4,7 +4,7 @@ import { API } from '../../api/endpoints';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import IntegratedDataView from './IntegratedDataView';
+import IntegratedDataView from './IntegratedDataHelpers/IntegratedDataView';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import AccTableLoaderSkeleton from '../../components/common/AccTableComponents/AccTableLoaderSkeleton';
 

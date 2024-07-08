@@ -1,0 +1,496 @@
+import { useState } from 'react';
+import { API } from '../../../api/endpoints';
+import CommonInputFields from '../../../components/common/CommonInputFields';
+import AccReactSelectInputController from '../../../components/common/FormController/AccReactSelectInputController';
+import useGET from '../../../hooks/use-get.hook';
+import { Button } from 'react-bootstrap';
+import { BiSearch } from 'react-icons/bi';
+import SearchModal from '../../../components/common/SearchModal';
+
+export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
+  const serviceDropDown = [
+    {
+      name: 'Flight',
+      id: 1
+    },
+    {
+      name: 'Tour',
+      id: 2
+    },
+    {
+      name: 'Visa',
+      id: 3
+    },
+    {
+      name: 'TravelInsurance',
+      id: 4
+    },
+    {
+      name: 'GroupFare',
+      id: 5
+    },
+    {
+      name: 'MeetAndGreet',
+      id: 6
+    },
+    {
+      name: 'Hotel',
+      id: 7
+    },
+    {
+      name: 'Umrah',
+      id: 8
+    },
+    {
+      name: 'CashOnDelivery',
+      id: 9
+    }
+  ];
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="form-group mb-3 row">
+          <div className="col-12">
+            <CommonInputFields
+              name={'operationName'}
+              placeholder="Operation Name"
+              type={'text'}
+              control={control}
+              label={'Operation:'}
+              // errors={errors}
+              // readOnly
+            />
+          </div>
+          <div className="col-12">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-serviceId`}>
+                  Service:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={serviceDropDown}
+                  name="serviceId"
+                  // onInputChange={setTransactionId}
+                  // isClearable
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end">
+          <button type="submit" className="btn btn-primary" disabled={false}>
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
+  const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
+  const OperationOptions =
+    operationDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: item.name
+    })) ?? [];
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="form-group mb-3 row">
+          <div className="col-12">
+            <CommonInputFields
+              name={'voucherName'}
+              placeholder="Voucher Name"
+              type={'text'}
+              control={control}
+              label={'Voucher:'}
+              // errors={errors}
+              // readOnly
+            />
+          </div>
+
+          <div className="col-12">
+            <CommonInputFields
+              name={'code'}
+              placeholder="Code"
+              type={'text'}
+              control={control}
+              label={'Code:'}
+              // errors={errors}
+              // readOnly
+            />
+          </div>
+
+          <div className="col-12">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-operationId`}>
+                  Operation:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={OperationOptions}
+                  name="operationId"
+                  // onInputChange={setTransactionId}
+                  // isClearable
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end">
+          <button type="submit" className="btn btn-primary" disabled={false}>
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export const UpdateVoucherTypeParticularForm = ({
+  handleSubmit,
+  onSubmit,
+  control,
+  watch
+}) => {
+  //operations
+  const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
+  const OperationOptions =
+    operationDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: item.name
+    })) ?? [];
+
+  // voucher type dropdown list
+  const { data: voucherTypeDropdownList } = useGET(
+    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${watch('operationId') ?? ''}`
+  );
+  const VoucherTypeOptions =
+    voucherTypeDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.name} - (${item?.code})`
+    })) ?? [];
+
+  // particular dropdown list
+  const { data: voucherParticularDropdownList } = useGET(
+    API.DROPDOWN_VOUCHER_PARTICULAR
+  );
+  const ParticularTypeOptions =
+    voucherParticularDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.name} - (${item?.code})`
+    })) ?? [];
+
+  const TransactionTypeOption = [
+    {
+      name: 'Adjustment',
+      id: 0
+    },
+    {
+      name: 'Debit',
+      id: 1
+    },
+    {
+      name: 'Credit',
+      id: 2
+    }
+  ];
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="form-group mb-3 row">
+          <div className="col-12">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-operationId`}>
+                  Operation:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={OperationOptions}
+                  name="operationId"
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-voucherTypeId`}>
+                  Voucher:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={VoucherTypeOptions}
+                  name="voucherTypeId"
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-voucherParticularId`}>
+                  Particular:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={ParticularTypeOptions}
+                  name="voucherParticularId"
+                />
+              </div>
+            </div>
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-transactionType`}>
+                  Transaction:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={TransactionTypeOption}
+                  name="transactionType"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end">
+          <button type="submit" className="btn btn-primary" disabled={false}>
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export const UpdateCOAParticularForm = ({
+  handleSubmit,
+  onSubmit,
+  control,
+  setValue
+}) => {
+  const [showModal, setShowModal] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('');
+
+  // particular dropdown list
+  const { data: voucherParticularDropdownList } = useGET(
+    API.DROPDOWN_VOUCHER_PARTICULAR
+  );
+  const ParticularTypeOptions =
+    voucherParticularDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.name} - (${item?.code})`
+    })) ?? [];
+
+  // autocomplete value from modal-search
+  const getItemFromModalTable = (obj) => {
+    if (!obj) return;
+    if (activeCategory === 'p') {
+      setValue('chartOfParentAccountId', obj?.id);
+      setValue('chartOfParentAccountName', obj?.accName); //e
+      setValue('chartOfParentAccountNumber', obj?.accountNo); //e
+    }
+    if (activeCategory === 'c') {
+      setValue('chartOfAccountId', obj?.id);
+      setValue('chartOfAccountName', obj?.accName); //e
+      setValue('chartOfAccountNumber', obj?.accountNo); //e
+    }
+  };
+
+  const getSelectedValueGL = (obj) => {
+    if (!obj) return;
+    setValue('chartOfParentAccountId', obj?.id);
+    setValue('chartOfParentAccountName', obj?.accName); //e
+    setValue('chartOfParentAccountNumber', obj?.accountNo); //e
+  };
+
+  const getSelectedValueSubGL = (obj) => {
+    if (!obj) return;
+    setValue('chartOfAccountId', obj?.id);
+    setValue('chartOfAccountName', obj?.accName); //e
+    setValue('chartOfAccountNumber', obj?.accountNo); //e
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="form-group mb-3 row">
+          <div className="col-12">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-voucherParticularId`}>
+                  Particular:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={ParticularTypeOptions}
+                  name="voucherParticularId"
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="position-relative ">
+                <CommonInputFields
+                  label={'GL:'}
+                  type={'autocomplete'}
+                  name={'chartOfParentAccountNumber'}
+                  control={control}
+                  onUseMemo={false}
+                  placeholder={'Enter GL'}
+                  dataLabel={'accountNo'}
+                  dataValue={'accountNo'}
+                  asyncOptionsUrl={
+                    API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                    `?isActive=true&glCode=`
+                  }
+                  getSelectedValue={getSelectedValueGL}
+                />
+
+                <Button
+                  className="position-absolute"
+                  variant="outline-primary"
+                  style={{ right: 15, top: 0, padding: 10 }}>
+                  <BiSearch
+                    size={20}
+                    onClick={() => {
+                      setShowModal(true);
+                      setActiveCategory('p');
+                    }}
+                  />
+                </Button>
+              </div>
+            </div>
+
+            <div className="row ">
+              <CommonInputFields
+                label={'GL Name:'}
+                type={'text'}
+                name={'chartOfParentAccountName'}
+                control={control}
+                disabled
+              />
+            </div>
+
+            <div className="row mt-3">
+              <div className="position-relative ">
+                <CommonInputFields
+                  label={'Sub-GL:'}
+                  type={'autocomplete'}
+                  name={'chartOfAccountNumber'}
+                  control={control}
+                  placeholder={'Enter Sub-GL'}
+                  onUseMemo={false}
+                  dataLabel={'accountNo'}
+                  dataValue={'accountNo'}
+                  asyncOptionsUrl={API.GlCode + `?isActive=true&glCode=`}
+                  getSelectedValue={getSelectedValueSubGL}
+                />
+
+                <Button
+                  className="position-absolute"
+                  variant="outline-primary"
+                  style={{ right: 15, top: 0, padding: 10 }}>
+                  <BiSearch
+                    size={20}
+                    onClick={() => {
+                      setShowModal(true);
+                      setActiveCategory('c');
+                    }}
+                  />
+                </Button>
+              </div>
+            </div>
+
+            <div className="row ">
+              <CommonInputFields
+                label={'Sub-GL Name:'}
+                type={'text'}
+                name={'chartOfAccountName'}
+                control={control}
+                disabled
+              />
+            </div>
+
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-isDefault`}>
+                  Default:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={[
+                    { id: 1, name: 'Yes' },
+                    { id: 2, name: 'No' }
+                  ]}
+                  name="isDefault"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <SearchModal
+          show={showModal}
+          onClose={handleCloseModal}
+          size={'lg'}
+          criteria={activeCategory}
+          getItemFromParentGlTable={getItemFromModalTable}
+          status={true}
+          hasScrollAnimation={false}
+        />
+
+        <div className="d-flex justify-content-end">
+          <button type="submit" className="btn btn-primary" disabled={false}>
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
