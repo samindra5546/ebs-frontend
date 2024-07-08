@@ -149,8 +149,8 @@ const TicketImportByPNR = () => {
               'Arrival date must be greater than departure date'
             ),
           airlineId: yup
-            .number()
-            .typeError('Airline is required')
+            .number('Airline is required')
+            .transform((p, o) => (!o ? null : p))
             .required('Airline is required'),
           flightNumber: yup.string().required('Flight Number is required'),
           cabinClassId: yup
