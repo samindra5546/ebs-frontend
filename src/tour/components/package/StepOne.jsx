@@ -5,7 +5,8 @@ import {
   CustomCheck,
   CustomDatePicker,
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomConfirmationCheck
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -558,7 +559,7 @@ const StepOne = ({
                     </div>
                   </div>
                   <div className="col-lg-3">
-                    <CustomCheck
+                    <CustomConfirmationCheck
                       control={control}
                       name="status"
                       label="Status"
@@ -571,7 +572,7 @@ const StepOne = ({
                         { value: false, label: '' }
                       ]}
                       defaultValue={stepOneData.status}
-                      onChange={onStatusChange}
+                      fieldName="package"
                     />
 
                     {/* <div className="form-group d-flex">
