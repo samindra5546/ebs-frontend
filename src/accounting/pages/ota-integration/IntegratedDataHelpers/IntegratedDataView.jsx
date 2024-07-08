@@ -68,7 +68,9 @@ const TreeNode = forwardRef(
       reset,
       control,
       setValue,
+      // getValues,
       // clearErrors,
+      watch,
       formState: { errors }
     } = useForm({
       // resolver: yupResolver(operationAddSchema),
@@ -202,9 +204,22 @@ const TreeNode = forwardRef(
         case 4:
           setValue('voucherParticularId', node?.voucherParticularId);
           setValue('chartOfAccountId', node?.chartOfAccountId);
+          setValue('chartOfAccountName', node?.chartofAccount?.accName); //e
+          setValue('chartOfAccountNumber', node?.chartofAccount?.accountNo); //e
           setValue('supplierId', node?.supplierId);
           setValue('chartOfParentAccountId', node?.chartOfParentAccountId);
-          setValue('isDefault', node?.isDefault);
+          setValue(
+            'chartOfParentAccountName',
+            node?.chartOfParentAccount?.accName
+          ); //e
+          setValue(
+            'chartOfParentAccountNumber',
+            node?.chartOfParentAccount?.accountNo
+          ); //e
+          setValue(
+            'isDefault',
+            node?.isDefault === true ? 1 : node?.isDefault === false ? 2 : ''
+          );
           setValue('id', node?.id);
 
           break;
@@ -234,7 +249,18 @@ const TreeNode = forwardRef(
     };
 
     const onSubmit = (data) => {
-      updateMutation(data);
+      let formData = data;
+      if (level === 4) {
+        const {
+          chartOfAccountName,
+          chartOfAccountNumber,
+          chartOfParentAccountName,
+          chartOfParentAccountNumber,
+          ...rest
+        } = data;
+        formData = rest;
+      }
+      updateMutation(formData);
     };
 
     const handleEdit = () => {
@@ -253,7 +279,7 @@ const TreeNode = forwardRef(
           style={{
             background: bgCol ?? '',
             borderRadius: '5px',
-            minWidth: '400px',
+            minWidth: level > 2 ? '600px' : '400px',
             marginBottom: '15px'
           }}
           className={`p-3`}>
@@ -385,6 +411,7 @@ const TreeNode = forwardRef(
                     handleSubmit={handleSubmit}
                     onSubmit={onSubmit}
                     control={control}
+                    watch={watch}
                   />
                 </div>
               )}
@@ -400,6 +427,7 @@ const TreeNode = forwardRef(
                     handleSubmit={handleSubmit}
                     onSubmit={onSubmit}
                     control={control}
+                    setValue={setValue}
                   />
                 </div>
               )}

@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { API } from '../../../api/endpoints';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import AccReactSelectInputController from '../../../components/common/FormController/AccReactSelectInputController';
 import useGET from '../../../hooks/use-get.hook';
+import { Button } from 'react-bootstrap';
+import { BiSearch } from 'react-icons/bi';
+import SearchModal from '../../../components/common/SearchModal';
 
 export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
   const serviceDropDown = [
@@ -131,7 +135,7 @@ export const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
+                  htmlFor={`input-operationId`}>
                   Operation:
                 </label>
               </div>
@@ -162,7 +166,7 @@ export const UpdateVoucherTypeParticularForm = ({
   handleSubmit,
   onSubmit,
   control,
-  setOperation
+  watch
 }) => {
   //operations
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
@@ -174,7 +178,7 @@ export const UpdateVoucherTypeParticularForm = ({
 
   // voucher type dropdown list
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${setOperation ?? ''}`
+    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${watch('operationId') ?? ''}`
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -216,7 +220,7 @@ export const UpdateVoucherTypeParticularForm = ({
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
+                  htmlFor={`input-operationId`}>
                   Operation:
                 </label>
               </div>
@@ -225,8 +229,6 @@ export const UpdateVoucherTypeParticularForm = ({
                   control={control}
                   options={OperationOptions}
                   name="operationId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
                 />
               </div>
             </div>
@@ -235,7 +237,7 @@ export const UpdateVoucherTypeParticularForm = ({
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
+                  htmlFor={`input-voucherTypeId`}>
                   Voucher:
                 </label>
               </div>
@@ -243,9 +245,7 @@ export const UpdateVoucherTypeParticularForm = ({
                 <AccReactSelectInputController
                   control={control}
                   options={VoucherTypeOptions}
-                  name="operationId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
+                  name="voucherTypeId"
                 />
               </div>
             </div>
@@ -254,7 +254,7 @@ export const UpdateVoucherTypeParticularForm = ({
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
+                  htmlFor={`input-voucherParticularId`}>
                   Particular:
                 </label>
               </div>
@@ -262,9 +262,7 @@ export const UpdateVoucherTypeParticularForm = ({
                 <AccReactSelectInputController
                   control={control}
                   options={ParticularTypeOptions}
-                  name="operationId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
+                  name="voucherParticularId"
                 />
               </div>
             </div>
@@ -272,7 +270,7 @@ export const UpdateVoucherTypeParticularForm = ({
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
+                  htmlFor={`input-transactionType`}>
                   Transaction:
                 </label>
               </div>
@@ -280,9 +278,7 @@ export const UpdateVoucherTypeParticularForm = ({
                 <AccReactSelectInputController
                   control={control}
                   options={TransactionTypeOption}
-                  name="operationId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
+                  name="transactionType"
                 />
               </div>
             </div>
@@ -303,8 +299,11 @@ export const UpdateCOAParticularForm = ({
   handleSubmit,
   onSubmit,
   control,
-  setOperation
+  setValue
 }) => {
+  const [showModal, setShowModal] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('');
+
   // particular dropdown list
   const { data: voucherParticularDropdownList } = useGET(
     API.DROPDOWN_VOUCHER_PARTICULAR
@@ -315,6 +314,39 @@ export const UpdateCOAParticularForm = ({
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
+  // autocomplete value from modal-search
+  const getItemFromModalTable = (obj) => {
+    if (!obj) return;
+    if (activeCategory === 'p') {
+      setValue('chartOfParentAccountId', obj?.id);
+      setValue('chartOfParentAccountName', obj?.accName); //e
+      setValue('chartOfParentAccountNumber', obj?.accountNo); //e
+    }
+    if (activeCategory === 'c') {
+      setValue('chartOfAccountId', obj?.id);
+      setValue('chartOfAccountName', obj?.accName); //e
+      setValue('chartOfAccountNumber', obj?.accountNo); //e
+    }
+  };
+
+  const getSelectedValueGL = (obj) => {
+    if (!obj) return;
+    setValue('chartOfParentAccountId', obj?.id);
+    setValue('chartOfParentAccountName', obj?.accName); //e
+    setValue('chartOfParentAccountNumber', obj?.accountNo); //e
+  };
+
+  const getSelectedValueSubGL = (obj) => {
+    if (!obj) return;
+    setValue('chartOfAccountId', obj?.id);
+    setValue('chartOfAccountName', obj?.accName); //e
+    setValue('chartOfAccountNumber', obj?.accountNo); //e
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -324,7 +356,7 @@ export const UpdateCOAParticularForm = ({
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
-                  htmlFor={`input-serviceId`}>
+                  htmlFor={`input-voucherParticularId`}>
                   Particular:
                 </label>
               </div>
@@ -332,14 +364,125 @@ export const UpdateCOAParticularForm = ({
                 <AccReactSelectInputController
                   control={control}
                   options={ParticularTypeOptions}
-                  name="operationId"
-                  // onInputChange={setTransactionId}
-                  // isClearable
+                  name="voucherParticularId"
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="position-relative ">
+                <CommonInputFields
+                  label={'GL:'}
+                  type={'autocomplete'}
+                  name={'chartOfParentAccountNumber'}
+                  control={control}
+                  onUseMemo={false}
+                  placeholder={'Enter GL'}
+                  dataLabel={'accountNo'}
+                  dataValue={'accountNo'}
+                  asyncOptionsUrl={
+                    API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                    `?isActive=true&glCode=`
+                  }
+                  getSelectedValue={getSelectedValueGL}
+                />
+
+                <Button
+                  className="position-absolute"
+                  variant="outline-primary"
+                  style={{ right: 15, top: 0, padding: 10 }}>
+                  <BiSearch
+                    size={20}
+                    onClick={() => {
+                      setShowModal(true);
+                      setActiveCategory('p');
+                    }}
+                  />
+                </Button>
+              </div>
+            </div>
+
+            <div className="row ">
+              <CommonInputFields
+                label={'GL Name:'}
+                type={'text'}
+                name={'chartOfParentAccountName'}
+                control={control}
+                disabled
+              />
+            </div>
+
+            <div className="row mt-3">
+              <div className="position-relative ">
+                <CommonInputFields
+                  label={'Sub-GL:'}
+                  type={'autocomplete'}
+                  name={'chartOfAccountNumber'}
+                  control={control}
+                  placeholder={'Enter Sub-GL'}
+                  onUseMemo={false}
+                  dataLabel={'accountNo'}
+                  dataValue={'accountNo'}
+                  asyncOptionsUrl={API.GlCode + `?isActive=true&glCode=`}
+                  getSelectedValue={getSelectedValueSubGL}
+                />
+
+                <Button
+                  className="position-absolute"
+                  variant="outline-primary"
+                  style={{ right: 15, top: 0, padding: 10 }}>
+                  <BiSearch
+                    size={20}
+                    onClick={() => {
+                      setShowModal(true);
+                      setActiveCategory('c');
+                    }}
+                  />
+                </Button>
+              </div>
+            </div>
+
+            <div className="row ">
+              <CommonInputFields
+                label={'Sub-GL Name:'}
+                type={'text'}
+                name={'chartOfAccountName'}
+                control={control}
+                disabled
+              />
+            </div>
+
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-isDefault`}>
+                  Default:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={[
+                    { id: 1, name: 'Yes' },
+                    { id: 2, name: 'No' }
+                  ]}
+                  name="isDefault"
                 />
               </div>
             </div>
           </div>
         </div>
+
+        <SearchModal
+          show={showModal}
+          onClose={handleCloseModal}
+          size={'lg'}
+          criteria={activeCategory}
+          getItemFromParentGlTable={getItemFromModalTable}
+          status={true}
+          hasScrollAnimation={false}
+        />
 
         <div className="d-flex justify-content-end">
           <button type="submit" className="btn btn-primary" disabled={false}>
