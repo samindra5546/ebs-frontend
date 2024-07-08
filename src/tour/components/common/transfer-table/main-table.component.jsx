@@ -3,8 +3,7 @@ import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
-import TableEmptyMessage from '../table/TableEmptyMessage';
-import TableLoaderSkeleton from '../table/TableLoaderSkeleton';
+import { TableEmptyMessage, TableLoaderSkeleton } from '../../../../shared/components/table';
 
 export const MainTable = ({
   tableTitle,

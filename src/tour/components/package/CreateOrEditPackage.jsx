@@ -3,14 +3,14 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { scrollToForm } from '../../../shared/utils/helperUtils';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { scrollToForm } from '../../../shared/utils/helperUtils';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {

@@ -1,12 +1,13 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { dateFormatter } from '../../visa-utils/dateFormatter';
 
 export const VisaBookingPaymentHistoryTable = ({
   paymentData,
   setClaimData,
-  setRowID = () => {}
+  setRowID = () => {},
+  previewMode
 }) => {
   const columnHelper = createColumnHelper();
   const { claimGenerationListDataResponse } = paymentData;
@@ -20,7 +21,7 @@ export const VisaBookingPaymentHistoryTable = ({
               className="btn btn-info shadow btn-xs sharp me-1"
               type="button"
               onClick={() => {
-                setClaimData((prevState) => ({
+                setClaimData?.((prevState) => ({
                   ...prevState,
                   id: row.getValue(),
                   amount: row.row.getValue('claimAmount'),
@@ -35,7 +36,7 @@ export const VisaBookingPaymentHistoryTable = ({
             className="btn btn-info shadow btn-xs sharp me-1"
             type="button"
             onClick={() => {
-              setRowID(row.getValue());
+              setRowID?.(row.getValue());
             }}>
             <i className="fas fa-envelope"></i>
           </button>
@@ -70,18 +71,22 @@ export const VisaBookingPaymentHistoryTable = ({
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>
     }),
-    columnHelper.accessor('id', {
-      header: () => <span className="d-block text-center">Action</span>,
-      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
-    })
+    ...(previewMode
+      ? []
+      : [
+          columnHelper.accessor('id', {
+            header: () => <span className="d-block text-center">Action</span>,
+            cell: (row) =>
+              row.getValue() ? paymentHistoryActionFn(row) : <></>
+          })
+        ])
   ];
 
   return (
-    <CustomTourTableClient
+    <CustomTable
       columns={PaymentHistoryColumns}
       data={claimGenerationListDataResponse}
       title="Payment History List"
     />
   );
 };
-

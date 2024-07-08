@@ -1,12 +1,13 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { RiInformationFill } from 'react-icons/ri';
+import { RiInformationLine } from 'react-icons/ri';
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
+import { warningColorCode } from '../../../../../../utilities/colorCode';
 
 const BaggageAllowence = ({ flightSegmentData = {} }) => {
   return (
     <div className="break-avoid baggage-details-container table-first-cell-dashed-border mt-5">
-      <p className="fw-bold ps-4 py-2">Baggage Allowence</p>
+      <p className="ps-4 py-2 font-w600">Baggage Allowence</p>
       <BaggageAllowenceTable
         segmentData={flightSegmentData?.depatureSegments}
       />
@@ -27,20 +28,20 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
             <tr key={index}>
               <td>
                 <div className="d-flex align-items-center justify-content-between px-2">
-                  <h5 className="m-0 fw-bold">
+                  <h5 className="m-0 fw-semibold">
                     {flightData?.originAirportCode}
                   </h5>
                   <div className="flight-icon-container">
                     <img src={FlightIcon} alt="" />
                   </div>
-                  <h5 className="m-0 fw-bold">
+                  <h5 className="m-0 fw-semibold">
                     {flightData?.destinationAirportCode}
                   </h5>
                 </div>
               </td>
               <td>
                 <div className="w-100">
-                  <p className="fw-bold">
+                  <p className="font-w600">
                     {!!flightData?.checkInBaggageForAdult && <small>ADT</small>}
                   </p>
                   <p className="lh-sm mt-2">
@@ -85,7 +86,10 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               </td>
               <td className="w-5">
                 <div className="d-flex justify-content-center align-items-center">
-                  <RiInformationFill className="fs-4 text-accent" />
+                  <RiInformationLine
+                    className="fs-4"
+                    color={warningColorCode}
+                  />
                 </div>
               </td>
             </tr>

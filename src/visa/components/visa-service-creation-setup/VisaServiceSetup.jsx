@@ -12,7 +12,7 @@ const stepData = [
   { id: 2, name: 'Step Two', Description: 'Guidelines' }
 ];
 
-export const VisaServiceCreationSetup = () => {
+ const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
 
@@ -151,4 +151,5 @@ const StepCountComponent = ({
     </div>
   );
 };
+export default VisaServiceCreationSetup
 

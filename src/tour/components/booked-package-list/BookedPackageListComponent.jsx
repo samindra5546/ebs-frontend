@@ -11,14 +11,17 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   CancelAction,
   EditAction,
   MailAction,
-  TableCellLargeText
+  TableCellLargeText,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { formattedDate } from '../../../shared/utils/dateFormatter';
@@ -29,7 +32,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
-import { useDebounce } from '../../../shared/hooks/useDebounce';
+import { TableView } from './TableView';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -37,10 +40,13 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
+  const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
+    useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
+  const [bookingNumber, setBookingNumber] = useState('');
   const [email, setEmail] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const [isSearchOn, setIsSearchOn] = useState(false);
@@ -478,6 +484,12 @@ const BookedPackageListComponent = () => {
               })
             }
           />
+          <ViewAction
+            onCLick={() => {
+              setBookingNumber(row?.original?.bookingNumber);
+              setShowPaymentHistoryTableModal(true);
+            }}
+          />
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
           />
@@ -649,36 +661,26 @@ const BookedPackageListComponent = () => {
     }),
     //
     columnHelper.accessor('packageSalesPrice', {
-      header: () => <span>Package Price</span>,
+      header: () => <span>Package Price Details</span>,
       cell: ({ row }) => {
         return (
-          <div className="d-flex justify-content-end mb-0">
-            &#2547; {row.original?.packageSalesPrice}
-          </div>
+          <>
+            <div className="d-flex justify-content-between mb-1">
+              <span>Total Amount :</span>
+              <span>&#2547; {row?.original?.packageSalesPrice}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-1">
+              <span>Paid :</span>{' '}
+              <span>&#2547; {row?.original?.totalPaid}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-0">
+              <span>Due:</span> <span>&#2547; {row?.original?.totalDue}</span>
+            </div>
+          </>
         );
       }
     }),
-    columnHelper.accessor('totalPaid', {
-      header: () => <span>Total Paid</span>,
-      cell: ({ row }) => {
-        return (
-          <div className="d-flex justify-content-end mb-0">
-            &#2547; {row.original?.totalPaid}
-          </div>
-        );
-      }
-    }),
-    columnHelper.accessor('totalDue', {
-      header: () => <span>Due Amount</span>,
-      cell: ({ row }) => {
-        return (
-          <div
-            className={`d-flex justify-content-end mb-0 ${row.original?.totalDue <= 0 ? 'text-success' : 'text-warning'}`}>
-            &#2547; {row.original?.totalDue}
-          </div>
-        );
-      }
-    }),
+
     columnHelper.accessor('paymentStatus', {
       header: () => <span className="d-block text-center ">Status</span>,
       accessorFn: (row) =>
@@ -694,7 +696,7 @@ const BookedPackageListComponent = () => {
                 </Tooltip>
               }>
               <span
-                className={`badge light badge-${row?.original.bookingStatus === 'Pending' ? 'info' : row?.original.bookingStatus === 'Confirmed' ? 'success' : 'primary'}`}>
+                className={`badge   badge-${row?.original.bookingStatus === 'Pending' ? 'info ' : row?.original.bookingStatus === 'Confirmed' ? 'success text-black' : 'primary '}`}>
                 {row?.original.bookingStatus}
               </span>
             </OverlayTrigger>
@@ -708,7 +710,7 @@ const BookedPackageListComponent = () => {
               }>
               <span
                 // className="badge badge-secondary"
-                className={`badge light badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success'}`}>
+                className={`badge  badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning text-black' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success text-black'}`}>
                 {row?.original.paymentStatus}
               </span>
             </OverlayTrigger>
@@ -721,7 +723,7 @@ const BookedPackageListComponent = () => {
                     Refund Status
                   </Tooltip>
                 }>
-                <span className="badge light badge-dark">
+                <span className="badge  badge-dark">
                   {row?.original.refundStatus}
                 </span>
               </OverlayTrigger>
@@ -823,6 +825,16 @@ const BookedPackageListComponent = () => {
           }}
         />
       )}
+
+      <CustomModal
+        title="Payment History"
+        showModal={showPaymentHistoryTableModal}
+        onClose={() => {
+          setBookingNumber('');
+          setShowPaymentHistoryTableModal(false);
+        }}>
+        <TableView bookingNumber={bookingNumber} />
+      </CustomModal>
     </Fragment>
   );
 };

@@ -35,7 +35,7 @@ const TransactionReportsTable = ({
       },
       {
         header: 'Account Name',
-        accessorKey: 'genParticular',
+        accessorKey: 'accountName',
         enableSorting: true
       },
       {

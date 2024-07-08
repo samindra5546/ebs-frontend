@@ -7,9 +7,22 @@ import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 import { unarchiveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
 
-const CRMMyArchivedRequestsTable = ({ data, dataLoading, refetch }) => {
+const CRMMyArchivedRequestsTable = ({
+  data,
+  dataLoading,
+  refetch,
+  page,
+  size
+}) => {
   // Table Columns
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'supportCode',
       headerName: <>Support ID</>

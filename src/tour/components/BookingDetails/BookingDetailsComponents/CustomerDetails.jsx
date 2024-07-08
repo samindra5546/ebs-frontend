@@ -5,7 +5,7 @@ import { DetailsTable } from './DetailsTable';
 const CustomerDetails = ({ data = {} }) => {
   const columnsData = [
     { key: 'customerName', header: () => <span>Name</span> },
-    { key: 'userId', header: () => <span>User ID</span> },
+    // { key: 'userId', header: () => <span>User ID</span> },
     { key: 'customerEmail', header: () => <span>Email Address</span> },
     { key: 'customerMobile', header: () => <span>Contact Number</span> },
     { key: 'invoiceAddress', header: () => <span>Invoice Address</span> }
@@ -21,7 +21,7 @@ const CustomerDetails = ({ data = {} }) => {
         data={[
           {
             customerName: data?.customerName,
-            userId: data?.userId,
+            // userId: data?.userId,
             customerEmail: data?.customerEmail,
             customerMobile: data?.customerMobile,
             invoiceAddress: data?.invoiceAddress
