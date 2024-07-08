@@ -11,14 +11,17 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   CancelAction,
   EditAction,
   MailAction,
-  TableCellLargeText
+  TableCellLargeText,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { formattedDate } from '../../../shared/utils/dateFormatter';
@@ -29,7 +32,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
-import { useDebounce } from '../../../shared/hooks/useDebounce';
+import { TableView } from './TableView';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -37,10 +40,13 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
+  const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
+    useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
+  const [bookingNumber, setBookingNumber] = useState('');
   const [email, setEmail] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const [isSearchOn, setIsSearchOn] = useState(false);
@@ -478,6 +484,12 @@ const BookedPackageListComponent = () => {
               })
             }
           />
+          <ViewAction
+            onCLick={() => {
+              setBookingNumber(row?.original?.bookingNumber);
+              setShowPaymentHistoryTableModal(true);
+            }}
+          />
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
           />
@@ -823,8 +835,19 @@ const BookedPackageListComponent = () => {
           }}
         />
       )}
+
+      <CustomModal
+        title="Payment History"
+        showModal={showPaymentHistoryTableModal}
+        onClose={() => {
+          setBookingNumber('');
+          setShowPaymentHistoryTableModal(false);
+        }}>
+        <TableView bookingNumber={bookingNumber} />
+      </CustomModal>
     </Fragment>
   );
 };
 
 export default BookedPackageListComponent;
+
