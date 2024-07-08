@@ -160,7 +160,11 @@ const Users = () => {
     {
       label: 'Status',
       name: 'isActive',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 

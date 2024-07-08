@@ -58,8 +58,6 @@ const TicketActions = ({ ticketData = {} }) => {
       inputValue: false,
       inputPlaceholder: 'Mark this refund as VOID',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm'
     });
 
@@ -76,8 +74,6 @@ const TicketActions = ({ ticketData = {} }) => {
       title: 'Are you sure?',
       text: 'You can only refund or re-issue this ticket after this!',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm'
     });
 
@@ -91,8 +87,6 @@ const TicketActions = ({ ticketData = {} }) => {
       title: 'Are you sure?',
       text: 'This request will revert to previous boooking state!',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm'
     });
 

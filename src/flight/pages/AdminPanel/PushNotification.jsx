@@ -3,7 +3,9 @@ import React, { Fragment, useState } from 'react';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { getNotificationActionPath } from '../../../constants/notificationVariables';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import CustomTable from '../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
@@ -28,13 +30,18 @@ const Notifications = () => {
     }
   );
 
-  const { data: { data: pushNotificationStatus = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForPushNotificationStatus'
-  ]);
+  const {
+    data: { data: pushNotificationTypes = [] } = {},
+    isLoading: pushNotificationTypesLoading
+  } = useQuery(['/api/CommonDropdown/DropdownForPushNotificationTypes']);
 
-  const { data: { data: serviceTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForB2CServiceCode'
-  ]);
+  const {
+    data: { data: serviceTypes = [] } = {},
+    isLoading: serviceTypesLoading
+  } = useQuery(['/api/CommonDropdown/DropdownForB2CServiceCode']);
+
+  const { data: { data: adminUsers = [] } = {}, isLoading: adminUsersLoading } =
+    useQuery(['/api/CommonDropdown/GetDropdownForAllUsers']);
 
   const searchFields = [
     {
@@ -43,15 +50,27 @@ const Notifications = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: serviceTypes,
-        isClearable: true
+        isClearable: true,
+        isLoading: serviceTypesLoading
       }
     },
     {
       name: 'PushNotificationType',
       controller: ReactSelectInputController,
       inputProps: {
-        options: pushNotificationStatus,
-        isClearable: true
+        options: pushNotificationTypes,
+        isClearable: true,
+        isLoading: pushNotificationTypesLoading
+      }
+    },
+    {
+      name: 'NotificationUserId',
+      label: 'Notification User',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: adminUsers,
+        isClearable: true,
+        isLoading: adminUsersLoading
       }
     },
     {
@@ -93,24 +112,60 @@ const Notifications = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'serviceId'
-    },
-    {
-      field: 'bookingId'
+      field: 'serviceName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'bookingCode'
     },
     {
       field: 'pushNotificationTypeName',
-      headerName: 'Type'
+      headerName: 'Notification Type'
     },
     {
-      field: 'message'
+      field: 'message',
+      headerName: 'Notification Message'
+    },
+    {
+      field: 'userName',
+      headerName: 'Notification User'
+    },
+    {
+      field: 'userEmail',
+      headerName: 'Notification User Email'
     },
     {
       field: 'sendTime',
       renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'readTime',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        const redirectPath = getNotificationActionPath(
+          row?.pushNotificationType,
+          row?.bookingId
+        );
+
+        if (redirectPath && redirectPath !== '/') {
+          return (
+            <div className="d-flex justify-content-center">
+              <button
+                className="btn btn-primary shadow btn-xs sharp"
+                title="Notification Action"
+                onClick={() => window?.open(redirectPath, '_blank')}>
+                <i className="fas fa-link"></i>
+              </button>
+            </div>
+          );
+        }
+      }
     }
   ];
 

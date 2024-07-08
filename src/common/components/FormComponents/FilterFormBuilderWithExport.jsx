@@ -1,11 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import TextInputController from './TextInputController';
-import { MdFileDownload } from 'react-icons/md';
-import { FaEye } from 'react-icons/fa';
 
 const FilterFormBuilderWithExport = ({
   show = false,
@@ -17,7 +17,7 @@ const FilterFormBuilderWithExport = ({
   validationSchema = null,
   disableExcelExport = false,
   disableCSVExport = false,
-  reportDonwloadhandler,
+  reportDonwloadhandler
 }) => {
   if (!searchFields?.length) {
     return;
@@ -52,8 +52,9 @@ const FilterFormBuilderWithExport = ({
   };
 
   const onFormReset = () => {
-    reset(defaultValues);
-    setQueryFilters('');
+    reset({ ...defaultValues });
+    const defaultParams = new URLSearchParams(defaultValues).toString();
+    setQueryFilters(defaultParams);
   };
 
   useEffect(() => {
@@ -108,8 +109,8 @@ const FilterFormBuilderWithExport = ({
           <div className="form-group my-2 d-flex gap-2">
             <button
               type="submit"
-              name={"view"}
-              className={"btn btn-primary px-3"}
+              name={'view'}
+              className={'btn btn-primary px-3'}
               disabled={disableButtons}>
               <FaEye
                 style={{ fontSize: '16px', marginTop: -3, marginRight: 3 }}
@@ -117,14 +118,27 @@ const FilterFormBuilderWithExport = ({
               {filterButtonText}
             </button>
 
-            {!disableExcelExport && (<button disabled={disableButtons} type="submit" name="excel" className="btn btn-success px-3">
-              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
-            </button>)}
-            
-            {!disableCSVExport && (<button disabled={disableButtons} type="submit" name="csv" className="btn btn-success px-3">
-              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-              CSV
-            </button>)}
+            {!disableExcelExport && (
+              <button
+                disabled={disableButtons}
+                type="submit"
+                name="excel"
+                className="btn btn-success px-3">
+                <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
+                Excel
+              </button>
+            )}
+
+            {!disableCSVExport && (
+              <button
+                disabled={disableButtons}
+                type="submit"
+                name="csv"
+                className="btn btn-success px-3">
+                <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+                CSV
+              </button>
+            )}
 
             <button
               type="button"

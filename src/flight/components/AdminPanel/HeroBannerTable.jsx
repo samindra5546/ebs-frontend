@@ -60,8 +60,6 @@ const HeroBannerTable = ({
         text: 'This banner will be active',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
         confirmButtonText: 'Yes!'
       }).then((result) => {
         if (result.isConfirmed) {

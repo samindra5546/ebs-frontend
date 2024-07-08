@@ -11,7 +11,7 @@ import TicketStatus from './TicketStatus';
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
   return (
-    <div className="w-75 p-2 mx-auto bg-white">
+    <div className="px-5 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />
       <TicketBookingInfo bookingInfo={ticket} />
 

@@ -6,8 +6,6 @@ export const declineConfirmation = () => {
     text: "You won't be able to revert this!",
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, decline this tour inquiry!'
   });
 };

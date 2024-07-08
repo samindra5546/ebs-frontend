@@ -83,7 +83,8 @@ const PromotionalBanner = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];

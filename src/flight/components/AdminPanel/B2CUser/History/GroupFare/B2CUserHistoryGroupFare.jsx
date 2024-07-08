@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal, Table } from 'react-bootstrap';
-import { FadeLoader } from 'react-spinners';
 import { dateFormatter } from '../../../../../../utilities/dateFormatter';
 import CustomTable from '../../../../Common/TableComponents/CustomTable';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 export default function B2CUserHistoryGroupFare({
   show,
@@ -74,9 +74,7 @@ export default function B2CUserHistoryGroupFare({
 
       <Modal.Body className="py-3">
         {bookingInfoLoading ? (
-          <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
-            <FadeLoader color="#9568ff" size={30} loading={true} />
-          </div>
+          <CustomLoading fullscreen={false} />
         ) : (
           <div>
             <Table borderless>

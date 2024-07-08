@@ -7,17 +7,17 @@ const ContactUser = ({ contactUser = {} }) => {
       <Table>
         <thead>
           <tr>
-            <th className="fw-bold">Name</th>
-            <th className="fw-bold">User ID</th>
-            <th className="fw-bold">Email Address</th>
-            <th className="fw-bold">Contact Number</th>
+            <th>Name</th>
+            <th>User ID</th>
+            <th>Email Address</th>
+            <th>Contact Number</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>{contactUser?.name?.trim() || 'N/A'}</td>
             <td>{contactUser?.userId || 'N/A'}</td>
-            <td className='text-wrap'>{contactUser?.email || 'N/A'}</td>
+            <td className="text-wrap">{contactUser?.email || 'N/A'}</td>
             <td>{contactUser?.contactNumber?.trim() || 'N/A'}</td>
           </tr>
         </tbody>

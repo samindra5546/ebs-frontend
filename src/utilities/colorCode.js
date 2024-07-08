@@ -1,0 +1,10 @@
+export const primaryColorCode = '#767676';
+export const accentColorCode = '#333333';
+export const secondaryColorCode = '#333333';
+export const successColorCode = '#14A5AB';
+export const infoColorCode = '#1564B5';
+export const warningColorCode = '#FFBB33';
+export const dangerColorCode = '#B2192C';
+export const lightColorCode = '#c8c8c8';
+export const darkColorCode = '#6e6e6e';
+export const brandColorCode = '#DB0011';

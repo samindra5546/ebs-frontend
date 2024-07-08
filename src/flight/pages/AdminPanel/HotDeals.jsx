@@ -257,7 +257,8 @@ const HotDeals = () => {
       label: 'Is Trending',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -311,7 +312,8 @@ const HotDeals = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
