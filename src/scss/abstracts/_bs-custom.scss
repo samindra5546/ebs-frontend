@@ -104,18 +104,16 @@ $colors: map-merge(('blue': $blue,
 // $brand: #DB0011;
 
 // new
-$primary: #767676 !default;
+$primary: #14A5AB !default;
 $accent: #333333 !default;
 $secondary: #333333 !default;
 $success: #14A5AB !default;
 $info: #1564B5 !default;
 $warning: #FFBB33 !default;
 $danger: #B2192C !default;
-$light: #c8c8c8 !default;
+$light: #f3f3f3 !default;
 $dark: #6e6e6e;
 $brand: #DB0011;
-
-
 
 :root {
   --primary: #{$primary};
