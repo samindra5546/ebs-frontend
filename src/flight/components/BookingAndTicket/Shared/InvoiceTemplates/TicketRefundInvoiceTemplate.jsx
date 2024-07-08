@@ -99,8 +99,8 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
 
         {/* Baggage Allowence */}
-        {!!ticketData?.itinerary && (
-          <BaggageAllowence flightSegmentData={ticketData?.itinerary} />
+        {!!ticketData?.itineraries?.length && (
+          <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
 
         {/* Document Details */}
