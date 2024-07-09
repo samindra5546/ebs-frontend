@@ -4,8 +4,15 @@ import React from 'react';
 const CategoryList = lazy(
   () => import('./pages/CategoryManagement/CategoryList')
 );
+
 const CategoryCreateOrModify = lazy(
   () => import('./components/CategoryCreateOrModify')
+);
+const SubCategoryList = lazy(
+  () => import('./pages/SubCategoryManagement/SubCategoryList')
+);
+const SubCategoryCreateOrModify = lazy(
+  () => import('./components/SubCategoryCreateOrModify')
 );
 const AssetManagementRoutes = [
   {
@@ -19,6 +26,14 @@ const AssetManagementRoutes = [
   {
     path: 'asset-category/update',
     element: <CategoryCreateOrModify />
+  },
+  {
+    path: 'asset-sub-category',
+    element: <SubCategoryList />
+  },
+  {
+    path: 'asset-sub-category/create',
+    element: <SubCategoryCreateOrModify />
   }
 ];
 

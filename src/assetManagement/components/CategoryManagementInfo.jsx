@@ -75,16 +75,14 @@ const CategoryManagementInfo = () => {
   ];
 
   const handleEdit = async (data) => {
-    const id = data.id;
+    const id = data.parentGLId;
     const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     let result;
 
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
       result = response?.data?.data;
-    } catch (error) {
-      throw new Error('Error fetching data from API');
-    }
+    } catch (error) {}
     const newData = {
       ...data,
       ...result
@@ -126,25 +124,6 @@ const CategoryManagementInfo = () => {
       type: 'status'
     }
   ];
-
-  // const {
-  //   register,
-  //   handleSubmit,
-  //   reset,
-  //   // control,
-  //   setValue,
-  //   // clearErrors,
-  //   formState: { errors }
-  // } = useForm({
-  //   // resolver: yupResolver(chequeMgmtBankAddSchema),
-  //   // defaultValues: {
-  //   //   isActive: true
-  //   // },
-  //   values: {
-  //     bankName: editableItem?.bankName,
-  //     bankShortName: editableItem?.bankShortName
-  //   }
-  // });
 
   const onSuccess = (message) => {
     notifySuccess(message);
