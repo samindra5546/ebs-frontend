@@ -5,6 +5,7 @@ import Select from 'react-select';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 
 export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
@@ -457,17 +458,20 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                     Status
                   </label>
                 </div>
-                <div className="col-md-8 form-check form-switch mx-3">
-                  <input
-                    role="switch"
-                    className="form-check-input"
-                    type="checkbox"
-                    {...register('isActive')}
-                    id="isActive"
+                <div className="col-md-8">
+                  <CustomConfirmationCheck
+                    name="isActive"
+                    type="switch"
+                    control={control}
+                    hideLabel={true}
+                    isSwitchSingleItem={true}
+                    defaultValue={true}
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
+                    ]}
+                    fieldName="country"
                   />
-                  <label htmlFor="isActive" className="form-check-label">
-                    {activeStatus === true ? `Active` : `Inactive`}
-                  </label>
                 </div>
                 {errors && (
                   <p className="text-danger m-0">{errors.isActive?.message}</p>
@@ -490,4 +494,3 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
     </Fragment>
   );
 };
-
