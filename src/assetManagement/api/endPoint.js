@@ -14,6 +14,8 @@ export const API = {
   SUB_CATEGORY_LIST: `${ApiPrefix}/SubCategory/GetAll`,
   CATEGORY_DROPDOWN_LIST: `${ApiPrefix}/Category/DropdownForCategories`,
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
-  ADD_SUB_CATEGORY: `${ApiPrefix}/SubCategory/Add`
+  ADD_SUB_CATEGORY: `${ApiPrefix}/SubCategory/Add`,
+  DEL_SUB_CATEGORY: `${ApiPrefix}/SubCategory/Delete`,
+  UPDATE_SUB_CATEGORY: `${ApiPrefix}/SubCategory/Update`
 };
 

@@ -14,6 +14,7 @@ import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../api/endPoint';
+import { API as AccountingAPI } from '../../accounting/api/endpoints';
 import useExcelDownload from '../hooks/use-download-excel';
 import useIsSearching from '../hooks/useIsSearching';
 import useDelete from '../hooks/use-delete';
@@ -45,14 +46,14 @@ const SubCategoryManagementInfo = () => {
   const navigate = useNavigate();
 
   const headings = [
-    { label: 'Category Name', className: '', key: 'name' },
-    { label: 'Sub Category Name', className: '', key: 'subname' },
+    { label: 'Category Id', className: '', key: 'categoryId' },
+    { label: 'Sub Category Name', className: '', key: 'name' },
     {
       label: 'Sub Category Description',
       className: '',
       key: 'description'
     },
-    { label: 'Subsidiary GL Id', className: '', key: 'subsidiaryGlId' },
+    { label: 'Subsidiary GL Id', className: '', key: 'subsidiaryGLId' },
     {
       label: 'Status',
       className: 'w-20 text-center',
@@ -76,19 +77,22 @@ const SubCategoryManagementInfo = () => {
   ];
 
   const handleEdit = async (data) => {
-    const id = data.id;
-    const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
+    const id = data.subsidiaryGLId;
+    const subsidiaryGlIdEndpoint = `${AccountingAPI.GetChartOfAccountById}/${id}`;
     let result;
 
     try {
-      const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
+      const response = await accountingAxiosInstance.get(
+        subsidiaryGlIdEndpoint
+      );
       result = response?.data?.data;
-    } catch (error) {
-      throw new Error('Error fetching data from API');
-    }
+    } catch (error) {}
+    const accountNo = result.accountNo;
+    const accName = result.accName;
     const newData = {
       ...data,
-      ...result
+      accountNo,
+      accName
     };
     data = newData;
 
@@ -115,10 +119,10 @@ const SubCategoryManagementInfo = () => {
 
   const searchFields = [
     {
-      label: 'Category Name',
+      label: 'Sub Category Name',
       name: 'name',
       type: 'text',
-      placeholder: 'Enter Category Name'
+      placeholder: 'Enter Sub Category Name'
     },
     {
       label: 'Status',
@@ -135,10 +139,10 @@ const SubCategoryManagementInfo = () => {
     fnClear();
   };
 
-  //Delete Category
-  const categoryDeleteEndPoint = API.DEL_CATEGORY;
-  const { mutate: deleteCategory, isLoading: Loading } = useDelete(
-    categoryDeleteEndPoint,
+  //Delete Sub Category
+  const subCategoryDeleteEndPoint = API.DEL_SUB_CATEGORY;
+  const { mutate: deleteSubCategory, isLoading: Loading } = useDelete(
+    subCategoryDeleteEndPoint,
     onSuccess
   );
 
@@ -147,7 +151,7 @@ const SubCategoryManagementInfo = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteCategory(id);
+          deleteSubCategory(id);
         }
       });
     }
