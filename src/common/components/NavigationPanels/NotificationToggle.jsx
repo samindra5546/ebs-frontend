@@ -21,8 +21,11 @@ function pushNotificationReducer(state, action) {
       return (action.payload ?? []).reduce(
         (acc, page) => {
           if (page) {
-            if (Array.isArray(page?.data)) {
-              acc?.unreadNotifications.push(...page.data);
+            if (
+              Array.isArray(acc?.unreadNotifications) &&
+              Array.isArray(page?.data)
+            ) {
+              acc.unreadNotifications.push(...page.data);
             }
             if (page?.totalRecords && acc?.unreadCount !== page?.totalRecords) {
               acc.unreadCount = page.totalRecords;
