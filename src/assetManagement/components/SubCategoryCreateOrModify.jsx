@@ -35,7 +35,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
   const location = useLocation();
 
   const MODE = location.state?.mode;
-  const CATEGORY_INFOS = location.state?.data;
+  const SUB_CATEGORY_INFOS = location.state?.data;
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -69,11 +69,16 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
   }));
   const fnClear = () => {
     if (MODE === 'update') {
-      setValue('categoryName', CATEGORY_INFOS?.name);
-      setValue('accParent', CATEGORY_INFOS?.accountNo);
-      setValue('isActive', CATEGORY_INFOS?.status == 'InActive' ? false : true);
-      setValue('accParentName', CATEGORY_INFOS?.accName);
-      setValue('parentGLId', CATEGORY_INFOS?.parentGLId);
+      setValue('categoryId', SUB_CATEGORY_INFOS?.categoryId);
+      setValue('subCategoryName', SUB_CATEGORY_INFOS?.name);
+      setValue(
+        'isActive',
+        SUB_CATEGORY_INFOS?.status == 'InActive' ? false : true
+      );
+      setValue('subCategoryDescription', SUB_CATEGORY_INFOS?.description);
+      setValue('accName', SUB_CATEGORY_INFOS?.accName);
+      setValue('subsidiaryGl', SUB_CATEGORY_INFOS?.accountNo);
+      setValue('subsidiaryGLId', SUB_CATEGORY_INFOS?.subsidiaryGLId);
     } else {
       reset();
     }
@@ -84,15 +89,13 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
   };
   //Create Sub Category
   const addSubCategoryEndPoint = API.ADD_SUB_CATEGORY;
-  const { mutate: AddSubCategory, isLoading: addCategoryInProgress } = usePost(
-    addSubCategoryEndPoint,
-    onSuccess
-  );
+  const { mutate: AddSubCategory, isLoading: addSubCategoryInProgress } =
+    usePost(addSubCategoryEndPoint, onSuccess);
 
   //Update Category
-  const updateCategoryEndPoint = API.UPDATE_CATEGORY;
-  const { mutate: UpdateCategory, isLoading: updateCategoryInProgress } =
-    usePut(updateCategoryEndPoint, onSuccess);
+  const updateSubCategoryEndPoint = API.UPDATE_SUB_CATEGORY;
+  const { mutate: UpdateSubCategory, isLoading: updateSubCategoryInProgress } =
+    usePut(updateSubCategoryEndPoint, onSuccess);
 
   const {
     register,
@@ -106,15 +109,16 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
     resolver: yupResolver(SubCategoryManagementAddSchema),
     defaultValues: {
       isActive: false
+    },
+    values: {
+      categoryId: SUB_CATEGORY_INFOS?.categoryId,
+      subCategoryName: SUB_CATEGORY_INFOS?.name,
+      subCategoryDescription: SUB_CATEGORY_INFOS?.description,
+      isActive: SUB_CATEGORY_INFOS?.status == 'InActive' ? false : true,
+      accName: SUB_CATEGORY_INFOS?.accName,
+      subsidiaryGl: SUB_CATEGORY_INFOS?.accountNo,
+      subsidiaryGLId: SUB_CATEGORY_INFOS?.subsidiaryGLId
     }
-    // values: {
-    //   categoryName: CATEGORY_INFOS?.name,
-    //   accParent: CATEGORY_INFOS?.accountNo,
-    //   categoryDescription: CATEGORY_INFOS?.description,
-    //   isActive: CATEGORY_INFOS?.status == 'InActive' ? false : true,
-    //   accParentName: CATEGORY_INFOS?.accName,
-    //   parentGLId: CATEGORY_INFOS?.parentGLId
-    // }
   });
 
   const onSubmit = (data) => {
@@ -134,15 +138,23 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
         categoryId
       });
     } else {
-      let id = CATEGORY_INFOS?.id;
-      const {
-        parentGLId,
-        isActive,
-        categoryName: name,
-        categoryDescription: description
-      } = data;
+      let id = SUB_CATEGORY_INFOS?.id;
 
-      UpdateCategory({ id, name, description, isActive, parentGLId });
+      const {
+        subsidiaryGLId,
+        isActive,
+        subCategoryName: name,
+        subCategoryDescription: description,
+        categoryId
+      } = data;
+      UpdateSubCategory({
+        id,
+        name,
+        description,
+        isActive,
+        subsidiaryGLId,
+        categoryId
+      });
     }
   };
 
@@ -178,7 +190,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
       label: 'Subsidiary GL Name',
       name: 'accName',
       type: 'text',
-      placeholder: 'Parent GL Name',
+      placeholder: 'Subsidiary GL Name',
       required: false,
       disabled: true
     },
@@ -206,10 +218,9 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
       });
   };
   function setCommonInputFieldValues(obj) {
-    setValue('accParent', obj?.accountNo);
-    setValue('accParentName', obj?.accName);
-    setValue('accParentId', obj?.id);
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+    setValue('subsidiaryGl', obj?.accountNo);
+    setValue('accName', obj?.accName);
+    setValue('subsidiaryGLId', obj?.id);
   }
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
@@ -223,14 +234,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
 
-    obj &&
-      Object.entries(obj).map(([key, value]) => {
-        setValue(key, value);
-      });
-
     setCommonInputFieldValues(obj);
-    setValue('accName', '');
-    setValue('accountNo', '');
   };
   const getSelectedValueGlName = (obj) => {
     if (!obj) return;
@@ -362,7 +366,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
                     className="btn btn-danger"
                     onClick={fnClear}
                     disabled={
-                      addCategoryInProgress || updateCategoryInProgress
+                      addSubCategoryInProgress || updateSubCategoryInProgress
                     }>
                     Reset
                   </button>
@@ -371,7 +375,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
                     type="submit"
                     className="btn btn-primary"
                     disabled={
-                      addCategoryInProgress || updateCategoryInProgress
+                      addSubCategoryInProgress || updateSubCategoryInProgress
                     }>
                     {MODE === 'create' ? 'Save' : 'Update'}
                   </button>
