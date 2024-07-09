@@ -1,0 +1,19 @@
+const ApiPrefix = 'api';
+
+export const API = {
+  ChartOfParentAccountGetByGLCodeAndTypeId: `${ApiPrefix}/ChartOfParentAccount/GetByGLCodeAndTypeId`, // get
+  //Category CRUD
+  ADD_CATEGORY: `${ApiPrefix}/Category/Add`,
+  CATEGORY_LIST: `${ApiPrefix}/Category/GetAll`,
+  UPDATE_CATEGORY: `${ApiPrefix}/Category/Update`,
+  DEL_CATEGORY: `${ApiPrefix}/Category/Delete`,
+  DROPDOWN_CATEGORY: `${ApiPrefix}/Category/DropdownForCategories`,
+  EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`,
+  GetParentGlById: `${ApiPrefix}/ChartOfParentAccount/Get`,
+  //Sub Category CRUD
+  SUB_CATEGORY_LIST: `${ApiPrefix}/SubCategory/GetAll`,
+  CATEGORY_DROPDOWN_LIST: `${ApiPrefix}/Category/DropdownForCategories`,
+  GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
+  ADD_SUB_CATEGORY: `${ApiPrefix}/SubCategory/Add`
+};
+

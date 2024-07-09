@@ -8,3 +8,5 @@ export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.61.26:5005';
 export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.61.26:5006';
 export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.61.26:5300';
 export const PROD_REQUISITION_BASE_URL = 'http://192.168.61.26:5301';
+export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';
+
