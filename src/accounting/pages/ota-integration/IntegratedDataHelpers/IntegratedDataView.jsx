@@ -278,7 +278,7 @@ const TreeNode = forwardRef(
       onSuccess
     );
 
-    const { mutate: addMutation, isLoading: addOperationInProgress } = usePost(
+    const { mutate: addMutation, isLoading: additionInProgress } = usePost(
       getEndPoint()?.post,
       onSuccess
     );
@@ -460,7 +460,7 @@ const TreeNode = forwardRef(
                   <button
                     onClick={handleCreate}
                     className={`btn shadow sharp me-1`}
-                    disabled={updateInProgress}
+                    disabled={additionInProgress}
                     style={{
                       backgroundColor: showCreateForm
                         ? 'var(--danger)'
