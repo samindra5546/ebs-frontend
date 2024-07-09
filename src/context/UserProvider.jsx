@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
   const {
-    data: { data: userData = {} } = {},
+    data: userResponse,
     isLoading: userLoading,
     refetch: userRefetch
   } = useQuery(['/api/User/GetUserInfobyToken'], {
@@ -14,23 +14,24 @@ const UserProvider = ({ children }) => {
     cacheTime: 0
   });
 
-  const {
-    data: { data: authorizedMenus = [] } = {},
-    isLoading: authorizedMenusLoading
-  } = useQuery(
-    [`/api/RoleWiseMenu/GetRoleWiseMenuPermission`, userData?.roleId],
+  const userData = userResponse?.data ?? {};
 
-    {
-      enabled: !!userData?.roleId
-    }
-  );
+  const { data: authorizedMenusResponse, isLoading: authorizedMenusLoading } =
+    useQuery(
+      ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', userData?.roleId],
+      {
+        enabled: Boolean(userData?.roleId)
+      }
+    );
+
+  const authorizedMenus = authorizedMenusResponse?.data ?? [];
 
   const isActionValidForUser = (pathname) => {
     if (
       !pathname ||
       pathname === '/' ||
       pathname === '/change-password' ||
-      !authorizedMenus?.length
+      !authorizedMenus.length
     ) {
       return true;
     }
@@ -46,28 +47,31 @@ const UserProvider = ({ children }) => {
 
   const getAuthorizedMenuByPath = (pathname) => {
     const pathParts = pathname.split('/').filter(Boolean);
-    if (pathParts[0]) {
+    if (pathParts.length > 0) {
       const actionPath = pathParts[0];
-      return authorizedMenus.find((item) => item.frontendRoute === actionPath);
+      return (
+        authorizedMenus.find((item) => item.frontendRoute === actionPath) ||
+        null
+      );
     } else {
       return null;
     }
   };
 
-  const userContextValues = {
-    // states
-    userData,
-    userLoading: userLoading && authorizedMenusLoading,
-    userFound: Boolean(!userLoading && !!userData?.id),
-    isPasswordUpdatedByUser: Boolean(
-      !userLoading && !!userData?.isPasswordUpdatedByUser
-    ),
-
-    // methods
-    userRefetch,
-    isActionValidForUser,
-    getAuthorizedMenuByPath
-  };
+  const userContextValues = useMemo(
+    () => ({
+      userData,
+      userLoading: userLoading || authorizedMenusLoading,
+      userFound: Boolean(!userLoading && userData?.id),
+      isPasswordUpdatedByUser: Boolean(
+        !userLoading && userData?.isPasswordUpdatedByUser
+      ),
+      userRefetch,
+      isActionValidForUser,
+      getAuthorizedMenuByPath
+    }),
+    [userData, userLoading, authorizedMenusLoading, authorizedMenus]
+  );
 
   return (
     <UserContext.Provider value={userContextValues}>
