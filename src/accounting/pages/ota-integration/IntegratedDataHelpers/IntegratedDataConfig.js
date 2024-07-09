@@ -1,3 +1,5 @@
+import { API } from '../../../api/endpoints';
+
 export const ServicesColumn = [
   { name: 'Service ID', accessor: 'id' },
   { name: 'Service Name', accessor: 'name' }
@@ -21,7 +23,7 @@ export const VoucherTypeAndParticularMapsColumns = [
   { name: 'Voucher Type ID', accessor: 'voucherTypeId' },
   { name: 'Voucher Particular ID', accessor: 'voucherParticularId' },
   { name: 'Transaction Type', accessor: 'transactionType' },
-  
+
   {
     name: 'Voucher Particular Name',
     accessor: 'name',
@@ -75,4 +77,30 @@ export const ChartOfAccountAndParticularMapsColumns = [
     objectKey: 'chartOfParentAccount'
   }
 ];
+
+//api endpoints
+
+// Delete Operation
+export const opsDeleteEndpoint = API.DEL_OPERATION;
+export const voucherTypeDeleteEndpoint = API.DEL_VOUCHER_TYPE;
+export const voucherTypeParticularDeleteEndpoint =
+  API.DEL_VOUCHER_TYPE_PARTICULAR;
+export const COA_ParticularDeleteEndpoint =
+  API.DEL_VOUCHER_PARTICULAR_GL_MAP_API;
+
+// Update Operation
+export const opsUpdateEndpoint = API.UPDATE_OPERATION;
+export const voucherTypeUpdateEndpoint = API.UPDATE_VOUCHER_TYPE;
+export const voucherTypeParticularUpdateEndpoint =
+  API.UPDATE_VOUCHER_TYPE_PARTICULAR;
+export const COA_ParticularUpdateEndpoint =
+  API.UPDATE_VOUCHER_PARTICULAR_GL_MAP_API;
+
+// Create Operation
+export const opsCreateEndpoint = API.ADD_OPERATION;
+export const voucherTypeCreateEndpoint = API.ADD_VOUCHER_TYPE;
+export const voucherTypeParticularCreateEndpoint =
+  API.ADD_VOUCHER_TYPE_PARTICULAR;
+export const COA_ParticularCreateEndpoint =
+  API.ADD_VOUCHER_PARTICULAR_GL_MAP_API;
 

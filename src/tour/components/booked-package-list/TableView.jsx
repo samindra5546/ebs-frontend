@@ -3,7 +3,7 @@ import { useGetQuery } from '../../../shared/api/Mutations';
 import { PaymentHistoryTable } from '../package-booking/payment-history-table.component';
 
 export const TableView = ({ bookingNumber }) => {
-  const { data: fetchedData, isSuccess } = useGetQuery(
+  const { data: fetchedData, isLoading } = useGetQuery(
     ['package-booking-payment'],
     `/claimGeneration?bookingNumber=${bookingNumber}`,
     {
@@ -12,12 +12,11 @@ export const TableView = ({ bookingNumber }) => {
   );
 
   return (
-    isSuccess && (
-      <PaymentHistoryTable
-        previewMode
-        tableData={fetchedData?.claimGenerationListDataResponse}
-      />
-    )
+    <PaymentHistoryTable
+      previewMode
+      tableData={fetchedData?.claimGenerationListDataResponse}
+      isLoading={isLoading}
+    />
   );
 };
 

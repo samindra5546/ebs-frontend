@@ -6,7 +6,8 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 export const PaymentHistoryTable = ({
   tableData,
   setRowID = () => {},
-  previewMode
+  previewMode,
+  isLoading
 }) => {
   const columnHelper = createColumnHelper();
 
@@ -66,6 +67,7 @@ export const PaymentHistoryTable = ({
       columns={PaymentHistoryColumns}
       data={tableData}
       title="Payment History List"
+      isLoading={isLoading}
     />
   );
 };
