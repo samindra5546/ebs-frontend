@@ -47,12 +47,6 @@ const MenuProvider = ({ children }) => {
     }
   }, [expandedRootMenuId]);
 
-  useEffect(() => {
-    if (authorizedMenuModuleId && authorizedMenuModuleId !== selectedModuleId) {
-      setSelectedModuleId(authorizedMenuModuleId);
-    }
-  }, [authorizedMenuModuleId]);
-
   // get module data by user
   const { data: { data: moduleData = [] } = {} } = useQuery(
     [`/api/Module/DropdownForUserWiseModules`],
@@ -60,15 +54,25 @@ const MenuProvider = ({ children }) => {
       cacheTime: 0,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      onSuccess: (module) => {
-        const localModuleId = getLocalModuleId();
-        setSelectedModuleId(
-          !selectedModuleId && localModuleId ? localModuleId : module.data[0].id
-        );
-      },
       refetchOnMount: true
     }
   );
+
+  useEffect(() => {
+    if (moduleData?.length) {
+      const localModuleId = getLocalModuleId();
+      const moduleForLookup = authorizedMenuModuleId || localModuleId;
+      const foundModule = moduleData.some(
+        ({ id = '' }) => `${id}` === `${moduleForLookup}`
+      );
+
+      if (foundModule) {
+        setSelectedModuleId(moduleForLookup);
+      } else {
+        setSelectedModuleId(moduleData[0]?.id);
+      }
+    }
+  }, [authorizedMenuModuleId, moduleData]);
 
   // get submodule data by module id
   const { data: { data: submoduleData = [] } = {} } = useQuery(
@@ -78,24 +82,25 @@ const MenuProvider = ({ children }) => {
     {
       enabled: Boolean(selectedModuleId),
       refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      onSuccess: (service) => {
-        if (service?.data?.length) {
-          const localSubmoduleId = getLocalSubmoduleId();
-          const foundService = service.data.find(
-            ({ id = '' }) => `${id}` === authorizedMenuSubmoduleId
-          );
-          setSelectedSubmoduleId(
-            foundService
-              ? authorizedMenuSubmoduleId
-              : !selectedSubmoduleId && localSubmoduleId
-                ? localSubmoduleId
-                : service.data[0].id
-          );
-        }
-      }
+      refetchOnReconnect: false
     }
   );
+
+  useEffect(() => {
+    if (submoduleData?.length) {
+      const localSubmoduleId = getLocalSubmoduleId();
+      const submoduleForLookup = authorizedMenuSubmoduleId || localSubmoduleId;
+      const foundSubmodule = submoduleData.some(
+        ({ id = '' }) => `${id}` === `${submoduleForLookup}`
+      );
+
+      if (foundSubmodule) {
+        setSelectedSubmoduleId(submoduleForLookup);
+      } else {
+        setSelectedSubmoduleId(submoduleData[0].id);
+      }
+    }
+  }, [submoduleData, authorizedMenuSubmoduleId]);
 
   const { data: { data: menuData = [] } = {} } = useQuery(
     [
@@ -105,24 +110,25 @@ const MenuProvider = ({ children }) => {
     {
       enabled: Boolean(selectedSubmoduleId),
       refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-      onSuccess: (menuData) => {
-        if (menuData?.data?.length) {
-          const localActiveMenu = getLocalActiveMenu();
-          const foundMenu = menuData.data.some(
-            ({ id = '' }) => `${id}` === authorizedMenuParentId
-          );
-          setExpandedRootMenuId(
-            foundMenu
-              ? authorizedMenuParentId
-              : !expandedRootMenuId && localActiveMenu
-                ? localActiveMenu
-                : menuData.data[0].id
-          );
-        }
-      }
+      refetchOnReconnect: false
     }
   );
+
+  useEffect(() => {
+    if (menuData?.length) {
+      const localActiveMenu = getLocalActiveMenu();
+      const menuForLookup = authorizedMenuParentId || localActiveMenu;
+      const foundMenu = menuData.some(
+        ({ id = '' }) => `${id}` === `${menuForLookup}`
+      );
+
+      if (foundMenu) {
+        setExpandedRootMenuId(menuForLookup);
+      } else {
+        setExpandedRootMenuId(menuData[0].id);
+      }
+    }
+  }, [menuData, authorizedMenuParentId]);
 
   const menuContextValues = {
     // states
