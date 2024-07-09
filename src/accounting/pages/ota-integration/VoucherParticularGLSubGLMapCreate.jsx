@@ -42,20 +42,35 @@ const ServiceTable = ({
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
-    const { voucherParticularName, serviceName, voucherParticularCode } =
-      currentItem || {};
+    const {
+      voucherParticularName,
+      serviceName,
+      voucherParticularCode,
+      voucherParticularId
+    } = currentItem || {};
 
     if (!result[serviceName]) {
       result[serviceName] = [];
     }
 
-    if (result[serviceName]?.some((item) => item === voucherParticularName)) {
+    if (
+      result[serviceName]?.some(
+        (item) => item.voucherParticularName === voucherParticularName
+      )
+    ) {
       return result;
     }
 
-    result[serviceName].push(
-      voucherParticularName + '(' + voucherParticularCode + ')'
-    );
+    result[serviceName].push({
+      ...currentItem,
+      displayName:
+        voucherParticularName +
+        '(' +
+        voucherParticularCode +
+        '-ID: ' +
+        voucherParticularId +
+        ')'
+    });
 
     return result;
   }, {});
@@ -143,9 +158,9 @@ const ServiceTable = ({
                 <input
                   {...register(`${index}.${i}.voucherParticularId`)}
                   type="hidden"
-                  value={serviceData?.[i]?.voucherParticularId}
+                  value={item.voucherParticularId}
                 />
-                {item}
+                {item.displayName}
               </td>
 
               <td className="px-3">
@@ -430,7 +445,21 @@ const VoucherParticularGLSubGLMapCreate = () => {
   }
 
   function getItemFromParentGlTable(data) {
-    data?.accountNo && setValue(curParentGLCodeName, data?.accountNo);
+    const [rowIndex, fieldIndex] = curParentGLCodeName.split('.').map(Number);
+
+    if (data?.accountNo) {
+      setValue(`${rowIndex}.${fieldIndex}.accParent`, data?.accountNo);
+      setValue(`${rowIndex}.${fieldIndex}.accName`, data?.accName);
+      setValue(
+        `${rowIndex}.${fieldIndex}.chartOfParentAccountId`,
+        data?.chartOfParentAccountId || 0
+      );
+      setValue(
+        `${rowIndex}.${fieldIndex}.chartOfAccountId`,
+        data?.chartOfAccountId || 0
+      );
+      setValue(`${rowIndex}.${fieldIndex}.isDefault`, false);
+    }
   }
 
   function handleCloseModal() {

@@ -7,10 +7,10 @@ export const VisaBookingPaymentHistoryTable = ({
   paymentData,
   setClaimData,
   setRowID = () => {},
-  previewMode
+  previewMode,
+  isLoading
 }) => {
   const columnHelper = createColumnHelper();
-  const { claimGenerationListDataResponse } = paymentData;
 
   const paymentHistoryActionFn = (row) => {
     return (
@@ -85,8 +85,9 @@ export const VisaBookingPaymentHistoryTable = ({
   return (
     <CustomTable
       columns={PaymentHistoryColumns}
-      data={claimGenerationListDataResponse}
+      data={paymentData?.claimGenerationListDataResponse}
       title="Payment History List"
+      isLoading={isLoading}
     />
   );
 };

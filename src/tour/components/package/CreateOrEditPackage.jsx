@@ -5,7 +5,6 @@ import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { scrollToForm } from '../../../shared/utils/helperUtils';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
@@ -122,6 +121,7 @@ const CreateOrEditPackage = () => {
 
   const handleFormDataSet = async () => {
     const _data = packageDetails;
+    console.log("🚀 ~ handleFormDataSet ~ packageDetails:", packageDetails)
 
     setFormData((prevState) => ({
       ...prevState,
@@ -133,6 +133,8 @@ const CreateOrEditPackage = () => {
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
         cityId: _data?.city?.id,
+        cityName: _data?.city?.cityName,
+        countryName: _data?.country?.name,
         countryId: _data?.country?.id,
         suitableFor: _data?.tourAudience?.id,
         travelMode: _data?.travelMode,
@@ -200,6 +202,7 @@ const CreateOrEditPackage = () => {
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
+        childPolicyIds: _data?.childPolicyIds,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
@@ -263,17 +266,17 @@ const CreateOrEditPackage = () => {
     if (packageId) {
       refetch();
     }
-    scrollToForm();
+    // scrollToForm();
   };
 
   const nextStep = () => {
     setStep((current) => current + 1);
-    scrollToForm();
+    // scrollToForm();
   };
 
   const prevStep = () => {
     setStep((current) => current - 1);
-    scrollToForm();
+    // scrollToForm();
   };
 
   const getFormStateValue = ({ step, key }) => {
@@ -347,9 +350,9 @@ const CreateOrEditPackage = () => {
     if (Array.isArray(dataPackageTagList)) {
       updateTagsData();
     }
-    if (Array.isArray(dataChildPolicy)) {
-      updateChildPolicyData();
-    }
+    // if (Array.isArray(dataChildPolicy)) {
+    //   updateChildPolicyData();
+    // }
     if (Array.isArray(dataTourDayList)) {
       updateTourDaysData();
     }
@@ -377,7 +380,7 @@ const CreateOrEditPackage = () => {
         motherMenu="Package"
         pageContent={'Package'}
       />
-      <CreateOrBackToList path="/package-list" title="Back to List" />
+      <CreateOrBackToList path="/package-list" type="list" />
 
       <div ref={inputFormRef} />
 
