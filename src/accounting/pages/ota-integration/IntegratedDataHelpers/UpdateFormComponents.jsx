@@ -7,7 +7,12 @@ import { Button } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../../components/common/SearchModal';
 
-export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
+export const UpdateOperationForm = ({
+  handleSubmit,
+  onSubmit,
+  control,
+  disabledArr = []
+}) => {
   const serviceDropDown = [
     {
       name: 'Flight',
@@ -48,7 +53,9 @@ export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
   ];
 
   return (
-    <div>
+    <div
+      style={{ border: '1px solid white', borderRadius: '5px' }}
+      className="p-3 mt-3">
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="form-group mb-3 row">
           <div className="col-12">
@@ -59,7 +66,6 @@ export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
               control={control}
               label={'Operation:'}
               // errors={errors}
-              // readOnly
             />
           </div>
           <div className="col-12">
@@ -78,6 +84,7 @@ export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
                   name="serviceId"
                   // onInputChange={setTransactionId}
                   // isClearable
+                  readOnly={disabledArr.includes('serviceId')}
                 />
               </div>
             </div>
@@ -94,7 +101,12 @@ export const UpdateOperationForm = ({ handleSubmit, onSubmit, control }) => {
   );
 };
 
-export const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
+export const UpdateVoucherTypeForm = ({
+  handleSubmit,
+  onSubmit,
+  control,
+  disabledArr = []
+}) => {
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
@@ -103,7 +115,9 @@ export const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
     })) ?? [];
 
   return (
-    <div>
+    <div
+      style={{ border: '1px solid white', borderRadius: '5px' }}
+      className="p-3 mt-3">
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="form-group mb-3 row">
           <div className="col-12">
@@ -146,6 +160,7 @@ export const UpdateVoucherTypeForm = ({ handleSubmit, onSubmit, control }) => {
                   name="operationId"
                   // onInputChange={setTransactionId}
                   // isClearable
+                  readOnly={disabledArr.includes('operationId')}
                 />
               </div>
             </div>
@@ -166,7 +181,8 @@ export const UpdateVoucherTypeParticularForm = ({
   handleSubmit,
   onSubmit,
   control,
-  watch
+  watch,
+  disabledArr = []
 }) => {
   //operations
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
@@ -212,7 +228,9 @@ export const UpdateVoucherTypeParticularForm = ({
   ];
 
   return (
-    <div>
+    <div
+      style={{ border: '1px solid white', borderRadius: '5px' }}
+      className="p-3 mt-3">
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="form-group mb-3 row">
           <div className="col-12">
@@ -229,6 +247,7 @@ export const UpdateVoucherTypeParticularForm = ({
                   control={control}
                   options={OperationOptions}
                   name="operationId"
+                  readOnly={disabledArr.includes('operationId')}
                 />
               </div>
             </div>
@@ -246,6 +265,7 @@ export const UpdateVoucherTypeParticularForm = ({
                   control={control}
                   options={VoucherTypeOptions}
                   name="voucherTypeId"
+                  readOnly={disabledArr.includes('voucherTypeId')}
                 />
               </div>
             </div>
@@ -299,7 +319,8 @@ export const UpdateCOAParticularForm = ({
   handleSubmit,
   onSubmit,
   control,
-  setValue
+  setValue,
+  disabledArr = []
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [activeCategory, setActiveCategory] = useState('');
@@ -348,7 +369,9 @@ export const UpdateCOAParticularForm = ({
   };
 
   return (
-    <div>
+    <div
+      style={{ border: '1px solid white', borderRadius: '5px' }}
+      className="p-3 mt-3">
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="form-group mb-3 row">
           <div className="col-12">

@@ -10,19 +10,30 @@ import {
   OperationsColumn,
   VoucherTypesColumn,
   VoucherTypeAndParticularMapsColumns,
-  ChartOfAccountAndParticularMapsColumns
+  ChartOfAccountAndParticularMapsColumns,
+  //delete
+  opsDeleteEndpoint,
+  voucherTypeDeleteEndpoint,
+  voucherTypeParticularDeleteEndpoint,
+  COA_ParticularDeleteEndpoint,
+  //update
+  opsUpdateEndpoint,
+  voucherTypeUpdateEndpoint,
+  voucherTypeParticularUpdateEndpoint,
+  COA_ParticularUpdateEndpoint,
+  //create
+  opsCreateEndpoint,
+  voucherTypeCreateEndpoint,
+  voucherTypeParticularCreateEndpoint,
+  COA_ParticularCreateEndpoint
 } from './IntegratedDataConfig';
 import CommonTooltip from '../../../components/common/CommonTooltip';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
 import { Button } from 'react-bootstrap';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-import { API } from '../../../api/endpoints';
 import useDelete from '../../../hooks/use-delete';
-// import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-// import AccReactSelectInputController from '../../../components/common/FormController/AccReactSelectInputController';
-// import useGET from '../../../hooks/use-get.hook';
 import usePut from '../../../hooks/use-put.hook';
 import {
   UpdateOperationForm,
@@ -30,6 +41,7 @@ import {
   UpdateVoucherTypeParticularForm,
   UpdateCOAParticularForm
 } from './UpdateFormComponents';
+import usePost from '../../../hooks/use-post.hook';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -53,12 +65,14 @@ const TreeNode = forwardRef(
       bgCol = '#E6E6FA',
       canModify = true,
       onExpand,
-      refetch
+      refetch,
+      addBtn = null
     },
     ref
   ) => {
     const [expanded, setExpanded] = useState(false);
-    const [showForm, setShowForm] = useState(false);
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [showUpdateForm, setShowUpdateForm] = useState(false);
     const nodeRef = useRef(null);
     const childNodeRefs = useRef([]);
 
@@ -100,7 +114,7 @@ const TreeNode = forwardRef(
 
     const toggleExpanded = () => {
       setExpanded((prev) => !prev);
-      setShowForm(false);
+      setShowUpdateForm(false);
     };
 
     const levelDecider = (level) => {
@@ -136,38 +150,33 @@ const TreeNode = forwardRef(
       refetch();
     };
 
-    // Delete Operation
-    const opsDeleteEndpoint = API.DEL_OPERATION;
-    const voucherTypeDeleteEndpoint = API.DEL_VOUCHER_TYPE;
-    const voucherTypeParticularDeleteEndpoint = API.DEL_VOUCHER_TYPE_PARTICULAR;
-    const COA_ParticularDeleteEndpoint = API.DEL_VOUCHER_PARTICULAR_GL_MAP_API;
-
-    // Update Operation
-    const opsUpdateEndpoint = API.UPDATE_OPERATION;
-    const voucherTypeUpdateEndpoint = API.UPDATE_VOUCHER_TYPE;
-    const voucherTypeParticularUpdateEndpoint =
-      API.UPDATE_VOUCHER_TYPE_PARTICULAR;
-    const COA_ParticularUpdateEndpoint =
-      API.UPDATE_VOUCHER_PARTICULAR_GL_MAP_API;
-
     const getEndPoint = () => {
       switch (level) {
+        case 0:
+          return { del: '', put: '', post: opsCreateEndpoint };
         case 1:
-          return { del: opsDeleteEndpoint, put: opsUpdateEndpoint };
+          return {
+            del: opsDeleteEndpoint,
+            put: opsUpdateEndpoint,
+            post: voucherTypeCreateEndpoint
+          };
         case 2:
           return {
             del: voucherTypeDeleteEndpoint,
-            put: voucherTypeUpdateEndpoint
+            put: voucherTypeUpdateEndpoint,
+            post: voucherTypeParticularCreateEndpoint
           };
         case 3:
           return {
             del: voucherTypeParticularDeleteEndpoint,
-            put: voucherTypeParticularUpdateEndpoint
+            put: voucherTypeParticularUpdateEndpoint,
+            post: COA_ParticularCreateEndpoint
           };
         case 4:
           return {
             del: COA_ParticularDeleteEndpoint,
-            put: COA_ParticularUpdateEndpoint
+            put: COA_ParticularUpdateEndpoint,
+            post: ''
           };
 
         default:
@@ -178,6 +187,10 @@ const TreeNode = forwardRef(
     const setInitialValues = () => {
       reset();
       switch (level) {
+        case 0:
+          setValue('serviceId', node?.id);
+
+          break;
         case 1:
           setValue('operationName', node?.operationName);
           setValue('serviceId', node?.serviceId);
@@ -229,13 +242,88 @@ const TreeNode = forwardRef(
       }
     };
 
+    const prepareCreateForm = () => {
+      reset();
+      switch (level) {
+        case 0:
+          setValue('serviceId', node?.id);
+
+          break;
+        case 1:
+          setValue('operationId', node?.id);
+
+          break;
+        case 2:
+          setValue('voucherTypeId', node?.id);
+          setValue('operationId', node?.operationId);
+
+          break;
+        case 3:
+          setValue('voucherParticularId', node?.voucherParticularId);
+
+          break;
+
+        default:
+          return;
+      }
+    };
+
     const { mutate, isLoading: delLoading } = useDelete(
       getEndPoint()?.del,
       onSuccess
     );
 
-    const { mutate: updateMutation, isLoading: updateOperationInProgress } =
-      usePut(getEndPoint()?.put, onSuccess);
+    const { mutate: updateMutation, isLoading: updateInProgress } = usePut(
+      getEndPoint()?.put,
+      onSuccess
+    );
+
+    const { mutate: addMutation, isLoading: addOperationInProgress } = usePost(
+      getEndPoint()?.post,
+      onSuccess
+    );
+
+    const transformPostDataForLevel2 = (originalData) => {
+      return {
+        voucherParticularListDtos: [
+          {
+            transactionType: originalData?.transactionType,
+            voucherParticularId: originalData?.voucherParticularId
+          }
+        ],
+        voucherTypeId: originalData?.voucherTypeId,
+        operationId: originalData?.operationId
+      };
+    };
+
+    const transformDataForVoucherTypeParticularMap = (originalData) => {
+      const {
+        chartOfAccountName,
+        chartOfAccountNumber,
+        chartOfParentAccountName,
+        chartOfParentAccountNumber,
+        ...rest
+      } = originalData;
+      return rest;
+    };
+
+    const onSubmit = (data) => {
+      let formData = data;
+
+      if (showCreateForm) {
+        if (level === 2) formData = transformPostDataForLevel2(formData);
+        if (level === 3) {
+          formData = transformDataForVoucherTypeParticularMap(formData);
+          formData = [{ ...formData, supplierId: 0 }];
+        }
+        addMutation(formData);
+      } else {
+        if (level === 4)
+          formData = transformDataForVoucherTypeParticularMap(formData);
+
+        updateMutation(formData);
+      }
+    };
 
     const handleDelete = () => {
       let id = node?.id;
@@ -248,24 +336,16 @@ const TreeNode = forwardRef(
       }
     };
 
-    const onSubmit = (data) => {
-      let formData = data;
-      if (level === 4) {
-        const {
-          chartOfAccountName,
-          chartOfAccountNumber,
-          chartOfParentAccountName,
-          chartOfParentAccountNumber,
-          ...rest
-        } = data;
-        formData = rest;
-      }
-      updateMutation(formData);
+    const handleEdit = () => {
+      setShowUpdateForm((prev) => !prev);
+      setShowCreateForm(false);
+      setInitialValues();
     };
 
-    const handleEdit = () => {
-      setShowForm((prev) => !prev);
-      setInitialValues();
+    const handleCreate = () => {
+      setShowCreateForm((prev) => !prev);
+      setShowUpdateForm(false);
+      prepareCreateForm();
     };
 
     return (
@@ -316,7 +396,7 @@ const TreeNode = forwardRef(
                   <button
                     onClick={handleEdit}
                     className={`btn shadow btn-xs sharp me-1`}
-                    disabled={updateOperationInProgress}
+                    disabled={updateInProgress}
                     style={{
                       backgroundColor: 'var(--primary)'
                     }}>
@@ -369,67 +449,111 @@ const TreeNode = forwardRef(
                   )}
                 </div>
               ))}
+
+            {addBtn && (
+              <div className="d-flex justify-content-end">
+                <CommonTooltip text={addBtn}>
+                  <button
+                    onClick={handleCreate}
+                    className={`btn shadow sharp me-1`}
+                    disabled={updateInProgress}
+                    style={{
+                      backgroundColor: showCreateForm
+                        ? 'var(--danger)'
+                        : 'var(--primary)',
+                      borderRadius: '50%'
+                    }}>
+                    {showCreateForm ? (
+                      <MdClose color="white" size={20} />
+                    ) : (
+                      <MdAdd color="white" size={20} />
+                    )}
+                  </button>
+                </CommonTooltip>
+              </div>
+            )}
           </div>
 
+          {level === 0 && (
+            <>
+              {showCreateForm && (
+                <UpdateOperationForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                  disabledArr={['serviceId']}
+                />
+              )}
+            </>
+          )}
           {level === 1 && (
             <>
-              {showForm && (
-                <div
-                  style={{ border: '1px solid white', borderRadius: '5px' }}
-                  className="p-3 mt-3">
-                  <UpdateOperationForm
-                    handleSubmit={handleSubmit}
-                    onSubmit={onSubmit}
-                    control={control}
-                  />
-                </div>
+              {showUpdateForm && (
+                <UpdateOperationForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                />
+              )}
+              {showCreateForm && (
+                <UpdateVoucherTypeForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                  disabledArr={['operationId']}
+                />
               )}
             </>
           )}
           {level === 2 && (
             <>
-              {showForm && (
-                <div
-                  style={{ border: '1px solid white', borderRadius: '5px' }}
-                  className="p-3 mt-3">
-                  <UpdateVoucherTypeForm
-                    handleSubmit={handleSubmit}
-                    onSubmit={onSubmit}
-                    control={control}
-                  />
-                </div>
+              {showUpdateForm && (
+                <UpdateVoucherTypeForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                />
+              )}
+              {showCreateForm && (
+                <UpdateVoucherTypeParticularForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                  watch={watch}
+                  disabledArr={['voucherTypeId', 'operationId']}
+                />
               )}
             </>
           )}
           {level === 3 && (
             <>
-              {showForm && (
-                <div
-                  style={{ border: '1px solid white', borderRadius: '5px' }}
-                  className="p-3 mt-3">
-                  <UpdateVoucherTypeParticularForm
-                    handleSubmit={handleSubmit}
-                    onSubmit={onSubmit}
-                    control={control}
-                    watch={watch}
-                  />
-                </div>
+              {showUpdateForm && (
+                <UpdateVoucherTypeParticularForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                  watch={watch}
+                />
+              )}
+              {showCreateForm && (
+                <UpdateCOAParticularForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                  setValue={setValue}
+                />
               )}
             </>
           )}
           {level === 4 && (
             <>
-              {showForm && (
-                <div
-                  style={{ border: '1px solid white', borderRadius: '5px' }}
-                  className="p-3 mt-3">
-                  <UpdateCOAParticularForm
-                    handleSubmit={handleSubmit}
-                    onSubmit={onSubmit}
-                    control={control}
-                    setValue={setValue}
-                  />
-                </div>
+              {showUpdateForm && (
+                <UpdateCOAParticularForm
+                  handleSubmit={handleSubmit}
+                  onSubmit={onSubmit}
+                  control={control}
+                  setValue={setValue}
+                />
               )}
             </>
           )}
@@ -443,10 +567,11 @@ const TreeNode = forwardRef(
                 key={getRandomId()}
                 node={operation}
                 cols={OperationsColumn}
-                bgCol={'#BB8FCE'}
+                bgCol={'#E8C1F8'}
                 onExpand={onExpand}
                 refetch={refetch}
                 ref={(el) => (childNodeRefs.current[index] = el)}
+                addBtn={'VCHR_Type'}
               />
             ))}
             {node.voucherTypes?.map((voucher, index) => (
@@ -459,6 +584,7 @@ const TreeNode = forwardRef(
                 onExpand={onExpand}
                 refetch={refetch}
                 ref={(el) => (childNodeRefs.current[index] = el)}
+                addBtn={'VCHR_Typ_Prtclr'}
               />
             ))}
             {node.voucherTypeAndParticularMaps?.map((voucherMap, index) => (
@@ -471,6 +597,7 @@ const TreeNode = forwardRef(
                 onExpand={onExpand}
                 refetch={refetch}
                 ref={(el) => (childNodeRefs.current[index] = el)}
+                addBtn={'COA_Prtclr'}
               />
             ))}
             {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
@@ -513,6 +640,7 @@ const IntegratedDataView = ({ data, refetch }) => {
           canModify={false}
           onExpand={handleNodeExpand}
           refetch={refetch}
+          addBtn={'Operation'}
         />
       ))}
     </div>
