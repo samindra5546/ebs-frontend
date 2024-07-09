@@ -302,9 +302,13 @@ const TreeNode = forwardRef(
         chartOfAccountNumber,
         chartOfParentAccountName,
         chartOfParentAccountNumber,
+        isDefault,
         ...rest
       } = originalData;
-      return rest;
+      return {
+        isDefault: isDefault === 1,
+        ...rest
+      };
     };
 
     const onSubmit = (data) => {
