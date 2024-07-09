@@ -230,7 +230,7 @@ function VoucherReview() {
   };
 
   const handleView = (item) => {
-    console.log('Item==== posted>', item);
+    // console.log('Item==== posted>', item);
 
     setAddBtn(true);
     if (tabKey === 'postedTab') {
