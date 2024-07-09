@@ -22,6 +22,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
+import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
 
 const VoucherType = () => {
   const voucherTypeAddSchema = yup
@@ -231,7 +232,7 @@ const VoucherType = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Voucher Type</h3>
+                    <h3>{`${isUpdating ? 'Update' : 'Add'} Voucher Type`}</h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>
@@ -249,7 +250,7 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          <Controller
+                          {/* <Controller
                             control={control}
                             name="operationId"
                             defaultValue={null}
@@ -277,12 +278,18 @@ const VoucherType = () => {
                                 />
                               );
                             }}
+                          /> */}
+                          <AccReactSelectInputController
+                            control={control}
+                            name="operationId"
+                            options={OperationOptions}
+                            isClearable
                           />
-                          {errors && (
+                          {/* {errors && (
                             <p className="text-danger m-0">
                               {errors.operationId?.message}
                             </p>
-                          )}
+                          )} */}
                         </div>
                       </div>
 

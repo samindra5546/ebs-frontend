@@ -7,10 +7,6 @@ export const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:6005';
 export const PROD_TOUR_BASE_URL = 'http://18.138.20.165:1005/api/v1';
 export const PROD_VISA_BASE_URL = 'http://18.138.20.165:1006/api/v1';
 
-export const PROD_AUTH_ADMIN_BASE_URL =
-  'http://pre-b2c-admin-api.firsttrip.com/auth';
-export const PROD_ACCOUNTING_BASE_URL =
-  'http://pre-b2c-admin-api.firsttrip.com/accounting';
-export const PROD_REQUISITION_BASE_URL =
-  'http://pre-b2c-admin-api.firsttrip.com/requisition';
-
+  export const PROD_AUTH_ADMIN_BASE_URL = 'http://18.138.20.165:6006';
+  export const PROD_ACCOUNTING_BASE_URL = 'http://18.138.20.165:6300';
+  export const PROD_REQUISITION_BASE_URL = 'http://18.138.20.165:6301';
