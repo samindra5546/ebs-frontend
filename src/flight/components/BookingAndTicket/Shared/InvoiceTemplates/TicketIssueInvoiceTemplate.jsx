@@ -42,8 +42,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
               www.firsttrip.com
             </a>
+
             <div className="airline-pnr-container d-flex align-items-end">
-              <span className="fw-normal">PNR</span>
+              <h6 className="fw-normal mb-1">PNR</h6>
               <Barcode
                 value={ticketData?.pnr ?? 'N/A'}
                 height={35}
