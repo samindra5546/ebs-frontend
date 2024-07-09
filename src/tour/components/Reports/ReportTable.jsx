@@ -1,5 +1,5 @@
-import React from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
+import React from 'react';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
@@ -129,16 +129,6 @@ const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
           />
         </>
       )}
-
-      {/* <CustomTourTableClient
-        columns={
-          reportValue == '1'
-            ? detailReportListColumns
-            : summaryReportListColumns
-        }
-        data={reportValue == '1' ? data?.reportList : data?.summaryReport}
-        title="Tour Package Details Report"
-      /> */}
     </div>
   );
 };

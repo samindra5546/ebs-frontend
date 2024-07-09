@@ -10,14 +10,12 @@ const VisaDashboard = lazy(() => import('./pages/VisaDashboard'));
 const VisaBookingSetup = lazy(() => import('./pages/booking/setup'));
 const VisaBookingList = lazy(() => import('./pages/booking/list'));
 
-const VisaServiceCreation = lazy(() => import('./pages/visa-service-creation'));
+const VisaServiceCreation = lazy(() => import('./pages/VisaServiceSetup'));
 
 const VisaInquiryPage = lazy(() => import('../visa/pages/VisaInquiryPage'));
 const VisaCountryDnd = lazy(() => import('./pages/VisaCountryDnd'));
 
-const VisaServiceList = lazy(() =>
-  import('./components/visa-service-creation-setup/VisaServiceList')
-);
+const VisaServiceList = lazy(() => import('./pages/VisaServiceList'));
 const InquiryResponseVisa = lazy(() => import('./pages/InquiryResponseVisa'));
 const VisaReport = lazy(() => import('./pages/VisaReport'));
 const VisaSupplier = lazy(() => import('./pages/VisaSupplier'));
@@ -90,4 +88,3 @@ const VisaRoutes = [
 ];
 
 export default VisaRoutes;
-
