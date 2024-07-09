@@ -154,6 +154,7 @@ $info-tint: #EEF4FA;
   --font-family-base: #{$font-family-base};
   --font-family-title: #{$font-family-base};
   --title: #{$headings-color};
+  --toastify-icon-color-success: #{$success} !important;
 }
 
 $theme-colors: (
