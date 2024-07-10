@@ -66,7 +66,7 @@ function generateOrderHistory(data, isRefund) {
         {
           productServices: (
             <div className="invoice-font-normal invoice-fw-medium text-dark px-3">
-              Tour Package
+              Holiday Package
             </div>
           ),
           secondColumn: '',
@@ -196,7 +196,7 @@ function generateOrderHistory(data, isRefund) {
         {
           productServices: (
             <div className="invoice-font-normal invoice-fw-medium text-dark px-3">
-              Tour Package
+              Holiday Package
             </div>
           ),
           secondColumn: '',

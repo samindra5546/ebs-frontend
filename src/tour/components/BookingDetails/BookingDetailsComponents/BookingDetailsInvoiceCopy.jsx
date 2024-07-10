@@ -14,10 +14,15 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
       className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
       ref={ref}>
       <BookingDetailsHeader data={data?.header} />
-      <BookingDetailsInfo title="Tour" data={data?.tourDetails} />
+      <BookingDetailsInfo title="Holiday" data={data?.tourDetails} />
       <div className="customer-details invoice-spacing-between-children">
         <CustomerDetails data={data?.customerDetails} />
-        <TourDetails data={data?.tourDetails} />
+        <TourDetails
+          data={{
+            ...data?.tourDetails,
+            packageName: data?.orderSummary?.packageName
+          }}
+        />
         <TravelersInfo data={data?.travellerDetailsList} />
         <OrderDetails
           data={{

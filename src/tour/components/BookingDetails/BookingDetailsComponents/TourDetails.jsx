@@ -5,7 +5,7 @@ export const TourDetails = ({ data }) => {
   return (
     <div className="mx-4 no-break-in-print-mode">
       <DetailsCard
-        title="Tour Details"
+        title="Holiday Details"
         data={data}
         firstColumnContent={<FirstColumn data={data} />}
         secondColumnContent={<SecondColumn data={data} />}
@@ -68,7 +68,7 @@ function SecondColumn({ data }) {
       </div>
 
       <div className="mt-3">
-        <p className="my-0 invoice-fw-medium text-nowrap">Tour Highlights</p>
+        <p className="my-0 invoice-fw-medium text-nowrap">Holiday Highlights</p>
         <p className="my-0 text-justify invoice-font-sm">
           {data?.tourHighlights}
         </p>
