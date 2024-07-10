@@ -8,6 +8,7 @@ import ErrorComponent from './common/pages/Error/ErrorComponent';
 //outlets
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import AppOutlet from './outlets/AppOutlet';
+import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
 import CodAdminOutlet from './outlets/CodAdminOutlet';
 import CRMOutlet from './outlets/CRMOutlet';
@@ -20,10 +21,10 @@ import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
-import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
+import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 import CodRoutes from './cashOnDelivery/CodRoutes';
 import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
@@ -35,7 +36,6 @@ import RequisitionRoutes from './requisition/RequisitionRoutes';
 import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
-import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
@@ -145,11 +145,6 @@ const MainApp = () => {
               path: '',
               element: <CodAdminOutlet />,
               children: CodRoutes
-            },
-            {
-              path: '',
-              element: <CodAdminOutlet />,
-              children: AccountingRoutes
             },
             // inner 404 page
             {
