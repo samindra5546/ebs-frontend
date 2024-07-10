@@ -61,7 +61,8 @@ const UserProvider = ({ children }) => {
   const userContextValues = useMemo(
     () => ({
       userData,
-      userLoading: userLoading || authorizedMenusLoading,
+      userLoading:
+        userLoading || (!!userData?.roleId && authorizedMenusLoading),
       userFound: Boolean(!userLoading && userData?.id),
       isPasswordUpdatedByUser: Boolean(
         !userLoading && userData?.isPasswordUpdatedByUser
