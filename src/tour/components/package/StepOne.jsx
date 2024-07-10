@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomCheck,
   CustomDatePicker,
@@ -9,11 +10,10 @@ import {
   CustomConfirmationCheck
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import FormLabel from '../../../shared/components/FormLabel';
+import { defaultConfirmation } from '../../../shared/utils/swal';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
-import { defaultConfirmation } from '../../../shared/utils/swal';
 
 const StepOne = ({
   nextStep,
@@ -50,6 +50,15 @@ const StepOne = ({
   const { data: dataSuitableForList } = useGetQuery(
     ['suitable_for_list'],
     `/tourAudiences`
+    // This will make Tour Audience multiple -> Need Backend Implementation first
+    // ,{
+    //   select: (res) =>
+    //     res?.map((item) => ({
+    //       ...item,
+    //       label: item?.name,
+    //       value: item?.id
+    //     }))
+    // }
   );
 
   const { data: dataTravelModeList } = useGetQuery(
@@ -117,8 +126,10 @@ const StepOne = ({
     );
 
     if (locationObj) {
-      setValue('countryId', locationObj?.countryId);
-      setValue('cityId', locationObj?.cityId);
+      // setValue('countryId', locationObj?.countryId);
+      // setValue('cityId', locationObj?.cityId);
+      setValue('countryName', locationObj?.countryName);
+      setValue('cityName', locationObj?.cityName);
     }
 
     handler(event);
@@ -240,42 +251,24 @@ const StepOne = ({
 
             <div className="row mb-3">
               <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.countryId}
-                  name="countryId"
+                <CustomInput
                   label="Country"
-                  placeholder="---Select location---"
-                  options={
-                    dataLocationList?.length
-                      ? dataLocationList.map((item) => ({
-                          label: item?.countryName,
-                          value: item?.countryId
-                        }))
-                      : []
-                  }
+                  defaultValue={stepOneData.countryName}
+                  placeholder="Select Location"
+                  name="countryName"
+                  control={control}
                   conditions={{ disabled: true }}
                 />
               </div>
 
               <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.cityId}
-                  name="cityId"
+                <CustomInput
                   label="City"
-                  placeholder="---Select location---"
-                  options={
-                    dataLocationList?.length
-                      ? dataLocationList.map((item) => ({
-                          label: item?.cityName,
-                          value: item?.cityId
-                        }))
-                      : []
-                  }
-                  conditions={{
-                    disabled: true
-                  }}
+                  defaultValue={stepOneData.cityName}
+                  placeholder="Select Location"
+                  name="cityName"
+                  control={control}
+                  conditions={{ disabled: true }}
                 />
               </div>
             </div>
@@ -327,6 +320,7 @@ const StepOne = ({
                   label="Suitable For"
                   options={dataSuitableForList}
                   isRequired
+                  // isMultiSelect
                 />
               </div>
               <div className="col-lg-6">
@@ -500,7 +494,7 @@ const StepOne = ({
               <div className="col-lg-6">
                 <CustomSelect
                   control={control}
-                  defaultValue={stepOneData?.salesChannel}
+                  defaultValue={stepOneData?.salesChannel ?? 6} // 6 for default selection of "ALL" option
                   name="salesChannel"
                   label="Sales Channel"
                   options={dataSalesChannelList}
