@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker, CustomSelect
+  CustomDatePicker,
+  CustomSelect
 } from '../../../shared/hook-form-components';
-import FormLabel from '../../../tour/components/common/FormLabel';
-import { VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
+import { VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 
 export const VisaInquirySearchComponent = ({
   isModalOpen = false,
