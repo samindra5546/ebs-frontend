@@ -93,6 +93,16 @@
           font-weight: 600;
         }
       }
+
+      tbody {
+        tr {
+          td {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+          }
+        }
+      }
     }
   }
 
@@ -207,15 +217,15 @@
         background-size: 100% auto;
 
         .colored-cell {
-          background-color: #f1e8f9;
+          background-color: $danger-tint;
         }
 
         .colored-refund-text {
-          color: #fa1383;
+          color: $brand;
         }
 
         .colored-refund-bg {
-          background-color: #ffb6cd;
+          background-color: $danger-tint;
         }
 
         .offer-code {
