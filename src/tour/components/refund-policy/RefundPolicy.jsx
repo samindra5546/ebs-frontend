@@ -7,6 +7,7 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { PolicyTypeTable } from './PolicyTypeTable';
@@ -306,29 +307,19 @@ export const RefundPolicy = () => {
                         </div>
 
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked={activeStatus}
-                              id="status"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('status')}
-                              onClick={() => {
-                                setActiveStatus(!activeStatus);
-                              }}
-                            />
-                            <label
-                              htmlFor="status"
-                              className="form-check-label">
-                              {activeStatus ? 'Active' : 'Inactive'}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.status?.message}
-                            </p>
-                          )}
+                          <CustomConfirmationCheck
+                            name="status"
+                            type="switch"
+                            control={control}
+                            hideLabel={true}
+                            isSwitchSingleItem={true}
+                            defaultValue={true}
+                            options={[
+                              { label: 'Active', value: true },
+                              { label: 'Inactive', value: false }
+                            ]}
+                            fieldName="Refund Policy"
+                          />
                         </div>
                       </div>
                       <div>

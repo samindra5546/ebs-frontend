@@ -661,36 +661,26 @@ const BookedPackageListComponent = () => {
     }),
     //
     columnHelper.accessor('packageSalesPrice', {
-      header: () => <span>Package Price</span>,
+      header: () => <span>Package Price Details</span>,
       cell: ({ row }) => {
         return (
-          <div className="d-flex justify-content-end mb-0">
-            &#2547; {row.original?.packageSalesPrice}
-          </div>
+          <>
+            <div className="d-flex justify-content-between mb-1">
+              <span>Total Amount :</span>
+              <span>&#2547; {row?.original?.packageSalesPrice}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-1">
+              <span>Paid :</span>{' '}
+              <span>&#2547; {row?.original?.totalPaid}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-0">
+              <span>Due:</span> <span>&#2547; {row?.original?.totalDue}</span>
+            </div>
+          </>
         );
       }
     }),
-    columnHelper.accessor('totalPaid', {
-      header: () => <span>Total Paid</span>,
-      cell: ({ row }) => {
-        return (
-          <div className="d-flex justify-content-end mb-0">
-            &#2547; {row.original?.totalPaid}
-          </div>
-        );
-      }
-    }),
-    columnHelper.accessor('totalDue', {
-      header: () => <span>Due Amount</span>,
-      cell: ({ row }) => {
-        return (
-          <div
-            className={`d-flex justify-content-end mb-0 ${row.original?.totalDue <= 0 ? 'text-success' : 'text-warning'}`}>
-            &#2547; {row.original?.totalDue}
-          </div>
-        );
-      }
-    }),
+
     columnHelper.accessor('paymentStatus', {
       header: () => <span className="d-block text-center ">Status</span>,
       accessorFn: (row) =>
@@ -706,7 +696,7 @@ const BookedPackageListComponent = () => {
                 </Tooltip>
               }>
               <span
-                className={`badge light badge-${row?.original.bookingStatus === 'Pending' ? 'info' : row?.original.bookingStatus === 'Confirmed' ? 'success' : 'primary'}`}>
+                className={`badge   badge-${row?.original.bookingStatus === 'Pending' ? 'info ' : row?.original.bookingStatus === 'Confirmed' ? 'success text-black' : 'primary '}`}>
                 {row?.original.bookingStatus}
               </span>
             </OverlayTrigger>
@@ -720,7 +710,7 @@ const BookedPackageListComponent = () => {
               }>
               <span
                 // className="badge badge-secondary"
-                className={`badge light badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success'}`}>
+                className={`badge  badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning text-black' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success text-black'}`}>
                 {row?.original.paymentStatus}
               </span>
             </OverlayTrigger>
@@ -733,7 +723,7 @@ const BookedPackageListComponent = () => {
                     Refund Status
                   </Tooltip>
                 }>
-                <span className="badge light badge-dark">
+                <span className="badge  badge-dark">
                   {row?.original.refundStatus}
                 </span>
               </OverlayTrigger>
@@ -849,4 +839,3 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
-
