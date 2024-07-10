@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -79,6 +80,23 @@ const GreetingsInquiryRequestResponse = () => {
               value[0] !== INQUIRY_DECLINED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
+                    .test(
+                      'journeyDate',
+                      'Next reminder date cannot exceed Journey Date',
+                      function (val) {
+                        const nextDate = new Date(
+                          val.getTime() + val.getTimezoneOffset() * 60000
+                        );
+                        const journeyDate = moment(flightFormDate)
+                          .subtract(1, 'days')
+                          .endOf('day')
+                          .toDate();
+
+                        return (
+                          !journeyDate || moment(nextDate).isBefore(journeyDate)
+                        );
+                      }
+                    )
                     .min(
                       getCurrentUTCMinDate(),
                       'Must be greater than current date time'
@@ -90,11 +108,12 @@ const GreetingsInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset, watch, clearErrors } = useForm({
-    resolver: yupResolver(inquiryResponseSchema),
-    mode: 'all',
-    defaultValues: { inquiryResponse: { id: 0 } }
-  });
+  const { control, handleSubmit, setValue, reset, watch, clearErrors } =
+    useForm({
+      resolver: yupResolver(inquiryResponseSchema),
+      mode: 'onChange',
+      defaultValues: { inquiryResponse: { id: 0 } }
+    });
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
@@ -190,7 +209,7 @@ const GreetingsInquiryRequestResponse = () => {
       inputProps: {
         min: new Date(),
         max: flightFormDate
-          ? new Date(flightFormDate).setHours(23, 59, 59)
+          ? moment(flightFormDate).subtract(1, 'days').endOf('day').toDate()
           : null,
         readOnly:
           watch('inquiryResponse.inquiryStatus') === `${INQUIRY_CLOSED_STATUS}`

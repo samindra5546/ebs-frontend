@@ -11,6 +11,7 @@ import chequeMgmtBankAddSchema from '../../components/centralconfiguration/valid
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { FaList } from 'react-icons/fa';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -22,6 +23,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
 import styles from './common.module.css';
+import { useNavigate } from 'react-router-dom';
 
 const BankList = () => {
   const { BANK_LIST, MOTHER_MENU, BANK_INFO } =
@@ -36,6 +38,8 @@ const BankList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  const navigate = useNavigate();
 
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
@@ -165,6 +169,16 @@ const BankList = () => {
     }
   };
 
+  const navigateWithFilter = (item) => {
+    navigate('/cheque-bank-acc', {
+      state: {
+        filtering: {
+          bankId: item?.id
+        }
+      }
+    });
+  };
+
   //actions
   const actionIcons = [
     {
@@ -178,6 +192,12 @@ const BankList = () => {
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete'
+    },
+    {
+      icon: <FaList color="white" size={14} />, // Delete icon
+      handler: navigateWithFilter,
+      bgColor: 'btn-primary',
+      tooltip: 'Details'
     }
   ];
 

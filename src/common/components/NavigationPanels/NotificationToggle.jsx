@@ -1,180 +1,142 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useEffect, useReducer, useState } from 'react';
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
+import { Fragment, useEffect, useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useInView } from 'react-intersection-observer';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
-import { useUserContext } from '../../../context/UserProvider';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import {
-  getFirebaseToken,
-  registerOnMessageCallback
-} from '../../../utilities/firebaseFcm';
 import NotificationItem from './NotificationItem';
+import PushNotificationListener from './PushNotificationListener';
 
 //#region Push Notification Reducer Logic
-const SET_INITIAL_NOTIFICATIONS = 'SET_INITIAL_NOTIFICATIONS';
-const ADD_NEW_NOTIFICATION = 'ADD_NEW_NOTIFICATION';
+const SET_API_PUSH_NOTIFICATION_LIST = 'SET_API_PUSH_NOTIFICATION_LIST';
+const INSERT_LIVE_PUSH_NOTIFICATION = 'INSERT_LIVE_PUSH_NOTIFICATION';
 
 function pushNotificationReducer(state, action) {
-  let slicedNotifications;
+  switch (action?.type) {
+    case SET_API_PUSH_NOTIFICATION_LIST:
+      if (!Array.isArray(action?.payload)) return state;
+      return (action.payload ?? []).reduce(
+        (acc, page) => {
+          if (page) {
+            if (
+              Array.isArray(acc?.unreadNotifications) &&
+              Array.isArray(page?.data)
+            ) {
+              acc.unreadNotifications.push(...page.data);
+            }
+            if (page?.totalRecords && acc?.unreadCount !== page?.totalRecords) {
+              acc.unreadCount = page.totalRecords;
+            }
+          }
+          return acc;
+        },
+        { unreadNotifications: [], unreadCount: 0 }
+      );
 
-  switch (action.type) {
-    case SET_INITIAL_NOTIFICATIONS:
+    case INSERT_LIVE_PUSH_NOTIFICATION:
+      if (!action?.payload?.id) return state;
       return {
-        unreadNotifications: action.payload?.data?.data,
-        unreadCount: action.payload?.data?.totalRecords
-      };
-
-    case ADD_NEW_NOTIFICATION:
-      slicedNotifications = state.unreadNotifications?.slice(0, 19);
-      return {
-        unreadNotifications: [action.payload, ...slicedNotifications],
-        unreadCount: state.unreadCount + 1
+        unreadCount: (state?.unreadCount ?? 0) + 1,
+        unreadNotifications: [
+          action.payload,
+          ...(state?.unreadNotifications ?? [])
+        ]
       };
 
     default:
       return state;
   }
 }
-
-const initialState = {
-  unreadNotifications: [],
-  unreadCount: 0
-};
 //#endregion
 
 const NotificationToggle = () => {
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
-  const [hasPermission, setHasPermission] = useState(false);
-  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [liveNotificationEnabled, setLiveNotificationEnabled] = useState(false);
 
-  const { search, pathname } = useLocation();
-  const { userData } = useUserContext();
+  const [fetchMoreRef, fetchMoreRefInView] = useInView();
   const navigate = useNavigate();
 
-  const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
-    pushNotificationReducer,
-    initialState
-  );
+  const [{ unreadNotifications, unreadCount }, notificationDispatcher] =
+    useReducer(pushNotificationReducer, {
+      unreadNotifications: [],
+      unreadCount: 0
+    });
 
-  const { refetch: refetchUnreadNotifications } = useQuery(
-    ['push-notification-for-popover'],
-    () =>
-      flightAPI(
-        '/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10'
-      ),
-    {
-      onSuccess: ({ data }) => {
-        dispatch({ type: SET_INITIAL_NOTIFICATIONS, payload: data });
-      }
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch: refetchNotifications
+  } = useInfiniteQuery({
+    queryKey: ['/api/PushNotification/GetAllByUser'],
+    refetchOnReconnect: true,
+    queryFn: ({ pageParam = 1, queryKey, signal }) =>
+      flightAPI(`${queryKey[0]}?PageNumber=${pageParam}&PageSize=15`, {
+        signal
+      }).then((res) => res?.data?.data),
+    getNextPageParam: (lastPage = {}, allPages = []) =>
+      lastPage?.hasNextPage ? allPages?.length + 1 : undefined,
+    onSuccess: ({ pages = [] }) => {
+      notificationDispatcher({
+        type: SET_API_PUSH_NOTIFICATION_LIST,
+        payload: pages
+      });
     }
-  );
+  });
+
+  useEffect(() => {
+    if (fetchMoreRefInView && hasNextPage) {
+      fetchNextPage();
+    }
+  }, [fetchMoreRefInView]);
 
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
-    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
+    ({ id }) => flightAPI.put(`/api/PushNotification/MarkAsRead/${id}`),
     {
-      onSuccess: () => {
-        refetchUnreadNotifications();
-      }
+      onSuccess: refetchNotifications
     }
   );
-
-  const handleViewAllNavigation = () => {
-    setShowNotificationPanel(false);
-    navigate('/push-notification');
-  };
 
   const handleNavigation = (path) => {
     setShowNotificationPanel(false);
     if (path) navigate(path);
   };
 
-  const handleNotificationRead = async (id) => {
-    if (!id) return;
-    await readNotificationMutationAsync({ id });
+  const handleNotificationReadAsync = async (id) => {
+    if (id) await readNotificationMutationAsync({ id });
   };
 
-  const handleNotificationOnClick = async (data) => {
-    if (!data || !data?.id) return;
-
-    handleNavigation(
-      getNotificationActionPath(data?.pushNotificationType, data?.bookingId) |
-        '/'
-    );
-
-    if (!data?.readTime) {
-      handleNotificationRead(data?.id);
-    }
-  };
-
-  useEffect(() => {
-    Notification.requestPermission().then((permission) => {
-      setHasPermission(permission === 'granted');
-    });
-  }, []);
-
-  useEffect(() => {
-    if (hasPermission) {
-      getFirebaseToken()
-        .then((firebaseToken) => {
-          if (firebaseToken && userData?.id) {
-            flightAPI
-              .post('/api/FcmDeviceMapping/Sync', {
-                userId: userData?.id,
-                deviceToken: firebaseToken
-              })
-              .then(() => {
-                setIsSubscribed(true);
-              })
-              .catch((err) => console.error('Subscription error: ', err));
-          }
-        })
-        .catch((err) => console.error('Firebase token error: ', err));
-    }
-  }, [hasPermission, userData?.id]);
-
-  useEffect(() => {
-    if (isSubscribed) {
-      registerOnMessageCallback((payload) => {
-        if (
-          !payload?.data ||
-          !payload?.data?.pushNotificationType ||
-          !payload?.data?.bookingId
-        ) {
-          return;
-        }
-
-        dispatch({ type: ADD_NEW_NOTIFICATION, payload: payload?.data });
-        toast.success(
-          <div>
-            <strong>{payload?.data?.pushNotificationTypeName}.</strong>
-            <br />
-            <small>{payload?.data?.message}</small>
-          </div>,
-          {
-            onClick: () => handleNotificationOnClick(payload?.data)
-          }
-        );
-      });
-    }
-  }, [isSubscribed]);
-
-  useEffect(() => {
-    if (pathname !== '/') return;
-    const notificationDataAsParams = new URLSearchParams(search);
-    const isBackgroundNotificationClick =
-      notificationDataAsParams.get('pnAction') === 'pnBgClick';
-
-    if (isBackgroundNotificationClick) {
-      const notificationData = Object.fromEntries(
-        notificationDataAsParams.entries()
+  const handleNotificationOnClickAsync = async (data) => {
+    if (!isNaN(data?.id) && data?.id > 0) {
+      handleNavigation(
+        getNotificationActionPath(data.pushNotificationType, data.bookingId) ||
+          '/'
       );
 
-      handleNotificationOnClick(notificationData);
+      if (!data?.readTime) await handleNotificationReadAsync(data?.id);
     }
-  }, [search, pathname]);
+  };
+
+  const handleNewPushNotification = (pnDto) => {
+    notificationDispatcher({
+      type: INSERT_LIVE_PUSH_NOTIFICATION,
+      payload: pnDto
+    });
+
+    toast.success(
+      <div>
+        <strong>{pnDto?.pushNotificationTypeName}.</strong>
+        <br />
+        <small>{pnDto?.message}</small>
+      </div>,
+      {
+        onClick: () => handleNotificationOnClickAsync(pnDto)
+      }
+    );
+  };
 
   return (
     <Dropdown
@@ -185,6 +147,12 @@ const NotificationToggle = () => {
       <Dropdown.Toggle
         className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
         variant="">
+        <PushNotificationListener
+          liveNotificationEnabled={liveNotificationEnabled}
+          setLiveNotificationEnabled={setLiveNotificationEnabled}
+          handleNewPushNotification={handleNewPushNotification}
+          handleNotificationOnClickAsync={handleNotificationOnClickAsync}
+        />
         <FaBell />
         {!!unreadCount && (
           <span className="badge badge-pill badge-danger notification_badge">
@@ -201,7 +169,7 @@ const NotificationToggle = () => {
               You have <strong>{unreadCount}</strong> unread messages
             </p>
 
-            {!hasPermission && (
+            {!liveNotificationEnabled && (
               <small className="text-warning">
                 To enable push notifications, please{' '}
                 <a
@@ -217,19 +185,42 @@ const NotificationToggle = () => {
           </ListGroupItem>
 
           <div className="notification_container_list">
-            {unreadNotifications.map((notification) => (
-              <NotificationItem
-                key={notification?.id}
-                notification={notification}
-                handleNotificationOnClick={handleNotificationOnClick}
-                handleNotificationRead={handleNotificationRead}
-              />
+            {unreadNotifications?.map((notification, idx, notificationList) => (
+              <Fragment key={`${notification?.id}_${idx + 1}`}>
+                <NotificationItem
+                  notificationData={notification}
+                  handleNotificationReadAsync={handleNotificationReadAsync}
+                  handleNotificationOnClickAsync={
+                    handleNotificationOnClickAsync
+                  }
+                />
+
+                {unreadCount > 15 &&
+                  notificationList?.length >= 15 &&
+                  idx === notificationList?.length - 5 && (
+                    <div ref={fetchMoreRef} />
+                  )}
+              </Fragment>
             ))}
+
+            {!!hasNextPage && (
+              <div className="load_more_container">
+                <button
+                  type="button"
+                  className="btn btn-primary load_more_btn"
+                  disabled={isFetchingNextPage}
+                  onClick={() => fetchNextPage()}>
+                  {isFetchingNextPage
+                    ? 'Loading more notifications...'
+                    : 'Load more notifications'}
+                </button>
+              </div>
+            )}
           </div>
 
           <ListGroupItem
             action
-            onClick={handleViewAllNavigation}
+            onClick={() => handleNavigation('/push-notification')}
             className="notification_all_view">
             <p>View all notifications</p>
           </ListGroupItem>

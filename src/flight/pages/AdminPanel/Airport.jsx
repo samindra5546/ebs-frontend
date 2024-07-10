@@ -51,7 +51,7 @@ const Airport = () => {
 
   // airport submit form
   const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(airport_schema)
   });
 
@@ -189,7 +189,11 @@ const Airport = () => {
       name: 'isDomestic',
       label: 'Is Domestic',
       switchLabel: 'Is Domestic',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     }
   ];
 

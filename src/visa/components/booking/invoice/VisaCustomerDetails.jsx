@@ -5,7 +5,7 @@ import { DetailsTable } from '../../../../tour/components/BookingDetails/Booking
 export const VisaCustomerDetails = ({ data }) => {
   const columnsData = [
     { key: 'customerName', header: () => <span>Name</span> },
-    { key: 'customerId', header: () => <span>User ID</span> },
+    // { key: 'customerId', header: () => <span>User ID</span> },
     { key: 'contactEmail', header: () => <span>Email Address</span> },
     { key: 'contactNumber', header: () => <span>Contact Number</span> }
   ];
@@ -20,7 +20,7 @@ export const VisaCustomerDetails = ({ data }) => {
         data={[
           {
             customerName: data?.customerName,
-            customerId: data?.customerId,
+            // customerId: data?.customerId,
             contactEmail: data?.contactEmail,
             contactNumber: data?.contactNumber
           }

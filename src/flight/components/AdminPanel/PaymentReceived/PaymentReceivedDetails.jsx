@@ -51,10 +51,12 @@ const PaymentReceivedDetails = ({
     paymentDate: validateDate().required('The field cannot be left blank.'),
     transactionReferenceNumber: yup
       .string()
+      .required('Transaction reference number is required')
       .max(20, 'The field cannot be more than 20 characters.'),
     remarks: yup
       .string()
-      .max(200, 'The field cannot be more than 200 characters.')
+      .max(200, 'The field cannot be more than 200 characters.'),
+    attachmentUrl: yup.mixed().required('Attachment is required.')
   });
 
   // Hook Form Initalize
@@ -63,7 +65,7 @@ const PaymentReceivedDetails = ({
     handleSubmit,
     reset: resetForm
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(schema)
   });
 
@@ -116,18 +118,20 @@ const PaymentReceivedDetails = ({
     },
     {
       name: 'transactionReferenceNumber',
+      required: true,
       label: 'TXN Reference'
+    },
+
+    {
+      name: 'attachmentUrl',
+      required: true,
+      label: 'Attachment',
+      controller: FilePickerController
     },
 
     {
       name: 'remarks',
       label: 'Remarks'
-    },
-
-    {
-      name: 'attachmentUrl',
-      label: 'Attachment',
-      controller: FilePickerController
     }
   ];
 

@@ -48,10 +48,10 @@ const TransactionReportPreview = () => {
       return {
         'Account No': obj?.accountNo,
         'Account Name': obj?.chartofAccountAccName,
-        'Dr. Amount':
-          obj?.drCrAmount > 0 ? amountFormatter(obj?.drCrAmount) : 0,
-        'Cr. Amount':
-          obj?.drCrAmount < 0 ? amountFormatter(Math.abs(obj?.drCrAmount)) : 0,
+        'Dr. Amount': obj?.drCrAmount > 0 ? obj?.drCrAmount : 0,
+        // obj?.drCrAmount > 0 ? amountFormatter(obj?.drCrAmount) : 0,
+        'Cr. Amount': obj?.drCrAmount < 0 ? Math.abs(obj?.drCrAmount) : 0,
+        // obj?.drCrAmount < 0 ? amountFormatter(Math.abs(obj?.drCrAmount)) : 0,
         'Account Particular': obj?.accountParticular,
         'Branch Name': obj?.branchName,
         'Branch Code': obj?.branchCode,
@@ -68,6 +68,7 @@ const TransactionReportPreview = () => {
       true
     );
   };
+  
   const headingsVoucherDetails = [
     { label: 'Account No', className: 'w-25', key: 'accountNo' },
     { label: 'Account Name', className: 'w-25', key: 'chartofAccountAccName' },
@@ -102,6 +103,7 @@ const TransactionReportPreview = () => {
       totalCrAmount
     };
   }, []);
+
   return (
     <div>
       <PageTitle

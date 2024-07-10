@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import {
@@ -11,7 +12,6 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { useWatch } from 'react-hook-form';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -131,8 +131,8 @@ export const PackageTag = () => {
     defaultValues: {
       isActive: true,
       isApplicableForHajjUmrah: false,
-      colorCode: '#000000',
-      textColorCode: '#dddddd'
+      colorCode: '#F3F3F3',
+      textColorCode: '#333333'
     }
   });
 
@@ -189,17 +189,8 @@ export const PackageTag = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu={
-          showTagList
-            ? `Package Tag List`
-            : `Package Tag List / Package Tag Setup`
-        }
-        motherMenu="Policy"
-        pageContent={
-          showTagList
-            ? `Package Tag List`
-            : `Package Tag List / Package Tag Setup`
-        }
+        activeMenu={`Package Tag List / Package Tag Setup`}
+        motherMenu="Package Tag"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">
@@ -328,7 +319,6 @@ export const PackageTag = () => {
                         <div className="col-lg-4">
                           <input
                             type="color"
-                            defaultValue={'#fff'}
                             className="form-control"
                             style={{
                               width: 'unset',

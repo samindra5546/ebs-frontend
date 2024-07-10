@@ -4,22 +4,20 @@ import { API } from '../../api/endpoints';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import IntegratedDataView from './IntegratedDataView';
+import IntegratedDataView from './IntegratedDataHelpers/IntegratedDataView';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import AccTableLoaderSkeleton from '../../components/common/AccTableComponents/AccTableLoaderSkeleton';
 
 //test import
-import { sampleData, sampleData2, sampleData3 } from './testData';
+// import { sampleData, sampleData2, sampleData3 } from './testData';
 
 const IntegratedDataList = () => {
-  // const [searchLayout, setSearchLayout] = useState(false);
-
   const {
     data,
-    isLoading
+    isLoading,
     // isError,
     // error,
-    // refetch
+    refetch
   } = useGET(API.ALL_INTEGRATED_DATA);
 
   return (
@@ -44,7 +42,7 @@ const IntegratedDataList = () => {
                   <AccTableLoaderSkeleton />
                 </table>
               ) : data?.data?.length > 0 ? (
-                <IntegratedDataView data={data?.data ?? []} />
+                <IntegratedDataView data={data?.data ?? []} refetch={refetch} />
               ) : (
                 <table className="table">
                   <tbody>

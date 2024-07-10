@@ -15,12 +15,25 @@ import {
   unarchiveConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
 
-const CRMAllSupportRequestsTable = ({ data, dataLoading, refetch }) => {
+const CRMAllSupportRequestsTable = ({
+  data,
+  dataLoading,
+  refetch,
+  page,
+  size
+}) => {
   const [supportId, setSupportId] = useState('');
   const [userId, setUserId] = useState('');
 
   // Table Columns
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'supportCode',
       headerName: <>Support ID</>

@@ -1,17 +1,24 @@
 import { Fragment, useState } from 'react';
-import { AiFillMail, AiFillPrinter, AiFillEdit } from 'react-icons/ai';
+import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
+import { useParams } from 'react-router-dom';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
-import DownloadInvoice from './Popups/DownloadInvoice';
-import SendInvoiceEmail from './Popups/SendInvoiceEmail';
+import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
-import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
+import DownloadInvoice from './Popups/DownloadInvoice';
+import SendInvoiceEmail from './Popups/SendInvoiceEmail';
+
+const TicketVoidStatus = 8;
+const TicketRefundedStatus = 10;
+
+const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const InvoiceRegistryTable = ({
+  ticketData = {},
   allInvoicesLoading = false,
   allInvoices = [],
   refetchAllInvoices
@@ -20,6 +27,7 @@ const InvoiceRegistryTable = ({
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
+  const { parentMenu = '' } = useParams();
 
   const invoiceTypeEnum = {
     ticketIssue: 1,
@@ -27,6 +35,16 @@ const InvoiceRegistryTable = ({
     refund: 3,
     custom: 4
   };
+
+  const actionEnabled =
+    [
+      'escalated-tickets',
+      'failed-auto-tickets',
+      'refund-requests',
+      'reissue-requests',
+      'all-tickets'
+    ].includes(parentMenu) &&
+    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
 
   const columns = [
     {
@@ -75,7 +93,7 @@ const InvoiceRegistryTable = ({
       field: 'amount',
       headerName: (
         <>
-          Invoice <br /> Amount <br /> (BDT)
+          Invoice <br /> Amount
         </>
       ),
       renderCell: ({ value }) => value?.toLocaleString('en-IN') ?? 0
@@ -116,16 +134,19 @@ const InvoiceRegistryTable = ({
       headerClasses: 'w-5 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn p-0"
-            title="Edit Invoice"
-            disabled={!row?.hasInvoiceEditable}
-            onClick={() => {
-              setInvoiceId(row.id);
-              setInvoiceTypeId(row?.invoiceTypeId);
-            }}>
-            <AiFillEdit className="cusotom-icon" />
-          </button>
+          {!!actionEnabled && (
+            <button
+              className="btn p-0"
+              title="Edit Invoice"
+              disabled={!row?.hasInvoiceEditable}
+              onClick={() => {
+                setInvoiceId(row.id);
+                setInvoiceTypeId(row?.invoiceTypeId);
+              }}>
+              <AiFillEdit className="cusotom-icon" />
+            </button>
+          )}
+
           <button
             className="btn p-0"
             title="Print Invoice"

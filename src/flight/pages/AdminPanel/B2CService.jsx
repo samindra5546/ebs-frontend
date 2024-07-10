@@ -249,7 +249,7 @@ const B2CService = () => {
 
   // submit form
   const { handleSubmit, setValue, setFocus, reset, control } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(b2c_service_schema)
   });
 
@@ -333,7 +333,8 @@ const B2CService = () => {
       label: 'Featured Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {

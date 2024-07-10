@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import { infoColorCode } from '../../../../utilities/colorCode';
 
 const HighestSellingCitiesChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
@@ -26,7 +27,7 @@ const HighestSellingCitiesChart = ({ cData }) => {
           }
         }
       },
-      colors: ['#58BAD7'],
+      colors: [infoColorCode],
       legend: {
         show: false,
         position: 'top',

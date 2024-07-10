@@ -1,5 +1,8 @@
 import { Fragment } from 'react';
-import { dateFormatter, timeFormatter } from '../../../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  timeFormatter
+} from '../../../../../../utilities/dateFormatter';
 import CustomTable from '../../../../Common/TableComponents/CustomTable';
 
 const InvoiceRegistryTable = ({
@@ -53,7 +56,7 @@ const InvoiceRegistryTable = ({
       field: 'amount',
       headerName: (
         <>
-          Invoice <br /> Amount <br /> (BDT)
+          Invoice <br /> Amount
         </>
       ),
       renderCell: ({ value }) => value?.toLocaleString('en-IN') ?? 0

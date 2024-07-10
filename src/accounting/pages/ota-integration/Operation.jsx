@@ -245,7 +245,7 @@ const Operation = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Operation Info</h3>
+                    <h3>{`${isUpdating ? 'Update' : 'Add'} Operation Info`}</h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>

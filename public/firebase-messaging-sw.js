@@ -9,10 +9,11 @@ self?.importScripts(
 self?.addEventListener('notificationclick', (event) => {
   try {
     event?.notification?.close();
-    const notificationData = event?.notification?.data?.FCM_MSG?.data || {};
-    const notificationDataAsParams = new URLSearchParams(notificationData);
-    const targetUrl = `/?pnAction=pnBgClick&${notificationDataAsParams.toString()}`;
-    event?.waitUntil(self?.clients?.openWindow(targetUrl));
+    const notificationData = event?.notification?.data?.FCM_MSG?.data;
+    if (notificationData && typeof notificationData === 'object') {
+      const targetUrl = `/?pnBgClick=${btoa(JSON.stringify(notificationData))}`;
+      event?.waitUntil(self?.clients?.openWindow(targetUrl));
+    }
   } catch (error) {
     console.error('Error handling notification click:', error);
   }

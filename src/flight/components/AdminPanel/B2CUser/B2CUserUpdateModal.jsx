@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { FadeLoader } from 'react-spinners';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ImageInputController from '../../../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
@@ -10,6 +9,7 @@ import SelectInputController from '../../../../common/components/FormComponents/
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useFlightCreate from '../../../hooks/useFlightCreate';
+import CustomLoading from '../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../SharedLayouts/Toaster';
 
 export default function B2CUserUpdateModal({
@@ -156,9 +156,7 @@ export default function B2CUserUpdateModal({
 
       <Modal.Body className="py-3">
         {userInfoLoading ? (
-          <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
-            <FadeLoader color="#9568ff" size={30} loading={true} />
-          </div>
+          <CustomLoading fullscreen={false} />
         ) : (
           <div className="form-validation">
             <form onSubmit={handleSubmit(onSubmit)}>

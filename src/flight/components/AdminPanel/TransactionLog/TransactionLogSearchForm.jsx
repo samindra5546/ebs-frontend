@@ -1,5 +1,6 @@
 import React from 'react';
 import * as yup from 'yup';
+import PasswordInputController from '../../../../common/components/FormComponents/PasswordInputController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
@@ -66,7 +67,11 @@ const TransactionLogSearchForm = ({
       }
     },
     {
-      name: 'logKey'
+      name: 'logKey',
+      controller: PasswordInputController,
+      inputProps: {
+        type: 'password'
+      }
     }
   ];
 

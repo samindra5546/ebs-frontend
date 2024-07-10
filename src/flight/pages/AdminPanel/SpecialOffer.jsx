@@ -206,7 +206,7 @@ const SpecialOffers = () => {
   // special offers submit form
   const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
     useForm({
-      mode: 'all',
+      mode: 'onChange',
       resolver: yupResolver(
         specialOffersId
           ? specialoffers_update_schema
@@ -257,7 +257,8 @@ const SpecialOffers = () => {
       label: 'Is Trending',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -275,7 +276,8 @@ const SpecialOffers = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {

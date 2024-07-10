@@ -4,10 +4,9 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker
+  CustomDatePicker, CustomSelect
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../tour/components/common/FormLabel';
-import { CustomSelect } from '../../../tour/components/hook-form-components';
 import { VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 

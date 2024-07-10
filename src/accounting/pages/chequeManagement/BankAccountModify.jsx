@@ -2,8 +2,8 @@ import React from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Button } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
+// import { Button } from 'react-bootstrap';
+// import { BiSearch } from 'react-icons/bi';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -108,8 +108,10 @@ const BankAccountModify = () => {
     const regex = /^[0-9]+$/;
     if (regex.test(value)) {
       setValue('bankAccountNo', value);
+      clearErrors('bankAccountNo');
     } else {
       setValue('bankAccountNo', value.slice(0, -1));
+      clearErrors('bankAccountNo');
     }
   };
   return (
@@ -309,9 +311,10 @@ const BankAccountModify = () => {
                               control={control}
                               inputDisable={true}
                               placeholder={'Enter Subsidiary Ledger'}
-                              getSelectedValue={(obj) =>
-                                setValue('chartofAccountId', obj?.id)
-                              }
+                              getSelectedValue={(obj) => {
+                                setValue('chartofAccountId', obj?.id);
+                                clearErrors('chartofAccountId');
+                              }}
                               defaultValue={ACCOUNT_INFO?.accountNo}
                             />
                             {errors && (

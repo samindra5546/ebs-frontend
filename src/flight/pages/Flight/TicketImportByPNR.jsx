@@ -136,7 +136,7 @@ const TicketImportByPNR = () => {
                 return `${value}` !== `${ctx.parent.originAirportId}`;
               }
             }),
-          depatureDate: validateDate()
+          departureDate: validateDate()
             .required('Departure Date is required')
             .min(
               getCurrentUTCMinDate(),
@@ -145,12 +145,12 @@ const TicketImportByPNR = () => {
           arivalDate: validateDate()
             .required('Arrival Date is required')
             .min(
-              yup.ref('depatureDate'),
+              yup.ref('departureDate'),
               'Arrival date must be greater than departure date'
             ),
           airlineId: yup
-            .number()
-            .typeError('Airline is required')
+            .number('Airline is required')
+            .transform((p, o) => (!o ? null : p))
             .required('Airline is required'),
           flightNumber: yup.string().required('Flight Number is required'),
           cabinClassId: yup
@@ -160,12 +160,19 @@ const TicketImportByPNR = () => {
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
-          isReturning: yup.boolean().required('Is Returning is required'),
-          group: yup
+          originTerminal: yup.string().required('Origin Terminal is required'),
+          destinationTerminal: yup
+            .string()
+            .required('Destination Terminal is required'),
+          techStops: yup
             .number()
-            .typeError('Group is required')
-            .required('Group is required')
-            .min(1, 'Group is required'),
+            .transform((p, o) => (o === '' ? null : p))
+            .notRequired(),
+          journeyGroup: yup
+            .number()
+            .typeError('Journey group is required')
+            .required('Journey group is required')
+            .min(1, 'Journey group is required'),
           adultBaggageUnit: yup
             .string()
             .notRequired()
@@ -211,7 +218,7 @@ const TicketImportByPNR = () => {
   });
 
   const { control, handleSubmit, setValue } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(ticketImportSchema)
   });
 
@@ -250,8 +257,6 @@ const TicketImportByPNR = () => {
       title: 'Are you sure?',
       text: 'Current booking details will be replaced permanently!',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Confirm'
     });
 

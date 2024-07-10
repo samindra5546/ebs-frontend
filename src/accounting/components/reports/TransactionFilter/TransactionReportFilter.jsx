@@ -171,7 +171,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
           </div>
         </div>
         {/* Subsidiary GL Code */}
-        <div className="col-xl-4 form-group mb-3 row">
+        {/* <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-AccountId`}>
               Subsidiary Ledger Code
@@ -186,7 +186,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
               isClearable={true}
             />
           </div>
-        </div>
+        </div> */}
         {/* Posting Type */}
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
@@ -223,7 +223,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
         </div>
 
         {/* Subsidiary GL Name */}
-        <div className="col-xl-4 form-group mb-3 row">
+        {/* <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label
               className="col-form-label fs-5"
@@ -251,7 +251,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
               )}
             />
           </div>
-        </div>
+        </div> */}
         {/* Posting Status */}
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
@@ -342,7 +342,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
         <div className="col-xl-4 form-group mb-3 row ">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-UserId`}>
-              Entry User
+              User
             </label>
           </div>
           <div className="col-xl-7">

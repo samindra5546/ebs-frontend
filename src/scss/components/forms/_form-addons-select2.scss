@@ -44,7 +44,7 @@
 
 .select2-container--default.select2-container--focus
   .select2-selection--multiple {
-  border-color: #c8c8c8;
+  border-color: var(--light);
   background: $white;
 }
 .select2-container--default

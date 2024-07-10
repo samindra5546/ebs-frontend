@@ -154,7 +154,7 @@ const Supplier = () => {
 
   // Module submit form
   const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(supplierSchema)
   });
 
@@ -261,7 +261,8 @@ const Supplier = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {

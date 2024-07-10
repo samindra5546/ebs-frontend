@@ -151,7 +151,16 @@ const Coupon = () => {
             (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
           );
         }
-      )
+      ),
+    resourcePath: yup
+      .string()
+      .max(2000, 'Blog Resource Path should be less than 2000 characters')
+      .notRequired(),
+    externalLink: yup
+      .string()
+      .url('Please input valid url')
+      .max(2000, 'External Link should be less than 2000 characters')
+      .notRequired()
   });
 
   const couponSchemaWithDate = validAndActivationValidationSchemaInject(
@@ -183,7 +192,7 @@ const Coupon = () => {
     watch,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(couponSchemaWithDate),
     defaultValues
   });
@@ -238,6 +247,8 @@ const Coupon = () => {
       defaultPaymentMethodId: `${data?.defaultPaymentMethodId || ''}`,
       description: data?.description,
       code: data?.code,
+      resourcePath: data?.resourcePath,
+      externalLink: data?.externalLink,
       isActive: data?.isActive,
       couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
         return {
@@ -354,10 +365,19 @@ const Coupon = () => {
     },
     {
       name: 'isActive',
+      label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
+    },
+    {
+      name: 'resourcePath',
+      label: 'Blog Resource Path'
+    },
+    {
+      name: 'externalLink'
     },
     {
       name: 'description',

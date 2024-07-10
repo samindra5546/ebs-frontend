@@ -80,7 +80,7 @@ const InsuranceInquiryRequestResponse = () => {
 
   const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
-    mode: 'all',
+    mode: 'onChange',
     defaultValues: { inquiryResponseDto: { id: 0 } }
   });
 

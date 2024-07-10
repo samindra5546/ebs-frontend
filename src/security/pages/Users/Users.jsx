@@ -160,7 +160,11 @@ const Users = () => {
     {
       label: 'Status',
       name: 'isActive',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
@@ -201,7 +205,6 @@ const Users = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setUserId(id);
           userDeleteMutate(id);
         }
       });

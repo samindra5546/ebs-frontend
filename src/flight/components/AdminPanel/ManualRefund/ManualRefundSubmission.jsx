@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
@@ -11,15 +11,16 @@ import SimpleFormActions from '../../../../common/components/FormComponents/Simp
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
-import { saveConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../hooks/useFlightCreate';
+import { saveConfirmation } from './../../../helpers/swalConfirmations';
 
 const ManualRefundSubmission = ({
   serviceId = '',
   bookingOrRequestID = '',
   successCallback,
   disableActions = false,
-  maxRefundAmount = 0
+  maxRefundAmount = 0,
+  receiveAmount = 0
 }) => {
   const {
     mutate: manualRefundDetailsMutate,
@@ -51,7 +52,6 @@ const ManualRefundSubmission = ({
       .required('This is required'),
     refundAmount: yup
       .string()
-      .required('The field cannot be left blank.')
       .test(
         'validRefundAmount',
         `Min value 1, Max value ${maxRefundAmount}, Min 1 digit, Max 16 digits, after Decimal point 2 digits.`,
@@ -64,6 +64,17 @@ const ManualRefundSubmission = ({
           );
         }
       ),
+    supplierPenalty: yup
+      .string()
+      .test('validSupplierPenalty', 'Invalid Supplier Penalty', (value) => {
+        return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
+      })
+      .required('Supplier Penalty is required'),
+    serviceCharge: yup
+      .string()
+      .test('validServiceCharge', 'Invalid Service Charge', (value) => {
+        return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
+      }),
     refundReason: yup
       .string()
       .required('The field cannot be left blank.')
@@ -71,24 +82,38 @@ const ManualRefundSubmission = ({
     refundDate: validateDate().required('This is required'),
     transactionReferenceNumber: yup
       .string()
-      .notRequired()
+      .required('Transaction Reference Number is required')
       .max(20, 'The field cannot be more than 20 characters.')
   });
 
-  const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
-    resolver: yupResolver(schema)
+  const { control, handleSubmit, reset, setValue } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(schema),
+    defaultValues: {
+      refundAmount: 0,
+      supplierPenalty: 0,
+      serviceCharge: 0
+    }
   });
 
   const onSubmit = (data) => {
+    delete data?.['refundAmount'];
+    const payload = { ...data, serviceId, bookingOrRequestID };
+
     saveConfirmation().then(({ isConfirmed = false }) => {
       if (isConfirmed) {
         data['serviceId'] = serviceId;
         data['bookingOrRequestID'] = bookingOrRequestID;
-        manualRefundDetailsMutate(data);
+        manualRefundDetailsMutate(payload);
       }
     });
   };
+
+  const supplierNService = useWatch({
+    control,
+    name: ['supplierPenalty', 'serviceCharge']
+  });
+  const [supplierPenalty, serviceCharge] = supplierNService;
 
   const inputFields = [
     {
@@ -111,6 +136,20 @@ const ManualRefundSubmission = ({
     },
     {
       name: 'refundAmount',
+      inputProps: {
+        readOnly: true,
+        type: 'number'
+      }
+    },
+    {
+      name: 'supplierPenalty',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'serviceCharge',
       required: true,
       inputProps: {
         type: 'number'
@@ -122,7 +161,8 @@ const ManualRefundSubmission = ({
     },
     {
       name: 'transactionReferenceNumber',
-      label: 'TXN Reference'
+      label: 'TXN Reference',
+      required: true
     }
   ];
 
@@ -137,6 +177,14 @@ const ManualRefundSubmission = ({
       }
     }
   ];
+
+  useEffect(() => {
+    setValue(
+      'refundAmount',
+      receiveAmount -
+        ((parseFloat(supplierPenalty) || 0) + (parseFloat(serviceCharge) || 0))
+    );
+  }, [supplierPenalty, serviceCharge]);
 
   return (
     <form className="form-group row" onSubmit={handleSubmit(onSubmit)}>

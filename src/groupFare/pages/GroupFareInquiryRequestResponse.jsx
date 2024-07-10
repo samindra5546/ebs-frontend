@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -106,6 +107,23 @@ const GroupFareInquiryRequestResponse = () => {
               value[0] !== INQUIRY_DECLINED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
+                    .test(
+                      'journeyDate',
+                      'Next reminder date cannot exceed Journey Date',
+                      function (val) {
+                        const nextDate = new Date(
+                          val.getTime() + val.getTimezoneOffset() * 60000
+                        );
+                        const journeyDate = moment(journeyFormDate)
+                          .subtract(1, 'days')
+                          .endOf('day')
+                          .toDate();
+
+                        return (
+                          !journeyDate || moment(nextDate).isBefore(journeyDate)
+                        );
+                      }
+                    )
                     .min(
                       getCurrentUTCMinDate(),
                       'Must be greater than current date time'
@@ -120,7 +138,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { control, handleSubmit, setValue, reset, watch, clearErrors } =
     useForm({
       resolver: yupResolver(inquiryResponseSchema),
-      mode: 'all',
+      mode: 'onChange',
       defaultValues: { inquiryResponseDto: { id: 0 } }
     });
 
@@ -278,7 +296,7 @@ const GroupFareInquiryRequestResponse = () => {
       inputProps: {
         min: new Date(),
         max: journeyFormDate
-          ? new Date(journeyFormDate).setHours(23, 59, 59)
+          ? moment(journeyFormDate).subtract(1, 'days').endOf('day').toDate()
           : null,
         readOnly:
           watch('inquiryResponseDto.inquiryStatus') ===
@@ -322,7 +340,7 @@ const GroupFareInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
-    clearErrors()
+    clearErrors();
     setValue('inquiryResponseDto.id', data?.id);
     setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponseDto.responseMessage', data?.responseMessage);

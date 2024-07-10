@@ -14,6 +14,7 @@ import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import AccDatePickerController from './AccDatePickerController';
+import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 // import formatDate from '../../utils/formatDate';
 
 const CommonFilterFields = ({
@@ -83,7 +84,7 @@ const CommonFilterFields = ({
                         </div>
                       </div>
                     </div>
-                  </Col>
+                  </Col> //reactInputDropDown
                 ) : field.type == 'date' ? (
                   <Col xs={12} sm={6} key={field?.name}>
                     <div className="form-group mb-3 row">
@@ -98,6 +99,24 @@ const CommonFilterFields = ({
                           name={field?.name}
                           dateOnly
                           canEdit
+                        />
+                      </div>
+                    </div>
+                  </Col>
+                ) : field.type == 'reactInputDropDown' ? (
+                  <Col xs={12} sm={6} key={field?.name}>
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label "
+                        htmlFor="val-validFrom ">
+                        {field?.label}
+                      </label>
+                      <div className="col-lg-8">
+                        <AccReactSelectInputController
+                          control={control}
+                          options={field?.options}
+                          name={field?.name}
+                          isClearable
                         />
                       </div>
                     </div>

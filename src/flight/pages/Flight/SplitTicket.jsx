@@ -13,7 +13,7 @@ import useFlightCreate from '../../hooks/useFlightCreate';
 
 const SplitTicket = () => {
   const [totalTickets, setTotalTickets] = useState(1);
-  const { bookingId } = useParams();
+  const { parentMenu = '', bookingId = '' } = useParams();
   const navigate = useNavigate();
 
   const splitTicketValidationSchema = yup.object().shape({
@@ -122,7 +122,7 @@ const SplitTicket = () => {
   });
 
   const { control, handleSubmit, setValue, reset, getValues } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(splitTicketValidationSchema)
   });
 
@@ -147,8 +147,14 @@ const SplitTicket = () => {
     useFlightCreate({
       endpoint: '/api/AllTicket/AddSplitTicket',
       idempotencyKey: bookingId,
-      onSuccess: () => {
-        navigate('/all-tickets');
+      onSuccess: ({ data }) => {
+        if (parentMenu === 'all-tickets') {
+          navigate(`/all-tickets/invoice-registry/${data?.data?.bookingId}`, {
+            replace: true
+          });
+        } else {
+          navigate(`/${parentMenu}`, { replace: true });
+        }
       }
     });
 

@@ -171,6 +171,7 @@ const RequisitionReportsTable = ({
           size={size}
           setSize={setSize}
           totalPages={data?.totalPages}
+          isLoading={dataLoading}
         />
       </div>
 

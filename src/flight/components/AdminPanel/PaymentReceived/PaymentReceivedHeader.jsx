@@ -1,10 +1,10 @@
-import React from 'react';
-import PaymentReceivedSearch from './PaymentReceivedSearch';
-import PaymentReceivedInforTable from './PaymentReceivedInforTable';
-import { useQuery } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import PaymentReceivedInfoTable from './PaymentReceivedInfoTable';
+import PaymentReceivedSearch from './PaymentReceivedSearch';
 
 const PaymentReceivedHeader = ({
   setServiceId,
@@ -25,7 +25,7 @@ const PaymentReceivedHeader = ({
 
   // Hook Form Initalize
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(schema)
   });
 
@@ -55,7 +55,7 @@ const PaymentReceivedHeader = ({
         />
       </div>
       <div className="col-xl-12">
-        <PaymentReceivedInforTable
+        <PaymentReceivedInfoTable
           data={customerInfoData}
           dataLoading={customerInfoLoading}
         />

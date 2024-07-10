@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import TransactionReportModal from './TransactionReportModal';
 import {
-  dateFormatter,
+  dateFormatter
   // formatDateWithTime12H
 } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
@@ -12,7 +12,7 @@ import SortingCommonTable from '../../common/SortingCommonTable';
 
 const TransactionReportsTable = ({
   data,
-  // dataLoading,
+  dataLoading,
   page,
   size,
   setSize,
@@ -35,7 +35,7 @@ const TransactionReportsTable = ({
       },
       {
         header: 'Account Name',
-        accessorKey: 'genParticular',
+        accessorKey: 'accountName',
         enableSorting: true
       },
       {
@@ -44,7 +44,7 @@ const TransactionReportsTable = ({
       },
       {
         header: 'Value Date',
-        accessorKey: 'transDate',
+        accessorKey: 'clearingDate',
         cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true
       },
@@ -196,6 +196,7 @@ const TransactionReportsTable = ({
           size={size}
           setSize={setSize}
         /> */}
+
         <SortingCommonTable
           columns={columns}
           data={tableData}
@@ -205,6 +206,7 @@ const TransactionReportsTable = ({
           size={size}
           setSize={setSize}
           totalPages={data?.totalPages}
+          isLoading={dataLoading}
         />
       </div>
       {!!transactionId && (
