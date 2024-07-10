@@ -40,7 +40,7 @@ export const OrderDetails = ({ data }) => {
           title="Order Details"
           columns={columns}
           data={orderHistoryData}
-          // hasBackgroundImage
+          hasBackgroundImage
           theme="compressed"
         />
       )}
