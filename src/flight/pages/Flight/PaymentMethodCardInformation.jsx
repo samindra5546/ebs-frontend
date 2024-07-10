@@ -4,12 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import PaymentMethodCardInformationTable from '../../components/AdminPanel/PaymentMethodCardInformationTable';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
+import PaymentMethodCardInformationTable from '../../../adminPanel/components/AdminPanel/PaymentMethodCardInformationTable';
 
 const PaymentMethodCardInformation = () => {
   const inputFormRef = useRef(null);

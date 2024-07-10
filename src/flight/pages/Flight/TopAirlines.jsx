@@ -8,9 +8,9 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import TopAirlinesTable from '../../components/Flight/TopAirlines/TopAirlinesTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
-import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 

@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import BookingInfoTable from '../../components/AdminPanel/ManualRefund/BookingInfoTable';
-import BookingSearchForm from '../../components/AdminPanel/ManualRefund/BookingSearchForm';
-import ManualRefundSubmission from '../../components/AdminPanel/ManualRefund/ManualRefundSubmission';
+import BookingInfoTable from '../../../adminPanel/components/AdminPanel/ManualRefund/BookingInfoTable';
+import BookingSearchForm from '../../../adminPanel/components/AdminPanel/ManualRefund/BookingSearchForm';
+import ManualRefundSubmission from '../../../adminPanel/components/AdminPanel/ManualRefund/ManualRefundSubmission';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { notifyError } from '../../components/SharedLayouts/Toaster';

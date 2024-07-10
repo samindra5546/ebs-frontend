@@ -6,9 +6,9 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
-import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { imageDimensionChecker } from '../../helpers/utilities';
 import useFlightCreate from '../../hooks/useFlightCreate';
 

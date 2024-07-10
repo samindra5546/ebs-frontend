@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
-import PaymentExpireTimeLimit from '../../components/AdminPanel/GeneralConfiguration/PaymentExpireTimeLimit';
-import RedisCashClear from '../../components/AdminPanel/GeneralConfiguration/RedisCashClear';
+import PaymentExpireTimeLimit from '../../../adminPanel/components/AdminPanel/GeneralConfiguration/PaymentExpireTimeLimit';
+import RedisCashClear from '../../../adminPanel/components/AdminPanel/GeneralConfiguration/RedisCashClear';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 
 const GeneralConfiguration = () => {

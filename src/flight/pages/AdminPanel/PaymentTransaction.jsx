@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import PaymentTransactionTable from '../../../adminPanel/components/AdminPanel/PaymentTransactionTable';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import PaymentTransactionTable from '../../components/AdminPanel/PaymentTransactionTable';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 

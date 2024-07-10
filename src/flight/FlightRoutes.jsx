@@ -3,73 +3,6 @@ import { lazy } from '@loadable/component';
 /**
 Always convert imports to lazy imports
 **/
-//#region Admin Panel Components Lazy Imports
-const Organization = lazy(() => import('./pages/AdminPanel/Organization.jsx'));
-const TransactionLogs = lazy(
-  () => import('./pages/AdminPanel/TransactionLogs.jsx')
-);
-const DatabaseAuditLogs = lazy(
-  () => import('./pages/AdminPanel/DatabaseAuditLogs.jsx')
-);
-
-const CommonSupplier = lazy(
-  () => import('./pages/AdminPanel/CommonSupplier.jsx')
-);
-const B2CUserList = lazy(() => import('./pages/AdminPanel/B2CUserList.jsx'));
-const B2CUserHistory = lazy(
-  () => import('./pages/AdminPanel/B2CUserHistory.jsx')
-);
-const HotDeals = lazy(() => import('./pages/AdminPanel/HotDeals.jsx'));
-const SpecialOffer = lazy(() => import('./pages/AdminPanel/SpecialOffer.jsx'));
-const HolidayPackages = lazy(
-  () => import('./pages/AdminPanel/HolidayPackages.jsx')
-);
-const EmailTemplate = lazy(
-  () => import('./pages/AdminPanel/EmailTemplate.jsx')
-);
-const HeroBanner = lazy(() => import('./pages/AdminPanel/HeroBanner.jsx'));
-const SMSTemplate = lazy(() => import('./pages/AdminPanel/SMSTemplate.jsx'));
-const PaymentMethod = lazy(
-  () => import('./pages/AdminPanel/PaymentMethod.jsx')
-);
-const Notifications = lazy(
-  () => import('./pages/AdminPanel/PushNotification.jsx')
-);
-const NotificationSetup = lazy(
-  () => import('./pages/AdminPanel/NotificationSetup.jsx')
-);
-const PushNotificationPermission = lazy(
-  () => import('./pages/AdminPanel/PushNotificationPermission.jsx')
-);
-const Airlines = lazy(() => import('./pages/AdminPanel/Airlines.jsx'));
-const Airports = lazy(() => import('./pages/AdminPanel/Airport.jsx'));
-const Company = lazy(() => import('./pages/AdminPanel/Company.jsx'));
-const Branch = lazy(() => import('./pages/AdminPanel/Branch.jsx'));
-const Country = lazy(() => import('./pages/AdminPanel/Country.jsx'));
-const Blogs = lazy(() => import('./pages/AdminPanel/Blogs.jsx'));
-const B2CService = lazy(() => import('./pages/AdminPanel/B2CService.jsx'));
-const PaymentTransaction = lazy(
-  () => import('./pages/AdminPanel/PaymentTransaction.jsx')
-);
-const PaymentReceived = lazy(
-  () => import('./pages/AdminPanel/PaymentReceived.jsx')
-);
-const PaymentReceivedAll = lazy(
-  () => import('./pages/AdminPanel/PaymentReceivedAll.jsx')
-);
-const GeneralConfiguration = lazy(
-  () => import('./pages/AdminPanel/GeneralConfiguration.jsx')
-);
-const PaymentSummaryReport = lazy(
-  () => import('./pages/AdminPanel/PaymentSummaryReport.jsx')
-);
-const ManualRefund = lazy(() => import('./pages/AdminPanel/ManualRefund.jsx'));
-const RefundDetails = lazy(
-  () => import('./pages/AdminPanel/RefundDetails.jsx')
-);
-const ToBeRefund = lazy(() => import('./pages/AdminPanel/ToBeRefund.jsx'));
-//#endregion
-
 //#region Flight Components Lazy Imports
 const AirlineWiseSalesReport = lazy(
   () => import('./pages/Flight/AirlineWiseSalesReport.jsx')
@@ -111,7 +44,6 @@ const ManuallyIssuedTickets = lazy(
 const DynamicSupplierCommision = lazy(
   () => import('./pages/Flight/DynamicSupplierCommision.jsx')
 );
-const Overview = lazy(() => import('./pages/Flight/Overview.jsx'));
 const FlownTicketReport = lazy(
   () => import('./pages/Flight/FlownTicketReport.jsx')
 );
@@ -194,38 +126,6 @@ const DynamicDiscount = lazy(
 
 const FlightRoutes = [
   {
-    path: 'overview',
-    element: <Overview />
-  },
-  {
-    path: 'organization',
-    element: <Organization />
-  },
-  {
-    path: 'company',
-    element: <Company />
-  },
-  {
-    path: 'transaction-logs',
-    element: <TransactionLogs />
-  },
-  {
-    path: 'database-audit-logs',
-    element: <DatabaseAuditLogs />
-  },
-  {
-    path: 'branch',
-    element: <Branch />
-  },
-  {
-    path: 'airlines',
-    element: <Airlines />
-  },
-  {
-    path: 'airports',
-    element: <Airports />
-  },
-  {
     path: 'supplier',
     element: <Supplier />
   },
@@ -248,10 +148,6 @@ const FlightRoutes = [
   {
     path: 'dynamic-markup',
     element: <DynamicMarkup />
-  },
-  {
-    path: 'payment-method',
-    element: <PaymentMethod />
   },
   {
     path: 'payment-method-bank-information',
@@ -278,10 +174,6 @@ const FlightRoutes = [
     element: <Currency />
   },
   {
-    path: 'country',
-    element: <Country />
-  },
-  {
     path: 'currency-conversion',
     element: <CurrencyConversion />
   },
@@ -298,30 +190,9 @@ const FlightRoutes = [
     element: <BookingRestrictions />
   },
   {
-    path: 'push-notification',
-    element: <Notifications />
-  },
-  {
-    path: 'push-notification-permission',
-    element: <PushNotificationPermission />
-  },
-  {
-    path: 'notification-setup',
-    element: <NotificationSetup />
-  },
-  {
     path: 'charge-management',
     element: <ChargeManagement />
   },
-  {
-    path: 'email-template',
-    element: <EmailTemplate />
-  },
-  {
-    path: 'sms-template',
-    element: <SMSTemplate />
-  },
-
   {
     path: 'all-tickets',
     element: <AllTicketsTable />
@@ -439,26 +310,6 @@ const FlightRoutes = [
     element: <PendingManualRefund />
   },
   {
-    path: 'hero-banner',
-    element: <HeroBanner />
-  },
-  {
-    path: 'b2c-service',
-    element: <B2CService />
-  },
-  {
-    path: 'hot-deals',
-    element: <HotDeals />
-  },
-  {
-    path: 'special-offers',
-    element: <SpecialOffer />
-  },
-  {
-    path: 'holiday-packages',
-    element: <HolidayPackages />
-  },
-  {
     path: 'airline-wise-sales',
     element: <AirlineWiseSalesReport />
   },
@@ -479,61 +330,8 @@ const FlightRoutes = [
     element: <DynamicDiscount />
   },
   {
-    path: 'common-supplier',
-    element: <CommonSupplier />
-  },
-  {
-    path: 'blogs',
-    element: <Blogs />
-  },
-  {
-    path: 'payment-received',
-    element: <PaymentReceived />
-  },
-  {
-    path: 'payment-summary-report',
-    element: <PaymentSummaryReport />
-  },
-  {
-    path: 'payment-transaction',
-    element: <PaymentTransaction />
-  },
-  {
-    path: 'payment-received-all',
-    element: <PaymentReceivedAll />
-  },
-  {
     path: 'promotional-banner',
     element: <PromotionalBanner />
-  },
-  {
-    path: 'general-configuration',
-    element: <GeneralConfiguration />
-  },
-  {
-    path: 'to-be-refund-list',
-    element: <ToBeRefund />
-  },
-  {
-    path: 'manual-refund',
-    element: <ManualRefund />
-  },
-  {
-    path: 'refund-details',
-    element: <RefundDetails />
-  },
-  {
-    path: '/b2c-user-list',
-    children: [
-      {
-        path: '',
-        element: <B2CUserList />
-      },
-      {
-        path: ':id',
-        element: <B2CUserHistory />
-      }
-    ]
   }
 ];
 

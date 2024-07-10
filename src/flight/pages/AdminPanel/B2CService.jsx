@@ -4,6 +4,7 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import B2CServiceTable from '../../../adminPanel/components/AdminPanel/B2CServiceTable';
 import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
@@ -11,7 +12,6 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import B2CServiceTable from '../../components/AdminPanel/B2CServiceTable';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
