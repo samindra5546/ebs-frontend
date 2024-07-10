@@ -155,7 +155,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: (
             <span className="d-block ps-5 text-start">
-              {data?.refundSummary?.paymentMode}
+              {data?.refundSummary?.paymentMode || 'N/A'}
             </span>
           ),
           orderSummary: (
@@ -303,10 +303,10 @@ function generateOrderHistory(data, isRefund) {
                 {data?.paymentHistoryList.at(-1)?.paymentMode}
               </span>
             ) : (
-              ''
+              'N/A'
             )
           ) : (
-            ''
+            'N/A'
           ),
           orderSummary: (
             <p
