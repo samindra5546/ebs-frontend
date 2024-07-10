@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import PaymentReceivedInforTable from './PaymentReceivedInforTable';
+import PaymentReceivedInfoTable from './PaymentReceivedInfoTable';
 import PaymentReceivedSearch from './PaymentReceivedSearch';
 
 const PaymentReceivedHeader = ({
@@ -55,7 +55,7 @@ const PaymentReceivedHeader = ({
         />
       </div>
       <div className="col-xl-12">
-        <PaymentReceivedInforTable
+        <PaymentReceivedInfoTable
           data={customerInfoData}
           dataLoading={customerInfoLoading}
         />

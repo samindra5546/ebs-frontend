@@ -46,7 +46,7 @@ const FlightItinenary = ({
                     <h5 className="fw-semibold lh-sm m-0">
                       {flightData?.airlineCode}-{flightData?.flightNumber}
                     </h5>
-                    <h6>{flightData?.airlineModel}</h6>
+                    <h6 className="fw-normal">{flightData?.airlineModel}</h6>
                   </div>
                 </td>
                 <td>
