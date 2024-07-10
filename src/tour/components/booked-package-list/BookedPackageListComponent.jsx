@@ -489,6 +489,7 @@ const BookedPackageListComponent = () => {
               setBookingNumber(row?.original?.bookingNumber);
               setShowPaymentHistoryTableModal(true);
             }}
+            label="Payment History"
           />
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
@@ -839,3 +840,4 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
+
