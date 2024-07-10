@@ -5,7 +5,6 @@ import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 
 const AppOutlets = () => {
   const { userLoading } = useUserContext();
-  console.log(userLoading);
 
   // Scroll-to-top
   const { pathname } = useLocation();
