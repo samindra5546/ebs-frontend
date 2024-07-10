@@ -21,14 +21,14 @@ export const packageStepOneSchema = yup
       .typeError('Location is required')
       .required('Location is required'),
     tourDirection: yup.string().trim().required('Tour direction is required'),
-    countryId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .notRequired(),
-    cityId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .notRequired(),
+    // countryId: yup
+    //   .number()
+    //   .transform((val, orig) => (orig == '' ? 0 : val))
+    //   .notRequired(),
+    // cityId: yup
+    //   .number()
+    //   .transform((val, orig) => (orig == '' ? 0 : val))
+    //   .notRequired(),
     packageCategory: yup
       .array()
       .of(
@@ -49,6 +49,15 @@ export const packageStepOneSchema = yup
       )
       .required('Package tag is required')
       .min(1, 'Package tag must have at least 1 item'),
+      // suitableFor: yup
+      // .array()
+      // .of(
+      //   yup.object().shape({
+      //     value: yup.number().required('Package tag must have at least 1 item')
+      //   })
+      // )
+      // .required('Package tag is required')
+      // .min(1, 'Package tag must have at least 1 item'),
     suitableFor: yup.string().trim().required('Suitable for is required'),
     travelMode: yup.string().trim().required('Travel mode is required'),
     packageMode: yup.string().trim().required('Package mode is required'),
