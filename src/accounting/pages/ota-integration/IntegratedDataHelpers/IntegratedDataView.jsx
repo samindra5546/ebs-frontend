@@ -364,6 +364,7 @@ const TreeNode = forwardRef(
             background: bgCol ?? '',
             borderRadius: '5px',
             minWidth: level > 2 ? '600px' : '400px',
+            maxWidth: level > 2 ? '700px' : '500px',
             marginBottom: '15px'
           }}
           className={`p-3`}>
@@ -486,6 +487,7 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   disabledArr={['serviceId']}
+                  btn={'Add'}
                 />
               )}
             </>
@@ -497,6 +499,7 @@ const TreeNode = forwardRef(
                   handleSubmit={handleSubmit}
                   onSubmit={onSubmit}
                   control={control}
+                  loadingState={updateInProgress}
                 />
               )}
               {showCreateForm && (
@@ -505,6 +508,8 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   disabledArr={['operationId']}
+                  btn={'Add'}
+                  loadingState={additionInProgress}
                 />
               )}
             </>
@@ -516,6 +521,7 @@ const TreeNode = forwardRef(
                   handleSubmit={handleSubmit}
                   onSubmit={onSubmit}
                   control={control}
+                  loadingState={updateInProgress}
                 />
               )}
               {showCreateForm && (
@@ -525,6 +531,8 @@ const TreeNode = forwardRef(
                   control={control}
                   watch={watch}
                   disabledArr={['voucherTypeId', 'operationId']}
+                  btn={'Add'}
+                  loadingState={additionInProgress}
                 />
               )}
             </>
@@ -537,6 +545,7 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   watch={watch}
+                  loadingState={updateInProgress}
                 />
               )}
               {showCreateForm && (
@@ -545,6 +554,8 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   setValue={setValue}
+                  btn={'Add'}
+                  loadingState={additionInProgress}
                 />
               )}
             </>
@@ -557,6 +568,7 @@ const TreeNode = forwardRef(
                   onSubmit={onSubmit}
                   control={control}
                   setValue={setValue}
+                  loadingState={updateInProgress}
                 />
               )}
             </>
