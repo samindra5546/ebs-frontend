@@ -43,16 +43,18 @@ const CustomClearableInput = ({
               {field.value && (
                 <div
                   role="button"
-                  className="position-absolute"
+                  className="position-absolute bg-white d-flex justify-content-center align-items-center rounded-1 border border-dark"
                   style={{
                     top: '50%',
                     right: '1rem',
-                    transform: 'translateY(-50%)'
+                    transform: 'translateY(-50%)',
+                    width: '1rem',
+                    height: '1rem'
                   }}
                   onClick={() =>
                     typeof handleClear === 'function' && handleClear()
                   }>
-                  <i className="fa-solid fa-xmark text-dark px-2"></i>
+                  <i className="fa-solid fa-xmark text-dark"></i>
                 </div>
               )}
 
@@ -66,7 +68,7 @@ const CustomClearableInput = ({
                 }
                 value={field.value ?? ''}
                 placeholder={placeholder}
-                className="form-control"
+                className="form-control pe-5"
               />
             </div>
           )}
