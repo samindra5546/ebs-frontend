@@ -7,7 +7,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/CustomTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../flight/helpers/downloadExelCsvFile';
-import ReportFilter from '../../flight/pages/Flight/ReportFilter';
+import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 
