@@ -27,7 +27,7 @@ Always convert imports to lazy imports
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
 const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
-const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
+// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
 );
@@ -84,7 +84,9 @@ const VoucherTypeParticularMapCreate = lazy(
 const ParticularWiseGLmap = lazy(
   () => import('./pages/ota-integration/ParticularWiseGLmap')
 );
-const ParticularWiseGLCreateAndMap = lazy(() => import('./pages/ota-integration/ParticularWiseGLCreateAndMap'));
+const ParticularWiseGLCreateAndMap = lazy(
+  () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
+);
 const VoucherParticularGLSubGLMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
 );
@@ -101,6 +103,10 @@ const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReport/TransactionReports')
 );
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
+
+const LedgerReportSummary = lazy(
+  () => import('./pages/reports/LedgerReportSummary')
+);
 
 const TrailBalanceReport = lazy(
   () => import('./pages/reports/TrailBalanceReport')
@@ -254,7 +260,7 @@ const AccountingRoutes = [
   },
   {
     path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
-    element: <ParticularWiseGLCreateAndMap/>
+    element: <ParticularWiseGLCreateAndMap />
   },
   {
     path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
@@ -281,6 +287,10 @@ const AccountingRoutes = [
   {
     path: 'ledger-report',
     element: <LedgerReport />
+  },
+  {
+    path: 'ledger-report-summary',
+    element: <LedgerReportSummary />
   },
   {
     path: 'trail-balance-report',
@@ -311,6 +321,7 @@ const AccountingRoutes = [
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
   },
+
   // periodical process
   {
     path: 'day-open-close',

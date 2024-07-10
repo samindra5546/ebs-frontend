@@ -3,16 +3,18 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { FORM_TEXTS } from '../../utils/formText';
 import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import AccDatePickerController from '../common/AccDatePickerController';
+import formatDate from '../../utils/formatDate';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
-const CreateTrailbalanceReport = ({ fields }) => {
+const CreateTrailbalanceReport = ({ fields, setFields }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
@@ -45,15 +47,22 @@ const CreateTrailbalanceReport = ({ fields }) => {
   });
 
   const _handleSubmit = (data) => {
-    const searchParams = new URLSearchParams({
+    const filterFields = {
       ...data,
-      fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate)
-    });
-    window.open(
-      `/trail-balance-report/preview?${searchParams.toString()}`,
-      '_blank'
-    );
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
+    };
+    setFields(filterFields);
+    
+    // const searchParams = new URLSearchParams({
+    //   ...data,
+    //   fromDate: formatDate(data?.fromDate),
+    //   toDate: formatDate(data?.toDate)
+    // });
+
+    // const previewUrl = `/trail-balance-report/preview?${searchParams.toString()}`;
+    // const existingWindow = window.open(previewUrl, 'trialBalanceReportPreview2');
+    // if (existingWindow) existingWindow.focus();
   };
 
   const getSelectedValue = (obj) => {
@@ -82,7 +91,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
   }, [branchData]);
 
   useEffect(() => {
-    if (watch('fromDate')) {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
       setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
@@ -96,7 +105,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
               <Col
                 key={index}
                 sm={
-                  item?.name === 'BranchSelection' || item?.name === 'dateRange'
+                  item?.name === 'BranchSelection' || item?.name === 'DateRange'
                     ? 12
                     : 6
                 }>
@@ -122,9 +131,10 @@ const CreateTrailbalanceReport = ({ fields }) => {
                             type={field?.type}
                             name={field?.name}
                             control={control}
-                            fnCustomLabel={fnCustomLabel}
                             {...field}
-                            getSelectedValue={getSelectedValue}
+                            {...(field?.type === 'dropdown'
+                              ? { getSelectedValue, fnCustomLabel }
+                              : {})}
                           />
                         </div>
                       ))}
@@ -133,7 +143,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
-                          <CommonInputFields
+                          {/* <CommonInputFields
                             label={field?.label}
                             errors={errors}
                             type={field?.type}
@@ -145,7 +155,28 @@ const CreateTrailbalanceReport = ({ fields }) => {
                                 ? new Date(watch('fromDate'))
                                 : ''
                             }
-                          />
+                          /> */}
+                          <div className="form-group row mb-3">
+                            <label
+                              className="col-lg-4 col-form-label"
+                              htmlFor="val-validFrom">
+                              {field?.label}
+                              <span className="text-danger">&nbsp;*</span>
+                            </label>
+                            <div className="col-lg-8">
+                              <AccDatePickerController
+                                control={control}
+                                name={field?.name}
+                                dateOnly
+                                canEdit
+                                min={
+                                  field.name === 'toDate'
+                                    ? new Date(watch('fromDate'))
+                                    : ''
+                                }
+                              />
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>

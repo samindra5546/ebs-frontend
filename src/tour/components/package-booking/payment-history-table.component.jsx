@@ -1,22 +1,29 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 
-export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
+export const PaymentHistoryTable = ({
+  tableData,
+  setRowID = () => {},
+  previewMode,
+  isLoading
+}) => {
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (row) => {
     return (
-      <div className="text-center">
-        <button
-          className="btn btn-info shadow btn-xs sharp me-1"
-          onClick={() => {
-            setRowID(row.getValue());
-          }}>
-          <i className="fas fa-envelope"></i>
-        </button>
-      </div>
+      row.getValue() && (
+        <div className="text-center">
+          <button
+            className="btn btn-info shadow btn-xs sharp me-1"
+            onClick={() => {
+              setRowID(row.getValue());
+            }}>
+            <i className="fas fa-envelope"></i>
+          </button>
+        </div>
+      )
     );
   };
 
@@ -44,10 +51,15 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>
     }),
-    columnHelper.accessor('id', {
-      header: () => <span className="d-block text-center">Action</span>,
-      cell: paymentHistoryActionFn
-    })
+    ...(previewMode
+      ? []
+      : [
+          columnHelper.accessor('id', {
+            header: () => <span className="d-block text-center">Action</span>,
+            cell: (row) =>
+              row.getValue() ? paymentHistoryActionFn(row) : <></>
+          })
+        ])
   ];
 
   return (
@@ -55,6 +67,8 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
       columns={PaymentHistoryColumns}
       data={tableData}
       title="Payment History List"
+      isLoading={isLoading}
     />
   );
 };
+

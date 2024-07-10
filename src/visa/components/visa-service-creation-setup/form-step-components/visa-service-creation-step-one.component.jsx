@@ -3,6 +3,7 @@ import { Button } from 'react-bootstrap';
 import { useWatch } from 'react-hook-form';
 import { useGetQuery } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
+import FormLabel from '../../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
   CustomAmountInput,
@@ -21,6 +22,8 @@ export const VisaServiceCreationStepOne = ({
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
+  const [inheritFromChanged, setInheritFromChanged] = useState(true);
+  const [countryId, setCountryId] = useState('');
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
@@ -37,7 +40,8 @@ export const VisaServiceCreationStepOne = ({
     schema: schema
   });
 
-  const setFormFunction = (item) => {
+  const setFormFunction = (item, updateVisaCountryId = true) => {
+    setCountryId(item?.visaCountryId);
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
@@ -51,7 +55,9 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaTypeId', item.visaTypeId);
     setValue('visaEntryTypeId', item.visaEntryTypeId);
     {
-      state && setValue('visaCountryId', item.visaCountryId);
+      updateVisaCountryId
+        ? setValue('visaCountryId', item.visaCountryId)
+        : setValue('visaCountryId', '');
     }
     setValue('isActive', item.isActive);
     setValue('applicationGuideline', item.applicationGuideline);
@@ -99,7 +105,7 @@ export const VisaServiceCreationStepOne = ({
     `countryWiseVisaService/${inheritedFromId}`,
     {
       onSuccess: (data) => {
-        setFormFunction(data);
+        setFormFunction(data, inheritFromChanged);
       },
       enabled: !!inheritedFromId
     }
@@ -110,12 +116,20 @@ export const VisaServiceCreationStepOne = ({
     isLoading: countryLoading,
     refetch: countryRefetch
   } = useGetQuery(
-    [`country-name`],
-    `countryWiseVisaService/visaCountry/dropDown`,
+    [`country-name + ${countryId}`],
+    `/visaInquiries/active/countryNames/DropDown`,
     {
-      onSuccess: (data) => {}
+      onSuccess: (res) => {
+        if (!state) return;
+        inheritFromChanged &&
+          setValue(
+            'visaCountryId',
+            res?.find((i) => i.id == countryId)
+          );
+      }
     }
   );
+
   //entry type
   const {
     data: entryTypeList,
@@ -165,6 +179,10 @@ export const VisaServiceCreationStepOne = ({
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
 
+  const handleContryChange = (e) => {
+    setValue('visaCountryId', e);
+  };
+
   useEffect(() => {
     const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
     const serviceChargePerPerson =
@@ -183,7 +201,8 @@ export const VisaServiceCreationStepOne = ({
   const onSubmit = (value) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
-      ...value
+      ...value,
+      visaCountryId: value?.visaCountryId?.id
     }));
     nextStep();
   };
@@ -194,6 +213,7 @@ export const VisaServiceCreationStepOne = ({
     }
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
+    setInheritFromChanged(false);
   };
 
   useEffect(() => {
@@ -209,15 +229,13 @@ export const VisaServiceCreationStepOne = ({
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6 mb-sm-3">
-                <CustomSelect
+                <CustomAdvanceSelect
                   isRequired
                   name="visaCountryId"
                   control={control}
                   label="Country name"
-                  options={countryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
-                  }))}
+                  onChange={handleContryChange}
+                  options={countryList}
                 />
               </div>
 
@@ -346,12 +364,9 @@ export const VisaServiceCreationStepOne = ({
               </div>
               <div className="col-xl-6">
                 <div className="text-nowrap d-flex gap-2 align-items-center">
-                  <label
-                    role="button"
-                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
-                    htmlFor="isActive">
-                    Status
-                  </label>
+                  <div className="col-lg-4">
+                    <FormLabel title="Status" />
+                  </div>
                   <div className="col-lg-6 form-check form-switch">
                     <input
                       defaultChecked={
@@ -432,4 +447,3 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
-

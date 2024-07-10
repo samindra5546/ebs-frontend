@@ -11,11 +11,13 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-import TableNoDataFound from '../../components/common/TableNoDataFound';
-import TableDataLoader from '../../components/common/TableDataLoader';
+// import TableNoDataFound from '../../components/common/TableNoDataFound';
+// import TableDataLoader from '../../components/common/TableDataLoader';
+import amountFormatter from '../../utils/other-text';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -33,25 +35,22 @@ pdfMake.fonts = {
   }
 };
 
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
-
 const { REPORT_TITLE_TXT, TRAILBALANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
-const TrailBalanceReportPreview = () => {
+const TrailBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const location = useLocation();
-  const reportRef = useRef();
-  // Access search parameters from the location object
-  const searchParams = new URLSearchParams(location.search);
-  const queryParams = {};
+  // const reportRef = useRef();
 
-  for (const [key, value] of searchParams.entries()) {
-    queryParams[key] = value;
-  }
+  // Access search parameters from the location object
+  // const searchParams = new URLSearchParams(location.search);
+  // const queryParams = {};
+  // for (const [key, value] of searchParams.entries()) {
+  //   queryParams[key] = value;
+  // }
+
+  const queryParams = params;
 
   const {
     data,
@@ -81,31 +80,28 @@ const TrailBalanceReportPreview = () => {
                   margin: '8px'
                 }}>
                 <span
-                  className={`p-2 ${
-                    item?.trailBalanceTrees?.length ? 'fw-bold' : ''
-                  }`}>
+                  className={`p-2 ${item?.subTrees?.length ? 'fw-bold' : ''}`}>
                   {item.accountName} ({item.accountNo})
                 </span>
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item?.parentAccountBalance > 0
-                  ? formatter.format(item.parentAccountBalance)
+                  ? amountFormatter(item.parentAccountBalance)
                   : 0}
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  item?.subTrees?.length ? 'fw-bold' : ''
                 }`}>
                 {item.parentAccountBalance < 0
-                  ? formatter.format(Math.abs(item.parentAccountBalance))
+                  ? amountFormatter(Math.abs(item.parentAccountBalance))
                   : 0}
               </td>
             </tr>
-            {item.trailBalanceTrees &&
-              renderRows(item.trailBalanceTrees, level + 1)}
+            {item.subTrees && renderRows(item.subTrees, level + 1)}
           </React.Fragment>
         );
       })
@@ -119,12 +115,14 @@ const TrailBalanceReportPreview = () => {
         'Account Name': obj?.accountName,
         'Dr. Amount':
           obj?.parentAccountBalance > 0
-            ? formatter.format(obj?.parentAccountBalance)
-            : 0,
+            ? obj?.parentAccountBalance
+            : // ? amountFormatter(obj?.parentAccountBalance)
+              0,
         'Cr. Amount':
           obj?.parentAccountBalance < 0
-            ? formatter.format(Math.abs(obj?.parentAccountBalance))
-            : 0
+            ? Math.abs(obj?.parentAccountBalance)
+            : // ? amountFormatter(Math.abs(obj?.parentAccountBalance))
+              0
       };
     };
     exportToExcel(
@@ -142,8 +140,8 @@ const TrailBalanceReportPreview = () => {
           acc.push(curr);
         }
 
-        if (curr.trailBalanceTrees && curr.trailBalanceTrees.length) {
-          const childArray = curr.trailBalanceTrees.filter(
+        if (curr.subTrees && curr.subTrees.length) {
+          const childArray = curr.subTrees.filter(
             (child) => child.isParent === 'C'
           );
           acc.push(...childArray);
@@ -182,32 +180,130 @@ const TrailBalanceReportPreview = () => {
   ];
 
   const dataArr = data?.data?.chartofAccountTree || [];
+  const totalCr = data?.data?.crAmmount || null;
+  const totalDr = data?.data?.drAmmount || null;
 
-  const tableRows = dataArr?.map(
-    ({ accountName, accountNo, parentAccountBalance }) => ({
-      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-      drAmount:
-        parentAccountBalance > 0 ? formatter.format(parentAccountBalance) : 0,
-      crAmount:
-        parentAccountBalance < 0
-          ? formatter.format(Math.abs(parentAccountBalance))
-          : 0
-    })
-  );
+  // const tableRows = dataArr?.map(
+  //   ({ accountName, accountNo, parentAccountBalance }) => ({
+  //     accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+  //     drAmount:
+  //       parentAccountBalance > 0 ? amountFormatter(parentAccountBalance) : 0,
+  //     crAmount:
+  //       parentAccountBalance < 0
+  //         ? amountFormatter(Math.abs(parentAccountBalance))
+  //         : 0
+  //   })
+  // );
 
-  // console.log(tableRows.map((item) => Object.values(item)));
+  // const pdfTableDataRows = (items, level) => {
+  //   const dataRow = items?.map(
+  //     ({
+  //       accountName,
+  //       accountNo,
+  //       parentAccountBalance,
+  //       isParent,
+  //       subTrees
+  //     }) => [
+  //       {
+  //         text: accountName ? `${accountName} (${accountNo})` : '',
+  //         bold: isParent.toUpperCase() === 'P' ? true : false,
+  //         alignment: '',
+  //         fillColor: level === 0 ? '#e1e1e3' : ''
+  //       },
+  //       {
+  //         text:
+  //           parentAccountBalance > 0
+  //             ? amountFormatter(parentAccountBalance)
+  //             : 0,
+  //         bold: isParent.toUpperCase() === 'P' ? true : false,
+  //         alignment: 'right',
+  //         fillColor: level === 0 ? '#e1e1e3' : ''
+  //       },
+  //       {
+  //         text:
+  //           parentAccountBalance < 0
+  //             ? amountFormatter(Math.abs(parentAccountBalance))
+  //             : 0,
+  //         bold: isParent.toUpperCase() === 'P' ? true : false,
+  //         alignment: 'right',
+  //         fillColor: level === 0 ? '#e1e1e3' : ''
+  //       }
+  //     ]
+  //   );
+  //   return dataRow;
+  // };
+
+  // if (subTrees?.length > 0) {
+  //   pdfTableDataRows(subTrees, level + 1);
+  // }
+
+  const pdfTableDataRows = (items, level) => {
+    const dataRow = items?.map(
+      ({
+        accountName,
+        accountNo,
+        parentAccountBalance,
+        isParent,
+        subTrees
+      }) => {
+        const currentRow = [
+          {
+            text: accountName ? `${accountName} (${accountNo})` : '',
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : '',
+            margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+          },
+          {
+            text:
+              parentAccountBalance > 0
+                ? amountFormatter(parentAccountBalance)
+                : 0,
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text:
+              parentAccountBalance < 0
+                ? amountFormatter(Math.abs(parentAccountBalance))
+                : 0,
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          }
+        ];
+
+        // Recursive call if subTrees are present
+        const subRows =
+          subTrees?.length > 0 ? pdfTableDataRows(subTrees, level + 1) : [];
+
+        // Combine the current row with the results of the recursive call
+        return [currentRow, ...subRows];
+      }
+    );
+
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
+
+  // console.log(pdfTableDataRows(dataArr, 0));
 
   const tableBody = [
     tableColumns,
-    ...tableRows.map((item) => Object.values(item)),
+    ...pdfTableDataRows(dataArr, 0),
     [
       { text: `Total Amount`, alignment: 'right', bold: true },
       {
-        text: `${data?.data?.crAmmount || ''}`,
+        text: `${amountFormatter(data?.data?.drAmmount) || ''}`,
         alignment: 'right',
         bold: true
       },
-      { text: `${data?.data?.drAmmount || ''}`, alignment: 'right', bold: true }
+      {
+        text: `${amountFormatter(data?.data?.crAmmount) || ''}`,
+        alignment: 'right',
+        bold: true
+      }
     ]
   ];
 
@@ -218,16 +314,16 @@ const TrailBalanceReportPreview = () => {
     // pageOrientation: 'landscape',
     styles: {
       header: {
-        fontSize: 14,
+        fontSize: 12,
         bold: true,
         margin: [5, 10, 5, 10]
       }
     },
     content: [
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
-          widths: ['*', 70, 70],
+          widths: ['*', 85, 85],
           body: [
             [
               {
@@ -261,10 +357,10 @@ const TrailBalanceReportPreview = () => {
       },
       { text: '.', color: '#fff' },
       {
-        fontSize: 10,
+        fontSize: 8,
         table: {
           headerRows: 1,
-          widths: ['*', 70, 70],
+          widths: ['*', 85, 85],
           body: tableBody
         },
         layout: {
@@ -286,42 +382,84 @@ const TrailBalanceReportPreview = () => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const columns = useMemo(
+    () => [
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      // {
+      //   header: 'Account Name',
+      //   accessorKey: 'accountName'
+      // },
+      // {
+      //   header: 'Account Number',
+      //   accessorKey: 'accountNo'
+      // },
+      {
+        header: 'Account Information',
+        accessorKey: 'accountInfo',
+        cell: (info) => {
+          const { accountName, accountNo } = info.row.original;
+          return `${accountName} (${accountNo})`;
+        }
+      },
+      {
+        id: 'drAmount',
+        accessorKey: 'parentAccountBalance',
+        header: () => 'Dr. Amount',
+        // enableColumnFilter: true
+        // filterFn: filterByColumn
+        cell: (info) =>
+          info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
+      },
+      {
+        id: 'crAmount',
+        accessorKey: 'parentAccountBalance',
+        header: () => 'Cr. Amount',
+        // filterFn: filterByColumn
+        cell: (info) =>
+          info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
+      }
+    ],
+    []
+  );
+
+  const tableData = useMemo(() => dataArr, [dataArr]);
+
   return (
     <div>
-      <PageTitle
+      {/* <PageTitle
         activeMenu={TRAILBALANCE_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={TRAILBALANCE_PREVIEW_TXT}
-      />
+      /> */}
+      {Object.values(queryParams).length > 0 ? (
+        <div className="bg-white rounded ">
+          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'PDF'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDF(docDef, 'Trial Balance Report')
+                }
+                className={`btn btn-success shadow sharp me-1`}
+                disabled={isLoading || trialBalanceDataLoading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
 
-      <div className="p-5 bg-white rounded ">
-        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={'PDF'}>
-            <button
-              onClick={() =>
-                // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                printPDF(docDef, 'Trial Balance Report')
-              }
-              className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading || trialBalanceDataLoading}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
+            <CommonTooltip text={'Excel'}>
+              <button
+                onClick={handleExportExcel}
+                className={`btn btn-info shadow sharp me-1`}
+                disabled={isLoading || trialBalanceDataLoading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </div>
 
-          <CommonTooltip text={'Excel'}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading || trialBalanceDataLoading}>
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip>
-        </div>
-
-        <div
-          // style={{ width: "210mm" }}
-          ref={reportRef}
-          className="bg-white rounded px-3 py-4">
+          {/* <div ref={reportRef} className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -360,17 +498,50 @@ const TrailBalanceReportPreview = () => {
                     Total Amount
                   </td>
                   <td className="p-2 text-end fw-bold">
-                    {formatter.format(data?.data?.drAmmount ?? 0)}
+                    {amountFormatter(data?.data?.drAmmount ?? 0)}
                   </td>
                   <td className="p-2 text-end fw-bold">
-                    {formatter.format(data?.data?.crAmmount ?? 0)}
+                    {amountFormatter(data?.data?.crAmmount ?? 0)}
                   </td>
                 </tr>
               )}
             </tbody>
           </Table>
+        </div> */}
+
+          <div className="bg-white rounded px-3 py-4">
+            <Table className="table-hover table-responsive">
+              <thead className="thead-primary">
+                <tr className="fs-4 fw-bold text-center">
+                  <td className="text-center">Trial Balance Report</td>
+                </tr>
+                <tr className="fs-4 fw-bold text-center">
+                  <td className="text-center">
+                    {dateFormatter(queryParams?.fromDate)}
+                    &emsp; To &emsp;
+                    {dateFormatter(queryParams?.toDate)}
+                  </td>
+                </tr>
+              </thead>
+            </Table>
+
+            <ReportCustomTreeTable
+              columns={columns}
+              data={tableData}
+              totalCr={amountFormatter(totalCr)}
+              totalDr={amountFormatter(totalDr)}
+              summaryText="Total Amount"
+              isLoading={trialBalanceDataLoading}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="alert alert-info" role="alert">
+          <p className="m-0 text-success text-center fs-5">
+            Please filter to view <strong>trial balance</strong> data
+          </p>
+        </div>
+      )}
     </div>
   );
 };

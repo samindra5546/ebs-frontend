@@ -1,8 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import {
@@ -13,9 +14,9 @@ import {
 import {
   BookingAction,
   DeclineAction,
-  ResponseAction
+  ResponseAction,
+  TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
   actionableStatusMapping,
@@ -27,6 +28,8 @@ import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import moment from 'moment';
+import { createColumnHelper } from '@tanstack/react-table';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -35,6 +38,9 @@ const VisaInquiryList = () => {
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+
+  const columnHelper = createColumnHelper();
+
   const initialSearchState = {
     inquiryId: null,
     name: null,
@@ -96,6 +102,7 @@ const VisaInquiryList = () => {
   const { data: countries } = useGetQuery(
     [searchState?.country],
     '/visaInquiries/countryNames/DropDown',
+    '/countryWiseVisaService/visaCountry/dropDown',
     { enabled: isModalOpen },
     { searchText: searchState?.country }
   );
@@ -141,8 +148,8 @@ const VisaInquiryList = () => {
             message: 'From Date cannot be blank when To Date is set'
           });
         } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
           if (fromDate > toDate) {
             return this.createError({
               path: 'fromDate',
@@ -293,114 +300,150 @@ const VisaInquiryList = () => {
     ) : null;
   };
   const columnsData = [
-    {
-      key: 'tagIdentifier',
-      header: () => <span>Personal Info</span>,
-      accessorFn: (row) => `${row?.name} ${row?.email}`,
+    columnHelper.accessor('inquiryNumber', {
+      header: () => <span>Request ID</span>
+    }),
 
+    columnHelper.accessor('personalInfo', {
+      header: () => <span>Personal Info</span>,
+      accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
-            <span className="class-for-name">{row.original.name}</span>
+            <span
+              className="class-for-name text-break"
+              style={{ whiteSpace: 'pre-line' }}>
+              {row.original.name}
+            </span>
             <span
               className="class-for-description"
               style={{ color: '#999999' }}>
               {row.original.email}
             </span>
+            <span
+              className="class-for-description"
+              style={{ color: '#999999' }}>
+              {row.original.mobileNumber}
+            </span>
           </div>
         );
       }
-    },
-    {
-      key: 'dateOfInquiry',
-      header: () => <span>Date of Inquiry</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    },
-    { key: 'inquiryNumber', header: () => <span>Request ID</span> },
-    { key: 'mobileNumber', header: () => <span>Mobile</span> },
-    { key: 'country', header: () => <span>Country</span> },
-    {
-      key: 'departureDate',
-      header: () => <span>Preferred Journey Date</span>,
-      cell: (p) => (
-        <div className="text-break d-flex gap-1 justify-content-center">
-          {p.getValue()}
-        </div>
-      )
-    },
-    {
-      key: 'noOfTravellers',
-      header: () => <span>Number of Travelers</span>,
+    }),
+
+    columnHelper.accessor('country', {
+      header: () => <span>Country</span>
+    }),
+    columnHelper.accessor('bookin gDate', {
+      header: () => <span>Inquiry/Journey Date</span>,
+      accessorFn: (data) =>
+        `${dateFormatter(data?.dateOfInquiry)} ${dateFormatter(data?.departureDate)}`,
       cell: ({ row }) => {
         return (
-          <div className="d-flex gap-1 justify-content-center">
-            {row.original.noOfTravellers}
+          <div>
+            <div>
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Inquiry Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{row.original.dateOfInquiry}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
+            <div className="mt-2">
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Preferred Journey Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="text-secondary fa-solid fa-calendar"></i>
+                  <span>{row.original.departureDate}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
           </div>
         );
       }
-    },
-    { key: 'remarks', header: () => <span>Remarks</span> },
-    {
-      key: 'visaType',
+    }),
+    columnHelper.accessor('noOfTravellers', {
+      header: () => <span>No Of Travellers</span>
+    }),
+    columnHelper.accessor('remarks', {
+      header: () => <span>Remarks</span>,
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
+    }),
+    columnHelper.accessor('visaType', {
       header: () => <span>Service Type</span>,
-      cell: ({ row }) => {
-        return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {row.original.visaType}
-          </div>
-        );
-      }
-    },
-    { key: 'visaModeName', header: () => <span>Visa Mode</span> },
-    {
-      key: 'nextReminderDate',
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
+    }),
+    columnHelper.accessor('visaModeName', {
+      header: () => <span>Visa Mode</span>
+    }),
+    columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    },
-    {
-      key: 'customerTypes',
+      accessorFn: (data) => `${dateFormatter(data?.nextReminderDate)} `,
+      cell: ({ row }) => {
+        return (
+          <div>
+            {row.original.nextReminderDate && (
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Next Reminder Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{row.original.nextReminderDate}</span>
+                </div>
+              </OverlayTrigger>
+            )}
+          </div>
+        );
+      }
+    }),
+    columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
+
+      cell: ({ row }) => {
+        return <span>{customerTypeMapping[row.original.inquiryStatus]}</span>;
+      }
+    }),
+    columnHelper.accessor('inquiryStatus', {
+      header: () => <span className="d-block text-center ">Status</span>,
+      accessorFn: (row) => `${row?.inquiryStatus} `,
       cell: ({ row }) => {
         return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {customerTypeMapping[row.original.inquiryStatus]}
+          <div className="d-flex gap-2">
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Inquiry Status
+                </Tooltip>
+              }>
+              <span
+                className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : row?.original.inquiryStatus === 'New' ? 'info' : 'primary'}`}>
+                {statusMapping[row.original.inquiryStatus]}
+              </span>
+            </OverlayTrigger>
           </div>
         );
       }
-    },
-
-    {
-      key: 'inquiryStatus',
-      header: () => <span>Status</span>,
-      cell: ({ row }) => {
-        return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {statusMapping[row.original.inquiryStatus]}
-          </div>
-        );
-      }
-    },
-
-    {
-      key: 'id',
+    }),
+    columnHelper.accessor('id', {
       header: () => <span>Action</span>,
       cell: ({ row }) => visaInquiryActionFn(row)
-    }
+    })
   ];
-
-  const { columnData: visaInquiryColumn } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
@@ -438,7 +481,7 @@ const VisaInquiryList = () => {
       {!visaInquiriesLoading && (
         <CustomTable
           isLoading={visaInquiriesLoading}
-          columns={visaInquiryColumn}
+          columns={columnsData}
           data={allVisaInquiries?.data?.content}
           title="Visa Inquiry List"
           serverPagination

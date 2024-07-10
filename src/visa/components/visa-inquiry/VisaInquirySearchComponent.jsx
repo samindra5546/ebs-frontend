@@ -4,11 +4,11 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker
+  CustomDatePicker, CustomSelect
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../tour/components/common/FormLabel';
-import { CustomSelect } from '../../../tour/components/hook-form-components';
 import { VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 
 export const VisaInquirySearchComponent = ({
   isModalOpen = false,
@@ -33,9 +33,10 @@ export const VisaInquirySearchComponent = ({
   };
 
   const [inquirySearch, setInquirySearch] = useState('');
+  const debouncedinquirySearch = useDebounce(inquirySearch, 500);
 
   const { data: inquiryNumbers } = useGetQuery(
-    ['inquiry-search-getall', inquirySearch],
+    ['inquiry-search-getall', debouncedinquirySearch],
     '/visaInquiries/inquiryNumbers/DropDown',
     {
       enabled: isModalOpen,
@@ -43,12 +44,17 @@ export const VisaInquirySearchComponent = ({
         inquiries?.map((inquiry) => ({
           ...inquiry,
           label: inquiry?.inquiryNumber,
-          value: inquiry?.inquiryNumber
+          value: inquiry?.id
         }))
     },
-    { ...(inquirySearch && { inquiryNumber: inquirySearch }) }
+    { ...(inquirySearch && { inquiryNumber: debouncedinquirySearch }) }
   );
 
+  const handleInquiryNumberSearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setInquirySearch(newValue);
+    }
+  };
   return (
     <Modal
       show={isModalOpen}
@@ -73,36 +79,19 @@ export const VisaInquirySearchComponent = ({
         <Modal.Body>
           <div className="row g-4">
             <div className="col-lg-6">
-              {/* <CustomSelect
+              <CustomAdvanceSelect
+                isMultiSelect
                 control={control}
                 name="inquiryNumber"
                 label="Request ID"
                 options={inquiryNumbers}
                 inlineLabel={false}
-                // handleSearch={(newValue, action) =>
-                //   handleSearchState(newValue, action, 'inquiryId')
-                // }
-                isMultiSelect
+                onSearch={handleInquiryNumberSearch}
                 conditions={{
-                  getOptionLabel: (option) => option?.inquiryNumber,
-                  getOptionValue: (option) => option?.inquiryNumber,
+                  getOptionLabel: (option) => option?.label,
+                  getOptionValue: (option) => option?.value,
                   isClearable: true
                 }}
-              /> */}
-
-              <CustomAdvanceSelect
-                isCreatable
-                isMultiSelect
-                control={control}
-                name="inquiryNumber"
-                label="Request ID"
-                options={inquiryNumbers}
-                inlineLabel={false}
-                isClearable={true}
-                onCreateOption={(searchTerm) => setInquirySearch(searchTerm)}
-                onMenuClose={() => setInquirySearch('')}
-                closeMenuOnSelect={false}
-                formatCreateLabel={(value) => `Search For: ${value}`}
               />
             </div>
             <div className="col-lg-6">
@@ -217,4 +206,3 @@ export const VisaInquirySearchComponent = ({
     </Modal>
   );
 };
-

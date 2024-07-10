@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import {
@@ -11,7 +12,6 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { useWatch } from 'react-hook-form';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -131,8 +131,8 @@ export const PackageTag = () => {
     defaultValues: {
       isActive: true,
       isApplicableForHajjUmrah: false,
-      colorCode: '#000000',
-      textColorCode: '#dddddd'
+      colorCode: '#F3F3F3',
+      textColorCode: '#333333'
     }
   });
 
@@ -189,17 +189,8 @@ export const PackageTag = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu={
-          showTagList
-            ? `Package Tag List`
-            : `Package Tag List / Package Tag Setup`
-        }
-        motherMenu="Policy"
-        pageContent={
-          showTagList
-            ? `Package Tag List`
-            : `Package Tag List / Package Tag Setup`
-        }
+        activeMenu={`Package Tag List / Package Tag Setup`}
+        motherMenu="Package Tag"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">
@@ -224,7 +215,7 @@ export const PackageTag = () => {
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="val-tagName">
                           Tag Name
                           <span className="text-danger">&nbsp;*</span>
@@ -247,7 +238,7 @@ export const PackageTag = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-tagDescription">
+                          htmlFor="val-tagDescription pe-none">
                           Description
                         </label>
                         <div className="col-lg-6">
@@ -266,7 +257,7 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="tagIdentifierId">
                           Tag Identifier
                         </label>
@@ -296,7 +287,7 @@ export const PackageTag = () => {
                       <div className=" form-group mb-3 row">
                         <label
                           className="col-lg-8 col-form-label"
-                          htmlFor="val-colorCode">
+                          htmlFor="val-colorCode pe-none">
                           Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -320,7 +311,7 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-8 col-form-label"
+                          className="col-lg-8 col-form-label pe-none"
                           htmlFor="val-textColorCode">
                           Text Color Code
                           <span className="text-danger">&nbsp;*</span>
@@ -328,7 +319,6 @@ export const PackageTag = () => {
                         <div className="col-lg-4">
                           <input
                             type="color"
-                            defaultValue={'#fff'}
                             className="form-control"
                             style={{
                               width: 'unset',
@@ -348,16 +338,15 @@ export const PackageTag = () => {
                       </div>
                     </div>
                     <div className="col-lg-3 offset-1 d-flex flex-column justify-content-center">
-                      <div
-                        style={{ border: '1px solid #9568FF' }}
-                        className=" px-2 card m-0 d-flex align-items-center justify-content-center">
+                      <div className="border border-primary px-2 card m-0 d-flex align-items-center justify-content-center">
                         <button
                           type="button"
                           style={{
                             background: colorcode,
                             color: textColorCode,
                             padding: '0.6rem 1.5rem',
-                            borderRadius: '20px'
+                            borderRadius: '20px',
+                            maxWidth: '100%'
                           }}>
                           {tagName || 'Preview'}
                         </button>
@@ -367,7 +356,7 @@ export const PackageTag = () => {
                     <div className="row">
                       <div className="form-group mb-3 row align-items-center">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="val-hajjUmrah">
                           Is Hajj/Umrah
                         </label>
@@ -396,7 +385,7 @@ export const PackageTag = () => {
                       </div>
                       <div className="form-group mb-3 row align-items-center">
                         <label
-                          className="col-lg-4 col-form-label"
+                          className="col-lg-4 col-form-label pe-none"
                           htmlFor="val-isActive">
                           Status
                         </label>

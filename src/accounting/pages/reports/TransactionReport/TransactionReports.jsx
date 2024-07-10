@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import TransactionReportFilter from '../../../components/reports/TransactionFilter/TransactionReportFilter';
@@ -15,6 +15,13 @@ import {
   dateFormatter,
   getCurrentDate
 } from '../../../../utilities/dateFormatter';
+import amountFormatter from '../../../utils/other-text';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -82,11 +89,11 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           accNo: { text: item?.accountNo, style: 'tableData' },
           accName: { text: item?.chartofAccountAccName, style: 'tableData' },
           drAmount: {
-            text: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
             style: 'number'
           },
           crAmount: {
-            text: item?.drCrAmount < 0 ? -item?.drCrAmount : 0,
+            text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
             style: 'number'
           },
           accountParticular: item?.accountParticular
@@ -110,8 +117,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               [
                 { text: 'Total Amount: ', style: 'number', colSpan: 2 },
                 {},
-                { text: master?.total ?? '', style: 'number' },
-                { text: master?.total ?? '', style: 'number' },
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
+                { text: amountFormatter(master?.total) ?? '', style: 'number' },
                 ''
               ]
             ],
@@ -162,7 +169,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
   pdfMake
     .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-    .download(`Transaction Master Details Report`);
+    .download(`Transaction Master Details Report_${Date.now()}`);
 
   // pdfMake.createPdf(documentDefinition, undefined, undefined, vfs_fonts)
   // .download(`Transaction Master Details Report`);
@@ -171,14 +178,25 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 const TransactionReports = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
   const [query, setQuery] = useState(
-    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}`
+    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
   );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
+  const [isTransactionReportEnabled, setIsTransactionReportEnabled] =
+    useState(false);
+  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  const handleAccordion0Toggle = () => {
+    setIsAccordion0Open(!isAccordion0Open);
+  };
+  const handleAccordion1Toggle = () => {
+    setIsAccordion1Open(!isAccordion1Open);
+  };
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
 
-  // getting All data
+  // getting table data
   const {
     isLoading: transactionReportsLoading,
     data: transactionReportsData = {}
@@ -203,8 +221,19 @@ const TransactionReports = () => {
     isError,
     error,
     refetch
-  } = useGET(`${API.GetTransactionReport}?${query}`);
+  } = useGET(
+    `${API.GetTransactionReport}?${query}`,
+    null,
+    isTransactionReportEnabled
+  );
 
+  useEffect(() => {
+    if (isTransactionReportEnabled) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [isTransactionReportEnabled]);
+  
   return (
     <>
       <PageTitle
@@ -214,23 +243,100 @@ const TransactionReports = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion0Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion0Toggle}>
+                  <span className="fs-5 fw-bold">
+                    Transaction Report Filters
+                  </span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <TransactionReportFilter
+                    setQuery={setQuery}
+                    isEnabled={setIsTransactionReportEnabled}
+                  />{' '}
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+            {/* <div className="card-header">
               <div className="w-100 d-flex justify-content-between gap-3">
-                <h4 className="card-title">Transaction Report</h4>
+                <h4 className="card-title">Transaction Report Filter</h4>
               </div>
-            </div>
-            <div className="card-body">
-              <TransactionReportFilter setQuery={setQuery} />
-            </div>
+            </div> */}
+            {/* <div className="card-body">
+              <TransactionReportFilter
+                setQuery={setQuery}
+                isEnabled={setIsTransactionReportEnabled}
+              />
+            </div> */}
           </div>
         </div>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion1Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion1Toggle}>
+                  <span className="fs-5 fw-bold">Transaction Report</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                    <select
+                      className="form-select"
+                      style={{ maxWidth: '230px' }}
+                      id="is-all-content-in-single-page"
+                      name="is-all-content-in-single-page"
+                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                      value={showInSinglePage}
+                      disabled={!data?.data?.length > 0}>
+                      <option value={'yes'}>One report per page</option>
+                      <option value={'no'}>Multiple report per page</option>
+                    </select>
+
+                    {/* {console.log('v: ', showInSinglePage)} */}
+
+                    <CommonTooltip text={'All'}>
+                      <button
+                        onClick={
+                          () =>
+                            generateTransactionMasterDetailsReport(
+                              data?.data,
+                              showInSinglePage
+                            )
+                          // printPDF(docDef, LEDGER_TXT)
+                        }
+                        className={`btn btn-success shadow sharp me-1`}
+                        disabled={!data?.data?.length > 0}>
+                        <BsFiletypePdf className="fs-3" />
+                      </button>
+                    </CommonTooltip>
+                  </div>
+                  <div className="card">
+                    {/* {transactionReportsData?.data ? ( */}
+                      <TransactionReportsTable
+                        data={transactionReportsData?.data}
+                        dataLoading={transactionReportsLoading}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                      />
+                    {/* ) : (
+                      <div className="alert alert-info" role="alert">
+                        <p className="m-0 text-success text-center fs-5">
+                          Please filter to view <strong>transaction</strong>{' '}
+                          data
+                        </p>
+                      </div>
+                    )} */}
+                  </div>
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+            {/* <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <div className="w-100 d-flex justify-content-between gap-3">
                 <h4 className="card-title">Transaction List</h4>
-                <div className="d-flex justify-content-between gap-2">
+                <div className="d-flex justify-content-end  gap-2">
                   <select
                     className="form-select"
                     id="is-all-content-in-single-page"
@@ -242,7 +348,6 @@ const TransactionReports = () => {
                     <option value={'no'}>Multiple report per page</option>
                   </select>
 
-                  {/* {console.log('v: ', showInSinglePage)} */}
 
                   <CommonTooltip text={'All'}>
                     <button
@@ -263,23 +368,15 @@ const TransactionReports = () => {
               </div>
             </div>
             <div className="card-body">
-              {transactionReportsData?.data ? (
-                <TransactionReportsTable
-                  data={transactionReportsData?.data}
-                  dataLoading={transactionReportsLoading}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                />
-              ) : (
+              {/* {transactionReportsData?.data ? ( */}
+            {/* ) : (
                 <div className="alert alert-info" role="alert">
                   <p className="m-0 text-success text-center fs-5">
                     Please filter to view <strong>transaction</strong> data
                   </p>
                 </div>
               )}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -7,12 +7,13 @@ import { transactionFilterData } from '../staticData';
 import { useQuery } from '@tanstack/react-query';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
-import { useEffect } from 'react';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-import CommonInputFields from '../../common/CommonInputFields';
+// import CommonInputFields from '../../common/CommonInputFields';
+import AccDatePickerController from '../../common/AccDatePickerController';
+import formatDate from '../../../utils/formatDate';
 
-const TransactionReportFilter = ({ setQuery }) => {
+const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
   const { setPage } = useAccUrlPagination();
 
@@ -89,27 +90,46 @@ const TransactionReportFilter = ({ setQuery }) => {
     mode: 'all',
     resolver: yupResolver(schema),
     defaultValues: {
-      // PostingType: 'both',
-      PostingStatus: 'both'
-      // DateFilter: 'vd',
-      // FromDate: getCurrentDate(),
-      // ToDate: getCurrentDate()
+      PostingType: 'both',
+      PostingStatus: 'both',
+      DateFilter: 'vd',
+      FromDate: getCurrentDate(),
+      ToDate: getCurrentDate()
     }
   });
 
-  useEffect(() => {
-    setValue('FromDate', getCurrentDate());
-    setValue('ToDate', getCurrentDate());
-  }, []);
+  // useEffect(() => {
+  //   setValue('FromDate', getCurrentDate());
+  //   setValue('ToDate', getCurrentDate());
+  // }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
-    const searchQuery = Object.entries(data)
+    const searchData = {
+      ...data,
+      FromDate: formatDate(data.FromDate),
+      ToDate: formatDate(data.ToDate)
+    };
+
+    isEnabled(true);
+    const searchQuery = Object.entries(searchData)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
     setQuery(searchQuery);
+    setPage('1');
+  };
+
+  const handleReset = () => {
+    isEnabled(true);
+    reset();
+    setTransactionId('');
+    setTransactionList([]);
+    setSubsidiaryGlCodeIdList([]);
+    setQuery(
+      `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    );
     setPage('1');
   };
 
@@ -123,7 +143,7 @@ const TransactionReportFilter = ({ setQuery }) => {
   }, [watch('AccountId')]);
 
   useEffect(() => {
-    if (watch('FromDate')) {
+    if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {
       setValue('ToDate', watch('FromDate'));
     }
   }, [watch('FromDate')]);
@@ -146,11 +166,12 @@ const TransactionReportFilter = ({ setQuery }) => {
               options={transactionList}
               name="TransactionId"
               onInputChange={setTransactionId}
+              isClearable
             />
           </div>
         </div>
         {/* Subsidiary GL Code */}
-        <div className="col-xl-4 form-group mb-3 row">
+        {/* <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-AccountId`}>
               Subsidiary Ledger Code
@@ -165,7 +186,7 @@ const TransactionReportFilter = ({ setQuery }) => {
               isClearable={true}
             />
           </div>
-        </div>
+        </div> */}
         {/* Posting Type */}
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
@@ -202,7 +223,7 @@ const TransactionReportFilter = ({ setQuery }) => {
         </div>
 
         {/* Subsidiary GL Name */}
-        <div className="col-xl-4 form-group mb-3 row">
+        {/* <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label
               className="col-form-label fs-5"
@@ -230,7 +251,7 @@ const TransactionReportFilter = ({ setQuery }) => {
               )}
             />
           </div>
-        </div>
+        </div> */}
         {/* Posting Status */}
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
@@ -257,7 +278,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -265,7 +286,14 @@ const TransactionReportFilter = ({ setQuery }) => {
                 name={'FromDate'}
                 // maxDate={new Date()}
               />
-            </div>
+            </div> */}
+            <AccDatePickerController
+              control={control}
+              name="FromDate"
+              dateOnly
+              canEdit
+              max={new Date()}
+            />
           </div>
         </div>
         {/* To Date*/}
@@ -276,7 +304,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -285,7 +313,14 @@ const TransactionReportFilter = ({ setQuery }) => {
                 // maxDate={new Date()}
                 minDate={new Date(watch('FromDate'))}
               />
-            </div>
+            </div> */}
+            <AccDatePickerController
+              control={control}
+              name="ToDate"
+              dateOnly
+              canEdit
+              min={new Date(watch('FromDate'))}
+            />
           </div>
         </div>
         {/* Date Filter */}
@@ -307,7 +342,7 @@ const TransactionReportFilter = ({ setQuery }) => {
         <div className="col-xl-4 form-group mb-3 row ">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-UserId`}>
-              Entry User
+              User
             </label>
           </div>
           <div className="col-xl-7">
@@ -328,14 +363,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             <button
               type="button"
               className="btn btn-danger px-3"
-              onClick={() => {
-                reset();
-                setTransactionId('');
-                setTransactionList([]);
-                setSubsidiaryGlCodeIdList([]);
-                setQuery('PostingStatus=both');
-                setPage('1');
-              }}>
+              onClick={handleReset}>
               Reset
             </button>
           </div>

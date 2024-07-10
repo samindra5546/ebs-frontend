@@ -64,16 +64,23 @@ const InquirySetup = () => {
   //location create schema
   const inquiryResponseSchema = yup
     .object({
-      responseText: yup.string().trim().required('Response Text is required.'),
+      responseText: yup
+        .string()
+        .trim()
+        .max(1000, 'Response text cannot be greater than 1000 character')
+        .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
         is: 2 || '2',
         then: () =>
           yup
             .date()
-            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            // .min(
+            //   moment(new Date()).subtract(1, 'day').toDate(),
+            //   'Next Reminder Date has to be upcoming days'
+            // )
             .required('Date is required for Reminder status')
             .typeError('Put a valid next reminder date'),
-        otherwise: () => yup.date().notRequired()
+        otherwise: () => yup.string().notRequired()
       })
     })
     .required();
@@ -532,9 +539,7 @@ const InquirySetup = () => {
                                         id="nextReminderDate"
                                         name={'nextReminderDate'}
                                         control={control}
-                                        min={moment(new Date())
-                                          .add(1, 'days')
-                                          .toDate()}
+                                        min={moment(new Date()).toDate()}
                                       />
                                     </div>
                                   </div>
@@ -690,4 +695,3 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
-

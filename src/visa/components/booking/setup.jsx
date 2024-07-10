@@ -9,6 +9,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -19,12 +20,11 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
-import FormLabel from '../../../shared/components/FormLabel';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -69,7 +69,7 @@ const VisaBookingSetup = () => {
   // const [inquiryDebounceSearch, setInquiryDebounceSearch] = useState();
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
 
-  const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
+  const { data: inquiryData } = useGetQuery(
     ['inquiry-number', debouncedInquirySearchTerm],
     `/visaBooking/inquiryNumber/dropDown`,
     {},
@@ -77,11 +77,7 @@ const VisaBookingSetup = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const {
-    data: selectedInquiry,
-    isLoading: isSelectedInquiry,
-    refetch: inquiryNumDataRefetch
-  } = useGetQuery(
+  const { refetch: inquiryNumDataRefetch } = useGetQuery(
     ['inquiry-number', inquiryNum],
     '/visaBooking/inquiryNumber/dropDown',
     {
@@ -97,7 +93,7 @@ const VisaBookingSetup = () => {
     { searchText: inquiryNum }
   );
 
-  const { data: suppliers, isLoading: isSuppliersLoading } = useGetQuery(
+  const { data: suppliers } = useGetQuery(
     ['suppliers'],
     '/visaBooking/supplier/dropDown',
     {
@@ -105,27 +101,29 @@ const VisaBookingSetup = () => {
         res?.map((item) => ({ label: item?.displayName, value: item?.id }))
     }
   );
-  const { data: deliveryModes, isLoading: isDeliveryModesLoading } =
-    useGetQuery(
-      ['delivery-mode'],
-      '/visaBooking/passportDeliveryMode/dropDown',
-      {
-        select: (res) =>
-          res?.map((item) => ({ label: item?.displayName, value: item?.id }))
-      }
-    );
-  const { data: nationalities, isLoading: isNationalitiesLoading } =
-    useGetQuery(['nationality'], '/visaBooking/nationality', {
+  const { data: deliveryModes } = useGetQuery(
+    ['delivery-mode'],
+    '/visaBooking/passportDeliveryMode/dropDown',
+    {
+      select: (res) =>
+        res?.map((item) => ({ label: item?.displayName, value: item?.id }))
+    }
+  );
+  const { data: nationalities } = useGetQuery(
+    ['nationality'],
+    '/visaBooking/nationality',
+    {
       select: (res) =>
         res?.map((item) => ({ label: item?.displayName, value: item?.name }))
-    });
-  const {
-    data: bookingDetails,
-    isLoading: isBookingDetailsLoading,
-    refetch
-  } = useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
-    enabled: !!bookingId
-  });
+    }
+  );
+  const { data: bookingDetails } = useGetQuery(
+    ['booking-details', bookingId],
+    `/visaBooking/${bookingId}`,
+    {
+      enabled: !!bookingId
+    }
+  );
   const {
     data: payments,
     isLoading: isPaymentsLoading,
@@ -175,7 +173,6 @@ const VisaBookingSetup = () => {
     handleSubmit: handleSetupSubmit,
     setValue,
     control,
-    getValues,
     reset,
     trigger,
     formState: { errors }
@@ -958,3 +955,4 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
+

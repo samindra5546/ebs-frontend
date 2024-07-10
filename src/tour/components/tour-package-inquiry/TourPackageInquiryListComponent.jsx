@@ -1,36 +1,39 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { PACKAGE_BOOKING } from '../../constants/constants';
-import { Button } from 'react-bootstrap';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
-import {
-  actionableStatusMapping,
-  customerTypeMapping,
-  statusMapping
-} from '../common/CommonTypes';
-import {
-  BookingAction,
-  DeclineAction,
-  ResponseAction,
-  TableCellLargeText
-} from '../../../shared/components/table/CustomTableActions';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import moment from 'moment';
+import React, { Fragment, useEffect, useState } from 'react';
+import { Button, Tab, Tabs } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import Swal from 'sweetalert2';
+import * as yup from 'yup';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useGetQuery,
   usePatchMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
-import { declineConfirmation } from '../../../shared/utils/swal';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import {
+  BookingAction,
+  DeclineAction,
+  ResponseAction,
+  WithToolTip
+} from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-import moment from 'moment';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { formattedDate } from '../../../shared/utils/dateFormatter';
+import { declineConfirmation } from '../../../shared/utils/swal';
+import { PACKAGE_BOOKING } from '../../constants/constants';
+import {
+  actionableStatusMapping,
+  customerTypeMapping,
+  statusMapping
+} from '../common/CommonTypes';
+import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
+import { Modal } from 'react-bootstrap';
+import { IoIosCloseCircleOutline } from 'react-icons/io';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -40,6 +43,8 @@ const TourPackageInquiryListComponent = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const {
     page: page,
@@ -306,15 +311,17 @@ const TourPackageInquiryListComponent = () => {
     }
   };
 
-  const handleHajjUmrahMood = (value) => {
-    localStorage.setItem('__tour_package_hajj_mood__', value);
-
+  const handleHajjUmrahMode = (value) => {
+    localStorage.setItem('__tour_package_inquiry_filter_by_hajj__', value);
+    setPagination({ pageNumber: 1 });
     setHajjUmrahPackage(value);
   };
 
   useEffect(() => {
-    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
-    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
+    const isHajjMode = localStorage.getItem(
+      '__tour_package_inquiry_filter_by_hajj__'
+    );
+    setHajjUmrahPackage(!!JSON.parse(isHajjMode));
   }, []);
 
   //action function
@@ -359,11 +366,17 @@ const TourPackageInquiryListComponent = () => {
     ) : null;
   };
   const columnsData = [
-    { key: 'inquiryNumber', header: () => <span>Inquiry ID</span> },
     {
-      key: 'personalInfo',
+      id: 'inquiryNumber',
+      header: () => <span>Inquiry ID</span>,
+      cell: ({ row }) => {
+        return <div>{row.original.inquiryNumber}</div>;
+      }
+    },
+    {
+      id: 'personalInfo',
       header: () => <span>Personal Info</span>,
-      accessorFn: (row) => `${row?.name} ${row?.email}`,
+      accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
@@ -373,55 +386,103 @@ const TourPackageInquiryListComponent = () => {
               style={{ color: '#999999' }}>
               {row.original.email}
             </span>
+            <span className="class-for-name">{row.original.mobileNumber}</span>
           </div>
         );
       }
     },
     {
-      key: 'dateOfInquiry',
-      header: () => <span>Date of Inquiry</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
+      id: 'dateOf Inquiry',
+      header: () => <span>Inquiry Date/Preferred Date</span>,
+      accessorFn: (data) =>
+        `${dateFormatter(data?.dateOfInquiry)} ${dateFormatter(data?.preferredJourneyDate)}`,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Inquiry Date">
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Preferred Journey Date">
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-solid text-warning fa-person-walking-luggage"></i>
+
+                  <span>
+                    {dateFormatter(row.original.preferredJourneyDate)}
+                  </span>
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
     },
-    { key: 'mobileNumber', header: () => <span>Mobile</span> },
-    { key: 'tourCode', header: () => <span>Tour Code</span> },
-    { key: 'packageName', header: () => <span>Package Name</span> },
-    { key: 'inquiryLocation', header: () => <span>Location</span> },
+
+    {
+      id: 'tourCode',
+      header: () => <span>Tour Code</span>,
+      cell: ({ row }) => {
+        return <div>{row.original.tourCode}</div>;
+      }
+    },
+    {
+      id: 'packageName',
+      header: () => <span>Package Name</span>,
+      cell: ({ row }) => {
+        return <div>{row.original.packageName}</div>;
+      }
+    },
+    {
+      id: 'inquiryLocation',
+      header: () => <span>Location</span>,
+      cell: ({ row }) => {
+        return <div>{row.original.inquiryLocation}</div>;
+      }
+    },
     //
     {
-      key: 'preferredJourneyDate',
-      header: () => <span>Preferred Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    },
-    {
-      key: 'nextReminderDate',
+      id: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex gap-1 justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
+      accessorFn: (data) => dateFormatter(data?.nextReminderDate),
+      cell: ({ row }) => (
+        <WithToolTip text="Next Reminder Date">
+          <div className="d-flex gap-2 align-items-center">
+            {row.original.nextReminderDate && (
+              <i className="fa-regular fa-calendar text-secondary"></i>
+            )}
+
+            <span>{dateFormatter(row.original.nextReminderDate)}</span>
+          </div>
+        </WithToolTip>
+      )
+    },
+
+    {
+      id: 'requirement',
+      header: () => <span>Requirement</span>,
+      cell: ({ row }) => (
+        <div>
+          {row?.original.requirement.length > 0 && (
+            <i
+              style={{
+                cursor: 'pointer'
+              }}
+              onClick={() => {
+                setShowModal(true);
+                setModalData(row?.original.requirement);
+              }}
+              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+          )}
         </div>
       )
     },
     {
-      key: 'requirement',
-      header: () => <span>Requirement</span>,
-      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    },
-    {
-      key: 'customerTypes',
+      id: 'customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -432,19 +493,24 @@ const TourPackageInquiryListComponent = () => {
       }
     },
     {
-      key: 'inquiryStatus',
-      header: () => <span>Status</span>,
+      id: 'inquiry Status',
+      header: () => <span className="d-block text-center ">Status</span>,
       cell: ({ row }) => {
         return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {statusMapping[row.original.inquiryStatus]}
+          <div className="d-flex gap-2">
+            <WithToolTip text="Status">
+              <span
+                className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : statusMapping[row.original.inquiryStatus] == 'Declined' ? 'danger' : 'info'}`}>
+                {statusMapping[row.original.inquiryStatus]}
+              </span>
+            </WithToolTip>
           </div>
         );
       }
     },
 
     {
-      key: 'id',
+      id: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => tourPackageInquiryActionFn(row)
     }
@@ -454,8 +520,42 @@ const TourPackageInquiryListComponent = () => {
     columnsData
   });
 
+  useEffect(() => {
+    state && handleHajjUmrahMode(state.isHajj);
+  }, []);
+
   return (
     <Fragment>
+      <Modal
+        show={showModal}
+        size="lg"
+        data
+        onEscapeKeyDown={() => setShowModal(false)}>
+        <Modal.Header>
+          <Modal.Title>Requirement</Modal.Title>
+          <IoIosCloseCircleOutline
+            onClick={() => setShowModal(false)}
+            style={{
+              width: '32px',
+              height: '32px',
+              color: 'red',
+              cursor: 'pointer'
+            }}
+          />
+        </Modal.Header>
+        <Modal.Body
+          className="modal-body-scrollable "
+          style={{
+            maxHeight: 'calc(100vh - 200px)',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            width: '100%',
+            whiteSpace: 'normal',
+            wordWrap: 'break-word'
+          }}>
+          <div className="border border-2 rounded-3 p-2">{modalData}</div>
+        </Modal.Body>
+      </Modal>
       <PageTitle
         activeMenu={
           !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
@@ -465,7 +565,7 @@ const TourPackageInquiryListComponent = () => {
           !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
         }
       />
-      <div className="row">
+      {/* <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-body">
@@ -501,7 +601,7 @@ const TourPackageInquiryListComponent = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
       <div className="d-flex justify-content-end mb-4">
         <Button
           variant="outline-secondary"
@@ -510,6 +610,15 @@ const TourPackageInquiryListComponent = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
+
+      <Tabs
+        onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
+        activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
+        className="custom-tab border-0 ps-2">
+        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Hajj Package" eventKey="hajj"></Tab>
+      </Tabs>
+
       <div>
         <CustomTable
           isLoading={tourPackageInquiriesLoading}

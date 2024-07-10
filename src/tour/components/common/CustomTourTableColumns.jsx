@@ -1,11 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import {
-  ActiveInactive,
-  CustomCell,
-  DeleteAction,
-  EditAction
-} from './CustomTourTableActions';
+import { ActiveInactive, EditAction } from './CustomTourTableActions';
 
 const columnHelper = createColumnHelper();
 
@@ -88,12 +83,12 @@ export const PackageListColumns = [
     header: () => <span>Sales Channel</span>,
     accessorFn: salesChannelColumn
   }),
-  columnHelper.accessor('isHajjUmrahPackage', {
-    header: () => <span>Is Hajj/Umrah</span>,
-    cell: (props) => (
-      <ActiveInactive props={props} active={'Yes'} inactive={'No'} />
-    )
-  }),
+  // columnHelper.accessor('isHajjUmrahPackage', {
+  //   header: () => <span>Is Hajj/Umrah</span>,
+  //   cell: (props) => (
+  //     <ActiveInactive props={props} active={'Yes'} inactive={'No'} />
+  //   )
+  // }),
   columnHelper.accessor('isActive', {
     header: () => <span>Status</span>,
     cell: (props) => <ActiveInactive props={props} />
@@ -103,3 +98,4 @@ export const PackageListColumns = [
     cell: packageActionColumn
   })
 ];
+

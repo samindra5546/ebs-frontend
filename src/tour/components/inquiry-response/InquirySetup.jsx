@@ -67,13 +67,13 @@ const InquirySetup = () => {
       responseText: yup
         .string('Please enter a valid response text')
         .trim()
+        .max(1000, 'Response text cannot be greater than 1000 character')
         .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
         is: 2 || '2',
         then: () =>
           yup
             .date()
-            .min(new Date(), 'Next Reminder Date has to be upcoming days')
             .required('Date is required for Reminder status')
             .typeError('Put a valid next reminder date'),
         otherwise: () => yup.date().notRequired()
@@ -408,6 +408,35 @@ const InquirySetup = () => {
                               </div>
                             </div>
                           </div>
+                          {watch('inquiryStatus') != 4 && (
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-3 row">
+                                    <label
+                                      htmlFor="nextReminderDate"
+                                      className="col-lg-3 col-form-label">
+                                      Next Reminder Date
+                                      <span className="text-danger ps-1">
+                                        *
+                                      </span>
+                                    </label>
+
+                                    <div className="col-lg-4">
+                                      <CustomDatePicker
+                                        autoComplete="off"
+                                        hideLabel
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
+                                        control={control}
+                                        min={moment(new Date()).toDate()}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                           {!isClosed && (
                             <div className="col-lg-12">
                               <div className="row">
@@ -434,38 +463,6 @@ const InquirySetup = () => {
                                           {errors?.responseText?.message}
                                         </p>
                                       )}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {watch('inquiryStatus') != 4 && (
-                            <div className="col-xl-12">
-                              <div className="row">
-                                <div className="col-lg-12">
-                                  <div className="form-group mb-3 row">
-                                    <label
-                                      htmlFor="nextReminderDate"
-                                      className="col-lg-3 col-form-label">
-                                      Next Reminder Date
-                                      <span className="text-danger ps-1">
-                                        *
-                                      </span>
-                                    </label>
-
-                                    <div className="col-lg-4">
-                                      <CustomDatePicker
-                                        autoComplete="off"
-                                        hideLabel
-                                        id="nextReminderDate"
-                                        name={'nextReminderDate'}
-                                        control={control}
-                                        min={moment(new Date())
-                                          .add(1, 'days')
-                                          .toDate()}
-                                      />
                                     </div>
                                   </div>
                                 </div>
@@ -620,4 +617,3 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
-

@@ -12,7 +12,7 @@ const CommonCardHeader = ({
   addbtn,
   handleAdd,
   handleClose,
-  refetch,
+  refetch = () => null,
   enableExport,
   disabledAdd,
   disabledFilter,
@@ -21,7 +21,7 @@ const CommonCardHeader = ({
   showCardBadge,
   badgeContent,
   showList = false,
-  showListAction,
+  showListAction
 }) => {
   return (
     <div
@@ -34,16 +34,20 @@ const CommonCardHeader = ({
         borderColor: '#D3D3D3'
       }}>
       <div className="col-lg-4">
-        <h4 className="card-title">{title}
-        </h4>
+        <h4 className="card-title">{title}</h4>
       </div>
 
       <div className="col-lg-8 d-flex gap-4 justify-content-end">
         <div className="d-inline-flex  text-center gap-2">
-          {showCardBadge && <div className='badge border border-2 h-100'>
-            {badgeContent
-              && <span className='text-secondary text-end fs-5'>{badgeContent}</span>}
-          </div>}
+          {showCardBadge && (
+            <div className="badge border border-2 h-100">
+              {badgeContent && (
+                <span className="text-secondary text-end fs-5">
+                  {badgeContent}
+                </span>
+              )}
+            </div>
+          )}
 
           {enableExport && (
             <LoadingButton
@@ -128,7 +132,8 @@ const CommonCardHeader = ({
             )
           )}
 
-          {showList && <CommonTooltip text="List" placement="top">
+          {showList && (
+            <CommonTooltip text="List" placement="top">
               <button
                 type="button"
                 className="btn btn-primary d-inline-flex text-center p-1"
@@ -139,7 +144,8 @@ const CommonCardHeader = ({
                   color="#FFFFFF"
                 />
               </button>
-            </CommonTooltip>}
+            </CommonTooltip>
+          )}
         </div>
       </div>
     </div>
@@ -147,3 +153,4 @@ const CommonCardHeader = ({
 };
 
 export default CommonCardHeader;
+

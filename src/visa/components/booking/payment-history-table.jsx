@@ -1,45 +1,47 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { dateFormatter } from '../../visa-utils/dateFormatter';
 
 export const VisaBookingPaymentHistoryTable = ({
   paymentData,
   setClaimData,
-  setRowID = () => {}
+  setRowID = () => {},
+  previewMode,
+  isLoading
 }) => {
   const columnHelper = createColumnHelper();
-  const { claimGenerationListDataResponse, claimGenerationBookingResponse } =
-    paymentData;
 
   const paymentHistoryActionFn = (row) => {
     return (
-      <div className="text-end">
-        {row.row.index == 0 && !row?.row?.original?.paymentAmount && (
+      row.getValue() && (
+        <div className="text-end">
+          {row.row.index == 0 && !row?.row?.original?.paymentAmount && (
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              type="button"
+              onClick={() => {
+                setClaimData?.((prevState) => ({
+                  ...prevState,
+                  id: row.getValue(),
+                  amount: row.row.getValue('claimAmount'),
+                  updateMode: true,
+                  updateValue: row.row.getValue('claimAmount')
+                }));
+              }}>
+              <i className="fas fa-pen"></i>
+            </button>
+          )}
           <button
             className="btn btn-info shadow btn-xs sharp me-1"
             type="button"
             onClick={() => {
-              setClaimData((prevState) => ({
-                ...prevState,
-                id: row.getValue(),
-                amount: row.row.getValue('claimAmount'),
-                updateMode: true,
-                updateValue: row.row.getValue('claimAmount')
-              }));
+              setRowID?.(row.getValue());
             }}>
-            <i className="fas fa-pen"></i>
+            <i className="fas fa-envelope"></i>
           </button>
-        )}
-        <button
-          className="btn btn-info shadow btn-xs sharp me-1"
-          type="button"
-          onClick={() => {
-            setRowID(row.getValue());
-          }}>
-          <i className="fas fa-envelope"></i>
-        </button>
-      </div>
+        </div>
+      )
     );
   };
 
@@ -69,17 +71,23 @@ export const VisaBookingPaymentHistoryTable = ({
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>
     }),
-    columnHelper.accessor('id', {
-      header: () => <span className="d-block text-center">Action</span>,
-      cell: paymentHistoryActionFn
-    })
+    ...(previewMode
+      ? []
+      : [
+          columnHelper.accessor('id', {
+            header: () => <span className="d-block text-center">Action</span>,
+            cell: (row) =>
+              row.getValue() ? paymentHistoryActionFn(row) : <></>
+          })
+        ])
   ];
 
   return (
-    <CustomTourTableClient
+    <CustomTable
       columns={PaymentHistoryColumns}
-      data={claimGenerationListDataResponse}
+      data={paymentData?.claimGenerationListDataResponse}
       title="Payment History List"
+      isLoading={isLoading}
     />
   );
 };

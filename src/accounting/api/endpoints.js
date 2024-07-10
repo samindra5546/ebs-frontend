@@ -15,7 +15,7 @@ export const API = {
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`, //get
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`, // get
   GetAllRetaindedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`, // get
-
+  
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
   getallWeekend: `${ApiPrefix}/WeekEnd/GetAll?`, //getall
@@ -105,11 +105,12 @@ export const API = {
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  UpdateTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
   get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
-  get_requisition_dropdown__url: `${ApiPrefix}/Requisition/GetDropDownForRequisition`,
+  get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
   // pre-posting
   GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
 
@@ -121,6 +122,7 @@ export const API = {
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
+  DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   // All Export API - POST
 
   //branch Export
@@ -147,6 +149,7 @@ export const API = {
   //reports API
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
+  
   //trail balance report
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
@@ -155,6 +158,7 @@ export const API = {
 
   // ledger report
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
+  GetLedgerReportSummary: `${ApiPrefix}/Report/LedgerSummary`,
 
   //Periodical Process
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
@@ -257,6 +261,9 @@ export const API = {
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
-  UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`
+  UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
+
+  //Get Subsidiary Digit Sum
+  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`
 };
 

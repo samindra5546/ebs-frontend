@@ -19,6 +19,7 @@ import CommonDataLoader from '../../common/CommonDataLoader';
 import { AutoComplete } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import formatDate from '../../../utils/formatDate';
+import AccDatePickerController from '../../common/AccDatePickerController';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -251,7 +252,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                 </label>
 
                 <div className="col-lg-6">
-                  <Controller
+                  {/* <Controller
                     control={control}
                     name="fromDate"
                     render={({ field: { value, onChange } }) => {
@@ -273,6 +274,13 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         />
                       );
                     }}
+                  /> */}
+                  <AccDatePickerController
+                    control={control}
+                    name="fromDate"
+                    onDateSelect={(date) => handleFromDateChange(date)}
+                    dateOnly
+                    canEdit
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -290,7 +298,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-6">
-                  <Controller
+                  {/* <Controller
                     control={control}
                     name="toDate"
                     render={({ field: { value, ...rest } }) => (
@@ -310,6 +318,13 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         showMonthDropdown
                       />
                     )}
+                  /> */}
+                  <AccDatePickerController
+                    control={control}
+                    name="toDate"
+                    onDateSelect={(date) => handleEndDateChange(date)}
+                    dateOnly
+                    canEdit={data?.hasDependency ? true : false}
                   />
                   {errors && (
                     <p className="text-danger m-0">{errors.toDate?.message}</p>
@@ -491,3 +506,4 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     </div>
   );
 };
+

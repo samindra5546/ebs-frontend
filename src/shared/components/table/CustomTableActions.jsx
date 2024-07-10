@@ -26,6 +26,9 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
+export const ViewAction = ({ onCLick }) => {
+  return <ActionButton type="view" onCLick={onCLick} />;
+};
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
@@ -77,12 +80,12 @@ export const ActiveInactive = ({ props, active, inactive }) => {
       {props.getValue() ? (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-success me-1"></i>{' '}
-          {!!active ? active : 'Active'}
+          {active ? active : 'Active'}
         </div>
       ) : (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-danger me-1"></i>{' '}
-          {!!inactive ? inactive : 'Inactive'}
+          {inactive ? inactive : 'Inactive'}
         </div>
       )}
     </>
@@ -130,7 +133,7 @@ export const CreateOrBackToList = ({
 export const TableCellLargeText = ({ cellValue }) => {
   return (
     <>
-      {cellValue?.length > 50 ? (
+      {cellValue?.length > 20 ? (
         <OverlayTrigger
           placement="top"
           overlay={
@@ -171,6 +174,38 @@ export const NestedCell = ({ props, type }) => {
         </div>
       ))}
     </>
+  );
+};
+
+export const CustomCellLargeText = ({ text }) => {
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={
+        <Tooltip placement="top" className="in" id="tooltip-top">
+          {text}
+        </Tooltip>
+      }>
+      <span
+        style={{ maxWidth: '10rem' }}
+        className="d-inline-block text-truncate">
+        {text}
+      </span>
+    </OverlayTrigger>
+  );
+};
+
+export const WithToolTip = ({ text, children }) => {
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={
+        <Tooltip placement="top" className="in" id="tooltip-top">
+          {text}
+        </Tooltip>
+      }>
+      {children}
+    </OverlayTrigger>
   );
 };
 

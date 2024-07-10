@@ -1,13 +1,39 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../api/endpoints';
 import CreateFinancialReport from '../../components/reports/CreateFinancialReport';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
+import FinancialReportPreview from './FinancialReportPreview';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
+  const [params, setParams] = useState({});
+  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+
+  useEffect(() => {
+    if (Object.keys(params).length > 0) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [params]);
+
+  const handleAccordion0Toggle = () => {
+    setIsAccordion0Open(!isAccordion0Open);
+  };
+
+  const handleAccordion1Toggle = () => {
+    setIsAccordion1Open(!isAccordion1Open);
+  };
+
   return (
     <div>
       <PageTitle
@@ -18,15 +44,42 @@ function FinancialReport() {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header fs-3">Financial Report</div>
-            <CreateFinancialReport fields={fields} />
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion0Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion0Toggle}>
+                  <span className="fs-5 fw-bold">Financial Report Filters</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <CreateFinancialReport
+                    fields={fields}
+                    setFields={setParams}
+                  />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion1Open ? '1' : null}>
+              <AccordionItem eventKey="1">
+                <AccordionHeader onClick={handleAccordion1Toggle}>
+                  <span className="fs-5 fw-bold">Financial Report Preview</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <FinancialReportPreview params={params} />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
 const fields = [
   {
     id: 3,
@@ -104,6 +157,20 @@ const fields = [
         label: 'Transaction Date'
       }
     ]
+  },
+  {
+    id: 6,
+    name: 'dateRange',
+    title: 'Date',
+    options: [
+      {
+        label: 'As On Date',
+        name: 'toDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      }
+    ]
   }
 ];
 export default FinancialReport;
+

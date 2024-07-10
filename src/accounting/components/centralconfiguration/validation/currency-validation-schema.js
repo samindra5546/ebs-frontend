@@ -5,7 +5,7 @@ const CurrencyValidationSchema = yup
     currencyCode: yup
       .string()
       .max(3, 'Currency Code cannot be more than 3 characters')
-      .required('Currency Code is required')
+      .required('Select the currency code')
       .matches(/^[A-Z]*$/, 'Currency Code must contain only capital letters'),
 
     currencySymbol: yup

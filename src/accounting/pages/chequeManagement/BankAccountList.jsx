@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MdModeEditOutline, MdDelete } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -27,6 +27,9 @@ const BankAccountList = () => {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const externalFilter = location.state?.filtering;
+  // console.log(externalFilter);
 
   const [isAdd, setIsAdd] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
@@ -38,6 +41,11 @@ const BankAccountList = () => {
     notifySuccess(message);
     refetch();
   };
+
+  useEffect(() => {
+    setSearchValues(externalFilter ? { ...externalFilter } : {});
+    setSearchLayout(externalFilter ? true : false);
+  }, [externalFilter]);
 
   const handleAddBtn = () => {
     setIsAdd(true);
@@ -171,6 +179,7 @@ const BankAccountList = () => {
               handleExport={handleExport}
               enableExport
               excelIsLoading={excelLoading}
+              refetch={refetch}
             />
 
             {/*...................... Filter Component  ......................*/}

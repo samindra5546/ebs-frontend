@@ -10,8 +10,11 @@ import {
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomSelect } from '../../../shared/hook-form-components';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import ReportTable from './ReportTable';
 
 const TourPackageReport = () => {
@@ -21,7 +24,7 @@ const TourPackageReport = () => {
 
   const tourReportSchema = yup
     .object({
-      packageModeList: yup.mixed(),
+      packageModeList: yup.mixed().nullable(),
       fromDate: yup
         .date()
         .required('Select a start date')
@@ -177,7 +180,7 @@ const TourPackageReport = () => {
       tourPackageIds: reportPackageList,
       locationIds: reportLocationList,
       packageCategoryIds: reportCategoryList,
-      packageType: data?.packageModeList
+      packageType: data?.packageModeList?.id
     };
 
     return reqBody;
@@ -253,7 +256,7 @@ const TourPackageReport = () => {
                 <div className="col-xl-6">
                   <div className="form-group mb-3 mx-3 row">
                     <div className="col-lg-10">
-                      <CustomSelect
+                      <CustomAdvanceSelect
                         control={control}
                         name="packageModeList"
                         label="Package Type"
@@ -427,4 +430,3 @@ const TourPackageReport = () => {
 };
 
 export default TourPackageReport;
-
