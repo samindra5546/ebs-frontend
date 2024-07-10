@@ -10,6 +10,7 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
@@ -390,25 +391,19 @@ export const PackageTag = () => {
                           Status
                         </label>
                         <div className="col-lg-6 mx-lg-3">
-                          <div className="form-check form-switch">
-                            <input
-                              id="val-isActive"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="val-isActive"
-                              className="form-check-label">
-                              {activeStatus === true ? `Active` : `Inactive`}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
+                          <CustomConfirmationCheck
+                            name="isActive"
+                            type="switch"
+                            control={control}
+                            hideLabel={true}
+                            isSwitchSingleItem={true}
+                            defaultValue={true}
+                            options={[
+                              { label: 'Active', value: true },
+                              { label: 'Inactive', value: false }
+                            ]}
+                            fieldName="package Tag"
+                          />
                         </div>
                       </div>
                     </div>
