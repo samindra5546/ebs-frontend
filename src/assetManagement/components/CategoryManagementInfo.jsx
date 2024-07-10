@@ -191,7 +191,7 @@ const CategoryManagementInfo = () => {
               searchlayout={searchLayout}
               // addbtn={addbtn}
               handleExport={handleExport}
-              enableExport
+              // enableExport
               excelIsLoading={excelLoading}
               refetch={refetch}
             />

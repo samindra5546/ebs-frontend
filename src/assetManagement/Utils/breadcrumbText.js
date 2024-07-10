@@ -1,5 +1,5 @@
 export const BREADCRUMB_TEXT = {
-  //Category management
+  //Category Management
   categoryManagement: {
     MOTHER_MENU: 'Category Management',
 
@@ -9,6 +9,7 @@ export const BREADCRUMB_TEXT = {
     CATEGORY_MODIFY_CREATE: 'Create',
     CATEGORY_MODIFY_UPDATE: 'Update'
   },
+  //Sub Category Management
   subCategoryManagement: {
     MOTHER_MENU: 'Sub Category Management',
 
@@ -17,6 +18,26 @@ export const BREADCRUMB_TEXT = {
 
     SUB_CATEGORY_MODIFY_CREATE: 'Create',
     SUB_CATEGORY_MODIFY_UPDATE: 'Update'
+  },
+  //Supplier Management
+  supplierManagement: {
+    MOTHER_MENU: 'Supplier Management',
+
+    SUPPLIER_INFO: 'Supplier Info',
+    SUPPLIER_LIST: 'Supplier List',
+
+    SUPPLIER_MODIFY_CREATE: 'Create',
+    SUPPLIER_MODIFY_UPDATE: 'Update'
+  },
+  //Unit Of Measurement
+  unitOfManagement: {
+    MOTHER_MENU: 'Unit Of Measurement',
+
+    UNIT_OF_MEASUREMENT_INFO: 'Unit Of Measurement Info',
+    UNIT_OF_MEASUREMENT_LIST: 'Unit Of Measurement List',
+
+    UNIT_OF_MEASUREMENT_CREATE: 'Create',
+    UNIT_OF_MEASUREMENT_UPDATE: 'Update'
   }
 };
 
