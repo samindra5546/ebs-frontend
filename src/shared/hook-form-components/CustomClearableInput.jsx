@@ -51,6 +51,7 @@ import { numberFormat } from '../utils/numberFormat';
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
  * @param {boolean}  [props.isNumberLeftAlign=false] - Whether numbers should be left-aligned in the input field.
  * @param {Function} props.handleClear - Callback function that clears the value of the input
+ * @param {Function} props.handleSubmit - Callback function that handles the submit action when the 'Enter' key is pressed
  * @param {Separator}   [props.separator='between'] - Separator between label and field.
  *
  * - The separator value for justifying content.
@@ -96,7 +97,8 @@ const CustomClearableInput = ({
   isNumberLeftAlign = false,
   separator = 'between',
   position = '4/8', // 4 columns for label & 8 columns for field
-  handleClear
+  handleClear,
+  handleSubmit
 }) => {
   const positionValue = useMemo(() => {
     const arr = position?.split('/');
@@ -154,6 +156,7 @@ const CustomClearableInput = ({
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
+                  onKeyUp={(e) => e.code === 'Enter' && handleSubmit?.()}
                   value={
                     isFormattedValue
                       ? numberFormat(field.value)
@@ -179,6 +182,7 @@ const CustomClearableInput = ({
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
+                  onKeyUp={(e) => e.code === 'Enter' && handleSubmit?.()}
                   value={field?.value ?? ''}
                   rows={5}
                   type="text"

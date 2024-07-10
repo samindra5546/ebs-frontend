@@ -209,6 +209,7 @@ function TableServerSearch({
             filterProps?.resetField(filterProps?.name);
             onSearch?.();
           }}
+          handleSubmit={() => onSearch?.()}
         />
       )}
 
