@@ -8,7 +8,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../components/Common/TableComponents/CustomTable';
+import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import SupplierUpdateModal from '../components/Flight/SupplierUpdateModal';

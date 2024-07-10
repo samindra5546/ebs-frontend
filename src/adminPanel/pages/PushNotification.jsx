@@ -4,7 +4,7 @@ import FilterFormBuilder from '../../common/components/FormComponents/FilterForm
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { getNotificationActionPath } from '../../constants/notificationVariables';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';

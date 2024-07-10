@@ -4,7 +4,7 @@ import { AiFillEye } from 'react-icons/ai';
 import { Link } from 'react-router-dom';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
-import CustomTable from '../components/Common/TableComponents/CustomTable';
+import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';

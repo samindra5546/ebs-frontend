@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../flight/helpers/downloadExelCsvFile';

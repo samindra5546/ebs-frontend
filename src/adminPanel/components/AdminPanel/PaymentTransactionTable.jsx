@@ -1,10 +1,10 @@
 import React from 'react';
 import Swal from 'sweetalert2';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import copyToClipboard from '../../../flight/helpers/copyToClipboard';
 import { tansactionConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useAdminPanelUpdate from '../../hooks/useAdminPanelUpdate';
 
@@ -29,29 +29,21 @@ const PaymentTransactionTable = ({
       headerName: <>Booking Id</>
     },
     {
-      field: 'serviceName',
-      headerName: <>Service Name</>
+      field: 'serviceName'
     },
 
     {
       field: 'transactionDate',
-      headerName: <>Transaction Date</>,
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} :{timeFormatter(value)}
-        </>
-      )
+      renderCell: ({ value }) => prettyDateTime(value)
     },
     {
-      field: 'transactionNumber',
-      headerName: <>Transaction Number</>
+      field: 'transactionNumber'
     },
 
     { field: 'voucherTypeCode', headerName: <>Voucher Code</> },
     { field: 'voucherTypeName', headerName: <>Voucher Name</> },
     {
       field: 'requestBody',
-      headerName: 'Request Body',
       renderCell: ({ value }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
@@ -70,7 +62,6 @@ const PaymentTransactionTable = ({
     },
     {
       field: 'responseBody',
-      headerName: 'Response Body',
       renderCell: ({ value }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">

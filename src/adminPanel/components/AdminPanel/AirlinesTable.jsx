@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
@@ -104,7 +104,7 @@ const AirlinesTable = ({
 
   return (
     <>
-      <CustomTable
+      <SimpleTableBuilder
         columns={columns}
         data={data?.data}
         tableLoading={dataLoading}

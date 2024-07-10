@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../../../flight/components/Common/TableComponents/TablePagination';
 import {
   dateFormatter,

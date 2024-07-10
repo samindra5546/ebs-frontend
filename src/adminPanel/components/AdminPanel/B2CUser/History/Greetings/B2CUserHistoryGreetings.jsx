@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal, Table } from 'react-bootstrap';
-import CustomTable from '../../../../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import CustomLoading from '../../../../../../flight/components/SharedLayouts/CustomLoading';
 import { dateFormatter } from '../../../../../../utilities/dateFormatter';
 

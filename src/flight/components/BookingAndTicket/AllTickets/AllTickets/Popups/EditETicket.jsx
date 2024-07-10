@@ -9,7 +9,7 @@ import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import { validateEmail } from '../../../../../../utilities/validationUtils';
 import { getPassengerType } from '../../../../../helpers/utilities';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
-import CustomTable from '../../../../Common/TableComponents/CustomTable';
+import CustomTable from '../../../../Common/TableComponents/SimpleTableBuilder';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const EditETicket = ({

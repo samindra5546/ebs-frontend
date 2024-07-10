@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import CustomTable from '../../../../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import {
   dateFormatter,
   timeFormatter
