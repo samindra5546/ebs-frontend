@@ -176,7 +176,16 @@ export function getPackageBookingFormSchema() {
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
-        .min(today, 'Journey date can not be any previous date')
+        .test((value, context) =>
+          context.options.context?.bookingNumber
+            ? true
+            : value < today
+              ? context.createError({
+                  message: 'Journey date can not be any previous date'
+                })
+              : true
+        )
+        // .min(today, 'Journey date can not be any previous date')
         .when(['bookingDate'], {
           is: (bookingDate) => bookingDate,
           then: (schema) =>
@@ -257,8 +266,8 @@ export function getPackageBookingFormSchema() {
         .min(0, 'Minimum 0')
         .when(['discountType'], {
           is: (discountType) => discountType === 1,
-          then: (schema) =>
-            schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
+          then: (schema) => schema,
+          // schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
           otherwise: (schema) => schema.max(100, 'Maximum 100')
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -440,3 +449,4 @@ export function setPackageBookingForm(
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);
   setValue('discount', data?.discount);
 }
+

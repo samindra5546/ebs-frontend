@@ -22,7 +22,10 @@ const locationContentSchema = yup.object().shape({
 });
 
 const pointOfInterestSchema = yup.object({
-  poiName: yup.string().required('Name Required'),
+  poiName: yup
+    .string()
+    .max(255, 'Point of interest name should not exceed 255 character')
+    .required('Name Required'),
   description: yup.string().nullable(),
   isActive: yup.boolean(),
   pointsOfInterestContents: yup.array().of(
@@ -50,11 +53,16 @@ const pointOfInterestSchema = yup.object({
 });
 const locationSetupScheme = yup
   .object({
-    locationName: yup.string().trim().required('Location name is required'),
+    locationName: yup
+      .string()
+      .trim()
+      .max(100, 'Location name cannot exceed 100 character')
+      .required('Location name is required'),
     description: yup
       .string()
       .trim()
-      .max(500, 'Description must not exceed 500 characters'),
+      .max(500, 'Description must not exceed 500 characters')
+      .nullable(),
     localCurrency: yup
       .string()
       .max(30, 'local currency cannot be larger than 30 character')
@@ -78,7 +86,7 @@ const locationSetupScheme = yup
       })
     ),
     countryId: yup.string().required('Country is required'),
-    cityId: yup.string().required('City is required'),
+    cityId: yup.mixed().required('City is required'),
     locationContents: yup.array().of(locationContentSchema),
     //   .min(1, 'Image must have at least 1 item'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)

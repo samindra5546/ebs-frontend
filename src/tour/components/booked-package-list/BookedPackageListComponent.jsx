@@ -11,14 +11,17 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   CancelAction,
   EditAction,
   MailAction,
-  TableCellLargeText
+  TableCellLargeText,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { formattedDate } from '../../../shared/utils/dateFormatter';
@@ -29,6 +32,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
+import { TableView } from './TableView';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -36,24 +40,19 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
+  const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
+    useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
+  const [bookingNumber, setBookingNumber] = useState('');
   const [email, setEmail] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
-  const {
-    page: page,
-    size: size,
-    setPage,
-    setSize,
-    setPagination
-  } = useUrlPagination();
-
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -66,12 +65,27 @@ const BookedPackageListComponent = () => {
     isBookingDate: ''
   });
 
+  const debouncedBookingIdSearch = useDebounce(searchState?.bookingNumber, 500);
+  const debouncedInquiryIdSearch = useDebounce(searchState?.inquiryId, 500);
+  const debouncedPackageSearch = useDebounce(searchState?.package, 500);
+  const debouncedUserNameSearch = useDebounce(searchState?.name, 500);
+  const debouncedMobileSearch = useDebounce(searchState?.mobile, 500);
+  const debouncedLocationSearch = useDebounce(searchState?.location, 500);
+
+  const {
+    page: page,
+    size: size,
+    setPage,
+    setSize,
+    setPagination
+  } = useUrlPagination();
+
   const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId, hajjUmrahPackage],
+    [debouncedInquiryIdSearch, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     { enabled: isSearchModalOpen },
     {
-      inquiryNumber: searchState?.inquiryId,
+      inquiryNumber: debouncedInquiryIdSearch,
       inquiryType: null,
       isHajjUmrah: hajjUmrahPackage
     }
@@ -108,52 +122,52 @@ const BookedPackageListComponent = () => {
   ];
 
   const { data: bookingNumbers } = useGetQuery(
-    [searchState?.bookingNumber, hajjUmrahPackage],
+    [debouncedBookingIdSearch, hajjUmrahPackage],
     `tourBookings/bookingNumber/dropDown`,
     { enabled: isSearchModalOpen },
-    { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
+    { bookingNumber: debouncedBookingIdSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: locations } = useGetQuery(
-    [searchState?.location, hajjUmrahPackage],
+    [debouncedLocationSearch, hajjUmrahPackage],
     `tourBookings/location/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) =>
         res.map((item) => ({ label: item?.name, value: item?.id }))
     },
-    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
+    { inquiryLocation: debouncedLocationSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: names } = useGetQuery(
-    [searchState?.name, hajjUmrahPackage],
+    [debouncedUserNameSearch, hajjUmrahPackage],
     `tourBookings/customerName/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
-    { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
+    { customerName: debouncedUserNameSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: mobileNumbers } = useGetQuery(
-    [searchState?.mobile, hajjUmrahPackage],
+    [debouncedMobileSearch, hajjUmrahPackage],
     `tourBookings/mobile/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
     {
-      mobileNumber: searchState?.mobile,
+      mobileNumber: debouncedMobileSearch,
       isHajjUmrah: hajjUmrahPackage
     }
   );
 
   const { data: packageNames } = useGetQuery(
-    [searchState?.package, hajjUmrahPackage],
+    [debouncedPackageSearch, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     { enabled: isSearchModalOpen },
     {
-      packageName: searchState?.package,
+      packageName: debouncedPackageSearch,
       isHajjUmrah: hajjUmrahPackage
     }
   );
@@ -403,11 +417,11 @@ const BookedPackageListComponent = () => {
   );
 
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    isDisableToaster: false,
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
       setShowCancellationMailModal(false);
-    },
-    isDisableToaster: true
+    }
   });
 
   // decline mutate
@@ -469,6 +483,12 @@ const BookedPackageListComponent = () => {
                 }
               })
             }
+          />
+          <ViewAction
+            onCLick={() => {
+              setBookingNumber(row?.original?.bookingNumber);
+              setShowPaymentHistoryTableModal(true);
+            }}
           />
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
@@ -734,17 +754,13 @@ const BookedPackageListComponent = () => {
     })
   ];
 
-    useEffect(() => {
-      state && handleHajjUmrahMode(state.isHajj);
-    }, []);
+  useEffect(() => {
+    state && handleHajjUmrahMode(state.isHajj);
+  }, []);
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={`Booked Package Inquiry`}
-        motherMenu="Dashboard"
-        pageContent={`Booked Package Inquiry`}
-      />
+      <PageTitle activeMenu={`Booked Package List`} motherMenu="Dashboard" />
 
       <div className="d-flex justify-content-end mb-4">
         <Button
@@ -819,8 +835,18 @@ const BookedPackageListComponent = () => {
           }}
         />
       )}
+
+      <CustomModal
+        title="Payment History"
+        showModal={showPaymentHistoryTableModal}
+        onClose={() => {
+          setShowPaymentHistoryTableModal(false);
+        }}>
+        <TableView bookingNumber={bookingNumber} />
+      </CustomModal>
     </Fragment>
   );
 };
 
 export default BookedPackageListComponent;
+

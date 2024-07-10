@@ -41,6 +41,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Delete',
     iconClass: 'fa-solid fa-phone-slash',
     btnClass: 'btn-danger'
+  },
+  view: {
+    label: 'View',
+    iconClass: 'fa-solid fa-eye',
+    btnClass: 'btn-dark'
   }
 };
 

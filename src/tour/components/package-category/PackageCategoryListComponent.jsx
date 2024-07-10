@@ -135,7 +135,6 @@ const PackageCategoryListComponent = () => {
       <PageTitle
         activeMenu={'Package Category List'}
         motherMenu="Package Category"
-        pageContent={'Package Category List : Package Category'}
       />
 
       <div className="d-flex justify-content-end mb-4">

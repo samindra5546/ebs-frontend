@@ -167,6 +167,16 @@
       }
     }
   }
+  &.compact-header {
+    tr {
+      th {
+        font-size: 0.938rem !important;
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+        font-weight: normal !important;
+      }
+    }
+  }
   thead th {
     border-bottom: 0.0625rem solid $border-color;
     text-transform: capitalize;

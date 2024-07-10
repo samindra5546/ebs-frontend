@@ -8,10 +8,11 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import FormLabel from '../common/FormLabel';
+import FormLabel from '../../../shared/components/FormLabel';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
+import { defaultConfirmation } from '../../../shared/utils/swal';
 
 const StepOne = ({
   nextStep,
@@ -110,7 +111,9 @@ const StepOne = ({
     if (!event) return;
 
     const locationId = event?.target?.value;
-    const locationObj = dataLocationList.find((l) => l.id === locationId);
+    const locationObj = dataLocationList.find(
+      (l) => l.id === parseInt(locationId)
+    );
 
     if (locationObj) {
       setValue('countryId', locationObj?.countryId);
@@ -128,10 +131,31 @@ const StepOne = ({
     setValue('activityDuration', 0);
     handler(value);
   };
+  const handleDayChange = (v, handler) => {
+    if (v.find((item) => item.value === 'ALL')) {
+      handler(days);
+    } else {
+      handler(v);
+    }
+  };
+  const handleOptionDisabled = (v, selected) => {
+    return v.value === 'ALL' && selected?.length > 0;
+  };
 
+  const onStatusChange = ({ value, handler }) => {
+    defaultConfirmation({ text: 'This will change the status' }).then(
+      (result) => {
+        if (result.isConfirmed) {
+          handler(!value);
+        }
+      }
+    );
+
+    handler(value);
+  };
   return (
     <div>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
             <div className="form-group">
@@ -143,6 +167,7 @@ const StepOne = ({
                 position="8/4"
                 inlineLabel
                 isSwitchSingleItem
+                disabled={isEditMode}
                 onChange={({ value, handler }) =>
                   handleIsHajjUmrahToggle(!value, handler)
                 }
@@ -152,35 +177,6 @@ const StepOne = ({
                 ]}
                 defaultValue={stepOneData?.isHajjUmrahPackage}
               />
-              {/* <FormLabel title="Hajj/Umrah" />
-              <div className="form-check form-switch mb-1">
-                <Controller
-                  name="isHajjUmrahPackage"
-                  control={control}
-                  defaultValue={stepOneData?.isHajjUmrahPackage}
-                  render={({ field }) => (
-                    <>
-                      <input
-                        {...field}
-                        onChange={(e) =>
-                          handleIsHajjUmrahToggle(e, field.onChange)
-                        }
-                        style={{ marginLeft: '-20px' }}
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="isHajjUmrahPackage"
-                        defaultChecked={stepOneData?.isHajjUmrahPackage}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.isHajjUmrahPackage?.message}
-                        </p>
-                      )}
-                    </>
-                  )}
-                />
-              </div> */}
             </div>
           </AppCardHeader>
 
@@ -441,6 +437,7 @@ const StepOne = ({
                     control={control}
                     name="activityDuration"
                     isRequired
+                    isNumberLeftAlign
                     type="number"
                     conditions={{ min: 0 }}
                   />
@@ -463,6 +460,7 @@ const StepOne = ({
                           readOnly={isEditMode}
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
 
@@ -472,6 +470,7 @@ const StepOne = ({
                           name="packageEndDate"
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
                     </div>
@@ -485,8 +484,12 @@ const StepOne = ({
                   defaultValue={stepOneData?.selectionOfDays}
                   name="selectionOfDays"
                   label="Tour Operation Days"
-                  options={days}
+                  options={
+                    days && [{ value: 'ALL', label: 'Everyday' }, ...days]
+                  }
                   isRequired
+                  isOptionDisabled={handleOptionDisabled}
+                  handleChange={handleDayChange}
                   isMultiSelect
                 />
               </div>
@@ -568,6 +571,7 @@ const StepOne = ({
                         { value: false, label: '' }
                       ]}
                       defaultValue={stepOneData.status}
+                      onChange={onStatusChange}
                     />
 
                     {/* <div className="form-group d-flex">
@@ -657,4 +661,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-

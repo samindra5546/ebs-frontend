@@ -25,6 +25,7 @@ import FormLabel from '../components/FormLabel';
  *   isSingleSelect={false}
  *   isSwitchSingleItem={false}
  *   onChange={handleCheckboxChange}
+ *   disabled={false}
  * />
  *
  * @param {Object}   props - The properties of the CustomCheck component.
@@ -64,6 +65,7 @@ import FormLabel from '../components/FormLabel';
  * @param {boolean}  [props.isSingleSelect=false] - Whether only one option can be selected.
  * @param {boolean}  [props.isSwitchSingleItem=false] - Whether a switch should behave as a single-item switch.
  * @param {Function} [props.onChange] - Callback function triggered on input change.
+ * @param {boolean}  [props.disabled=false] - Whether the input field is disabled.
  * @returns {JSX.Element} - React component representing the CustomCheck.
  */
 
@@ -82,7 +84,8 @@ const CustomCheck = ({
   isRequired = false,
   isSingleSelect = false,
   isSwitchSingleItem = false,
-  onChange
+  onChange,
+  disabled = false
 }) => {
   const positionValue = useMemo(() => {
     const arr = position?.split('/');
@@ -136,8 +139,8 @@ const CustomCheck = ({
             type != 'checkbox' || isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
-              ? defaultValue
-              : [defaultValue]
+                ? defaultValue
+                : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
             <div
@@ -172,6 +175,7 @@ const CustomCheck = ({
                           handler: field.onChange
                         })
                   }
+                  disabled={disabled}
                 />
               ) : (
                 options.map((item, index) => (
@@ -202,6 +206,7 @@ const CustomCheck = ({
                             handler: field.onChange
                           })
                     }
+                    disabled={disabled}
                   />
                 ))
               )}
@@ -237,6 +242,10 @@ CustomCheck.propTypes = {
   isRequired        : PropTypes.bool,
   isSingleSelect    : PropTypes.bool,
   isSwitchSingleItem: PropTypes.bool,
-  onChange          : PropTypes.func
+  onChange          : PropTypes.func,
+  disabled          : PropTypes.bool
 };
 
+CustomCheck.defaultProps = {
+  disabled: false
+};
