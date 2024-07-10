@@ -20,9 +20,16 @@ function pushNotificationReducer(state, action) {
       if (!Array.isArray(action?.payload)) return state;
       return (action.payload ?? []).reduce(
         (acc, page) => {
-          if (page && page.totalRecords && Array.isArray(page.data)) {
-            acc.unreadNotifications.push(...page.data);
-            acc.unreadCount = page.totalRecords;
+          if (page) {
+            if (
+              Array.isArray(acc?.unreadNotifications) &&
+              Array.isArray(page?.data)
+            ) {
+              acc.unreadNotifications.push(...page.data);
+            }
+            if (page?.totalRecords && acc?.unreadCount !== page?.totalRecords) {
+              acc.unreadCount = page.totalRecords;
+            }
           }
           return acc;
         },
@@ -67,7 +74,7 @@ const NotificationToggle = () => {
     queryKey: ['/api/PushNotification/GetAllByUser'],
     refetchOnReconnect: true,
     queryFn: ({ pageParam = 1, queryKey, signal }) =>
-      flightAPI(`${queryKey[0]}?PageNumber=${pageParam}&PageSize=10`, {
+      flightAPI(`${queryKey[0]}?PageNumber=${pageParam}&PageSize=15`, {
         signal
       }).then((res) => res?.data?.data),
     getNextPageParam: (lastPage = {}, allPages = []) =>
@@ -188,8 +195,8 @@ const NotificationToggle = () => {
                   }
                 />
 
-                {unreadCount > 10 &&
-                  notificationList?.length >= 10 &&
+                {unreadCount > 15 &&
+                  notificationList?.length >= 15 &&
                   idx === notificationList?.length - 5 && (
                     <div ref={fetchMoreRef} />
                   )}

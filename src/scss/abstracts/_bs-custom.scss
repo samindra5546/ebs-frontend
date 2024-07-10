@@ -102,6 +102,10 @@ $colors: map-merge(('blue': $blue,
 // $light: #c8c8c8 !default;
 // $dark: #6e6e6e;
 // $brand: #DB0011;
+// $danger-tint: #F9EFF0;
+// $warning-tint: #FFFAF1;
+// $success-tint: #EEF9F9;
+// $info-tint: #EEF4FA;
 
 // new
 $primary: #14A5AB !default;
@@ -114,6 +118,10 @@ $danger: #B2192C !default;
 $light: #f3f3f3 !default;
 $dark: #6e6e6e;
 $brand: #db0011;
+$danger-tint: #F9EFF0;
+$warning-tint: #FFFAF1;
+$success-tint: #EEF9F9;
+$info-tint: #EEF4FA;
 
 :root {
   --primary: #{$primary};
@@ -146,6 +154,7 @@ $brand: #db0011;
   --font-family-base: #{$font-family-base};
   --font-family-title: #{$font-family-base};
   --title: #{$headings-color};
+  --toastify-icon-color-success: #{$success} !important;
 }
 
 $theme-colors: (

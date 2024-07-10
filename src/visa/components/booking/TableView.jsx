@@ -3,7 +3,7 @@ import { useGetQuery } from '../../../shared/api/Mutations';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
 
 export const TableView = ({ bookingId }) => {
-  const { data: payments, isSuccess } = useGetQuery(
+  const { data: payments, isLoading } = useGetQuery(
     ['payment-claim'],
     `/visaClaimGeneration?bookingId=${bookingId}`,
     {
@@ -12,9 +12,11 @@ export const TableView = ({ bookingId }) => {
   );
 
   return (
-    isSuccess && (
-      <VisaBookingPaymentHistoryTable paymentData={payments} previewMode />
-    )
+    <VisaBookingPaymentHistoryTable
+      paymentData={payments}
+      previewMode
+      isLoading={isLoading}
+    />
   );
 };
 
