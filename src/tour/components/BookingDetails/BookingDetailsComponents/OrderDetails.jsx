@@ -297,16 +297,14 @@ function generateOrderHistory(data, isRefund) {
               Form of Payment
             </div>
           ),
-          secondColumn: Array.isArray(data?.paymentHistoryList) ? (
-            data?.paymentHistoryList.length > 0 ? (
-              <span className="d-block ps-5 text-start">
-                {data?.paymentHistoryList.at(-1)?.paymentMode}
-              </span>
-            ) : (
-              'N/A'
-            )
-          ) : (
-            'N/A'
+          secondColumn: (
+            <span className="d-block ps-5 text-start">
+              {Array.isArray(data?.paymentHistoryList)
+                ? data?.paymentHistoryList.length > 0
+                  ? data?.paymentHistoryList.at(-1)?.paymentMode
+                  : 'N/A'
+                : 'N/A'}
+            </span>
           ),
           orderSummary: (
             <p
