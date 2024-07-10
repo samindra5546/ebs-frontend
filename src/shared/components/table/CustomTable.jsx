@@ -207,6 +207,7 @@ function TableServerSearch({
           hideLabel
           handleClear={function () {
             filterProps?.resetField(filterProps?.name);
+            onSearch?.();
           }}
         />
       )}
