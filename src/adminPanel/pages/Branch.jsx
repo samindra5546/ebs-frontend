@@ -16,10 +16,10 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import { validateEmail } from '../../utilities/validationUtils';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Branch = () => {
   const [branchId, setBranchId] = useState('');
@@ -150,19 +150,18 @@ const Branch = () => {
     .required();
 
   // ADD mutation
-  const { mutate: branchAddMutate, isLoading: branchLoading } = useFlightCreate(
-    {
+  const { mutate: branchAddMutate, isLoading: branchLoading } =
+    useAdminPanelCreate({
       endpoint: '/api/Branch/Add',
       onSuccess: () => {
         reset();
         refetch();
       }
-    }
-  );
+    });
 
   // PUT mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/Branch/Update',
 
       onSuccess: () => {
@@ -302,7 +301,7 @@ const Branch = () => {
   };
 
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
-    useFlightDelete({
+    useAdminPanelDelete({
       endpoint: `/api/Branch/Delete`,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');

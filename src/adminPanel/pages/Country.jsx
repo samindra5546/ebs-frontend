@@ -8,9 +8,9 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import CountryTable from '../components/AdminPanel/CountryTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Country = () => {
   const inputFormRef = useRef(null);
@@ -48,7 +48,7 @@ const Country = () => {
 
   // Add Mutation
   const { mutate: addCountryMutation, isLoading: addCountryLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/Country/Add',
       onSuccess: () => {
         refetch();
@@ -58,7 +58,7 @@ const Country = () => {
 
   // Update Mutation
   const { mutate: updateCountryMutation, isLoading: updateCountryLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/Country/Update',
       onSuccess: () => {
         setCountryId(null);

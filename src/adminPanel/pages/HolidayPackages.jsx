@@ -9,9 +9,9 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import HolidayPackagesTable from '../components/AdminPanel/HolidayPackagesTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const HolidayPackages = () => {
   const [holidayPackageId, setHolidayPackageId] = useState('');
@@ -124,7 +124,7 @@ const HolidayPackages = () => {
   const {
     mutate: holidayPackageAddMutate,
     isLoading: holidayPackageAddMutateLoading
-  } = useFlightCreate({
+  } = useAdminPanelCreate({
     endpoint: '/api/HolidayPackage/Add',
     isMultiPart: true,
     onSuccess: () => {
@@ -137,7 +137,7 @@ const HolidayPackages = () => {
   const {
     mutate: holidayPackageUpdateMutate,
     isLoading: holidayPackageUpdateLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     endpoint: '/api/HolidayPackage/Update',
     isMultiPart: true,
     onSuccess: () => {

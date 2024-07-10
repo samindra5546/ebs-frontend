@@ -18,10 +18,10 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import { validateEmail } from '../../utilities/validationUtils';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');
@@ -118,7 +118,7 @@ const Company = () => {
 
   // company create mutation
   const { mutate: companyAddMutate, isLoading: companyLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/Company/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -129,7 +129,7 @@ const Company = () => {
 
   // company update mutation
   const { mutate: companyUpdateMutate, isLoading: compnayUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/Company/Update',
       isMultiPart: true,
       onSuccess: () => {
@@ -240,7 +240,7 @@ const Company = () => {
 
   // compnay Delete mutation
   const { mutate: companyDeleteMutate, isLoading: companyDeleteLoading } =
-    useFlightDelete({
+    useAdminPanelDelete({
       endpoint: '/api/Company/Delete',
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');

@@ -10,9 +10,9 @@ import CustomTable from '../../flight/components/Common/TableComponents/SimpleTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../flight/helpers/downloadExelCsvFile';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 export default function B2CUserList() {
   // #region defination
@@ -241,12 +241,12 @@ export default function B2CUserList() {
 
   // #region mutation
   // mutation
-  const { mutate: resetPasswordMutation } = useFlightCreate({
+  const { mutate: resetPasswordMutation } = useAdminPanelCreate({
     endpoint: '/api/B2CUser/ResetPassword',
     onSuccess: () => {}
   });
 
-  const { mutate: userStatusMutation } = useFlightCreate({
+  const { mutate: userStatusMutation } = useAdminPanelCreate({
     endpoint: `/api/B2CUser/UpdateB2CUserStatus`,
     useBodyAsParams: true,
     onSuccess: () => {

@@ -8,9 +8,9 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import SMSTemplateTable from '../components/AdminPanel/SMSTemplateTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);
@@ -115,7 +115,7 @@ const SMSTemplate = () => {
   );
   // Add Mutation
   const { mutate: addSMSTemplateMutation, isLoading: addSMSTemplateLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/SMSTemplate/Add',
       onSuccess: () => {
         refetch();
@@ -127,7 +127,7 @@ const SMSTemplate = () => {
   const {
     mutate: updateSMSlTemplateMutation,
     isLoading: updateSMSlTemplateLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     endpoint: '/api/SMSTemplate/Update',
     onSuccess: () => {
       setSMSTemplateUpdate(null);

@@ -12,10 +12,10 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../utilities/helperUtils';
 import BlogsTable from '../components/AdminPanel/BlogsTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Blogs = () => {
   const [blogIdForUpdate, setBlogIdForUpdate] = useState('');
@@ -100,7 +100,7 @@ const Blogs = () => {
 
   // ADD mutation
   const { mutate: blogAddMutate, isLoading: blogAddMutateLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/BlogPost/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -111,7 +111,7 @@ const Blogs = () => {
 
   // PUT mutation
   const { mutate: blogUpdateMutate, isLoading: blogUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/BlogPost/Update',
       isMultiPart: true,
       onSuccess: () => {

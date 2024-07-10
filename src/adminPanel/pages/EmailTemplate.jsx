@@ -12,9 +12,9 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import RichTextEditor from '../../flight/components/Common/RichTextEditor';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import EmailTemplateTable from '../components/AdminPanel/EmailTemplateTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const EmailTemplate = () => {
   const inputFormRef = useRef(null);
@@ -113,7 +113,7 @@ const EmailTemplate = () => {
   const {
     mutate: addEmailTemplateMutation,
     isLoading: addEmailTemplateLoading
-  } = useFlightCreate({
+  } = useAdminPanelCreate({
     endpoint: '/api/EmailTemplate/Add',
     onSuccess: () => {
       refetch();
@@ -126,7 +126,7 @@ const EmailTemplate = () => {
   const {
     mutate: updateEmailTemplateMutation,
     isLoading: updateEmailTemplateLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     endpoint: '/api/EmailTemplate/Update',
     onSuccess: () => {
       setEmailTemplateUpdate(null);

@@ -7,9 +7,9 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
 import { convertToTitleCase } from '../../visa/visa-utils/helperUtils';
 import PushNotificationPermissionListForm from '../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 export default function PushNotificationPermission() {
   const [roleId, setRoleId] = useState('');
@@ -54,7 +54,7 @@ export default function PushNotificationPermission() {
   const {
     mutate: mutatePushNotificationPermission,
     isLoading: mutatePushNotificationPermissionLoading
-  } = useFlightCreate({
+  } = useAdminPanelCreate({
     endpoint:
       '/api/PushNotificationPermission/SaveUserwisePushNotificationPermission',
     onSuccess: () => {

@@ -15,9 +15,9 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import SpecialOffersTable from '../components/AdminPanel/SpecialOffersTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const SpecialOffers = () => {
   const [specialOffersId, setSpecialOffersId] = useState('');
@@ -180,7 +180,7 @@ const SpecialOffers = () => {
 
   // special offers create mutation
   const { mutate: specialOffersAddMutate, isLoading: specialOffersLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/SpecialOffer/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -193,7 +193,7 @@ const SpecialOffers = () => {
   const {
     mutate: specialOffersUpdateMutate,
     isLoading: specialOffersUpdateLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     endpoint: '/api/SpecialOffer/Update',
     isMultiPart: true,
     onSuccess: () => {

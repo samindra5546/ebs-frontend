@@ -15,9 +15,9 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import HotDealsTable from '../components/AdminPanel/HotDealsTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
@@ -184,7 +184,7 @@ const HotDeals = () => {
 
   // hot deals create mutation
   const { mutate: hotDealsAddMutate, isLoading: hotDealsLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/HotDeal/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -195,7 +195,7 @@ const HotDeals = () => {
 
   // hot deals update mutation
   const { mutate: hotDealsUpdateMutate, isLoading: hotDealsUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/HotDeal/Update',
       isMultiPart: true,
       onSuccess: () => {

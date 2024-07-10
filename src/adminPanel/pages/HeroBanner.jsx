@@ -12,9 +12,9 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoader from '../../flight/components/SharedLayouts/CustomLoader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import HeroBannerTable from '../components/AdminPanel/HeroBannerTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const HeroBanner = () => {
   const inputFormRef = useRef(null);
@@ -55,7 +55,7 @@ const HeroBanner = () => {
 
   // POST Request
   const { isLoading: addHeroBannerLoading, mutate: addHeroBannerMutate } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/HeroBanner/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -65,7 +65,7 @@ const HeroBanner = () => {
     });
   // PUT Request
   const { isLoading: heroBannerUpdateLoading, mutate: heroBannerUpdateMutate } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/HeroBanner/Update',
       isMultiPart: true,
       onSuccess: () => {

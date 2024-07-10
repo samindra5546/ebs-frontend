@@ -10,9 +10,9 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import AirlinesTable from '../components/AdminPanel/AirlinesTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 //Airline create schema
 const airline_schema = yup
@@ -81,7 +81,7 @@ const Airlines = () => {
 
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/Airline/Add',
       onSuccess: () => {
         refetch();
@@ -91,7 +91,7 @@ const Airlines = () => {
 
   // Update Mutation
   const { mutate: airlineUpdateMutation, isLoading: airlineUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/Airline/Update',
       onSuccess: () => {
         setAirlineId();

@@ -1,14 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useEffect } from 'react';
+import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../flight/components/SharedLayouts/TableEmptyMessage';
-import useNotificationSetup from '../../flight/hooks/NotificationSetup/useNotificationSetup';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 const NotificationSetup = () => {
-  const { notificationDispatch, notifications } = useNotificationSetup();
-
   // getting notifications data
   const { refetch, data: { data: allnotifications = [] } = {} } = useQuery(
     [`/api/NotificationSetup/GetAll`],
@@ -17,25 +14,16 @@ const NotificationSetup = () => {
     }
   );
 
-  useEffect(() => {
-    if (allnotifications.length) {
-      notificationDispatch({
-        type: 'GetAllNotificationArea',
-        payload: allnotifications
-      });
-    }
-  }, [allnotifications]);
-
   // notifications area save mutation
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/NotificationSetup/Add',
       onSuccess: () => {
         refetch();
       }
     });
 
-  const remainNotificationsList = notifications?.filter(
+  const remainNotificationsList = allnotifications?.filter(
     (notification) => notification.isEmailSend || notification.isSmsSend
   );
   return (
@@ -76,10 +64,10 @@ const NotificationSetup = () => {
                 </thead>
 
                 <tbody>
-                  {!notifications?.length ? (
+                  {!allnotifications?.length ? (
                     <TableEmptyMessage />
                   ) : (
-                    notifications?.map(
+                    allnotifications?.map(
                       (
                         {
                           notificationAreaName,
@@ -98,15 +86,15 @@ const NotificationSetup = () => {
                               className="form-check-input"
                               type="checkbox"
                               checked={isEmailSend}
-                              onChange={(e) =>
-                                notificationDispatch({
-                                  type: 'EMAIL',
-                                  payload: {
-                                    status: e.target.checked,
-                                    notificationAreaId
-                                  }
-                                })
-                              }
+                              // onChange={(e) =>
+                              //   notificationDispatch({
+                              //     type: 'EMAIL',
+                              //     payload: {
+                              //       status: e.target.checked,
+                              //       notificationAreaId
+                              //     }
+                              //   })
+                              // }
                             />
                           </td>
                           <td className="text-center">
@@ -115,15 +103,15 @@ const NotificationSetup = () => {
                               className="form-check-input"
                               type="checkbox"
                               checked={isSmsSend}
-                              onChange={(e) =>
-                                notificationDispatch({
-                                  type: 'SMS',
-                                  payload: {
-                                    status: e.target.checked,
-                                    notificationAreaId
-                                  }
-                                })
-                              }
+                              // onChange={(e) =>
+                              //   notificationDispatch({
+                              //     type: 'SMS',
+                              //     payload: {
+                              //       status: e.target.checked,
+                              //       notificationAreaId
+                              //     }
+                              //   })
+                              // }
                             />
                           </td>
                         </tr>

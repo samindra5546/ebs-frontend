@@ -11,9 +11,9 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import PaymentMethodTable from '../components/AdminPanel/PaymentMethod/PaymentMethodTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
@@ -157,7 +157,7 @@ const PaymentMethod = () => {
   const {
     isLoading: paymentMethodCreationLoading,
     mutate: paymentMethodAddMutate
-  } = useFlightCreate({
+  } = useAdminPanelCreate({
     endpoint: '/api/PaymentMethod/Add',
     isMultiPart: true,
     onSuccess: () => {
@@ -170,7 +170,7 @@ const PaymentMethod = () => {
   const {
     mutate: paymentMethodUpdateMutate,
     isLoading: paymentMethodUpdateLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     isMultiPart: true,
     endpoint: '/api/PaymentMethod/Update',
     onSuccess: () => {

@@ -14,11 +14,11 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateEmail } from '../../utilities/validationUtils';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const CommonSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -257,7 +257,7 @@ const CommonSupplier = () => {
 
   //#region Common Supplier Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/CommonSupplier/Add',
       onSuccess: () => {
         allCommonSupplierRefetch();
@@ -266,7 +266,7 @@ const CommonSupplier = () => {
     });
 
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/CommonSupplier/Update',
       onSuccess: () => {
         reset();
@@ -275,7 +275,7 @@ const CommonSupplier = () => {
       }
     });
 
-  const { mutate: supplierDeleteMutation } = useFlightDelete({
+  const { mutate: supplierDeleteMutation } = useAdminPanelDelete({
     endpoint: '/api/CommonSupplier/Delete',
     onSuccess: () => {
       allCommonSupplierRefetch();

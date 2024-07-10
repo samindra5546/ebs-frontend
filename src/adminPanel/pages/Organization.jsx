@@ -10,10 +10,10 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../utilities/helperUtils';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Organization = () => {
   const [organizationIdForUpdate, setOrganizationIdForUpdate] = useState('');
@@ -123,7 +123,7 @@ const Organization = () => {
   const {
     mutate: organizationCreateMutation,
     isLoading: organizationCreateLoading
-  } = useFlightCreate({
+  } = useAdminPanelCreate({
     endpoint: '/api/Organization/Add',
     onSuccess: () => {
       allOrganizationRefetch();
@@ -134,7 +134,7 @@ const Organization = () => {
   const {
     mutate: organizationUpdateMutation,
     isLoading: organizationUpdateLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     endpoint: '/api/Organization/Update',
     onSuccess: () => {
       reset();
@@ -143,7 +143,7 @@ const Organization = () => {
     }
   });
 
-  const { mutate: deleteMutation } = useFlightDelete({
+  const { mutate: deleteMutation } = useAdminPanelDelete({
     endpoint: '/api/Organization/Delete',
     onSuccess: () => {
       allOrganizationRefetch();

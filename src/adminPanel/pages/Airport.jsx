@@ -11,9 +11,9 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import AirportTable from '../components/AdminPanel/AirportTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Airport = () => {
   const [airportId, setAirportId] = useState('');
@@ -109,7 +109,7 @@ const Airport = () => {
 
   // Post Mutation
   const { mutate: airportPostMutation, isLoading: airportPostLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/Airport/Add',
       onSuccess: () => {
         refetch();
@@ -119,7 +119,7 @@ const Airport = () => {
 
   // Update Mutation
   const { mutate: airportUpdateMutation, isLoading: airportUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/Airport/Update',
       onSuccess: () => {
         setAirportId();

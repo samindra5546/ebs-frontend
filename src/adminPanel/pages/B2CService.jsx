@@ -15,9 +15,9 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
-import useFlightCreate from '../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
 import B2CServiceTable from '../components/AdminPanel/B2CServiceTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState('');
@@ -226,7 +226,7 @@ const B2CService = () => {
 
   // ADD mutation
   const { mutate: b2cServiceAddMutate, isLoading: b2cServiceAddMutateLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/B2CService/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -237,7 +237,7 @@ const B2CService = () => {
 
   // PUT mutation
   const { mutate: b2cServiceUpdateMutate, isLoading: b2cServiceUpdateLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/B2CService/Update',
       isMultiPart: true,
       onSuccess: () => {
