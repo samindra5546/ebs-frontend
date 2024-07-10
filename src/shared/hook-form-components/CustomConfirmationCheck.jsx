@@ -36,19 +36,19 @@ const CustomConfirmationCheck = ({
   const handleChange = ({ type, value, prevState, handler }) => {
     const confirmChange = () => {
       if (
-        (type == 'switch' && isSwitchSingleItem) ||
-        (type == 'checkbox' && options.length === 1 && isSingleSelect)
+        (type === 'switch' && isSwitchSingleItem) ||
+        (type === 'checkbox' && options.length === 1 && isSingleSelect)
       ) {
         handler(!prevState);
         return;
       } else if (
-        (type == 'switch' && !isSwitchSingleItem) ||
-        (type == 'checkbox' && options.length > 1 && isSingleSelect) ||
-        type == 'radio'
+        (type === 'switch' && !isSwitchSingleItem) ||
+        (type === 'checkbox' && options.length > 1 && isSingleSelect) ||
+        type === 'radio'
       ) {
         handler(value);
         return;
-      } else if (type == 'checkbox' && options.length > 1 && !isSingleSelect) {
+      } else if (type === 'checkbox' && options.length > 1 && !isSingleSelect) {
         if (!Array.isArray(prevState)) {
           handler([value]);
         } else if (prevState.includes(value)) {
@@ -85,7 +85,7 @@ const CustomConfirmationCheck = ({
           name={name}
           control={control}
           defaultValue={
-            type != 'checkbox' || isSingleSelect
+            type !== 'checkbox' || isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
                 ? defaultValue
