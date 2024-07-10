@@ -8,7 +8,8 @@ import {
   CustomAdvanceSelect,
   CustomAmountInput,
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomConfirmationCheck
 } from '../../../../shared/hook-form-components/index';
 import { useDebounce } from '../../../../shared/hooks/useDebounce';
 import useHookForm from '../../../../shared/hooks/useHookForm';
@@ -367,22 +368,20 @@ export const VisaServiceCreationStepOne = ({
                   <div className="col-lg-4">
                     <FormLabel title="Status" />
                   </div>
-                  <div className="col-lg-6 form-check form-switch">
-                    <input
-                      defaultChecked={
-                        getValues('isActive') != undefined
-                          ? getValues('isActive')
-                          : true
-                      }
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      id="isActive"
-                      {...register('isActive')}
+                  <div className="col-lg-6 ">
+                    <CustomConfirmationCheck
+                      name="isActive"
+                      type="switch"
+                      control={control}
+                      hideLabel={true}
+                      isSwitchSingleItem={true}
+                      defaultValue={true}
+                      options={[
+                        { label: 'Active', value: true },
+                        { label: 'Inactive', value: false }
+                      ]}
+                      fieldName="visa service"
                     />
-                    <label htmlFor="isActive" className="form-check-label mx-2">
-                      {getValues('isActive') == true ? 'Active' : 'Inactive'}
-                    </label>
                   </div>
                 </div>
               </div>
