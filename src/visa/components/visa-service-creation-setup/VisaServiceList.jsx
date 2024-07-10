@@ -1,25 +1,25 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { TableLoaderSkeleton } from '../../../tour/components/common/table';
+import { Button, Modal } from 'react-bootstrap';
+import { Controller, useForm } from 'react-hook-form';
 import { CiFilter } from 'react-icons/ci';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
-import { Controller, useForm } from 'react-hook-form';
-import { Button, Modal } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { TableLoaderSkeleton } from '../../../shared/components/table';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   DeleteAction,
   EditAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
-import PageTitle from '../../../shared/components/Pagetitle';
 import {
-  CustomSelect,
-  CustomAdvanceSelect
+  CustomAdvanceSelect,
+  CustomSelect
 } from '../../../shared/hook-form-components';
-import FormLabel from '../../../shared/components/FormLabel';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const VisaServiceList = () => {
   const navigate = useNavigate();
@@ -293,7 +293,7 @@ const VisaServiceList = () => {
       countryIds: [],
       modeIds: [],
       entryTypeIds: [],
-     isActive: null
+      isActive: null
     });
   };
 
@@ -495,4 +495,3 @@ const VisaServiceList = () => {
 };
 
 export default VisaServiceList;
-

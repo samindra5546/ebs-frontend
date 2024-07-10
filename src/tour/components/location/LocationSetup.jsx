@@ -19,7 +19,8 @@ import {
   CustomAdvanceSelect,
   CustomSelect,
   CustomInput,
-  CustomCheck
+  CustomCheck,
+  CustomConfirmationCheck
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 
@@ -528,7 +529,7 @@ export const LocationSetup = () => {
                             </div>
 
                             <div className="col-lg-8">
-                              <CustomCheck
+                              <CustomConfirmationCheck
                                 name="isActive"
                                 type="switch"
                                 control={control}
@@ -539,6 +540,7 @@ export const LocationSetup = () => {
                                   { label: 'Active', value: true },
                                   { label: 'Inactive', value: false }
                                 ]}
+                                fieldName="location"
                               />
                             </div>
                           </div>

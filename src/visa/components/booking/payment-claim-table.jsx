@@ -7,8 +7,8 @@ import {
 } from '@tanstack/react-table';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import TableEmptyMessage from '../../../tour/components/common/table/TableEmptyMessage';
-import TableLoaderSkeleton from '../../../tour/components/common/table/TableLoaderSkeleton';
+import TableEmptyMessage from '../../../shared/components/table/TableEmptyMessage';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 
 export const VisaBookingPaymentClaimTable = ({
   tableData,
@@ -150,4 +150,3 @@ export const VisaBookingPaymentClaimTable = ({
     </div>
   );
 };
-

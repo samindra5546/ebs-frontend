@@ -63,12 +63,16 @@ const StepFour = ({
 
   const stepFourSchema = yup
     .object({
-      childPolicyIds: yup.array().of(
-        yup.object().shape({
-          value: yup.number().required(),
-          label: yup.string().optional()
-        })
-      ),
+      // childPolicyIds: yup.array().of(
+      //   yup.object().shape({
+      //     value: yup.number().required(),
+      //     label: yup.string().optional()
+      //   })
+      // ),
+      childPolicyIds: yup
+        .number()
+        .transform((val, orig) => (orig === '' ? 0 : val))
+        .notRequired(),
       refundPolicyId: yup
         .number()
         .transform((val, orig) => (orig === '' ? 0 : val))
@@ -197,8 +201,8 @@ const StepFour = ({
         'packageEndDate',
         moment(stepOne.packageEndDate).format(dateFormat)
       );
-    reqFormData.append('countryId', stepOne?.countryId ?? 0);
-    reqFormData.append('cityId', stepOne?.cityId ?? 0);
+    // reqFormData.append('countryId', stepOne?.countryId ?? 0);
+    // reqFormData.append('cityId', stepOne?.cityId ?? 0);
     reqFormData.append('videoLink', stepOne?.videoLink ?? '');
     reqFormData.append('isActive', stepOne.status);
     reqFormData.append(
@@ -303,13 +307,13 @@ const StepFour = ({
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
     }
     reqFormData.append('otherPolicy', stepFour?.otherPolicy ?? '');
-    if (stepFour.childPolicyIds?.length) {
-      stepFour.childPolicyIds?.map((item) =>
-        reqFormData.append('childPolicyIds', item?.value)
-      );
-    } else {
-      reqFormData.append('childPolicyIds', '');
-    }
+    // if (stepFour.childPolicyIds?.length) {
+    //   stepFour.childPolicyIds?.map((item) =>
+    //     reqFormData.append('childPolicyIds', item?.value)
+    //   );
+    // } else {
+      reqFormData.append('childPolicyIds', stepFour.childPolicyIds);
+    // }
 
     if (!reqFormData.has('files')) {
       const file = new File([], 'empty.jpg', { type: 'images/jpg' });
@@ -462,7 +466,7 @@ const StepFour = ({
                     name="childPolicyIds"
                     label="Child Policy"
                     options={childPolicyData}
-                    isMultiSelect
+                    // isMultiSelect
                   />
                 </div>
               </div>
