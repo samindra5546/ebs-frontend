@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { FLIGHT_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
+import { ADMIN_PANEL_BASE_URL } from '../../constants/ServerEndpoints';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
 // BACKEND URLs
@@ -12,7 +12,7 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const adminPanelAPI = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
+const adminPanelAPI = axios.create({ baseURL: ADMIN_PANEL_BASE_URL });
 
 // inject Token Interceptors
 tokenInterceptorInjection(adminPanelAPI);
