@@ -4,6 +4,7 @@ const FLIGHT_REFUND_REQUEST = 104;
 const FLIGHT_REISSUE_REQUEST = 105;
 const GROUPFARE_INQUIRY_REGISTRATION = 500;
 const GREETINGS_INQUIRY_REGISTRATION = 600;
+const CRM_SUPPORT_REQUEST = 1000;
 
 export const ERROR_NOTIFICATION_TYPES = [FLIGHT_FAILED_AUTO_TICKET];
 
@@ -28,6 +29,9 @@ export const getNotificationActionPath = (pushNotificationType, bookingId) => {
 
     case GREETINGS_INQUIRY_REGISTRATION:
       return `/greetings-inquiry-request-response/${bookingId}`;
+
+    case CRM_SUPPORT_REQUEST:
+      return `/crm-unassigned-requests`;
 
     default:
       return '/';
