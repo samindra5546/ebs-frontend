@@ -43,6 +43,8 @@ const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
 const Overview = lazy(() => import('./pages/Overview.jsx'));
+
+const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
 //#endregion
 
 const AdminPanelRoutes = [
@@ -109,6 +111,10 @@ const AdminPanelRoutes = [
   {
     path: 'hero-banner',
     element: <HeroBanner />
+  },
+  {
+    path: 'supplier-type',
+    element: <SupplierType />
   },
   {
     path: 'b2c-service',

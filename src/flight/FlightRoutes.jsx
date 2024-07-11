@@ -72,8 +72,6 @@ const Campaign = lazy(() => import('./pages/Campaign.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Currency = lazy(() => import('./pages/Currency.jsx'));
 
-const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
-
 const CheapestFlight = lazy(() => import('./pages/CheapestFlight.jsx'));
 
 const VoidReport = lazy(() => import('./pages/VoidReport.jsx'));
@@ -90,10 +88,6 @@ const FlightRoutes = [
   {
     path: 'supplier',
     element: <Supplier />
-  },
-  {
-    path: 'supplier-type',
-    element: <SupplierType />
   },
   {
     path: 'default-supplier-commission',

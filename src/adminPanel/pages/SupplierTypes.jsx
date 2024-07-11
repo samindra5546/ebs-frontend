@@ -7,14 +7,14 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
-import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../helpers/swalConfirmations';
-import useFlightCreate from '../hooks/useFlightCreate';
-import useFlightDelete from '../hooks/useFlightDelete';
-import useFlightUpdate from '../hooks/useFlightUpdate';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 // supplier type validation schema
 const supplierTypeSchema = yup
@@ -73,7 +73,7 @@ const SupplierTypes = () => {
 
   // Add Mutation
   const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/SupplierType/Add',
       onSuccess: () => {
         refetch();
@@ -85,7 +85,7 @@ const SupplierTypes = () => {
   const {
     mutate: updateSupplierTypeMutation,
     isLoading: updateSupplierTypeLoading
-  } = useFlightUpdate({
+  } = useAdminPanelUpdate({
     endpoint: '/api/SupplierType/Update',
     onSuccess: () => {
       refetch();
@@ -106,7 +106,7 @@ const SupplierTypes = () => {
   };
 
   // service Delete mutation
-  const { mutate: deleteMutate } = useFlightDelete({
+  const { mutate: deleteMutate } = useAdminPanelDelete({
     endpoint: '/api/SupplierType/Delete',
     onSuccess: (response) => {
       Swal.fire('Deleted!', `${response.data.message}`, 'success');
