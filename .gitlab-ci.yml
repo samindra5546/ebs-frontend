@@ -1,5 +1,5 @@
 variables:
-    Image_Name: ota_admin_frontend_public
+    Image_Name: first-trip-ota-admin-frontend
     TAG: "${CI_PIPELINE_IID}"
     Dockerfile_Path: /opt/first-trip-ota-b2c-admin-frontend/Dockerfile 
 
@@ -15,16 +15,16 @@ build:
     tags:
         - b2c-deployment-dev
     only:
-        - b2c-first-trip/deployment-dev-tour
+        - b2c-first-trip/deployment-dev
 
 deploy:
     stage: deploy_stage
     image:
         name: $Image_Name:"$TAG"
     script:
-        - docker rm -f ota_admin_frontend_public
-        - docker run -d -p 2000:3000  --name ota_admin_frontend_public --restart always $Image_Name:"$TAG"
+        - docker rm -f first-trip-ota-admin-frontend
+        - docker run -d -p 5000:3000  --name first-trip-ota-admin-frontend --restart always $Image_Name:"$TAG"
     tags:
         - b2c-deployment-dev
     only:
-        - b2c-first-trip/deployment-dev-tour
+        - b2c-first-trip/deployment-dev
