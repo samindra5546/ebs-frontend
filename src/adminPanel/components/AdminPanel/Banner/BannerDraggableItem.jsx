@@ -2,10 +2,10 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
-import Loader from '../../SharedLayouts/Loader';
+import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
 const BannerDraggableItem = ({
-  i,
+  index,
   bannerItem,
   bannerId,
   bannerUpdateHandler,
@@ -28,6 +28,8 @@ const BannerDraggableItem = ({
       easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
     }
   });
+
+  const attributeListeners = { ...attributes, ...listeners };
   const style = {
     transform: CSS.Transform.toString(transform),
     opacity: isDragging ? 0.5 : 1,
@@ -37,17 +39,14 @@ const BannerDraggableItem = ({
 
   return (
     <tr style={style} ref={setNodeRef}>
-      <td className="text-center" {...attributes} {...listeners}>
+      <td className="text-center" {...attributeListeners}>
         <RxDragHandleHorizontal className="d-block mx-auto fs-2" />
       </td>
-      <td
-        className="text-center sticky-col-left"
-        {...attributes}
-        {...listeners}>
-        {++i}
+      <td className="text-center sticky-col-left" {...attributeListeners}>
+        {index + 1}
       </td>
 
-      <td {...attributes} {...listeners}>
+      <td {...attributeListeners}>
         <div className="">
           <img
             src={bannerItem?.imageUrl ?? 'https://via.placeholder.com/150x40'}
@@ -58,9 +57,7 @@ const BannerDraggableItem = ({
           />
         </div>
       </td>
-      <td {...attributes} {...listeners}>
-        {bannerItem?.name}
-      </td>
+      <td {...attributeListeners}>{bannerItem?.name}</td>
       <td>
         {bannerItem?.action ? (
           <a
@@ -90,7 +87,7 @@ const BannerDraggableItem = ({
         )}
       </td>
 
-      <td {...attributes} {...listeners}>
+      <td {...attributeListeners}>
         {bannerItem?.isActive ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Active

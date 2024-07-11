@@ -7,10 +7,10 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import CustomLoading from '../components/SharedLayouts/CustomLoading';
-import PageTitle from '../components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../helpers/utilities';
-import useFlightCreate from '../hooks/useFlightCreate';
+import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 const PromotionalBanner = () => {
   const { ImageConfiguration = {} } = useConfigurationContext();
@@ -116,7 +116,7 @@ const PromotionalBanner = () => {
   const {
     mutate: updateBannerMutation,
     isLoading: updateBannerMutationLoading
-  } = useFlightCreate({
+  } = useAdminPanelCreate({
     endpoint: '/api/PromotionalBanner/AddUpdate',
     isMultiPart: true,
     onSuccess: () => {

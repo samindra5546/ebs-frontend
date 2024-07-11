@@ -31,7 +31,7 @@ const TopAirlines = () => {
 
   //getting airlines
   const { data: { data: airlinesData = [] } = {} } = useQuery([
-    '/api/Airline/DropdownForAirlines'
+    '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
   //POST Add top airlines

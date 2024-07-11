@@ -13,7 +13,6 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import SupplierUpdateModal from '../components/Flight/SupplierUpdateModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
-import { notifyError } from '../components/SharedLayouts/Toaster';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const Supplier = () => {
@@ -67,16 +66,9 @@ const Supplier = () => {
   );
 
   //getting supplier type
-  const { data: { data: supplierType = [] } = {} } = useQuery(
-    [`/api/SupplierType/DropdownForSupplierTypes`],
-
-    {
-      cacheTime: 0,
-      onError: (error) => {
-        notifyError(error?.response?.data?.message);
-      }
-    }
-  );
+  const { data: { data: supplierType = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForSupplierTypes`
+  ]);
 
   const aggreator = supplierType
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
