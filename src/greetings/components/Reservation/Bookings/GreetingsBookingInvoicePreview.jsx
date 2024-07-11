@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
+import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
+import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
 import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
-import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import NoticeForTravellers from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
@@ -63,11 +63,11 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
           <table className="mt-3">
             <tbody>
               <tr>
-                <td className="fw-bold">Booking ID</td>
+                <td className="font-w600">Booking ID</td>
                 <td className="ps-3">{bookingCode || 'N/A'}</td>
               </tr>
               <tr>
-                <td className="fw-bold">Date</td>
+                <td className="font-w600">Date</td>
                 <td className="ps-3">
                   {prettyDateTime(bookingDate, true, true)}
                 </td>
@@ -80,7 +80,7 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
           <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
             www.firsttrip.com
           </a>
-          <h3 className="fw-bold text-accent">Meet and Greet</h3>
+          <h3 className="font-w600 text-accent">Meet and Greet</h3>
         </div>
       </div>
 

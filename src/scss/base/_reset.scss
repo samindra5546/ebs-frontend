@@ -986,6 +986,7 @@ label {
   isolation: isolate;
 }
 
+// sweet alert
 .swal2-confirm {
   background-color: $success !important;
 
@@ -996,6 +997,12 @@ label {
 
 .swal2-cancel {
   background-color: $danger !important;
+}
+
+
+// toast
+.Toastify__progress-bar--success {
+  background: var(--primary) !important;
 }
 
 @keyframes gXGDoR {

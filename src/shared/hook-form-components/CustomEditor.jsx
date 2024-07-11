@@ -17,6 +17,7 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'ol',
     'outdent',
     'indent',
+    'align',
     'font',
     'fontsize',
     'brush',

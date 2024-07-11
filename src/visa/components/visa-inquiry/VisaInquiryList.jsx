@@ -77,13 +77,6 @@ const VisaInquiryList = () => {
     }
   );
 
-  // const { data: inquiryNumbers } = useGetQuery(
-  //   [searchState?.inquiryId],
-  //   '/visaInquiries/inquiryNumbers/DropDown',
-  //   { enabled: isModalOpen },
-  //   { inquiryNumber: searchState.inquiryId }
-  // );
-
   const { data: contactNames } = useGetQuery(
     [searchState?.name],
     '/visaInquiries/contactNames/DropDown',
@@ -100,8 +93,7 @@ const VisaInquiryList = () => {
     { enabled: isModalOpen }
   );
   const { data: countries } = useGetQuery(
-    [searchState?.country],
-    '/visaInquiries/countryNames/DropDown',
+    [`/countryWiseVisaService/visaCountry/dropDown ${searchState?.country}`],
     '/countryWiseVisaService/visaCountry/dropDown',
     { enabled: isModalOpen },
     { searchText: searchState?.country }
