@@ -20,7 +20,7 @@ const ReportFilter = ({
 
   const { setPage } = useUrlPagination();
 
-  const filter_schema = yup.object({
+  const filter_schema = yup.object().shape({
     fromDate: yup
       .string()
       .required('From date is required')

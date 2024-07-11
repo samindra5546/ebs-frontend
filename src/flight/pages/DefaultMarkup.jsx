@@ -76,7 +76,8 @@ const DefaultMarkup = () => {
   //deault markup create validation schema
   let suppliersData = suppliers?.map((item = {}) => item?.id);
   const markup_create_schema = yup
-    .object({
+    .object()
+    .shape({
       markupType: yup
         .mixed()
         .oneOf(typeData ?? [], 'Please select markup type')

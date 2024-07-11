@@ -70,7 +70,7 @@ const Coupon = () => {
   let flighTypesId = flighTypes?.map((item = {}) => item?.id);
 
   //coupon create validation schema
-  const couponSchema = yup.object({
+  const couponSchema = yup.object().shape({
     code: yup
       .string()
       .trim()

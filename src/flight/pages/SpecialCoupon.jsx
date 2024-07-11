@@ -47,7 +47,8 @@ const SpecialCoupon = () => {
 
   //schema
   const couponSchema = yup
-    .object({
+    .object()
+    .shape({
       code: yup
         .string()
         .trim()

@@ -20,7 +20,8 @@ const ChargeManagement = () => {
 
   // schema
   const charge_management_schema = yup
-    .object({
+    .object()
+    .shape({
       platformFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], 'Fee Type is required')

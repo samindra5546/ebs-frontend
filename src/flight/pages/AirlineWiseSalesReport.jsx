@@ -60,7 +60,7 @@ const AirlineWiseSalesReport = () => {
     });
   };
 
-  const filter_schema = yup.object({
+  const filter_schema = yup.object().shape({
     fromDate: validateDate().required('From date is required'),
     toDate: validateDate()
       .required('To date is required')

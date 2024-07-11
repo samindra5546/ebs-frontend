@@ -58,7 +58,7 @@ const TicketImportByPNR = () => {
     (pax) => pax?.passengerType === 'INF'
   );
 
-  const ticketImportSchema = yup.object({
+  const ticketImportSchema = yup.object().shape({
     bookingCode: yup.string().required('Booking Code is required'),
     ticketStatus: yup.string().required('Ticket Status is required'),
     ticketIssueDate: validateDate()
@@ -86,7 +86,7 @@ const TicketImportByPNR = () => {
         }
       }),
     passengerDetails: yup.array().of(
-      yup.object({
+      yup.object().shape({
         passengerName: yup.string().required('Passenger Name is required'),
         passengerType: yup.string().required('Passenger Type is required'),
         isLeadPax: yup.boolean(),
@@ -117,7 +117,7 @@ const TicketImportByPNR = () => {
     flightDetails: yup
       .array()
       .of(
-        yup.object({
+        yup.object().shape({
           originAirportId: yup
             .number()
             .typeError('Origin Airport is required')

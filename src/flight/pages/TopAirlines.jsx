@@ -69,7 +69,8 @@ const TopAirlines = () => {
 
   //Top Airlines create schema
   const topAirlines_schema = yup
-    .object({
+    .object()
+    .shape({
       airlineId: yup
         .number()
         .typeError('Airline is required')

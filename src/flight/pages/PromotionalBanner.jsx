@@ -18,7 +18,8 @@ const PromotionalBanner = () => {
     ImageConfiguration?.PromotionalBannerImageUrlWidth;
 
   const promotionalBannerSchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .matches(

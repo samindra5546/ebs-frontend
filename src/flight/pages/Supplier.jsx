@@ -97,7 +97,8 @@ const Supplier = () => {
     });
 
   const supplierSchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()
