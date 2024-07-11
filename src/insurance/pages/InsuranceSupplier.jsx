@@ -28,7 +28,8 @@ const InsuranceSupplier = () => {
 
   //#region Insurance Supplier Forms
   const supplierSchema = yup
-    .object({
+    .object()
+    .shape({
       commonSupplierId: yup
         .number('Common Supplier is required')
         .required('Common Supplier is required')

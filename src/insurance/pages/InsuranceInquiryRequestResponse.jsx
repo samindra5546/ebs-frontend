@@ -34,7 +34,8 @@ const InsuranceInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       destinationCountryId: yup
         .number('Destination country is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -51,7 +52,8 @@ const InsuranceInquiryRequestResponse = () => {
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')
