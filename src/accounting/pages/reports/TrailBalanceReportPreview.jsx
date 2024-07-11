@@ -2,14 +2,14 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useLocation } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+// import { useLocation } from 'react-router-dom';
+// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 // import TableNoDataFound from '../../components/common/TableNoDataFound';
 // import TableDataLoader from '../../components/common/TableDataLoader';
@@ -35,12 +35,12 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, TRAILBALANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
+// const { REPORT_TITLE_TXT, TRAILBALANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
 const TrailBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const location = useLocation();
+  // const location = useLocation();
   // const reportRef = useRef();
 
   // Access search parameters from the location object
@@ -51,62 +51,73 @@ const TrailBalanceReportPreview = ({ params }) => {
   // }
 
   const queryParams = params;
+  const { reportType } = params;
 
   const {
     data,
-    isLoading: trialBalanceDataLoading,
-    isError,
-    error,
-    refetch
+    isLoading: trialBalanceDataLoading
+    // isError,
+    // error,
+    // refetch
   } = useGET(
-    API.GetTrailBalance,
+    reportType === 'details' ? API.GetTrailBalanceDetails : API.GetTrailBalance,
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
 
-  const renderRows = (items, level = 0) => {
-    return (
-      items?.length > 0 &&
-      items?.map((item) => {
-        return (
-          <React.Fragment key={item.accountNo + Math.random()}>
-            <tr
-              style={{
-                background: `${level === 0 ? '#e1e1e3' : 'none'} `
-              }}>
-              <td
-                style={{
-                  paddingLeft: `${level * 10}px`,
-                  margin: '8px'
-                }}>
-                <span
-                  className={`p-2 ${item?.subTrees?.length ? 'fw-bold' : ''}`}>
-                  {item.accountName} ({item.accountNo})
-                </span>
-              </td>
-              <td
-                className={`p-2 text-end ${
-                  item?.subTrees?.length ? 'fw-bold' : ''
-                }`}>
-                {item?.parentAccountBalance > 0
-                  ? amountFormatter(item.parentAccountBalance)
-                  : 0}
-              </td>
-              <td
-                className={`p-2 text-end ${
-                  item?.subTrees?.length ? 'fw-bold' : ''
-                }`}>
-                {item.parentAccountBalance < 0
-                  ? amountFormatter(Math.abs(item.parentAccountBalance))
-                  : 0}
-              </td>
-            </tr>
-            {item.subTrees && renderRows(item.subTrees, level + 1)}
-          </React.Fragment>
-        );
-      })
-    );
-  };
+  // const renderRows = (items, level = 0) => {
+  //   return (
+  //     items?.length > 0 &&
+  //     items?.map((item) => {
+  //       return (
+  //         <React.Fragment key={item.accountNo + Math.random()}>
+  //           <tr
+  //             style={{
+  //               background: `${level === 0 ? '#e1e1e3' : 'none'} `
+  //             }}>
+  //             <td
+  //               style={{
+  //                 paddingLeft: `${level * 10}px`,
+  //                 margin: '8px'
+  //               }}>
+  //               <span
+  //                 className={`p-2 ${item?.subTrees?.length ? 'fw-bold' : ''}`}>
+  //                 {item.accountName} ({item.accountNo})
+  //               </span>
+  //             </td>
+  //             <td
+  //               className={`p-2 text-end ${
+  //                 item?.subTrees?.length ? 'fw-bold' : ''
+  //               }`}>
+  //               {item?.parentAccountBalance > 0
+  //                 ? amountFormatter(item.parentAccountBalance)
+  //                 : 0}
+  //             </td>
+  //             <td
+  //               className={`p-2 text-end ${
+  //                 item?.subTrees?.length ? 'fw-bold' : ''
+  //               }`}>
+  //               {item.parentAccountBalance < 0
+  //                 ? amountFormatter(Math.abs(item.parentAccountBalance))
+  //                 : 0}
+  //             </td>
+  //           </tr>
+  //           {item.subTrees && renderRows(item.subTrees, level + 1)}
+  //         </React.Fragment>
+  //       );
+  //     })
+  //   );
+  // };
+
+  const dataArr = data?.data?.chartofAccountTree || [];
+  const totalCr = data?.data?.crAmmount || null;
+  const totalDr = data?.data?.drAmmount || null;
+
+  const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
+  const gtDrAmount = data?.data?.gtDrAmount || null;
+  const gtCrAmount = data?.data?.gtCrAmount || null;
+  const gtClosingBalance = data?.data?.gtClosingBalance || null;
+  const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
@@ -125,32 +136,46 @@ const TrailBalanceReportPreview = ({ params }) => {
               0
       };
     };
+
+    const transformDetailProperties = (obj) => {
+      return {
+        'Account No': obj?.accountNo,
+        'Account Name': obj?.accountName,
+        'Opening Balance': obj?.openingBalance,
+        'Total Cr.': obj?.totalCrAmount,
+        'Total Dr.': obj?.totalDrAmount,
+        'Closing Balance': obj?.closingBalance
+      };
+    };
+
     exportToExcel(
-      data?.data?.chartofAccountTree,
-      'Trial Balance Report',
+      reportType === 'details' ? detailDataArr : dataArr,
+      reportType === 'details'
+        ? 'Trial Balance Detail Report'
+        : 'Trial Balance Report',
       setIsLoading,
-      transformProperties
+      reportType === 'details' ? transformDetailProperties : transformProperties
     );
   };
 
-  const filteredBySubGlList = useMemo(
-    () =>
-      data?.data?.chartofAccountTree?.reduce((acc, curr) => {
-        if (curr.isParent === 'C') {
-          acc.push(curr);
-        }
+  // const filteredBySubGlList = useMemo(
+  //   () =>
+  //     data?.data?.chartofAccountTree?.reduce((acc, curr) => {
+  //       if (curr.isParent === 'C') {
+  //         acc.push(curr);
+  //       }
 
-        if (curr.subTrees && curr.subTrees.length) {
-          const childArray = curr.subTrees.filter(
-            (child) => child.isParent === 'C'
-          );
-          acc.push(...childArray);
-        }
+  //       if (curr.subTrees && curr.subTrees.length) {
+  //         const childArray = curr.subTrees.filter(
+  //           (child) => child.isParent === 'C'
+  //         );
+  //         acc.push(...childArray);
+  //       }
 
-        return acc;
-      }, []),
-    [data?.data?.chartofAccountTree]
-  );
+  //       return acc;
+  //     }, []),
+  //   [data?.data?.chartofAccountTree]
+  // );
 
   const tableColumns = [
     {
@@ -179,9 +204,48 @@ const TrailBalanceReportPreview = ({ params }) => {
     }
   ];
 
-  const dataArr = data?.data?.chartofAccountTree || [];
-  const totalCr = data?.data?.crAmmount || null;
-  const totalDr = data?.data?.drAmmount || null;
+  const detailTableColumns = [
+    {
+      text: 'Particulars',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Opening Balance',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Total Cr.',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Total Dr.',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Closing Balance',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
 
   // const tableRows = dataArr?.map(
   //   ({ accountName, accountNo, parentAccountBalance }) => ({
@@ -237,7 +301,11 @@ const TrailBalanceReportPreview = ({ params }) => {
   //   pdfTableDataRows(subTrees, level + 1);
   // }
 
-  const pdfTableDataRows = (items, level) => {
+  const pdfTableDataRows = (items = [], level) => {
+    if (!Array.isArray(items)) {
+      console.error('Expected an array for items');
+      return [];
+    }
     const dataRow = items?.map(
       ({
         accountName,
@@ -255,19 +323,13 @@ const TrailBalanceReportPreview = ({ params }) => {
             margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
-            text:
-              parentAccountBalance > 0
-                ? amountFormatter(parentAccountBalance)
-                : 0,
+            text: amountFormatter(Math.abs(parentAccountBalance)) ?? 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
-            text:
-              parentAccountBalance < 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(parentAccountBalance)) ?? 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -287,20 +349,114 @@ const TrailBalanceReportPreview = ({ params }) => {
     return dataRow.flat();
   };
 
+  const pdfTableDetailDataRows = (items = [], level) => {
+    if (!Array.isArray(items)) {
+      console.error('Expected an array for items');
+      return [];
+    }
+
+    const dataRow = items?.map(
+      ({
+        accountName,
+        accountNo,
+        totalDrAmount,
+        totalCrAmount,
+        closingBalance,
+        openingBalance,
+        isParent,
+        subTrees
+      }) => {
+        const currentRow = [
+          {
+            text: accountName ? `${accountName} (${accountNo})` : '',
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : '',
+            margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+          },
+          {
+            text: amountFormatter(Math.abs(openingBalance)),
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text: amountFormatter(Math.abs(totalCrAmount)),
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text: amountFormatter(Math.abs(totalDrAmount)),
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text: amountFormatter(Math.abs(closingBalance)),
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          }
+        ];
+
+        // Recursive call if subTrees are present
+        const subRows =
+          subTrees?.length > 0
+            ? pdfTableDetailDataRows(subTrees, level + 1)
+            : [];
+
+        // Combine the current row with the results of the recursive call
+        return [currentRow, ...subRows];
+      }
+    );
+
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
+
   // console.log(pdfTableDataRows(dataArr, 0));
 
   const tableBody = [
     tableColumns,
     ...pdfTableDataRows(dataArr, 0),
     [
-      { text: `Total Amount`, alignment: 'right', bold: true },
+      { text: `Grand Total`, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(data?.data?.drAmmount) || ''}`,
+        text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
         alignment: 'right',
         bold: true
       },
       {
-        text: `${amountFormatter(data?.data?.crAmmount) || ''}`,
+        text: `${amountFormatter(Math.abs(totalCr)) || ''}`,
+        alignment: 'right',
+        bold: true
+      }
+    ]
+  ];
+
+  const detailTableBody = [
+    detailTableColumns,
+    ...pdfTableDetailDataRows(detailDataArr, 0),
+    [
+      { text: `Grand Total`, alignment: 'right', bold: true },
+      {
+        text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
+        alignment: 'right',
+        bold: true
+      },
+      {
+        text: `${amountFormatter(Math.abs(gtCrAmount)) || ''}`,
+        alignment: 'right',
+        bold: true
+      },
+      {
+        text: `${amountFormatter(Math.abs(gtDrAmount)) || ''}`,
+        alignment: 'right',
+        bold: true
+      },
+      {
+        text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
         alignment: 'right',
         bold: true
       }
@@ -327,7 +483,10 @@ const TrailBalanceReportPreview = ({ params }) => {
           body: [
             [
               {
-                text: 'Trial Balance Report',
+                text:
+                  reportType === 'details'
+                    ? 'Trial Balance Details Report'
+                    : 'Trial Balance Report',
                 colSpan: 3,
                 alignment: 'center',
                 style: 'header'
@@ -360,8 +519,9 @@ const TrailBalanceReportPreview = ({ params }) => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: ['*', 85, 85],
-          body: tableBody
+          widths:
+            reportType === 'details' ? ['*', 68, 68, 68, 68] : ['*', 85, 85],
+          body: reportType === 'details' ? detailTableBody : tableBody
         },
         layout: {
           hLineColor: 'gray',
@@ -425,7 +585,83 @@ const TrailBalanceReportPreview = ({ params }) => {
     []
   );
 
+  const detailColumns = useMemo(
+    () => [
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      // {
+      //   header: 'Account Name',
+      //   accessorKey: 'accountName'
+      // },
+      // {
+      //   header: 'Account Number',
+      //   accessorKey: 'accountNo'
+      // },
+      {
+        header: 'Particulars',
+        accessorKey: 'accountInfo',
+        cell: (info) => {
+          const { accountName, accountNo } = info.row.original;
+          return `${accountName} (${accountNo})`;
+        }
+      },
+      {
+        // id: 'drAmount',
+        accessorKey: 'openingBalance',
+        header: () => 'Opening Balance',
+        // enableColumnFilter: true
+        // filterFn: filterByColumn
+        cell: (info) => amountFormatter(Math.abs(info.getValue()))
+      },
+      {
+        // id: 'crAmount',
+        accessorKey: 'totalCrAmount',
+        header: () => 'Total Cr.',
+        // filterFn: filterByColumn
+        cell: (info) => amountFormatter(Math.abs(info.getValue()))
+      },
+      {
+        // id: 'crAmount',
+        accessorKey: 'totalDrAmount',
+        header: () => 'Total Dr.',
+        // filterFn: filterByColumn
+        cell: (info) => amountFormatter(Math.abs(info.getValue()))
+      },
+      {
+        // id: 'crAmount',
+        accessorKey: 'closingBalance',
+        header: () => 'Closing Balance',
+        // filterFn: filterByColumn
+        cell: (info) => amountFormatter(Math.abs(info.getValue()))
+      }
+    ],
+    []
+  );
+
   const tableData = useMemo(() => dataArr, [dataArr]);
+  const detailTableData = useMemo(() => detailDataArr, [detailDataArr]);
+
+  const conditionalProps =
+    reportType === 'details'
+      ? {
+          colSpan: 6,
+          summaryText: 'Grand Total',
+          columns: detailColumns,
+          data: detailTableData,
+          gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
+          gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
+          gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
+          gtDrAmount: amountFormatter(Math.abs(gtDrAmount))
+        }
+      : {
+          totalCr: amountFormatter(totalCr),
+          totalDr: amountFormatter(totalDr),
+          summaryText: 'Grand Total',
+          columns,
+          data: tableData
+        };
 
   return (
     <div>
@@ -495,7 +731,7 @@ const TrailBalanceReportPreview = ({ params }) => {
               {!trialBalanceDataLoading && data?.data?.chartofAccountTree && (
                 <tr>
                   <td className="text-end fw-bold" colSpan={1}>
-                    Total Amount
+                    Grand Total
                   </td>
                   <td className="p-2 text-end fw-bold">
                     {amountFormatter(data?.data?.drAmmount ?? 0)}
@@ -513,7 +749,10 @@ const TrailBalanceReportPreview = ({ params }) => {
             <Table className="table-hover table-responsive">
               <thead className="thead-primary">
                 <tr className="fs-4 fw-bold text-center">
-                  <td className="text-center">Trial Balance Report</td>
+                  <td className="text-center">
+                    Trial Balance{reportType === 'details' ? ' Details' : ''}{' '}
+                    Report
+                  </td>
                 </tr>
                 <tr className="fs-4 fw-bold text-center">
                   <td className="text-center">
@@ -526,12 +765,8 @@ const TrailBalanceReportPreview = ({ params }) => {
             </Table>
 
             <ReportCustomTreeTable
-              columns={columns}
-              data={tableData}
-              totalCr={amountFormatter(totalCr)}
-              totalDr={amountFormatter(totalDr)}
-              summaryText="Total Amount"
               isLoading={trialBalanceDataLoading}
+              {...conditionalProps}
             />
           </div>
         </div>
