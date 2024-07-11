@@ -14,9 +14,7 @@ import useGET from '../hooks/use-get.hook';
 import { Button, Col } from 'react-bootstrap';
 import CommonInputFields from '../../accounting/components/common/CommonInputFields';
 
-const UnitOfMeasurementCreateOrModify = ({ editItem }) => {
-  const [showModal, setShowModal] = useState(false);
-  const [allGlFiltered, setAllGlFiltered] = useState([]);
+const UnitOfMeasurementCreateOrModify = () => {
   const {
     MOTHER_MENU,
     UNIT_OF_MEASUREMENT_INFO,
