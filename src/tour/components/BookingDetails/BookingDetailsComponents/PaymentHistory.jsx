@@ -20,7 +20,7 @@ export const PaymentHistory = ({ data = [] }) => {
     data.length > 0 && (
       <div className="mx-4 no-break-in-print-mode">
         <DetailsTable
-          label="Tour"
+          label="Holiday"
           theme="advanced"
           title="Payment History"
           columns={columns}

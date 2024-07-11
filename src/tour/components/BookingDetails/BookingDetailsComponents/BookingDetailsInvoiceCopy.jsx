@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
 import CustomerDetails from './CustomerDetails';
+import { DetailsSection } from './DetailsSection';
 import { Notice } from './Notice';
 import { OrderDetails } from './OrderDetails';
 import { PaymentHistory } from './PaymentHistory';
@@ -14,10 +15,15 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
       className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
       ref={ref}>
       <BookingDetailsHeader data={data?.header} />
-      <BookingDetailsInfo title="Tour" data={data?.tourDetails} />
+      <BookingDetailsInfo title="Holiday" data={data?.tourDetails} />
       <div className="customer-details invoice-spacing-between-children">
         <CustomerDetails data={data?.customerDetails} />
-        <TourDetails data={data?.tourDetails} />
+        <TourDetails
+          data={{
+            ...data?.tourDetails,
+            packageName: data?.orderSummary?.packageName
+          }}
+        />
         <TravelersInfo data={data?.travellerDetailsList} />
         <OrderDetails
           data={{
@@ -28,7 +34,19 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
           }}
         />
         <PaymentHistory data={data?.paymentHistoryList} />
-        <Notice data={data?.tourDetails} />
+        <DetailsSection
+          title="Refund Policy"
+          data={data?.policies?.refundPolicy}
+        />
+        <DetailsSection
+          title="Child Policy"
+          data={data?.policies?.childPolicy}
+        />
+        <DetailsSection
+          title="Other Policy"
+          data={data?.policies?.otherPolicy}
+        />
+        <Notice data={data} />
       </div>
     </div>
   );

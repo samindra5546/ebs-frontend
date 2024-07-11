@@ -17,6 +17,7 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'ol',
     'outdent',
     'indent',
+    'align',
     'font',
     'fontsize',
     'brush',
@@ -45,7 +46,8 @@ export const RootRichtextEditor = ({ value, onChange }) => {
   };
 
   const editorConfig = {
-    minHeight: 350,
+    minHeight: 250,
+    maxHeight: 400,
     buttons: editorButtons,
     buttonsXS: editorButtons,
     buttonsSM: editorButtons,
