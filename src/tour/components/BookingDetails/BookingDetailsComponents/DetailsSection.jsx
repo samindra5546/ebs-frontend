@@ -10,7 +10,7 @@ import { CommonTitle } from './CommonTitle';
  */
 export const DetailsSection = ({ title, data }) => {
   return (
-    <div className="mx-4 no-break-in-print-mode">
+    <div className="mx-4 no-break-in-print-mode break-avoid">
       <CommonTitle title={title} />
       <div dangerouslySetInnerHTML={{ __html: data }} />
     </div>

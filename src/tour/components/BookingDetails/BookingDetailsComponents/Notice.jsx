@@ -5,11 +5,7 @@ export const Notice = ({ data }) => {
   return (
     <DetailsSection
       title="Important Notice For Travellers"
-      data={
-        data?.travelTips
-          ? data?.travelTips + data?.tourNotice
-          : data?.tourNotice
-      } // tourNotice is a static data. It will always come in the response
+      data={data?.tourNotice} // tourNotice is a static data. It will always come in the response
     />
   );
 };
