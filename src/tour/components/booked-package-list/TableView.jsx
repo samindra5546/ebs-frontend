@@ -11,12 +11,16 @@ export const TableView = ({ bookingNumber }) => {
     }
   );
 
-  return (
+  return Array.isArray(fetchedData?.claimGenerationListDataResponse) &&
+    fetchedData?.claimGenerationListDataResponse?.length > 0 ? (
     <PaymentHistoryTable
       previewMode
       tableData={fetchedData?.claimGenerationListDataResponse}
       isLoading={isLoading}
     />
+  ) : (
+    <p className="d-flex justify-content-center bg-success text-white">
+      No Payment Data Available
+    </p>
   );
 };
-
