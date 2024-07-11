@@ -57,7 +57,7 @@ const Coupon = () => {
 
   //.........getting payment Method data.........//
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
+    '/api/CommonDropdown/DropdownForPaymentMethods'
   ]);
 
   //.........getting fligh types  data.........//

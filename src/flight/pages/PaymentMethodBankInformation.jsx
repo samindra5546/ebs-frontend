@@ -36,7 +36,7 @@ const PaymentMethodBankInformation = () => {
 
   //getting payment Method Type data
   const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
+    '/api/CommonDropdown/DropdownForPaymentMethods'
   ]);
 
   // Add Mutation
