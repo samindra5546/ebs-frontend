@@ -75,8 +75,8 @@ const Company = () => {
   );
 
   //company create schema
-  const company_schema = yup
-    .object({
+  const company_schema = yup.object()
+    .shape({
       name: yup
         .string()
         .trim()

@@ -72,7 +72,8 @@ const SpecialOffers = () => {
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
   let serviceCodesData = serviceCodes?.map((item = {}) => `${item?.id}`);
   const specialoffers_create_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

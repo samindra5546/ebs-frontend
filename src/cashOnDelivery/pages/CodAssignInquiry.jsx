@@ -30,7 +30,8 @@ const CodAssignInquiry = () => {
 
   //#region Assign User to COD Forms
   const codAssignSchema = yup
-    .object({
+    .object()
+    .shape({
       assignedUserId: yup.string().required('Please enter assigned user'),
       deliveryAddress: yup
         .string()

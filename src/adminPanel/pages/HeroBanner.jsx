@@ -77,7 +77,8 @@ const HeroBanner = () => {
 
   //hero banner create schema
   const heroBannerSchema = yup
-    .object({
+    .object()
+    .shape({
       headerText: yup
         .string()
         .trim()
@@ -135,7 +136,8 @@ const HeroBanner = () => {
 
   //hero banner update schema
   const heroBannerUpdateSchema = yup
-    .object({
+    .object()
+    .shape({
       headerText: yup.string().required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       image: yup.lazy((value) => {

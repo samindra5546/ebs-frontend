@@ -21,7 +21,7 @@ export default function GreetingsAirportAssigneeMapping() {
   const { page, size, searchParam } = useUrlPagination();
 
   // schema
-  const airportAssigneeMapSchema = yup.object({
+  const airportAssigneeMapSchema = yup.object().shape({
     airportCode: yup.string().required('Airport is required'),
     assigneeId: yup
       .number()

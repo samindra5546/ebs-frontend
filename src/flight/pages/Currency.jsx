@@ -67,7 +67,8 @@ const Currency = () => {
 
   // Currency validation schema
   const currencySchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .required('Name is required')

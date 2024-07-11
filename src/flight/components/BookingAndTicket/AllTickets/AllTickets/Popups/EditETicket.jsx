@@ -27,7 +27,7 @@ const EditETicket = ({
     cacheTime: 0
   });
 
-  const passengerInfoValidationScheme = yup.object({
+  const passengerInfoValidationScheme = yup.object().shape({
     passengerInfo: yup.array().of(
       yup.object().shape({
         bookingPassengerId: yup.string().notRequired(),

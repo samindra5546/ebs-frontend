@@ -43,7 +43,8 @@ const CodInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       flightType: yup
         .number()
         .typeError('Flight type is required')
@@ -81,7 +82,8 @@ const CodInquiryRequestResponse = () => {
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       cashOnDeliveryInquiryResponses: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')

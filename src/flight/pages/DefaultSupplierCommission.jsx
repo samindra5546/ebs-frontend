@@ -73,7 +73,8 @@ const DefaultSupplierCommission = () => {
   let typeData = comissionType?.map((item = {}) => `${item?.id}`);
 
   const supplierSchema = yup
-    .object({
+    .object()
+    .shape({
       supplierId: yup
         .number()
         .typeError('Please select supplier')

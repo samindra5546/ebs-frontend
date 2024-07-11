@@ -31,7 +31,7 @@ const PaymentReceivedDetails = ({
   ]);
 
   // schema
-  const schema = yup.object({
+  const schema = yup.object().shape({
     paymentMethodId: yup
       .number()
       .typeError('The field cannot be left blank.')

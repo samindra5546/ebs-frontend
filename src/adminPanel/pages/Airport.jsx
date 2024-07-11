@@ -21,7 +21,8 @@ const Airport = () => {
 
   //airport create schema
   const airport_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .required('Airport Name is required')

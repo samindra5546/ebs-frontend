@@ -69,7 +69,8 @@ const Country = () => {
 
   // Country validation schema
   const countrySchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .required('Country Name is required')

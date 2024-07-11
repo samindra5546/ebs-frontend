@@ -46,7 +46,8 @@ const GroupFareInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       originAirportCode: yup
         .string()
         .required('From airport is required')
@@ -90,7 +91,8 @@ const GroupFareInquiryRequestResponse = () => {
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Inquiry Status is required')
             .required('Inquiry Status is required')

@@ -27,7 +27,8 @@ const RedisCashClear = () => {
 
   // schema
   const redis_schema = yup
-    .object({
+    .object()
+    .shape({
       key: yup
         .string()
         .transform((obj) => obj?.value)

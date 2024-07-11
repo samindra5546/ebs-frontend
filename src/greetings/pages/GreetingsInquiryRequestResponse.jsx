@@ -44,9 +44,11 @@ const GreetingsInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       inquiryRegistration: yup
-        .object({
+        .object()
+        .shape({
           numberOfTravelers: yup
             .number('Number of travellers is required')
             .typeError('Number of travellers must be a number')
@@ -63,7 +65,8 @@ const GreetingsInquiryRequestResponse = () => {
         })
         .required(),
       inquiryResponse: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')

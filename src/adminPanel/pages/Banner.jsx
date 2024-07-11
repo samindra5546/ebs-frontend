@@ -61,7 +61,7 @@ const Banner = () => {
     });
 
   //validation schema
-  const bannerCreateSchema = yup.object({
+  const bannerCreateSchema = yup.object().shape({
     name: yup
       .string()
       .matches(
@@ -100,8 +100,7 @@ const Banner = () => {
     //   }
     // })
   });
-
-  const bannerUpdateSchema = yup.object({
+  const bannerUpdateSchema = yup.object().shape({
     name: yup
       .string()
       .matches(

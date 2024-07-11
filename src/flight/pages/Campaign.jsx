@@ -10,7 +10,8 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 
 //Airline create schema
 const campaign_schema = yup
-  .object({
+  .object()
+  .shape({
     name: yup.string().trim().required('Name is required'),
     isActive: yup.boolean().required('Status is required'),
     order: yup.string().trim().required('Order is required'),

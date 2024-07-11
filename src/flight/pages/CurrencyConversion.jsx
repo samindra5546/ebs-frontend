@@ -45,7 +45,8 @@ const CurrencyConversion = () => {
   let currenciesData = currencies?.map((item = {}) => `${item?.id}`);
 
   const currencyConvSchema = yup
-    .object({
+    .object()
+    .shape({
       rate: yup
         .string()
         .test('greater then 0', 'Enter number greater then 0', (value) => {

@@ -89,7 +89,8 @@ const HolidayPackages = () => {
   let platformTypeData = platformTypes?.map((item = {}) => `${item?.id}`);
 
   const holiday_packages_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

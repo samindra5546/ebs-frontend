@@ -18,7 +18,8 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 // supplier type validation schema
 const supplierTypeSchema = yup
-  .object({
+  .object()
+  .shape({
     name: yup
       .string()
       .trim()

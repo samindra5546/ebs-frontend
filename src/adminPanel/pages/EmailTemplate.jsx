@@ -29,7 +29,8 @@ const EmailTemplate = () => {
 
   // validation schema
   const validationSchema = yup
-    .object({
+    .object()
+    .shape({
       notificationAreaId: yup
         .string()
         .min(1, 'Notification area is required')

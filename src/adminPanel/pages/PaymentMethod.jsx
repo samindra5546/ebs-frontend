@@ -53,7 +53,8 @@ const PaymentMethod = () => {
   //payment method create schema
 
   const paymentMethodCreateSchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()
@@ -97,7 +98,8 @@ const PaymentMethod = () => {
     .required();
 
   const paymentMethodUpdateSchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

@@ -58,7 +58,7 @@ const ToBeRefund = () => {
     });
   };
 
-  const toBeRefundSearchSchema = yup.object({
+  const toBeRefundSearchSchema = yup.object().shape({
     fromDate: yup
       .string()
       .required('From date is required')

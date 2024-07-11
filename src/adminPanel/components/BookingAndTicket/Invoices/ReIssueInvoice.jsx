@@ -8,7 +8,8 @@ import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 
 const reissueInvoiceSchema = yup
-  .object({
+  .object()
+  .shape({
     adjustmentPrice: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))

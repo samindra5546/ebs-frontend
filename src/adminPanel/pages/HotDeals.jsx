@@ -69,7 +69,8 @@ const HotDeals = () => {
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
   let serviceCodesData = serviceCodes?.map((item = {}) => `${item?.id}`);
   const hotdeals_create_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()
@@ -117,7 +118,8 @@ const HotDeals = () => {
     .required();
 
   const hotdeals_update_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

@@ -15,7 +15,7 @@ export default function PushNotificationPermission() {
   const [roleId, setRoleId] = useState('');
   const [pushNotificationTypeId, setPushNotificationTypeId] = useState('');
 
-  const notificationPermissionSchema = yup.object({
+  const notificationPermissionSchema = yup.object().shape({
     permissionList: yup.array().of(
       yup.object().shape({
         pushNotificationPermissionId: yup.number().notRequired(),

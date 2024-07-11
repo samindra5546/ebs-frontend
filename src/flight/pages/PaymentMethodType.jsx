@@ -37,7 +37,8 @@ const PaymentMethodType = () => {
 
   //payment method type create schema
   const payment_method_schema = yup
-    .object({
+    .object()
+    .shape({
       paymentMethodType: yup
         .string()
         .required('Payment method type is required')

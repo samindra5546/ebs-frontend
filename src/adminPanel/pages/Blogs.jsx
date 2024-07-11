@@ -58,7 +58,8 @@ const Blogs = () => {
   );
 
   const schema = yup
-    .object({
+    .object()
+    .shape({
       headerName: yup
         .string()
         .trim()

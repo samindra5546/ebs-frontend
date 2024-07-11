@@ -16,7 +16,8 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 //Airline create schema
 const airline_schema = yup
-  .object({
+  .object()
+  .shape({
     name: yup
       .string()
       .required('Airline Name is required')

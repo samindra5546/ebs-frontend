@@ -89,7 +89,8 @@ const Branch = () => {
 
   //branch create validation schema
   const branch_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

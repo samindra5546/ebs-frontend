@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 function getCheapestFlightsFormSchema() {
-  return yup.object({
+  return yup.object().shape({
     tripTypeId: yup
       .number()
       .typeError('Trip type is required')
