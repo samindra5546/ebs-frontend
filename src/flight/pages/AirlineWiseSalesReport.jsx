@@ -31,7 +31,7 @@ const AirlineWiseSalesReport = () => {
 
   //.........getting airlines Type data.........//
   const { data: { data: airlinesData = [] } = {} } = useQuery([
-    '/api/Airline/DropdownForAirlines'
+    '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
   //.........getting data low to high Type data.........//
