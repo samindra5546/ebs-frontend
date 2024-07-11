@@ -55,7 +55,7 @@ function SecondColumn({ data }) {
       {(data?.duration || data?.travellerCount) && (
         <div className="mt-3">
           <div className="row gap-3">
-            <div className="col-3">
+            <div className="col-4">
               {data?.duration && (
                 <p className="my-0 invoice-fw-medium">Duration</p>
               )}
