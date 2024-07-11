@@ -4,7 +4,6 @@ import { Tab, Tabs } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../flight/helpers/flightAPI';
 import flightQueryClient from '../../flight/helpers/flightQueryClient';
 import greetingsQueryClient from '../../greetings/helpers/greetingsQueryClient';
 import groupFareQueryClient from '../../groupFare/helpers/groupFareQueryClient';
@@ -17,6 +16,7 @@ import B2CUserHistoryGreetingsBookingListTable from '../components/AdminPanel/B2
 import B2CUserHistoryGroupFareBookingListTable from '../components/AdminPanel/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
 import B2CUserHistoryTourBookingListTable from '../components/AdminPanel/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
 import B2CUserHistoryVisaBookingListTable from '../components/AdminPanel/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 export default function B2CUserHistory() {
   //#region defination
@@ -68,7 +68,7 @@ export default function B2CUserHistory() {
   } = useQuery({
     queryKey: ['b2cUserDetailsData'],
     queryFn: () =>
-      flightAPI(`/api/B2CUser/GetB2CUserInformationById?UserId=${userId}`),
+      adminPanelAPI(`/api/B2CUser/GetB2CUserInformationById?UserId=${userId}`),
     enabled: !!userId
   });
   //#endregion
