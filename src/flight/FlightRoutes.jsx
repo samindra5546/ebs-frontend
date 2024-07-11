@@ -69,7 +69,6 @@ const DefaultSupplierCommission = lazy(
 
 const Campaign = lazy(() => import('./pages/Campaign.jsx'));
 
-const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Currency = lazy(() => import('./pages/Currency.jsx'));
 
 const CheapestFlight = lazy(() => import('./pages/CheapestFlight.jsx'));
@@ -284,10 +283,6 @@ const FlightRoutes = [
   {
     path: 'dynamic-discount',
     element: <DynamicDiscount />
-  },
-  {
-    path: 'promotional-banner',
-    element: <PromotionalBanner />
   }
 ];
 
