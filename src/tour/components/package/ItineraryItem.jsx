@@ -111,7 +111,7 @@ const ItineraryItem = ({
           label="Itinerary Description"
           isMultiline
           position="2"
-          conditions={{ rows: 2 }}
+          conditions={{ rows: 4 }}
         />
       </div>
       <div className="mt-4 relative">

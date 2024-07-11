@@ -80,11 +80,11 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
           <table className="mt-3">
             <tbody>
               <tr>
-                <td className="fw-bold">Booking ID</td>
+                <td className="font-w600">Booking ID</td>
                 <td className="ps-3">{bookingCode || 'N/A'}</td>
               </tr>
               <tr>
-                <td className="fw-bold">Date</td>
+                <td className="font-w600">Date</td>
                 <td className="ps-3">
                   {prettyDateTime(bookingDate, true, true)}
                 </td>
@@ -97,7 +97,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
           <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
             www.firsttrip.com
           </a>
-          <h3 className="fw-bold text-accent">Group Fare Request</h3>
+          <h3 className="font-w600 text-accent">Group Fare Request</h3>
         </div>
       </div>
 

@@ -11,7 +11,9 @@ export const UpdateOperationForm = ({
   handleSubmit,
   onSubmit,
   control,
-  disabledArr = []
+  disabledArr = [],
+  btn = 'Update',
+  loadingState = false
 }) => {
   const serviceDropDown = [
     {
@@ -92,8 +94,11 @@ export const UpdateOperationForm = ({
         </div>
 
         <div className="d-flex justify-content-end">
-          <button type="submit" className="btn btn-primary" disabled={false}>
-            Update
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loadingState}>
+            {btn}
           </button>
         </div>
       </form>
@@ -105,7 +110,9 @@ export const UpdateVoucherTypeForm = ({
   handleSubmit,
   onSubmit,
   control,
-  disabledArr = []
+  disabledArr = [],
+  btn = 'Update',
+  loadingState = false
 }) => {
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
   const OperationOptions =
@@ -168,8 +175,11 @@ export const UpdateVoucherTypeForm = ({
         </div>
 
         <div className="d-flex justify-content-end">
-          <button type="submit" className="btn btn-primary" disabled={false}>
-            Update
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loadingState}>
+            {btn}
           </button>
         </div>
       </form>
@@ -182,7 +192,9 @@ export const UpdateVoucherTypeParticularForm = ({
   onSubmit,
   control,
   watch,
-  disabledArr = []
+  disabledArr = [],
+  btn = 'Update',
+  loadingState = false
 }) => {
   //operations
   const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
@@ -306,8 +318,11 @@ export const UpdateVoucherTypeParticularForm = ({
         </div>
 
         <div className="d-flex justify-content-end">
-          <button type="submit" className="btn btn-primary" disabled={false}>
-            Update
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loadingState}>
+            {btn}
           </button>
         </div>
       </form>
@@ -320,7 +335,8 @@ export const UpdateCOAParticularForm = ({
   onSubmit,
   control,
   setValue,
-  disabledArr = []
+  btn = 'Update',
+  loadingState = false
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [activeCategory, setActiveCategory] = useState('');
@@ -509,8 +525,11 @@ export const UpdateCOAParticularForm = ({
         />
 
         <div className="d-flex justify-content-end">
-          <button type="submit" className="btn btn-primary" disabled={false}>
-            Update
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loadingState}>
+            {btn}
           </button>
         </div>
       </form>

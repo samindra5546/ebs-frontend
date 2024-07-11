@@ -475,9 +475,9 @@ const StepFour = ({
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomInput
-                  label="Cancellation"
+                  label="Cancellation Disclamer"
                   defaultValue={formData?.cancellationText}
-                  placeholder="Write Cancellation"
+                  placeholder="Write Cancellation Disclaimer"
                   control={control}
                   name="cancellationText"
                   isMultiline

@@ -22,15 +22,15 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <table className="mt-3">
               <tbody>
                 <tr>
-                  <td className="fw-bold">Booking ID</td>
+                  <td className="font-w600">Booking ID</td>
                   <td className="ps-3">{ticketData?.bookingId || 'N/A'}</td>
                 </tr>
                 <tr>
-                  <td className="fw-bold">Document ID</td>
+                  <td className="font-w600">Document ID</td>
                   <td className="ps-3">{ticketData?.documentId || 'N/A'}</td>
                 </tr>
                 <tr>
-                  <td className="fw-bold">Date</td>
+                  <td className="font-w600">Date</td>
                   <td className="ps-3">
                     {invoiceDateFormatter(ticketData?.bookingDate)}
                   </td>
@@ -42,8 +42,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
               www.firsttrip.com
             </a>
+
             <div className="airline-pnr-container d-flex align-items-end">
-              <h6 className="fw-bold">PNR</h6>
+              <h6 className="fw-normal mb-1">PNR</h6>
               <Barcode
                 value={ticketData?.pnr ?? 'N/A'}
                 height={35}
@@ -52,7 +53,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
                 fontOptions="bold"
               />
             </div>
-            <h3 className="fw-bold text-accent">Flights</h3>
+            <h3 className="font-w600 text-accent">Flights</h3>
           </div>
         </div>
         {/* Passenger Info */}

@@ -27,11 +27,13 @@ const NoticeForTravellers = () => {
   return (
     <div className="break-avoid">
       <div className="break-avoid mt-4">
-        <h4 className="text-accent fw-bold">Important Notice For Travellers</h4>
+        <h4 className="text-accent font-w600">
+          Important Notice For Travellers
+        </h4>
       </div>
       {noticeData.map((notice, index) => (
         <div key={notice?.header + index} className="mb-2">
-          <p className="fw-bold lh-base">{notice?.header}</p>
+          <p className="font-w600 lh-base">{notice?.header}</p>
           <p className="lh-base">{notice?.content}</p>
         </div>
       ))}
