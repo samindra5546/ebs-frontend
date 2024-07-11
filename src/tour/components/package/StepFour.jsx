@@ -312,7 +312,7 @@ const StepFour = ({
     //     reqFormData.append('childPolicyIds', item?.value)
     //   );
     // } else {
-      reqFormData.append('childPolicyIds', stepFour.childPolicyIds);
+    reqFormData.append('childPolicyIds', stepFour.childPolicyIds);
     // }
 
     if (!reqFormData.has('files')) {
@@ -466,6 +466,7 @@ const StepFour = ({
                     name="childPolicyIds"
                     label="Child Policy"
                     options={childPolicyData}
+                    isClearable
                     // isMultiSelect
                   />
                 </div>
