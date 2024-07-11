@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import { AiOutlineCloseCircle } from 'react-icons/ai';
 
 /**
  * CustomClearableInput Component - A clerable input component using React Hook Form's Controller.
@@ -40,25 +41,8 @@ const CustomClearableInput = ({
           control={control}
           render={({ field }) => (
             <div className="position-relative">
-              {field.value && (
-                <div
-                  role="button"
-                  className="position-absolute bg-white d-flex justify-content-center align-items-center rounded-1 border border-dark"
-                  style={{
-                    top: '50%',
-                    right: '1rem',
-                    transform: 'translateY(-50%)',
-                    width: '1rem',
-                    height: '1rem'
-                  }}
-                  onClick={() =>
-                    typeof handleClear === 'function' && handleClear()
-                  }>
-                  <i className="fa-solid fa-xmark text-dark"></i>
-                </div>
-              )}
-
               <input
+                type="text"
                 {...field}
                 id={name}
                 onKeyUp={(e) =>
@@ -70,6 +54,13 @@ const CustomClearableInput = ({
                 placeholder={placeholder}
                 className="form-control pe-5"
               />
+
+              {field.value && (
+                <AiOutlineCloseCircle
+                  className="search-close"
+                  onClick={() => handleClear()}
+                />
+              )}
             </div>
           )}
         />
@@ -88,4 +79,3 @@ CustomClearableInput.propTypes = {
   handleClear      : PropTypes.func,
   handleSubmit     : PropTypes.func
 };
-
