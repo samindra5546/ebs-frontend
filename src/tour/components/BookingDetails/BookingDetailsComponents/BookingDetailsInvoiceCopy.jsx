@@ -34,18 +34,26 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
           }}
         />
         <PaymentHistory data={data?.paymentHistoryList} />
-        <DetailsSection
-          title="Refund Policy"
-          data={data?.policies?.refundPolicy}
-        />
-        <DetailsSection
-          title="Child Policy"
-          data={data?.policies?.childPolicy}
-        />
-        <DetailsSection
-          title="Other Policy"
-          data={data?.policies?.otherPolicy}
-        />
+        {data?.policies?.refundPolicy && (
+          <DetailsSection
+            title="Refund Policy"
+            data={data?.policies?.refundPolicy}
+          />
+        )}
+
+        {data?.policies?.childPolicy && (
+          <DetailsSection
+            title="Child Policy"
+            data={data?.policies?.childPolicy}
+          />
+        )}
+        {data?.policies?.otherPolicy && (
+          <DetailsSection
+            title="Other Policy"
+            data={data?.policies?.otherPolicy}
+          />
+        )}
+
         <Notice data={data} />
       </div>
     </div>
