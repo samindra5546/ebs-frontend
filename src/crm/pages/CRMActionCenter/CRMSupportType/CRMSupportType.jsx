@@ -21,7 +21,8 @@ const CRMSupportType = () => {
 
   //#region Support Type Forms
   const supportTypeSchema = yup
-    .object({
+    .object()
+    .shape({
       name: yup.string().required('Support Type name is required')
     })
     .required();
