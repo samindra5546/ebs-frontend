@@ -29,11 +29,11 @@ export const DetailsCard = ({
         {/* Card body section */}
         <div className="border border-2 border-light rounded-3 bg-white mt-1">
           <div className="row">
-            {/* <div className="border-right-dashed" style={{ width: '25.2%' }}>
+            <div className="border-right-dashed" style={{ width: '25.2%' }}>
               <div className="invoice-card-column-wrapper">
                 {firstColumnContent}
               </div>
-            </div> */}
+            </div>
             <div className="col">
               <div className="invoice-card-column-wrapper">
                 {secondColumnContent}
