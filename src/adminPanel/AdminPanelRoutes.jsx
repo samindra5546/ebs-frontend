@@ -44,6 +44,7 @@ const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
 const Overview = lazy(() => import('./pages/Overview.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
+const Banner = lazy(() => import('./pages/Banner.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
 //#endregion
 
@@ -171,6 +172,10 @@ const AdminPanelRoutes = [
   {
     path: 'promotional-banner',
     element: <PromotionalBanner />
+  },
+  {
+    path: 'banner',
+    element: <Banner />
   },
   {
     path: 'refund-details',

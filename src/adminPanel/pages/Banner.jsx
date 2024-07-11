@@ -8,13 +8,13 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import ImageDropzone from '../../flight/components/Common/ImageDropzone';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { scrollToForm } from '../../utilities/helperUtils';
-import ImageDropzone from '../components/Common/ImageDropzone';
-import BannerTable from '../components/Flight/Banner/BannerTable';
-import PageTitle from '../components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../helpers/utilities';
-import useFlightCreate from '../hooks/useFlightCreate';
-import useFlightUpdate from '../hooks/useFlightUpdate';
+import BannerTable from '../components/AdminPanel/Banner/BannerTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Banner = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -39,7 +39,7 @@ const Banner = () => {
 
   //POST Add Banner
   const { isLoading: addBannerLoading, mutate: addBannerMutate } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/Banner/Add',
       isMultiPart: true,
       onSuccess: () => {
@@ -50,7 +50,7 @@ const Banner = () => {
 
   //PUT Mutation
   const { isLoading: bannerUpdateLoading, mutate: bannerUpdateMutate } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/Banner/Update',
       isMultiPart: true,
       onSuccess: () => {
@@ -71,10 +71,13 @@ const Banner = () => {
       .required('This field is required'),
     resourcePath: yup
       .string()
-      .required('Blog resource Path required')
-      .max(2000, 'Blog Resource Path should be less than 2000 characters'),
-    // image: yup.lazy((value) => {
-    //   if (typeof value === 'object') {
+      .max(2000, 'Blog Resource Path should be less than 2000 characters')
+      .notRequired(),
+    externalLink: yup
+      .string()
+      .url('Please input valid url')
+      .max(2000, 'External Link should be less than 2000 characters')
+      .notRequired(),
     image: yup
       .mixed()
       .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -97,6 +100,7 @@ const Banner = () => {
     //   }
     // })
   });
+
   const bannerUpdateSchema = yup.object({
     name: yup
       .string()

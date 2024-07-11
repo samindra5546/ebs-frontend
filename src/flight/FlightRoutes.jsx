@@ -53,7 +53,6 @@ const DynamicMarkup = lazy(() => import('./pages/DynamicMarkup.jsx'));
 const PaymentMethodCardInformation = lazy(
   () => import('./pages/PaymentMethodCardInformation.jsx')
 );
-const Banner = lazy(() => import('./pages/Banner.jsx'));
 const SpecialCoupon = lazy(() => import('./pages/SpecialCoupon.jsx'));
 const Coupon = lazy(() => import('./pages/Coupon.jsx'));
 const CurrencyConversion = lazy(() => import('./pages/CurrencyConversion.jsx'));
@@ -131,10 +130,6 @@ const FlightRoutes = [
   {
     path: 'currency-conversion',
     element: <CurrencyConversion />
-  },
-  {
-    path: 'banner',
-    element: <Banner />
   },
   {
     path: 'special-coupon',

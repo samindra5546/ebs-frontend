@@ -6,11 +6,11 @@ import {
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import TableEmptyMessage from '../../../../flight/components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
+import useAdminPanelDelete from '../../../hooks/useAdminPanelDelete';
 import BannerDraggableItem from './BannerDraggableItem';
 
 const BannerTable = ({
@@ -25,7 +25,7 @@ const BannerTable = ({
   const [bannerId, setBannerId] = useState('');
   // Delete mutation
   const { mutate: bannerDeleteMutation, isLoading: bannerDeleteLoading } =
-    useFlightDelete({
+    useAdminPanelDelete({
       endpoint: '/api/Banner/Delete',
       enabled: !!bannerId,
       onSuccess: (response) => {
@@ -48,7 +48,7 @@ const BannerTable = ({
 
   // POST Request
   const { mutate: reorderMutation, isLoading: reorderLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/Banner/Reorder',
       onSuccess: () => {
         refetch();
@@ -122,10 +122,10 @@ const BannerTable = ({
               <SortableContext
                 items={data?.data ?? []}
                 strategy={verticalListSortingStrategy}>
-                {data?.data?.map((bannerItem = {}, i) => (
+                {data?.data?.map((bannerItem = {}, idx) => (
                   <BannerDraggableItem
-                    i={i}
-                    key={i}
+                    index={idx}
+                    key={idx}
                     bannerItem={bannerItem}
                     bannerUpdateHandler={setId}
                     bannerDeleteHandler={bannerDeleteHandler}
