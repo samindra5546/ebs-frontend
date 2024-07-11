@@ -57,8 +57,8 @@ const BookingInfoUpdateForm = ({
         .matches(/^\d+$/, 'The total selling price must contain only digits')
         .test(
           'len',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => value.length <= 16
+          'Total supplier cost cannot be more than 14 digits',
+          (value) => value.length <= 14
         )
         .test(
           'minValue',
@@ -76,8 +76,8 @@ const BookingInfoUpdateForm = ({
         .matches(/^\d+$/, 'The total selling price must contain only digits')
         .test(
           'len',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => value.length <= 16
+          'Total Selling Price cannot be more than 14 digits',
+          (value) => value.length <= 14
         )
         .test(
           'minValue',
@@ -95,18 +95,18 @@ const BookingInfoUpdateForm = ({
         .matches(/^\d+$/, 'The total selling price must contain only digits')
         .test(
           'len',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => value.length <= 16
+          'Total discount cannot be more than 14 digits',
+          (value) => value.length <= 14
         )
         .test(
           'is-profitable',
           'Discount must be less than profit',
           function (value, { parent, createError }) {
             const profit =
-              BigInt(parent?.totalSellingPrice || 0) -
-              BigInt(parent?.totalSupplierCost || 0);
+              Number(parent?.totalSellingPrice || 0) -
+              Number(parent?.totalSupplierCost || 0);
 
-            if (BigInt(value || 0) > profit) {
+            if (Number(value || 0) > profit) {
               return createError({
                 path: 'totalDiscount',
                 message: `Discount must be less than or equal to ${profit?.toString()}`
