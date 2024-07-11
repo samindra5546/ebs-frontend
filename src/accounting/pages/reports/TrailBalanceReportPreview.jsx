@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 // import { useLocation } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -534,6 +534,13 @@ const TrailBalanceReportPreview = ({ params }) => {
     }
   };
 
+  const printPDFprint = (content) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+    // .download(`${fileName + Date.now()}.pdf`);
+  };
+
   const printPDF = (content, fileName) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
 
@@ -673,6 +680,17 @@ const TrailBalanceReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded ">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDFprint(docDef, 'Trial Balance Report')
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || trialBalanceDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
