@@ -223,34 +223,34 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: ''
         },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: (
-        //     <p className="my-0 ps-3 text-start text-dark">
-        //       {data?.travellerCount}
-        //     </p>
-        //   ),
-        //   amount: ''
-        // },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: (
-        //     <p className="my-0 ps-3 text-start text-dark">{data?.duration}</p>
-        //   ),
-        //   amount: ''
-        // },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: (
-        //     <p className="my-0 ps-3 text-start text-dark">
-        //       Flight {data?.withFlight ? '' : 'Not'} Included
-        //     </p>
-        //   ),
-        //   amount: ''
-        // },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 text-start text-dark">
+              {data?.travellerCount}
+            </p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 text-start text-dark">{data?.duration}</p>
+          ),
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 text-start text-dark">
+              Flight {data?.withFlight ? '' : 'Not'} Included
+            </p>
+          ),
+          amount: ''
+        },
         {
           productServices: '',
           secondColumn: '',
