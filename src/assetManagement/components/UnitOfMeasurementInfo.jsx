@@ -44,9 +44,9 @@ const UnitOfMeasurementInfo = () => {
   const navigate = useNavigate();
 
   const headings = [
-    { label: 'Unit Of Measurement Name', className: '', key: 'name' },
+    { label: 'Name', className: '', key: 'name' },
     {
-      label: 'Unit Of Measurement Description',
+      label: 'Description',
       className: '',
       key: 'description'
     },

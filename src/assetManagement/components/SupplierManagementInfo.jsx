@@ -45,9 +45,9 @@ const SupplierManagementInfo = () => {
   const navigate = useNavigate();
 
   const headings = [
-    { label: 'Supplier Name', className: '', key: 'name' },
+    { label: 'Name', className: '', key: 'name' },
     {
-      label: 'Supplier Description',
+      label: 'Description',
       className: '',
       key: 'description'
     },

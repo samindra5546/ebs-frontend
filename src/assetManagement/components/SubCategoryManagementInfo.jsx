@@ -47,9 +47,9 @@ const SubCategoryManagementInfo = () => {
 
   const headings = [
     { label: 'Category Id', className: '', key: 'categoryId' },
-    { label: 'Sub Category Name', className: '', key: 'name' },
+    { label: 'Name', className: '', key: 'name' },
     {
-      label: 'Sub Category Description',
+      label: 'Description',
       className: '',
       key: 'description'
     },
