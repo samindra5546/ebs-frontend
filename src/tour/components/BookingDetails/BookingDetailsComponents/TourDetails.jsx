@@ -29,7 +29,7 @@ function FirstColumn({ data }) {
 
       <div className="mt-3">
         <p className="my-0 invoice-fw-medium text-nowrap">Flight Info</p>
-        <p className="my-0 invoice-font-sm">
+        <p className="my-0 invoice-font-sm text-nowrap">
           Flight {data?.withFlight ? '' : 'Not'} Included
         </p>
       </div>
