@@ -7,6 +7,7 @@ export const Notice = ({ data }) => {
       title="Important Notice For Travellers"
       data={data?.tourNotice} // tourNotice is a static data. It will always come in the response
       contentIndent
+      spaceBetween
     />
   );
 };
