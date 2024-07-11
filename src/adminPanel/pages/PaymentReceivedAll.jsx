@@ -5,10 +5,10 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { downloadExcelCsvFile } from '../../flight/helpers/downloadExelCsvFile';
 import PaymentAdvanceFilter from '../components/AdminPanel/PaymentReceivedAll/PaymentAdvanceFilter';
 import PaymentEmailModal from '../components/AdminPanel/PaymentReceivedAll/PaymentEmailModal';
 import PaymentReceivedAllTable from '../components/AdminPanel/PaymentReceivedAll/PaymentReceivedAllTable';
+import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 
 const PaymentReceivedAll = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -134,7 +134,7 @@ const PaymentReceivedAll = () => {
       )
     };
 
-    downloadExcelCsvFile({
+    adminDownloadExelCsvFilePost({
       payload: {
         ...finalObject,
         type: downloadType

@@ -11,7 +11,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
-import { adminDownloadExelCsvFile } from '../helpers/adminDownloadExelCsvFile';
+import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 export default function B2CUserList() {
@@ -206,7 +206,7 @@ export default function B2CUserList() {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    adminDownloadExelCsvFile({
+    adminDownloadExelCsvFilePost({
       payload: { ...resultObject, type: downloadType },
       apiEndoint: '/api/Report/GetB2CUserListReportNExport',
       fileName: 'B2CUserReport',

@@ -2,7 +2,7 @@ import FileSaver from 'file-saver';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import adminPanelAPI from './adminPanelAPI';
 
-export const adminDownloadExelCsvFile = async ({
+export const adminDownloadExelCsvFilePost = async ({
   payload,
   apiEndoint,
   type,
@@ -27,7 +27,8 @@ export const adminDownloadExelCsvFile = async ({
     });
   }
 };
-export const downloadExcelCsvFileGet = async ({
+
+export const adminDownloadExcelCsvFileGet = async ({
   apiEndoint,
   type,
   fileName
