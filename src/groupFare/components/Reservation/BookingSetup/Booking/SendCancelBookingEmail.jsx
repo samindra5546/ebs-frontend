@@ -21,7 +21,8 @@ const SendCancelBookingEmail = ({
 
   // validation schema
   const validationSchema = yup
-    .object({
+    .object()
+    .shape({
       to: yup.array().min(1, 'Select at least one option'),
       cc: yup.array().notRequired(),
       subject: yup.string().trim().required('Subject is required'),

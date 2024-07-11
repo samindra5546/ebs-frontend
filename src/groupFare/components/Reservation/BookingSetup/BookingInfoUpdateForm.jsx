@@ -22,7 +22,8 @@ const BookingInfoUpdateForm = ({
   bookingInfoRefetch = () => {}
 }) => {
   const bookingInfoUpdateSchema = yup
-    .object({
+    .object()
+    .shape({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
       email: validateEmail().required('The field cannot be left blank.'),
@@ -161,7 +162,7 @@ const BookingInfoUpdateForm = ({
       bookingPassengers: yup
         .array()
         .of(
-          yup.object({
+          yup.object().shape({
             passengerName: yup
               .string()
               .required('The field cannot be left blank.'),
@@ -177,7 +178,7 @@ const BookingInfoUpdateForm = ({
       bookingClassDetails: yup
         .array()
         .of(
-          yup.object({
+          yup.object().shape({
             cabinClassId: yup
               .number('The field cannot be left blank.')
               .typeError('The field cannot be left blank.')

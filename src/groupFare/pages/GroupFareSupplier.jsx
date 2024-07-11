@@ -28,7 +28,8 @@ const GroupFareSupplier = () => {
 
   //#region Group Fare Supplier Forms
   const supplierSchema = yup
-    .object({
+    .object()
+    .shape({
       commonSupplierId: yup
         .number('Common Supplier is required')
         .required('Common Supplier is required')
