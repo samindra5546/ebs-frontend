@@ -22,9 +22,13 @@ const CustomerDetails = ({ data = {} }) => {
           {
             customerName: data?.customerName,
             // userId: data?.userId,
-            customerEmail: data?.customerEmail,
+            customerEmail: (
+              <span className="text-nowrap">{data?.customerEmail}</span>
+            ),
             customerMobile: data?.customerMobile,
-            invoiceAddress: data?.invoiceAddress
+            invoiceAddress: (
+              <div style={{ textAlign: 'left' }}>{data?.invoiceAddress}</div>
+            )
           }
         ]}
         theme="regular"

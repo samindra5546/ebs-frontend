@@ -21,7 +21,9 @@ export const VisaCustomerDetails = ({ data }) => {
           {
             customerName: data?.customerName,
             // customerId: data?.customerId,
-            contactEmail: data?.contactEmail,
+            contactEmail: (
+              <span className="text-nowrap">{data?.contactEmail}</span>
+            ),
             contactNumber: data?.contactNumber
           }
         ]}
