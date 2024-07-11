@@ -40,7 +40,7 @@ export const OrderDetails = ({ data }) => {
           title="Order Details"
           columns={columns}
           data={orderHistoryData}
-          // hasBackgroundImage
+          hasBackgroundImage
           theme="compressed"
         />
       )}
@@ -66,7 +66,7 @@ function generateOrderHistory(data, isRefund) {
         {
           productServices: (
             <div className="invoice-font-normal invoice-fw-medium text-dark px-3">
-              Tour Package
+              Holiday Package
             </div>
           ),
           secondColumn: '',
@@ -155,7 +155,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: (
             <span className="d-block ps-5 text-start">
-              {data?.refundSummary?.paymentMode}
+              {data?.refundSummary?.paymentMode || 'N/A'}
             </span>
           ),
           orderSummary: (
@@ -196,12 +196,12 @@ function generateOrderHistory(data, isRefund) {
         {
           productServices: (
             <div className="invoice-font-normal invoice-fw-medium text-dark px-3">
-              Tour Package
+              Holiday Package
             </div>
           ),
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark invoice-order-details-title">
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-break text-dark invoice-order-details-title">
               {data?.packageName}
             </p>
           ),
@@ -213,44 +213,44 @@ function generateOrderHistory(data, isRefund) {
             </p>
           )
         },
-        {
-          productServices: '',
-          secondColumn: '',
-          orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">
-              {data?.tourCity}, {data?.tourCountry}
-            </p>
-          ),
-          amount: ''
-        },
-        {
-          productServices: '',
-          secondColumn: '',
-          orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">
-              {data?.travellerCount}
-            </p>
-          ),
-          amount: ''
-        },
-        {
-          productServices: '',
-          secondColumn: '',
-          orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">{data?.duration}</p>
-          ),
-          amount: ''
-        },
-        {
-          productServices: '',
-          secondColumn: '',
-          orderSummary: (
-            <p className="my-0 ps-3 text-start text-dark">
-              Flight {data?.withFlight ? '' : 'Not'} Included
-            </p>
-          ),
-          amount: ''
-        },
+        // {
+        //   productServices: '',
+        //   secondColumn: '',
+        //   orderSummary: (
+        //     <p className="my-0 ps-3 text-start text-dark">
+        //       {data?.tourCity}, {data?.tourCountry}
+        //     </p>
+        //   ),
+        //   amount: ''
+        // },
+        // {
+        //   productServices: '',
+        //   secondColumn: '',
+        //   orderSummary: (
+        //     <p className="my-0 ps-3 text-start text-dark">
+        //       {data?.travellerCount}
+        //     </p>
+        //   ),
+        //   amount: ''
+        // },
+        // {
+        //   productServices: '',
+        //   secondColumn: '',
+        //   orderSummary: (
+        //     <p className="my-0 ps-3 text-start text-dark">{data?.duration}</p>
+        //   ),
+        //   amount: ''
+        // },
+        // {
+        //   productServices: '',
+        //   secondColumn: '',
+        //   orderSummary: (
+        //     <p className="my-0 ps-3 text-start text-dark">
+        //       Flight {data?.withFlight ? '' : 'Not'} Included
+        //     </p>
+        //   ),
+        //   amount: ''
+        // },
         {
           productServices: '',
           secondColumn: '',
@@ -297,16 +297,14 @@ function generateOrderHistory(data, isRefund) {
               Form of Payment
             </div>
           ),
-          secondColumn: Array.isArray(data?.paymentHistoryList) ? (
-            data?.paymentHistoryList.length > 0 ? (
-              <span className="d-block ps-5 text-start">
-                {data?.paymentHistoryList.at(-1)?.paymentMode}
-              </span>
-            ) : (
-              ''
-            )
-          ) : (
-            ''
+          secondColumn: (
+            <span className="d-block ps-5 text-start">
+              {Array.isArray(data?.paymentHistoryList)
+                ? data?.paymentHistoryList.length > 0
+                  ? data?.paymentHistoryList.at(-1)?.paymentMode
+                  : 'N/A'
+                : 'N/A'}
+            </span>
           ),
           orderSummary: (
             <p

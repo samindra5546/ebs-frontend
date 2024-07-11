@@ -3,12 +3,12 @@ import { DetailsSection } from '../../../../tour/components/BookingDetails/Booki
 
 export const VisaNotice = ({ data }) => {
   return (
-    data?.termsAndCondition && (
-      <DetailsSection
-        title="Important Notice For Travellers"
-        data={data?.termsAndCondition}
-      />
-    )
+    <DetailsSection
+      title="Important Notice For Travellers"
+      data={data?.visaNotice}
+      contentIndent
+      spaceBetween
+    />
   );
 };
 

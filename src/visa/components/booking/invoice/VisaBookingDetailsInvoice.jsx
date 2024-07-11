@@ -20,7 +20,7 @@ const VisaBookingDetailsInvoice = ({ data }, ref) => {
       <div className="customer-details invoice-spacing-between-children">
         <VisaCustomerDetails data={data?.body} />
         <VisaOrderDetails data={data} />
-        <VisaNotice data={data?.body} />
+        <VisaNotice data={data} />
       </div>
     </div>
   );

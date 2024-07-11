@@ -98,6 +98,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
             onCLick={() =>
               handleModalOpen?.(props?.original?.id, 'payment_history')
             }
+            label="Payment History"
           />
           <MailAction
             onCLick={() =>
@@ -300,3 +301,4 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
       VisaBookingActionColumn(row, handleReset, handleModalOpen)
   })
 ];
+
