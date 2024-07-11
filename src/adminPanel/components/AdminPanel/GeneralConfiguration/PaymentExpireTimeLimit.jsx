@@ -11,7 +11,8 @@ import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 const PaymentExpireTimeLimit = () => {
   // schema
   const general_configuration_schema = yup
-    .object({
+    .object()
+    .shape({
       flightPaymentExpireTimeLimit: yup
         .string()
         .test(

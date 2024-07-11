@@ -35,7 +35,7 @@ const CommonSupplier = () => {
 
   const suppliersTypeData = allSupplierTypes?.map((item = {}) => item?.id);
 
-  const supplier_schema = yup.object({
+  const supplier_schema = yup.object().shape({
     name: yup
       .string()
       .trim()

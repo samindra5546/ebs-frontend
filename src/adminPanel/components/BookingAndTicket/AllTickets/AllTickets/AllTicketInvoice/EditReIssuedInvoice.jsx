@@ -9,7 +9,8 @@ import useAdminPanelUpdate from '../../../../../hooks/useAdminPanelUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const reissueInvoiceSchema = yup
-  .object({
+  .object()
+  .shape({
     adjustmentPrice: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))

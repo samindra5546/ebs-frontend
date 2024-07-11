@@ -113,7 +113,8 @@ const B2CService = () => {
   }
 
   const b2c_service_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

@@ -15,7 +15,7 @@ const PaymentAdvanceFilter = ({
 }) => {
   // hook form initialized
 
-  const filter_schema = yup.object({
+  const filter_schema = yup.object().shape({
     paymentDateSelection: yup
       .string()
       .required('Payment date type is required'),

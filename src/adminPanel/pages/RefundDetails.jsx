@@ -37,7 +37,7 @@ const RefundDetails = () => {
     '/api/ManualRefund/GetRefundDateSelection'
   ]);
 
-  const refundDetailsQuerySchema = yup.object({
+  const refundDetailsQuerySchema = yup.object().shape({
     fromDate: yup
       .string()
       .required('From date is required')
