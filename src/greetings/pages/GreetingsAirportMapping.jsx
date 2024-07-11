@@ -23,7 +23,8 @@ const GreetingsAirportMapping = () => {
 
   //#region AirportMapping Forms
   const mappedAirportSchema = yup
-    .object({
+    .object()
+    .shape({
       airportCode: yup.string().required('Airport is required'),
       supplierCost: yup
         .number()
