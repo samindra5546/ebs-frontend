@@ -112,8 +112,11 @@ const NotificationToggle = () => {
   const handleNotificationOnClickAsync = async (data) => {
     if (!isNaN(data?.id) && data?.id > 0) {
       handleNavigation(
-        getNotificationActionPath(data.pushNotificationType, data.bookingId) ||
-          '/'
+        getNotificationActionPath(
+          data?.pushNotificationType,
+          data?.bookingId,
+          data?.bookingCode
+        ) || '/'
       );
 
       if (!data?.readTime) await handleNotificationReadAsync(data?.id);
