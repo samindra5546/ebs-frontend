@@ -201,7 +201,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: '',
           orderSummary: (
-            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark invoice-order-details-title">
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-break text-dark invoice-order-details-title">
               {data?.packageName}
             </p>
           ),
