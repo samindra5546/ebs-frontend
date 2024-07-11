@@ -31,13 +31,11 @@ import accountingAxiosInstance from '../../accounting/utils/accountingAxiosInsta
 
 const UnitOfMeasurementInfo = () => {
   const { UNIT_OF_MEASUREMENT_LIST, MOTHER_MENU, UNIT_OF_MEASUREMENT_INFO } =
-    BREADCRUMB_TEXT.unitOfManagement;
+    BREADCRUMB_TEXT.unitOfMeasurement;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const [editData, setEditData] = useState();
 
   const [isAdd, setIsAdd] = useState(false);
-  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -75,25 +73,6 @@ const UnitOfMeasurementInfo = () => {
   ];
 
   const handleEdit = async (data) => {
-    const id = data.subsidiaryGLId;
-    const subsidiaryGlIdEndpoint = `${AccountingAPI.GetChartOfAccountById}/${id}`;
-    let result;
-
-    try {
-      const response = await accountingAxiosInstance.get(
-        subsidiaryGlIdEndpoint
-      );
-      result = response?.data?.data;
-    } catch (error) {}
-    const accountNo = result.accountNo;
-    const accName = result.accName;
-    const newData = {
-      ...data,
-      accountNo,
-      accName
-    };
-    data = newData;
-
     navigate(`update`, { state: { data, mode: 'update' } });
   };
 
@@ -107,7 +86,6 @@ const UnitOfMeasurementInfo = () => {
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
-    setEditableItem({});
   };
 
   const handleExport = () => {

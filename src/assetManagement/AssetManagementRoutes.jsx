@@ -8,6 +8,9 @@ const CategoryList = lazy(
 const CategoryCreateOrModify = lazy(
   () => import('./components/CategoryCreateOrModify')
 );
+const SubCategoryCreateOrModify = lazy(
+  () => import('./components/SubCategoryCreateOrModify')
+);
 const SubCategoryList = lazy(
   () => import('./pages/SubCategoryManagement/SubCategoryList')
 );
@@ -20,7 +23,7 @@ const SupplierCreateOrModify = lazy(
   () => import('./components/SupplierCreateOrModify')
 );
 const UnitOfMeasurementCreateOrModify = lazy(
-  () => import('./components/UnitOrMeasurementCreateOrModify')
+  () => import('./components/UnitOfMeasurementCreateOrModify')
 );
 
 const AssetManagementRoutes = [
@@ -63,15 +66,15 @@ const AssetManagementRoutes = [
   {
     path: 'asset-unitofmeasurement',
     element: <UnitOfMeasurementList />
+  },
+  {
+    path: 'asset-unitofmeasurement/create',
+    element: <UnitOfMeasurementCreateOrModify />
+  },
+  {
+    path: 'asset-unitofmeasurement/update',
+    element: <UnitOfMeasurementCreateOrModify />
   }
-  // {
-  //   path: 'asset-unitofmeasurement/create',
-  //   element: <UnitOfMeasurementCreateOrModify />
-  // },
-  // {
-  //   path: 'asset-unitofmeasurement/update',
-  //   element: <UnitOfMeasurementCreateOrModify />
-  // }
 ];
 
 export default AssetManagementRoutes;

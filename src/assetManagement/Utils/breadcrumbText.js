@@ -30,7 +30,7 @@ export const BREADCRUMB_TEXT = {
     SUPPLIER_MODIFY_UPDATE: 'Update'
   },
   //Unit Of Measurement
-  unitOfManagement: {
+  unitOfMeasurement: {
     MOTHER_MENU: 'Unit Of Measurement',
 
     UNIT_OF_MEASUREMENT_INFO: 'Unit Of Measurement Info',

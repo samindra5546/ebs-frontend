@@ -32,6 +32,7 @@ export const API = {
   UNIT_OF_MEASUREMENT_LIST: `${ApiPrefix}/UnitOfMeasurement/GetAll`,
   ADD_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Add`,
   DEL_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Delete`,
-  UPDATE_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Update`
+  UPDATE_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Update`,
+  SUB_CATEGORY_DROPDOWN_LIST: `${ApiPrefix}/SubCategory/DropdownForSubCategories`
 };
 
