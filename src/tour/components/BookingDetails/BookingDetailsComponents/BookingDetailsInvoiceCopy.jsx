@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import BookingDetailsHeader from './BookingDetailsHeader';
 import BookingDetailsInfo from './BookingDetailsInfo';
 import CustomerDetails from './CustomerDetails';
+import { DetailsSection } from './DetailsSection';
 import { Notice } from './Notice';
 import { OrderDetails } from './OrderDetails';
 import { PaymentHistory } from './PaymentHistory';
@@ -33,7 +34,19 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
           }}
         />
         <PaymentHistory data={data?.paymentHistoryList} />
-        <Notice data={data?.tourDetails} />
+        <DetailsSection
+          title="Child Policy"
+          data={data?.policies?.childPolicy}
+        />
+        <DetailsSection
+          title="Refund Policy"
+          data={data?.policies?.refundPolicy}
+        />
+        <DetailsSection
+          title="Other Policy"
+          data={data?.policies?.otherPolicy}
+        />
+        <Notice data={{ ...data?.tourDetails, tourNotice: data?.tourNotice }} />
       </div>
     </div>
   );
