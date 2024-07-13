@@ -3,14 +3,12 @@ import { DetailsCard } from './DetailsCard';
 
 export const TourDetails = ({ data }) => {
   return (
-    <div className="mx-4 no-break-in-print-mode">
-      <DetailsCard
-        title="Holiday Details"
-        data={data}
-        firstColumnContent={<FirstColumn data={data} />}
-        secondColumnContent={<SecondColumn data={data} />}
-      />
-    </div>
+    <DetailsCard
+      title="Holiday Details"
+      data={data}
+      firstColumnContent={<FirstColumn data={data} />}
+      secondColumnContent={<SecondColumn data={data} />}
+    />
   );
 };
 

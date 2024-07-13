@@ -38,15 +38,15 @@ const VisaBookingSetup = () => {
   });
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
-    totalChargePerPersonInWeb: 0,
-    totalSupplierCost: 0,
-    totalVisaFeeBooking: 0,
-    totalServiceChargeBooking: 0,
-    convinienceFeeBooking: 0,
-    courierFeeBooking: 0,
-    otherFeeBooking: 0,
+    totalChargePerPersonInWeb: undefined,
+    totalSupplierCost: undefined,
+    totalVisaFeeBooking: undefined,
+    totalServiceChargeBooking: undefined,
+    convinienceFeeBooking: undefined,
+    courierFeeBooking: undefined,
+    otherFeeBooking: undefined,
     totalPaid: 0,
-    totalDue: 0,
+    totalDue: undefined,
     visaBookingTravellerInfo: [
       {
         travellerName: '',
@@ -340,7 +340,7 @@ const VisaBookingSetup = () => {
     handler(data);
   };
 
-  useEffect(() => {
+  const calculate = () => {
     const visaFee =
       typeof totalVisaFeeBooking === 'number'
         ? totalVisaFeeBooking
@@ -363,13 +363,17 @@ const VisaBookingSetup = () => {
     if (discount) {
       netAmount = total - discount;
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - defaultState.totalPaid);
+      setValue('totalDue', netAmount - (defaultState.totalPaid ?? 0));
     } else {
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - defaultState.totalPaid);
+      setValue('totalDue', netAmount - (defaultState.totalPaid ?? 0));
     }
     setValue('grossMargin', netAmount - supplier);
     trigger('grossMargin');
+  };
+
+  useEffect(() => {
+    calculate();
   }, [
     totalVisaFeeBooking,
     totalServiceChargeBooking,
@@ -416,7 +420,7 @@ const VisaBookingSetup = () => {
       discountInAmount: data?.discountInAmount,
       netServiceAmountAfterDiscBooking: data?.netServiceAmountAfterDiscBooking,
       grossMargin: data?.grossMargin,
-      totalPaid: data?.totalPaid,
+      totalPaid: data?.totalPaid ?? 0,
       totalDue: data?.totalDue,
       visaBookingStatus: data?.visaBookingStatus,
       remarksForStatus: data?.remarksForStatus,
@@ -769,7 +773,6 @@ const VisaBookingSetup = () => {
                     <CustomAmountInput
                       control={control}
                       name="totalChargePerPersonInWeb"
-                      defaultValue=""
                       label="Per Person Price In Web  :"
                       conditions={{ disabled: true, readOnly: true }}
                       isRequired
@@ -780,61 +783,65 @@ const VisaBookingSetup = () => {
                       name="totalSupplierCost"
                       defaultValue={defaultState?.totalSupplierCost}
                       label="Total Supplier Cost  :"
+                      placeholder="__"
                       isRequired
                     />
                     <CustomAmountInput
                       control={control}
                       name="totalVisaFeeBooking"
                       defaultValue={defaultState.totalVisaFeeBooking}
+                      placeholder="__"
                       label="Visa Fee  :"
                       isRequired
                     />
                     <CustomAmountInput
                       control={control}
                       name="totalServiceChargeBooking"
-                      defaultValue=""
                       label="Service Charge  :"
+                      placeholder="__"
                       isRequired
                     />
                     <CustomAmountInput
                       control={control}
                       name="convinienceFeeBooking"
-                      defaultValue=""
+                      placeholder="__"
                       label="Convenience Fee  :"
                     />
                     {isDeliveryModeCourier && (
                       <CustomAmountInput
                         control={control}
                         name="courierFeeBooking"
-                        defaultValue={0}
+                        placeholder="__"
                         label="Courier Fee  :"
                       />
                     )}
                     <CustomAmountInput
                       control={control}
                       name="otherFeeBooking"
-                      defaultValue=""
+                      placeholder="__"
                       label="Other Fee  :"
                     />
                     <CustomAmountInput
                       control={control}
                       name="totalSellingPriceWithoutDiscBooking"
-                      defaultValue=""
                       label="Total Selling Price :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
                       isFormattedValue
                     />
                     <CustomAmountInput
                       control={control}
                       name="discountInAmount"
-                      defaultValue=""
+                      placeholder="__"
                       label="Discount in Amount  :"
                     />
                     <CustomAmountInput
                       control={control}
                       name="netServiceAmountAfterDiscBooking"
-                      defaultValue=""
                       label="Net Service Amount :"
                       isRequired
                       conditions={{
@@ -848,7 +855,6 @@ const VisaBookingSetup = () => {
                     <CustomAmountInput
                       control={control}
                       name="totalPaid"
-                      defaultValue=""
                       label="Total Paid Amount   :"
                       isRequired
                       conditions={{
@@ -861,7 +867,6 @@ const VisaBookingSetup = () => {
                     <CustomAmountInput
                       control={control}
                       name="totalDue"
-                      defaultValue=""
                       label="Total Due Amount   :"
                       isRequired
                       conditions={{
@@ -874,7 +879,7 @@ const VisaBookingSetup = () => {
                     <CustomAmountInput
                       control={control}
                       name="grossMargin"
-                      defaultValue=""
+                      placeholder="__"
                       label="Gross Margin   :"
                       isRequired
                       conditions={{
@@ -955,4 +960,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-

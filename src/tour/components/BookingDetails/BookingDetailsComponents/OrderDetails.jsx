@@ -34,7 +34,7 @@ export const OrderDetails = ({ data }) => {
   const orderHistoryData = generateOrderHistory(data, !!data?.refundSummary);
 
   return (
-    <div className="mx-4 position-relative no-break-in-print-mode">
+    <div className="position-relative">
       {orderHistoryData && (
         <DetailsTable
           title="Order Details"
@@ -93,28 +93,28 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: ''
         },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: <span>&nbsp;</span>,
-        //   amount: ''
-        // },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: (
-        //     <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
-        //       Cancellation Charge
-        //     </p>
-        //   ),
-        //   amount: (
-        //     <p
-        //       className="text-end text-dark my-0 pe-2"
-        //       style={{ marginRight: '16%' }}>
-        //       2000
-        //     </p>
-        //   )
-        // },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
+              Cancellation Charge
+            </p>
+          ),
+          amount: (
+            <p
+              className={`text-end my-0 pe-2 ${data?.refundSummary?.cancellationCharge >= 0 ? 'text-dark' : 'text-danger'}`}
+              style={{ marginRight: '16%' }}>
+              {data?.refundSummary?.cancellationCharge}
+            </p>
+          )
+        },
         {
           productServices: '',
           secondColumn: '',

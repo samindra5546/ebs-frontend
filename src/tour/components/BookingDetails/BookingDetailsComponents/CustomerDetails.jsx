@@ -14,26 +14,24 @@ const CustomerDetails = ({ data = {} }) => {
   const { columnData: columns } = useTableColumn({ columnsData });
 
   return (
-    <div className="mx-4">
-      <DetailsTable
-        title="Customer Details"
-        columns={columns}
-        data={[
-          {
-            customerName: data?.customerName,
-            // userId: data?.userId,
-            customerEmail: (
-              <span className="text-nowrap">{data?.customerEmail}</span>
-            ),
-            customerMobile: data?.customerMobile,
-            invoiceAddress: (
-              <div style={{ textAlign: 'left' }}>{data?.invoiceAddress}</div>
-            )
-          }
-        ]}
-        theme="regular"
-      />
-    </div>
+    <DetailsTable
+      title="Customer Details"
+      columns={columns}
+      data={[
+        {
+          customerName: data?.customerName,
+          // userId: data?.userId,
+          customerEmail: (
+            <span className="text-nowrap">{data?.customerEmail}</span>
+          ),
+          customerMobile: data?.customerMobile,
+          invoiceAddress: (
+            <div style={{ textAlign: 'left' }}>{data?.invoiceAddress}</div>
+          )
+        }
+      ]}
+      theme="regular"
+    />
   );
 };
 
