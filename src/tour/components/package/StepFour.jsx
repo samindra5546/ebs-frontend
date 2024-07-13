@@ -529,7 +529,7 @@ const StepFour = ({
               <CustomAmountInput
                 control={control}
                 // defaultValue={stepFourDefaultData?.netPrice}
-                label="Package Cost Price (Per Person):"
+                label="Package Cost Price :"
                 placeholder="__"
                 isRequired
                 name="netPrice"
@@ -704,6 +704,7 @@ const StepFour = ({
                 }}
               />
             </div>
+            <FormLabel title="[All Prices are Shown as Per Person]" />
           </div>
         </div>
 
@@ -730,4 +731,3 @@ const StepFour = ({
 };
 
 export default StepFour;
-
