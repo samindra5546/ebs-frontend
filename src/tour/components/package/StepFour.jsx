@@ -513,7 +513,7 @@ const StepFour = ({
 
         {/* <div className="card">
           <div className="card-body">
-            <h4 className="mt-3 fw-bold fs-3">Package Price</h4>
+            <h4 className="mt-3 fw-bold fs-3">Package Sales Price</h4>
             <hr />
 
             <div>
@@ -554,7 +554,7 @@ const StepFour = ({
               <CustomAmountInput
                 control={control}
                 value={calcValue.netPrice?.toFixed(2)}
-                label="Package Price (Default Markup) :"
+                label="Package Sales Price (Default Markup) :"
                 name="defaultMarkupVal"
                 placeholder="__"
                 conditions={{
@@ -626,7 +626,7 @@ const StepFour = ({
               <CustomAmountInput
                 control={control}
                 value={calcValue.salePrice?.toFixed(2)}
-                label="Package Sales Price :"
+                label="Package Sales Price (Current Markup):"
                 name="defaultMarkupVal"
                 conditions={{
                   disabled: true,
@@ -696,7 +696,7 @@ const StepFour = ({
               <CustomAmountInput
                 control={control}
                 value={calcValue.discountPrice?.toFixed(2)}
-                label="Discounted Package Sales Price :"
+                label="Package Sales Price (After Discount) :"
                 name="salePrice"
                 conditions={{
                   disabled: true,
