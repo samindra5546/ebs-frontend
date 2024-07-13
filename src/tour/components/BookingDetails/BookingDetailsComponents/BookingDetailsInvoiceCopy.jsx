@@ -33,7 +33,21 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
             tourDetails: data?.tourDetails
           }}
         />
-        <PaymentHistory data={data?.paymentHistoryList} />
+        {data?.paymentHistoryList && (
+          <PaymentHistory
+            data={
+              data?.refundSummary
+                ? [
+                    ...data.paymentHistoryList,
+                    {
+                      ...data?.refundSummary,
+                      paymentDate: data.refundSummary?.refundDate
+                    }
+                  ]
+                : data.paymentHistoryList
+            }
+          />
+        )}
         {data?.policies?.refundPolicy && (
           <DetailsSection
             title="Refund Policy"

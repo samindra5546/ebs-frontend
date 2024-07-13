@@ -113,7 +113,7 @@ export const DetailsTable = ({
   );
 
   return (
-    <>
+    <div className="break-avoid no-break-in-print-mode mx-4">
       <CommonTitle title={title} hasExtraMargin />
 
       <div
@@ -129,7 +129,7 @@ export const DetailsTable = ({
           <TableBody />
         </table>
       </div>
-    </>
+    </div>
   );
 };
 
