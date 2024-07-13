@@ -18,18 +18,16 @@ export const PaymentHistory = ({ data = [] }) => {
   return (
     Array.isArray(data) &&
     data.length > 0 && (
-      <div className="mx-4 no-break-in-print-mode">
-        <DetailsTable
-          label="Holiday"
-          theme="advanced"
-          title="Payment History"
-          columns={columns}
-          data={data?.map((payment) => ({
-            ...payment,
-            txnAmount: payment?.paymentAmount
-          }))}
-        />
-      </div>
+      <DetailsTable
+        label="Holiday"
+        theme="advanced"
+        title="Payment History"
+        columns={columns}
+        data={data?.map((payment) => ({
+          ...payment,
+          txnAmount: payment?.paymentAmount
+        }))}
+      />
     )
   );
 };
