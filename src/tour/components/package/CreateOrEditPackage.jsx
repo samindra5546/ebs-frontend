@@ -35,8 +35,6 @@ const DEFAULT_FORM_DATA = {
     ]
   },
   stepFour: {
-    currentMarkUp: 0,
-    discount: 0,
     isDiscountInPercentage: true,
     isCurrentMarkupInPercentage: true
   }
@@ -121,7 +119,6 @@ const CreateOrEditPackage = () => {
 
   const handleFormDataSet = async () => {
     const _data = packageDetails;
-    console.log("🚀 ~ handleFormDataSet ~ packageDetails:", packageDetails)
 
     setFormData((prevState) => ({
       ...prevState,
@@ -206,8 +203,8 @@ const CreateOrEditPackage = () => {
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
-        currentMarkUp: _data?.currentMarkUp ?? 0,
-        discount: _data?.generalDiscount ?? 0,
+        currentMarkUp: _data?.currentMarkUp,
+        discount: _data?.generalDiscount,
         isDiscountInPercentage: !!_data?.isDiscountInPercentage,
         isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
       }
@@ -451,3 +448,4 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
     </div>
   );
 };
+
