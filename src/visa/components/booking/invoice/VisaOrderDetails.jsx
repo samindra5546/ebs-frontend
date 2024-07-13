@@ -31,7 +31,7 @@ export const VisaOrderDetails = ({ data }) => {
   const orderHistoryData = generateOrderHistory(data, !!data?.refund);
 
   return (
-    <div className="mx-4 position-relative no-break-in-print-mode">
+    <div className="mx-4 position-relative no-break-in-print-mode break-avoid">
       <DetailsTable
         title="Order Details"
         columns={columns}

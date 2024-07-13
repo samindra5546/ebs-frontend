@@ -3,7 +3,7 @@ import { DetailsCard } from './DetailsCard';
 
 export const TourDetails = ({ data }) => {
   return (
-    <div className="mx-4 no-break-in-print-mode">
+    <div className="mx-4 no-break-in-print-mode break-avoid">
       <DetailsCard
         title="Holiday Details"
         data={data}
