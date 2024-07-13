@@ -475,6 +475,7 @@ const StepFour = ({
                     name="childPolicyIds"
                     label="Child Policy"
                     options={childPolicyData}
+                    isClearable
                     // isMultiSelect
                   />
                 </div>
