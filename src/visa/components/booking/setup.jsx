@@ -826,7 +826,11 @@ const VisaBookingSetup = () => {
                       name="totalSellingPriceWithoutDiscBooking"
                       label="Total Selling Price :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
                       isFormattedValue
                     />
                     <CustomAmountInput
@@ -956,4 +960,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-
