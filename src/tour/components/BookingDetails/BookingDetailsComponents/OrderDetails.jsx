@@ -34,7 +34,7 @@ export const OrderDetails = ({ data }) => {
   const orderHistoryData = generateOrderHistory(data, !!data?.refundSummary);
 
   return (
-    <div className="mx-4 position-relative no-break-in-print-mode break-avoid">
+    <div className="position-relative">
       {orderHistoryData && (
         <DetailsTable
           title="Order Details"
