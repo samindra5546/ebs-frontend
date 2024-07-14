@@ -1,6 +1,6 @@
 import { lazy } from '@loadable/component';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-// import 'rsuite/dist/rsuite-no-reset.min.css';
+import { RouterProvider } from 'react-router-dom';
+import { buildBrowserRouter } from './utilities/routerUtils';
 
 // Error component
 import ErrorComponent from './common/pages/Error/ErrorComponent';
@@ -49,7 +49,7 @@ const ChangeDefaultPassword = lazy(
 //#endregion
 
 const MainApp = () => {
-  const router = createBrowserRouter([
+  const appRoutes = [
     {
       path: '/',
       element: <AppOutlet />,
@@ -167,8 +167,9 @@ const MainApp = () => {
         }
       ]
     }
-  ]);
+  ];
 
+  const router = buildBrowserRouter(appRoutes);
   return <RouterProvider router={router} />;
 };
 
