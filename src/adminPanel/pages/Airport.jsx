@@ -65,14 +65,11 @@ const Airport = () => {
     refetch
   } = useQuery(
     [
-      `/api/Airport/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Airport/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
       }
     }
   );
@@ -242,7 +239,7 @@ const Airport = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Airports List</h4>
-              <TableSearchBar />
+              <TableSearchBar placeholderText="Enter Airport Code" />
             </div>
 
             <div className="card-body">
