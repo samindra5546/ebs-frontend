@@ -42,7 +42,7 @@ import VisaRoutes from './visa/VisaRoutes';
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
 const Login = lazy(() => import('./common/pages/Auth/Login'));
-const Error404 = lazy(() => import('./common/pages/Error/Error404'));
+const NotFoundError = lazy(() => import('./common/pages/Error/NotFoundError'));
 const ChangeDefaultPassword = lazy(
   () => import('./common/pages/Auth/ChangeDefaultPassword')
 );
@@ -156,14 +156,14 @@ const MainApp = () => {
             // inner 404 page
             {
               path: '*',
-              element: <Error404 />
+              element: <NotFoundError />
             }
           ]
         },
         // outer 404 page
         {
           path: '*',
-          element: <Error404 />
+          element: <NotFoundError />
         }
       ]
     }

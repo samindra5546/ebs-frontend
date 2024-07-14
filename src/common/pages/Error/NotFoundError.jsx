@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import NotFoundImage from '../../../../src/images/background/404_not_found.svg';
 import ErrorButton from '../../components/ErrorComponents/ErrorButton';
 
-const Error404 = () => {
+const NotFoundError = () => {
   const navigate = useNavigate();
 
   const navigateHome = () => navigate('/');
@@ -49,4 +49,4 @@ const Error404 = () => {
   );
 };
 
-export default Error404;
+export default NotFoundError;
