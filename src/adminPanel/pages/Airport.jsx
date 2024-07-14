@@ -28,8 +28,8 @@ const Airport = () => {
         .required('Airport Name is required')
         .max(200, 'Airport Name should not be more than 200 characters')
         .matches(
-          /^[a-zA-Z\s]+$/,
-          'Airport Name should not contain special characters or numbers'
+          /^[a-zA-Z\s.'-]+$/,
+          'Only letters, spaces, and valid characters (apostrophes, hyphens, periods) are allowed'
         ),
       code: yup
         .string()
