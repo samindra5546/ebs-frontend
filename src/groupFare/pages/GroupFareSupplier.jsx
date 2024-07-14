@@ -34,7 +34,10 @@ const GroupFareSupplier = () => {
         .number('Common Supplier is required')
         .required('Common Supplier is required')
         .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup.string().notRequired()
+      remarks: yup
+        .string()
+        .notRequired()
+        .max(500, 'Remarks should not exceed 500 characters')
     })
     .required();
 
