@@ -54,7 +54,7 @@ const Airlines = () => {
     refetch
   } = useQuery(
     [
-      `/api/Airline/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Airline/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -196,7 +196,7 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Airlines List</h4>
-              <TableSearchBar />
+              <TableSearchBar placeholderText="Enter Airline Code" />
             </div>
 
             <div className="card-body">
