@@ -97,7 +97,10 @@ const BookingInfoUpdateForm = ({
             passengerName: yup
               .string()
               .required('The field cannot be left blank.'),
-            dateOfBirth: validateDate()
+            dateOfBirth: validateDate().max(new Date()),
+            passportNumber: yup
+              .string()
+              .max(20, 'Passport number cannot be more than 20 characters')
           })
         )
         .min(1, 'Atleast one traveller information is required')
