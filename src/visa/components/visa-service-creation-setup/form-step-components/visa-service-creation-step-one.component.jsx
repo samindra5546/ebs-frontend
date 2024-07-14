@@ -385,8 +385,14 @@ export const VisaServiceCreationStepOne = ({
                 label="Per Person price in Web :"
                 name="totalChargePerPersonInWeb"
                 defaultValue={0}
-                conditions={{ disabled: true, readOnly: true }}
-                // isFormattedValue
+                conditions={{
+                  disabled: true,
+                  readOnly: true,
+                  formattedValueOptions: {
+                    method: 'NA'
+                  }
+                }}
+                isFormattedValue
                 isRequired
               />
             </div>
