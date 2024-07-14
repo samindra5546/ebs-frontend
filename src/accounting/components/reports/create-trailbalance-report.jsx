@@ -38,7 +38,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
       accType: '',
       reportType: 'summary',
       isIgnoreZero: true,
-      isIgnorClosingYear: false,
+      isIgnoreClosingYear: false,
       branchId: 2,
       // branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
