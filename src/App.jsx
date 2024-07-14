@@ -7,6 +7,7 @@ import ErrorComponent from './common/pages/Error/ErrorComponent';
 
 //outlets
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
+import AdminPanelOutlet from './outlets/AdminPanelOutlet';
 import AppOutlet from './outlets/AppOutlet';
 import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
@@ -24,6 +25,7 @@ import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
+import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
 import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 import CodRoutes from './cashOnDelivery/CodRoutes';
 import CRMRoutes from './crm/CRMRoutes';
@@ -91,6 +93,11 @@ const MainApp = () => {
               path: '',
               element: <SecurityAdminOutlet />,
               children: SecurityRoutes
+            },
+            {
+              path: '',
+              element: <AdminPanelOutlet />,
+              children: AdminPanelRoutes
             },
             {
               path: '',

@@ -5,6 +5,7 @@ import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const VisaTypeSetupComponent = () => {
@@ -166,17 +167,20 @@ export const VisaTypeSetupComponent = () => {
                     Status
                   </label>
                 </div>
-                <div className="col-md-8 form-check form-switch mx-3">
-                  <input
-                    role="switch"
-                    className="form-check-input"
-                    type="checkbox"
-                    {...register('isActive')}
-                    id="isActive"
+                <div className="col-md-8 ">
+                  <CustomConfirmationCheck
+                    name="isActive"
+                    type="switch"
+                    control={control}
+                    hideLabel={true}
+                    isSwitchSingleItem={true}
+                    defaultValue={true}
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
+                    ]}
+                    fieldName="visa type"
                   />
-                  <label htmlFor="isActive" className="form-check-label">
-                    {activeStatus === true ? `Active` : `Inactive`}
-                  </label>
                 </div>
                 {errors && (
                   <p className="text-danger m-0">{errors.isActive?.message}</p>

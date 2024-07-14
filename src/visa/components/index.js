@@ -1,1 +1,3 @@
-export { VisaServiceCreationSetup } from './visa-service-creation-setup/visa-service-creation-setup.component';
+export { default as VisaServiceSetup } from './visa-service-creation-setup/VisaServiceSetup';
+export { default as VisaServiceList } from './visa-service-creation-setup/VisaServiceList' ;
+ 

@@ -19,7 +19,8 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  WithToolTip
+  WithToolTip,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
@@ -369,6 +370,7 @@ const TourPackageInquiryListComponent = () => {
     {
       id: 'inquiryNumber',
       header: () => <span>Inquiry ID</span>,
+      accessorFn: (row) => `${row?.inquiryNumber}`,
       cell: ({ row }) => {
         return <div>{row.original.inquiryNumber}</div>;
       }
@@ -426,6 +428,7 @@ const TourPackageInquiryListComponent = () => {
     {
       id: 'tourCode',
       header: () => <span>Tour Code</span>,
+      accessorFn: (row) => `${row?.tourCode} `,
       cell: ({ row }) => {
         return <div>{row.original.tourCode}</div>;
       }
@@ -433,6 +436,7 @@ const TourPackageInquiryListComponent = () => {
     {
       id: 'packageName',
       header: () => <span>Package Name</span>,
+      accessorFn: (row) => `${row?.packageName} `,
       cell: ({ row }) => {
         return <div>{row.original.packageName}</div>;
       }
@@ -467,16 +471,13 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
         <div>
-          {row?.original.requirement.length > 0 && (
-            <i
-              style={{
-                cursor: 'pointer'
-              }}
-              onClick={() => {
+          {row?.original?.requirement?.length > 0 && (
+            <ViewAction
+              onCLick={() => {
                 setShowModal(true);
                 setModalData(row?.original.requirement);
               }}
-              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+            />
           )}
         </div>
       )
@@ -484,6 +485,7 @@ const TourPackageInquiryListComponent = () => {
     {
       id: 'customerTypes',
       header: () => <span>Customer Type</span>,
+      accessorFn: (row) => `${customerTypeMapping[row.inquiryStatus]}`,
       cell: ({ row }) => {
         return (
           <div className="class-for-name d-flex gap-1 justify-content-center">
@@ -495,6 +497,7 @@ const TourPackageInquiryListComponent = () => {
     {
       id: 'inquiry Status',
       header: () => <span className="d-block text-center ">Status</span>,
+      accessorFn: (row) => `${statusMapping[row.inquiryStatus]}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex gap-2">

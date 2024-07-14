@@ -6,7 +6,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
@@ -21,7 +21,7 @@ export default function GreetingsAirportAssigneeMapping() {
   const { page, size, searchParam } = useUrlPagination();
 
   // schema
-  const airportAssigneeMapSchema = yup.object({
+  const airportAssigneeMapSchema = yup.object().shape({
     airportCode: yup.string().required('Airport is required'),
     assigneeId: yup
       .number()

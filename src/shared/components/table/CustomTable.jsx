@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-table';
 import React, { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { CustomInput } from '../../hook-form-components';
+import CustomClearableInput from '../../hook-form-components/CustomClearableInput';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import CustomTablePagination from './CustomTablePaginations';
 
@@ -20,6 +20,7 @@ import CustomTablePagination from './CustomTablePaginations';
  * @property {String} placeholder - Placeholder text to show in the single search bar
  * @property {JSX.Element} child - Filter components to render
  * @property {Object} control - Hook form control
+ * @property {Function} resetField - Hooko form resetField that resets a single input
  *
  * @callback SearchCallback
  * @param {Object} param - Prop object for the callback function for search
@@ -197,13 +198,18 @@ function TableServerSearch({
   return (
     <div className="d-flex gap-2 align-items-center">
       {filterProps?.name && filterProps?.control && (
-        <CustomInput
+        <CustomClearableInput
           control={filterProps.control}
           name={filterProps.name}
           {...(filterProps?.placeholder
             ? { placeholder: filterProps.placeholder }
             : {})}
           hideLabel
+          handleClear={function () {
+            filterProps?.resetField(filterProps?.name);
+            onSearch?.();
+          }}
+          handleSubmit={() => onSearch?.()}
         />
       )}
 
