@@ -1,7 +1,7 @@
 import React from 'react';
 import AssetManagementInfo from '../../components/AssetManagementInfo';
 
-const AssetManagement = () => {
+const AssetManagementList = () => {
   return (
     <div>
       <AssetManagementInfo />
@@ -9,5 +9,5 @@ const AssetManagement = () => {
   );
 };
 
-export default CategoryList;
+export default AssetManagementList;
 

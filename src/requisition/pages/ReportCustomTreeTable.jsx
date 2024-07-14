@@ -37,10 +37,15 @@ const ReportCustomTreeTable = ({
   totalCr = null,
   totalDr = null,
   summaryText = null,
+  gtClosingBalance = null,
+  gtOpeningBalance = null,
+  gtCrAmount = null,
+  gtDrAmount = null,
   isLoading,
   actionIcons,
   isActionSticky = true,
-  checkPermission = false
+  checkPermission = false,
+  colSpan = 4
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -215,14 +220,15 @@ const ReportCustomTreeTable = ({
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header, headerIndex) => {
-                const isLastTwoColumns =
-                  headerIndex >= headerGroup.headers.length - 2;
+                const isTextEnd =
+                  headerIndex >=
+                  headerGroup.headers.length - (Number(colSpan) - 2);
                 return (
                   <th
                     key={header.id}
                     colSpan={header.colSpan}
                     style={fnFirstColStyle(headerIndex)}
-                    className={isLastTwoColumns ? 'text-end' : ''}>
+                    className={isTextEnd ? 'text-end' : ''}>
                     {header.isPlaceholder ? null : (
                       <div>
                         {flexRender(
@@ -280,12 +286,14 @@ const ReportCustomTreeTable = ({
                             : ''
                         }>
                         {row.getVisibleCells().map((cell, index) => {
-                          const isLastTwoColumns =
-                            index >= row.getVisibleCells().length - 2;
+                          const isTextEnd =
+                            index >=
+                            row.getVisibleCells().length -
+                              (Number(colSpan) - 2);
                           return (
                             <td
                               key={cell.id}
-                              className={isLastTwoColumns ? 'text-end' : ''}>
+                              className={isTextEnd ? 'text-end' : ''}>
                               <span
                                 className="d-inline-block"
                                 //   style={fnSelectedRowStyle({
@@ -345,14 +353,29 @@ const ReportCustomTreeTable = ({
                       <td colSpan="2" className="fw-bold text-end">
                         {summaryText}
                       </td>
-                      <td className="fw-bold text-end">{totalDr}</td>
-                      <td className="fw-bold text-end">{totalCr}</td>
+                      {colSpan === 6 ? (
+                        <>
+                          <td className="fw-bold text-end">
+                            {gtOpeningBalance}
+                          </td>
+                          <td className="fw-bold text-end">{gtCrAmount}</td>
+                          <td className="fw-bold text-end">{gtDrAmount}</td>
+                          <td className="fw-bold text-end">
+                            {gtClosingBalance}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="fw-bold text-end">{totalDr}</td>
+                          <td className="fw-bold text-end">{totalCr}</td>
+                        </>
+                      )}
                     </tr>
                   )}
                 </>
               ) : (
                 <tr className="text-center">
-                  <td colSpan="4" className="text-center text-danger">
+                  <td colSpan={colSpan} className="text-center text-danger">
                     Sorry! No Data Found.
                   </td>
                 </tr>
