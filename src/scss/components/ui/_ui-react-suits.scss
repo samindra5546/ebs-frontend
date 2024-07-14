@@ -20,6 +20,10 @@
         font-size: 1rem !important;
       }
 
+      &-inside {
+        border-radius: $input-border-radius;
+      }
+
       .rs-input-group-addon {
         z-index: inherit;
         height: 2.5rem !important;
@@ -73,6 +77,10 @@
       padding-bottom: 25px !important;
     }
   }
+}
+
+.rs-picker-toolbar {
+  padding: 8px 15px 3px;
 }
 
 .form-group {
