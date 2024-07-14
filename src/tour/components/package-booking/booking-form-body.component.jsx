@@ -359,6 +359,12 @@ export const BookingFormBody = ({
         ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
       appendChildAge(ageArray);
+
+      // New requirement: Keep the traveller information panel open when there is traveller data
+      !travelerAddPanelOpenStatus &&
+        Array.isArray(fetchedFormData?.travellerInformation) &&
+        fetchedFormData.travellerInformation.length > 0 &&
+        setTravelerInfoPanelOpenStatus(true);
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
 
@@ -387,7 +393,7 @@ export const BookingFormBody = ({
       }
     });
 
-    const childPolicyListProcessed = data?.childPolicies
+    const childPolicyListProcessed = data?.childPolicies;
 
     let payload = {
       name: data?.bookingName,
@@ -1300,6 +1306,7 @@ export const BookingFormBody = ({
               className="form-check-input"
               type="checkbox"
               role="switch"
+              checked={travelerInfoPanelOpenStatus}
               onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
             />
           </div>
@@ -1913,3 +1920,4 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
+
