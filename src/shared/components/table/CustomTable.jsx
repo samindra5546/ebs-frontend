@@ -138,6 +138,7 @@ export const CustomTable = ({
               <TableGlobalSearch
                 value={globalFilter}
                 setValue={setGlobalFilter}
+                serverPagination={serverPagination}
               />
             )}
           </section>
@@ -171,16 +172,18 @@ export const CustomTable = ({
   );
 };
 
-function TableGlobalSearch({ value, setValue }) {
+function TableGlobalSearch({ value, setValue, serverPagination }) {
   return (
     <div className="">
-      <input
-        className="form-control"
-        type="text"
-        placeholder="Search"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
+      { !serverPagination &&
+        <input
+          className="form-control"
+          type="text"
+          placeholder="Search"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      }
     </div>
   );
 }
@@ -274,4 +277,3 @@ function EmptyTable() {
     </div>
   );
 }
-
