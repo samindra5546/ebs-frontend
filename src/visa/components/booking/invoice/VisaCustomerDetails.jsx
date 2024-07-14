@@ -13,21 +13,21 @@ export const VisaCustomerDetails = ({ data }) => {
   const { columnData: columns } = useTableColumn({ columnsData });
 
   return (
-    <div className="mx-4 no-break-in-print-mode">
-      <DetailsTable
-        title="Customer Details"
-        columns={columns}
-        data={[
-          {
-            customerName: data?.customerName,
-            // customerId: data?.customerId,
-            contactEmail: data?.contactEmail,
-            contactNumber: data?.contactNumber
-          }
-        ]}
-        theme="regular"
-      />
-    </div>
+    <DetailsTable
+      title="Customer Details"
+      columns={columns}
+      data={[
+        {
+          customerName: data?.customerName,
+          // customerId: data?.customerId,
+          contactEmail: (
+            <span className="text-nowrap">{data?.contactEmail}</span>
+          ),
+          contactNumber: data?.contactNumber
+        }
+      ]}
+      theme="regular"
+    />
   );
 };
 

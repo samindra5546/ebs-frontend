@@ -84,22 +84,16 @@ const CustomAmountInput = ({
                   value && isFormattedValue
                     ? numberFormat(value, conditions?.formattedValueOptions)
                     : value && !isFormattedValue
-                    ? value
-                    : !value && isFormattedValue
-                    ? numberFormat(
-                        field.value,
-                        conditions?.formattedValueOptions
-                      )
-                    : field.value
+                      ? value
+                      : !value && isFormattedValue
+                        ? numberFormat(
+                            field.value,
+                            conditions?.formattedValueOptions
+                          )
+                        : field.value
                 }
                 onChange={
                   onChange ? (e) => onChange(e, field.onChange) : field.onChange
-                }
-                onFocus={(e) =>
-                  e.target?.value == 0 ? field.onChange('') : null
-                }
-                onBlur={(e) =>
-                  e.target?.value == '' ? field.onChange(0) : null
                 }
                 type={isFormattedValue ? 'text' : 'number'}
                 id={name}

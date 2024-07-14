@@ -17,21 +17,19 @@ const TravelersInfo = ({ data = [] }) => {
   return (
     Array.isArray(data) &&
     data.length > 0 && (
-      <div className="mx-4 no-break-in-print-mode">
-        <DetailsTable
-          title="Travelers Info"
-          columns={columns}
-          data={data?.map((traveller) => ({
-            name: traveller?.name,
-            mobileNumber: traveller?.mobile,
-            email: traveller?.email,
-            gender: traveller?.gender,
-            age: traveller?.age,
-            passportNid: traveller?.identityInfo
-          }))}
-          theme="regular"
-        />
-      </div>
+      <DetailsTable
+        title="Travelers Info"
+        columns={columns}
+        data={data?.map((traveller) => ({
+          name: traveller?.name,
+          mobileNumber: traveller?.mobile,
+          email: traveller?.email,
+          gender: traveller?.gender,
+          age: traveller?.age,
+          passportNid: traveller?.identityInfo
+        }))}
+        theme="regular"
+      />
     )
   );
 };
