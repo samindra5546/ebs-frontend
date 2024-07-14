@@ -1,32 +1,47 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import NotFoundImage from '../../../../src/images/background/404_not_found.svg';
+import ErrorButton from '../../components/ErrorComponents/ErrorButton';
 
 const Error404 = () => {
   const navigate = useNavigate();
 
+  const navigateHome = () => navigate('/');
+  const navigateBack = () => navigate(-1);
+
   return (
-    <div className="container">
-      <div className="d-flex justify-content-center align-items-center error-page">
-        <div className="form-input-content text-center">
-          <h1 className="error-text fw-bold">404</h1>
-          <h4>
-            <i className="fa fa-exclamation-triangle text-warning" /> The page
-            you were looking for is not found!
-          </h4>
-          <p>You may have mistyped the address or the page may have moved.</p>
-          <div className="d-flex gap-4 justify-content-center">
-            <button
-              className="btn btn-primary d-flex align-items-center gap-1"
-              onClick={() => navigate('/')}>
-              <i className="material-icons d-block">home</i>
-              <span>Back to Home</span>
-            </button>
-            <button
-              className="btn btn-primary d-flex align-items-center gap-1"
-              onClick={() => navigate(-1)}>
-              <i className="material-icons d-block">arrow_back</i>
-              <span>Back to Previous</span>
-            </button>
+    <div className="container ">
+      <div className="d-flex justify-content-between error-page">
+        <div className="w-100 row align-items-center">
+          <div className="col-sm-12 col-md-6">
+            <img
+              className="img-fluid w-100 h-100"
+              src={NotFoundImage}
+              alt="404"
+            />
+          </div>
+
+          <div className="col-sm-12 col-md-6 d-flex flex-column gap-4 justify-content-e align-items-between text-end">
+            <div className="d-flex flex-column gap-2 text-content">
+              <h4>Page Not Found!</h4>
+              <p>
+                The link you followed may be broken, <br /> or the page may have
+                been removed.
+              </p>
+            </div>
+
+            <div className="d-flex justify-content-end flex-wrap gap-4">
+              <ErrorButton
+                onClick={navigateHome}
+                icon="home"
+                label="Back to Home"
+              />
+              <ErrorButton
+                onClick={navigateBack}
+                icon="arrow_back"
+                label="Back to Previous"
+              />
+            </div>
           </div>
         </div>
       </div>
