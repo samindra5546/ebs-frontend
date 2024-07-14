@@ -10,6 +10,7 @@ import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
@@ -109,7 +110,11 @@ const CreateOrEditPackage = () => {
     }
   );
 
-  const { data: packageDetails = {}, refetch } = useGetQuery(
+  const {
+    data: packageDetails = {},
+    refetch,
+    isLoading
+  } = useGetQuery(
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
     {
@@ -203,8 +208,14 @@ const CreateOrEditPackage = () => {
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
-        currentMarkUp: _data?.currentMarkUp,
-        discount: _data?.generalDiscount,
+        currentMarkUp:
+          typeof _data?.currentMarkUp === 'number'
+            ? _data?.currentMarkUp
+            : undefined,
+        discount:
+          typeof _data?.generalDiscount === 'number'
+            ? _data?.generalDiscount
+            : undefined,
         isDiscountInPercentage: !!_data?.isDiscountInPercentage,
         isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
       }
@@ -390,7 +401,15 @@ const CreateOrEditPackage = () => {
         />
       </div>
       <div className="jodit-react-container">
-        <StepFormComponent />
+        {isLoading && !!packageId ? (
+          <div
+            className="w-100 h-100 d-flex justify-content-center align-items-center"
+            style={{ minHeight: '40vh' }}>
+            <Loader />
+          </div>
+        ) : (
+          <StepFormComponent />
+        )}
       </div>
     </Fragment>
   );
