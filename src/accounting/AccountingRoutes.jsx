@@ -125,9 +125,9 @@ const CashFlowReportPreview = lazy(
   () => import('./pages/reports/CashFlowReportPreview')
 );
 
-const TransactionReportPreview = lazy(
-  () => import('./pages/reports/TransactionReportPreview')
-);
+// const TransactionReportPreview = lazy(
+//   () => import('./pages/reports/TransactionReportPreview')
+// );
 
 const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
@@ -313,10 +313,10 @@ const AccountingRoutes = [
     path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
     element: <CashFlowReportPreview />
   },
-  {
-    path: 'transaction-report/preview',
-    element: <TransactionReportPreview />
-  },
+  // {
+  //   path: 'transaction-report/preview',
+  //   element: <TransactionReportPreview />
+  // },
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
