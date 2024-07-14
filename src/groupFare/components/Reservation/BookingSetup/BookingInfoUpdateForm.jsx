@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import {
+  validateAmount,
   validateDate,
   validateEmail
 } from '../../../../utilities/validationUtils';
@@ -94,15 +95,11 @@ const BookingInfoUpdateForm = ({
         .string()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
-      totalSupplierCost: yup
-        .string()
-        .required('The field cannot be left blank.')
-        .matches(/^\d+$/, 'The total selling price must contain only digits')
-        .test(
-          'len',
-          'Total supplier cost cannot be more than 14 digits',
-          (value) => value.length <= 14
-        )
+      totalSupplierCost: validateAmount({ allowDecimal: false }).required(
+        'Total supplier cost is required'
+      ),
+      totalSellingPrice: validateAmount({ allowDecimal: false })
+        .required('Total selling price is required')
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
@@ -113,52 +110,28 @@ const BookingInfoUpdateForm = ({
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
         ),
-      totalSellingPrice: yup
-        .string()
-        .required('The field cannot be left blank.')
-        .matches(/^\d+$/, 'The total selling price must contain only digits')
-        .test(
-          'len',
-          'Total Selling Price cannot be more than 14 digits',
-          (value) => value.length <= 14
-        )
-        .test(
-          'minValue',
-          'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
-            return parseFloat(value) >= parseFloat(totalSupplierCost);
-          }
-        ),
-      totalDiscount: yup
-        .string()
-        .required('The field cannot be left blank.')
-        .matches(/^\d+$/, 'The total selling price must contain only digits')
-        .test(
-          'len',
-          'Total discount cannot be more than 14 digits',
-          (value) => value.length <= 14
-        )
-        .test(
-          'is-profitable',
-          'Discount must be less than profit',
-          function (value, { parent, createError }) {
-            const profit =
-              Number(parent?.totalSellingPrice || 0) -
-              Number(parent?.totalSupplierCost || 0);
+      totalDiscount: validateAmount({
+        minimumDigit: 0,
+        emptyValue: 0,
+        allowDecimal: false
+      }).test(
+        'is-profitable',
+        'Discount must be less than profit',
+        function (value, { parent, createError }) {
+          const profit =
+            Number(parent?.totalSellingPrice || 0) -
+            Number(parent?.totalSupplierCost || 0);
 
-            if (Number(value || 0) > profit) {
-              return createError({
-                path: 'totalDiscount',
-                message: `Discount must be less than or equal to ${profit?.toString()}`
-              });
-            } else {
-              return true;
-            }
+          if (Number(value || 0) > profit) {
+            return createError({
+              path: 'totalDiscount',
+              message: `Discount must be less than or equal to ${profit?.toString()}`
+            });
+          } else {
+            return true;
           }
-        ),
+        }
+      ),
       bookingPassengers: yup
         .array()
         .of(
