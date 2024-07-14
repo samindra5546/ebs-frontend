@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 
