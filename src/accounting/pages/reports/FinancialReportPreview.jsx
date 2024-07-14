@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState, useMemo } from 'react';
 import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -437,6 +437,10 @@ const FinancialReportPreview = ({ params }) => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   const columns = [
     {
       header: '',
@@ -521,6 +525,18 @@ const FinancialReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDFprint(docDef, 'Financial Report')
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || financialDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
