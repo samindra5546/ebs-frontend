@@ -10,7 +10,6 @@ const Error404 = () => {
   const navigateBack = () => navigate(-1);
 
   return (
-    // <div className="error-image">
     <div className="container ">
       <div className="d-flex justify-content-between error-page">
         <div className="w-100 row align-items-center">
@@ -47,7 +46,6 @@ const Error404 = () => {
         </div>
       </div>
     </div>
-    // </div>
   );
 };
 
