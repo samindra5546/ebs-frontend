@@ -21,7 +21,7 @@ const BookingInfo = ({
 
   const { data: { data: assigneesOptions = [] } = {} } = useQuery(
     [
-      `/api/AirportAssigneeMapping/GetAirportAssigneeByAirportCode?code=${airportCode}`
+      `/api/AirportAssigneeMapping/GetAirportAssigneeByAirportCode?code=${airportCode}&currentAssigneeId=${currentAssigneeId}`
     ],
     {
       enabled: !!airportCode,
