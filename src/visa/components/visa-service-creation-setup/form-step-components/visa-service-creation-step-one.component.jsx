@@ -7,9 +7,9 @@ import FormLabel from '../../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
   CustomAmountInput,
+  CustomConfirmationCheck,
   CustomInput,
-  CustomSelect,
-  CustomConfirmationCheck
+  CustomSelect
 } from '../../../../shared/hook-form-components/index';
 import { useDebounce } from '../../../../shared/hooks/useDebounce';
 import useHookForm from '../../../../shared/hooks/useHookForm';
@@ -430,7 +430,7 @@ export const VisaServiceCreationStepOne = ({
                 name="totalChargePerPersonInWeb"
                 defaultValue={0}
                 conditions={{ disabled: true, readOnly: true }}
-                isFormattedValue
+                // isFormattedValue
                 isRequired
               />
             </div>
@@ -446,3 +446,4 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
+
