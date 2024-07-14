@@ -12,26 +12,6 @@ const UnauthorizedError = () => {
   return (
     <div className="container">
       <div className="error-page d-flex justify-content-center align-items-center">
-        {/* <div className="text-center form-input-content">
-          <h1 className="error-text fw-bold">403</h1>
-          <h4>
-            <i className="fa fa-exclamation-triangle text-warning"></i> You do
-            not have permission to access the requested page.
-          </h4>
-          <div className="mt-3 d-flex gap-4 justify-content-center">
-            <ErrorButton
-              onClick={navigateHome}
-              icon="home"
-              label="Back to Home"
-            />
-            <ErrorButton
-              onClick={navigateBack}
-              icon="arrow_back"
-              label="Back to Previous"
-            />
-          </div>
-        </div> */}
-
         <div className="w-100 row align-items-center">
           <div className="col-sm-12 col-md-6">
             <img
@@ -45,7 +25,8 @@ const UnauthorizedError = () => {
             <div className="d-flex flex-column gap-2 text-content">
               <h4>Access Denied!</h4>
               <p>
-                Sorry, you don&apos;t have permission to access this resource.
+                Sorry, You do not have the permissions to view this page. If you
+                believe this is an error, please contact the site administrator.
               </p>
             </div>
 

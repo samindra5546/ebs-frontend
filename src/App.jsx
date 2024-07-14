@@ -87,8 +87,7 @@ const MainApp = () => {
           children: [
             {
               path: '',
-              // element: <HomePage />
-              element: <ErrorComponent />
+              element: <HomePage />
             },
             {
               path: '',
