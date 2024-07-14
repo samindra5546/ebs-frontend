@@ -9,6 +9,7 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageImageDropZone } from './PackageImageDropZone';
@@ -335,24 +336,19 @@ export const PackageCategorySetup = () => {
                           Status
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              role="switch"
-                              className="form-check-input"
-                              type="checkbox"
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              {activeStatus === true ? `Active` : `Inactive`}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
+                          <CustomConfirmationCheck
+                            name="isActive"
+                            type="switch"
+                            control={control}
+                            hideLabel={true}
+                            isSwitchSingleItem={true}
+                            defaultValue={true}
+                            options={[
+                              { label: 'Active', value: true },
+                              { label: 'Inactive', value: false }
+                            ]}
+                            fieldName="package category"
+                          />
                         </div>
                       </div>
 

@@ -11,6 +11,7 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
+  CustomConfirmationCheck,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
@@ -287,23 +288,20 @@ export const ChildPolicySetup = () => {
                         </div>
 
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked={isStatusActive}
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              onClick={() => {
-                                setIsStatusActive(!isStatusActive);
-                              }}
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              {isStatusActive ? 'Active' : 'Inactive'}
-                            </label>
-                          </div>
+                          <CustomConfirmationCheck
+                            name="isActive"
+                            type="switch"
+                            control={control}
+                            hideLabel={true}
+                            isSwitchSingleItem={true}
+                            defaultValue={true}
+                            options={[
+                              { label: 'Active', value: true },
+                              { label: 'Inactive', value: false }
+                            ]}
+                            fieldName="Child Policy"
+                          />
+                         
                         </div>
                       </div>
                     </div>
@@ -362,4 +360,3 @@ export const ChildPolicySetup = () => {
     </>
   );
 };
-
