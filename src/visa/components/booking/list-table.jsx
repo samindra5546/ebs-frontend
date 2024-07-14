@@ -98,6 +98,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
             onCLick={() =>
               handleModalOpen?.(props?.original?.id, 'payment_history')
             }
+            label="Payment History"
           />
           <MailAction
             onCLick={() =>
@@ -144,7 +145,8 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
 
   columnHelper.accessor('personalInfo', {
     header: () => <span>Personal Info</span>,
-    accessorFn: (row) => `${row?.nameOfCustomer} ${row?.phoneNumber} `,
+    accessorFn: (row) =>
+      `${row?.nameOfCustomer} ${row?.phoneNumber} ${row?.email}`,
     cell: ({ row }) => {
       return (
         <div className="d-flex flex-column">
@@ -152,6 +154,10 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
             className="class-for-name text-break"
             style={{ whiteSpace: 'pre-line' }}>
             {row.original.nameOfCustomer}
+          </span>
+
+          <span className="class-for-description" style={{ color: '#999999' }}>
+            {row.original.email}
           </span>
 
           <span className="class-for-description" style={{ color: '#999999' }}>
@@ -300,3 +306,4 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
       VisaBookingActionColumn(row, handleReset, handleModalOpen)
   })
 ];
+
