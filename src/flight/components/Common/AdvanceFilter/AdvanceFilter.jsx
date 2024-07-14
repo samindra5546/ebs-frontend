@@ -28,7 +28,7 @@ const AdvanceFilter = ({
     '/api/CommonDropdown/GetDropdownForBookingStatus'
   ]);
 
-  const filter_schema = yup.object().shape({
+  const filter_schema = yup.object({
     SupplierId: yup.string().trim(),
     SupplierPNR: yup.string().trim(),
     AirlinePNR: yup.string().trim(),

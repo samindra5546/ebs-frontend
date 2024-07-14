@@ -24,8 +24,7 @@ const GreetingsInquiryRegistration = () => {
   ]);
 
   const inquiryCreationSchema = yup
-    .object()
-    .shape({
+    .object({
       customerName: yup.string().required('Customer name is required'),
       flightNumber: yup.string().required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),

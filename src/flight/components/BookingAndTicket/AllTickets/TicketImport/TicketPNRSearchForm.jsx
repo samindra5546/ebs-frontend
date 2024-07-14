@@ -14,8 +14,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
   //branch create validation schema
   let supplierIds = suppliers?.map(({ id = 0 }) => id);
   const ticketInfoQuery_schema = yup
-    .object()
-    .shape({
+    .object({
       SupplierPnr: yup.string().trim().required(),
       SupplierId: yup
         .number()

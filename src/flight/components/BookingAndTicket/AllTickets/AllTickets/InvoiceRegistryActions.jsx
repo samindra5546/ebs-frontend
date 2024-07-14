@@ -1,4 +1,3 @@
-import { lazy } from '@loadable/component';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
 import React, { useMemo, useRef, useState } from 'react';
@@ -7,13 +6,11 @@ import Swal from 'sweetalert2';
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
+import TicketIssueInvoiceTemplate from '../../Shared/InvoiceTemplates/TicketIssueInvoiceTemplate';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import SendETicketEmail from './Popups/SendETicketEmail';
 
-const TicketIssueInvoiceTemplate = lazy(
-  () => import('../../Shared/InvoiceTemplates/TicketIssueInvoiceTemplate')
-);
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
 

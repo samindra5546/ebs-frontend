@@ -8,8 +8,7 @@ import CustomLoading from '../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../SharedLayouts/Toaster';
 
 const reissueInvoiceSchema = yup
-  .object()
-  .shape({
+  .object({
     adjustmentPrice: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import {
   getFirebaseToken,
   registerOnMessageCallback
@@ -18,7 +18,7 @@ const handleTokenSynchronization = async (firebaseToken) => {
     const lastSync = getLastFcmTokenSyncDate();
     if (lastSync === `${today}:${firebaseToken}`) return true;
 
-    const { status } = await adminPanelAPI.post('/api/FcmDeviceMapping/Sync', {
+    const { status } = await flightAPI.post('/api/FcmDeviceMapping/Sync', {
       deviceToken: firebaseToken
     });
     if ([200, 201].includes(status)) {

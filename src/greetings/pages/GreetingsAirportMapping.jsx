@@ -6,7 +6,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -23,8 +23,7 @@ const GreetingsAirportMapping = () => {
 
   //#region AirportMapping Forms
   const mappedAirportSchema = yup
-    .object()
-    .shape({
+    .object({
       airportCode: yup.string().required('Airport is required'),
       supplierCost: yup
         .number()

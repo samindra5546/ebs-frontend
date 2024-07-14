@@ -9,8 +9,7 @@ import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const reissueInvoiceSchema = yup
-  .object()
-  .shape({
+  .object({
     adjustmentPrice: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))

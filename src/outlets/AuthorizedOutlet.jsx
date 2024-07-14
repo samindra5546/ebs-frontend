@@ -4,7 +4,6 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import NavigationPanels from '../common/components/NavigationPanels';
 import Footer from '../common/components/NavigationPanels/Footer';
 import UnauthorizedError from '../common/pages/Error/UnauthorizedError';
-import ConfigurationProvider from '../context/ConfigurationProvider';
 import { ThemeContext } from '../context/ThemeContext';
 import { useUserContext } from '../context/UserProvider';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
@@ -29,19 +28,19 @@ const AuthorizedOutlet = () => {
       <Helmet>
         <title>FirstTrip - Admin</title>
       </Helmet>
+      {/* <SignalRProvider> */}
       <NavigationPanels />
       <div className="content-body">
         <div className="container-fluid">
           <div key={pathname} className="outlet-container">
-            <ConfigurationProvider>
-              <Suspense fallback={<CustomLoading />}>
-                {isPathAuthorizedForUser ? <Outlet /> : <UnauthorizedError />}
-              </Suspense>
-            </ConfigurationProvider>
+            <Suspense fallback={<CustomLoading />}>
+              {isPathAuthorizedForUser ? <Outlet /> : <UnauthorizedError />}
+            </Suspense>
           </div>
           <Footer />
         </div>
       </div>
+      {/* </SignalRProvider> */}
     </div>
   );
 };

@@ -10,7 +10,7 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -28,16 +28,12 @@ const GroupFareSupplier = () => {
 
   //#region Group Fare Supplier Forms
   const supplierSchema = yup
-    .object()
-    .shape({
+    .object({
       commonSupplierId: yup
         .number('Common Supplier is required')
         .required('Common Supplier is required')
         .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup
-        .string()
-        .notRequired()
-        .max(200, 'Remarks should not exceed 200 characters')
+      remarks: yup.string().notRequired()
     })
     .required();
 

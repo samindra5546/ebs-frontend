@@ -51,7 +51,7 @@ const FlightDetailsForm = ({ control = {} }) => {
   );
 
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirlines'
+    '/api/Airline/DropdownForAirlines'
   ]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([

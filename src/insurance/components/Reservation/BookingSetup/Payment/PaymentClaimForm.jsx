@@ -2,9 +2,9 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 import * as yup from 'yup';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useInsuranceCreate from '../../../../hooks/useInsuranceCreate';
+import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
 
 const PaymentClaimForm = ({
   bookingInfo = {},
@@ -13,8 +13,7 @@ const PaymentClaimForm = ({
   paymentHistoryRefetch = () => {}
 }) => {
   const claimCreateSchema = yup
-    .object()
-    .shape({
+    .object({
       claimAmount: yup
         .number()
         .typeError('The field cannot be left blank.')

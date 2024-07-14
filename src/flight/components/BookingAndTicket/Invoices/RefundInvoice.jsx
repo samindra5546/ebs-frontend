@@ -33,8 +33,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   });
 
   const refundInvoiceSchema = yup
-    .object()
-    .shape({
+    .object({
       airlineCharge: yup
         .number()
         .transform((p, o) => (o === '' ? 0 : p))

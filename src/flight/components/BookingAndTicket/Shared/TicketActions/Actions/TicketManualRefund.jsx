@@ -19,7 +19,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
   );
 
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForPaymentMethods'
+    '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
 
   //#region validation schema and form methods
