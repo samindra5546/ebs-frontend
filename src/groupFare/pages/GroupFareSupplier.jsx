@@ -37,7 +37,7 @@ const GroupFareSupplier = () => {
       remarks: yup
         .string()
         .notRequired()
-        .max(500, 'Remarks should not exceed 500 characters')
+        .max(200, 'Remarks should not exceed 200 characters')
     })
     .required();
 
