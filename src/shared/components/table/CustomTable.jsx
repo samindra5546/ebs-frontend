@@ -85,7 +85,9 @@ export const CustomTable = ({
       <thead className="thead-primary">
         {tableInstance.getHeaderGroups().map((headerGroup) => (
           <tr key={headerGroup.id}>
-            <th scope="col">SL</th>
+            <th scope="col" className="fw-bolder">
+              SL
+            </th>
             {headerGroup.headers.map((header) => (
               <th colSpan={header.colSpan} className="" key={header.id}>
                 {header.isPlaceholder
@@ -127,18 +129,19 @@ export const CustomTable = ({
         <div className="card">
           <section className="card-header d-flex justify-content-between gap-2">
             <TableTitle title={title} />
-            {serverPagination && filterProps ? (
+            {serverPagination && filterProps && (
               <TableServerSearch
                 filterProps={filterProps}
                 onSearch={onSearch}
                 isFilterPanelOpen={isFilterPanelOpen}
                 setIsFilterPanelOpen={setIsFilterPanelOpen}
               />
-            ) : (
+            )}
+
+            {!serverPagination && !filterProps && (
               <TableGlobalSearch
                 value={globalFilter}
                 setValue={setGlobalFilter}
-                serverPagination={serverPagination}
               />
             )}
           </section>
@@ -172,10 +175,10 @@ export const CustomTable = ({
   );
 };
 
-function TableGlobalSearch({ value, setValue, serverPagination }) {
+function TableGlobalSearch({ value, setValue }) {
   return (
     <div className="">
-      { !serverPagination &&
+      {
         <input
           className="form-control"
           type="text"
@@ -271,7 +274,7 @@ function EmptyTable() {
     <div
       className="d-flex justify-content-center align-items-center "
       style={{
-        width: '80vw'
+        width: '75vw'
       }}>
       <div className=" text-primary text-center fs-4">No data available.</div>
     </div>
