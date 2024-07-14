@@ -17,7 +17,7 @@ import {
 } from '../utils/routePathName';
 import { useUserContext } from '../../context/UserProvider';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
-import { BsEyeFill, BsFiletypePdf } from 'react-icons/bs';
+import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import styles from '../../accounting/pages/chequeManagement/common.module.css';
@@ -303,6 +303,10 @@ function RequisitionDashboard() {
     }
   ];
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
@@ -435,6 +439,44 @@ function RequisitionDashboard() {
       },
       bgColor: 'btn-success',
       tooltip: 'PDF',
+      isShow: () => true
+    },
+    {
+      icon: <BsPrinter size={16} />,
+      handler: (item) => {
+        const selectedNotifyList = item?.notifyTo?.split(',');
+        const _selectedNotifyList = notifyToDropdownData?.data?.filter(
+          (user) => {
+            if (selectedNotifyList?.includes(user?.email)) {
+              return user;
+            }
+          }
+        );
+
+        const selectedApprovedByList = approversDropdownData?.data?.filter(
+          (user) => {
+            if (
+              item?.requisitionApproverRemarks?.some(
+                (ap) => ap?.approverId === user?.id
+              )
+            ) {
+              return user;
+            }
+          }
+        );
+        const modifiedApproversAndNotify = {
+          ...item,
+          notifyTo: convertToString(_selectedNotifyList),
+          approvedBy: convertToString(selectedApprovedByList)
+        };
+
+        printPDFprint(
+          getDefinition(modifiedApproversAndNotify),
+          `Requisition Details_${item.requisitionCode ?? ''}`
+        );
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Print',
       isShow: () => true
     }
   ];

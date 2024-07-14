@@ -358,8 +358,8 @@ const ReportCustomTreeTable = ({
                           <td className="fw-bold text-end">
                             {gtOpeningBalance}
                           </td>
-                          <td className="fw-bold text-end">{gtCrAmount}</td>
                           <td className="fw-bold text-end">{gtDrAmount}</td>
+                          <td className="fw-bold text-end">{gtCrAmount}</td>
                           <td className="fw-bold text-end">
                             {gtClosingBalance}
                           </td>

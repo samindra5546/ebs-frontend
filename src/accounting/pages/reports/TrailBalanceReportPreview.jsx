@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 // import { useLocation } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -14,6 +14,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 // import TableNoDataFound from '../../components/common/TableNoDataFound';
 // import TableDataLoader from '../../components/common/TableDataLoader';
 import amountFormatter from '../../utils/other-text';
+import formatTransaction from './transactionHelper';
 
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
@@ -142,8 +143,8 @@ const TrailBalanceReportPreview = ({ params }) => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'Opening Balance': obj?.openingBalance,
-        'Total Cr.': obj?.totalCrAmount,
         'Total Dr.': obj?.totalDrAmount,
+        'Total Cr.': obj?.totalCrAmount,
         'Closing Balance': obj?.closingBalance
       };
     };
@@ -222,7 +223,7 @@ const TrailBalanceReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Total Cr.',
+      text: 'Total Dr.',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -230,7 +231,7 @@ const TrailBalanceReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Total Dr.',
+      text: 'Total Cr.',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -364,6 +365,7 @@ const TrailBalanceReportPreview = ({ params }) => {
         closingBalance,
         openingBalance,
         isParent,
+        accTypeId,
         subTrees
       }) => {
         const currentRow = [
@@ -375,13 +377,7 @@ const TrailBalanceReportPreview = ({ params }) => {
             margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
-            text: amountFormatter(Math.abs(openingBalance)),
-            bold: isParent.toUpperCase() === 'P' ? true : false,
-            alignment: 'right',
-            fillColor: level === 0 ? '#e1e1e3' : ''
-          },
-          {
-            text: amountFormatter(Math.abs(totalCrAmount)),
+            text: formatOpeningClosingBalance(accTypeId, openingBalance),
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -393,7 +389,13 @@ const TrailBalanceReportPreview = ({ params }) => {
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
-            text: amountFormatter(Math.abs(closingBalance)),
+            text: amountFormatter(Math.abs(totalCrAmount)),
+            bold: isParent.toUpperCase() === 'P' ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text: formatOpeningClosingBalance(accTypeId, closingBalance),
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -413,6 +415,11 @@ const TrailBalanceReportPreview = ({ params }) => {
 
     // Flatten the array of arrays
     return dataRow.flat();
+  };
+
+  const formatOpeningClosingBalance = (type, amt) => {
+    const { amount } = formatTransaction(type, amt);
+    return amount;
   };
 
   // console.log(pdfTableDataRows(dataArr, 0));
@@ -446,12 +453,12 @@ const TrailBalanceReportPreview = ({ params }) => {
         bold: true
       },
       {
-        text: `${amountFormatter(Math.abs(gtCrAmount)) || ''}`,
+        text: `${amountFormatter(Math.abs(gtDrAmount)) || ''}`,
         alignment: 'right',
         bold: true
       },
       {
-        text: `${amountFormatter(Math.abs(gtDrAmount)) || ''}`,
+        text: `${amountFormatter(Math.abs(gtCrAmount)) || ''}`,
         alignment: 'right',
         bold: true
       },
@@ -467,7 +474,7 @@ const TrailBalanceReportPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
-    // pageOrientation: 'landscape',
+    pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
     styles: {
       header: {
         fontSize: 12,
@@ -520,7 +527,7 @@ const TrailBalanceReportPreview = ({ params }) => {
         table: {
           headerRows: 1,
           widths:
-            reportType === 'details' ? ['*', 68, 68, 68, 68] : ['*', 85, 85],
+            reportType === 'details' ? ['*', 85, 85, 85, 85] : ['*', 85, 85],
           body: reportType === 'details' ? detailTableBody : tableBody
         },
         layout: {
@@ -532,6 +539,13 @@ const TrailBalanceReportPreview = ({ params }) => {
     defaultStyle: {
       font: 'poppins'
     }
+  };
+
+  const printPDFprint = (content) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+    // .download(`${fileName + Date.now()}.pdf`);
   };
 
   const printPDF = (content, fileName) => {
@@ -613,6 +627,17 @@ const TrailBalanceReportPreview = ({ params }) => {
         header: () => 'Opening Balance',
         // enableColumnFilter: true
         // filterFn: filterByColumn
+        cell: (info) => {
+          // amountFormatter(Math.abs(info.getValue()))
+          const { accTypeId, openingBalance } = info.row.original;
+          return formatOpeningClosingBalance(accTypeId, openingBalance);
+        }
+      },
+      {
+        // id: 'crAmount',
+        accessorKey: 'totalDrAmount',
+        header: () => 'Total Dr.',
+        // filterFn: filterByColumn
         cell: (info) => amountFormatter(Math.abs(info.getValue()))
       },
       {
@@ -624,17 +649,14 @@ const TrailBalanceReportPreview = ({ params }) => {
       },
       {
         // id: 'crAmount',
-        accessorKey: 'totalDrAmount',
-        header: () => 'Total Dr.',
-        // filterFn: filterByColumn
-        cell: (info) => amountFormatter(Math.abs(info.getValue()))
-      },
-      {
-        // id: 'crAmount',
         accessorKey: 'closingBalance',
         header: () => 'Closing Balance',
         // filterFn: filterByColumn
-        cell: (info) => amountFormatter(Math.abs(info.getValue()))
+        cell: (info) => {
+          // amountFormatter(Math.abs(info.getValue()))
+          const { accTypeId, closingBalance } = info.row.original;
+          return formatOpeningClosingBalance(accTypeId, closingBalance);
+        }
       }
     ],
     []
@@ -673,6 +695,17 @@ const TrailBalanceReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded ">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDFprint(docDef, 'Trial Balance Report')
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || trialBalanceDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>

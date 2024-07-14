@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList } from 'react-icons/fa';
 // import { useLocation } from 'react-router-dom';
@@ -527,6 +527,10 @@ const LedgerReportPreview = ({ params }) => {
     }
   };
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   const printPDF = (content, fileName) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
@@ -558,6 +562,18 @@ const LedgerReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDFprint(docDef, LEDGER_TXT)
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || ledgerDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
