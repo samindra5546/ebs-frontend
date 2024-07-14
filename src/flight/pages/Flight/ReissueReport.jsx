@@ -1,0 +1,295 @@
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase, formatNum } from '../../../utilities/helperUtils';
+import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import ReportFilter from './ReportFilter';
+
+const ReissueReport = () => {
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const [apiUrl, setApiUrl] = useState('');
+
+  //download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType, apiUrl) => {
+    downloadExcelCsvFileGet({
+      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
+      fileName: 'ReIssueReport',
+      type: downloadType
+    });
+  };
+
+  //getting report data
+  const { isLoading: allDataLoading, data: allData } = useQuery(
+    [
+      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+    ],
+    {
+      enabled: !!apiUrl,
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  const searchFields = [
+    {
+      name: 'fromDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        max: new Date()
+      }
+    },
+    {
+      name: 'toDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
+    {
+      name: 'bookingId'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'airlinePNR'
+    },
+    {
+      name: 'supplierPNR'
+    },
+    {
+      name: 'reissueAirlinePNR'
+    },
+    {
+      name: 'reissueSupplierPNR'
+    }
+  ];
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu="Reissue Report" motherMenu="Reports" />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header ">
+              <h4 className="card-title">ReIssue Report Filter</h4>
+            </div>
+            <div className="card-body">
+              <ReportFilter
+                searchFields={searchFields}
+                reportDonwloadhandler={reportDonwloadhandler}
+                apiUrl={apiUrl}
+                setApiUrl={setApiUrl}
+              />
+            </div>
+            {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
+            {allData?.data?.data && apiUrl && (
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered">
+                  <thead className="thead-primary text-center">
+                    <tr
+                      className="text-white bg-primary"
+                      style={{
+                        whiteSpace: 'nowrap',
+                        fontWeight: 'bold'
+                      }}>
+                      <td colSpan={2}></td>
+                      <td></td>
+                      <td colSpan={5}></td>
+                      <td colSpan={2}>Booking Date &amp; Time</td>
+                      <td colSpan={2}>Issue Date &amp; Time</td>
+                      <td></td>
+                      <td colSpan={2}>All Departures</td>
+                      <td colSpan={2}>All Arrivals</td>
+                      <td colSpan={12}></td>
+                      <td colSpan={2}>Booking Date & Time</td>
+                      <td colSpan={2}>Issue Date & Time</td>
+                      <td>Re-Issue Route</td>
+                      <td colSpan={2}>All Departures</td>
+                      <td colSpan={2}>All Arrivals</td>
+                      <td colSpan={19}></td>
+                    </tr>
+                    <tr>
+                      <th>SL</th>
+                      <th>User ID</th>
+                      <th>User Name</th>
+                      <th>Booking ID</th>
+                      <th>Pax Name</th>
+                      <th>Pax Type</th>
+                      <th>Ticket Number</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Route Details</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Trip Type</th>
+                      <th>Carrier</th>
+                      <th>Supplier</th>
+                      <th>Airline PNR</th>
+                      <th>Supplier PNR</th>
+                      <th>Public Gross Fare</th>
+                      <th>Total Add-On Charge</th>
+                      <th>Convenience Charge</th>
+                      <th>Dynamic Discount</th>
+                      <th>Coupon Discount</th>
+                      <th>Special Coupon Discount</th>
+                      <th>Public Net Fare</th>
+                      <th>Reissue Ticket Number</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Details</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Re-issue Type</th>
+                      <th>Segment Count</th>
+                      <th>Airline</th>
+                      <th>Supplier</th>
+                      <th>Airline PNR</th>
+                      <th>Supplier PNR</th>
+                      <th>Re-issued Public Gross Fare</th>
+                      <th>Reissued Add-ons</th>
+                      <th>Reissued Convenience Charge</th>
+                      <th>Reissued Dynamic Discount</th>
+                      <th>Reissued Coupon Discount</th>
+                      <th>Reissued Special Coupon Discount</th>
+                      <th>Reissued Sub-Total</th>
+                      <th>Public Price Difference</th>
+                      <th>Total Re-Issue Penalty</th>
+                      <th>FirstTrip Service Charge for Re-Issue</th>
+                      <th>Other Charges for Re-Issue</th>
+                      <th>Re-Issue Invoice Amount</th>
+                      <th>Ticket Status</th>
+                    </tr>
+                  </thead>
+                  {allDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <tbody>
+                      {allData?.data?.data?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      {allData?.data?.data?.map((data, i) => (
+                        <Fragment key={i}>
+                          <tr>
+                            <td>{(page - 1) * size + (i + 1)}</td>
+                            <td>{data?.userCode}</td>
+                            <td>{data?.userName}</td>
+                            <td>{data?.bookingId}</td>
+                            <td>{data?.leadPax}</td>
+                            <td>{data?.paxType}</td>
+                            <td>{data?.ticketNumber}</td>
+                            <td>{dateFormatter(data?.bookingDate)}</td>
+                            <td>{timeFormatter(data?.bookingDate)}</td>
+                            <td>{dateFormatter(data?.issueDate)}</td>
+                            <td>{timeFormatter(data?.issueDate)}</td>
+                            <td className="text-pre">
+                              {commaText(data?.route)}
+                            </td>
+                            <td className="text-pre">
+                              {commaDate(data?.departureDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaTime(data?.departureDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaDate(data?.arrivalDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaTime(data?.arrivalDate)}
+                            </td>
+                            <td>{data?.tripType}</td>
+                            <td>{data?.carrier}</td>
+                            <td>{data?.supplier}</td>
+                            <td>{data?.airLinePNR}</td>
+                            <td>{data?.supplierPNR}</td>
+                            <td>{formatNum(data?.publicGrossFare)}</td>
+                            <td>{formatNum(data?.totalAddOnCharge)}</td>
+                            <td>{formatNum(data?.convenienceCharge)}</td>
+                            <td>{formatNum(data?.dynamicDiscount)}</td>
+                            <td>{formatNum(data?.couponDiscount)}</td>
+                            <td>{formatNum(data?.specialCouponDiscount)}</td>
+                            <td>{formatNum(data?.publicNetFare)}</td>
+                            <td>{data?.reissueTicketNumber}</td>
+                            <td>{dateFormatter(data?.reissueBookingDate)}</td>
+                            <td>{timeFormatter(data?.reissueBookingDate)}</td>
+                            <td>{dateFormatter(data?.reissueIssueDate)}</td>
+                            <td>{timeFormatter(data?.reissueIssueDate)}</td>
+                            <td>{data?.reissueRouteDetails}</td>
+                            <td>{dateFormatter(data?.reissueDepartureDate)}</td>
+                            <td>{timeFormatter(data?.reissueDepartureDate)}</td>
+                            <td>{dateFormatter(data?.reissueArrivalDate)}</td>
+                            <td>{timeFormatter(data?.reissueArrivalDate)}</td>
+                            <td>{data?.reissueTripType}</td>
+                            <td>{data?.reissueSegmentCount}</td>
+                            <td>{data?.reissueAirline}</td>
+                            <td>{data?.reissueSupplier}</td>
+                            <td>{data?.reissueAirLinePNR}</td>
+                            <td>{data?.reissueSupplierPNR}</td>
+                            <td>{formatNum(data?.reissuedPublicGrossFare)}</td>
+                            <td>{formatNum(data?.reissuedAddOns)}</td>
+                            <td>
+                              {formatNum(data?.reissuedConvenienceCharge)}
+                            </td>
+                            <td>{formatNum(data?.reissuedDynamicDiscount)}</td>
+                            <td>{formatNum(data?.reissuedCouponDiscount)}</td>
+                            <td>
+                              {formatNum(data?.reissuedSpecialCouponDiscount)}
+                            </td>
+                            <td>{formatNum(data?.reissuedSubTotal)}</td>
+                            <td>{formatNum(data?.publicPriceDifference)}</td>
+                            <td>{formatNum(data?.totalReIssuePenalty)}</td>
+                            <td>
+                              {formatNum(
+                                data?.firstTripServiceChargeforReIssue
+                              )}
+                            </td>
+                            <td>{formatNum(data?.otherChargesforReIssue)}</td>
+                            <td>{formatNum(data?.reIssueInvoiceAmount)}</td>
+                            <td>{convertToTitleCase(data?.ticketStatus)}</td>
+                          </tr>
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  )}
+                </Table>
+
+                <TablePagination
+                  totalPages={allData?.data?.totalPages}
+                  totalRecords={allData?.data?.totalRecords}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default ReissueReport;

@@ -5,8 +5,8 @@ import { FaBell } from 'react-icons/fa';
 import { useInView } from 'react-intersection-observer';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import adminPanelAPI from '../../../adminPanel/helpers/adminPanelAPI';
 import { getNotificationActionPath } from '../../../constants/notificationVariables';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import NotificationItem from './NotificationItem';
 import PushNotificationListener from './PushNotificationListener';
 
@@ -74,7 +74,7 @@ const NotificationToggle = () => {
     queryKey: ['/api/PushNotification/GetAllByUser'],
     refetchOnReconnect: true,
     queryFn: ({ pageParam = 1, queryKey, signal }) =>
-      adminPanelAPI(`${queryKey[0]}?PageNumber=${pageParam}&PageSize=15`, {
+      flightAPI(`${queryKey[0]}?PageNumber=${pageParam}&PageSize=15`, {
         signal
       }).then((res) => res?.data?.data),
     getNextPageParam: (lastPage = {}, allPages = []) =>
@@ -94,7 +94,7 @@ const NotificationToggle = () => {
   }, [fetchMoreRefInView]);
 
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
-    ({ id }) => adminPanelAPI.put(`/api/PushNotification/MarkAsRead/${id}`),
+    ({ id }) => flightAPI.put(`/api/PushNotification/MarkAsRead/${id}`),
     {
       onSuccess: refetchNotifications
     }
@@ -112,11 +112,8 @@ const NotificationToggle = () => {
   const handleNotificationOnClickAsync = async (data) => {
     if (!isNaN(data?.id) && data?.id > 0) {
       handleNavigation(
-        getNotificationActionPath(
-          data?.pushNotificationType,
-          data?.bookingId,
-          data?.bookingCode
-        ) || '/'
+        getNotificationActionPath(data.pushNotificationType, data.bookingId) ||
+          '/'
       );
 
       if (!data?.readTime) await handleNotificationReadAsync(data?.id);

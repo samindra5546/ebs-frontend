@@ -1,5 +1,5 @@
 import React from 'react';
-import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';

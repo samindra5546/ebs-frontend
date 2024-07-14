@@ -16,30 +16,23 @@ export const validateEmail = (message = 'Invalid email address') => {
     });
 };
 
-export const validateAmount = ({
-  minimumDigit = 1,
-  maximumDigit = 10,
-  allowDecimal = true,
-  emptyValue = null
-} = {}) => {
-  const regex = allowDecimal
-    ? new RegExp(`^\\d{${minimumDigit},${maximumDigit}}(\\.\\d{0,2})?$`)
-    : new RegExp(`^\\d{${minimumDigit},${maximumDigit}}$`);
-  const errorMessage = allowDecimal
-    ? `Must be ${minimumDigit}-${maximumDigit} digits with up to 2 decimals.`
-    : `Must be ${minimumDigit}-${maximumDigit} digits without decimals.`;
-
+export const validateAmount = (min = 1, max = 10) => {
   return yup
     .number()
-    .transform((parsedValue, originalValue) =>
-      originalValue === '' || isNaN(originalValue) ? emptyValue : parsedValue
-    )
-    .typeError('Value must be a number.')
+    .transform((p, o) => (o === '' ? null : Number(o)))
     .nullable(true)
     .test(
       'max-and-min',
-      errorMessage,
-      (value) => !value || regex.test(value.toString())
+      `Min ${min} digit, Max ${max} digits, after Decimal point 2 digits.`,
+      (value) => {
+        if (value) {
+          const regex = new RegExp(
+            `^(?=.*\\d)\\d{${min},${max}}(\\.\\d{1,2})?$`
+          );
+          return regex.test(value.toString());
+        }
+        return true;
+      }
     );
 };
 

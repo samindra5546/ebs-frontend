@@ -9,8 +9,7 @@ const InquirySearchForm = ({
   handleBookingCodeChange = () => {}
 }) => {
   const codSearchSchema = yup
-    .object()
-    .shape({
+    .object({
       requestCode: yup.string().required('Please enter request code')
     })
     .required();
@@ -49,3 +48,4 @@ const InquirySearchForm = ({
 };
 
 export default InquirySearchForm;
+

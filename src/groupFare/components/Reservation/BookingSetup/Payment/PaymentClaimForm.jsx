@@ -15,8 +15,7 @@ const PaymentClaimForm = ({
   paymentHistoryRefetch = () => {}
 }) => {
   const claimCreateSchema = yup
-    .object()
-    .shape({
+    .object({
       claimAmount: yup
         .number()
         .typeError('The field cannot be left blank.')

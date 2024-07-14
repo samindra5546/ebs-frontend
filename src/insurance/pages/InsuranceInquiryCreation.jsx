@@ -7,21 +7,20 @@ import PhoneNumberInputController from '../../common/components/FormComponents/P
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
-import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useInsuranceCreate from '../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../hooks/useInsuranceUpdate';
+import useValidatedForm from '../../common/hooks/useValidatedForm';
 
 const InsuranceInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
   const inquiryCreationSchema = yup
-    .object()
-    .shape({
+    .object({
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
