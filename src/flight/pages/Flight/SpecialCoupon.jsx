@@ -246,7 +246,8 @@ const SpecialCoupon = () => {
       label: 'Offer Allow',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     }
   ];

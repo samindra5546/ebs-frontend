@@ -73,12 +73,13 @@ const LocationListComponent = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={'Location List'}
-        motherMenu="Location"
-      />
+      <PageTitle activeMenu={'Location List'} motherMenu="Location" />
 
-      <CreateOrBackToList path="/location-list/create" type={'create'} refetch={refetch} />
+      <CreateOrBackToList
+        path="/location-list/create"
+        type={'create'}
+        refetch={refetch}
+      />
 
       <CustomTable
         isLoading={isLoading}

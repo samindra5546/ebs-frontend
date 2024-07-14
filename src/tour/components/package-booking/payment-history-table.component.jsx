@@ -3,7 +3,12 @@ import React from 'react';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 
-export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
+export const PaymentHistoryTable = ({
+  tableData,
+  setRowID = () => {},
+  previewMode,
+  isLoading
+}) => {
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (row) => {
@@ -46,10 +51,15 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>
     }),
-    columnHelper.accessor('id', {
-      header: () => <span className="d-block text-center">Action</span>,
-      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
-    })
+    ...(previewMode
+      ? []
+      : [
+          columnHelper.accessor('id', {
+            header: () => <span className="d-block text-center">Action</span>,
+            cell: (row) =>
+              row.getValue() ? paymentHistoryActionFn(row) : <></>
+          })
+        ])
   ];
 
   return (
@@ -57,6 +67,7 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
       columns={PaymentHistoryColumns}
       data={tableData}
       title="Payment History List"
+      isLoading={isLoading}
     />
   );
 };

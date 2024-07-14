@@ -61,7 +61,8 @@ const locationSetupScheme = yup
     description: yup
       .string()
       .trim()
-      .max(500, 'Description must not exceed 500 characters'),
+      .max(500, 'Description must not exceed 500 characters')
+      .nullable(),
     localCurrency: yup
       .string()
       .max(30, 'local currency cannot be larger than 30 character')
@@ -85,7 +86,7 @@ const locationSetupScheme = yup
       })
     ),
     countryId: yup.string().required('Country is required'),
-    cityId: yup.string().required('City is required'),
+    cityId: yup.mixed().required('City is required'),
     locationContents: yup.array().of(locationContentSchema),
     //   .min(1, 'Image must have at least 1 item'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)

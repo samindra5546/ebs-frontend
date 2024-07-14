@@ -1,21 +1,23 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { Fragment, useState } from 'react';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
   CancelAction,
   EditAction,
-  UpdateAction
+  MailAction,
+  UpdateAction,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
 import CustomMailModal from '../../../tour/components/common/CustomMailModal';
 import { cancelConfirmation } from '../../../tour/tour-utils/swal';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
   useVisaPost,
   useVisaPut,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const columnHelper = createColumnHelper();
 
@@ -31,12 +33,13 @@ export const nonActionableStatus = Object.freeze({
   Cancelled: 'Cancelled'
 });
 
-const VisaBookingActionColumn = (props, handleReset) => {
+const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
+  const navigate = useNavigate();
+
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
     useState(false);
-  const navigate = useNavigate();
 
   const { data: mailData } = useVisaQuery(
     ['tour-booking-cancellation-mail-data', props?.original?.id],
@@ -91,10 +94,16 @@ const VisaBookingActionColumn = (props, handleReset) => {
               });
             }}
           />
-          <CancelAction
-            onCLick={() => {
-              handleCancel(props);
-            }}
+          <ViewAction
+            onCLick={() =>
+              handleModalOpen?.(props?.original?.id, 'payment_history')
+            }
+            label="Payment History"
+          />
+          <MailAction
+            onCLick={() =>
+              handleModalOpen?.(props?.original?.id, 'mail_invoice')
+            }
           />
           <UpdateAction
             onCLick={() => {
@@ -103,6 +112,11 @@ const VisaBookingActionColumn = (props, handleReset) => {
                   inquiryNumber: props?.original?.inquiryNumber
                 }
               });
+            }}
+          />
+          <CancelAction
+            onCLick={() => {
+              handleCancel(props);
             }}
           />
         </div>
@@ -124,14 +138,15 @@ const VisaBookingActionColumn = (props, handleReset) => {
   ) : null;
 };
 
-export const VisaBookingListColumns = (handleReset) => [
+export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
 
   columnHelper.accessor('personalInfo', {
     header: () => <span>Personal Info</span>,
-    accessorFn: (row) => `${row?.nameOfCustomer} ${row?.phoneNumber} `,
+    accessorFn: (row) =>
+      `${row?.nameOfCustomer} ${row?.phoneNumber} ${row?.email}`,
     cell: ({ row }) => {
       return (
         <div className="d-flex flex-column">
@@ -139,6 +154,10 @@ export const VisaBookingListColumns = (handleReset) => [
             className="class-for-name text-break"
             style={{ whiteSpace: 'pre-line' }}>
             {row.original.nameOfCustomer}
+          </span>
+
+          <span className="class-for-description" style={{ color: '#999999' }}>
+            {row.original.email}
           </span>
 
           <span className="class-for-description" style={{ color: '#999999' }}>
@@ -208,33 +227,23 @@ export const VisaBookingListColumns = (handleReset) => [
   }),
 
   columnHelper.accessor('netServiceAmountAfterDiscBooking', {
-    header: () => <span>Total Service Amount</span>,
+    header: () => <span>Service Amount Details</span>,
     cell: ({ row }) => {
       return (
-        <div className="d-flex justify-content-end mb-0">
-          &#2547; {row?.original?.netServiceAmountAfterDiscBooking}
-        </div>
-      );
-    }
-  }),
-  columnHelper.accessor('totalPaid', {
-    header: () => <span>Total Paid</span>,
-    cell: ({ row }) => {
-      return (
-        <div className="d-flex justify-content-end mb-0">
-          &#2547; {row?.original?.totalPaid}
-        </div>
-      );
-    }
-  }),
-  columnHelper.accessor('totalDue', {
-    header: () => <span>Total Due</span>,
-    cell: ({ row }) => {
-      return (
-        <div
-          className={`d-flex justify-content-end mb-0 ${row.original?.totalDue <= 0 ? 'text-success' : 'text-danger'}`}>
-          &#2547; {row.original?.totalDue}
-        </div>
+        <>
+          <div className="d-flex justify-content-between mb-1">
+            <span>Total Amount :</span>
+            <span>
+              &#2547; {row?.original?.netServiceAmountAfterDiscBooking}
+            </span>
+          </div>
+          <div className="d-flex justify-content-between mb-1">
+            <span>Paid :</span> <span>&#2547; {row?.original?.totalPaid}</span>
+          </div>
+          <div className="d-flex justify-content-between mb-0">
+            <span>Due:</span> <span>&#2547; {row?.original?.totalDue}</span>
+          </div>
+        </>
       );
     }
   }),
@@ -254,7 +263,7 @@ export const VisaBookingListColumns = (handleReset) => [
               </Tooltip>
             }>
             <span
-              className={`badge dark badge-${row?.original.visaBookingStatus === 'Pending' ? 'info' : row?.original.bookingStatus === 'Confirmed' ? 'success' : 'primary'}`}>
+              className={`badge dark text-black badge-${row?.original.visaBookingStatus === 'Pending' ? 'info' : row?.original.bookingStatus === 'Confirmed' ? 'success' : 'primary'}`}>
               {row?.original.visaBookingStatus}
             </span>
           </OverlayTrigger>
@@ -268,7 +277,7 @@ export const VisaBookingListColumns = (handleReset) => [
             }>
             <span
               // className="badge badge-secondary"
-              className={`badge dark badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success'}`}>
+              className={`badge  dark badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning text-black' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success text-black'}`}>
               {row?.original.paymentStatus}
             </span>
           </OverlayTrigger>
@@ -281,7 +290,7 @@ export const VisaBookingListColumns = (handleReset) => [
                   Refund Status
                 </Tooltip>
               }>
-              <span className="badge light badge-dark">
+              <span className="badge text-black badge-dark">
                 {row?.original.refundStatus}
               </span>
             </OverlayTrigger>
@@ -293,7 +302,8 @@ export const VisaBookingListColumns = (handleReset) => [
 
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: ({ row }) => VisaBookingActionColumn(row, handleReset)
+    cell: ({ row }) =>
+      VisaBookingActionColumn(row, handleReset, handleModalOpen)
   })
 ];
 

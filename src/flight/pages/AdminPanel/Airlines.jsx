@@ -141,7 +141,11 @@ const Airlines = () => {
     {
       name: 'isPaymentFirst',
       label: 'Payment First',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     }
   ];
 

@@ -2,6 +2,7 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import * as yup from 'yup';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
@@ -11,7 +12,6 @@ import {
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
-import PageTitle from '../../../shared/components/Pagetitle';
 
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
@@ -27,7 +27,7 @@ const ListPackage = () => {
     categoryId: '',
     salesChannel: ''
   };
-  const { control, handleSubmit, reset, getValues } = useHookForm({
+  const { control, handleSubmit, reset, getValues, resetField } = useHookForm({
     defaultValues,
     schema: yup.object().shape({
       packageName: yup.string().notRequired(),
@@ -132,7 +132,8 @@ const ListPackage = () => {
               onSubmit={handleSubmit(onSubmit)}
             />
           ),
-          control
+          control,
+          resetField
         }}
         isLoading={isLoading}
         onSearch={handleSubmit(onSubmit)}

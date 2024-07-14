@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
-import { FadeLoader } from 'react-spinners';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
@@ -31,9 +31,7 @@ const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
 
       <Modal.Body className="py-3">
         {ticketHistoryLoading ? (
-          <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
-            <FadeLoader color="#9568ff" size={30} loading={true} />
-          </div>
+          <CustomLoading fullscreen={false} />
         ) : (
           <InvoiceTicketHistory
             bookingId={bookingId}

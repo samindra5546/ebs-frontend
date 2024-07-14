@@ -1,16 +1,16 @@
-export const FAILED_PAYMENT = 1;
-export const SUCCESSFUL_PAYMENT = 2;
-export const PENDING_FOR_TICKET_MODERATION = 3;
-export const ESCALATED_TICKET = 4;
-export const AUTO_ISSUED_TICKET = 5;
-export const MANUALLY_ISSUED_TICKET = 6;
-export const TICKET_CANCELED = 7;
-export const TICKET_VOID = 8;
-export const TICKET_REFUND_REQUEST = 9;
-export const TICKET_REFUNDED = 10;
-export const TICKET_REISSUE_REQUEST = 11;
-export const TICKET_REISSUED = 12;
-export const TICKET_REFUND_REQUEST_FORWARDED = 13;
+const FAILED_PAYMENT = 1;
+const SUCCESSFUL_PAYMENT = 2;
+const PENDING_FOR_TICKET_MODERATION = 3;
+const ESCALATED_TICKET = 4;
+const AUTO_ISSUED_TICKET = 5;
+const MANUALLY_ISSUED_TICKET = 6;
+const TICKET_CANCELED = 7;
+const TICKET_VOID = 8;
+const TICKET_REFUND_REQUEST = 9;
+const TICKET_REFUNDED = 10;
+const TICKET_REISSUE_REQUEST = 11;
+const TICKET_REISSUED = 12;
+const TICKET_REFUND_REQUEST_FORWARDED = 13;
 
 export const getUrlByTicketFinalStatus = (ticketStatus, bookingId) => {
   if (isNaN(ticketStatus)) return '/';
@@ -59,4 +59,3 @@ export const getUrlByTicketFinalStatus = (ticketStatus, bookingId) => {
       return '/';
   }
 };
-

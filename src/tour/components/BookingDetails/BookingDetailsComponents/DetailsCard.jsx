@@ -8,7 +8,7 @@ export const DetailsCard = ({
   secondColumnContent
 }) => {
   return (
-    <>
+    <div className="break-avoid no-break-in-print-mode mx-4">
       <CommonTitle title={title} hasExtraMargin />
 
       {/* Card wrapper */}
@@ -16,13 +16,13 @@ export const DetailsCard = ({
         {/* Card header section */}
         <div className="d-flex justify-content-between text-dark px-2">
           <div>
-            <p className="my-0 invoice-fw-medium">Tour Code</p>
-            <p className="my-0">{data?.tourCode}</p>
+            <p className="my-0 invoice-fw-medium">{data?.packageName}</p>
+            <p className="mb-0 mt-2">#{data?.tourCode}</p>
           </div>
 
           <div>
             <p className="my-0">Request ID: {data?.requestId}</p>
-            <p className="my-0">{data?.tourDirection}</p>
+            <p className="mb-0 mt-2">{data?.tourDirection}</p>
           </div>
         </div>
 
@@ -42,7 +42,7 @@ export const DetailsCard = ({
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -12,7 +12,7 @@ const CommonCardHeader = ({
   addbtn,
   handleAdd,
   handleClose,
-  refetch,
+  refetch = () => null,
   enableExport,
   disabledAdd,
   disabledFilter,

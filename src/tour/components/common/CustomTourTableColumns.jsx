@@ -83,12 +83,7 @@ export const PackageListColumns = [
     header: () => <span>Sales Channel</span>,
     accessorFn: salesChannelColumn
   }),
-  // columnHelper.accessor('isHajjUmrahPackage', {
-  //   header: () => <span>Is Hajj/Umrah</span>,
-  //   cell: (props) => (
-  //     <ActiveInactive props={props} active={'Yes'} inactive={'No'} />
-  //   )
-  // }),
+
   columnHelper.accessor('isActive', {
     header: () => <span>Status</span>,
     cell: (props) => <ActiveInactive props={props} />

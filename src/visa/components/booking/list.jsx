@@ -7,6 +7,7 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
@@ -18,7 +19,9 @@ import {
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingListColumns } from './list-table';
+import { TableView } from './TableView';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,6 +32,10 @@ const VisaBookingList = () => {
   const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
+  const [bookingId, setBookingId] = useState('');
+  const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
+    useState(false);
+  const [rowId, setRowID] = useState(false);
   // const [queries, setQueries] = useState();
 
   const advanceSearchDefault = {
@@ -122,12 +129,13 @@ const VisaBookingList = () => {
   });
 
   const navigate = useNavigate();
+
   const { mutate, data, isLoading } = usePostMutation(`/visaBooking/getAll`, {
     isDisableToaster: true,
     onSuccess: (res) => {
       isModalOpen && setIsModalOpen(false);
       if (!res) return;
-      const { content, ...rest } = res.data;
+      const { content: _, ...rest } = res.data;
       setPagination(rest);
     }
   });
@@ -160,7 +168,7 @@ const VisaBookingList = () => {
   const debouncedServiceName = useDebounce(serviceNameSearch, 500);
   const debouncedCountryName = useDebounce(countryNameSearch, 500);
 
-  const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
+  const { data: inquiryData } = useGetQuery(
     [`inquiry-number, ${debouncedInquirySearchTerm}`],
     '/visaBooking/visaBookingInquiryNumber',
     {
@@ -170,7 +178,7 @@ const VisaBookingList = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const { data: services, isLoading: isServicesLoading } = useGetQuery(
+  const { data: services } = useGetQuery(
     [`services , ${debouncedServiceName}`],
     '/countryWiseVisaService/countryWiseVisaService/dropDown',
     {
@@ -180,14 +188,14 @@ const VisaBookingList = () => {
       visaServiceName: debouncedServiceName
     }
   );
-  const { data: modes, isLoading: isModesLoading } = useGetQuery(
+  const { data: modes } = useGetQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
     {
       enabled: isModalOpen
     }
   );
-  const { data: countries, isLoading: isCountriesLoading } = useGetQuery(
+  const { data: countries } = useGetQuery(
     [`countries , ${debouncedCountryName}`],
     '/countryWiseVisaService/visaCountry/dropDown',
     {
@@ -197,21 +205,23 @@ const VisaBookingList = () => {
       countryName: debouncedCountryName
     }
   );
-  const { data: bookingStatuses, isLoading: isbookingStatuseLoading } =
-    useGetQuery(['bookingStatuses'], '/visaBooking/bookingStatusDropdown', {
+  const { data: bookingStatuses } = useGetQuery(
+    ['bookingStatuses'],
+    '/visaBooking/bookingStatusDropdown',
+    {
       enabled: isModalOpen
-    });
-  const { data: customerNames, isLoading: isCustomerNamesLoading } =
-    useGetQuery(
-      ['customer-names', debouncedCustomerNameSearchTerm],
-      '/visaBooking/customerName/dropDown',
-      {
-        enabled: isModalOpen
-      },
-      {
-        customerName: debouncedCustomerNameSearchTerm
-      }
-    );
+    }
+  );
+  const { data: customerNames } = useGetQuery(
+    ['customer-names', debouncedCustomerNameSearchTerm],
+    '/visaBooking/customerName/dropDown',
+    {
+      enabled: isModalOpen
+    },
+    {
+      customerName: debouncedCustomerNameSearchTerm
+    }
+  );
 
   const handleSearchInquiry = (newValue, action) => {
     if (action?.action == 'input-change') {
@@ -279,8 +289,6 @@ const VisaBookingList = () => {
     });
   };
 
-  const refetchVisaBookingList = () => mutate(queries);
-
   const handleReset = () => {
     reset();
     setQueries(() => {
@@ -298,6 +306,15 @@ const VisaBookingList = () => {
     });
   }, [page, size]);
 
+  function handleModalOpen(bookingId, modalType) {
+    setBookingId(bookingId);
+    if (modalType === 'payment_history') {
+      setShowPaymentHistoryTableModal(true);
+    } else if (modalType === 'mail_invoice') {
+      setRowID(bookingId);
+    }
+  }
+
   return (
     <Fragment>
       <PageTitle
@@ -310,7 +327,6 @@ const VisaBookingList = () => {
       <div className="d-flex justify-content-end gap-2 mb-4">
         <button
           className="btn btn-secondary"
-          style={{ backgroundColor: '#362465', color: 'white' }}
           onClick={() => {
             navigate('/visa-booking-list/create');
           }}>
@@ -581,10 +597,26 @@ const VisaBookingList = () => {
 
       <CustomTable
         isLoading={isLoading}
-        columns={VisaBookingListColumns(handleReset)}
+        columns={VisaBookingListColumns(handleReset, handleModalOpen)}
         data={data?.data?.content}
         title="Visa Service Booking List"
         serverPagination
+      />
+
+      <CustomModal
+        title="Payment History"
+        showModal={showPaymentHistoryTableModal}
+        onClose={() => {
+          setShowPaymentHistoryTableModal(false);
+        }}>
+        <TableView bookingId={bookingId} />
+      </CustomModal>
+
+      <VisaBookingInvoiceModal
+        notificationArea="VISA_BOOKING_PAYMENT"
+        bookingId={bookingId}
+        setShow={setRowID}
+        show={rowId}
       />
     </Fragment>
   );

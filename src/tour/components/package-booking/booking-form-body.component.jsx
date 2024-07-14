@@ -1,7 +1,6 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import Select from 'react-select';
 import {
   useGetQuery,
   usePostMutation,
@@ -22,7 +21,6 @@ import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
-import { reactSelectStyles } from '../common/searchable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { handleTotalPackageCostPriceChange } from './bookingPaymentCalculationFunctions';
 import {
@@ -293,9 +291,7 @@ export const BookingFormBody = ({
       }
     });
 
-    const childPolicyListProcessed = data?.childPolicies?.map(
-      (policy) => policy.value
-    );
+    const childPolicyListProcessed = data?.childPolicies
 
     let payload = {
       name: data?.bookingName,
@@ -599,8 +595,8 @@ export const BookingFormBody = ({
     {
       select: (data) =>
         data?.map((policy) => ({
-          label: policy?.policyTitle,
-          value: policy?.id
+          name: policy?.policyTitle,
+          id: policy?.id
         }))
     }
   );
@@ -1360,40 +1356,19 @@ export const BookingFormBody = ({
                 />
               </div>
               <div className="col-xl-6">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor={'childPolicies'}>
-                    Child Policy
-                  </label>
-                  <div className="col-lg-6">
-                    <Controller
-                      control={control}
-                      name="childPolicies"
-                      render={({ field, fieldState }) => (
-                        <>
-                          <Select
-                            isMulti
-                            inputId={field.name}
-                            {...field}
-                            value={field.value ? field.value : []}
-                            options={childPolicyDropdown}
-                            styles={reactSelectStyles}
-                            components={{
-                              IndicatorSeparator: () => null
-                            }}
-                            isClearable
-                          />
-                          {fieldState?.error && (
-                            <p className="text-danger m-0">
-                              {fieldState?.error?.message}
-                            </p>
-                          )}
-                        </>
-                      )}
-                    />
-                  </div>
-                </div>
+                {/* <div className="form-group mb-3 row"> */}
+
+                {/* <div className="col-lg-6"> */}
+                <AppSelectControlled
+                  control={control}
+                  label="Child Policy"
+                  name="childPolicies"
+                  placeholder="Select Item"
+                  items={childPolicyDropdown}
+                />
+
+                {/* </div> */}
+                {/* </div> */}
               </div>
             </div>
             <div className="row">
@@ -1878,4 +1853,3 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
-

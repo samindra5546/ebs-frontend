@@ -20,18 +20,18 @@ $invoice-font-weight-medium: 600;
     position: relative;
     i {
       font-size: 1rem;
-      color: #9568ff;
+      color: var(--primary);
     }
     &.active {
       border: none;
       padding: 0.5rem 0;
-      color: #9568ff;
+      color: var(--primary);
 
       &::before {
         content: '';
         display: block;
         height: 4.5px;
-        background-color: #9568ff;
+        background-color: var(--primary);
         position: absolute;
         bottom: 0;
         left: 0;
@@ -330,5 +330,6 @@ $invoice-font-weight-medium: 600;
 
 .no-break-in-print-mode {
   page-break-inside: avoid !important;
+  break-inside: avoid !important;
 }
 

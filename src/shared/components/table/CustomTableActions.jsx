@@ -26,6 +26,9 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
+export const ViewAction = ({ onCLick, label }) => {
+  return <ActionButton type="view" label={label} onCLick={onCLick} />;
+};
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
@@ -112,11 +115,11 @@ export const CreateOrBackToList = ({
     <div className="d-flex justify-content-end mb-3">
       <button
         className="btn btn-secondary"
-        style={
-          type === 'create'
-            ? { backgroundColor: '#362465', color: 'white' }
-            : { backgroundColor: '#EAE0FF', color: 'black' }
-        }
+        // style={
+        //   type === 'create'
+        //     ? { backgroundColor: '#362465', color: 'white' }
+        //     : { backgroundColor: '#EAE0FF', color: 'black' }
+        // }
         onClick={() => {
           navigate(path);
           refetch && refetch();
@@ -205,3 +208,4 @@ export const WithToolTip = ({ text, children }) => {
     </OverlayTrigger>
   );
 };
+

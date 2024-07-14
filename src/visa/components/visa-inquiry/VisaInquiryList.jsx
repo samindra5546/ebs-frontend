@@ -1,9 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { createColumnHelper } from '@tanstack/react-table';
+import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import {
@@ -17,19 +18,18 @@ import {
   ResponseAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import PageTitle from './../../../shared/components/Pagetitle';
 import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
-import moment from 'moment';
-import { createColumnHelper } from '@tanstack/react-table';
-import { formattedDate } from '../../../shared/utils/dateFormatter';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -77,13 +77,6 @@ const VisaInquiryList = () => {
     }
   );
 
-  // const { data: inquiryNumbers } = useGetQuery(
-  //   [searchState?.inquiryId],
-  //   '/visaInquiries/inquiryNumbers/DropDown',
-  //   { enabled: isModalOpen },
-  //   { inquiryNumber: searchState.inquiryId }
-  // );
-
   const { data: contactNames } = useGetQuery(
     [searchState?.name],
     '/visaInquiries/contactNames/DropDown',
@@ -100,8 +93,7 @@ const VisaInquiryList = () => {
     { enabled: isModalOpen }
   );
   const { data: countries } = useGetQuery(
-    [searchState?.country],
-    '/visaInquiries/countryNames/DropDown',
+    [`/countryWiseVisaService/visaCountry/dropDown ${searchState?.country}`],
     '/countryWiseVisaService/visaCountry/dropDown',
     { enabled: isModalOpen },
     { searchText: searchState?.country }
@@ -354,20 +346,22 @@ const VisaInquiryList = () => {
                 </div>
               </OverlayTrigger>
             </div>
-            <div className="mt-2">
-              <OverlayTrigger
-                placement="top"
-                overlay={
-                  <Tooltip placement="top" className="in" id="tooltip-top">
-                    Preferred Journey Date
-                  </Tooltip>
-                }>
-                <div className="d-flex gap-2 align-items-center">
-                  <i className="text-secondary fa-solid fa-calendar"></i>
-                  <span>{row.original.departureDate}</span>
-                </div>
-              </OverlayTrigger>
-            </div>
+            {row.original.departureDate && (
+              <div className="mt-2">
+                <OverlayTrigger
+                  placement="top"
+                  overlay={
+                    <Tooltip placement="top" className="in" id="tooltip-top">
+                      Preferred Journey Date
+                    </Tooltip>
+                  }>
+                  <div className="d-flex gap-2 align-items-center">
+                    <i className="text-secondary fa-solid fa-calendar"></i>
+                    <span>{row.original.departureDate}</span>
+                  </div>
+                </OverlayTrigger>
+              </div>
+            )}
           </div>
         );
       }
@@ -431,7 +425,7 @@ const VisaInquiryList = () => {
                 </Tooltip>
               }>
               <span
-                className={`badge light badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : row?.original.inquiryStatus === 'New' ? 'info' : 'primary'}`}>
+                className={`badge text-black badge-${statusMapping[row.original.inquiryStatus] === 'Pending' ? 'warning' : row?.original.inquiryStatus === 'New' ? 'info' : 'primary'}`}>
                 {statusMapping[row.original.inquiryStatus]}
               </span>
             </OverlayTrigger>

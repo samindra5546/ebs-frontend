@@ -1,11 +1,11 @@
 import React, { forwardRef } from 'react';
-import FirstTripLogo from '../../../../images/ticket/FirstTrip_Ticket_Logo.png';
-import { prettyDateTime } from '../../../../utilities/dateFormatter';
-import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/FlightDetailsForGroupFare';
 import NoticeForTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
+import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
+import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
   const {
@@ -75,16 +75,16 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
           <div className="brand-logo-container">
-            <img className="w-100" src={FirstTripLogo} alt="brand-logo" />
+            <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
           </div>
           <table className="mt-3">
             <tbody>
               <tr>
-                <td className="fw-bold">Booking ID</td>
+                <td className="font-w600">Booking ID</td>
                 <td className="ps-3">{bookingCode || 'N/A'}</td>
               </tr>
               <tr>
-                <td className="fw-bold">Date</td>
+                <td className="font-w600">Date</td>
                 <td className="ps-3">
                   {prettyDateTime(bookingDate, true, true)}
                 </td>
@@ -97,7 +97,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
           <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
             www.firsttrip.com
           </a>
-          <h3 className="fw-bold text-accent">Group Fare Request</h3>
+          <h3 className="font-w600 text-accent">Group Fare Request</h3>
         </div>
       </div>
 

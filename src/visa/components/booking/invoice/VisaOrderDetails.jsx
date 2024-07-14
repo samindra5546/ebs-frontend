@@ -31,7 +31,7 @@ export const VisaOrderDetails = ({ data }) => {
   const orderHistoryData = generateOrderHistory(data, !!data?.refund);
 
   return (
-    <div className="mx-4 position-relative no-break-in-print-mode">
+    <div className="position-relative">
       <DetailsTable
         title="Order Details"
         columns={columns}
@@ -87,28 +87,28 @@ function generateOrderHistory(data, isRefund) {
           ),
           amount: ''
         },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: <span>&nbsp;</span>,
-        //   amount: ''
-        // },
-        // {
-        //   productServices: '',
-        //   secondColumn: '',
-        //   orderSummary: (
-        //     <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
-        //       Cancellation Charge
-        //     </p>
-        //   ),
-        //   amount: (
-        //     <p
-        //       className="text-end text-dark my-0 pe-2"
-        //       style={{ marginRight: '16%' }}>
-        //       2000
-        //     </p>
-        //   )
-        // },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: <span>&nbsp;</span>,
+          amount: ''
+        },
+        {
+          productServices: '',
+          secondColumn: '',
+          orderSummary: (
+            <p className="my-0 ps-3 invoice-font-normal invoice-fw-medium text-start text-truncate text-break text-dark">
+              Cancellation Charge
+            </p>
+          ),
+          amount: (
+            <p
+              className={`text-end my-0 pe-2 ${data?.refund?.cancellationCharge >= 0 ? 'text-dark' : 'text-danger'}`}
+              style={{ marginRight: '16%' }}>
+              {data?.refund?.cancellationCharge}
+            </p>
+          )
+        },
         {
           productServices: '',
           secondColumn: '',
@@ -149,7 +149,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: (
             <span className="d-block ps-5 text-start">
-              {data?.refund?.paymentMode}
+              {data?.refund?.paymentMode || 'N/A'}
             </span>
           ),
           orderSummary: (
@@ -294,7 +294,7 @@ function generateOrderHistory(data, isRefund) {
           ),
           secondColumn: (
             <span className="d-block ps-5 text-start">
-              {data?.body?.paymentForm}
+              {data?.body?.paymentForm || 'N/A'}
             </span>
           ),
           orderSummary: (

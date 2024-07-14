@@ -27,7 +27,7 @@ export const packageBookingFormDefaultValues = {
   paymentInstruction: null,
   remarks: null,
   refundPolicyId: null,
-  childPolicies: [],
+  childPolicies: null,
   otherPolicy: null,
   packageCostPrice: null,
   packagePriceAfterDefaultMarkup: null,
@@ -218,15 +218,16 @@ export function getPackageBookingFormSchema() {
 
       // booking policy
       refundPolicyId: yup.number().notRequired(),
-      childPolicies: yup
-        .array()
-        .of(
-          yup.object().shape({
-            label: yup.string().notRequired(),
-            value: yup.number().notRequired()
-          })
-        )
-        .notRequired(),
+      childPolicies: yup.number().notRequired(),
+      // childPolicies: yup
+      //   .array()
+      //   .of(
+      //     yup.object().shape({
+      //       label: yup.string().notRequired(),
+      //       value: yup.number().notRequired()
+      //     })
+      //   )
+      //   .notRequired(),
       otherPolicy: yup.string().notRequired(),
 
       // travelers information
@@ -437,11 +438,7 @@ export function setPackageBookingForm(
   // booking policy
   setValue('otherPolicy', data?.otherPolicy);
   setValue('refundPolicyId', data?.refundPolicyId);
-  const childPoliciesDropdownData = data?.childPolicies?.map((policy) => ({
-    label: policy?.policyTitle,
-    value: policy?.id
-  }));
-  setValue('childPolicies', childPoliciesDropdownData);
+  setValue('childPolicies', data?.childPolicies);
 
   // payment section
   setValue(
@@ -467,4 +464,3 @@ export function setPackageBookingForm(
   setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
   setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 }
-

@@ -235,7 +235,8 @@ const PaymentMethod = () => {
       label: 'Is Cash',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -248,7 +249,8 @@ const PaymentMethod = () => {
       label: 'Applicable For B2C',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -261,7 +263,8 @@ const PaymentMethod = () => {
       label: 'Is Bank',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes'
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -275,7 +278,8 @@ const PaymentMethod = () => {
       label: 'Status',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
 
