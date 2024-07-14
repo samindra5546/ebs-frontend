@@ -5,7 +5,8 @@ import * as yup from 'yup';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const customInvoiceSchema = yup
-  .object({
+  .object()
+  .shape({
     otherCharge: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
