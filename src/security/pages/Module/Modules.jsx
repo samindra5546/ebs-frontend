@@ -41,7 +41,8 @@ const Modules = () => {
 
   //Module create schema
   const module_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

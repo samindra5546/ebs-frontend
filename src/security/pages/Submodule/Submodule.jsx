@@ -56,7 +56,8 @@ const Submodule = () => {
   let moduleData = modules?.map((item = {}) => `${item?.id}`);
 
   const submodule_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

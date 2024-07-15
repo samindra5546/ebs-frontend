@@ -8,7 +8,8 @@ import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 
 // change password form schema
 const passwordChangeSchema = yup
-  .object({
+  .object()
+  .shape({
     oldPassword: yup.string().trim().required('Old password is required'),
     newPassword: yup
       .string()
