@@ -41,7 +41,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       setValue('dateFilter', filtering?.dateFilter);
       setValue('fromDate', filtering?.fromDate);
       setValue('toDate', filtering?.toDate);
-      setValue('isIgnorClosingYear', filtering?.isIgnorClosingYear);
+      setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
       setValue('isIgnoreZero', filtering?.isIgnoreZero);
     }
   }, [filtering]);

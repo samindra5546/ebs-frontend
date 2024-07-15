@@ -34,7 +34,7 @@ const CreateCashFlowReport = ({ fields }) => {
     defaultValues: {
       dateFilter: 'vd',
       isIgnoreZero: true,
-      isIgnorClosingYear: false,
+      isIgnoreClosingYear: false,
       branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
       fromDate: new Date(),
