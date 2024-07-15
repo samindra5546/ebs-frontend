@@ -360,7 +360,7 @@ export const BookingFormBody = ({
       }
       appendChildAge(ageArray);
 
-      // New requirement: Keep the traveller information panel open when there is traveller data
+      // New requirement: Keep the traveler information panel open when there is traveler data
       !travelerAddPanelOpenStatus &&
         Array.isArray(fetchedFormData?.travellerInformation) &&
         fetchedFormData.travellerInformation.length > 0 &&
