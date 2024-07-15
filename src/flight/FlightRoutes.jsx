@@ -168,10 +168,6 @@ const FlightRoutes = [
     element: <AutoIssuedTickets />
   },
   {
-    path: 'auto-issued-tickets',
-    element: <AutoIssuedTickets />
-  },
-  {
     path: 'cancelled-tickets',
     element: <CancelledTickets />
   },
