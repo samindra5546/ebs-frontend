@@ -20,7 +20,7 @@ const AdvanceFilter = ({
 
   //.........getting Suppliers Type data.........//
   const { data: { data: suppliersData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliers'
+    '/api/Supplier/DropdownForSuppliers'
   ]);
   //.........getting platForm Type data.........//
   const { data: { data: platFormTypesData = [] } = {} } = useQuery([
@@ -31,11 +31,14 @@ const AdvanceFilter = ({
   ]);
 
   const filter_schema = yup.object().shape({
-    SupplierId: yup.string().trim(),
-    SupplierPNR: yup.string().trim(),
-    AirlinePNR: yup.string().trim(),
-    FlightTypeId: yup.string().trim(),
-    PlatformTypeId: yup.string().trim()
+    BookingStartDate: yup.string().trim().notRequired(),
+    BookingEndDate: yup.string().trim().notRequired(),
+    AirlinePNR: yup.string().trim().notRequired(),
+    SupplierPNR: yup.string().trim().notRequired(),
+    SupplierId: yup.string().trim().notRequired(),
+    FlightTypeId: yup.string().trim().notRequired(),
+    PlatformTypeId: yup.string().trim().notRequired(),
+    BookingStatus: yup.string().trim().notRequired()
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -64,7 +67,8 @@ const AdvanceFilter = ({
       name: 'SupplierPNR'
     },
     {
-      name: 'Supplier',
+      name: 'SupplierId',
+      label: 'Supplier',
       controller: SelectInputController,
       inputProps: {
         options: suppliersData
