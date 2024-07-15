@@ -187,8 +187,6 @@ const VoidTickets = () => {
                 handleClose={handleClose}
               />
             </div>
-          </div>
-          <div>
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}

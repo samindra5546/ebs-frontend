@@ -215,12 +215,9 @@ const InvalidTickets = () => {
                 handleClose={handleClose}
               />
             </div>
-          </div>
-          <div>
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
-              isBookingStatus={true}
             />
           </div>
           <div className="card-body custom-table table-container">
