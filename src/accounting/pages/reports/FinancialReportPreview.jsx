@@ -371,6 +371,14 @@ const FinancialReportPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Financial Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     styles: {
       header: {
         fontSize: 12,
@@ -500,7 +508,7 @@ const FinancialReportPreview = ({ params }) => {
             filtering: {
               dateFilter: queryParams?.dateFilter,
               isIgnoreZero: queryParams?.isIgnoreZero,
-              IsIgnoreClosingYear: queryParams?.isIgnorClosingYear,
+              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
               accountNumber: item?.accountNo,
               accTypeId: item?.accTypeId,
               accountName: item?.accountName,

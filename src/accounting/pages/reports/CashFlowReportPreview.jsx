@@ -266,6 +266,14 @@ const CashFlowReportPreview = () => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Cashflow Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     // pageOrientation: 'landscape',
     styles: {
       header: {
