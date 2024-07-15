@@ -101,7 +101,7 @@ export const visaBookingSchema = yup.object({
   totalSupplierCost: yup
     .number()
     .typeError('Total supplier cost must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -111,7 +111,7 @@ export const visaBookingSchema = yup.object({
   totalVisaFeeBooking: yup
     .number()
     .typeError('Visa fee must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -121,7 +121,7 @@ export const visaBookingSchema = yup.object({
   totalServiceChargeBooking: yup
     .number()
     .typeError('Service charge must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -131,7 +131,7 @@ export const visaBookingSchema = yup.object({
   convinienceFeeBooking: yup
     .number()
     .typeError('Convenience fee must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -141,7 +141,7 @@ export const visaBookingSchema = yup.object({
   courierFeeBooking: yup
     .number()
     .typeError('Courier fee must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -151,7 +151,7 @@ export const visaBookingSchema = yup.object({
   otherFeeBooking: yup
     .number()
     .typeError('Other fee must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -161,18 +161,18 @@ export const visaBookingSchema = yup.object({
   totalSellingPriceWithoutDiscBooking: yup
     .number()
     .typeError('Total selling price must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .optional(),
   discountInAmount: yup
     .number()
     .typeError('Discount in amount must be number')
-    .transform((val, orig) => (orig == '' ? 0 : val))
+    .transform((val, orig) => (orig === '' || orig === null ? undefined : val))
     .min(0, 'Discount in amount must be greater than or equal to 0')
     .max(
       configs.MAX_INPUT_DIGIT,
       `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
-    .min(0, 'Minimum value should be 0')
+    // .min(0, 'Minimum value should be 0')
     // .test(
     //   'min-gross-margin-check',
     //   `Gross margin should not be negative value by discount`,

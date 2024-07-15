@@ -67,7 +67,7 @@ function PointsOfInterest({
                 {
                   file: null,
                   position: '',
-                  videoLink: ''
+                  // videoLink: ''
                 }
               ]
             });
@@ -443,7 +443,7 @@ function ImageTableRows({
               />
             </div>
           </div>
-          <div className="mb-3">
+          {/* <div className="mb-3">
             <label className="col-lg-12 col-form-label" htmlFor="videoLink">
               Vlog Link
             </label>
@@ -457,7 +457,7 @@ function ImageTableRows({
                 )}
               />
             </div>
-          </div>
+          </div> */}
           <div className="d-flex justify-content-end">
             <button
               type="button"
