@@ -454,7 +454,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
               filtering: {
                 dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
-                // isIgnorClosingYear: queryParams?.isIgnorClosingYear,
+                // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
                 accountNumber: queryParams?.accountNumber,
                 accTypeId: queryParams?.accTypeId,
