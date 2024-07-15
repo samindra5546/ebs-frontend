@@ -1,6 +1,6 @@
 import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import {
@@ -40,6 +40,10 @@ export const PackageInquirySetup = () => {
     nonInputVariablesInitial
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
+  const [hajjUmrahDisabled, setHajjUmrahDisabled] = useState(false);
+  const [customInquiryDisabled, setCustomInquiryDisabled] = useState(false);
+  const [tourPackageInquiryDisabled, setTourPackageInquiryDisabled] =
+    useState(false);
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
   const emailAddressPattern =
     /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
@@ -170,6 +174,13 @@ export const PackageInquirySetup = () => {
       setFormValues(data);
       setIsCreate(false);
       setSavedInquiryId(data?.id);
+      if (isHajjUmrahWatch === true) {
+        setCustomInquiryDisabled(true);
+      }
+      if (isHajjUmrahWatch === false && inquiryTypeWatch == 1) {
+        setTourPackageInquiryDisabled(true);
+        setHajjUmrahDisabled(true);
+      }
     }
   });
 
@@ -264,6 +275,11 @@ export const PackageInquirySetup = () => {
     });
     inquiryNumberRef.current.value = data.inquiryNumber;
   };
+
+  const [inquiryTypeWatch, isHajjUmrahWatch] = useWatch({
+    control,
+    name: ['inquiryType', 'isHajjUmrah']
+  });
 
   return (
     <Fragment>
@@ -512,6 +528,7 @@ export const PackageInquirySetup = () => {
                       <div className="col-lg-8">
                         <p className="d-inline-block mb-0">
                           <input
+                            disabled={tourPackageInquiryDisabled}
                             type="radio"
                             checked={inquiryType === '2'}
                             className="form-check-input align-top"
@@ -525,7 +542,10 @@ export const PackageInquirySetup = () => {
                         <p className="d-inline-block mb-0 mx-3">
                           <input
                             type="radio"
-                            disabled={watch('isHajjUmrah') === true}
+                            disabled={
+                              watch('isHajjUmrah') === true ||
+                              customInquiryDisabled
+                            }
                             className="form-check-input align-top"
                             checked={inquiryType === '1'}
                             onClick={() => {
@@ -550,6 +570,7 @@ export const PackageInquirySetup = () => {
                           className="form-check-input align-bottom"
                           role="switch"
                           type="checkbox"
+                          disabled={hajjUmrahDisabled}
                           {...register('isHajjUmrah', {
                             onChange: (e) => {
                               if (watch('isHajjUmrah') === true) {
@@ -872,4 +893,3 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
-
