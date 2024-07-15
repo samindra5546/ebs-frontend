@@ -150,7 +150,6 @@ export const PackageInquirySetup = () => {
     reset,
     clearErrors,
     control,
-    watch,
     formState: { errors }
   } = useHookForm({
     schema: piSchema,
@@ -537,10 +536,10 @@ export const PackageInquirySetup = () => {
                           className="form-check-input align-bottom"
                           role="switch"
                           type="checkbox"
-                          disabled={hajjUmrahDisabled}
+                          disabled={hajjUmrahDisabled || inquiryTypeWatch == 1}
                           {...register('isHajjUmrah', {
                             onChange: (e) => {
-                              if (watch('isHajjUmrah') === true) {
+                              if (isHajjUmrahWatch === true) {
                                 updateInquiryType('2');
                                 setIsTourSpecificInquiry(true);
                               }
@@ -578,8 +577,7 @@ export const PackageInquirySetup = () => {
                           <input
                             type="radio"
                             disabled={
-                              watch('isHajjUmrah') === true ||
-                              customInquiryDisabled
+                              isHajjUmrahWatch === true || customInquiryDisabled
                             }
                             className="form-check-input align-top"
                             checked={inquiryType === '1'}
@@ -635,7 +633,7 @@ export const PackageInquirySetup = () => {
                             isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              watch('isHajjUmrah')
+                              isHajjUmrahWatch
                                 ? hajjPackageDropdownList
                                   ? hajjPackageDropdownList
                                   : []
