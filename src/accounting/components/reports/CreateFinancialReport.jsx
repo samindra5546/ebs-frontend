@@ -91,7 +91,7 @@ const CreateFinancialReport = ({ fields, setFields }) => {
 
   const _handleSubmit = (data) => {
     const preparedData = prepareParams(data);
-    console.log(preparedData);
+    // console.log(preparedData);
 
     if (preparedData?.reportType === 'BS' && !preparedData?.currentToDate) {
       notifyError('Current year as on date is required');
