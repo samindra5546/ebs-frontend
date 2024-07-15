@@ -36,7 +36,7 @@ const Currency = () => {
 
   //getting currency data
   const { data: { data: countryData = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
+    ['/api/CommonDropdown/DropdownForCountries'],
     {
       refetchOnMount: false,
       refetchOnReconnect: false,
