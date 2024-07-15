@@ -104,4 +104,3 @@ export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
 };
 
 export default ReactSelectInputController;
-
