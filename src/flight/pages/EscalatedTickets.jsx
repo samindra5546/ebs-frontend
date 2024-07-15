@@ -49,8 +49,6 @@ const EscalatedTickets = () => {
                   handleClose={handleClose}
                 />
               </div>
-            </div>
-            <div>
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
