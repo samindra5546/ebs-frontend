@@ -15,7 +15,7 @@ import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 
 const { CLEAR, PREVIEW } = FORM_TEXTS;
 
-const CreateFinancialReport = ({ fields, setFields }) => {
+const CreateFinancialReport = ({ fields, setFields, filtering }) => {
   // const { userData } = useUserContext();
   // const [isDisable, setIsDisable] = useState(false);
 
@@ -91,15 +91,16 @@ const CreateFinancialReport = ({ fields, setFields }) => {
 
   const _handleSubmit = (data) => {
     const preparedData = prepareParams(data);
-    // console.log(preparedData);
+    console.log('Submit');
+    console.log(preparedData);
 
     if (preparedData?.reportType === 'BS' && !preparedData?.currentToDate) {
       notifyError('Current year as on date is required');
       return;
     }
+    setFields(preparedData);
 
     // const { fromDate, toDate, ...filteredWithOutFromDateAndToDate } = data;
-    setFields(preparedData);
 
     // console.log(filteredWithOutFromDateAndToDate);
 
@@ -145,12 +146,47 @@ const CreateFinancialReport = ({ fields, setFields }) => {
   //   }
   // }, [branchData]);
 
+  // useEffect(() => {
+  //   console.log('report type')
+  // setValue('currentToDate', '');
+  // setValue('previousToDate', '');
+  // setValue('currentFromDate', '');
+  // setValue('previousFromDate', '');
+  // }, [watch('reportType')]);
+
   useEffect(() => {
-    setValue('currentToDate', '');
-    setValue('previousToDate', '');
-    setValue('currentFromDate', '');
-    setValue('previousFromDate', '');
-  }, [watch('reportType')]);
+    // console.log('filtering');
+    // console.log(filtering);
+    switch (filtering?.reportType) {
+      case 'IS':
+        setValue('branchId', filtering?.branchId);
+        setValue('accType', filtering?.accType);
+        setValue('dateFilter', filtering?.dateFilter);
+        setValue('currentToDate', filtering?.currentToDate);
+        setValue('currentFromDate', filtering?.currentFromDate);
+        setValue('previousToDate', filtering?.previousToDate);
+        setValue('previousFromDate', filtering?.previousFromDate);
+        setValue('reportType', filtering?.reportType);
+        setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
+        setValue('isIgnoreZero', filtering?.isIgnoreZero);
+
+        break;
+      case 'BS':
+        setValue('branchId', filtering?.branchId);
+        setValue('accType', filtering?.accType);
+        setValue('dateFilter', filtering?.dateFilter);
+        setValue('currentToDate', filtering?.currentToDate);
+        setValue('reportType', filtering?.reportType);
+        setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
+        setValue('isIgnoreZero', filtering?.isIgnoreZero);
+        setValue('previousToDate', filtering?.previousToDate);
+
+        break;
+
+      default:
+        return;
+    }
+  }, [filtering]);
 
   return (
     <div className="card-body">

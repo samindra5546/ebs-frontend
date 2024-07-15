@@ -9,17 +9,19 @@ import {
 } from 'react-bootstrap';
 import CreateLedgerSummaryReport from '../../components/reports/CreateLedgerSummaryReport';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const LedgerReportSummary = () => {
   const { REPORT_TITLE_TXT, LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
+  const navigate = useNavigate();
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
   const location = useLocation();
   const filteringData = location.state?.filtering;
+  const originatingPageFilter = location.state?.originatingPageFilter;
 
   // console.log(filteringData);
 
@@ -50,6 +52,14 @@ const LedgerReportSummary = () => {
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}
+        isBack
+        isBackCallback={() =>
+          navigate('/financial-report', {
+            state: {
+              originatingPageFilter
+            }
+          })
+        }
       />
 
       <div className="row">
