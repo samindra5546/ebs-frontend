@@ -61,6 +61,14 @@ function transactionDetailsPDF({
 
   const documentDefinition = {
     pageSize: 'A4',
+    info: {
+      title: 'Transaction Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     defaultStyle: {
       fontSize: 10,
       font: 'poppins'
