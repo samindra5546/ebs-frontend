@@ -22,12 +22,12 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
   const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
-    register,
+    // register,
     handleSubmit,
     setValue,
-    setFocus,
+    // setFocus,
     reset,
-    clearErrors,
+    // clearErrors,
     control,
     watch,
     formState: { errors }
@@ -38,8 +38,9 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
       accType: '',
       reportType: 'summary',
       isIgnoreZero: true,
-      isIgnorClosingYear: false,
-      branchId: userData?.branchId || '',
+      isIgnoreClosingYear: false,
+      branchId: 2,
+      // branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
       fromDate: new Date(),
       toDate: new Date()
