@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import * as yup from 'yup';
-import EmailTemplateTable from '../../../adminPanel/components/AdminPanel/EmailTemplateTable';
+import EmailTemplateTable from '../../../flight/components/AdminPanel/EmailTemplateTable';
 import RichTextEditor from '../../../flight/components/Common/RichTextEditor';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../flight/helpers/mutationToaster';

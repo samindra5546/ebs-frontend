@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import MenuActionAddUpdateModal from './MenuActionAddUpdateModal';

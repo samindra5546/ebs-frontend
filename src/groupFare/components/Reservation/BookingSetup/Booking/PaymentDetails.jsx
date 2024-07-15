@@ -10,16 +10,16 @@ const PaymentDetails = ({ control }) => {
   const bookingInfo = useWatch({ control });
 
   const totalSupplierCost = !isNaN(bookingInfo?.totalSupplierCost)
-    ? Number(bookingInfo?.totalSupplierCost)
+    ? BigInt(bookingInfo?.totalSupplierCost)
     : 0;
   const totalSellingPrice = !isNaN(bookingInfo?.totalSellingPrice)
-    ? Number(bookingInfo?.totalSellingPrice)
+    ? BigInt(bookingInfo?.totalSellingPrice)
     : 0;
   const totalDiscount = !isNaN(bookingInfo?.totalDiscount)
-    ? Number(bookingInfo?.totalDiscount)
+    ? BigInt(bookingInfo?.totalDiscount)
     : 0;
   const totalPaidAmount = !isNaN(bookingInfo?.totalPaidAmount)
-    ? Number(bookingInfo?.totalPaidAmount)
+    ? BigInt(bookingInfo?.totalPaidAmount)
     : 0;
 
   const formInputs = [

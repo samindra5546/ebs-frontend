@@ -10,8 +10,7 @@ const SplitTicketNumberForm = ({
 }) => {
   //split size  schema
   const splitTicketNumberFormSchema = yup
-    .object()
-    .shape({
+    .object({
       splitSize: yup
         .number()
         .typeError('Please enter a valid number')

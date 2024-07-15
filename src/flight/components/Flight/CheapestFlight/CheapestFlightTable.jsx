@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
 import { useDeleteCheapestFlightData } from './useCheapestFlightData';

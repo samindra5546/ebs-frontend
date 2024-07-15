@@ -21,8 +21,7 @@ const CodInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
   const inquiryCreationSchema = yup
-    .object()
-    .shape({
+    .object({
       customerName: yup
         .string()
         .required('Customer name is required')

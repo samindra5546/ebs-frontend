@@ -7,7 +7,7 @@ import FilterFormBuilder from '../../common/components/FormComponents/FilterForm
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -195,7 +195,7 @@ const GroupFareInquiryList = () => {
     },
     {
       name: 'ReturnFromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
     },
     {
       name: 'ReturnToDate',

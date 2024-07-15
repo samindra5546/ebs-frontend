@@ -13,7 +13,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -44,11 +44,9 @@ const GreetingsInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object()
-    .shape({
+    .object({
       inquiryRegistration: yup
-        .object()
-        .shape({
+        .object({
           numberOfTravelers: yup
             .number('Number of travellers is required')
             .typeError('Number of travellers must be a number')
@@ -65,8 +63,7 @@ const GreetingsInquiryRequestResponse = () => {
         })
         .required(),
       inquiryResponse: yup
-        .object()
-        .shape({
+        .object({
           inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')
