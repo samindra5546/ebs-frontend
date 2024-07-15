@@ -16,6 +16,16 @@ export const validateEmail = (message = 'Invalid email address') => {
     });
 };
 
+export const validateNumber = ({ emptyValue = null }) => {
+  return yup
+    .number()
+    .transform((parsedValue, originalValue) =>
+      originalValue === '' || isNaN(originalValue) ? emptyValue : parsedValue
+    )
+    .typeError('Value must be a number.')
+    .nullable(true);
+};
+
 export const validateAmount = ({
   minimumDigit = 1,
   maximumDigit = 10,
