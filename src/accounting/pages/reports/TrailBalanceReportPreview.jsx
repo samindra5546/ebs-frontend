@@ -474,6 +474,14 @@ const TrailBalanceReportPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Trial Balance Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
     styles: {
       header: {

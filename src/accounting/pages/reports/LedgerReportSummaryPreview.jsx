@@ -331,6 +331,14 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Ledger Summary Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     pageOrientation: 'portrait',
     styles: {
       header: {
