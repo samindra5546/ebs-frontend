@@ -44,7 +44,7 @@ const pointOfInterestSchema = yup.object({
     })
   )
 });
-const locationSetupScheme = yup
+const locationSetupSchema = yup
   .object({
     locationName: yup
       .string()
@@ -80,14 +80,16 @@ const locationSetupScheme = yup
     ),
     countryId: yup.string().required('Country is required'),
     cityId: yup.mixed().required('City is required'),
-    // locationImage: yup
-    //   .mixed()
-    //   .nullable()
-    //   .test('isFile', 'Location image must be a file', (value) => {
-    //     return value === null || value instanceof File;
-    //   }),
+    locationImage: yup.object().shape({
+      file: yup
+        .mixed()
+        .nullable()
+        .test('isFile', 'Location image must be a file', (value) => {
+          return value === null || value instanceof File;
+        })
+    }),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
 
-export default locationSetupScheme;
+export default locationSetupSchema;

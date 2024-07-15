@@ -12,7 +12,7 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
-import locationSetupScheme from './LocationSchema';
+import locationSetupSchema from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
 import {
   CustomAdvanceSelect,
@@ -59,7 +59,7 @@ export const LocationSetup = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(locationSetupScheme),
+    resolver: yupResolver(locationSetupSchema),
     defaultValues: initialFormData
   });
 
@@ -244,8 +244,6 @@ export const LocationSetup = () => {
         console.error('Image Loading Failed', error);
       }
     }
-
-    console.log({ errors });
 
     if (
       Array.isArray(data?.pointsOfInterests) &&
