@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';

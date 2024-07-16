@@ -46,7 +46,8 @@ const EditRefundedInvoice = ({
   );
   // refund schema
   const refundInvoiceSchema = yup
-    .object({
+    .object()
+    .shape({
       airlineCharge: yup
         .number()
         .transform((p, o) => (o === '' ? 0 : p))

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
 import { Controller, useFormState, useWatch } from 'react-hook-form';
-import Select from 'react-select';
+import ReactSelectInput from '../../../../common/components/CustomInputComponents/ReactSelectInput';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const PaymentFormTableRows = ({
   index,
@@ -24,7 +25,7 @@ const PaymentFormTableRows = ({
 
   //.........getting  payment Method Type details data.........//
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
-    [`/api/PaymentMethod/Get/${paymentMethodId}`],
+    [`/api/common/PaymentMethodGetById/${paymentMethodId}`],
     {
       cacheTime: 0,
       enabled: !!paymentMethodId
@@ -41,29 +42,11 @@ const PaymentFormTableRows = ({
       <tr>
         {/* Payment Method */}
         <td>
-          <Controller
+          <ReactSelectInputController
             control={control}
             defaultValue={''}
+            options={paymentMethodTypeData}
             name={`couponPaymentMethods.${index}.paymentMethodId`}
-            render={({ field: { value, onChange }, fieldState: { error } }) => (
-              <select
-                key={value}
-                className={`form-select ${
-                  error?.message ? 'border-danger' : ''
-                }`}
-                id="val-payment-method-id"
-                value={value}
-                onChange={onChange}>
-                <option value={''} hidden>
-                  Select one
-                </option>
-                {paymentMethodTypeData?.map(({ name = '', id = '' }) => (
-                  <option value={id} key={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            )}
           />
 
           <Controller
@@ -76,8 +59,6 @@ const PaymentFormTableRows = ({
                   onChange(paymentMethodTypeDetails?.isBank ?? false);
                 }
               }, [paymentMethodTypeDetails?.id]);
-
-              return <></>;
             }}
           />
         </td>
@@ -98,17 +79,11 @@ const PaymentFormTableRows = ({
               }, [paymentMethodTypeDetails?.id]);
 
               return (
-                <Select
-                  key={value}
+                <ReactSelectInput
                   isMulti
-                  menuShouldScrollIntoView
-                  inputId={name}
+                  id={name}
                   options={paymentMethodBankInfo}
-                  getOptionLabel={(option) => option?.name}
-                  getOptionValue={(option) => option?.id}
-                  classNamePrefix="select"
-                  placeholder="Select one or more"
-                  isDisabled={!paymentMethodTypeDetails?.isBank}
+                  readOnly={!paymentMethodTypeDetails?.isBank}
                   value={value}
                   onChange={onChange}
                 />

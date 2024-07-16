@@ -9,7 +9,8 @@ import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const customInvoiceSchema = yup
-  .object({
+  .object()
+  .shape({
     otherCharge: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))

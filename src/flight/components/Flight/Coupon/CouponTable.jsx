@@ -3,7 +3,7 @@ import ActiveStatusTableCell from '../../../../common/components/TableComponents
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
-import CustomTable from '../../Common/TableComponents/CustomTable';
+import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
 const CouponTable = ({
