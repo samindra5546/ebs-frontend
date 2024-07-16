@@ -4,7 +4,7 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
@@ -334,7 +334,7 @@ const Coupon = () => {
       name: 'defaultPaymentMethodId',
       label: 'Default Payment Method',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: paymentMethodOptions
       }
@@ -358,7 +358,7 @@ const Coupon = () => {
     {
       name: 'flightType',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: flighTypes
       }
