@@ -988,6 +988,9 @@ label {
 .select__menu,
 .select__menu-portal {
   .select__option {
+    white-space: nowrap;
+    overflow-x: hidden;
+
     &--is-focused {
       background-color: var(--rgba-primary-1) !important;
     }
