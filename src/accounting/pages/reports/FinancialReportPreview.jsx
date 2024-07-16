@@ -514,7 +514,8 @@ const FinancialReportPreview = ({ params }) => {
               accountName: item?.accountName,
               fromDate: formatDate(item?.previousStartDate),
               toDate: formatDate(item?.transactionDate)
-            }
+            },
+            financialReportPageFilter: queryParams
           }
         });
       },

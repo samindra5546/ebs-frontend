@@ -9,7 +9,7 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import LedgerReportPreview from './LedgerReportPreview';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const { REPORT_TITLE_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -17,9 +17,11 @@ const LedgerReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-
+  const navigate = useNavigate();
   const location = useLocation();
   const filteringData = location.state?.filtering;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
 
   useEffect(() => {
     if (filteringData) {
@@ -48,6 +50,15 @@ const LedgerReport = () => {
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}
+        isBack
+        isBackCallback={() =>
+          navigate('/ledger-report-summary', {
+            state: {
+              summaryPageFilter,
+              financialReportPageFilter
+            }
+          })
+        }
       />
 
       <div className="row">
