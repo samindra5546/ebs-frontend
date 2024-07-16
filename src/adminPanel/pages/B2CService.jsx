@@ -5,8 +5,8 @@ import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -15,6 +15,7 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import { validateNumber } from '../../utilities/validationUtils';
 import B2CServiceTable from '../components/AdminPanel/B2CServiceTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -100,10 +101,6 @@ const B2CService = () => {
     }
   );
 
-  //create schema
-  let b2cServiceCodeData = b2cServiceCode?.map((item = {}) => `${item?.id}`);
-  let platformTypeData = platformTypes?.map((item = {}) => `${item?.id}`);
-
   function isRequiredActiveFeatureIcon(value, schema) {
     {
       return parseInt(value?.[0]) === 1
@@ -120,14 +117,8 @@ const B2CService = () => {
         .trim()
         .required('B2C service name is required')
         .max(200, 'B2C service name should be less than 200 characters'),
-      serviceCode: yup
-        .mixed()
-        .oneOf(b2cServiceCodeData ?? [], 'Choose a service')
-        .required(),
-      platformType: yup
-        .mixed()
-        .oneOf(platformTypeData ?? [], 'Choose a platform type')
-        .required(),
+      serviceCode: validateNumber().required('Service code is required'),
+      platformType: validateNumber().required('Platform type is required'),
       iconImage: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -284,8 +275,8 @@ const B2CService = () => {
     setB2cServiceId(data?.id);
     reset();
     setValue('name', data.name);
-    setValue('serviceCode', `${data.serviceCode}`);
-    setValue('platformType', `${data.platformType}`);
+    setValue('serviceCode', data.serviceCode);
+    setValue('platformType', data.platformType);
     setValue('isFeatured', data.isFeatured);
     setValue('bannerImage', `${data.bannerPath}`);
     setValue('iconImage', `${data.iconPath}`);
@@ -314,7 +305,7 @@ const B2CService = () => {
       name: 'platformType',
       label: 'Platform Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: platformTypes
       }
@@ -323,7 +314,7 @@ const B2CService = () => {
       name: 'serviceCode',
       label: 'Service',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: b2cServiceCode
       }
