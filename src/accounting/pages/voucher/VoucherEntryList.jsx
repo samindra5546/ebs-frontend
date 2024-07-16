@@ -44,7 +44,7 @@ export default function VoucherEntryList() {
       render: (value) => formatDatewithMonth(value)
     },
     {
-      label: 'Value Date',
+      label: 'Clearing Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)

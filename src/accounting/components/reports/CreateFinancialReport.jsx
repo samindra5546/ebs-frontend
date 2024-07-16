@@ -15,7 +15,7 @@ import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 
 const { CLEAR, PREVIEW } = FORM_TEXTS;
 
-const CreateFinancialReport = ({ fields, setFields }) => {
+const CreateFinancialReport = ({ fields, setFields, filtering }) => {
   // const { userData } = useUserContext();
   // const [isDisable, setIsDisable] = useState(false);
 
@@ -43,18 +43,18 @@ const CreateFinancialReport = ({ fields, setFields }) => {
     formState: { errors }
   } = useForm({
     // resolver: yupResolver(FinancialReportValidationSchema),
-    defaultValues: {
-      dateFilter: 'vd',
-      reportType: 'BS',
-      isIgnoreZero: false,
-      isIgnoreClosingYear: false,
-      branchId: 2
-      // branchId: userData?.branchId || '',
-      // branchName: userData?.branchName || '',
-      // fromDate: new Date(),
-      // toDate: new Date()
-      // currentToDate: new Date()
-    }
+    // defaultValues: {
+    //   dateFilter: 'vd',
+    //   reportType: 'BS',
+    //   isIgnoreZero: false,
+    //   isIgnoreClosingYear: false,
+    //   branchId: 2
+    //   // branchId: userData?.branchId || '',
+    //   // branchName: userData?.branchName || '',
+    //   // fromDate: new Date(),
+    //   // toDate: new Date()
+    //   // currentToDate: new Date()
+    // }
   });
 
   const prepareParams = (data) => {
@@ -91,15 +91,14 @@ const CreateFinancialReport = ({ fields, setFields }) => {
 
   const _handleSubmit = (data) => {
     const preparedData = prepareParams(data);
-    // console.log(preparedData);
 
     if (preparedData?.reportType === 'BS' && !preparedData?.currentToDate) {
       notifyError('Current year as on date is required');
       return;
     }
+    setFields(preparedData);
 
     // const { fromDate, toDate, ...filteredWithOutFromDateAndToDate } = data;
-    setFields(preparedData);
 
     // console.log(filteredWithOutFromDateAndToDate);
 
@@ -145,12 +144,50 @@ const CreateFinancialReport = ({ fields, setFields }) => {
   //   }
   // }, [branchData]);
 
+  // useEffect(() => {
+  //   console.log('report type')
+  // setValue('currentToDate', '');
+  // setValue('previousToDate', '');
+  // setValue('currentFromDate', '');
+  // setValue('previousFromDate', '');
+  // }, [watch('reportType')]);
+
   useEffect(() => {
-    setValue('currentToDate', '');
-    setValue('previousToDate', '');
-    setValue('currentFromDate', '');
-    setValue('previousFromDate', '');
-  }, [watch('reportType')]);
+    switch (filtering?.reportType) {
+      case 'IS':
+        setValue('branchId', filtering?.branchId);
+        setValue('accType', filtering?.accType);
+        setValue('dateFilter', filtering?.dateFilter);
+        setValue('currentToDate', filtering?.currentToDate);
+        setValue('currentFromDate', filtering?.currentFromDate);
+        setValue('previousToDate', filtering?.previousToDate);
+        setValue('previousFromDate', filtering?.previousFromDate);
+        setValue('reportType', filtering?.reportType);
+        setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
+        setValue('isIgnoreZero', filtering?.isIgnoreZero);
+
+        break;
+      case 'BS':
+        setValue('branchId', filtering?.branchId);
+        setValue('accType', filtering?.accType);
+        setValue('dateFilter', filtering?.dateFilter);
+        setValue('currentToDate', filtering?.currentToDate);
+        setValue('reportType', filtering?.reportType);
+        setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
+        setValue('isIgnoreZero', filtering?.isIgnoreZero);
+        setValue('previousToDate', filtering?.previousToDate);
+
+        break;
+
+      default:
+        setValue('dateFilter', 'vd');
+        setValue('reportType', 'BS');
+        setValue('isIgnoreZero', false);
+        setValue('isIgnoreClosingYear', false);
+        setValue('branchId', 2);
+        break;
+    }
+  }, [filtering]);
 
   return (
     <div className="card-body">

@@ -46,7 +46,7 @@ pdfMake.fonts = {
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
   BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({ params }) => {
+const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [totalCr, setTotalCr] = useState(0);
@@ -463,7 +463,9 @@ const LedgerReportSummaryPreview = ({ params }) => {
                 fromDate: formatDate(firstDay),
                 toDate: formatDate(lastDay),
                 glType: 'c'
-              }
+              },
+              summaryPageFilter: queryParams,
+              financialReportPageFilter
             }
           });
         }

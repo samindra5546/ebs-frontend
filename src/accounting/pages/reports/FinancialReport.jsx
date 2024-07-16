@@ -10,11 +10,18 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import FinancialReportPreview from './FinancialReportPreview';
+import { useLocation } from 'react-router-dom';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
+  const location = useLocation();
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+
+  // console.log('Financial report page')
+  // console.log(financialReportPageFilter)
+
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -25,6 +32,12 @@ function FinancialReport() {
       setIsAccordion1Open(true);
     }
   }, [params]);
+
+  useEffect(() => {
+    if (financialReportPageFilter) {
+      setParams(financialReportPageFilter);
+    }
+  }, [financialReportPageFilter]);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -54,6 +67,7 @@ function FinancialReport() {
                   <CreateFinancialReport
                     fields={fields}
                     setFields={setParams}
+                    filtering={financialReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>
