@@ -36,6 +36,13 @@ const TextInputController = ({
             max={type === 'number' ? max : null}
             maxLength={type === 'text' ? max : null}
             readOnly={readOnly}
+            onKeyDown={(e) => {
+              if (type === 'number') {
+                if (['e', 'E'].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }
+            }}
           />
 
           {!hideErrorMessage && !!error && (
