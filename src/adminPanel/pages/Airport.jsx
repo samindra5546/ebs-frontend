@@ -88,17 +88,19 @@ const Airport = () => {
     });
 
   useEffect(() => {
-    const singleCountryId = Number(singleAirport?.countryId);
-    const currentCountryId = Number(countryId);
+    const updatingCountryId =
+      !!singleAirport?.countryId && !isNaN(singleAirport?.countryId)
+        ? Number(singleAirport?.countryId)
+        : null;
+    const formCountryId =
+      !!countryId && !isNaN(countryId) ? Number(countryId) : null;
 
-    if (
-      !isNaN(singleCountryId) &&
-      !isNaN(currentCountryId) &&
-      singleCountryId !== currentCountryId
-    ) {
+    if (updatingCountryId !== formCountryId) {
       setValue('cityId', null);
+    } else {
+      setValue('cityId', singleAirport?.cityId);
     }
-  }, [singleAirport?.countryId, countryId]);
+  }, [countryId]);
 
   // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
