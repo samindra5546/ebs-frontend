@@ -520,7 +520,12 @@ const BookedPackageListComponent = () => {
 
   const BookedPackageColumns = [
     columnHelper.accessor('inquiryNumber', {
-      header: () => <span>Inquiry ID</span>
+      header: () => <span>Inquiry ID</span>,
+      cell: (p) => (
+        <div className="d-flex gap-2 justify-content-center align-items-center">
+          <span>{p.getValue() || <p className="fw-bold">N/A</p>}</span>
+        </div>
+      )
     }),
     columnHelper.accessor('bookingNumber', {
       header: () => <span>Booking ID</span>
@@ -604,18 +609,7 @@ const BookedPackageListComponent = () => {
         </div>
       )
     }),
-    // columnHelper.accessor('dateOfInquiry', {
-    //   header: () => <span>Inquiry Date</span>,
-    //   accessorFn: (data) => dateFormatter(data?.dateOfInquiry),
-    //   cell: (p) => (
-    //     <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //       {p.getValue()}
-    //     </div>
-    //   )
-    // }),
-    // columnHelper.accessor('mobileNumber', {
-    //   header: () => <span>Mobile Number</span>
-    // }),
+
     columnHelper.accessor('packageCode', {
       header: () => <span>Tour Code & Location</span>,
       accessorFn: (row) => `${row?.packageCode} ${row?.location}`,
@@ -840,4 +834,3 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
-

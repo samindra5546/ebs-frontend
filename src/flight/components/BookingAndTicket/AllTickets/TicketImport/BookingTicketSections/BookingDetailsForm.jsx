@@ -3,7 +3,6 @@ import React from 'react';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
@@ -54,7 +53,7 @@ const BookingDetailsForm = ({
     {
       name: 'tripTypeId',
       label: 'Journey Type',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       props: {
         options: tripTypeOptions
       }

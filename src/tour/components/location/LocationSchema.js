@@ -42,7 +42,7 @@ const pointOfInterestSchema = yup.object({
           (value) => value && value.size <= MAX_IMAGE_SIZE
         ),
 
-      videoLink: yup.string().nullable(),
+      // videoLink: yup.string().nullable(),
       position: yup.string().when('file', {
         is: (file) => file && file instanceof File,
         then: () => yup.string().required('Position is required'),

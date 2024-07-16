@@ -44,7 +44,12 @@ const StepFour = ({
 
   const { data: dataGeneralPolicy } = useGetQuery(
     ['general_policy'],
-    `/generalPolicies`
+    `/generalPolicies`,
+    {
+      onSuccess: (res) => {
+        setValue('defaultMarkup', res?.defaultMarkup ?? 0);
+      }
+    }
   );
 
   const { mutate: updateForm } = usePutFormData({
@@ -537,7 +542,7 @@ const StepFour = ({
               />
               <CustomAmountInput
                 control={control}
-                value={dataGeneralPolicy?.defaultMarkup}
+                value={dataGeneralPolicy?.defaultMarkup ?? 0}
                 label="Default Mark Up :"
                 name="defaultMarkup"
                 currency={
@@ -732,3 +737,4 @@ const StepFour = ({
 };
 
 export default StepFour;
+
