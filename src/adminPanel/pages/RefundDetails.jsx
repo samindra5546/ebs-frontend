@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import * as yup from 'yup';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
@@ -82,7 +82,7 @@ const RefundDetails = () => {
       label: 'Date Range For',
       name: 'DateSelection',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: refundDateSelectionOptions
       }
@@ -90,7 +90,7 @@ const RefundDetails = () => {
     {
       label: 'Service Type',
       name: 'ServiceId',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: serviceOptions
       }

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -236,8 +236,8 @@ const SpecialOffers = () => {
     setValue('description', data.description);
     setValue('resourcePath', data.resourcePath);
     setValue('image', data.imageUrl);
-    setValue('platformType', `${data.platformType}`);
-    setValue('serviceCode', `${data.serviceCode}`);
+    setValue('platformType', data.platformType);
+    setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
     setFocus('name');
@@ -266,7 +266,7 @@ const SpecialOffers = () => {
       name: 'platformType',
       label: 'Platform Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: platformTypes
       }
@@ -285,7 +285,7 @@ const SpecialOffers = () => {
       name: 'serviceCode',
       label: 'Service',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: serviceCodes
       }

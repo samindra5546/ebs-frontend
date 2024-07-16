@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -88,7 +87,7 @@ const CommonSupplier = () => {
     {
       label: 'Supplier Type',
       name: 'supplierTypeId',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       required: true,
       inputProps: {
         options: allSupplierTypes
@@ -98,10 +97,10 @@ const CommonSupplier = () => {
       label: 'Country',
       name: 'countryId',
       controller: ReactSelectInputController,
+      required: true,
       inputProps: {
         options: allCountries
-      },
-      required: true
+      }
     },
     {
       name: 'contactPerson'

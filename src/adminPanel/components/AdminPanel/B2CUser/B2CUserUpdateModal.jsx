@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ImageInputController from '../../../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
@@ -47,7 +46,7 @@ export default function B2CUserUpdateModal({
     },
     {
       name: 'gender',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: genderType
       }

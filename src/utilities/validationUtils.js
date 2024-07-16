@@ -16,11 +16,11 @@ export const validateEmail = (message = 'Invalid email address') => {
     });
 };
 
-export const validateNumber = ({ emptyValue = null }) => {
+export const validateNumber = () => {
   return yup
     .number()
     .transform((parsedValue, originalValue) =>
-      originalValue === '' || isNaN(originalValue) ? emptyValue : parsedValue
+      originalValue === '' || isNaN(originalValue) ? null : parsedValue
     )
     .typeError('Value must be a number.')
     .nullable(true);

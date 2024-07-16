@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -205,7 +205,7 @@ const ChargeManagement = () => {
       name: 'platformFeesType',
       label: 'Platform Fee Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: feesType
       }
@@ -238,7 +238,7 @@ const ChargeManagement = () => {
       name: 'aitFeesType',
       label: 'AIT Fee Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: feesType
       }

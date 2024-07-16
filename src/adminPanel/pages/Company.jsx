@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
@@ -75,7 +75,8 @@ const Company = () => {
   );
 
   //company create schema
-  const company_schema = yup.object()
+  const company_schema = yup
+    .object()
     .shape({
       name: yup
         .string()
@@ -149,7 +150,7 @@ const Company = () => {
       name: 'organizationId',
       label: 'Organization Name',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: organizations
       }

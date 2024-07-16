@@ -4,7 +4,6 @@ import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
@@ -115,7 +114,7 @@ const FlightDetailsForm = ({ control = {} }) => {
     {
       name: 'cabinClassId',
       label: 'Cabin Class',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       props: {
         options: cabinClassesOptions
       }
@@ -138,7 +137,7 @@ const FlightDetailsForm = ({ control = {} }) => {
     },
     {
       name: 'journeyGroup',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       props: {
         options: journeyTypeOptions
       }

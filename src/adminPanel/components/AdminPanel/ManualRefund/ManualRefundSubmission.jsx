@@ -6,7 +6,6 @@ import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { saveConfirmation } from '../../../../flight/helpers/swalConfirmations';
@@ -119,7 +118,7 @@ const ManualRefundSubmission = ({
     {
       name: 'paymentMethodId',
       label: 'Refund Mode',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       required: true,
       inputProps: {
         options: paymentMethodData

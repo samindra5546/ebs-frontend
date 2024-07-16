@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as yup from 'yup';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import useValidatedForm from '../../../../common/hooks/useValidatedForm';
 
@@ -31,8 +31,8 @@ const BookingSearchForm = ({
 
   const handleFormReset = () => {
     reset({
-      ServiceId: "",
-      BookingOrRequestID: ""
+      ServiceId: '',
+      BookingOrRequestID: ''
     });
     clearBookingService();
   };
@@ -57,7 +57,7 @@ const BookingSearchForm = ({
                 <span className="text-danger">&nbsp;*</span>
               </label>
               <div className="col-lg-8">
-                <SelectInputController
+                <ReactSelectInputController
                   control={control}
                   name="ServiceId"
                   options={serviceData}

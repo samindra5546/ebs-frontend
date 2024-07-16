@@ -5,13 +5,13 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import RichTextEditor from '../../flight/components/Common/RichTextEditor';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { scrollToForm } from '../../utilities/helperUtils';
 import EmailTemplateTable from '../components/AdminPanel/EmailTemplateTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -151,11 +151,12 @@ const EmailTemplate = () => {
   };
 
   const setFormData = (data) => {
-    setValue('notificationAreaId', data?.notificationAreaId);
-    setValue('notificationReceiverId', `${data?.notificationReceiverId}`);
-    setValue('subject', data?.subject);
-    setValue('body', data?.body);
-    setFocus('notificationAreaId');
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
   };
 
   const emailUpdateHandler = (data) => {
@@ -200,7 +201,7 @@ const EmailTemplate = () => {
       name: 'notificationReceiverId',
       label: 'Receiver',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: notificationReceiverAreaData
       }
