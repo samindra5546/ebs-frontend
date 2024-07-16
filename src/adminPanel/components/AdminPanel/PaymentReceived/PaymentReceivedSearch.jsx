@@ -1,5 +1,5 @@
 import React from 'react';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 
 const PaymentReceivedSearch = ({
@@ -26,7 +26,7 @@ const PaymentReceivedSearch = ({
               <span className="text-danger">&nbsp;*</span>
             </label>
             <div className="col-lg-8">
-              <SelectInputController
+              <ReactSelectInputController
                 control={control}
                 name="ServiceId"
                 options={data}
