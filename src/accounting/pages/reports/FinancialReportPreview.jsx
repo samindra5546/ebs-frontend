@@ -515,7 +515,7 @@ const FinancialReportPreview = ({ params }) => {
               fromDate: formatDate(item?.previousStartDate),
               toDate: formatDate(item?.transactionDate)
             },
-            originatingPageFilter: queryParams
+            financialReportPageFilter: queryParams
           }
         });
       },

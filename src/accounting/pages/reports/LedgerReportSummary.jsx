@@ -21,16 +21,16 @@ const LedgerReportSummary = () => {
 
   const location = useLocation();
   const filteringData = location.state?.filtering;
-  const originatingPageFilter = location.state?.originatingPageFilter;
-  const summaryPageFilter = location.state?.originatingPageFilter;
-
-  // console.log(filteringData);
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+  const summaryPageFilter = location.state?.summaryPageFilter;
 
   useEffect(() => {
-    if (filteringData) {
+    if (summaryPageFilter) {
+      setParams(summaryPageFilter);
+    } else if (filteringData) {
       setParams(filteringData);
-    }
-  }, [filteringData]);
+    } else setParams({});
+  }, [summaryPageFilter, filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -57,7 +57,7 @@ const LedgerReportSummary = () => {
         isBackCallback={() =>
           navigate('/financial-report', {
             state: {
-              financialReportPageFilter: originatingPageFilter
+              financialReportPageFilter
             }
           })
         }
@@ -91,7 +91,10 @@ const LedgerReportSummary = () => {
                   <span className="fs-5 fw-bold">Ledger Summary Preview</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <LedgerReportSummaryPreview params={params} />
+                  <LedgerReportSummaryPreview
+                    params={params}
+                    financialReportPageFilter={financialReportPageFilter}
+                  />
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
