@@ -88,7 +88,8 @@ const Roles = () => {
 
   //role create schema
   const role_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()

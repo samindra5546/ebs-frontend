@@ -51,7 +51,7 @@ const MenuActionPermissionPage = () => {
   );
 
   // schema validation
-  const menuActionPermissionSchema = yup.object({
+  const menuActionPermissionSchema = yup.object().shape({
     permissionList: yup.array().of(
       yup.object().shape({
         menuId: yup.number().notRequired(),
