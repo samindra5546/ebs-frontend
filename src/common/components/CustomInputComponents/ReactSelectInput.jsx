@@ -5,6 +5,7 @@ import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const ReactSelectInput = ({
   id = '',
+  className = '',
   options = [],
   isMulti = false,
   isLoading = false,
@@ -43,16 +44,17 @@ const ReactSelectInput = ({
       isMulti={isMulti}
       inputId={id ? `input-${id}` : null}
       classNamePrefix="select"
+      className={className}
       placeholder={placeholder}
       isClearable={isClearable}
       isLoading={isLoading}
       isDisabled={readOnly}
       options={options}
-      components={{ MenuList: VirtualizedReactSelectMenu }}
       getOptionLabel={getOptionLabel}
       getOptionValue={getOptionValue}
       onChange={handleSelectChange}
       value={isMulti ? value : selectedOption}
+      components={{ MenuList: VirtualizedReactSelectMenu }}
     />
   );
 };
@@ -81,7 +83,8 @@ const VirtualizedReactSelectMenu = memo(
 
     return (
       <FixedSizeList
-        height={listHeight}
+        className="select__menu__list"
+        height={listHeight + 2}
         itemSize={optionHeight}
         itemCount={children.length}
         initialScrollOffset={initialScrollOffset}>

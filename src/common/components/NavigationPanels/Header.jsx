@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useLocation, useNavigate } from 'react-router-dom';
-import Select from 'react-select';
 import { useMenuContext } from '../../../context/MenuProvider';
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
 
@@ -57,17 +57,25 @@ const Header = () => {
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
                 {/* module selector */}
-                <MenuControlSelector
-                  selectOptions={moduleData}
-                  selectedValue={selectedModuleId}
-                  handleValueChange={handleModuleChange}
+                <ReactSelectInput
+                  className="menu-control"
+                  options={moduleData}
+                  onChange={handleModuleChange}
+                  value={
+                    !isNaN(selectedModuleId) ? Number(selectedModuleId) : null
+                  }
                 />
 
                 {/* service selector */}
-                <MenuControlSelector
-                  selectOptions={submoduleData}
-                  selectedValue={selectedSubmoduleId}
-                  handleValueChange={handleSubmoduleChange}
+                <ReactSelectInput
+                  className="menu-control"
+                  options={submoduleData}
+                  onChange={handleSubmoduleChange}
+                  value={
+                    !isNaN(selectedSubmoduleId)
+                      ? Number(selectedSubmoduleId)
+                      : null
+                  }
                 />
 
                 {/* action buttons */}
@@ -81,36 +89,6 @@ const Header = () => {
         </nav>
       </div>
     </div>
-  );
-};
-
-const MenuControlSelector = ({
-  selectOptions = [],
-  handleValueChange = () => {},
-  selectedValue
-}) => {
-  const selectedOption = useMemo(
-    () => selectOptions.find((o) => o?.id === Number(selectedValue)) || null,
-    [selectOptions, selectedValue]
-  );
-
-  const handleChange = useCallback(
-    (value) => handleValueChange(value?.id ?? null),
-    [handleValueChange]
-  );
-
-  return (
-    <Select
-      className="menu-control"
-      menuShouldScrollIntoView
-      options={selectOptions}
-      getOptionLabel={(option) => option?.name ?? ''}
-      getOptionValue={(option) => option?.id ?? ''}
-      classNamePrefix="select"
-      placeholder="--- Select ---"
-      onChange={handleChange}
-      value={selectedOption}
-    />
   );
 };
 
