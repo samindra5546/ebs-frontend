@@ -4,7 +4,7 @@ import { Modal, Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
@@ -32,7 +32,8 @@ function transactionDetailsPDF({
   postingBy,
   entryDate,
   postedDate,
-  total
+  total,
+  isPrint = false
 }) {
   const tableColumns = [
     { text: 'Account No', style: 'header' },
@@ -60,6 +61,14 @@ function transactionDetailsPDF({
 
   const documentDefinition = {
     pageSize: 'A4',
+    info: {
+      title: 'Transaction Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     defaultStyle: {
       fontSize: 10,
       font: 'poppins'
@@ -144,10 +153,17 @@ function transactionDetailsPDF({
     ]
   };
 
-  // pdfMake.createPdf(documentDefinition).download('Transaction Report');
-  pdfMake
-    .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-    .download(`Transaction Report ${Date.now()}`);
+  if (isPrint) {
+    // pdfMake.createPdf(documentDefinition).download('Transaction Report');
+    pdfMake
+      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+      .print();
+  } else {
+    // pdfMake.createPdf(documentDefinition).download('Transaction Report');
+    pdfMake
+      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+      .download(`Transaction Report ${Date.now()}`);
+  }
 }
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
@@ -207,7 +223,35 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
         </Modal.Body>
       ) : (
         <Fragment>
-          <div className="d-flex justify-content-end my-3 mx-4">
+          <div className="d-flex justify-content-end my-3 mx-4 gap-2">
+            <CommonTooltip text={'Print'}>
+              <button
+                type="button"
+                onClick={() =>
+                  transactionDetailsPDF({
+                    transactionNo,
+                    branchCode,
+                    branchName,
+                    transDate,
+                    clearingDate,
+                    transactionDetails,
+                    genParticular,
+                    genAdditionalInfo,
+                    postingStatus,
+                    entryBy,
+                    postingBy,
+                    entryDate,
+                    postedDate,
+                    total,
+                    isPrint: true
+                  })
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 type="button"

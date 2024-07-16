@@ -1,6 +1,6 @@
 import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import {
@@ -40,6 +40,10 @@ export const PackageInquirySetup = () => {
     nonInputVariablesInitial
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
+  const [hajjUmrahDisabled, setHajjUmrahDisabled] = useState(false);
+  const [customInquiryDisabled, setCustomInquiryDisabled] = useState(false);
+  const [tourPackageInquiryDisabled, setTourPackageInquiryDisabled] =
+    useState(false);
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
   const emailAddressPattern =
     /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
@@ -146,7 +150,6 @@ export const PackageInquirySetup = () => {
     reset,
     clearErrors,
     control,
-    watch,
     formState: { errors }
   } = useHookForm({
     schema: piSchema,
@@ -170,6 +173,19 @@ export const PackageInquirySetup = () => {
       setFormValues(data);
       setIsCreate(false);
       setSavedInquiryId(data?.id);
+      if (isHajjUmrahWatch === true) {
+        setCustomInquiryDisabled(true);
+        setHajjUmrahDisabled(true);
+      }
+      if (isHajjUmrahWatch === false && inquiryTypeWatch == 1) {
+        setTourPackageInquiryDisabled(true);
+        setHajjUmrahDisabled(true);
+      }
+      if (isHajjUmrahWatch === false && inquiryTypeWatch == 2) {
+        setTourPackageInquiryDisabled(true);
+        setHajjUmrahDisabled(true);
+        setCustomInquiryDisabled(true);
+      }
     }
   });
 
@@ -264,6 +280,11 @@ export const PackageInquirySetup = () => {
     });
     inquiryNumberRef.current.value = data.inquiryNumber;
   };
+
+  const [inquiryTypeWatch, isHajjUmrahWatch] = useWatch({
+    control,
+    name: ['inquiryType', 'isHajjUmrah']
+  });
 
   return (
     <Fragment>
@@ -503,56 +524,22 @@ export const PackageInquirySetup = () => {
                       </div>
                     </div>
 
-                    <div className="form-group mb-3 row d-flex align-items-center">
-                      <label
-                        className="col-lg-4 col-form-label"
-                        htmlFor="inquiryType">
-                        Inquiry Type
-                      </label>
-                      <div className="col-lg-8">
-                        <p className="d-inline-block mb-0">
-                          <input
-                            type="radio"
-                            checked={inquiryType === '2'}
-                            className="form-check-input align-top"
-                            onClick={() => {
-                              updateInquiryType('2');
-                              setIsTourSpecificInquiry(true);
-                            }}
-                          />
-                          <span className="px-2">Tour Package</span>
-                        </p>
-                        <p className="d-inline-block mb-0 mx-3">
-                          <input
-                            type="radio"
-                            disabled={watch('isHajjUmrah') === true}
-                            className="form-check-input align-top"
-                            checked={inquiryType === '1'}
-                            onClick={() => {
-                              updateInquiryType('1');
-                              setIsTourSpecificInquiry(false);
-                            }}
-                          />
-                          <span className="px-2">Custom Inquiry</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="form-group mb-3 row">
+                    <div className="form-group mb-2 row">
                       <label
                         className="col-lg-4 col-form-label"
                         htmlFor="isHajjUmrah">
                         Hajj/Umrah
                       </label>
-                      <div className="col-lg-8">
+                      <div className="col-lg-8 mt-2">
                         <input
                           defaultChecked={false}
                           className="form-check-input align-bottom"
                           role="switch"
                           type="checkbox"
+                          disabled={hajjUmrahDisabled || inquiryTypeWatch == 1}
                           {...register('isHajjUmrah', {
                             onChange: (e) => {
-                              if (watch('isHajjUmrah') === true) {
+                              if (isHajjUmrahWatch === true) {
                                 updateInquiryType('2');
                                 setIsTourSpecificInquiry(true);
                               }
@@ -562,7 +549,45 @@ export const PackageInquirySetup = () => {
                             }
                           })}
                         />
-                        <span className="px-3">Yes</span>
+                        <span className="px-2">Yes</span>
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row d-flex align-items-center">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="inquiryType">
+                        Inquiry Type
+                      </label>
+                      <div className="col-lg-8">
+                        <p className="d-inline-block mb-0">
+                          <input
+                            disabled={tourPackageInquiryDisabled}
+                            type="radio"
+                            checked={inquiryType === '2'}
+                            className="form-check-input align-top"
+                            onClick={() => {
+                              updateInquiryType('2');
+                              setIsTourSpecificInquiry(true);
+                            }}
+                          />
+                          <span className="px-2">Package Inquiry</span>
+                        </p>
+                        <p className="d-inline-block mb-0 mx-3">
+                          <input
+                            type="radio"
+                            disabled={
+                              isHajjUmrahWatch === true || customInquiryDisabled
+                            }
+                            className="form-check-input align-top"
+                            checked={inquiryType === '1'}
+                            onClick={() => {
+                              updateInquiryType('1');
+                              setIsTourSpecificInquiry(false);
+                            }}
+                          />
+                          <span className="px-2">Custom Inquiry</span>
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -577,7 +602,9 @@ export const PackageInquirySetup = () => {
             <div className="card">
               <AppCardHeader
                 title={
-                  isTourSpecificInquiry ? 'Tour Package' : 'Customize Package'
+                  isTourSpecificInquiry
+                    ? `Package ${isHajjUmrahWatch ? '(Hajj)' : '(Tour)'} Inquiry`
+                    : 'Custom Package Inquiry'
                 }
               />
               <div className="card-body">
@@ -606,7 +633,7 @@ export const PackageInquirySetup = () => {
                             isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              watch('isHajjUmrah')
+                              isHajjUmrahWatch
                                 ? hajjPackageDropdownList
                                   ? hajjPackageDropdownList
                                   : []
@@ -691,61 +718,6 @@ export const PackageInquirySetup = () => {
                       />
                     </div>
 
-                    {/* <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-4 col-form-label"
-                        htmlFor="journeyDate">
-                        When you want to go
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <div className="col-lg-8">
-                        <div className="position-relative">
-                          <Controller
-                            control={control}
-                            name="journeyDate"
-                            render={({ field }) => (
-                              <DatePicker
-                                {...field}
-                                autoComplete="off"
-                                isClearable={false}
-                                showPopperArrow={false}
-                                selected={field.value}
-                                minDate={new Date()}
-                                onChange={(date) => {
-                                  // clearErrors('journeyDate');
-                                  field.onChange(date);
-                                  // setValue('journeyDate', date);
-                                  setSelectedJourneyDate(date);
-                                }}
-                                wrapperClassName="d-block"
-                                className="form-control"
-                                placeholderText="Select Date"
-                                dateFormat="dd-MMM-yyyy"
-                              />
-                            )}
-                          />
-
-                          <span
-                            className=" position-absolute"
-                            style={{
-                              top: '50%',
-                              transform: 'translateY(-50%)',
-                              right: '15px',
-                              color: '#c1c1c1'
-                            }}>
-                            <i
-                              className="fa-solid fa-calendar-days "
-                              style={{ color: '#c1c1c1' }}></i>
-                          </span>
-                        </div>
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.journeyDate?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div> */}
-
                     {!isTourSpecificInquiry && (
                       <div className="form-group mb-3 row">
                         <div className="col-lg-4">
@@ -795,7 +767,7 @@ export const PackageInquirySetup = () => {
                           <input
                             type="text"
                             className="form-control"
-                            placeholder="Writie tour location"
+                            placeholder="Write tour location"
                             {...register('journeyDestination')}
                           />
                           {errors && (
@@ -872,4 +844,3 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
-

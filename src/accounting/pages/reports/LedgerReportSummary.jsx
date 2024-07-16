@@ -151,7 +151,7 @@ const fields = [
         name: 'accountName',
         type: 'text',
         disabled: true
-        // placeholder: "Subsidary GL Name",
+        // placeholder: "Subsidiary GL Name",
       }
     ]
   },
