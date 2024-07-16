@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -15,6 +15,7 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { validateNumber } from '../../utilities/validationUtils';
 import HotDealsTable from '../components/AdminPanel/HotDealsTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -126,14 +127,8 @@ const HotDeals = () => {
         .required('Hot Deals name is required')
         .max(200, 'Hot Deals name should be less than 200 characters'),
       description: yup.string().trim().required('Description is required'),
-      platformType: yup
-        .mixed()
-        .oneOf(platformTypesData ?? [], 'Choose a platform type')
-        .required(),
-      serviceCode: yup
-        .mixed()
-        .oneOf(serviceCodesData ?? [], 'Choose a service code')
-        .required(),
+      platformType: validateNumber().required('Choose a platform type'),
+      serviceCode: validateNumber().required('Choose a service code'),
       resourcePath: yup
         .string()
         .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -238,8 +233,8 @@ const HotDeals = () => {
     setValue('resourcePath', data.resourcePath);
     setValue('externalLink', data.externalLink);
     setValue('image', data.imageUrl);
-    setValue('platformType', `${data.platformType}`);
-    setValue('serviceCode', `${data.serviceCode}`);
+    setValue('platformType', data.platformType);
+    setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
     setFocus('name');
@@ -267,7 +262,7 @@ const HotDeals = () => {
       name: 'platformType',
       label: 'Platform Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: platformTypes
       }
@@ -277,7 +272,7 @@ const HotDeals = () => {
       name: 'serviceCode',
       label: 'Service',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: serviceCodes
       }
