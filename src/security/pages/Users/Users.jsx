@@ -69,6 +69,10 @@ const Users = () => {
       password: yup
         .string()
         .trim()
+        .matches(
+          /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
+          'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
+        )
         .when('$checkIfUpdating', (_, schema) =>
           !userId
             ? schema
