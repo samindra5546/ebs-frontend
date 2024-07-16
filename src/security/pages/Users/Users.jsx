@@ -56,7 +56,8 @@ const Users = () => {
     }
   );
   const userSchema = yup
-    .object({
+    .object()
+    .shape({
       userName: yup
         .string()
         .trim()

@@ -11,12 +11,13 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { scrollToForm } from '../../utilities/helperUtils';
 import AirportTable from '../components/AdminPanel/AirportTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const Airport = () => {
-  const [airportId, setAirportId] = useState('');
+  const [airportIdForUpdate, setAirportIdForUpdate] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //airport create schema
@@ -76,8 +77,8 @@ const Airport = () => {
 
   // get single airport
   const { data: { data: singleAirport = {} } = {}, refetch: singleRefetch } =
-    useQuery([`/api/Airport/Get/${airportId}`, airportId], {
-      enabled: !!airportId,
+    useQuery([`/api/Airport/Get/${airportIdForUpdate}`, airportIdForUpdate], {
+      enabled: !!airportIdForUpdate,
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
@@ -87,8 +88,17 @@ const Airport = () => {
     });
 
   useEffect(() => {
-    if (singleAirport.countryId !== countryId) {
+    const updatingCountryId =
+      !!singleAirport?.countryId && !isNaN(singleAirport?.countryId)
+        ? Number(singleAirport?.countryId)
+        : null;
+    const formCountryId =
+      !!countryId && !isNaN(countryId) ? Number(countryId) : null;
+
+    if (updatingCountryId !== formCountryId) {
       setValue('cityId', null);
+    } else {
+      setValue('cityId', singleAirport?.cityId);
     }
   }, [countryId]);
 
@@ -120,7 +130,7 @@ const Airport = () => {
     useAdminPanelUpdate({
       endpoint: '/api/Airport/Update',
       onSuccess: () => {
-        setAirportId();
+        setAirportIdForUpdate();
         refetch();
         reset();
       }
@@ -128,10 +138,10 @@ const Airport = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!airportId) {
+    if (!airportIdForUpdate) {
       airportPostMutation(data);
     } else {
-      data.id = airportId;
+      data.id = airportIdForUpdate;
       airportUpdateMutation(data);
     }
   };
@@ -143,15 +153,12 @@ const Airport = () => {
     });
 
     setFocus(inputFields[0].name);
-    window.scrollTo({
-      top: 90,
-      behavior: 'smooth'
-    });
+    scrollToForm();
   };
 
   // airport update handler
   const airportUpdateHandler = (airportId) => {
-    setAirportId(airportId);
+    setAirportIdForUpdate(airportId);
   };
 
   const inputFields = [
@@ -207,7 +214,7 @@ const Airport = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {airportId ? 'Update' : 'Create'} Airport
+                {airportIdForUpdate ? 'Update' : 'Create'} Airport
               </h4>
             </div>
             <div className="card-body">
@@ -225,10 +232,10 @@ const Airport = () => {
                     isLoading={airportPostLoading || airportUpdateLoading}
                     onFormReset={() => {
                       reset();
-                      setAirportId(null);
+                      setAirportIdForUpdate(null);
                     }}
                     onUpdateReset={() => singleRefetch()}
-                    isUpdating={!!airportId}
+                    isUpdating={!!airportIdForUpdate}
                   />
                 </form>
               </div>
@@ -249,8 +256,8 @@ const Airport = () => {
                 dataLoading={allAirportsLoading}
                 refetch={refetch}
                 reset={reset}
-                id={airportId}
-                setId={setAirportId}
+                id={airportIdForUpdate}
+                setId={setAirportIdForUpdate}
               />
             </div>
           </div>

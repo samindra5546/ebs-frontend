@@ -4,7 +4,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
@@ -69,32 +69,36 @@ const AdvanceFilter = ({
     {
       name: 'SupplierId',
       label: 'Supplier',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: suppliersData
       }
     },
     {
       name: 'FlightTypeId',
       label: 'Flight Type',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: flightTypesData
       }
     },
     {
       name: 'PlatformTypeId',
       label: 'Platform Type',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: platFormTypesData
       }
     },
     {
       name: 'BookingStatus',
       shouldShow: isBookingStatus,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: bookingStatusData
       }
     }

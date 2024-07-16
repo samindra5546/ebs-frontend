@@ -11,6 +11,7 @@ import {
   getAccessToken,
   getRefreshToken
 } from '../../../utilities/localStorage';
+import { FaUserAlt } from 'react-icons/fa';
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
@@ -44,29 +45,38 @@ const ProfileMenu = () => {
   };
 
   return (
-    <Dropdown.Menu
-      align="right"
-      className="mt-2 dropdown-menu dropdown-menu-end">
-      <Dropdown.Item className="dropdown-item ai-icon ms-1 d-flex align-items-center">
-        <i className="material-icons">person</i>
-        <span className="ms-2 text-uppercase fw-bold">{userData.userName}</span>
-        <span className="ms-1 badge badge-primary ">{userData.roleName}</span>
-      </Dropdown.Item>
-      <Dropdown.Item
-        as={Link}
-        to={'/change-password'}
-        className="dropdown-item ai-icon ms-1 d-flex align-items-center">
-        <i className="material-icons">password</i>
-        <span className="ms-2">Change Password</span>
-      </Dropdown.Item>
+    <Dropdown as="li" className="nav-item dropdown ">
+      <Dropdown.Toggle
+        className="nav-link i-false c-pointer header-nav-toggle"
+        variant="">
+        <FaUserAlt />
+      </Dropdown.Toggle>
+      <Dropdown.Menu
+        align="right"
+        className="mt-2 dropdown-menu dropdown-menu-end">
+        <Dropdown.Item className="dropdown-item ai-icon ms-1 d-flex align-items-center">
+          <i className="material-icons">person</i>
+          <span className="ms-2 text-uppercase fw-bold">
+            {userData.userName}
+          </span>
+          <span className="ms-1 badge badge-primary ">{userData.roleName}</span>
+        </Dropdown.Item>
+        <Dropdown.Item
+          as={Link}
+          to={'/change-password'}
+          className="dropdown-item ai-icon ms-1 d-flex align-items-center">
+          <i className="material-icons">password</i>
+          <span className="ms-2">Change Password</span>
+        </Dropdown.Item>
 
-      <button
-        className="dropdown-item ai-icon ms-1 d-flex align-items-center"
-        onClick={() => logoutHandler()}>
-        <i className="material-icons">logout</i>
-        <span className="ms-2">Logout</span>
-      </button>
-    </Dropdown.Menu>
+        <button
+          className="dropdown-item ai-icon ms-1 d-flex align-items-center"
+          onClick={() => logoutHandler()}>
+          <i className="material-icons">logout</i>
+          <span className="ms-2">Logout</span>
+        </button>
+      </Dropdown.Menu>
+    </Dropdown>
   );
 };
 

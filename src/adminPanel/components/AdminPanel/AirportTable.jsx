@@ -1,46 +1,42 @@
-import { useState } from 'react';
-import Swal from 'sweetalert2';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useAdminPanelDelete from '../../hooks/useAdminPanelDelete';
 
 const AirportTable = ({
   data,
   dataLoading,
   updateHandler,
-  refetch,
-  reset,
+  // refetch,
+  // reset,
   id
 }) => {
   const { page, size } = useUrlPagination();
-  const [airportId, setAirportId] = useState('');
+  // const [airportId, setAirportId] = useState('');
 
-  // Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } =
-    useAdminPanelDelete({
-      endpoint: '/api/Airport/Delete',
-      onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+  // // Delete mutation
+  // const { mutate: deleteMutate, isLoading: deleteLoading } =
+  //   useAdminPanelDelete({
+  //     endpoint: '/api/Airport/Delete',
+  //     onSuccess: () => {
+  //       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
 
-        setAirportId('');
-        refetch();
-        reset();
-      }
-    });
+  //       setAirportId('');
+  //       refetch();
+  //       reset();
+  //     }
+  //   });
 
-  const airportDeleteHandler = (id) => {
-    // setOpen(true);
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setAirportId(id);
-          deleteMutate(id);
-        }
-      });
-    }
-  };
+  // const airportDeleteHandler = (id) => {
+  //   // setOpen(true);
+  //   if (id) {
+  //     deleteConfirmation().then((result) => {
+  //       if (result.isConfirmed) {
+  //         setAirportId(id);
+  //         deleteMutate(id);
+  //       }
+  //     });
+  //   }
+  // };
 
   const columns = [
     {
