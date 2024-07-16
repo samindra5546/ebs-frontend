@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
@@ -208,7 +208,7 @@ const Supplier = () => {
       name: 'supplierTypeId',
       label: 'Supplier Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: supplierType
       }
@@ -226,7 +226,7 @@ const Supplier = () => {
       name: 'feesType',
       required: true,
       hideField: !isAggreator,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: feesType
       }
