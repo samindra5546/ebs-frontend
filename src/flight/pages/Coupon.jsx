@@ -10,6 +10,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
+import { scrollToForm } from '../../utilities/helperUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
@@ -199,11 +200,13 @@ const Coupon = () => {
 
   // form submit handler
   const onSubmit = (data) => {
+    const payload = { ...data };
+
     if (!couponId) {
-      couponCreateMutate(data);
+      couponCreateMutate(payload);
     } else {
-      data['id'] = couponId;
-      updateCouponMutation(data);
+      payload['id'] = couponId;
+      updateCouponMutation(payload);
     }
   };
 
@@ -244,7 +247,7 @@ const Coupon = () => {
       maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
       discountRate: data?.discountRate || '',
       flightType: data?.flightType,
-      defaultPaymentMethodId: `${data?.defaultPaymentMethodId || ''}`,
+      defaultPaymentMethodId: data?.defaultPaymentMethodId || '',
       description: data?.description,
       code: data?.code,
       resourcePath: data?.resourcePath,
@@ -265,10 +268,7 @@ const Coupon = () => {
     reset(payload);
 
     setFocus('code');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop || 0
-    });
+    scrollToForm();
   };
 
   const formInputs = [
