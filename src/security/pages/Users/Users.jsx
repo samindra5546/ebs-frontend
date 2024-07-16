@@ -12,7 +12,7 @@ import SwitchInputController from '../../../common/components/FormComponents/Swi
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { useUserContext } from '../../../context/UserProvider';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -56,7 +56,8 @@ const Users = () => {
     }
   );
   const userSchema = yup
-    .object({
+    .object()
+    .shape({
       userName: yup
         .string()
         .trim()
@@ -68,6 +69,10 @@ const Users = () => {
       password: yup
         .string()
         .trim()
+        .matches(
+          /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
+          'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
+        )
         .when('$checkIfUpdating', (_, schema) =>
           !userId
             ? schema
@@ -325,7 +330,7 @@ const Users = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <CustomTable
+              <SimpleTableBuilder
                 columns={tableColumns}
                 data={allUsers?.data}
                 tableLoading={allUserLoading}

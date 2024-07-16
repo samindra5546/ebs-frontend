@@ -2,11 +2,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { scrollToForm } from '../../../utilities/helperUtils';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
 import SubmoduleTable from './SubmoduleTable';
@@ -17,8 +20,6 @@ const Submodule = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSubmodule, setSingleSubmodule] = useState({});
-  const [allModules, setAllModules] = useState([]);
 
   //getting services data
   const {
@@ -38,34 +39,22 @@ const Submodule = () => {
   );
 
   //getting modules
-  const { data: { data: modules = [] } = {} } = useQuery(
-    [`/api/Module/DropdownForModules`],
-
-    {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        setAllModules(res);
-      },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      }
-    }
-  );
-
-  //submodule create validation schema
-  let moduleData = modules?.map((item = {}) => `${item?.id}`);
+  const { data: { data: modules = [] } = {} } = useQuery([
+    `/api/Module/DropdownForModules`
+  ]);
 
   const submodule_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()
         .required('Submodule name is required')
         .max(200, 'Submodule name should be less than 200 characters'),
       moduleId: yup
-        .mixed()
-        .oneOf(moduleData ?? [], 'Choose a module')
-        .required()
+        .number()
+        .typeError('Please choose module')
+        .required('Please choose module')
     })
     .required();
 
@@ -78,6 +67,18 @@ const Submodule = () => {
         refetch();
       }
     });
+
+  const { data: { data: singleubmoduledata = {} } = {} } = useQuery(
+    [`/api/Submodule/Get/${submoduleId}`],
+    {
+      enabled: !!submoduleId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
   // submodule update mutation
   const { mutate: submoduleUpdateMutate, isLoading: submoduleUpdateLoading } =
     useSecurityUpdate({
@@ -86,56 +87,53 @@ const Submodule = () => {
         refetch();
         reset();
         setSubmoduleId('');
-        setSingleSubmodule(null);
       }
     });
 
   // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(submodule_schema)
   });
 
   const onSubmit = (data) => {
-    if (singleSubmodule?.id) {
-      submoduleUpdateMutate({
-        ...singleSubmodule,
-        ...data
-      });
-    } else {
-      submoduleAddMutate({
-        moduleId: parseInt(data.moduleId),
-        name: data.name
-      });
-    }
+    submoduleId
+      ? submoduleUpdateMutate({ id: submoduleId, ...data })
+      : submoduleAddMutate(data);
   };
   // submodule update handler
-  const submoduleUpdateHandler = (data) => {
-    setSubmoduleId(data?.id);
-    setSingleSubmodule(data);
-    clearErrors();
-    setValue('name', data.name);
-    setValue('moduleId', `${data.moduleId}`);
-    setFocus('name');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
     });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
   };
 
-  const singleUpdate = (data) => {
-    clearErrors();
-    setValue('name', data.name);
-    setValue('moduleId', `${data.moduleId}`);
-    setFocus('name');
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Submodule Name',
+      required: true,
+      inputProps: {
+        placeholder: 'Enter Submodule Name'
+      }
+    },
+    {
+      name: 'moduleId',
+      label: 'Module Name',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: modules
+      }
+    }
+  ];
+
+  const handleFormReset = () => {
+    setSubmoduleId('');
+    reset();
   };
 
   return (
@@ -162,103 +160,18 @@ const Submodule = () => {
                   action="#"
                   method="post"
                   onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-servicename">
-                          Submodule Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-servicename"
-                            name="val-servicename"
-                            placeholder="Enter submodule name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-moduleId">
-                          Module Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-moduleId"
-                            name="val-moduleId"
-                            defaultValue={singleSubmodule?.moduleId}
-                            {...register('moduleId')}>
-                            <option value={''} hidden>
-                              Please select module
-                            </option>
-                            {allModules?.data?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.moduleId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!submoduleId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={submoduleLoading}>
-                              {submoduleLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={submoduleUpdateLoading}>
-                              {submoduleUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {submoduleId && (
-                            <button
-                              type="button"
-                              className="btn btn-info"
-                              onClick={() => {
-                                singleUpdate(singleSubmodule);
-                              }}>
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setSubmoduleId('');
-                            }}
-                            className="btn btn-danger">
-                            {submoduleId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    formInputs={formInputs}
+                    control={control}
+                    isSingleColumn
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleubmoduledata)}
+                    isLoading={submoduleLoading || submoduleUpdateLoading}
+                    isUpdating={!!submoduleId}
+                    isSingleColumn
+                  />
                 </form>
               </div>
             </div>
@@ -278,7 +191,6 @@ const Submodule = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                submoduleUpdateHandler={submoduleUpdateHandler}
                 refetch={refetch}
                 reset={reset}
                 submoduleId={submoduleId}
