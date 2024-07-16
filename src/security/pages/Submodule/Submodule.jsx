@@ -163,12 +163,14 @@ const Submodule = () => {
                   <SimpleFormBuilder
                     formInputs={formInputs}
                     control={control}
+                    isSingleColumn
                   />
                   <SimpleFormActions
                     onFormReset={handleFormReset}
                     onUpdateReset={() => setFormValues(singleubmoduledata)}
                     isLoading={submoduleLoading || submoduleUpdateLoading}
                     isUpdating={!!submoduleId}
+                    isSingleColumn
                   />
                 </form>
               </div>
