@@ -24,7 +24,7 @@ const PaymentFormTableRows = ({
 
   //.........getting  payment Method Type details data.........//
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
-    [`/api/PaymentMethod/Get/${paymentMethodId}`],
+    [`/api/common/PaymentMethodGetById/${paymentMethodId}`],
     {
       cacheTime: 0,
       enabled: !!paymentMethodId
