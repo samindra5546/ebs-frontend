@@ -463,7 +463,8 @@ const LedgerReportSummaryPreview = ({ params }) => {
                 fromDate: formatDate(firstDay),
                 toDate: formatDate(lastDay),
                 glType: 'c'
-              }
+              },
+              originatingPageFilter: queryParams
             }
           });
         }

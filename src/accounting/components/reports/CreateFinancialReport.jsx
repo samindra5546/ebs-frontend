@@ -43,18 +43,18 @@ const CreateFinancialReport = ({ fields, setFields, filtering }) => {
     formState: { errors }
   } = useForm({
     // resolver: yupResolver(FinancialReportValidationSchema),
-    defaultValues: {
-      dateFilter: 'vd',
-      reportType: 'BS',
-      isIgnoreZero: false,
-      isIgnoreClosingYear: false,
-      branchId: 2
-      // branchId: userData?.branchId || '',
-      // branchName: userData?.branchName || '',
-      // fromDate: new Date(),
-      // toDate: new Date()
-      // currentToDate: new Date()
-    }
+    // defaultValues: {
+    //   dateFilter: 'vd',
+    //   reportType: 'BS',
+    //   isIgnoreZero: false,
+    //   isIgnoreClosingYear: false,
+    //   branchId: 2
+    //   // branchId: userData?.branchId || '',
+    //   // branchName: userData?.branchName || '',
+    //   // fromDate: new Date(),
+    //   // toDate: new Date()
+    //   // currentToDate: new Date()
+    // }
   });
 
   const prepareParams = (data) => {
@@ -91,8 +91,6 @@ const CreateFinancialReport = ({ fields, setFields, filtering }) => {
 
   const _handleSubmit = (data) => {
     const preparedData = prepareParams(data);
-    console.log('Submit');
-    console.log(preparedData);
 
     if (preparedData?.reportType === 'BS' && !preparedData?.currentToDate) {
       notifyError('Current year as on date is required');
@@ -155,8 +153,6 @@ const CreateFinancialReport = ({ fields, setFields, filtering }) => {
   // }, [watch('reportType')]);
 
   useEffect(() => {
-    // console.log('filtering');
-    // console.log(filtering);
     switch (filtering?.reportType) {
       case 'IS':
         setValue('branchId', filtering?.branchId);
@@ -184,7 +180,12 @@ const CreateFinancialReport = ({ fields, setFields, filtering }) => {
         break;
 
       default:
-        return;
+        setValue('dateFilter', 'vd');
+        setValue('reportType', 'BS');
+        setValue('isIgnoreZero', false);
+        setValue('isIgnoreClosingYear', false);
+        setValue('branchId', 2);
+        break;
     }
   }, [filtering]);
 

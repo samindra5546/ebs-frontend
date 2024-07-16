@@ -22,6 +22,7 @@ const LedgerReportSummary = () => {
   const location = useLocation();
   const filteringData = location.state?.filtering;
   const originatingPageFilter = location.state?.originatingPageFilter;
+  const summaryPageFilter = location.state?.originatingPageFilter;
 
   // console.log(filteringData);
 
@@ -56,7 +57,7 @@ const LedgerReportSummary = () => {
         isBackCallback={() =>
           navigate('/financial-report', {
             state: {
-              originatingPageFilter
+              financialReportPageFilter: originatingPageFilter
             }
           })
         }

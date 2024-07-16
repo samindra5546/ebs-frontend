@@ -20,6 +20,7 @@ const LedgerReport = () => {
 
   const location = useLocation();
   const filteringData = location.state?.filtering;
+  const originatingPageFilter = location.state?.originatingPageFilter;
 
   useEffect(() => {
     if (filteringData) {
@@ -48,6 +49,14 @@ const LedgerReport = () => {
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}
+        isBack
+        isBackCallback={() =>
+          navigate('/ledger-report-summary', {
+            state: {
+              summaryPageFilter: originatingPageFilter
+            }
+          })
+        }
       />
 
       <div className="row">
