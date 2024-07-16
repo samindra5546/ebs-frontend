@@ -130,7 +130,6 @@ const ManualRefundSubmission = ({
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true,
         max: new Date()
       }
     },

@@ -148,6 +148,14 @@ const RefundDetails = () => {
       headerName: 'Refund Amount'
     },
     {
+      field: 'supplierpenalty',
+      headerName: 'Supplier Penalty'
+    },
+    {
+      field: 'servicecharge',
+      headerName: 'Servicer Charge'
+    },
+    {
       field: 'refundreason',
       headerName: 'Refund Reason'
     },
