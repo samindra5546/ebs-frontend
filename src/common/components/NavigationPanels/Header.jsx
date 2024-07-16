@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Dropdown } from 'react-bootstrap';
-import { FaUserAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
+import Select from 'react-select';
 import { useMenuContext } from '../../../context/MenuProvider';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
@@ -41,7 +40,7 @@ const Header = () => {
     setSelectedModuleId(id);
   };
 
-  const handleServiceChange = (id) => {
+  const handleSubmoduleChange = (id) => {
     navigate('/');
     setSelectedSubmoduleId(id);
   };
@@ -58,72 +57,60 @@ const Header = () => {
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
                 {/* module selector */}
-                <div
-                  className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '200px' }}>
-                  <select
-                    className="form-select"
-                    id="val-modules"
-                    name="val-modules"
-                    value={selectedModuleId}
-                    onChange={(e) => {
-                      handleModuleChange(e.target.value);
-                    }}>
-                    {!moduleData?.length ? (
-                      <option value="">No Modules</option>
-                    ) : (
-                      moduleData?.map(({ id, name }) => (
-                        <option key={id} value={id}>
-                          {name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
+                <MenuControlSelector
+                  selectOptions={moduleData}
+                  selectedValue={selectedModuleId}
+                  handleValueChange={handleModuleChange}
+                />
 
                 {/* service selector */}
-                <div
-                  className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '200px' }}>
-                  <select
-                    className="form-select"
-                    id="val-services"
-                    name="val-services"
-                    value={selectedSubmoduleId}
-                    onChange={(e) => handleServiceChange(e.target.value)}
-                    // style={{ height: "2rem", lineHeight: "1rem" }}
-                  >
-                    {!submoduleData?.length ? (
-                      <option value="">No Services</option>
-                    ) : (
-                      submoduleData?.map(({ id, name }) => (
-                        <option key={id} value={id}>
-                          {name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
+                <MenuControlSelector
+                  selectOptions={submoduleData}
+                  selectedValue={selectedSubmoduleId}
+                  handleValueChange={handleSubmoduleChange}
+                />
 
                 {/* action buttons */}
                 <NotificationToggle />
 
                 {/* user profile */}
-
-                <Dropdown as="li" className="nav-item dropdown ">
-                  <Dropdown.Toggle
-                    className="nav-link i-false c-pointer header-nav-toggle"
-                    variant="">
-                    <FaUserAlt />
-                  </Dropdown.Toggle>
-                  <ProfileMenu />
-                </Dropdown>
+                <ProfileMenu />
               </div>
             </div>
           </div>
         </nav>
       </div>
     </div>
+  );
+};
+
+const MenuControlSelector = ({
+  selectOptions = [],
+  handleValueChange = () => {},
+  selectedValue
+}) => {
+  const selectedOption = useMemo(
+    () => selectOptions.find((o) => o?.id === Number(selectedValue)) || null,
+    [selectOptions, selectedValue]
+  );
+
+  const handleChange = useCallback(
+    (value) => handleValueChange(value?.id ?? null),
+    [handleValueChange]
+  );
+
+  return (
+    <Select
+      className="menu-control"
+      menuShouldScrollIntoView
+      options={selectOptions}
+      getOptionLabel={(option) => option?.name ?? ''}
+      getOptionValue={(option) => option?.id ?? ''}
+      classNamePrefix="select"
+      placeholder="--- Select ---"
+      onChange={handleChange}
+      value={selectedOption}
+    />
   );
 };
 

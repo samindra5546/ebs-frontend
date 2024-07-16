@@ -168,6 +168,13 @@
     top: 0;
     filter: blur(554px);
   }
+
+  .menu-control {
+    min-width: 225px;
+    .select__control {
+      width: 100%;
+    }
+  }
 }
 .dz-fullscreen {
   #icon-minimize {

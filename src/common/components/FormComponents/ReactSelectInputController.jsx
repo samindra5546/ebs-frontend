@@ -57,14 +57,9 @@ const ReactSelectInputController = ({
               value={!value ? value : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
-              formatOptionLabel={(option) => (
-                <span
-                  style={{
-                    color: '#000000'
-                  }}>
-                  {convertToTitleCase(option[labelKey])}
-                </span>
-              )}
+              formatOptionLabel={(option) =>
+                convertToTitleCase(option[labelKey])
+              }
             />
 
             {!hideErrorMessage && !!error && (

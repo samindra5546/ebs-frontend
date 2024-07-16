@@ -983,15 +983,17 @@ label {
 .select__menu-portal {
   z-index: 1111 !important;
   isolation: isolate;
+}
+
+.select__menu,
+.select__menu-portal {
   .select__option {
     &--is-focused {
       background-color: var(--rgba-primary-1) !important;
     }
     &--is-selected {
       background-color: var(--primary) !important;
-      span {
-        color: white !important;
-      }
+      color: white !important;
     }
   }
 }
