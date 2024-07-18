@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
@@ -15,7 +15,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
-import useFlightCreate from '../hooks/useFlightCreate';
+import flightAPI from '../helpers/flightAPI';
 
 const SupplierWiseSalesReport = () => {
   //.........getting sector Type data.........//
@@ -44,10 +44,9 @@ const SupplierWiseSalesReport = () => {
     isLoading: allSuppliersReportsDataLoading,
     data: { data: allSuppliersReportsData = {} } = {},
     reset: queryReset
-  } = useFlightCreate({
-    endpoint: '/api/Report/GetSupplierWiseSalesReportN',
-    onSuccess: () => {}
-  });
+  } = useMutation((payload) =>
+    flightAPI.post('/api/Report/GetSupplierWiseSalesReportN', payload)
+  );
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, donwloadPayload) => {
