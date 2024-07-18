@@ -220,7 +220,7 @@ const AllTicketsTable = () => {
                   className="form-control"
                   id="val-search"
                   name="val-search"
-                  placeholder="Enter booking id"
+                  placeholder="Enter Booking ID"
                   defaultValue={searchParam}
                   ref={searchRef}
                   onKeyDown={handleKeyDown}
