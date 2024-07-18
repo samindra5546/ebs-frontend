@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -10,7 +11,6 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
@@ -300,11 +300,10 @@ const SpecialOffers = () => {
       name: 'image',
       label: 'Image',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'image'
+        recommendation: `(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`,
+        aspectRatio: 6 / 2
       }
     },
     {
