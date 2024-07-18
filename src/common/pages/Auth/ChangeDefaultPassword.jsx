@@ -72,128 +72,128 @@ const ChangeDefaultPassword = () => {
   return (
     <div className="page-wraper">
       <div className="browse-job login-style3">
-        <div className="bg-img-fix overflow-hidden login-background">
-          <div className="row gx-0">
-            <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 login-panel">
-              <div className="login-form style-2">
-                <div className="card-body">
-                  <div className="logo-header">
-                    <img
-                      src={logo}
-                      alt="brand-logo"
-                      className="width-230 mCS_img_loaded"
-                    />
-                  </div>
-                  <form
-                    className=" dz-form pb-3"
-                    onSubmit={handleSubmit(onSubmit)}>
-                    <h3 className="form-title mb-3">
-                      Change your default password
-                    </h3>
-                    <p>Enter your new password below</p>
+        <div className="row gx-0">
+          <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 login-panel">
+            <div className="login-form style-2">
+              <div className="card-body">
+                <div className="logo-header">
+                  <img
+                    src={logo}
+                    alt="brand-logo"
+                    className="width-230 mCS_img_loaded"
+                  />
+                </div>
+                <form
+                  className=" dz-form pb-3"
+                  onSubmit={handleSubmit(onSubmit)}>
+                  <h3 className="form-title mb-3">
+                    Change your default password
+                  </h3>
+                  <p>Enter your new password below</p>
 
-                    {/* New Password  */}
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label d-none"
-                        htmlFor="val-newPassword">
-                        New Password
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <div className="col-lg-12">
-                        <div className="d-flex align-items-center gap-2 position-relative">
-                          <input
-                            type={!passwordView ? 'password' : 'text'}
-                            id="val-newPassword"
-                            name="val-newPassword"
-                            className="form-control"
-                            placeholder="New Password"
-                            {...register('newPassword')}
-                          />
+                  {/* New Password  */}
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label d-none"
+                      htmlFor="val-newPassword">
+                      New Password
+                      <span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <div className="d-flex align-items-center gap-2 position-relative">
+                        <input
+                          type={!passwordView ? 'password' : 'text'}
+                          id="val-newPassword"
+                          name="val-newPassword"
+                          className="form-control"
+                          placeholder="New Password"
+                          {...register('newPassword')}
+                        />
 
-                          <PasswordHideShow
-                            value={watchedValue}
-                            state={passwordView}
-                            setState={setPasswordView}
-                          />
-                          {/* <PasswordHideShow
+                        <PasswordHideShow
+                          value={watchedValue}
+                          state={passwordView}
+                          setState={setPasswordView}
+                        />
+                        {/* <PasswordHideShow
                             value={watchedValue1}
                             state={passwordView}
                             setState={setPasswordView}
                           /> */}
-                        </div>
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.newPassword?.message}
-                          </p>
-                        )}
                       </div>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.newPassword?.message}
+                        </p>
+                      )}
                     </div>
+                  </div>
 
-                    {/* Confirm Password  */}
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label d-none"
-                        htmlFor="val-confirmPassword">
-                        Confirm Password
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <div className="col-lg-12">
-                        <div className="d-flex align-items-center gap-2 position-relative">
-                          <input
-                            type={!passwordView1 ? 'password' : 'text'}
-                            className="form-control"
-                            id="val-confirmPassword"
-                            name="val-confirmPassword"
-                            placeholder="Confirm Password"
-                            {...register('confirmPassword')}
-                          />
+                  {/* Confirm Password  */}
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label d-none"
+                      htmlFor="val-confirmPassword">
+                      Confirm Password
+                      <span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <div className="d-flex align-items-center gap-2 position-relative">
+                        <input
+                          type={!passwordView1 ? 'password' : 'text'}
+                          className="form-control"
+                          id="val-confirmPassword"
+                          name="val-confirmPassword"
+                          placeholder="Confirm Password"
+                          {...register('confirmPassword')}
+                        />
 
-                          <PasswordHideShow
-                            value={watchedValue1}
-                            state={passwordView1}
-                            setState={setPasswordView1}
-                          />
-                        </div>
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.confirmPassword?.message}
-                          </p>
-                        )}
+                        <PasswordHideShow
+                          value={watchedValue1}
+                          state={passwordView1}
+                          setState={setPasswordView1}
+                        />
                       </div>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.confirmPassword?.message}
+                        </p>
+                      )}
                     </div>
+                  </div>
 
-                    {/* action button  */}
-                    <div className="form-group text-left mb-5 d-flex gap-3">
-                      <button
-                        type="submit"
-                        className="btn btn-primary dz-xs-flex m-r5"
-                        disabled={isLoading}>
-                        {isLoading ? 'Changing...' : 'Change Password'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary dz-xs-flex m-r5"
-                        onClick={() => {
-                          queryClient.resetQueries();
-                          clearLocalStorage();
-                          window.location.href = '/login';
-                        }}>
-                        Login with Another Account
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-              <div className="col-lg-12 text-center copyright-notice">
-                <span>
-                  © Copyright by&nbsp;
-                  <strong className="text-primary">FirstTrip 2023</strong>. All
-                  rights reserved.
-                </span>
+                  {/* action button  */}
+                  <div className="form-group text-left mb-5 d-flex gap-3">
+                    <button
+                      type="submit"
+                      className="btn btn-primary dz-xs-flex m-r5"
+                      disabled={isLoading}>
+                      {isLoading ? 'Changing...' : 'Change Password'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary dz-xs-flex m-r5"
+                      onClick={() => {
+                        queryClient.resetQueries();
+                        clearLocalStorage();
+                        window.location.href = '/login';
+                      }}>
+                      Login with Another Account
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
+            <div className="col-lg-12 text-center copyright-notice">
+              <span>
+                © Copyright by&nbsp;
+                <strong className="text-primary">FirstTrip 2023</strong>. All
+                rights reserved.
+              </span>
+            </div>
           </div>
+
+          <div className="col-xl-8 col-lg-7 col-md-6 col-sm-12 bg-img-fix overflow-hidden login-background" />
         </div>
       </div>
     </div>
