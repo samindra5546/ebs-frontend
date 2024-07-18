@@ -4,12 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import PaymentMethodTable from '../components/AdminPanel/PaymentMethod/PaymentMethodTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -289,11 +289,10 @@ const PaymentMethod = () => {
       name: 'logo',
       label: 'Logo',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'logo'
+        recommendation: `(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`,
+        aspectRatio: 6 / 2
       }
     }
   ];

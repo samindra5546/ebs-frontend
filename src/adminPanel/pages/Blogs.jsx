@@ -5,11 +5,11 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { scrollToForm } from '../../utilities/helperUtils';
@@ -167,11 +167,10 @@ const Blogs = () => {
       name: 'webBannerImage',
       label: 'Web Banner Image',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: 650px X Height: 200px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'webBannerImage'
+        recommendation: `(Recommended size: Width: 650px X Height: 200px)`,
+        aspectRatio: 6 / 2
       }
     },
 
@@ -179,11 +178,10 @@ const Blogs = () => {
       name: 'mobileBannerImage',
       label: 'Mobile Banner Image',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: 100px X Height: 30px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'mobileBannerImage'
+        recommendation: `(Recommended size: Width: 100px X Height: 30px)`,
+        aspectRatio: 6 / 2
       }
     },
     {
