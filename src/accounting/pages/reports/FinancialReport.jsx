@@ -10,11 +10,18 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import FinancialReportPreview from './FinancialReportPreview';
+import { useLocation } from 'react-router-dom';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
+  const location = useLocation();
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+
+  // console.log('Financial report page')
+  // console.log(financialReportPageFilter)
+
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -25,6 +32,12 @@ function FinancialReport() {
       setIsAccordion1Open(true);
     }
   }, [params]);
+
+  useEffect(() => {
+    if (financialReportPageFilter) {
+      setParams(financialReportPageFilter);
+    }
+  }, [financialReportPageFilter]);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -54,6 +67,7 @@ function FinancialReport() {
                   <CreateFinancialReport
                     fields={fields}
                     setFields={setParams}
+                    filtering={financialReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -112,34 +126,34 @@ const fields = [
       },
       {
         type: 'checkbox',
-        name: 'isIgnorClosingYear',
+        name: 'isIgnoreClosingYear',
         text: 'Ignore Year Closing'
       }
     ]
   },
-  {
-    id: 5,
-    name: 'BranchSelection',
-    title: 'Branch Selection',
-    options: [
-      {
-        label: 'Branch Code',
-        name: 'branchId',
-        type: 'dropdown',
-        asyncOptionsUrl: API.Branchdropdownyear,
-        placeholder: 'All Branch',
-        dataLabel: 'code',
-        dataValue: 'id',
-        required: true
-      },
-      {
-        label: 'Branch Name',
-        name: 'branchName',
-        type: 'labelText',
-        disabled: true
-      }
-    ]
-  },
+  // {
+  //   id: 5,
+  //   name: 'BranchSelection',
+  //   title: 'Branch Selection',
+  //   options: [
+  //     {
+  //       label: 'Branch Code',
+  //       name: 'branchId',
+  //       type: 'dropdown',
+  //       asyncOptionsUrl: API.Branchdropdownyear,
+  //       placeholder: 'All Branch',
+  //       dataLabel: 'code',
+  //       dataValue: 'id',
+  //       required: true
+  //     },
+  //     {
+  //       label: 'Branch Name',
+  //       name: 'branchName',
+  //       type: 'labelText',
+  //       disabled: true
+  //     }
+  //   ]
+  // },
   {
     id: 6,
     type: 'radioGroup',
@@ -159,13 +173,57 @@ const fields = [
     ]
   },
   {
-    id: 6,
-    name: 'dateRange',
-    title: 'Date',
+    id: 7,
+    name: 'dateRange_BS',
+    title: 'As On Date',
     options: [
       {
-        label: 'As On Date',
-        name: 'toDate',
+        label: 'Current Year',
+        name: 'currentToDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      },
+      {
+        label: 'Comparative Year',
+        name: 'previousToDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      }
+    ]
+  },
+  {
+    id: 8,
+    name: 'dateRange_IS',
+    title: 'Current Year',
+    options: [
+      {
+        label: 'From',
+        name: 'currentFromDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      },
+      {
+        label: 'To',
+        name: 'currentToDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      }
+    ]
+  },
+  {
+    id: 9,
+    name: 'dateRange_IS',
+    title: 'Comparative Year',
+    options: [
+      {
+        label: 'From',
+        name: 'previousFromDate',
+        type: 'date',
+        placeholder: 'Select Date'
+      },
+      {
+        label: 'To',
+        name: 'previousToDate',
         type: 'date',
         placeholder: 'Select Date'
       }

@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState, useMemo } from 'react';
 import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -371,6 +371,14 @@ const FinancialReportPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Financial Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     styles: {
       header: {
         fontSize: 12,
@@ -437,6 +445,10 @@ const FinancialReportPreview = ({ params }) => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   const columns = [
     {
       header: '',
@@ -496,13 +508,14 @@ const FinancialReportPreview = ({ params }) => {
             filtering: {
               dateFilter: queryParams?.dateFilter,
               isIgnoreZero: queryParams?.isIgnoreZero,
-              IsIgnoreClosingYear: queryParams?.isIgnorClosingYear,
+              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
               accountNumber: item?.accountNo,
               accTypeId: item?.accTypeId,
               accountName: item?.accountName,
               fromDate: formatDate(item?.previousStartDate),
               toDate: formatDate(item?.transactionDate)
-            }
+            },
+            financialReportPageFilter: queryParams
           }
         });
       },
@@ -521,6 +534,18 @@ const FinancialReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDFprint(docDef, 'Financial Report')
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || financialDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 // import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList } from 'react-icons/fa';
 
@@ -46,7 +46,7 @@ pdfMake.fonts = {
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
   BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({ params }) => {
+const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [totalCr, setTotalCr] = useState(0);
@@ -331,6 +331,14 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Ledger Summary Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     pageOrientation: 'portrait',
     styles: {
       header: {
@@ -406,6 +414,10 @@ const LedgerReportSummaryPreview = ({ params }) => {
     }
   };
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   const printPDF = (content, fileName) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
@@ -442,7 +454,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
               filtering: {
                 dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
-                // isIgnorClosingYear: queryParams?.isIgnorClosingYear,
+                // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
                 accountNumber: queryParams?.accountNumber,
                 accTypeId: queryParams?.accTypeId,
@@ -451,7 +463,9 @@ const LedgerReportSummaryPreview = ({ params }) => {
                 fromDate: formatDate(firstDay),
                 toDate: formatDate(lastDay),
                 glType: 'c'
-              }
+              },
+              summaryPageFilter: queryParams,
+              financialReportPageFilter
             }
           });
         }
@@ -493,6 +507,15 @@ const LedgerReportSummaryPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() => printPDFprint(docDef, LEDGER_TXT)}
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || ledgerDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>

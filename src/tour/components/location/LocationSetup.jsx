@@ -306,10 +306,10 @@ export const LocationSetup = () => {
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
                     content?.position
                   );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                    content?.videoLink
-                  );
+                  // setValue(
+                  //   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+                  //   content?.videoLink
+                  // );
                 } catch (error) {
                   // toast.error('Image Loading Failed');
                 }
@@ -358,7 +358,7 @@ export const LocationSetup = () => {
           {
             file: null,
             position: '',
-            videoLink: ''
+            // videoLink: ''
           }
         ]
       });

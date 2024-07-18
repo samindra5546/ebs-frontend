@@ -25,7 +25,7 @@ const TableSearchBar = ({ placeholderText = 'Search' }) => {
 
   return (
     <div className="d-flex gap-2 justify-content-end">
-      <div className="search-input">
+      <div className={`search-input ${searchParam ? 'has-close' : ''}`}>
         <input
           type="text"
           className="form-control"

@@ -1,6 +1,6 @@
 import React, { Fragment, useRef, useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { dateFormatter } from '../../utilities/dateFormatter';
@@ -23,6 +23,14 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
     pdfMake
       .createPdf(getDefinition(item ?? {}), undefined, undefined, vfs_fonts)
       .download(`Requisition Summary Report_${Date.now()}.pdf`);
+
+    // console.log();
+  };
+
+  const printPdf = () => {
+    pdfMake
+      .createPdf(getDefinition(item ?? {}), undefined, undefined, vfs_fonts)
+      .print();
 
     // console.log();
   };
@@ -68,7 +76,16 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
         <Modal.Title>Requisition Summary</Modal.Title>
       </Modal.Header>
       <Fragment>
-        <div className="d-flex justify-content-end my-3 mx-4">
+        <div className="d-flex justify-content-end my-3 gap-2 mx-4">
+          <CommonTooltip text={'Print'}>
+            <button
+              type="button"
+              onClick={printPdf}
+              className={`btn btn-primary shadow sharp me-1`}>
+              <BsPrinter className="fs-3" />
+            </button>
+          </CommonTooltip>
+
           <CommonTooltip text={'PDF'}>
             <button
               type="button"

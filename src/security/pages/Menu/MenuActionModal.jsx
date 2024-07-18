@@ -11,7 +11,8 @@ import useSecurityUpdate from '../../hooks/useSecurityUpdate';
 
 //Menu create schema
 const menu_schema = yup
-  .object({
+  .object()
+  .shape({
     name: yup
       .string()
       .trim()

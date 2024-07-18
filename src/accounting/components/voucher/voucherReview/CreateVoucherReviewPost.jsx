@@ -13,6 +13,19 @@ import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
 import toWords from '../../../utils/numberToWordsBD';
 import amountFormatter from '../../../utils/other-text';
+import CommonTooltip from '../../common/CommonTooltip';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
+
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
+
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -129,10 +142,295 @@ function CreateVoucherReviewPost({
   };
 
   // console.log(voucherInfo);
+  // console.log(voucherDetails);
+
+  const tableColumns = [
+    {
+      text: 'SL',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account No',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account Name',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Dr. Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cr. Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Remarks/Note',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const tableRows = voucherDetails?.map(
+    ({ accName, accountNo, accountParticular, crAmount, drAmount }) => {
+      return {
+        accountNo: accountNo || '',
+        accName: accName || '',
+        accountParticular: accountParticular || '',
+        drAmount: amountFormatter(Math.abs(drAmount) || 0),
+        crAmount: amountFormatter(Math.abs(crAmount) || 0)
+      };
+    }
+  );
+
+  const tableBody = [
+    tableColumns,
+    ...tableRows.map((item, index) => [
+      {
+        text: index + 1,
+        alignment: ''
+      },
+      {
+        text: item['accountNo'],
+        alignment: ''
+      },
+      {
+        text: item['accName'],
+        alignment: ''
+      },
+      {
+        text: item['drAmount'],
+        alignment: 'right'
+      },
+      {
+        text: item['crAmount'],
+        alignment: 'right'
+      },
+      {
+        text: item['accountParticular'],
+        alignment: ''
+      }
+    ]),
+    [
+      {
+        text: 'Total Amount:',
+        colSpan: 3,
+        alignment: 'right'
+      },
+      {},
+      {},
+      {
+        text: amountFormatter(totalDrCrAmount()?.totalDrAmount || 0),
+        alignment: 'right'
+      },
+      {
+        text: amountFormatter(totalDrCrAmount()?.totalCrAmount || 0),
+        alignment: 'right'
+      },
+      {}
+    ]
+  ];
+
+  var docDef = {
+    pageSize: 'A4',
+    info: {
+      title: 'Voucher Details',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
+    // pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+
+    content: [
+      {
+        fontSize: 8,
+        table: {
+          widths: ['*', '*'],
+          body: [
+            [
+              {
+                text: 'Voucher Details',
+                colSpan: 2,
+                alignment: 'center',
+                style: 'header'
+              },
+              {}
+            ],
+            [
+              {
+                text: `TNX No: ${voucherInfo?.transNo}`,
+                alignment: 'left'
+              },
+
+              {
+                text: `TNX Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
+                alignment: 'right'
+                // color: '#fff'
+              }
+            ],
+            [
+              {
+                text: `Voucher Type: ${voucherInfo?.voucherType}`,
+                alignment: 'left'
+              },
+              {
+                text: `Value Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
+                alignment: 'right'
+              }
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+
+      { text: '.', color: '#fff' },
+      { text: '.', color: '#fff' },
+      {
+        // layout: 'lightHorizontalLines', // optional
+        fontSize: 8,
+        table: {
+          headerRows: 1,
+          widths: [10, 70, '*', 80, 80, 'auto'],
+          body: tableBody
+        },
+        layout: {
+          // hLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 2 : 1;
+          // },
+          // vLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
+          // },
+          // hLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          // },
+          // vLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          // },
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // paddingLeft: function(i, node) { return 4; },
+          // paddingRight: function(i, node) { return 4; },
+          // paddingTop: function(i, node) { return 2; },
+          // paddingBottom: function(i, node) { return 2; },
+          // fillColor: function (rowIndex, node, columnIndex) { return null; }
+        }
+      },
+
+      { text: '.', color: '#fff' },
+      {
+        // layout: 'lightHorizontalLines', // optional
+        fontSize: 8,
+        table: {
+          headerRows: 1,
+          widths: ['*'],
+          body: [
+            [
+              {
+                text: totalDrCrAmountInWords(),
+                alignment: 'center',
+                bold: true
+              }
+            ],
+            [
+              {
+                text: `Narration: ${voucherInfo?.genParticular}`
+                // alignment: 'center',
+                // bold: true
+              }
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
+  };
+
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
+  const printPDF = (content, fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
+  };
 
   return (
     <>
       <div className="card">
+        <div
+          // style={{ border: '1px solid red' }}
+          className="d-flex justify-content-end gap-2">
+          <CommonTooltip text={'Print'}>
+            <button
+              type="button"
+              onClick={() => printPDFprint(docDef)}
+              className={`btn btn-primary shadow sharp`}
+              // disabled={isLoading}
+            >
+              <BsPrinter className="fs-3" />
+            </button>
+          </CommonTooltip>
+          <CommonTooltip text={'PDF'}>
+            <button
+              type="button"
+              onClick={() => printPDF(docDef, 'Voucher Details')}
+              className={`btn btn-success shadow sharp`}
+              // disabled={isLoading}
+            >
+              <BsFiletypePdf className="fs-3" />
+            </button>
+          </CommonTooltip>
+        </div>
         <div className="card-body">
           {Object.keys(voucherInfo).length > 0 && (
             <fieldset

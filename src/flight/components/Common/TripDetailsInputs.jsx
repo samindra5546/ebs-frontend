@@ -14,7 +14,7 @@ const TripDetailsInputs = ({
   ]);
 
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
-    '/api/Airline/DropdownForAirlines'
+    '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
   const { data: { data: tripTypeOptions = [] } = {} } = useQuery([
@@ -34,7 +34,7 @@ const TripDetailsInputs = ({
   ]);
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
+    '/api/CommonDropdown/DropdownForCountries'
   ]);
 
   return (

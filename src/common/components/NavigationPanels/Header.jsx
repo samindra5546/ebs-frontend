@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
-import { Dropdown } from 'react-bootstrap';
-import { FaUserAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../../context/MenuProvider';
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
 
@@ -41,7 +40,7 @@ const Header = () => {
     setSelectedModuleId(id);
   };
 
-  const handleServiceChange = (id) => {
+  const handleSubmoduleChange = (id) => {
     navigate('/');
     setSelectedSubmoduleId(id);
   };
@@ -58,66 +57,32 @@ const Header = () => {
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
                 {/* module selector */}
-                <div
-                  className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '200px' }}>
-                  <select
-                    className="form-select"
-                    id="val-modules"
-                    name="val-modules"
-                    value={selectedModuleId}
-                    onChange={(e) => {
-                      handleModuleChange(e.target.value);
-                    }}>
-                    {!moduleData?.length ? (
-                      <option value="">No Modules</option>
-                    ) : (
-                      moduleData?.map(({ id, name }) => (
-                        <option key={id} value={id}>
-                          {name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
+                <ReactSelectInput
+                  className="menu-control"
+                  options={moduleData}
+                  onChange={handleModuleChange}
+                  value={
+                    !isNaN(selectedModuleId) ? Number(selectedModuleId) : null
+                  }
+                />
 
                 {/* service selector */}
-                <div
-                  className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '200px' }}>
-                  <select
-                    className="form-select"
-                    id="val-services"
-                    name="val-services"
-                    value={selectedSubmoduleId}
-                    onChange={(e) => handleServiceChange(e.target.value)}
-                    // style={{ height: "2rem", lineHeight: "1rem" }}
-                  >
-                    {!submoduleData?.length ? (
-                      <option value="">No Services</option>
-                    ) : (
-                      submoduleData?.map(({ id, name }) => (
-                        <option key={id} value={id}>
-                          {name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
+                <ReactSelectInput
+                  className="menu-control"
+                  options={submoduleData}
+                  onChange={handleSubmoduleChange}
+                  value={
+                    !isNaN(selectedSubmoduleId)
+                      ? Number(selectedSubmoduleId)
+                      : null
+                  }
+                />
 
                 {/* action buttons */}
                 <NotificationToggle />
 
                 {/* user profile */}
-
-                <Dropdown as="li" className="nav-item dropdown ">
-                  <Dropdown.Toggle
-                    className="nav-link i-false c-pointer header-nav-toggle"
-                    variant="">
-                    <FaUserAlt />
-                  </Dropdown.Toggle>
-                  <ProfileMenu />
-                </Dropdown>
+                <ProfileMenu />
               </div>
             </div>
           </div>

@@ -11,7 +11,7 @@ import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 // import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import styles from './itemDescription.module.css';
 import amountFormatter from '../../../accounting/utils/other-text';
@@ -177,9 +177,29 @@ function RequisitionView({
       .download(`${fileName + Date.now()}.pdf`);
   };
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
-      <div className="d-flex justify-content-end p-3">
+      <div className="d-flex justify-content-end p-3 gap-2">
+        <CommonTooltip text={'Print'}>
+          <button
+            onClick={
+              () =>
+                printPDFprint(
+                  getDefinition(_requisitionData),
+                  `Requisition Details_${_requisitionData.requisitionCode ?? ''}`
+                )
+              // console.log('Working')
+            }
+            className={`btn btn-primary shadow sharp me-1`}
+            // disabled={isLoading || ledgerDataLoading}
+          >
+            <BsPrinter className="fs-3" />
+          </button>
+        </CommonTooltip>
         <CommonTooltip text={'PDF'}>
           <button
             onClick={
