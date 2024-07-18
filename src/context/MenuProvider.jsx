@@ -134,10 +134,10 @@ const MenuProvider = ({ children }) => {
       menuData,
       selectedModuleId: parsedModuleId,
       selectedSubmoduleId: parsedSubmoduleId,
-      expandedRootMenuId: parsedRootMenuId,
+      selectedRootMenuId: parsedRootMenuId,
       setSelectedModuleId,
       setSelectedSubmoduleId,
-      setExpandedRootMenuId: setSelectedRootMenuId
+      setSelectedRootMenuId
     }),
     [
       moduleData,
