@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { API } from '../../api/endpoints';
+// import { API } from '../../api/endpoints';
 import CreateFinancialReport from '../../components/reports/CreateFinancialReport';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
@@ -20,11 +20,12 @@ function FinancialReport() {
   const financialReportPageFilter = location.state?.financialReportPageFilter;
 
   // console.log('Financial report page')
-  // console.log(financialReportPageFilter)
+  // console.log(financialReportPageFilter);
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [currentForm, setCurrentForm] = useState(financialReportPageFilter?.reportType);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -35,6 +36,7 @@ function FinancialReport() {
 
   useEffect(() => {
     if (financialReportPageFilter) {
+      // setCurrentForm(financialReportPageFilter?.reportType);
       setParams(financialReportPageFilter);
     }
   }, [financialReportPageFilter]);
@@ -65,7 +67,11 @@ function FinancialReport() {
                 </AccordionHeader>
                 <AccordionBody>
                   <CreateFinancialReport
-                    fields={fields}
+                    // fields={BSfields}
+                    BSfields={BSfields}
+                    ISfields={ISfields}
+                    currentForm={currentForm}
+                    setCurrentForm={setCurrentForm}
                     setFields={setParams}
                     filtering={financialReportPageFilter}
                   />
@@ -94,28 +100,28 @@ function FinancialReport() {
   );
 }
 
-const fields = [
+const BSfields = [
   {
-    id: 3,
-    type: 'radioGroup',
-    name: 'reportType',
-    title: 'Report Type',
-    dataLabel: 'label',
-    dataValue: 'value',
+    id: 2,
+    name: 'dateRange',
+    title: 'As On Date',
     options: [
       {
-        value: 'BS',
-        label: 'Balance Sheet'
+        label: 'Current Year',
+        name: 'currentToDate',
+        type: 'date',
+        placeholder: 'Select Date'
       },
       {
-        value: 'IS',
-        label: 'Income Statement'
+        label: 'Comparative Year',
+        name: 'previousToDate',
+        type: 'date',
+        placeholder: 'Select Date'
       }
     ]
   },
-
   {
-    id: 4,
+    id: 1,
     name: 'Others',
     title: 'Others',
     options: [
@@ -123,37 +129,12 @@ const fields = [
         type: 'checkbox',
         name: 'isIgnoreZero',
         text: 'Ignore Zero Balance'
-      },
-      {
-        type: 'checkbox',
-        name: 'isIgnoreClosingYear',
-        text: 'Ignore Year Closing'
       }
     ]
-  },
-  // {
-  //   id: 5,
-  //   name: 'BranchSelection',
-  //   title: 'Branch Selection',
-  //   options: [
-  //     {
-  //       label: 'Branch Code',
-  //       name: 'branchId',
-  //       type: 'dropdown',
-  //       asyncOptionsUrl: API.Branchdropdownyear,
-  //       placeholder: 'All Branch',
-  //       dataLabel: 'code',
-  //       dataValue: 'id',
-  //       required: true
-  //     },
-  //     {
-  //       label: 'Branch Name',
-  //       name: 'branchName',
-  //       type: 'labelText',
-  //       disabled: true
-  //     }
-  //   ]
-  // },
+  }
+];
+
+const ISfields = [
   {
     id: 6,
     type: 'radioGroup',
@@ -173,27 +154,25 @@ const fields = [
     ]
   },
   {
-    id: 7,
-    name: 'dateRange_BS',
-    title: 'As On Date',
+    id: 4,
+    name: 'Others',
+    title: 'Others',
     options: [
       {
-        label: 'Current Year',
-        name: 'currentToDate',
-        type: 'date',
-        placeholder: 'Select Date'
+        type: 'checkbox',
+        name: 'isIgnoreZero',
+        text: 'Ignore Zero Balance'
       },
       {
-        label: 'Comparative Year',
-        name: 'previousToDate',
-        type: 'date',
-        placeholder: 'Select Date'
+        type: 'checkbox',
+        name: 'isIgnoreClosingYear',
+        text: 'Ignore Year Closing'
       }
     ]
   },
   {
     id: 8,
-    name: 'dateRange_IS',
+    name: 'dateRange',
     title: 'Current Year',
     options: [
       {
@@ -212,7 +191,7 @@ const fields = [
   },
   {
     id: 9,
-    name: 'dateRange_IS',
+    name: 'dateRange',
     title: 'Comparative Year',
     options: [
       {
@@ -230,5 +209,5 @@ const fields = [
     ]
   }
 ];
-export default FinancialReport;
 
+export default FinancialReport;
