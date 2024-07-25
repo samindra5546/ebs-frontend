@@ -65,72 +65,69 @@ const Login = () => {
   return (
     <div className="page-wraper">
       <div className="browse-job login-style3">
-        <div
-          className="bg-img-fix overflow-hidden login-background"
-          // style={{ background: "#fff url(" + bg + ")", height: "100vh" }}
-        >
-          <div className="row gx-0">
-            <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 login-panel">
-              <div className="login-form style-2">
-                <div className="card-body">
-                  <div className="logo-header">
-                    <img
-                      src={logo}
-                      alt="brand-logo"
-                      className="width-230 mCS_img_loaded"
-                    />
-                  </div>
-                  <form
-                    className=" dz-form pb-3"
-                    onSubmit={handleSubmit(loginMutation)}>
-                    <h3 className="form-title m-t0">Login Information</h3>
-                    <p>Enter your e-mail address and password.</p>
-                    <div className="form-group mb-3">
-                      <input
-                        type="email"
-                        className="form-control"
-                        placeholder="Email"
-                        {...register('email')}
-                      />
-                      <p className="text-danger">{errors.email?.message}</p>
-                    </div>
-                    <div className="form-group mb-3">
-                      <div className="d-flex align-items-center gap-2 position-relative">
-                        <input
-                          type={!passwordView ? 'password' : 'text'}
-                          className="form-control"
-                          placeholder="Password"
-                          {...register('password')}
-                        />
-
-                        <PasswordHideShow
-                          value={watchedValue}
-                          state={passwordView}
-                          setState={setPasswordView}
-                        />
-                      </div>
-                      <p className="text-danger">{errors.password?.message}</p>
-                    </div>
-                    <div className="form-group text-left mb-5">
-                      <button
-                        type="submit"
-                        className="btn btn-primary dz-xs-flex m-r5"
-                        disabled={loginLoading}>
-                        {loginLoading ? 'Logging...' : 'Login'}
-                      </button>
-                    </div>
-                  </form>
+        <div className="row gx-0">
+          <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 login-panel">
+            <div className="login-form style-2">
+              <div className="card-body">
+                <div className="logo-header">
+                  <img
+                    src={logo}
+                    alt="brand-logo"
+                    className="width-230 mCS_img_loaded"
+                  />
                 </div>
-              </div>
-              <div className="col-lg-12 text-center copyright-notice">
-                <span>
-                  © Copyright by{' '}
-                  <strong className="text-primary">FirstTrip 2023</strong>. All
-                  rights reserved.
-                </span>
+                <form
+                  className=" dz-form pb-3"
+                  onSubmit={handleSubmit(loginMutation)}>
+                  <h3 className="form-title m-t0">Login Information</h3>
+                  <p>Enter your e-mail address and password.</p>
+                  <div className="form-group mb-3">
+                    <input
+                      type="email"
+                      className="form-control"
+                      placeholder="Email"
+                      {...register('email')}
+                    />
+                    <p className="text-danger">{errors.email?.message}</p>
+                  </div>
+                  <div className="form-group mb-3">
+                    <div className="d-flex align-items-center gap-2 position-relative">
+                      <input
+                        type={!passwordView ? 'password' : 'text'}
+                        className="form-control"
+                        placeholder="Password"
+                        {...register('password')}
+                      />
+
+                      <PasswordHideShow
+                        value={watchedValue}
+                        state={passwordView}
+                        setState={setPasswordView}
+                      />
+                    </div>
+                    <p className="text-danger">{errors.password?.message}</p>
+                  </div>
+                  <div className="form-group text-left mb-5">
+                    <button
+                      type="submit"
+                      className="btn btn-primary dz-xs-flex m-r5"
+                      disabled={loginLoading}>
+                      {loginLoading ? 'Logging...' : 'Login'}
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
+            <div className="col-lg-12 text-center copyright-notice">
+              <span>
+                © Copyright by{' '}
+                <strong className="text-primary">FirstTrip 2023</strong>. All
+                rights reserved.
+              </span>
+            </div>
           </div>
+
+          <div className="col-xl-8 col-lg-7 col-md-6 col-sm-12 bg-img-fix overflow-hidden login-background" />
         </div>
       </div>
     </div>

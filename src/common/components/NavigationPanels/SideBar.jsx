@@ -4,7 +4,7 @@ import { useMenuContext } from '../../../context/MenuProvider';
 import SideBarMenuItem from './SideBarMenuItem';
 
 const SideBar = () => {
-  const { menuData, expandedRootMenuId, setExpandedRootMenuId } =
+  const { menuData, selectedRootMenuId, setSelectedRootMenuId } =
     useMenuContext() ?? {};
 
   return (
@@ -25,8 +25,8 @@ const SideBar = () => {
             <SideBarMenuItem
               key={menu.frontendRoute + menu.id}
               menu={menu}
-              expandedMenuId={expandedRootMenuId}
-              setExpandedMenuId={setExpandedRootMenuId}
+              expandedMenuId={selectedRootMenuId}
+              setExpandedMenuId={setSelectedRootMenuId}
             />
           ))}
         </ul>
