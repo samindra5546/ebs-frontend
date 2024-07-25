@@ -3,7 +3,6 @@ import '@fontsource-variable/cairo';
 import '@fontsource-variable/montserrat';
 import '@fontsource-variable/nunito';
 import '@fontsource-variable/open-sans';
-import '@fontsource/material-icons';
 import '@fontsource/poppins/100.css';
 import '@fontsource/poppins/200.css';
 import '@fontsource/poppins/300.css';
