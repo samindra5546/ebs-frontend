@@ -467,4 +467,3 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
     </div>
   );
 };
-
