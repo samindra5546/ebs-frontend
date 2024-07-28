@@ -135,6 +135,32 @@ const RefundedTickets = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
+      field: 'paymentMethodName',
+      headerName: 'Payment Method'
+    },
+    {
+      field: 'transactionReferenceNumber',
+      headerName: 'Trasanction Ref. No.'
+    },
+    {
+      field: 'attachmentPath',
+      headerName: 'Attachment',
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            View image
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
       field: 'reissueStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
