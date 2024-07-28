@@ -1,15 +1,16 @@
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useParams } from 'react-router-dom';
+import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import UserHistoryServiceDetails from '../../../../shared/components/UserHistoryServiceDetails';
 import CRMCustomerProfileHeader from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerProfileHeader';
 import CRMCustomerProfileInfomation from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerProfileInfomation';
-import CRMCustomerTravelerInfomation from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerTravelerInfomation';
 import CRMCustomerSupportRequests from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerSupportRequests';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
+import CRMCustomerTravelerInfomation from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerTravelerInfomation';
 
 const CRMCustomerProfile = () => {
-  const { customer_id } = useParams();
+  const { id: customer_id } = useParams();
 
   //GET All data
   const {
@@ -50,6 +51,8 @@ const CRMCustomerProfile = () => {
                   data={customersDetailsData?.supportRequests}
                 />
               </div>
+
+              <UserHistoryServiceDetails className="mt-3 border mx-0 px-0" />
             </div>
           )}
         </div>
