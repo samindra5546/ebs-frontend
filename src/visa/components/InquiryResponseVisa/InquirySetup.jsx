@@ -18,13 +18,12 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import { CustomAdvanceSelect } from '../../../shared/hook-form-components';
 
 const InquirySetup = () => {
-  const typeaheadRef = useRef(null);
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
-  const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
@@ -32,9 +31,9 @@ const InquirySetup = () => {
 
   //getting the state value from general inquiry list
   const location = useLocation();
+  const stateData = location?.state;
 
   useEffect(() => {
-    const stateData = location?.state;
     if (stateData) {
       setSelectedInquiryId(stateData?.selectedData);
       setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
@@ -42,21 +41,6 @@ const InquirySetup = () => {
       setUrlPath(stateData?.path);
     }
   }, []);
-
-  //STYLE
-  const customReactSelectStyles = {
-    control: (defaultStyles) => ({
-      ...defaultStyles,
-      padding: '0 !important',
-      fontSize: '1rem',
-      fontWeight: '400',
-      lineHeight: '1.5',
-      color: '#212529',
-      backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
-      borderRadius: '0.625rem'
-    })
-  };
 
   //pagination
   const { page, size } = useUrlPagination();
@@ -112,17 +96,23 @@ const InquirySetup = () => {
     refetch: allInquiryIdListRefetch,
     data: allInquiryIdList
   } = useGetQuery(
-    [`inquiry_list + ${inquiryNumber}`],
-    `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
+    [`inquiry_list + ${selectedInquiryNumber}`],
+    `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${selectedInquiryNumber}`,
+    {
+      select: (res) =>
+        res.map((item) => ({ label: item?.displayName, value: item?.id })),
+      onSuccess: (response) => {
+        if (!stateData) return;
+        setValue(
+          'inquiry_list',
+          response?.find((i) => i.label === stateData?.selectedinquiryNumber)
+        );
+      }
+    }
   );
 
-  const inquiryOptionList = allInquiryIdList?.map((item) => ({
-    label: item?.displayName,
-    value: item?.id
-  }));
-
   const handleInputChange = (inputValue) => {
-    setInquiryNumber(inputValue);
+    setSelectedInquiryNumber(inputValue);
     setValue('responseText', '');
     setValue('nextReminderDate', null);
   };
@@ -258,7 +248,28 @@ const InquirySetup = () => {
                             <span className="text-danger ps-1">*</span>
                           </label>
                           <div className="col-lg-4">
-                            <Select
+                            <CustomAdvanceSelect
+                              hideLabel
+                              placeholder={'Select an Inquiry ID'}
+                              // defaultValue={selectedInquiryNumber}
+                              control={control}
+                              name="inquiry_list"
+                              options={allInquiryIdList ? allInquiryIdList : []}
+                              label="Inquiry Id"
+                              onChange={(e) => {
+                                setValue('inquiry_list', e);
+                                setSelectedInquiryId(e.value);
+
+                                // setValue('tourInquiryId', e.value);
+                                setIsClosed(false);
+                                setLatestResponseRow('');
+                              }}
+                              isRequired
+                              isLabelCenter
+                              onSearch={handleInputChange}
+                            />
+
+                            {/* <Select
                               placeholder={
                                 selectedInquiryNumber
                                   ? selectedInquiryNumber
@@ -277,7 +288,7 @@ const InquirySetup = () => {
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
-                            />
+                            /> */}
 
                             {errors && (
                               <p className="text-danger m-0">

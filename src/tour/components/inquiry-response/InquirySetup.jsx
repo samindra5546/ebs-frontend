@@ -13,12 +13,14 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker
+  CustomDatePicker,
+  CustomInput
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
@@ -245,12 +247,14 @@ const InquirySetup = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="inquiry_list"
-                            className="col-lg-3 col-form-label">
-                            Inquiry Id
-                            <span className="text-danger ps-1">*</span>
-                          </label>
+                          <div className="col-lg-3">
+                            <FormLabel
+                              id="inquiry_list"
+                              required
+                              title="Inquiry ID"
+                            />
+                          </div>
+
                           <div className="col-lg-4">
                             <CustomAdvanceSelect
                               hideLabel
@@ -431,27 +435,23 @@ const InquirySetup = () => {
                               <div className="row">
                                 <div className="col-lg-12">
                                   <div className="form-group mb-3 row">
-                                    <label
-                                      className="col-md-4 col-lg-3 col-sm-6 col-form-label"
-                                      htmlFor="responseText">
-                                      Response Text
-                                      <span className="text-danger ps-1">
-                                        *
-                                      </span>
-                                    </label>
-                                    <div className="col-lg-8">
-                                      <input
-                                        autoComplete="off"
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Enter Response"
-                                        {...register('responseText')}
+                                    <div className="col-lg-3">
+                                      <FormLabel
+                                        id="responseText"
+                                        required
+                                        title="Response Text"
                                       />
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.responseText?.message}
-                                        </p>
-                                      )}
+                                    </div>
+                                    <div className="col-lg-4">
+                                      <CustomInput
+                                        hideLabel
+                                        label="Response Text"
+                                        placeholder="Enter Response"
+                                        control={control}
+                                        name="responseText"
+                                        isMultiline
+                                        conditions={{ rows: 3 }}
+                                      />
                                     </div>
                                   </div>
                                 </div>
