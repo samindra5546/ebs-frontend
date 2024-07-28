@@ -90,17 +90,21 @@ const InquirySetup = () => {
     refetch: inquiryRefetch,
     data: allInquiryIdList
   } = useGetQuery(
-    [`inquiry_list + ${inquiryNumber}`],
-    `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`,
+    [`inquiry_list + ${selectedInquiryNumber}`],
+    `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${selectedInquiryNumber}`,
     {
       select: (res) =>
         res.map((item) => ({ label: item?.displayName, value: item?.id })),
       onSuccess: (response) => {
-        if (!stateData) return;
-        setValue(
-          'inquiry_list',
-          response?.find((i) => i.label === stateData?.selectedinquiryNumber)
-        );
+        if (
+          stateData &&
+          stateData?.selectedinquiryNumber == selectedInquiryNumber
+        ) {
+          setValue(
+            'inquiry_list',
+            response?.find((i) => i.label === stateData?.selectedinquiryNumber)
+          );
+        }
       }
     }
   );
@@ -111,7 +115,7 @@ const InquirySetup = () => {
   // }));
 
   const handleInputChange = (inputValue) => {
-    setInquiryNumber(inputValue);
+    setSelectedInquiryNumber(inputValue);
     setValue('responseText', '');
     setValue('nextReminderDate', null);
   };

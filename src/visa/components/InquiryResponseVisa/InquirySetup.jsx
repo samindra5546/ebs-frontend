@@ -102,11 +102,15 @@ const InquirySetup = () => {
       select: (res) =>
         res.map((item) => ({ label: item?.displayName, value: item?.id })),
       onSuccess: (response) => {
-        if (!stateData) return;
-        setValue(
-          'inquiry_list',
-          response?.find((i) => i.label === stateData?.selectedinquiryNumber)
-        );
+        if (
+          stateData &&
+          stateData?.selectedinquiryNumber == selectedInquiryNumber
+        ) {
+          setValue(
+            'inquiry_list',
+            response?.find((i) => i.label === stateData?.selectedinquiryNumber)
+          );
+        }
       }
     }
   );
