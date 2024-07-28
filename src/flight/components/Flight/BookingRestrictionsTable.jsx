@@ -41,53 +41,45 @@ const BookingRestrictionsTable = ({
         </thead>
         {dataLoading ? (
           <TableLoaderSkeleton rowCount={size} />
+        ) : !data?.data?.length ? (
+          <TableEmptyMessage />
         ) : (
           <tbody>
-            {!data?.data?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              data?.data?.map((restriction = {}, idx) => (
-                <tr key={idx}>
-                  <th className="text-center">
-                    {(page - 1) * size + (idx + 1)}
-                  </th>
-                  <td>{restriction?.name}</td>
-                  <td>{prettyDateTime(restriction?.validFrom)}</td>
-                  <td>{prettyDateTime(restriction?.validTo)}</td>
-                  <td>
-                    {restriction?.isActive ? (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{' '}
-                        Active
-                      </div>
-                    ) : (
-                      <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{' '}
-                        Inactive
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <div className="d-flex gap-1 justify-content-center">
-                      <button
-                        onClick={() => updateHandler(restriction?.id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                        disabled={
-                          bookingRestrictionUpdateId === restriction?.id
-                        }>
-                        <i className="fas fa-edit"></i>
-                      </button>
-                      <button
-                        title="Click to copy and create"
-                        onClick={() => handleDuplicate(restriction?.id)}
-                        className="btn btn-warning shadow btn-xs sharp me-1">
-                        <i className="fa-solid fa-copy"></i>
-                      </button>
+            {data?.data?.map((restriction = {}, idx) => (
+              <tr key={idx}>
+                <th className="text-center">{(page - 1) * size + (idx + 1)}</th>
+                <td>{restriction?.name}</td>
+                <td>{prettyDateTime(restriction?.validFrom)}</td>
+                <td>{prettyDateTime(restriction?.validTo)}</td>
+                <td>
+                  {restriction?.isActive ? (
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-circle text-success me-1"></i> Active
                     </div>
-                  </td>
-                </tr>
-              ))
-            )}
+                  ) : (
+                    <div className="d-flex align-items-center">
+                      <i className="fa fa-circle text-danger me-1"></i> Inactive
+                    </div>
+                  )}
+                </td>
+                <td>
+                  <div className="d-flex gap-1 justify-content-center">
+                    <button
+                      onClick={() => updateHandler(restriction?.id)}
+                      className="btn btn-primary shadow btn-xs sharp me-1"
+                      disabled={bookingRestrictionUpdateId === restriction?.id}>
+                      <i className="fas fa-edit"></i>
+                    </button>
+                    <button
+                      title="Click to copy and create"
+                      onClick={() => handleDuplicate(restriction?.id)}
+                      className="btn btn-warning shadow btn-xs sharp me-1">
+                      <i className="fa-solid fa-copy"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         )}
       </Table>
