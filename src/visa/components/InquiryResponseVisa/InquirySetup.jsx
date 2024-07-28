@@ -2,7 +2,6 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import Select from 'react-select';
 import * as yup from 'yup';
 import {
   useGetQuery,
@@ -19,6 +18,7 @@ import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import { CustomAdvanceSelect } from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
@@ -77,10 +77,8 @@ const InquirySetup = () => {
   // Location submit form
   const {
     register,
-    getValues,
     handleSubmit,
     setValue,
-    setFocus,
     reset,
     control,
     watch,
@@ -245,17 +243,17 @@ const InquirySetup = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="inquiry_list"
-                            className="col-lg-3 col-form-label">
-                            Request Id
-                            <span className="text-danger ps-1">*</span>
-                          </label>
+                        <div className="col-lg-3">
+                            <FormLabel
+                              id="inquiry_list"
+                              required
+                              title="Inquiry ID"
+                            />
+                          </div>
                           <div className="col-lg-4">
                             <CustomAdvanceSelect
                               hideLabel
                               placeholder={'Select an Inquiry ID'}
-                              // defaultValue={selectedInquiryNumber}
                               control={control}
                               name="inquiry_list"
                               options={allInquiryIdList ? allInquiryIdList : []}
@@ -272,33 +270,6 @@ const InquirySetup = () => {
                               isLabelCenter
                               onSearch={handleInputChange}
                             />
-
-                            {/* <Select
-                              placeholder={
-                                selectedInquiryNumber
-                                  ? selectedInquiryNumber
-                                  : 'Select an Inquiry ID'
-                              }
-                              ref={typeaheadRef}
-                              {...register('request_list')}
-                              options={
-                                inquiryOptionList ? inquiryOptionList : []
-                              }
-                              onChange={(e) => {
-                                setSelectedInquiryId(e.value);
-                                setValue('visaServiceInquiryId', e.value);
-                                setIsClosed(false);
-                                setLatestResponseRow('');
-                              }}
-                              onInputChange={handleInputChange}
-                              styles={customReactSelectStyles}
-                            /> */}
-
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.inquiry_list?.message}
-                              </p>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -368,7 +339,6 @@ const InquirySetup = () => {
                               </div>
                             </div>
                             <div className="col-xl-12">
-                              {/* <div className="row"> */}
                               <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label

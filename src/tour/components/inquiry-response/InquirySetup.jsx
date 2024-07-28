@@ -26,7 +26,6 @@ const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
-  const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
