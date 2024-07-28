@@ -65,13 +65,13 @@ const ManualRefundSubmission = ({
       ),
     supplierPenalty: yup
       .string()
-      .test('validSupplierPenalty', 'Invalid Supplier Penalty', (value) => {
+      .test('validSupplierPenalty', 'Supplier Penalty is required', (value) => {
         return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
       })
       .required('Supplier Penalty is required'),
     serviceCharge: yup
       .string()
-      .test('validServiceCharge', 'Invalid Service Charge', (value) => {
+      .test('validServiceCharge', 'Service Charge is required', (value) => {
         return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
       }),
     refundReason: yup
