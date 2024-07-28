@@ -393,8 +393,6 @@ export const BookingFormBody = ({
       }
     });
 
-    const childPolicyListProcessed = data?.childPolicies;
-
     let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
@@ -417,7 +415,7 @@ export const BookingFormBody = ({
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
-      refundPolicyId: data?.refundPolicyId,
+      refundPolicyId: data?.refundPolicyId === '' ? null : data?.refundPolicyId,
       otherPolicy: data?.otherPolicy,
       noOfTravellers: nonInputVariables?.noOfTravelers,
       travellerInformation: travelerListProcessed,
@@ -442,7 +440,7 @@ export const BookingFormBody = ({
         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
       totalPaid: nonInputPaymentValues.totalPaid,
       totalDue: nonInputPaymentValues.totalDue,
-      childPolicyIds: childPolicyListProcessed,
+      childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
       bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
     };
 
