@@ -2,7 +2,6 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import Select from 'react-select';
 import * as yup from 'yup';
 import {
   useGetQuery,
@@ -12,14 +11,16 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { CustomDatePicker } from '../../../shared/hook-form-components';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker
+} from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
-  const typeaheadRef = useRef(null);
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
@@ -31,9 +32,9 @@ const InquirySetup = () => {
 
   //getting the state value from general inquiry list
   const location = useLocation();
+  const stateData = location?.state;
 
   useEffect(() => {
-    const stateData = location?.state;
     if (stateData) {
       setSelectedInquiryId(stateData?.selectedData);
       setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
@@ -42,24 +43,8 @@ const InquirySetup = () => {
     }
   }, []);
 
-  //STYLE
-  const customReactSelectStyles = {
-    control: (defaultStyles) => ({
-      ...defaultStyles,
-      padding: '0 !important',
-      fontSize: '1rem',
-      fontWeight: '400',
-      lineHeight: '1.5',
-      color: '#212529',
-      backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
-      borderRadius: '0.625rem'
-    })
-  };
-
   //pagination
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup
@@ -104,13 +89,24 @@ const InquirySetup = () => {
     data: allInquiryIdList
   } = useGetQuery(
     [`inquiry_list + ${inquiryNumber}`],
-    `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
+    `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`,
+    {
+      select: (res) =>
+        res.map((item) => ({ label: item?.displayName, value: item?.id })),
+      onSuccess: (response) => {
+        if (!stateData) return;
+        setValue(
+          'inquiry_list',
+          response?.find((i) => i.label === stateData?.selectedinquiryNumber)
+        );
+      }
+    }
   );
 
-  const inquiryOptionList = allInquiryIdList?.map((item) => ({
-    label: item?.displayName,
-    value: item?.id
-  }));
+  // const inquiryOptionList = allInquiryIdList?.map((item) => ({
+  //   label: item?.displayName,
+  //   value: item?.id
+  // }));
 
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
@@ -256,32 +252,25 @@ const InquirySetup = () => {
                             <span className="text-danger ps-1">*</span>
                           </label>
                           <div className="col-lg-4">
-                            <Select
-                              placeholder={
-                                selectedInquiryNumber
-                                  ? selectedInquiryNumber
-                                  : 'Select an Inquiry ID'
-                              }
-                              ref={typeaheadRef}
-                              {...register('inquiry_list')}
-                              options={
-                                inquiryOptionList ? inquiryOptionList : []
-                              }
+                            <CustomAdvanceSelect
+                              hideLabel
+                              placeholder={'Select an Inquiry ID'}
+                              // defaultValue={selectedInquiryNumber}
+                              control={control}
+                              name="inquiry_list"
+                              options={allInquiryIdList ? allInquiryIdList : []}
+                              label="Inquiry Id"
                               onChange={(e) => {
+                                setValue('inquiry_list', e);
                                 setSelectedInquiryId(e.value);
-                                setValue('tourInquiryId', e.value);
+                                // setValue('tourInquiryId', e.value);
                                 setIsClosed(false);
                                 setLatestResponseRow('');
                               }}
-                              onInputChange={handleInputChange}
-                              styles={customReactSelectStyles}
+                              isRequired
+                              isLabelCenter
+                              onSearch={handleInputChange}
                             />
-
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.inquiry_list?.message}
-                              </p>
-                            )}
                           </div>
                         </div>
                       </div>

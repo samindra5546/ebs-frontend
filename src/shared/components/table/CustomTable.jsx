@@ -111,7 +111,9 @@ export const CustomTable = ({
       <tbody>
         {tableInstance.getRowModel().rows?.map((row, idx) => (
           <tr key={idx}>
-            <td className="text-center">{(page - 1) * size + (idx + 1)}</td>
+            <td className="text-center fw-bolder">
+              {(page - 1) * size + (idx + 1)}
+            </td>
             {row.getVisibleCells().map((cell, idx) => (
               <td key={idx}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
