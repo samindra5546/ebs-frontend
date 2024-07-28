@@ -24,6 +24,8 @@ const LedgerReportSummary = () => {
   const financialReportPageFilter = location.state?.financialReportPageFilter;
   const summaryPageFilter = location.state?.summaryPageFilter;
 
+  // console.log(summaryPageFilter)
+
   useEffect(() => {
     if (summaryPageFilter) {
       setParams(summaryPageFilter);
@@ -75,7 +77,7 @@ const LedgerReportSummary = () => {
                   <CreateLedgerSummaryReport
                     fields={fields}
                     setFields={setParams}
-                    filtering={filteringData}
+                    filtering={summaryPageFilter ? summaryPageFilter : filteringData}
                   />
                 </AccordionBody>
               </AccordionItem>
