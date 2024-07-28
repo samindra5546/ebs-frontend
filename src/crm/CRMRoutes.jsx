@@ -123,7 +123,7 @@ const CRMRoutes = [
     element: <CRMAllLeads />
   },
   {
-    path: 'crm-all-customers/crm-customer-profile/:customer_id',
+    path: 'crm-all-customers/crm-customer-profile/:id',
     element: <CRMCustomerProfile />
   },
   {
