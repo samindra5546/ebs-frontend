@@ -3,19 +3,25 @@ import OppsImage from '../../../../src/images/background/oops.svg';
 import ErrorButton from './ErrorButton';
 
 const ProductionErrorMessage = () => {
-  const [countdown, setCountdown] = useState(5);
+  const [countdown, setCountdown] = useState(10);
 
   useEffect(() => {
+    if (!window?.location) return;
+
     const timer = setInterval(() => {
-      setCountdown((prevCountdown) => prevCountdown - 1);
+      setCountdown((prev) => {
+        if (prev > 0) return prev - 1;
+        clearInterval(timer);
+        return 0;
+      });
     }, 1000);
 
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
-    if (countdown === 0) {
-      window?.location?.reload();
+    if (window?.location && countdown <= 0) {
+      window.location.reload();
     }
   }, [countdown]);
 
@@ -36,9 +42,19 @@ const ProductionErrorMessage = () => {
               <i className="bi bi-file-earmark-break fs-1"></i>
               <p className="fs-3 m-0">Oops! Something went wrong.</p>
             </div>
-            <p className="mt-3 fs-5">
-              The page will reload in <strong>{countdown}</strong> seconds.
-            </p>
+
+            {!!window?.location && (
+              <p className="mt-3 fs-5">
+                {countdown <= 0 ? (
+                  <strong>Reloading page now...</strong>
+                ) : (
+                  <span>
+                    The page will reload in <strong>{countdown}</strong>{' '}
+                    seconds.
+                  </span>
+                )}
+              </p>
+            )}
 
             <ErrorButton
               onClick={handlePageReload}
