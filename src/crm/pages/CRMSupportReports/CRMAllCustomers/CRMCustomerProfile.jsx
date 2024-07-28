@@ -51,11 +51,11 @@ const CRMCustomerProfile = () => {
                   data={customersDetailsData?.supportRequests}
                 />
               </div>
-
-              <UserHistoryServiceDetails className="mt-3 border mx-0 px-0" />
             </div>
           )}
         </div>
+
+        <UserHistoryServiceDetails className="mt-3 border mx-0 px-0" />
       </div>
     </>
   );
