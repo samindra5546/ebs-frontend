@@ -11,18 +11,17 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
-import locationSetupScheme from './LocationSchema';
+import locationSetupSchema from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
 import {
   CustomAdvanceSelect,
   CustomSelect,
   CustomInput,
-  CustomCheck,
   CustomConfirmationCheck
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
+import ImageDropzone from '../../../shared/components/ImageDropzone';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -31,7 +30,7 @@ export const LocationSetup = () => {
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
   const [loadingState, setLoadingState] = useState({
-    locationContents: false,
+    // locationContents: false,
     pointsOfInterestContents: false
   });
   const inputFormRef = useRef(null);
@@ -40,7 +39,8 @@ export const LocationSetup = () => {
     isActive: true,
     pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
-    cityId: null
+    cityId: null,
+    locationImage: null
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
   const [locationTagSorts, setLocationTagSorts] = useState([]);
@@ -52,7 +52,6 @@ export const LocationSetup = () => {
     setValue,
     getValues,
     reset,
-    resetField,
     control,
     watch,
     setError,
@@ -60,7 +59,7 @@ export const LocationSetup = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(locationSetupScheme),
+    resolver: yupResolver(locationSetupSchema),
     defaultValues: initialFormData
   });
 
@@ -106,7 +105,8 @@ export const LocationSetup = () => {
       );
     }
   });
-  const convertToFormData = async (poiImages, locationImages, jsonObject) => {
+
+  const convertToFormData = async (poiImages, locationImage, jsonObject) => {
     const formData = new FormData();
 
     formData.append('request', JSON.stringify(jsonObject, null, 2));
@@ -120,45 +120,48 @@ export const LocationSetup = () => {
       });
     }
 
-    if (!!locationImages && Array.isArray(locationImages)) {
-      locationImages.forEach((item) => {
-        const fileInputName = 'locationImages';
-        if (item instanceof File) {
-          formData.append(fileInputName, item);
-        }
-      });
+    // if (!!locationImages && Array.isArray(locationImages)) {
+    //   locationImages.forEach((item) => {
+    //     const fileInputName = 'locationImages';
+    //     if (item instanceof File) {
+    //       formData.append(fileInputName, item);
+    //     }
+    //   });
+    // }
+
+    if (locationImage instanceof File) {
+      formData.append('locationImage', locationImage);
     }
 
     return formData;
   };
 
   const onSubmit = (data) => {
-    const { pointsOfInterests = [], locationContents = [] } = data;
+    const { pointsOfInterests = [] } = data;
 
-    const filteredLocationContents = locationContents.filter(
-      (content) => content.position && content.path
-    );
+    // const filteredLocationContents = locationContents.filter(
+    //   (content) => content.position && content.path
+    // );
 
     const poiImages = pointsOfInterests.reduce((acc, item) => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
     }, []);
 
-    const locationImages = filteredLocationContents.map(
-      (contentItem) => contentItem?.file
-    );
+    const locationImage = data.locationImage?.file;
 
     delete data.locationTagSorts;
+    delete data.locationImage;
 
     const filteredObject = {
       ...data,
-      locationContents: filteredLocationContents,
+      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
     const sanitizedJsonObject = removeFilePropertiesFromJSON(filteredObject);
 
-    convertToFormData(poiImages, locationImages, sanitizedJsonObject).then(
+    convertToFormData(poiImages, locationImage, sanitizedJsonObject).then(
       (converted) => {
         if (locationSetupId) {
           locationUpdateMutate(converted);
@@ -191,7 +194,9 @@ export const LocationSetup = () => {
       pointsOfInterests: jsonData.pointsOfInterests?.map(
         removeFilePropertiesFromNestedJson
       ),
-      locationContents: jsonData.locationContents?.map(removeFileProperties),
+      // locationImage: jsonData.locationImage
+      //   ? removeFileProperties(jsonData.locationImage)
+      //   : null,
       countryId: jsonData.countryId,
       cityId: jsonData.cityId,
       isActive: jsonData.isActive,
@@ -227,37 +232,17 @@ export const LocationSetup = () => {
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       setLocationTagSorts(data.locationTagSorts);
     }
-
-    if (
-      Array.isArray(data?.locationContents) &&
-      data?.locationContents.length > 0
-    ) {
-      setLoadingState((prev) => ({ ...prev, locationContents: true }));
-
-      const locContentPromise = data.locationContents.map(
-        async (item, index) => {
-          setValue(`locationContents[${index}].id`, item.id);
-          setValue(`locationContents[${index}].position`, item.position);
-          setValue(`locationContents[${index}].contentType`, item.contentType);
-          setValue(`locationContents[${index}].mimeType`, item.mimeType);
-          setValue(`locationContents[${index}].path`, item.path);
-          setValue(`locationContents[${index}].isActive`, item.isActive);
-          try {
-            const response = await fetch(item.path);
-            const blob = await response?.blob();
-            const urlObj = new URL(item.path);
-            const fileName = urlObj.pathname.split('/').pop();
-            const existingFile = new File([blob], fileName);
-
-            setValue(`locationContents[${index}].file`, existingFile);
-          } catch (error) {
-            // toast.error('Image Loading Failed');
-          }
-        }
-      );
-
-      await Promise.all(locContentPromise);
-      setLoadingState((prev) => ({ ...prev, locationContents: false }));
+    if (data?.path) {
+      try {
+        const response = await fetch(data.path);
+        const blob = await response?.blob();
+        const urlObj = new URL(data.path);
+        const fileName = urlObj.pathname.split('/').pop();
+        const existingFile = new File([blob], fileName);
+        setValue('locationImage.file', existingFile);
+      } catch (error) {
+        console.error('Image Loading Failed', error);
+      }
     }
 
     if (
@@ -357,7 +342,7 @@ export const LocationSetup = () => {
         pointsOfInterestContents: [
           {
             file: null,
-            position: '',
+            position: ''
             // videoLink: ''
           }
         ]
@@ -499,7 +484,7 @@ export const LocationSetup = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="row col-xl-12">
+                    <div className="row col-lg-12">
                       <div className="col-xl-6">
                         <div className="form-group mb-3 row">
                           <CustomInput
@@ -521,30 +506,44 @@ export const LocationSetup = () => {
                           />
                         </div>
                       </div>
-                      <div className="row">
-                        <div className="col-xl-6">
-                          <div className="form-group mb-3 row align-items-center">
-                            <div className="col-lg-4">
-                              <FormLabel title="Status" />
-                            </div>
-
-                            <div className="col-lg-8">
-                              <CustomConfirmationCheck
-                                name="isActive"
-                                type="switch"
-                                control={control}
-                                hideLabel={true}
-                                isSwitchSingleItem={true}
-                                defaultValue={true}
-                                options={[
-                                  { label: 'Active', value: true },
-                                  { label: 'Inactive', value: false }
-                                ]}
-                                fieldName="location"
-                              />
-                            </div>
-                          </div>
+                    </div>
+                    <div className="row">
+                      <div className="row col-lg-6">
+                        <div className="col-lg-4">
+                          <FormLabel required={true} title="Location Image" />
                         </div>
+                        <div className="col-lg-8">
+                          <ImageDropzone
+                            control={control}
+                            aspectRatioInfo={'16/9'}
+                            registerName={`locationImage.file`}
+                            setValue={setValue}
+                            accept={{
+                              'image/jpeg': [],
+                              'image/png': [],
+                              'image/webp': [],
+                              'image/svg': ['.svg']
+                            }}
+                            filePathName={`locationImage.path`}
+                          />
+                        </div>
+                      </div>
+                      <div className="row col-lg-6 mx-1">
+                        <CustomConfirmationCheck
+                          label="Status"
+                          name="isActive"
+                          type="switch"
+                          control={control}
+                          inlineLabel={true}
+                          // hideLabel={true}
+                          isSwitchSingleItem={true}
+                          defaultValue={true}
+                          options={[
+                            { label: 'Active', value: true },
+                            { label: 'Inactive', value: false }
+                          ]}
+                          fieldName="location"
+                        />
                       </div>
                     </div>
 
@@ -564,32 +563,6 @@ export const LocationSetup = () => {
           </div>
         </Fragment>
 
-        <Fragment>
-          <div className="card">
-            {loadingState.locationContents ? (
-              <CustomLoader />
-            ) : (
-              <Fragment>
-                <AppCardHeader
-                  title={`${locationSetupId ? 'Update' : 'Upload'} Location Image`}
-                />
-
-                <div className="py-2 px-4">
-                  <LocationImageTable
-                    register={register}
-                    getValues={getValues}
-                    setValue={setValue}
-                    setError={setError}
-                    watch={watch}
-                    control={control}
-                    errors={errors}
-                    clearErrors={clearErrors}
-                  />
-                </div>
-              </Fragment>
-            )}
-          </div>
-        </Fragment>
         <Fragment>
           <div ref={inputFormRef} />
 

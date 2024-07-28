@@ -454,7 +454,7 @@ const InquirySetup = () => {
                                       <input
                                         autoComplete="off"
                                         type="text"
-                                        className="form-control border-light"
+                                        className="form-control"
                                         placeholder="Enter Response"
                                         {...register('responseText')}
                                       />
