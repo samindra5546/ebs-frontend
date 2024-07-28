@@ -140,7 +140,19 @@ const dynamicDiscountSchema = yup.object().shape({
       test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
     }),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters')
+  remarks: yup
+    .string()
+    .notRequired()
+    .max(500, 'Remarks can not be more than 500 characters'),
+  resourcePath: yup
+    .string()
+    .max(2000, 'Blog Resource Path should be less than 2000 characters')
+    .notRequired(),
+  externalLink: yup
+    .string()
+    .url('Please input valid url')
+    .max(2000, 'External Link should be less than 2000 characters')
+    .notRequired()
 });
 
 const DynamicDiscount = () => {
@@ -181,7 +193,8 @@ const DynamicDiscount = () => {
   const { data: { data: dynamicDiscountForUpdate = {} } = {} } = useQuery(
     [`/api/DynamicDiscount/Get/${discountForUpdateId}`],
     {
-      enabled: !!discountForUpdateId
+      enabled: !!discountForUpdateId,
+      cacheTime: 0
     }
   );
 

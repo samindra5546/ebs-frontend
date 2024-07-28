@@ -11,6 +11,7 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import { scrollToForm } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
@@ -120,8 +121,13 @@ const Coupon = () => {
       .array()
       .of(
         yup.object().shape({
-          paymentMethodId: yup.number().required(),
-          isBank: yup.bool().notRequired(),
+          paymentMethodId: validateNumber().required(
+            'Must select a payment method'
+          ),
+          isBank: yup
+            .bool()
+            .transform((_, o) => Boolean(o))
+            .notRequired(),
           couponBankBinInfos: yup
             .array()
             .when('isBank', ([isBank], schema) => {
@@ -131,7 +137,7 @@ const Coupon = () => {
             })
             .of(
               yup.object().shape({
-                id: yup.number()
+                id: validateNumber()
               })
             )
         })
