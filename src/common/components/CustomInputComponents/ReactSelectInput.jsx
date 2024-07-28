@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import Select from 'react-select';
 import { FixedSizeList } from 'react-window';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -59,40 +59,41 @@ const ReactSelectInput = ({
   );
 };
 
-const VirtualizedReactSelectMenu = memo(
-  ({ options = [], children = [], getValue }) => {
-    const optionHeight = 35;
-    const value = getValue();
+const VirtualizedReactSelectMenu = ({
+  options = [],
+  children = [],
+  getValue
+}) => {
+  const optionHeight = 35;
+  const value = getValue();
 
-    const listHeight =
-      children?.length < 6 ? children?.length * optionHeight : 200;
+  const listHeight =
+    children?.length < 6 ? children?.length * optionHeight : 200;
 
-    const selectedOptionIndex = Array.isArray(value)
-      ? options?.findIndex((o) => o?.id === value[0]?.id)
-      : options?.findIndex((o) => o?.id === value?.id);
-    const initialScrollOffset =
-      selectedOptionIndex > 0 ? selectedOptionIndex * optionHeight : 0;
+  const selectedOptionIndex = Array.isArray(value)
+    ? options?.findIndex((o) => o?.id === value[0]?.id)
+    : options?.findIndex((o) => o?.id === value?.id);
+  const initialScrollOffset =
+    selectedOptionIndex > 0 ? selectedOptionIndex * optionHeight : 0;
 
-    if (!Array.isArray(children) || children?.length === 0) {
-      return (
-        <div className="p-2 text-light text-center">
-          <small>No options available</small>
-        </div>
-      );
-    }
-
+  if (!Array.isArray(children) || children?.length === 0) {
     return (
-      <FixedSizeList
-        className="select__menu__list"
-        height={listHeight + 2}
-        itemSize={optionHeight}
-        itemCount={children.length}
-        initialScrollOffset={initialScrollOffset}>
-        {({ index, style }) => <div style={style}>{children[index] || ''}</div>}
-      </FixedSizeList>
+      <div className="p-2 text-light text-center">
+        <small>No options available</small>
+      </div>
     );
   }
-);
-VirtualizedReactSelectMenu.displayName = 'VirtualizedReactSelectMenu';
+
+  return (
+    <FixedSizeList
+      className="select__menu__list"
+      height={listHeight + 2}
+      itemSize={optionHeight}
+      itemCount={children.length}
+      initialScrollOffset={initialScrollOffset}>
+      {({ index, style }) => <div style={style}>{children[index] || ''}</div>}
+    </FixedSizeList>
+  );
+};
 
 export default ReactSelectInput;
