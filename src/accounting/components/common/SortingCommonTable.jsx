@@ -154,13 +154,12 @@ const SortingCommonTable = ({
                             );
                           })}
                           {/* <td>
-                                                    <button
-                                                        className="btn btn-primary"
-                                                        onClick={() => onActionClick(row.original)}
-                                                    >
-                                                        Action
-                                                    </button>
-                                                </td> */}
+                            <button
+                              className="btn btn-primary"
+                              onClick={() => onActionClick(row.original)}>
+                              Action
+                            </button>
+                          </td> */}
                           {actionIcons && (
                             <td
                               className="sticky-col-right"
