@@ -82,7 +82,7 @@ const CRMAllCustomers = () => {
           />
         </div>
 
-        <div className="card-body table-container">
+        <div className="card-body">
           <CRMCustomerTable
             data={allCustomersData}
             dataLoading={allCustomersLoading}

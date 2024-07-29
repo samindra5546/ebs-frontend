@@ -59,6 +59,7 @@ const GreetingsInquiryRequestResponse = () => {
           flightNumber: yup
             .string()
             .trim()
+            .max(100, 'Maximum length is 100 characters')
             .required('Flight number is required'),
           flightDate: validateDate().required('Flight date is required'),
           airportCode: yup.string().required('Airport is required')

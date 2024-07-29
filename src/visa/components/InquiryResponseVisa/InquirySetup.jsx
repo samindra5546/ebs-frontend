@@ -2,7 +2,6 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import Select from 'react-select';
 import * as yup from 'yup';
 import {
   useGetQuery,
@@ -18,13 +17,13 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import { CustomAdvanceSelect } from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const InquirySetup = () => {
-  const typeaheadRef = useRef(null);
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
-  const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
@@ -32,9 +31,9 @@ const InquirySetup = () => {
 
   //getting the state value from general inquiry list
   const location = useLocation();
+  const stateData = location?.state;
 
   useEffect(() => {
-    const stateData = location?.state;
     if (stateData) {
       setSelectedInquiryId(stateData?.selectedData);
       setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
@@ -42,21 +41,6 @@ const InquirySetup = () => {
       setUrlPath(stateData?.path);
     }
   }, []);
-
-  //STYLE
-  const customReactSelectStyles = {
-    control: (defaultStyles) => ({
-      ...defaultStyles,
-      padding: '0 !important',
-      fontSize: '1rem',
-      fontWeight: '400',
-      lineHeight: '1.5',
-      color: '#212529',
-      backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
-      borderRadius: '0.625rem'
-    })
-  };
 
   //pagination
   const { page, size } = useUrlPagination();
@@ -93,10 +77,8 @@ const InquirySetup = () => {
   // Location submit form
   const {
     register,
-    getValues,
     handleSubmit,
     setValue,
-    setFocus,
     reset,
     control,
     watch,
@@ -112,17 +94,27 @@ const InquirySetup = () => {
     refetch: allInquiryIdListRefetch,
     data: allInquiryIdList
   } = useGetQuery(
-    [`inquiry_list + ${inquiryNumber}`],
-    `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
+    [`inquiry_list + ${selectedInquiryNumber}`],
+    `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${selectedInquiryNumber}`,
+    {
+      select: (res) =>
+        res.map((item) => ({ label: item?.displayName, value: item?.id })),
+      onSuccess: (response) => {
+        if (
+          stateData &&
+          stateData?.selectedinquiryNumber == selectedInquiryNumber
+        ) {
+          setValue(
+            'inquiry_list',
+            response?.find((i) => i.label === stateData?.selectedinquiryNumber)
+          );
+        }
+      }
+    }
   );
 
-  const inquiryOptionList = allInquiryIdList?.map((item) => ({
-    label: item?.displayName,
-    value: item?.id
-  }));
-
   const handleInputChange = (inputValue) => {
-    setInquiryNumber(inputValue);
+    setSelectedInquiryNumber(inputValue);
     setValue('responseText', '');
     setValue('nextReminderDate', null);
   };
@@ -251,39 +243,33 @@ const InquirySetup = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="inquiry_list"
-                            className="col-lg-3 col-form-label">
-                            Request Id
-                            <span className="text-danger ps-1">*</span>
-                          </label>
+                        <div className="col-lg-3">
+                            <FormLabel
+                              id="inquiry_list"
+                              required
+                              title="Inquiry ID"
+                            />
+                          </div>
                           <div className="col-lg-4">
-                            <Select
-                              placeholder={
-                                selectedInquiryNumber
-                                  ? selectedInquiryNumber
-                                  : 'Select an Inquiry ID'
-                              }
-                              ref={typeaheadRef}
-                              {...register('request_list')}
-                              options={
-                                inquiryOptionList ? inquiryOptionList : []
-                              }
+                            <CustomAdvanceSelect
+                              hideLabel
+                              placeholder={'Select an Inquiry ID'}
+                              control={control}
+                              name="inquiry_list"
+                              options={allInquiryIdList ? allInquiryIdList : []}
+                              label="Inquiry Id"
                               onChange={(e) => {
+                                setValue('inquiry_list', e);
                                 setSelectedInquiryId(e.value);
-                                setValue('visaServiceInquiryId', e.value);
+
+                                // setValue('tourInquiryId', e.value);
                                 setIsClosed(false);
                                 setLatestResponseRow('');
                               }}
-                              onInputChange={handleInputChange}
-                              styles={customReactSelectStyles}
+                              isRequired
+                              isLabelCenter
+                              onSearch={handleInputChange}
                             />
-
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.inquiry_list?.message}
-                              </p>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -353,7 +339,6 @@ const InquirySetup = () => {
                               </div>
                             </div>
                             <div className="col-xl-12">
-                              {/* <div className="row"> */}
                               <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label
