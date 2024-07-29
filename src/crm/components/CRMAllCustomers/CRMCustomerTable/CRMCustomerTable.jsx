@@ -87,14 +87,6 @@ const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
             title="View Profile">
             <i className="fas fa-eye"></i>
           </button>
-
-          {/* user history action */}
-          <button
-            className={`btn btn-secondary shadow btn-xs sharp`}
-            title="History"
-            onClick={() => navigate(`/b2c-user-list/${row?.id}`)}>
-            <i className="fas fa-clock-rotate-left"></i>
-          </button>
         </div>
       )
     }
@@ -115,4 +107,3 @@ const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
 };
 
 export default CRMCustomerTable;
-
