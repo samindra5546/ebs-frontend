@@ -80,10 +80,10 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 },
                 {}
               ],
-              [
-                `Branch Code: ${master?.branchCode}`,
-                `Branch Name: ${master?.branchName}`
-              ],
+              // [
+              //   `Branch Code: ${master?.branchCode}`,
+              //   `Branch Name: ${master?.branchName}`
+              // ],
               [
                 `Transaction No: ${master?.transactionNo}`,
                 `Txn Date: ${dateFormatter(master?.transDate)} | Value Date: ${dateFormatter(master?.clearingDate)}`
