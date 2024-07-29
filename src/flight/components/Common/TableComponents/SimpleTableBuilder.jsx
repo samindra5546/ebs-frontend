@@ -54,7 +54,7 @@ const SimpleTableBuilder = ({
 
       {tableLoading ? (
         <TableLoaderSkeleton rowCount={tableLoadingRows} />
-      ) : isValidColumns && isValidData ? (
+      ) : !isValidColumns && isValidData ? (
         renderTableBody({ data, columns })
       ) : (
         <TableEmptyMessage />

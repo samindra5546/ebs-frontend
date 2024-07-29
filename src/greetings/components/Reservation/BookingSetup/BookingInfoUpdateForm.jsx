@@ -32,7 +32,11 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      flightNumber: yup.string().required('The field cannot be left blank.'),
+      flightNumber: yup
+        .string()
+        .trim()
+        .max(100, 'Maximum length is 100 characters')
+        .required('Flight number is required'),
       flightDate: validateDate().required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()

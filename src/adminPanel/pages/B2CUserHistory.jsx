@@ -1,63 +1,17 @@
-import { QueryClientProvider, useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
-import { Tab, Tabs } from 'react-bootstrap';
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import flightQueryClient from '../../flight/helpers/flightQueryClient';
-import greetingsQueryClient from '../../greetings/helpers/greetingsQueryClient';
-import groupFareQueryClient from '../../groupFare/helpers/groupFareQueryClient';
-import { tourQueryClient } from '../../tour/tour-api/tourQueryClient';
-import { visaQueryClient } from '../../visa/visa-api/visaQueryClient';
+import UserHistoryServiceDetails from '../../shared/components/UserHistoryServiceDetails';
 import B2CUserHistoryHeader from '../components/AdminPanel/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../components/AdminPanel/B2CUser/History/B2CUserInformation';
-import B2CUserHistoryFlightBookingListTable from '../components/AdminPanel/B2CUser/History/Flight/B2CUserHistoryFlightBookingListTable';
-import B2CUserHistoryGreetingsBookingListTable from '../components/AdminPanel/B2CUser/History/Greetings/B2CUserHistoryGreetingsBookingListTable';
-import B2CUserHistoryGroupFareBookingListTable from '../components/AdminPanel/B2CUser/History/GroupFare/B2CUserHistoryGroupFareBookingListTable';
-import B2CUserHistoryTourBookingListTable from '../components/AdminPanel/B2CUser/History/Tour/B2CUserHistoryTourBookingListTable';
-import B2CUserHistoryVisaBookingListTable from '../components/AdminPanel/B2CUser/History/Visa/B2CUserHistoryVisaBookingListTable';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 
 export default function B2CUserHistory() {
   //#region defination
-  const [currentTabId, setCurretTabId] = useState(1);
   const navigate = useNavigate();
   const { id: userId } = useParams();
-
-  const serviceList = {
-    1: {
-      component: B2CUserHistoryFlightBookingListTable,
-      queryClient: flightQueryClient,
-      title: 'Flight'
-    },
-    2: {
-      component: B2CUserHistoryGroupFareBookingListTable,
-      queryClient: groupFareQueryClient,
-      title: 'Group Fare'
-    },
-    3: {
-      component: B2CUserHistoryGreetingsBookingListTable,
-      queryClient: greetingsQueryClient,
-      title: 'Meet & Greet'
-    },
-    4: {
-      component: B2CUserHistoryTourBookingListTable,
-      queryClient: tourQueryClient,
-      title: 'Tour'
-    },
-    5: {
-      component: B2CUserHistoryVisaBookingListTable,
-      queryClient: visaQueryClient,
-      title: 'Visa'
-    },
-    6: {
-      component: B2CUserHistoryTourBookingListTable,
-      queryClient: tourQueryClient,
-      title: 'Hajj & Umrah'
-    }
-  };
-
-  const serviceListForMap = Object.entries(serviceList);
 
   //#endregion
 
@@ -113,44 +67,7 @@ export default function B2CUserHistory() {
       </div>
 
       {/* service details card */}
-      <div className="card">
-        <div className="card-header pb-0">
-          <Tabs
-            id="service-tabs"
-            className="custom-tab border-0"
-            activeKey={currentTabId}
-            onSelect={(key) => {
-              setCurretTabId(key);
-              // setFirstPage();
-            }}>
-            {serviceListForMap.map(([serviceId, service]) => {
-              return (
-                <Tab
-                  key={serviceId}
-                  eventKey={serviceId}
-                  title={service.title}
-                />
-              );
-            })}
-          </Tabs>
-        </div>
-
-        <div className="card-body pt-3">
-          {serviceListForMap.map(([serviceId, service]) => {
-            const ServiceComponent = service.component;
-            return (
-              !!ServiceComponent &&
-              currentTabId.toString() === serviceId.toString() && (
-                <div key={serviceId}>
-                  <QueryClientProvider client={service.queryClient}>
-                    <ServiceComponent currentTabId={currentTabId} />
-                  </QueryClientProvider>
-                </div>
-              )
-            );
-          })}
-        </div>
-      </div>
+      <UserHistoryServiceDetails />
     </div>
   );
   //#endregion
