@@ -27,7 +27,11 @@ const GreetingsInquiryRegistration = () => {
     .object()
     .shape({
       customerName: yup.string().required('Customer name is required'),
-      flightNumber: yup.string().required('Flight number is required'),
+      flightNumber: yup
+        .string()
+        .trim()
+        .max(100, 'Maximum length is 100 characters')
+        .required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
       airportCode: yup.string().required('The field cannot be left blank.'),
