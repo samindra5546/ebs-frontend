@@ -40,9 +40,12 @@ export const LocationSetup = () => {
     pointsOfInterests: [],
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
     cityId: null,
+    countryId: null,
     locationImage: null
   };
-  const [initialFormData, setInitialFormData] = useState(initialData);
+  const [initialFormData, setInitialFormData] = useState(
+    state ? state : initialData
+  );
   const [locationTagSorts, setLocationTagSorts] = useState([]);
 
   // Location submit form
@@ -67,13 +70,19 @@ export const LocationSetup = () => {
   const { mutate: locationCreateMutate } = usePostMutation('/locations', {
     onSuccess: (res) => {
       setLocationSetupId(res?.data?.data?.id);
+      setInitialFormData(res?.data?.data);
     }
   });
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
     usePutFormData({
-      apiEndPoint: `/locations/${locationSetupId}`
+      apiEndPoint: `/locations/${locationSetupId}`,
+      options: {
+        onSuccess: (res) => {
+          setInitialFormData(res?.data?.data);
+        }
+      }
     });
 
   const { data: tagIdentifierResponse, refetch } = useGetQuery(
@@ -120,14 +129,6 @@ export const LocationSetup = () => {
       });
     }
 
-    // if (!!locationImages && Array.isArray(locationImages)) {
-    //   locationImages.forEach((item) => {
-    //     const fileInputName = 'locationImages';
-    //     if (item instanceof File) {
-    //       formData.append(fileInputName, item);
-    //     }
-    //   });
-    // }
 
     if (locationImage instanceof File) {
       formData.append('locationImage', locationImage);
@@ -227,7 +228,12 @@ export const LocationSetup = () => {
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
     setCountryId(data?.country?.id);
-    setValue('cityId', data?.city?.id);
+    const transformedCity = {
+      label: `${data.city.cityName}`,
+      value: data.city.id
+    };
+
+    setValue('cityId', transformedCity);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       setLocationTagSorts(data.locationTagSorts);
@@ -628,7 +634,7 @@ export const LocationSetup = () => {
                 type="button"
                 className="btn btn-info"
                 onClick={() => {
-                  updateHandler(state);
+                  updateHandler(initialFormData);
                 }}>
                 Reset
               </button>
