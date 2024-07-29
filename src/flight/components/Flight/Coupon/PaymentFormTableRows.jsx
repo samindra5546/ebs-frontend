@@ -9,7 +9,8 @@ const PaymentFormTableRows = ({
   disableDelete = true,
   control,
   remove,
-  paymentMethodTypeData = []
+  paymentMethodTypeData = [],
+  paymentMethodBankBinInfo = []
 }) => {
   const paymentMethodId = useWatch({
     control,
@@ -24,11 +25,6 @@ const PaymentFormTableRows = ({
       enabled: !!paymentMethodId
     }
   );
-
-  //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForBankBinInfo'
-  ]);
 
   return (
     <tr>
@@ -78,7 +74,7 @@ const PaymentFormTableRows = ({
                 <ReactSelectInput
                   isMulti
                   id={name}
-                  options={paymentMethodBankInfo}
+                  options={paymentMethodBankBinInfo}
                   readOnly={!paymentMethodTypeDetails?.isBank}
                   value={value}
                   onChange={onChange}

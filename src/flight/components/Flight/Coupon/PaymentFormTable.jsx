@@ -3,7 +3,11 @@ import { Table } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import PaymentFormTableRows from './PaymentFormTableRows';
 
-const PaymentFormTable = ({ control, paymentMethodTypeData = [] }) => {
+const PaymentFormTable = ({
+  control,
+  paymentMethodTypeData = [],
+  paymentMethodBankBinInfo = []
+}) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'couponPaymentMethods',
@@ -37,6 +41,7 @@ const PaymentFormTable = ({ control, paymentMethodTypeData = [] }) => {
             remove={remove}
             disableDelete={arr?.length <= 1}
             paymentMethodTypeData={paymentMethodTypeData}
+            paymentMethodBankBinInfo={paymentMethodBankBinInfo}
           />
         ))}
       </tbody>

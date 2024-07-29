@@ -175,24 +175,10 @@ const Coupon = () => {
     couponForUpdate
   );
 
-  const defaultValues = {
-    validFrom: null,
-    validTo: null,
-    activationStart: null,
-    activationEnd: null,
-    couponPaymentMethods: [{}],
-    maximumDiscountAmount: null,
-    discountRate: null,
-    flightType: null,
-    defaultPaymentMethodId: null,
-    description: '',
-    code: '',
-    isActive: true
-  };
-
   // coupon submit form
   const {
     handleSubmit,
+    setValue,
     setFocus,
     control,
     reset,
@@ -201,7 +187,9 @@ const Coupon = () => {
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(couponSchemaWithDate),
-    defaultValues
+    defaultValues: {
+      couponPaymentMethods: [{}]
+    }
   });
 
   // form submit handler
@@ -222,7 +210,7 @@ const Coupon = () => {
       endpoint: '/api/Coupon/Add',
       onSuccess: () => {
         refetch();
-        reset(defaultValues);
+        reset();
       }
     });
 
@@ -232,50 +220,15 @@ const Coupon = () => {
       endpoint: '/api/Coupon/Update',
       onSuccess: () => {
         refetch();
-        reset(defaultValues);
+        reset();
         setCouponId('');
       }
     });
 
   //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+  const { data: { data: paymentMethodBankBinInfo = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForBankBinInfo'
   ]);
-
-  const setFormValues = (data) => {
-    reset(defaultValues);
-
-    const payload = {
-      validFrom: data?.validFrom,
-      validTo: data?.validTo,
-      activationStart: data?.activationStart,
-      activationEnd: data?.activationEnd,
-      maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
-      discountRate: data?.discountRate || '',
-      flightType: data?.flightType,
-      defaultPaymentMethodId: data?.defaultPaymentMethodId || '',
-      description: data?.description,
-      code: data?.code,
-      resourcePath: data?.resourcePath,
-      externalLink: data?.externalLink,
-      isActive: data?.isActive,
-      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
-        return {
-          paymentMethodId: method?.paymentMethodId || '',
-          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-            return paymentMethodBankInfo.find(
-              (item) => item.id === bin?.bankBinInfoId
-            );
-          })
-        };
-      })
-    };
-
-    reset(payload);
-
-    setFocus('code');
-    scrollToForm();
-  };
 
   const formInputs = [
     {
@@ -395,6 +348,28 @@ const Coupon = () => {
     }
   ];
 
+  const setFormValues = (data) => {
+    reset();
+
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    //   couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
+    //     return {
+    //       paymentMethodId: method?.paymentMethodId || '',
+    //       couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
+    //         return paymentMethodBankBinInfo.find(
+    //           (item) => item.id === bin?.bankBinInfoId
+    //         );
+    //       })
+    //     };
+    //   })
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
+  };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
@@ -422,8 +397,9 @@ const Coupon = () => {
                     </div>
                     <div>
                       <PaymentFormTable
-                        paymentMethodTypeData={paymentMethodOptions}
                         control={control}
+                        paymentMethodTypeData={paymentMethodOptions}
+                        paymentMethodBankBinInfo={paymentMethodBankBinInfo}
                       />
                       {!!errors?.couponPaymentMethods?.root && (
                         <p className="text-danger mb-4 mx-2">
@@ -464,7 +440,7 @@ const Coupon = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              reset(defaultValues);
+                              reset();
                               setCouponId('');
                             }}
                             className="btn btn-danger">
