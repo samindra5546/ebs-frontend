@@ -65,20 +65,35 @@ const ManualRefundSubmission = ({
       ),
     supplierPenalty: yup
       .string()
-      .test('validSupplierPenalty', 'Invalid Supplier Penalty', (value) => {
-        return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
-      })
-      .required('Supplier Penalty is required'),
+      .required('Supplier Penalty is required')
+      .test(
+        'check-positive',
+        "Supplier Penalty can'nt be negetive",
+        (value) => {
+          return value >= 0;
+        }
+      )
+      .test('validSupplierPenalty', 'Supplier Penalty is invalid', (value) => {
+        return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value);
+      }),
     serviceCharge: yup
       .string()
-      .test('validServiceCharge', 'Invalid Service Charge', (value) => {
+      .required('Service Charge is required.')
+      .test(
+        'check-positive',
+        "Supplier Penalty can'nt be negetive",
+        (value) => {
+          return value >= 0;
+        }
+      )
+      .test('validServiceCharge', 'Service Charge is invalid', (value) => {
         return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
       }),
     refundReason: yup
       .string()
       .required('The field cannot be left blank.')
       .max(500, 'The field cannot be more than 500 characters.'),
-    refundDate: validateDate().required('This is required'),
+    refundDate: validateDate().required('Refund Date is required'),
     transactionReferenceNumber: yup
       .string()
       .required('Transaction Reference Number is required')
@@ -90,8 +105,8 @@ const ManualRefundSubmission = ({
     resolver: yupResolver(schema),
     defaultValues: {
       refundAmount: 0,
-      supplierPenalty: 0,
-      serviceCharge: 0
+      supplierPenalty: '',
+      serviceCharge: ''
     }
   });
 
