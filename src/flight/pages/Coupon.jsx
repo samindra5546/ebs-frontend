@@ -355,16 +355,18 @@ const Coupon = () => {
       setValue(el.name, data[el.name]);
     });
 
-    //   couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
-    //     return {
-    //       paymentMethodId: method?.paymentMethodId || '',
-    //       couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-    //         return paymentMethodBankBinInfo.find(
-    //           (item) => item.id === bin?.bankBinInfoId
-    //         );
-    //       })
-    //     };
-    //   })
+    const couponPaymentMethods = data?.couponPaymentMethods?.map((method) => {
+      return {
+        paymentMethodId: method?.paymentMethodId || '',
+        couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
+          return paymentMethodBankBinInfo.find(
+            (item) => item.id === bin?.bankBinInfoId
+          );
+        })
+      };
+    });
+
+    setValue('couponPaymentMethods', couponPaymentMethods);
 
     setFocus(formInputs[0].name);
     scrollToForm();
@@ -398,6 +400,7 @@ const Coupon = () => {
                     <div>
                       <PaymentFormTable
                         control={control}
+                        watch={watch}
                         paymentMethodTypeData={paymentMethodOptions}
                         paymentMethodBankBinInfo={paymentMethodBankBinInfo}
                       />

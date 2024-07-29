@@ -5,14 +5,16 @@ import PaymentFormTableRows from './PaymentFormTableRows';
 
 const PaymentFormTable = ({
   control,
+  watch,
   paymentMethodTypeData = [],
   paymentMethodBankBinInfo = []
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'couponPaymentMethods',
-    exact: true
+    name: 'couponPaymentMethods'
   });
+
+  const formFields = watch('couponPaymentMethods', fields);
 
   return (
     <Table className="form-table">
@@ -33,9 +35,9 @@ const PaymentFormTable = ({
         </tr>
       </thead>
       <tbody>
-        {fields?.map((item, index, arr) => (
+        {formFields?.map((item, index, arr) => (
           <PaymentFormTableRows
-            key={item?.id}
+            key={item?.paymentMethodId + index}
             index={index}
             control={control}
             remove={remove}
