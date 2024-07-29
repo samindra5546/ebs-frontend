@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -18,6 +18,12 @@ import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
 const SupplierWiseSalesReport = () => {
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
+
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -429,7 +435,15 @@ const SupplierWiseSalesReport = () => {
                             {data?.detailsListByCode.map((details, idx) => (
                               <Fragment key={idx}>
                                 <>
-                                  <tr className="fw-bolder">
+                                  <tr
+                                    className="fw-bolder"
+                                    onClick={() => handleClick(idx)}
+                                    style={{
+                                      backgroundColor:
+                                        clickedRowIndex === idx
+                                          ? 'rgba(0, 0, 0, 0.1)'
+                                          : ''
+                                    }}>
                                     <td></td>
                                     <td>{details.airlinesCode}</td>
                                     <td></td>
@@ -462,7 +476,14 @@ const SupplierWiseSalesReport = () => {
                                   {details?.detailsListByRoute?.map((d, id) => (
                                     <Fragment key={id}>
                                       <>
-                                        <tr>
+                                        <tr
+                                          onClick={() => handleClick(idx)}
+                                          style={{
+                                            backgroundColor:
+                                              clickedRowIndex === idx
+                                                ? 'rgba(0, 0, 0, 0.1)'
+                                                : ''
+                                          }}>
                                           <td></td>
                                           <td></td>
                                           <td>{d.route}</td>

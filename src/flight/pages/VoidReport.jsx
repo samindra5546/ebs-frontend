@@ -18,6 +18,11 @@ const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const [apiUrl, setApiUrl] = useState('');
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, apiUrl) => {
@@ -170,7 +175,14 @@ const VoidReport = () => {
                       )}
                       {allData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
-                          <tr>
+                          <tr
+                            onClick={() => handleClick(i)}
+                            style={{
+                              backgroundColor:
+                                clickedRowIndex === i
+                                  ? 'rgba(0, 0, 0, 0.1)'
+                                  : ''
+                            }}>
                             <td>{(page - 1) * size + (i + 1)}</td>
                             <td>{data?.userCode}</td>
                             <td>{data?.userName}</td>

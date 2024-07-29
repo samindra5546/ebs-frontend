@@ -22,6 +22,11 @@ const TicketIssueReport = () => {
 
   const title = 'Ticket Issue Report';
   const [apiUrl, setApiUrl] = useState('');
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
@@ -182,7 +187,14 @@ const TicketIssueReport = () => {
                       )}
                       {allData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
-                          <tr>
+                          <tr
+                            onClick={() => handleClick(i)}
+                            style={{
+                              backgroundColor:
+                                clickedRowIndex === i
+                                  ? 'rgba(0, 0, 0, 0.1)'
+                                  : ''
+                            }}>
                             <td rowSpan={paxLength[i] + 1}>
                               {(page - 1) * size + (i + 1)}
                             </td>
@@ -240,7 +252,15 @@ const TicketIssueReport = () => {
                             </td>
                           </tr>
                           {data.paxInfoList.map((pax, index) => (
-                            <tr key={index}>
+                            <tr
+                              key={index}
+                              onClick={() => handleClick(i)}
+                              style={{
+                                backgroundColor:
+                                  clickedRowIndex === i
+                                    ? 'rgba(0, 0, 0, 0.1)'
+                                    : ''
+                              }}>
                               {index === 0 ? (
                                 <>
                                   <td>{pax.ticketNumber}</td>

@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -18,6 +18,12 @@ import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
 const RBDWiseSalesReport = () => {
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
+
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -347,7 +353,15 @@ const RBDWiseSalesReport = () => {
                       {allRBDReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold fs-5">
+                            <tr
+                              className="fw-bold fs-5"
+                              onClick={() => handleClick(i)}
+                              style={{
+                                backgroundColor:
+                                  clickedRowIndex === i
+                                    ? 'rgba(0, 0, 0, 0.1)'
+                                    : ''
+                              }}>
                               <td>{data?.airlinesCode}</td>
                               <td></td>
                               <td></td>
@@ -362,7 +376,15 @@ const RBDWiseSalesReport = () => {
                               (details, idx) => (
                                 <Fragment key={idx}>
                                   <>
-                                    <tr className="fw-bold">
+                                    <tr
+                                      className="fw-bold"
+                                      onClick={() => handleClick(i)}
+                                      style={{
+                                        backgroundColor:
+                                          clickedRowIndex === i
+                                            ? 'rgba(0, 0, 0, 0.1)'
+                                            : ''
+                                      }}>
                                       <td></td>
                                       <td>{details.cabinClass}</td>
                                       <td></td>
@@ -404,7 +426,14 @@ const RBDWiseSalesReport = () => {
                                     {details?.detailsListByRBD?.map((d, id) => (
                                       <Fragment key={id}>
                                         <>
-                                          <tr>
+                                          <tr
+                                            onClick={() => handleClick(i)}
+                                            style={{
+                                              backgroundColor:
+                                                clickedRowIndex === i
+                                                  ? 'rgba(0, 0, 0, 0.1)'
+                                                  : ''
+                                            }}>
                                             <td></td>
                                             <td></td>
                                             <td>{d.rbd}</td>
@@ -440,10 +469,19 @@ const RBDWiseSalesReport = () => {
                                             </td>
                                           </tr>
                                           {d.detailsListByRoute?.map(
-                                            (route, ind) => (
-                                              <Fragment key={ind}>
+                                            (route, idx) => (
+                                              <Fragment key={idx}>
                                                 <>
-                                                  <tr>
+                                                  <tr
+                                                    onClick={() =>
+                                                      handleClick(i)
+                                                    }
+                                                    style={{
+                                                      backgroundColor:
+                                                        clickedRowIndex === i
+                                                          ? 'rgba(0, 0, 0, 0.1)'
+                                                          : ''
+                                                    }}>
                                                     <td></td>
                                                     <td></td>
                                                     <td></td>
