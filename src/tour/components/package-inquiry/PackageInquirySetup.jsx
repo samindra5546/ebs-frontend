@@ -57,7 +57,7 @@ export const PackageInquirySetup = () => {
       lineHeight: '1.5',
       color: '#212529',
       backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
+      border: '1px solid var(--primary) !important',
       borderRadius: '0.625rem'
     })
   };
@@ -619,13 +619,28 @@ export const PackageInquirySetup = () => {
                             title="Package Name/Code"
                           />
                         </div>
-                        {/* <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="packageId">
-                          Package Name/Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label> */}
+
                         <div className="col-lg-8">
+                          {/* <CustomAdvanceSelect
+                            hideLabel
+                            placeholder={'Select an Inquiry ID'}
+                            defaultValue={selectedDropdownPackage}
+                            control={control}
+                            name="packageId"
+                            options={
+                              isHajjUmrahWatch
+                                ? hajjPackageDropdownList
+                                  ? hajjPackageDropdownList
+                                  : []
+                                : tourPackageDropdownList
+                                  ? tourPackageDropdownList
+                                  : []
+                            }
+                            // label="Package Name/Code"
+                            onChange={handleDropdownChange}
+                            isRequired
+                            isLabelCenter
+                          /> */}
                           <Select
                             ref={selectRef}
                             value={selectedDropdownPackage}
