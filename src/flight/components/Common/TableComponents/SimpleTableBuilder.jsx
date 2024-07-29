@@ -45,23 +45,21 @@ const SimpleTableBuilder = ({
   const isValidData = !!data && Array.isArray(data) && data?.length > 0;
 
   return (
-    <div className="position-relative">
-      <Table
-        responsive={responsive}
-        className="primary-table-bordered table-bordered table-container">
-        <thead className="thead-primary">
-          <tr>{isValidColumns && columns?.map(renderHeader)}</tr>
-        </thead>
+    <Table
+      responsive={responsive}
+      className="primary-table-bordered table-bordered table-container">
+      <thead className="thead-primary">
+        <tr>{isValidColumns && columns?.map(renderHeader)}</tr>
+      </thead>
 
-        {tableLoading ? (
-          <TableLoaderSkeleton rowCount={tableLoadingRows} />
-        ) : isValidColumns && isValidData ? (
-          renderTableBody({ data, columns })
-        ) : (
-          <TableEmptyMessage />
-        )}
-      </Table>
-    </div>
+      {tableLoading ? (
+        <TableLoaderSkeleton rowCount={tableLoadingRows} />
+      ) : !isValidColumns && isValidData ? (
+        renderTableBody({ data, columns })
+      ) : (
+        <TableEmptyMessage />
+      )}
+    </Table>
   );
 };
 
