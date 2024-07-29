@@ -66,26 +66,18 @@ const ManualRefundSubmission = ({
     supplierPenalty: yup
       .string()
       .required('Supplier Penalty is required')
-      .test(
-        'check-positive',
-        "Supplier Penalty can'nt be negetive",
-        (value) => {
-          return value >= 0;
-        }
-      )
+      .test('check-positive', "Supplier Penalty can't be negetive", (value) => {
+        return value >= 0;
+      })
       .test('validSupplierPenalty', 'Supplier Penalty is invalid', (value) => {
         return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value);
       }),
     serviceCharge: yup
       .string()
       .required('Service Charge is required.')
-      .test(
-        'check-positive',
-        "Supplier Penalty can'nt be negetive",
-        (value) => {
-          return value >= 0;
-        }
-      )
+      .test('check-positive', "Service charge can't be negetive", (value) => {
+        return value >= 0;
+      })
       .test('validServiceCharge', 'Service Charge is invalid', (value) => {
         return /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) && value >= 0;
       }),

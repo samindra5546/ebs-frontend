@@ -36,7 +36,6 @@
 
   &.tr-rounded {
     tr {
-
       td,
       th {
         &:first-child {
@@ -75,7 +74,6 @@
   }
 
   &.bg-primary-hover {
-
     th,
     td {
       border: none;
@@ -95,7 +93,6 @@
     }
 
     tr:hover {
-
       td,
       th {
         background: var(--primary);
@@ -105,7 +102,6 @@
   }
 
   &.bg-secondary-hover {
-
     th,
     td {
       border: none;
@@ -125,7 +121,6 @@
     }
 
     tr:hover {
-
       td,
       th {
         background: $secondary;
@@ -135,7 +130,6 @@
   }
 
   &.bg-info-hover {
-
     th,
     td {
       border: none;
@@ -151,7 +145,6 @@
     }
 
     tr:hover {
-
       td,
       th {
         background: $info;
@@ -161,7 +154,6 @@
   }
 
   &.bg-warning-hover {
-
     th,
     td {
       border: none;
@@ -181,7 +173,6 @@
     }
 
     tr:hover {
-
       td,
       th {
         background: $warning;
@@ -198,7 +189,6 @@
 
   &.short-one {
     tr {
-
       td,
       th {
         &:first-child {
@@ -304,7 +294,6 @@
       }
 
       &:not(:last-child) {
-
         td,
         th {
           border-bottom: 0.0625rem solid var(--primary-dark);
@@ -378,15 +367,33 @@
     }
   }
 
-  .table-empty-image-height {
+  .table-empty-container {
     height: 24rem;
-    max-height: 24rem;
+    isolation: isolate;
+
+    .empty-image-container {
+      max-height: 24rem;
+      width: 32rem;
+      position: sticky;
+      margin: auto;
+      inset: 0;
+      z-index: -1;
+
+      .empty-image {
+        height: 100%;
+        width: 100%;
+      }
+    }
   }
 }
 
+.table-container {
+  position: relative !important;
+}
+
 .table-primary,
-.table-primary>th,
-.table-primary>td {
+.table-primary > th,
+.table-primary > td {
   background-color: var(--rgba-primary-1);
   color: var(--primary);
 
@@ -396,8 +403,8 @@
 }
 
 .table-success,
-.table-success>th,
-.table-success>td {
+.table-success > th,
+.table-success > td {
   background-color: $success-light;
   color: $success;
 
@@ -407,8 +414,8 @@
 }
 
 .table-info,
-.table-info>th,
-.table-info>td {
+.table-info > th,
+.table-info > td {
   background-color: $info-light;
   color: $info;
 
@@ -418,8 +425,8 @@
 }
 
 .table-warning,
-.table-warning>th,
-.table-warning>td {
+.table-warning > th,
+.table-warning > td {
   background-color: $warning-light;
   color: $warning;
 
@@ -429,8 +436,8 @@
 }
 
 .table-danger,
-.table-danger>th,
-.table-danger>td {
+.table-danger > th,
+.table-danger > td {
   background-color: $danger-light;
   color: $danger;
 
@@ -440,8 +447,8 @@
 }
 
 .table-active,
-.table-active>th,
-.table-active>td {
+.table-active > th,
+.table-active > td {
   background-color: $l-bg;
 
   @at-root [data-theme-version='dark'] & {
@@ -450,7 +457,6 @@
 }
 
 .card-table {
-
   th,
   td {
     &:first-child {
