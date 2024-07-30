@@ -1,4 +1,5 @@
 import React from 'react';
+import AttachmentViewTableCell from '../../../../common/components/TableComponents/AttachmentViewTableCell';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import {
@@ -69,6 +70,13 @@ const PaymentReceivedAllTable = ({
       )
     },
     { field: 'createbyusername', headerName: 'Payment Received By' },
+    {
+      field: 'attachmenturl',
+      headerName: 'Attachment',
+      renderCell: ({ value }) => {
+        return <AttachmentViewTableCell href={value} />;
+      }
+    },
     { field: 'paymentmethodname', headerName: 'Payment Mode' },
     { field: 'paymentamount', headerName: 'Payment Amount' },
     { field: 'paymentreference', headerName: 'Payment Reference' },

@@ -99,7 +99,7 @@ function transactionDetailsPDF({
           widths: ['47%', '53%'],
           body: [
             [{ text: 'Transaction Summary', style: 'title', colSpan: 2 }, {}],
-            [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
+            // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
               `Transaction No: ${transactionNo}`,
               `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`
@@ -287,7 +287,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <Table className={`table-responsive table-bordered`}>
               <thead className="thead-white "></thead>
               <thead>
-                <tr>
+                {/* <tr>
                   <td className="p-2">
                     <span className="fw-bolder">Branch Code :</span>{' '}
                     {branchCode}
@@ -296,7 +296,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     <span className="fw-bolder">Branch Name :</span>{' '}
                     {branchName}
                   </td>
-                </tr>
+                </tr> */}
                 <tr>
                   <td className="p-2">
                     <span className="fw-bolder">Transaction No.: </span>
