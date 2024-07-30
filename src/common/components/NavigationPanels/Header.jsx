@@ -14,7 +14,9 @@ const Header = () => {
   const {
     // states
     moduleData,
+    moduleLoading,
     submoduleData,
+    submoduleLoading,
     selectedModuleId,
     selectedSubmoduleId,
 
@@ -60,6 +62,7 @@ const Header = () => {
                 <ReactSelectInput
                   className="menu-control"
                   options={moduleData}
+                  isLoading={moduleLoading}
                   onChange={handleModuleChange}
                   value={
                     !isNaN(selectedModuleId) ? Number(selectedModuleId) : null
@@ -70,6 +73,7 @@ const Header = () => {
                 <ReactSelectInput
                   className="menu-control"
                   options={submoduleData}
+                  isLoading={submoduleLoading}
                   onChange={handleSubmoduleChange}
                   value={
                     !isNaN(selectedSubmoduleId)
