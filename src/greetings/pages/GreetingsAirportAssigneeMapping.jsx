@@ -9,12 +9,12 @@ import useValidatedForm from '../../common/hooks/useValidatedForm';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
-import PageTitle from './../../shared/components/Pagetitle';
 
 export default function GreetingsAirportAssigneeMapping() {
   const [mapIDForUpdate, setMapIDForUpdate] = useState();
