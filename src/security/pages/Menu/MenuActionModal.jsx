@@ -5,6 +5,7 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -72,6 +73,9 @@ const MenuActionModal = ({
     enabled: menuAction?.action === 'edit',
     onSuccess: (data) => {
       reset(data?.data);
+    },
+    onError: (response) => {
+      handleOnErrorValidationMessage(response);
     }
   });
 

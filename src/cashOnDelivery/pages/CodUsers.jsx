@@ -12,6 +12,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import useFlightCreate from '../../flight/hooks/useFlightCreate';
 import useFlightDelete from '../../flight/hooks/useFlightDelete';
 import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
@@ -153,6 +154,10 @@ const CodUsers = () => {
       enabled: !!codUserIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setCodUserIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

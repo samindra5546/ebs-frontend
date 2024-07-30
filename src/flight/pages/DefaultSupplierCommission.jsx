@@ -13,6 +13,7 @@ import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -30,6 +31,10 @@ const DefaultSupplierCommission = () => {
       enabled: !!supplierCommissionId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupplierCommissionId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

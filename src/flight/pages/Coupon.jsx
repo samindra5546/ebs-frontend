@@ -17,6 +17,7 @@ import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
@@ -53,6 +54,10 @@ const Coupon = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setCouponId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
