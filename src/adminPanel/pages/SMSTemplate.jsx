@@ -2,12 +2,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import SMSTemplateTable from '../components/AdminPanel/SMSTemplateTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -40,15 +40,15 @@ const SMSTemplate = () => {
   //getting Single Data
   const { refetch: singleDataRefetch } = useQuery(
     [`/api/SMSTemplate/Get/${smsId}`],
-
     {
       enabled: !!smsId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
         smsUpdateHandler(data);
       },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+      onError: (response) => {
+        setSmsId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

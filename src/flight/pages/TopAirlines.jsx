@@ -11,6 +11,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TopAirlinesTable from '../components/Flight/TopAirlines/TopAirlinesTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
@@ -63,6 +64,10 @@ const TopAirlines = () => {
       enabled: !!topAirlineId,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setTopAirlineId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

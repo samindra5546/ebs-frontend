@@ -44,8 +44,9 @@ const PaymentMethodCardInformation = () => {
       onSuccess: ({ data }) => {
         selectForUpdateHandler(data);
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        setCardInfoId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
