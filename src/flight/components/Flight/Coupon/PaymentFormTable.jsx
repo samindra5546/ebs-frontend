@@ -11,10 +11,12 @@ const PaymentFormTable = ({
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'couponPaymentMethods'
+    name: 'couponPaymentMethods',
+    keyName: 'fieldId'
   });
 
   const formFields = watch('couponPaymentMethods', fields);
+  console.log(formFields);
 
   return (
     <Table className="form-table">
@@ -37,7 +39,7 @@ const PaymentFormTable = ({
       <tbody>
         {formFields?.map((item, index, arr) => (
           <PaymentFormTableRows
-            key={item?.paymentMethodId + index}
+            key={item?.fieldId}
             index={index}
             control={control}
             remove={remove}
