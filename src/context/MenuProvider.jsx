@@ -58,7 +58,7 @@ const MenuProvider = ({ children }) => {
   }, [parsedRootMenuId]);
 
   // Get module data by user
-  const { data: moduleResponse } = useQuery(
+  const { data: moduleResponse, isLoading: moduleLoading } = useQuery(
     ['/api/Module/DropdownForUserWiseModules'],
     {
       cacheTime: 0,
@@ -81,7 +81,7 @@ const MenuProvider = ({ children }) => {
   }, [authorizedMenuModuleId, moduleData]);
 
   // Get submodule data by module id
-  const { data: submoduleResponse } = useQuery(
+  const { data: submoduleResponse, isLoading: submoduleLoading } = useQuery(
     [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${parsedModuleId}`],
     {
       enabled: Boolean(parsedModuleId),
@@ -130,7 +130,9 @@ const MenuProvider = ({ children }) => {
   const menuContextValues = useMemo(
     () => ({
       moduleData,
+      moduleLoading,
       submoduleData,
+      submoduleLoading,
       menuData,
       selectedModuleId: parsedModuleId,
       selectedSubmoduleId: parsedSubmoduleId,
@@ -141,7 +143,9 @@ const MenuProvider = ({ children }) => {
     }),
     [
       moduleData,
+      moduleLoading,
       submoduleData,
+      submoduleLoading,
       menuData,
       parsedModuleId,
       parsedSubmoduleId,
