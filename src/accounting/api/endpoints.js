@@ -88,6 +88,7 @@ export const API = {
 
   //chart of accounting tree list
   GetChartOfAccountTree: `${ApiPrefix}/ChartofAccount/GetChartOfAccountTree`,
+  GetChartOfAccount_subGL: `${ApiPrefix}/ChartofAccount/GetChartOfAccounts`,
   GetChartOfAccountForSearching: `${ApiPrefix}/ChartofAccount/ChartOfAccountForSearching`,
   DropdownForAccount: `${ApiPrefix}/ChartofAccount/DropdownForAccountCategory`,
 
