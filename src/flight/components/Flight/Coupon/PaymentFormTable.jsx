@@ -16,7 +16,6 @@ const PaymentFormTable = ({
   });
 
   const formFields = watch('couponPaymentMethods', fields);
-  console.log(formFields);
 
   return (
     <Table className="form-table">
