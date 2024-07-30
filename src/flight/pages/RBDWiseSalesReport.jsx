@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -43,6 +43,10 @@ const RBDWiseSalesReport = () => {
   } = useMutation((payload) =>
     flightAPI.post('/api/Report/GetRBDWiseSalesReport', payload)
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allRBDReportsData?.data?.data]);
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, donwloadPayload) => {

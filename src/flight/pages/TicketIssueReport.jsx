@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -49,6 +49,10 @@ const TicketIssueReport = () => {
       }
     }
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allData?.data?.data]);
 
   const paxLength = allData?.data?.data?.map((data) => data.paxInfoList.length);
 

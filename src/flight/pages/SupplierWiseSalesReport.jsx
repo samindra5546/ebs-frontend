@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -53,6 +53,10 @@ const SupplierWiseSalesReport = () => {
   } = useMutation((payload) =>
     flightAPI.post('/api/Report/GetSupplierWiseSalesReportN', payload)
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allSuppliersReportsData?.data?.data]);
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, donwloadPayload) => {
@@ -422,7 +426,15 @@ const SupplierWiseSalesReport = () => {
                       {allSuppliersReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold fs-5">
+                            <tr
+                              className="fw-bold fs-5"
+                              onClick={() => handleClick(i)}
+                              style={{
+                                backgroundColor:
+                                  clickedRowIndex === i
+                                    ? 'rgba(0, 0, 0, 0.1)'
+                                    : ''
+                              }}>
                               <td>{data?.supplierName}</td>
                               <td></td>
                               <td></td>
@@ -437,10 +449,10 @@ const SupplierWiseSalesReport = () => {
                                 <>
                                   <tr
                                     className="fw-bolder"
-                                    onClick={() => handleClick(idx)}
+                                    onClick={() => handleClick(i)}
                                     style={{
                                       backgroundColor:
-                                        clickedRowIndex === idx
+                                        clickedRowIndex === i
                                           ? 'rgba(0, 0, 0, 0.1)'
                                           : ''
                                     }}>
@@ -477,10 +489,10 @@ const SupplierWiseSalesReport = () => {
                                     <Fragment key={id}>
                                       <>
                                         <tr
-                                          onClick={() => handleClick(idx)}
+                                          onClick={() => handleClick(i)}
                                           style={{
                                             backgroundColor:
-                                              clickedRowIndex === idx
+                                              clickedRowIndex === i
                                                 ? 'rgba(0, 0, 0, 0.1)'
                                                 : ''
                                           }}>

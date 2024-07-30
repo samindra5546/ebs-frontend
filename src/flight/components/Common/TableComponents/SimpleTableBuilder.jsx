@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
@@ -104,6 +104,10 @@ const renderTableBody = ({ data = [], columns = [] }) => {
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
+ 
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [data]);
 
   return (
     <tbody>

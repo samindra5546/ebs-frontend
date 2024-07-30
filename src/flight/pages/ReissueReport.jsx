@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -44,6 +44,10 @@ const ReissueReport = () => {
       }
     }
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allData?.data?.data]);
 
   const searchFields = [
     {
