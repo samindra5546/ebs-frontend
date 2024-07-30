@@ -99,10 +99,10 @@ const fields = [
         value: 'p',
         label: 'Parent Gl'
       },
-      // {
-      //   value: 'c',
-      //   label: 'Subsidiary Gl'
-      // },
+      {
+        value: 'c',
+        label: 'Subsidiary Gl'
+      },
       {
         value: '',
         label: 'Both'

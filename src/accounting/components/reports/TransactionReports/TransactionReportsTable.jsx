@@ -30,7 +30,7 @@ const TransactionReportsTable = ({
       {
         header: 'SL',
         accessorKey: 'slNo',
-        cell: ({ row }) => row.index + 1,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
         enableSorting: false
       },
       {
@@ -68,7 +68,7 @@ const TransactionReportsTable = ({
         enableSorting: false
       }
     ],
-    []
+    [size, page]
   );
 
   const tableData = useMemo(() => data?.data, [data]);
