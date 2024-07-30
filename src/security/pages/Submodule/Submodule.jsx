@@ -9,6 +9,7 @@ import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleF
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -75,6 +76,10 @@ const Submodule = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSubmoduleId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

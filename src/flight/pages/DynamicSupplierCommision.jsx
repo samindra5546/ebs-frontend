@@ -186,7 +186,12 @@ const DynamicSupplierCommision = () => {
     useQuery(
       [`/api/DynamicSupplierCommission/Get/${supplierCommissionForUpdateId}`],
       {
-        enabled: !!supplierCommissionForUpdateId
+        enabled: !!supplierCommissionForUpdateId,
+        cacheTime: 0,
+        onError: (response) => {
+          setSupplierCommissionForUpdateId('');
+          handleOnErrorValidationMessage(response);
+        }
       }
     );
 

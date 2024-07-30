@@ -15,6 +15,7 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
 import B2CServiceTable from '../components/AdminPanel/B2CServiceTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -94,9 +95,9 @@ const B2CService = () => {
       onSuccess: ({ data }) => {
         b2cServiceHandler(data);
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: (response) => {
+        setB2cServiceId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

@@ -13,6 +13,7 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -98,6 +99,10 @@ const Modules = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setModuleId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

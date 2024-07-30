@@ -14,6 +14,7 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -60,8 +61,9 @@ const DefaultMarkup = () => {
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
       },
-      onError: (error) => {
-        toast.error(error?.response?.data?.message);
+      onError: (response) => {
+        setMarkUpId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
