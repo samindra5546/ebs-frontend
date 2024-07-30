@@ -11,6 +11,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
@@ -85,6 +86,10 @@ export default function GreetingsAirportAssigneeMapping() {
       enabled: !!mapIDForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setMapIDForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

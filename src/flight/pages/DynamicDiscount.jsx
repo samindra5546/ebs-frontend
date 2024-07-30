@@ -194,7 +194,11 @@ const DynamicDiscount = () => {
     [`/api/DynamicDiscount/Get/${discountForUpdateId}`],
     {
       enabled: !!discountForUpdateId,
-      cacheTime: 0
+      cacheTime: 0,
+      onError: (response) => {
+        setDiscountForUpdateId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

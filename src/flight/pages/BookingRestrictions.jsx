@@ -153,7 +153,11 @@ const BookingRestrictions = () => {
     [`/api/BookingRestriction/Get/${bookingRestrictionUpdateId}`],
     {
       enabled: !!bookingRestrictionUpdateId,
-      cacheTime: 0
+      cacheTime: 0,
+      onError: (response) => {
+        setBookingRestrictionUpdateId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
@@ -11,6 +10,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import RichTextEditor from '../../flight/components/Common/RichTextEditor';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import EmailTemplateTable from '../components/AdminPanel/EmailTemplateTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -83,8 +83,9 @@ const EmailTemplate = () => {
       onSuccess: ({ data }) => {
         emailUpdateHandler(data);
       },
-      onError: (error) => {
-        toast.error(error.response.data.message);
+      onError: (response) => {
+        setEmailId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

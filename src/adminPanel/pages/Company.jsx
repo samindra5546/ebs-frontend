@@ -70,6 +70,10 @@ const Company = () => {
       cacheTime: 0,
       onSuccess: ({ data: response }) => {
         updateFormData(response);
+      },
+      onError: (response) => {
+        setCompanyId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
