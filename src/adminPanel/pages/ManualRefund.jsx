@@ -26,7 +26,7 @@ const ManualRefund = () => {
     ],
     {
       enabled: !!serviceId && !!bookingId,
-      onError: ({ response }) => {
+      onError: (response) => {
         if (response.data.message) {
           notifyError(response.data.message);
         }

@@ -15,6 +15,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useInsuranceCreate from '../hooks/useInsuranceCreate';
 import useInsuranceDelete from '../hooks/useInsuranceDelete';
@@ -140,6 +141,10 @@ const InsuranceSupplier = () => {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupplierIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

@@ -12,6 +12,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -124,6 +125,10 @@ const Roles = () => {
       cacheTime: 0,
       onSuccess: ({ data: response }) => {
         roleUpdateHandler(response);
+      },
+      onError: (response) => {
+        setRoleId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

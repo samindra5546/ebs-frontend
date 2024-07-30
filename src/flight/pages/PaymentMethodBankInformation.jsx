@@ -74,8 +74,9 @@ const PaymentMethodBankInformation = () => {
       onSuccess: ({ data }) => {
         hotDealsUpdateHandler(data);
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        setBankInfoId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
