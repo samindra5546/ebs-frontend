@@ -22,6 +22,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     if (!obj) return;
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
+    setValue('chartOfAccountId', obj?.id);
   };
 
   const {
@@ -46,7 +47,9 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
     setValue('accTypeId', obj?.accTypeId);
+    setValue('chartOfAccountId', obj?.id);
   };
+
   // track glType's value
   const GLType = watch('glType');
 
@@ -81,6 +84,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
   useEffect(() => {
     if (filtering) {
       setValue('accTypeId', filtering?.accTypeId);
+      setValue('chartOfAccountId', filtering?.chartOfAccountId);
       // setValue('glType', 'c');
       setValue('accountName', filtering?.accountName);
       setValue('accountNumber', filtering?.accountNumber);
@@ -91,6 +95,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       setValue('accountNumber', '');
       setValue('accountName', '');
       setValue('accTypeId', '');
+      setValue('chartOfAccountId', '');
     }
   }, [GLType, filtering]);
 
