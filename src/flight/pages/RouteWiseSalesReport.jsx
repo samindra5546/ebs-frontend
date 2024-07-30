@@ -403,12 +403,7 @@ const RouteWiseSalesReport = () => {
                               <tr
                                 key={details.airlinesCode}
                                 onClick={() => handleClick(i)}
-                                style={{
-                                  backgroundColor:
-                                    clickedRowIndex === i
-                                      ? 'rgba(0, 0, 0, 0.1)'
-                                      : ''
-                                }}>
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
                                 <td></td>
                                 <td>{details.airlinesCode || ''}</td>
                                 <td>{formatNum(details.salesAmount)}</td>

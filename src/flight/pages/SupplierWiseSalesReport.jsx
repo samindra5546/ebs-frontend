@@ -442,14 +442,8 @@ const SupplierWiseSalesReport = () => {
                               <Fragment key={idx}>
                                 <>
                                   <tr
-                                    className="fw-bolder"
                                     onClick={() => handleClick(i)}
-                                    style={{
-                                      backgroundColor:
-                                        clickedRowIndex === i
-                                          ? 'rgba(0, 0, 0, 0.1)'
-                                          : ''
-                                    }}>
+                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bolder`}>
                                     <td></td>
                                     <td>{details.airlinesCode}</td>
                                     <td></td>
@@ -484,12 +478,7 @@ const SupplierWiseSalesReport = () => {
                                       <>
                                         <tr
                                           onClick={() => handleClick(i)}
-                                          style={{
-                                            backgroundColor:
-                                              clickedRowIndex === i
-                                                ? 'rgba(0, 0, 0, 0.1)'
-                                                : ''
-                                          }}>
+                                          className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
                                           <td></td>
                                           <td></td>
                                           <td>{d.route}</td>
