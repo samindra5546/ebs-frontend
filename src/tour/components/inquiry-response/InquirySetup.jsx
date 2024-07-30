@@ -280,7 +280,7 @@ const InquirySetup = () => {
                             />
                           </div>
                         </div>
-                      </div>
+                      </div >
                       {selectedInquiryId && (
                         <>
                           <div className="col-xl-12">
@@ -590,6 +590,13 @@ const InquirySetup = () => {
               </div>
             </div>
           </div>
+          {!selectedInquiryId && (
+            <div className="card alert alert-warning" role="alert">
+              <p className="m-0">
+                Provide <strong>Inquiry ID</strong> to get response
+              </p>
+            </div>
+          )}
         </form>
       </Fragment>
 
