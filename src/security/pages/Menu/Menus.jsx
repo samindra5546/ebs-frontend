@@ -45,7 +45,7 @@ const Menus = () => {
             toast.error(res.message);
           }
         },
-        onError: ({ response }) => {
+        onError: (response) => {
           notifyError(response.data.message);
         }
       }
@@ -58,7 +58,7 @@ const Menus = () => {
 
       {
         enabled: !!moduleId,
-        onError: ({ response }) => {
+        onError: (response) => {
           notifyError(response.data.message);
         }
       }

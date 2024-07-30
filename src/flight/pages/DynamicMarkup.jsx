@@ -183,7 +183,12 @@ const DynamicMarkup = () => {
   const { data: { data: dynamicMarkupForUpdate = {} } = {} } = useQuery(
     [`/api/DynamicMarkup/Get/${markupForUpdateId}`],
     {
-      enabled: !!markupForUpdateId
+      enabled: !!markupForUpdateId,
+      cacheTime: 0,
+      onError: (response) => {
+        setMarkupForUpdateId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

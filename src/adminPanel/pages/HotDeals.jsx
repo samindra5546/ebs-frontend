@@ -165,8 +165,9 @@ const HotDeals = () => {
       onSuccess: ({ data }) => {
         hotDealsUpdateHandler(data);
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        setHotDealsId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

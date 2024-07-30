@@ -9,6 +9,7 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import ImageDropzone from '../../flight/components/Common/ImageDropzone';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import HolidayPackagesTable from '../components/AdminPanel/HolidayPackagesTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -77,9 +78,9 @@ const HolidayPackages = () => {
       onSuccess: ({ data }) => {
         b2cServiceHandler(data);
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: (response) => {
+        setHolidayPackageId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

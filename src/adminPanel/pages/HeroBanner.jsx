@@ -12,6 +12,7 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoader from '../../flight/components/SharedLayouts/CustomLoader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import HeroBannerTable from '../components/AdminPanel/HeroBannerTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -49,6 +50,10 @@ const HeroBanner = () => {
       onSuccess: ({ data = {} }) => {
         reset();
         setFormValues(data);
+      },
+      onError: (response) => {
+        setHeroBannerId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

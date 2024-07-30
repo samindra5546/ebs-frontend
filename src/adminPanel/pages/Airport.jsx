@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
@@ -11,6 +10,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import AirportTable from '../components/AdminPanel/AirportTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -82,8 +82,9 @@ const Airport = () => {
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
+      onError: (response) => {
+        setAirportIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     });
 
