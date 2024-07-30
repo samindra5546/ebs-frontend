@@ -430,14 +430,8 @@ const AirlineWiseSalesReport = () => {
                         <Fragment key={i}>
                           <>
                             <tr
-                              className="fw-bold"
                               onClick={() => handleClick(i)}
-                              style={{
-                                backgroundColor:
-                                  clickedRowIndex === i
-                                    ? 'rgba(0, 0, 0, 0.1)'
-                                    : ''
-                              }}>
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
                               <td>{data?.airlinesCode}</td>
                               <td></td>
                               <td>{formatNum(data?.salesAmount)}</td>
@@ -450,12 +444,7 @@ const AirlineWiseSalesReport = () => {
                               <tr
                                 key={details.route}
                                 onClick={() => handleClick(i)}
-                                style={{
-                                  backgroundColor:
-                                    clickedRowIndex === i
-                                      ? 'rgba(0, 0, 0, 0.1)'
-                                      : ''
-                                }}>
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td></td>
                                 <td>{details.route}</td>
                                 <td>{formatNum(details.salesAmount)}</td>

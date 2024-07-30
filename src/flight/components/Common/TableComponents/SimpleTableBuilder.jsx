@@ -104,7 +104,7 @@ const renderTableBody = ({ data = [], columns = [] }) => {
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
- 
+
   useEffect(() => {
     setClickedRowIndex(null);
   }, [data]);
@@ -115,9 +115,7 @@ const renderTableBody = ({ data = [], columns = [] }) => {
         <tr
           key={`table-body-row-${idx}`}
           onClick={() => handleClick(idx)}
-          style={{
-            backgroundColor: clickedRowIndex === idx ? 'rgba(0, 0, 0, 0.1)' : ''
-          }}>
+          className={`${clickedRowIndex === idx ? 'selected-row' : ''} `}>
           {columns.map((col) => renderColumn(col, idx, item))}
         </tr>
       ))}

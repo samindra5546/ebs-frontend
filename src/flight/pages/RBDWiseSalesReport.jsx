@@ -358,14 +358,8 @@ const RBDWiseSalesReport = () => {
                         <Fragment key={i}>
                           <>
                             <tr
-                              className="fw-bold fs-5"
                               onClick={() => handleClick(i)}
-                              style={{
-                                backgroundColor:
-                                  clickedRowIndex === i
-                                    ? 'rgba(0, 0, 0, 0.1)'
-                                    : ''
-                              }}>
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold fs-5`}>
                               <td>{data?.airlinesCode}</td>
                               <td></td>
                               <td></td>
@@ -381,14 +375,8 @@ const RBDWiseSalesReport = () => {
                                 <Fragment key={idx}>
                                   <>
                                     <tr
-                                      className="fw-bold"
                                       onClick={() => handleClick(i)}
-                                      style={{
-                                        backgroundColor:
-                                          clickedRowIndex === i
-                                            ? 'rgba(0, 0, 0, 0.1)'
-                                            : ''
-                                      }}>
+                                      className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
                                       <td></td>
                                       <td>{details.cabinClass}</td>
                                       <td></td>
@@ -432,12 +420,7 @@ const RBDWiseSalesReport = () => {
                                         <>
                                           <tr
                                             onClick={() => handleClick(i)}
-                                            style={{
-                                              backgroundColor:
-                                                clickedRowIndex === i
-                                                  ? 'rgba(0, 0, 0, 0.1)'
-                                                  : ''
-                                            }}>
+                                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                             <td></td>
                                             <td></td>
                                             <td>{d.rbd}</td>
@@ -480,12 +463,7 @@ const RBDWiseSalesReport = () => {
                                                     onClick={() =>
                                                       handleClick(i)
                                                     }
-                                                    style={{
-                                                      backgroundColor:
-                                                        clickedRowIndex === i
-                                                          ? 'rgba(0, 0, 0, 0.1)'
-                                                          : ''
-                                                    }}>
+                                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                                     <td></td>
                                                     <td></td>
                                                     <td></td>

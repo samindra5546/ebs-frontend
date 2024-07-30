@@ -207,12 +207,7 @@ const ReissueReport = () => {
                         <Fragment key={i}>
                           <tr
                             onClick={() => handleClick(i)}
-                            style={{
-                              backgroundColor:
-                                clickedRowIndex === i
-                                  ? 'rgba(0, 0, 0, 0.1)'
-                                  : ''
-                            }}>
+                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                             <td>{(page - 1) * size + (i + 1)}</td>
                             <td>{data?.userCode}</td>
                             <td>{data?.userName}</td>

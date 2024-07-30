@@ -389,14 +389,8 @@ const RouteWiseSalesReport = () => {
                         <Fragment key={i}>
                           <>
                             <tr
-                              className="fw-bold"
                               onClick={() => handleClick(i)}
-                              style={{
-                                backgroundColor:
-                                  clickedRowIndex === i
-                                    ? 'rgba(0, 0, 0, 0.1)'
-                                    : ''
-                              }}>
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
                               <td>{data?.route}</td>
                               <td></td>
                               <td>{formatNum(data?.salesAmount)}</td>

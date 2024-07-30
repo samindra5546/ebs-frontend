@@ -193,12 +193,7 @@ const TicketIssueReport = () => {
                         <Fragment key={i}>
                           <tr
                             onClick={() => handleClick(i)}
-                            style={{
-                              backgroundColor:
-                                clickedRowIndex === i
-                                  ? 'rgba(0, 0, 0, 0.1)'
-                                  : ''
-                            }}>
+                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                             <td rowSpan={paxLength[i] + 1}>
                               {(page - 1) * size + (i + 1)}
                             </td>
@@ -259,12 +254,7 @@ const TicketIssueReport = () => {
                             <tr
                               key={index}
                               onClick={() => handleClick(i)}
-                              style={{
-                                backgroundColor:
-                                  clickedRowIndex === i
-                                    ? 'rgba(0, 0, 0, 0.1)'
-                                    : ''
-                              }}>
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                               {index === 0 ? (
                                 <>
                                   <td>{pax.ticketNumber}</td>
