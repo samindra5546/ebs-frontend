@@ -362,7 +362,9 @@ function CustomTreeTable({
             })
           ) : (
             <tr className="text-center">
-              <td colSpan="6" className="text-center text-danger">
+              <td
+                colSpan={columns?.length ?? '6'}
+                className="text-center text-danger">
                 Sorry! No Data Found.
               </td>
             </tr>
@@ -437,3 +439,4 @@ function CustomTreeTable({
 }
 
 export default memo(CustomTreeTable);
+
