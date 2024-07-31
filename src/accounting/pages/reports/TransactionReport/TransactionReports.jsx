@@ -4,7 +4,7 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import TransactionReportFilter from '../../../components/reports/TransactionFilter/TransactionReportFilter';
 import TransactionReportsTable from '../../../components/reports/TransactionReports/TransactionReportsTable';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-import { useQuery } from '@tanstack/react-query';
+// import { useQuery } from '@tanstack/react-query';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import useGET from '../../../hooks/use-get.hook';
@@ -201,26 +201,46 @@ const TransactionReports = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
+  const handleSetQuery = (newQuery) => {
+    setQuery(newQuery);
+  };
+
+  const handleSetIsTransactionReportEnabled = (newState) => {
+    setIsTransactionReportEnabled(newState);
+  };
+
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
 
-  // getting table data
+  // getting summary table data
   const {
+    data: transactionReportsData = {},
     isLoading: transactionReportsLoading,
-    data: transactionReportsData = {}
-  } = useQuery(
-    [
-      `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`,
-      query
-    ],
-
-    {
-      cacheTime: 0,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
-    }
+    isSuccess
+  } = useGET(
+    `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`
   );
+
+  useEffect(() => {
+    rollbackPageByRecords(transactionReportsData?.totalRecords);
+  }, [isSuccess])
+  
+  // const {
+  //   isLoading: transactionReportsLoading,
+  //   data: transactionReportsData = {}
+  // } = useQuery(
+  //   [
+  //     `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`,
+  //     query
+  //   ],
+
+  //   {
+  //     cacheTime: 0,
+  //     onSuccess: ({ data = {} }) => {
+  //       rollbackPageByRecords(data?.totalRecords);
+  //     }
+  //   }
+  // );
 
   // get transaction data
   const {
@@ -241,7 +261,7 @@ const TransactionReports = () => {
       setIsAccordion1Open(true);
     }
   }, [isTransactionReportEnabled]);
-  
+
   return (
     <>
       <PageTitle
@@ -261,8 +281,8 @@ const TransactionReports = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <TransactionReportFilter
-                    setQuery={setQuery}
-                    isEnabled={setIsTransactionReportEnabled}
+                    setQuery={handleSetQuery}
+                    isEnabled={handleSetIsTransactionReportEnabled}
                   />{' '}
                 </AccordionBody>
               </AccordionItem>
@@ -321,14 +341,14 @@ const TransactionReports = () => {
                   </div>
                   <div className="card">
                     {/* {transactionReportsData?.data ? ( */}
-                      <TransactionReportsTable
-                        data={transactionReportsData?.data}
-                        dataLoading={transactionReportsLoading}
-                        page={page}
-                        setPage={setPage}
-                        size={size}
-                        setSize={setSize}
-                      />
+                    <TransactionReportsTable
+                      data={transactionReportsData?.data}
+                      dataLoading={transactionReportsLoading}
+                      page={page}
+                      setPage={setPage}
+                      size={size}
+                      setSize={setSize}
+                    />
                     {/* ) : (
                       <div className="alert alert-info" role="alert">
                         <p className="m-0 text-success text-center fs-5">
