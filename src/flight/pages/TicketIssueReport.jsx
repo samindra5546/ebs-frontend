@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -22,6 +22,11 @@ const TicketIssueReport = () => {
 
   const title = 'Ticket Issue Report';
   const [apiUrl, setApiUrl] = useState('');
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
@@ -44,6 +49,10 @@ const TicketIssueReport = () => {
       }
     }
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allData?.data?.data]);
 
   const paxLength = allData?.data?.data?.map((data) => data.paxInfoList.length);
 
@@ -182,7 +191,9 @@ const TicketIssueReport = () => {
                       )}
                       {allData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
-                          <tr>
+                          <tr
+                            onClick={() => handleClick(i)}
+                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                             <td rowSpan={paxLength[i] + 1}>
                               {(page - 1) * size + (i + 1)}
                             </td>
@@ -240,7 +251,10 @@ const TicketIssueReport = () => {
                             </td>
                           </tr>
                           {data.paxInfoList.map((pax, index) => (
-                            <tr key={index}>
+                            <tr
+                              key={index}
+                              onClick={() => handleClick(i)}
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                               {index === 0 ? (
                                 <>
                                   <td>{pax.ticketNumber}</td>

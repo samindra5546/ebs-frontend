@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
@@ -99,12 +99,26 @@ const renderColumn = (
   );
 };
 
-const renderTableBody = ({ data = [], columns = [] }) => (
-  <tbody>
-    {data?.map((item, idx) => (
-      <tr key={`table-body-row-${idx}`}>
-        {columns.map((col) => renderColumn(col, idx, item))}
-      </tr>
-    ))}
-  </tbody>
-);
+const renderTableBody = ({ data = [], columns = [] }) => {
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [data]);
+
+  return (
+    <tbody>
+      {data?.map((item, idx) => (
+        <tr
+          key={`table-body-row-${idx}`}
+          onClick={() => handleClick(idx)}
+          className={`${clickedRowIndex === idx ? 'selected-row' : ''} `}>
+          {columns.map((col) => renderColumn(col, idx, item))}
+        </tr>
+      ))}
+    </tbody>
+  );
+};
