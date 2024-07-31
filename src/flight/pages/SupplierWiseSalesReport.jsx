@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -18,6 +18,12 @@ import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
 const SupplierWiseSalesReport = () => {
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
+
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -47,6 +53,10 @@ const SupplierWiseSalesReport = () => {
   } = useMutation((payload) =>
     flightAPI.post('/api/Report/GetSupplierWiseSalesReportN', payload)
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allSuppliersReportsData?.data?.data]);
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, donwloadPayload) => {
@@ -416,7 +426,9 @@ const SupplierWiseSalesReport = () => {
                       {allSuppliersReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold fs-5">
+                            <tr
+                              onClick={() => handleClick(i)}
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold fs-5`}>
                               <td>{data?.supplierName}</td>
                               <td></td>
                               <td></td>
@@ -429,7 +441,9 @@ const SupplierWiseSalesReport = () => {
                             {data?.detailsListByCode.map((details, idx) => (
                               <Fragment key={idx}>
                                 <>
-                                  <tr className="fw-bolder">
+                                  <tr
+                                    onClick={() => handleClick(i)}
+                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bolder`}>
                                     <td></td>
                                     <td>{details.airlinesCode}</td>
                                     <td></td>
@@ -462,7 +476,9 @@ const SupplierWiseSalesReport = () => {
                                   {details?.detailsListByRoute?.map((d, id) => (
                                     <Fragment key={id}>
                                       <>
-                                        <tr>
+                                        <tr
+                                          onClick={() => handleClick(i)}
+                                          className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
                                           <td></td>
                                           <td></td>
                                           <td>{d.route}</td>
