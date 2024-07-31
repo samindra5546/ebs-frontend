@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
@@ -49,13 +49,24 @@ const SimpleTableBuilder = ({
       responsive={responsive}
       className="primary-table-bordered table-bordered table-container">
       <thead className="thead-primary">
-        <tr>{isValidColumns && columns?.map(renderHeader)}</tr>
+        <tr>
+          {isValidColumns &&
+            columns.map((column, idx) => (
+              <MemorizedTableHeader
+                key={`table-header-cell-for-${column.field}`}
+                index={idx}
+                headerName={column.headerName}
+                headerClasses={column.headerClasses}
+                field={column.field}
+              />
+            ))}
+        </tr>
       </thead>
 
       {tableLoading ? (
         <TableLoaderSkeleton rowCount={tableLoadingRows} />
       ) : isValidColumns && isValidData ? (
-        renderTableBody({ data, columns })
+        <MemorizedTableBody columns={columns} data={data} />
       ) : (
         <TableEmptyMessage />
       )}
@@ -63,48 +74,63 @@ const SimpleTableBuilder = ({
   );
 };
 
-export default SimpleTableBuilder;
-
-const renderHeader = (
-  { headerClasses = 'text-capitalize', headerName = '', field = '' },
+const TableHeader = ({
+  headerClasses = 'text-capitalize',
+  headerName = '',
+  field = '',
   index
-) => (
-  <th
-    key={`table-header-cell-for-${field}-${index}`}
-    scope="col"
-    className={`${headerClasses}`}>
-    {headerName || convertToTitleCase(field)}
-  </th>
-);
-
-const renderColumn = (
-  {
-    field = '',
-    bodyClasses = '',
-    renderCell = ({ value = '' }) => <Fragment>{value}</Fragment>
-  },
-  index,
-  item
-) => {
+}) => {
   return (
-    <td
-      key={`table-body-cell-for${field}-${item?.id ?? index}`}
-      className={`${bodyClasses}`}>
-      {renderCell({
-        index,
-        row: item,
-        value: item[field] ?? ''
-      })}
-    </td>
+    <th
+      key={`table-header-cell-for-${field}-${index}`}
+      scope="col"
+      className={headerClasses}>
+      {headerName || convertToTitleCase(field)}
+    </th>
   );
 };
 
-const renderTableBody = ({ data = [], columns = [] }) => (
-  <tbody>
-    {data?.map((item, idx) => (
-      <tr key={`table-body-row-${idx}`}>
-        {columns.map((col) => renderColumn(col, idx, item))}
-      </tr>
-    ))}
-  </tbody>
-);
+const MemorizedTableHeader = memo(TableHeader);
+
+const TableBody = ({ data, columns }) => {
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = useCallback((idx) => {
+    setClickedRowIndex(idx);
+  }, []);
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [data]);
+
+  return (
+    <tbody>
+      {data.map((item, idx) => (
+        <tr
+          key={`table-body-row-${idx}`}
+          onClick={() => handleClick(idx)}
+          className={clickedRowIndex === idx ? 'selected-row' : ''}>
+          {columns.map(
+            ({ field = '', bodyClasses = '', renderCell } = {}, colIndex) => (
+              <td
+                key={`table-body-cell-for-${field}-${colIndex}`}
+                className={bodyClasses ?? ''}>
+                {renderCell
+                  ? renderCell({
+                      index: idx,
+                      row: item,
+                      value: item[field] ?? ''
+                    })
+                  : item[field] ?? ''}
+              </td>
+            )
+          )}
+        </tr>
+      ))}
+    </tbody>
+  );
+};
+
+const MemorizedTableBody = memo(TableBody);
+
+export default memo(SimpleTableBuilder);

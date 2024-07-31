@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -19,6 +19,11 @@ const AirTicketingReport = () => {
 
   const title = 'Air Ticketing Report';
   const [apiUrl, setApiUrl] = useState('');
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
@@ -41,6 +46,10 @@ const AirTicketingReport = () => {
       }
     }
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allData?.data?.data]);
 
   const searchFields = [
     {
@@ -160,7 +169,9 @@ const AirTicketingReport = () => {
                       )}
                       {allData?.data?.data.map((data, i) => (
                         <Fragment key={i}>
-                          <tr>
+                          <tr
+                            onClick={() => handleClick(i)}
+                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                             <td>{(page - 1) * size + (i + 1)}</td>
                             <td>{data?.userCode}</td>
                             <td>{data?.paxName}</td>
