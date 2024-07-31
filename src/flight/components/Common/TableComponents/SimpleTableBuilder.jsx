@@ -96,7 +96,7 @@ const TableBody = ({ data, columns }) => {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
   const handleClick = useCallback((idx) => {
-    setClickedRowIndex(idx);
+    setClickedRowIndex((prev) => (prev === idx ? null : idx));
   }, []);
 
   useEffect(() => {
