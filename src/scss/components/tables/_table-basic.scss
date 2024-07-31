@@ -388,6 +388,10 @@
 
   .selected-row {
     background-color: var(--rgba-primary-1) !important;
+
+    td {
+      border-color: rgba(128, 128, 128, 0.1);
+    }
   }
 }
 
