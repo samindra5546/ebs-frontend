@@ -26,8 +26,8 @@ export const packageBookingFormDefaultValues = {
   tourDescription: '',
   paymentInstruction: null,
   remarks: null,
-  refundPolicyId: null,
-  childPolicies: null,
+  refundPolicyId: '',
+  childPolicies: '',
   otherPolicy: null,
   packageCostPrice: null,
   packagePriceAfterDefaultMarkup: null,
@@ -217,8 +217,14 @@ export function getPackageBookingFormSchema() {
       remarks: yup.string().notRequired(),
 
       // booking policy
-      refundPolicyId: yup.number().notRequired(),
-      childPolicies: yup.number().notRequired(),
+      refundPolicyId: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .notRequired(),
+      childPolicies: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .notRequired(),
       // childPolicies: yup
       //   .array()
       //   .of(
@@ -464,3 +470,4 @@ export function setPackageBookingForm(
   setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
   setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 }
+

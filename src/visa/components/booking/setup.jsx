@@ -409,19 +409,22 @@ const VisaBookingSetup = () => {
       remarks: data?.remarks,
       passportDeliveryMode: data?.passportDeliveryMode,
       courierAddress: data?.courierAddress,
-      totalSupplierCost: data?.totalSupplierCost,
-      totalVisaFeeBooking: data?.totalVisaFeeBooking,
-      totalServiceChargeBooking: data?.totalServiceChargeBooking,
-      convinienceFeeBooking: data?.convinienceFeeBooking,
-      courierFeeBooking: data?.courierFeeBooking,
-      otherFeeBooking: data?.otherFeeBooking,
+
+      totalSupplierCost: data?.totalSupplierCost ?? null,
+      totalVisaFeeBooking: data?.totalVisaFeeBooking ?? null,
+      totalServiceChargeBooking: data?.totalServiceChargeBooking ?? null,
+      convinienceFeeBooking: data?.convinienceFeeBooking ?? null,
+      courierFeeBooking: data?.courierFeeBooking ?? null,
+      otherFeeBooking: data?.otherFeeBooking ?? null,
       totalSellingPriceWithoutDiscBooking:
-        data?.totalSellingPriceWithoutDiscBooking,
-      discountInAmount: data?.discountInAmount,
-      netServiceAmountAfterDiscBooking: data?.netServiceAmountAfterDiscBooking,
-      grossMargin: data?.grossMargin,
+        data?.totalSellingPriceWithoutDiscBooking ?? null,
+      discountInAmount: data?.discountInAmount ?? null,
+      netServiceAmountAfterDiscBooking:
+        data?.netServiceAmountAfterDiscBooking ?? null,
+      grossMargin: data?.grossMargin ?? null,
       totalPaid: data?.totalPaid ?? 0,
-      totalDue: data?.totalDue,
+      totalDue: data?.totalDue ?? null,
+
       visaBookingStatus: data?.visaBookingStatus,
       remarksForStatus: data?.remarksForStatus,
       cancellationDate: data?.cancellationDate,
@@ -960,3 +963,4 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
+

@@ -258,6 +258,12 @@ export const BookingFormBody = ({
         ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
       appendChildAge(ageArray);
+
+      // New requirement: Keep the traveler information panel open when there is traveler data
+      !travelerAddPanelOpenStatus &&
+        Array.isArray(fetchedFormData?.travellerInformation) &&
+        fetchedFormData.travellerInformation.length > 0 &&
+        setTravelerInfoPanelOpenStatus(true);
     }
   }, [
     fetchedFormData?.id,
@@ -291,8 +297,6 @@ export const BookingFormBody = ({
       }
     });
 
-    const childPolicyListProcessed = data?.childPolicies
-
     let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
@@ -315,7 +319,7 @@ export const BookingFormBody = ({
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
-      refundPolicyId: data?.refundPolicyId,
+      refundPolicyId: data?.refundPolicyId === '' ? null : data?.refundPolicyId,
       otherPolicy: data?.otherPolicy,
       noOfTravellers: nonInputVariables?.noOfTravelers,
       travellerInformation: travelerListProcessed,
@@ -341,7 +345,7 @@ export const BookingFormBody = ({
       packageNetPrice: getValues('totalPackageSalesPriceAfterDiscount'),
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
-      childPolicyIds: childPolicyListProcessed,
+      childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
       bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
     };
 
@@ -1243,6 +1247,7 @@ export const BookingFormBody = ({
               className="form-check-input"
               type="checkbox"
               role="switch"
+              checked={travelerInfoPanelOpenStatus}
               onChange={() => setTravelerInfoPanelOpenStatus((prev) => !prev)}
             />
           </div>
@@ -1853,3 +1858,4 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
+

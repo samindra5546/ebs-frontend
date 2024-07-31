@@ -85,7 +85,9 @@ export const CustomTable = ({
       <thead className="thead-primary">
         {tableInstance.getHeaderGroups().map((headerGroup) => (
           <tr key={headerGroup.id}>
-            <th scope="col">SL</th>
+            <th scope="col" className="fw-bolder">
+              SL
+            </th>
             {headerGroup.headers.map((header) => (
               <th colSpan={header.colSpan} className="" key={header.id}>
                 {header.isPlaceholder
@@ -109,7 +111,9 @@ export const CustomTable = ({
       <tbody>
         {tableInstance.getRowModel().rows?.map((row, idx) => (
           <tr key={idx}>
-            <td className="text-center">{(page - 1) * size + (idx + 1)}</td>
+            <td className="text-center fw-bolder">
+              {(page - 1) * size + (idx + 1)}
+            </td>
             {row.getVisibleCells().map((cell, idx) => (
               <td key={idx}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -127,14 +131,16 @@ export const CustomTable = ({
         <div className="card">
           <section className="card-header d-flex justify-content-between gap-2">
             <TableTitle title={title} />
-            {serverPagination && filterProps ? (
+            {serverPagination && filterProps && (
               <TableServerSearch
                 filterProps={filterProps}
                 onSearch={onSearch}
                 isFilterPanelOpen={isFilterPanelOpen}
                 setIsFilterPanelOpen={setIsFilterPanelOpen}
               />
-            ) : (
+            )}
+
+            {!serverPagination && !filterProps && (
               <TableGlobalSearch
                 value={globalFilter}
                 setValue={setGlobalFilter}
@@ -174,13 +180,15 @@ export const CustomTable = ({
 function TableGlobalSearch({ value, setValue }) {
   return (
     <div className="">
-      <input
-        className="form-control"
-        type="text"
-        placeholder="Search"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
+      {
+        <input
+          className="form-control"
+          type="text"
+          placeholder="Search"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      }
     </div>
   );
 }
@@ -268,10 +276,9 @@ function EmptyTable() {
     <div
       className="d-flex justify-content-center align-items-center "
       style={{
-        width: '80vw'
+        width: '75vw'
       }}>
       <div className=" text-primary text-center fs-4">No data available.</div>
     </div>
   );
 }
-

@@ -22,7 +22,7 @@ export const VisaInquirySetup = () => {
   const visaTypeRef = useRef(null);
   const [isCreate, setIsCreate] = useState(true);
   const [isReRequest, setIsReRequest] = useState(false);
-  const [savedInquiryId, setSavedInquiryId] = useState('');
+  const [savedInquiryId, setSavedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [selectedVisaService, setSelectedVisaService] = useState([]);
@@ -160,23 +160,22 @@ export const VisaInquirySetup = () => {
   }
 
   const { data: fetchedMailData, refetch: refetchMailData } = useGetQuery(
-    ['mail_data', savedInquiryId],
+    [`mail_data ${savedInquiryId}`],
     `/email/getEmailData?id=${savedInquiryId}&area=VISA_INQUIRY_SUBMITTED`,
     {
-      enabled: savedInquiryId !== '',
+      enabled: !!savedInquiryId,
       onSuccess: (data) => {
         setMailData(data);
       }
     }
   );
-
   const { mutate: viCreateMutate } = usePostMutation(`/visaInquiries`, {
     onSuccess: (response) => {
       setFormValues(response.data);
       setIsCreate(false);
       setSavedInquiryId(response.data.id);
       refetchInquiryNumbers();
-      refetchMailData();
+      // refetchMailData();
     }
   });
 
@@ -187,6 +186,7 @@ export const VisaInquirySetup = () => {
         setFormValues(response.data);
         setSavedInquiryId(response.data.id);
         refetchInquiryNumbers();
+        refetchMailData();
       }
     }
   );
@@ -321,7 +321,7 @@ export const VisaInquirySetup = () => {
   const clearForm = () => {
     reset();
     clearErrors();
-    setSavedInquiryId('');
+    // setSavedInquiryId('');
 
     setSelectedInquiryNumber([]);
     setSelectedCountry([]);
@@ -707,4 +707,3 @@ export const VisaInquirySetup = () => {
     </>
   );
 };
-

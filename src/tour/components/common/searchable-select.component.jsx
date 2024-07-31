@@ -6,8 +6,8 @@ import { Controller } from 'react-hook-form';
 export const reactSelectStyles = {
   control: (styles) => ({
     ...styles,
-    border: '1px solid #9568ff',
-    '&:hover': { border: '1px solid #9568ff' },
+    border: '1px solid var(--primary)',
+    '&:hover': { border: '1px solid var(--primary)' },
     borderRadius: '0.625rem',
     minHeight: '38px',
     boxSizing: 'content-box'
