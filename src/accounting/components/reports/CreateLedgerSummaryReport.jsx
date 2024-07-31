@@ -26,6 +26,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
     if (!obj) return;
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
+    setValue('chartOfAccountId', obj?.id);
     setValue('accTypeId', obj?.accTypeId);
   };
   // const [isDisable, setIsDisable] = useState(false);
@@ -38,6 +39,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       setValue('accTypeId', filtering?.accTypeId);
       setValue('accountName', filtering?.accountName);
       setValue('accountNumber', filtering?.accountNumber);
+      setValue('chartOfAccountId', filtering?.chartOfAccountId);
       setValue('dateFilter', filtering?.dateFilter);
       setValue('fromDate', filtering?.fromDate);
       setValue('toDate', filtering?.toDate);
@@ -62,6 +64,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       dateFilter: 'vd',
       // accType: '',
       accountNumber: '',
+      chartOfAccountId: '',
       // reportType: 'summary',
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
@@ -266,7 +269,8 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset({
-                    accountNumber: ''
+                    accountNumber: '',
+                    chartOfAccountId: ''
                   });
                 }}>
                 {CLEAR}
