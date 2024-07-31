@@ -23,8 +23,8 @@ export const packageBookingFormDefaultValues = {
   journeyDate: null,
   isHajjUmrah: false,
   tourDescription: '',
-  paymentInstruction: null,
-  remarks: null,
+  paymentInstruction: '',
+  remarks: '',
   refundPolicyId: '',
   childPolicies: '',
   otherPolicy: null,
@@ -376,8 +376,8 @@ export function setTourPackageFormSection(
   setValue('noOfDays', data?.noOfDays);
 
   setValue('tourDescription', data?.tourDescription || '');
-  setValue('paymentInstruction', data?.paymentInstruction || null);
-  setValue('remarks', data?.remarks || null);
+  setValue('paymentInstruction', data?.paymentInstruction || '');
+  setValue('remarks', data?.remarks || '');
 
   const fieldsToReValidate = [
     'tourCode',
