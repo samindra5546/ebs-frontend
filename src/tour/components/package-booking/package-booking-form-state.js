@@ -1,6 +1,7 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import { configs } from '../../tour-configs/config';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -49,6 +50,11 @@ export const packageBookingFormDefaultValues = {
 };
 
 export function getPackageBookingFormSchema() {
+  // const maxNumberOfDigitsRegex = /^\d{0,18}(\.\d{1,2})?$/; // Max 18 digits before the decimal and max 2 digits after the decimal
+  const maxNumberOfDigitsRegex = new RegExp(
+    '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d{1,2})?$'
+  );
+
   const travelerSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
@@ -249,6 +255,12 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .min(0, 'Minimum is 0')
+        .test({
+          name: 'Max digits test',
+          message:
+            'Max 7 digits before the decimal and max 2 digits after the decimal',
+          test: (value) => maxNumberOfDigitsRegex.test(value)
+        })
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
