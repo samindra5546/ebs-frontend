@@ -4,8 +4,8 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 const ACTION_BTN_INIT_DATA = {
   edit: {
     label: 'Edit',
-    iconClass: 'fas fa-pencil-alt',
-    btnClass: 'btn-primary'
+    iconClass: 'fas fa-edit',
+    btnClass: 'btn btn-primary'
   },
   cancel: {
     label: 'Cancel',
