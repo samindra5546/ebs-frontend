@@ -3,10 +3,10 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import copyToClipboard from '../../flight/helpers/copyToClipboard';
 import mutationToaster from '../../flight/helpers/mutationToaster';
 import indigoAPI from '../helpers/IndigoApi';
-import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import FormInputLabel from './../../common/components/FormComponents/FormInputLabel';
 
 function JSONToXMLConversion() {
@@ -27,37 +27,41 @@ function JSONToXMLConversion() {
     Json: ''
   });
 
-  const {
-    mutate: organizationCreateMutation,
-    isLoading: organizationCreateLoading
-  } = useAdminPanelCreate({
-    endpoint: '/api/Organization/Add',
-    onSuccess: () => {
-      reset();
-    }
-  });
-
-  useMutation(
-    (data) => (data) =>
-      mutationToaster(
-        indigoAPI.post('', data, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-      ),
+  const { mutateAsync: JsonToXmlMutationAsync, isLoading } = useMutation(
+    (data) => mutationToaster(indigoAPI.post('/api/Converter/JsonToXML', data)),
     {
-      // onSuccess,
-      // onError,
-      // onSettled
+      onSuccess: (data) => {
+        console.log('success data: ', data);
+      },
+      onError: (error) => {
+        console.log('error-data: ', error);
+      }
     }
   );
 
   function handleFormSubmit(data) {
-    JSON.stringify(data?.Json);
+    const stringifiedXML =
+      '<root type="object">\n\
+     <userId type="number">1</userId>\n\
+     <id type="number">1</id>\n\
+     <title type="string">delectus aut autem</title>\n\
+     <completed type="boolean">false</completed>\n\
+    </root>';
 
-    const payload = data;
-    console.log('payload: ', payload);
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(stringifiedXML, 'text/xml');
+
+    console.log(xmlDoc);
+
+    return;
+    const inputJson = data?.Json;
+
+    if (JSON.parse(inputJson)) {
+      const payload = { Json: JSON.stringify(inputJson) };
+      JsonToXmlMutationAsync(payload);
+    } else {
+      notifyError('invalid json data, please check again.');
+    }
   }
 
   function handleFormReset() {
@@ -83,14 +87,6 @@ function JSONToXMLConversion() {
                       inputName={'Json'}
                       required={true}
                     />
-                    {/* <button
-                      title="Reset Form"
-                      disabled={!isDirty}
-                      className="btn btn-warning shadow btn-xs sharp me-1"
-                      type="reset"
-                      onClick={handleFormReset}>
-                      <i className="fa-solid fa-close"></i>
-                    </button> */}
                   </div>
                   <TextAreaInputController
                     control={control}
@@ -113,7 +109,7 @@ function JSONToXMLConversion() {
                   disabled={!isDirty}
                   className="btn btn-primary"
                   type="submit">
-                  Convert
+                  {isLoading ? 'Converting...' : 'Convert'}
                 </button>
               </div>
 
@@ -129,7 +125,6 @@ function JSONToXMLConversion() {
                       <i className="fa-solid fa-copy"></i>
                     </button>
                   </div>
-                  {/* <TextAreaInputController control={control} rowNumber={7} /> */}
                   <textarea
                     className="form-control"
                     rows={10}

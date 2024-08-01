@@ -7,6 +7,4 @@ const indigoAPI = axios.create({ baseURL: INDIGO_BASE_URL });
 // inject Token Interceptors
 tokenInterceptorInjection(indigoAPI);
 
-// encryptionInterceptorInjection(indigoAPI);
-
 export default indigoAPI;
