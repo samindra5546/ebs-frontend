@@ -144,7 +144,11 @@ const BookingInfoUpdateForm = ({
               .transform((p, o) => (o === '' ? null : p))
               .notRequired(),
             dateOfBirth: validateDate(),
-            passportExpireDate: validateDate()
+            passportExpireDate: validateDate(),
+            passportNumber: yup
+              .string()
+              .min(3, "Passport number can't be less then 3 characters")
+              .max(12, "Passport number can't be more than 12 characters")
           })
         )
         .min(1, 'Atleast one traveller information is required'),
