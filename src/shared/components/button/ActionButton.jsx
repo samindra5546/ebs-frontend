@@ -5,12 +5,12 @@ const ACTION_BTN_INIT_DATA = {
   edit: {
     label: 'Edit',
     iconClass: 'fas fa-edit ',
-    btnClass: 'btn btn-primary light'
+    btnClass: 'btn btn-primary'
   },
   cancel: {
     label: 'Cancel',
     iconClass: 'fa-solid fa-xmark',
-    btnClass: 'btn-danger light'
+    btnClass: 'btn-danger'
   },
   update: {
     label: 'Status Update',
