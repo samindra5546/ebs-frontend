@@ -100,3 +100,11 @@
 .modal-backdrop {
   z-index: 10 !important;
 }
+
+// Visa Inquiry List (Admin)
+.modalData-class {
+  white-space: normal;
+  word-wrap: break-word;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
