@@ -37,10 +37,10 @@ const MenuProvider = ({ children }) => {
     ? Number(selectedRootMenuId)
     : null;
 
-  const { getAuthorizedMenuByPath } = useUserContext();
   const { pathname } = useLocation();
+  const { getAuthorizedMenuByPath } = useUserContext();
+  const authorizedMenu = getAuthorizedMenuByPath(pathname ?? '');
 
-  const authorizedMenu = getAuthorizedMenuByPath(pathname);
   const authorizedMenuModuleId = `${authorizedMenu?.moduleId ?? ''}`;
   const authorizedMenuSubmoduleId = `${authorizedMenu?.submoduleId ?? ''}`;
   const authorizedMenuParentId = `${authorizedMenu?.parentId ?? ''}`;
