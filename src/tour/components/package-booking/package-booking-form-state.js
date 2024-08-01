@@ -120,7 +120,7 @@ export function getPackageBookingFormSchema() {
       mobileNumber: yup
         .string()
         .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
-        .max(15, 'Maximum 15 digits allowed')
+        .max(15, 'Maximum 15 characters')
         .required('Mobile number is required'),
       bookingEmail: yup
         .string()
