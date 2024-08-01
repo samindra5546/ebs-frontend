@@ -22,7 +22,7 @@ import FormLabel from '../../../shared/components/FormLabel';
 
 const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
-  const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
+  const [selectedInquiryNumber, setSelectedInquiryNumber] = useState('');
   const [urlPath, setUrlPath] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');

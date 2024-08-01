@@ -315,7 +315,32 @@ const TourPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="row mb-5">
+              <div className="row mb-4">
+                <div className="col-xl-6">
+                  <div className="form-group mx-3 row">
+                    <div className="col-lg-3 col-sm-6 ">
+                      <FormLabel required title="Date Range"></FormLabel>
+                    </div>
+                    <div className="col-lg-8 mx-lg-3 mt-1">
+                      <CustomCheck
+                        type="radio"
+                        hideLabel
+                        radioGap="4"
+                        name="isBookingDate"
+                        control={control}
+                        isRequired
+                        options={[
+                          { label: 'Booking Date', value: true },
+                          { label: 'Journey Date', value: false }
+                        ]}
+                        isSwitchSingleItem={false}
+                        inlineLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="row mb-3">
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
                     <div className="col-lg-10">
@@ -353,32 +378,6 @@ const TourPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="row mb-1">
-                <div className="col-xl-6">
-                  <div className="form-group mx-3 row">
-                    <div className="col-lg-3 col-sm-6 ">
-                      <FormLabel required title="Date Range"></FormLabel>
-                    </div>
-                    <div className="col-lg-8 mx-lg-3 mt-1">
-                      <CustomCheck
-                        type="radio"
-                        hideLabel
-                        radioGap="4"
-                        name="isBookingDate"
-                        control={control}
-                        isRequired
-                        options={[
-                          { label: 'Booking Date', value: true },
-                          { label: 'Journey Date', value: false }
-                        ]}
-                        isSwitchSingleItem={false}
-                        inlineLabel
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
               <div className="d-flex justify-content-center gap-3 card-body">
                 <button
                   className="btn btn-success"
