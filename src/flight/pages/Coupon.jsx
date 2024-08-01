@@ -179,6 +179,21 @@ const Coupon = () => {
     couponForUpdate
   );
 
+  const defaultValues = {
+    validFrom: null,
+    validTo: null,
+    activationStart: null,
+    activationEnd: null,
+    couponPaymentMethods: [{}],
+    maximumDiscountAmount: null,
+    discountRate: null,
+    flightType: null,
+    defaultPaymentMethodId: null,
+    description: '',
+    code: '',
+    isActive: true
+  };
+
   // coupon submit form
   const {
     handleSubmit,
@@ -190,9 +205,7 @@ const Coupon = () => {
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(couponSchemaWithDate),
-    defaultValues: {
-      couponPaymentMethods: [{}]
-    }
+    defaultValues
   });
 
   // form submit handler
@@ -213,7 +226,7 @@ const Coupon = () => {
       endpoint: '/api/Coupon/Add',
       onSuccess: () => {
         refetch();
-        reset();
+        reset(defaultValues);
       }
     });
 
@@ -250,7 +263,10 @@ const Coupon = () => {
     {
       name: 'discountRate',
       label: 'Discount Rate (%)',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'validTo',
@@ -269,7 +285,10 @@ const Coupon = () => {
     {
       name: 'maximumDiscountAmount',
       label: 'Max Discount Amount',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'activationStart',
@@ -345,21 +364,6 @@ const Coupon = () => {
       }
     }
   ];
-
-  const defaultValues = {
-    validFrom: null,
-    validTo: null,
-    activationStart: null,
-    activationEnd: null,
-    couponPaymentMethods: [{}],
-    maximumDiscountAmount: null,
-    discountRate: null,
-    flightType: null,
-    defaultPaymentMethodId: null,
-    description: '',
-    code: '',
-    isActive: true
-  };
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
@@ -475,7 +479,7 @@ const Coupon = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              reset();
+                              reset(defaultValues);
                               setCouponId(null);
                             }}
                             className="btn btn-danger">
