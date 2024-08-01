@@ -1,6 +1,7 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -58,7 +59,7 @@ export function getPackageBookingFormSchema() {
         .notRequired(),
       emailAddress: yup
         .string()
-        .email('Email is not properly formatted')
+        .email('Not a valid Email Address')
         .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
@@ -446,10 +447,27 @@ export function setPackageBookingForm(
   setValue('childPolicies', data?.childPolicies);
 
   // payment section
-  setValue('packageSalesPriceWeb', data?.packageSalesPriceWeb);
-  setValue('packageCostPrice', data?.packageTotalCostPrice);
-  setValue('currentMarkup', data?.currentMarkup);
-  setValue('totalPackageSalesPrice', data?.packageSalesPrice);
-  setValue('discount', data?.discount);
+  setValue(
+    'perPersonCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
+  );
+  setValue(
+    'packageSalesPriceWeb',
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
+  );
+  setValue(
+    'packageCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.packageTotalCostPrice })
+  );
+  setValue(
+    'currentMarkup',
+    maxTwoDigitsAfterDecimal({ number: data?.currentMarkup })
+  );
+  setValue(
+    'totalPackageSalesPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPrice })
+  );
+  setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
+  setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 }
 

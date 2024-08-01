@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,11 +10,11 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { numberFormat } from '../../../shared/utils/numberFormat';
 import {
   BOOKED_PACKAGES_LIST,
   PACKAGE_BOOKING
 } from '../../constants/constants';
+import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -22,6 +22,7 @@ import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import { handleTotalPackageCostPriceChange } from './bookingPaymentCalculationFunctions';
 import {
   getChildAgesArray,
   getPackageBookingFormSchema,
@@ -34,7 +35,6 @@ import {
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
-import { TourSmallTextDisplay } from './tour-small-text-display.component';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -42,16 +42,10 @@ export const BookingFormBody = ({
   setSelectedPackage,
   fetchedFormData
 }) => {
-  const navigate = useNavigate();
+  const finalPriceWarningMessageRef = useRef(null);
+  const grossMarginWarningMessageRef = useRef(null);
 
-  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
-    perPersonCostPrice: null,
-    defaultMarkup: null,
-    packagePriceAfterDefaultMarkup: null,
-    totalPackageSalesPriceAfterDiscount: null,
-    totalPaid: 0,
-    totalDue: null
-  });
+  const navigate = useNavigate();
 
   const {
     control,
@@ -91,160 +85,23 @@ export const BookingFormBody = ({
   }, [nonInputVariables?.isPackageActivityBased]);
 
   const [
-    packageCostPrice,
-    currentMarkup,
-    totalPackageSalesPrice,
-    discount,
     tourCode,
     inquiryLocation,
-    discountType,
     travelerInformation,
-    defaultMarkupType,
-    currentMarkupType,
     bookingDate,
     journeyDate
   ] = useWatch({
     control,
     name: [
-      'packageCostPrice',
-      'currentMarkup',
-      'totalPackageSalesPrice',
-      'discount',
       'tourCode',
       'inquiryLocation',
-      'discountType',
       'travelerInformation',
-      'defaultMarkupType',
-      'currentMarkupType',
       'bookingDate',
       'journeyDate'
     ]
   });
 
   const [otherPolicy, setOtherPolicy] = useState(null);
-
-  useEffect(() => {
-    const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    const defaultMarkupNumeric = parseFloat(
-      nonInputPaymentValues.defaultMarkup
-    );
-
-    // package price after applying default markup
-    let calculatedPackagePriceAfterDefaultMarkup = 0;
-    if (parseInt(defaultMarkupType) === 1) {
-      calculatedPackagePriceAfterDefaultMarkup =
-        packageCostPriceNumeric + defaultMarkupNumeric;
-    } else if (parseInt(defaultMarkupType) === 2) {
-      calculatedPackagePriceAfterDefaultMarkup =
-        packageCostPriceNumeric +
-        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-    }
-    if (calculatedPackagePriceAfterDefaultMarkup >= 0) {
-      setNonInputPaymentValues((prev) => ({
-        ...prev,
-        packagePriceAfterDefaultMarkup: parseFloat(
-          calculatedPackagePriceAfterDefaultMarkup?.toFixed(2)
-        )
-      }));
-    }
-  }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
-
-  useEffect(() => {
-    // total package sales price
-    let calculatedTotalPackageSalesPrice = 0;
-
-    // if there is currentMarkup, then don't consider default markup for calculation
-    // else keep the calculated package sales price with default markup.
-    const currentMarkupNumeric = parseFloat(currentMarkup);
-    const defaultMarkupNumeric = parseFloat(
-      nonInputPaymentValues.defaultMarkup
-    );
-    const packageCostPriceNumeric = parseFloat(packageCostPrice);
-    if (currentMarkupNumeric >= 0) {
-      if (parseInt(currentMarkupType) === 1) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric + currentMarkupNumeric;
-      } else if (parseInt(currentMarkupType) === 2) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric +
-          packageCostPriceNumeric * (currentMarkupNumeric / 100);
-      }
-    } else {
-      if (parseInt(defaultMarkupType) === 1) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric + defaultMarkupNumeric;
-      } else if (parseInt(defaultMarkupType) === 2) {
-        calculatedTotalPackageSalesPrice =
-          packageCostPriceNumeric +
-          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-      }
-    }
-    if (calculatedTotalPackageSalesPrice >= 0) {
-      setValue(
-        'totalPackageSalesPrice',
-        parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
-        {
-          shouldValidate: true
-        }
-      );
-    } else if (packageCostPriceNumeric >= 0) {
-      setValue(
-        'totalPackageSalesPrice',
-        parseFloat(packageCostPriceNumeric.toFixed(2)),
-        {
-          shouldValidate: true
-        }
-      );
-    }
-  }, [
-    packageCostPrice,
-    currentMarkup,
-    nonInputPaymentValues.defaultMarkup,
-    defaultMarkupType,
-    currentMarkupType
-  ]);
-
-  useEffect(() => {
-    // total package sales price after discount
-    // discountedTotal is totalPackageSalesPriceAfterDiscount
-    const totalPackageSalesPriceNumeric = parseFloat(totalPackageSalesPrice);
-    const discountNumeric = parseFloat(discount);
-    const totalPaidNumeric = parseFloat(nonInputPaymentValues.totalPaid);
-
-    let discountedTotal = totalPackageSalesPriceNumeric;
-    if (discountNumeric >= 0) {
-      if (parseInt(discountType) === 1) {
-        discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-      } else if (parseInt(discountType) === 2) {
-        discountedTotal =
-          totalPackageSalesPriceNumeric -
-          totalPackageSalesPriceNumeric * (discountNumeric / 100);
-      }
-    }
-    if (discountedTotal >= 0 || discountedTotal < 0) {
-      setNonInputPaymentValues((prev) => ({
-        ...prev,
-        totalPackageSalesPriceAfterDiscount: discountedTotal
-      }));
-
-      if (totalPaidNumeric) {
-        setNonInputPaymentValues((prev) => ({
-          ...prev,
-          totalDue: discountedTotal - totalPaidNumeric
-        }));
-      } else {
-        setNonInputPaymentValues((prev) => ({
-          ...prev,
-          totalDue: discountedTotal
-        }));
-      }
-    }
-  }, [
-    totalPackageSalesPrice,
-    discount,
-    nonInputPaymentValues.totalPaid,
-    discountType
-  ]);
 
   const {
     fields: travelers,
@@ -290,6 +147,28 @@ export const BookingFormBody = ({
     }
   );
 
+  const { data: dataGeneralPolicy, isSuccess: isGeneralPolicyFetchSuccess } =
+    useGetQuery(['general_policy'], `/generalPolicies`);
+
+  useEffect(() => {
+    if (dataGeneralPolicy?.defaultMarkup >= 0) {
+      setValue(
+        'defaultMarkup',
+        parseFloat(
+          maxTwoDigitsAfterDecimal({ number: dataGeneralPolicy?.defaultMarkup })
+        )
+      );
+
+      setValue(
+        'defaultMarkupType',
+        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
+          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+          ? 2
+          : 1
+      );
+    }
+  }, [dataGeneralPolicy?.defaultMarkup]);
+
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
@@ -316,17 +195,37 @@ export const BookingFormBody = ({
       }
 
       setPackageBookingForm(fetchedFormData, setValue, locations);
-      setNonInputPaymentValues((prev) => ({
-        ...prev,
-        perPersonCostPrice:
-          fetchedFormData?.perPersonCost &&
-          parseFloat(fetchedFormData?.perPersonCost?.toFixed(2)),
-        totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
-          ? fetchedFormData?.packageNetPrice
-          : null,
-        totalDue: fetchedFormData?.totalDue,
-        totalPaid: parseFloat(fetchedFormData?.totalPaid?.toFixed(2)) || 0
-      }));
+
+      isGeneralPolicyFetchSuccess &&
+        calculatePayment({
+          source: 'api',
+          data: {
+            currentMarkup: fetchedFormData?.currentMarkup,
+            discount: fetchedFormData?.discount,
+            packageCostPrice: fetchedFormData?.packageTotalCostPrice,
+            defaultMarkup: dataGeneralPolicy?.defaultMarkup
+          }
+        });
+
+      // fetchedFormData?.perPersonCost &&
+      //   setValue(
+      //     'perPersonCostPrice',
+      //     fetchedFormData?.perPersonCost?.toFixed(2)
+      //   );
+      // fetchedFormData?.packageNetPrice &&
+      //   setValue(
+      //     'totalPackageSalesPriceAfterDiscount',
+      //     fetchedFormData?.packageNetPrice
+      //   );
+      // setValue('totalDue', fetchedFormData?.totalDue);
+      // // setValue('totalPaid', parseFloat(fetchedFormData?.totalPaid?.toFixed(2)));
+      // setValue(
+      //   'totalPaid',
+      //   numberFormat(fetchedFormData?.totalPaid, {
+      //     method: 'NA'
+      //   })
+      // );
+
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
@@ -366,7 +265,12 @@ export const BookingFormBody = ({
         fetchedFormData.travellerInformation.length > 0 &&
         setTravelerInfoPanelOpenStatus(true);
     }
-  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
+  }, [
+    fetchedFormData?.id,
+    fetchedFormData?.tourInquiryId,
+    locations,
+    isGeneralPolicyFetchSuccess
+  ]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -426,20 +330,21 @@ export const BookingFormBody = ({
       remarks: data?.remarks,
       packageSalesPriceWeb: data?.packageSalesPriceWeb,
       packageTotalCostPrice: data?.packageCostPrice,
-      defaultMarkup: nonInputPaymentValues.defaultMarkup,
+      defaultMarkup: getValues('defaultMarkup'),
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
-      isDiscountInPercentage: parseInt(discountType) !== 1,
+      isDiscountInPercentage: parseInt(getValues('discountType')) !== 1,
       isPackageDefaultMarkupInPercentage:
         fetchedFormData?.isPackageDefaultMarkupInPercentage,
       IsPackageCurrentMarkUpInPercentage:
         fetchedFormData?.isPackageCurrentMarkUpInPercentage,
-      isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
+      // isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
+      isCurrentMarkUpBookingInPercentage:
+        parseInt(getValues('currentMarkupType')) !== 1,
       discount: data?.discount,
-      packageNetPrice:
-        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
-      totalPaid: nonInputPaymentValues.totalPaid,
-      totalDue: nonInputPaymentValues.totalDue,
+      packageNetPrice: getValues('totalPackageSalesPriceAfterDiscount'),
+      totalPaid: getValues('totalPaid'),
+      totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
       bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
     };
@@ -531,11 +436,14 @@ export const BookingFormBody = ({
           delete modifiedData.id;
         }
         setTourPackageFormSection(modifiedData, setValue, locations, trigger);
-        setNonInputPaymentValues((prev) => ({
-          ...prev,
-          perPersonCostPrice:
-            data?.perPersonCost && parseFloat(data?.perPersonCost?.toFixed(2))
-        }));
+
+        data?.perPersonCost &&
+          setValue(
+            'perPersonCostPrice',
+            maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
+            // parseFloat(data?.perPersonCost?.toFixed(2))
+          );
+
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
@@ -697,30 +605,6 @@ export const BookingFormBody = ({
     }
   );
 
-  const { data: dataGeneralPolicy } = useGetQuery(
-    ['general_policy'],
-    `/generalPolicies`
-  );
-
-  useEffect(() => {
-    if (dataGeneralPolicy?.defaultMarkup >= 0) {
-      setNonInputPaymentValues((prev) => ({
-        ...prev,
-        defaultMarkup:
-          dataGeneralPolicy?.defaultMarkup &&
-          parseFloat(dataGeneralPolicy?.defaultMarkup?.toFixed(2))
-      }));
-
-      setValue(
-        'defaultMarkupType',
-        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
-          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
-          ? 2
-          : 1
-      );
-    }
-  }, [dataGeneralPolicy?.defaultMarkup]);
-
   /**
    * Number of travelers
    */
@@ -794,6 +678,50 @@ export const BookingFormBody = ({
     );
   };
 
+  /**
+   * @typedef {Object} PaymentValues
+   * @property {Number} packageCostPrice - Total package cost price
+   * @property {Number} currentMarkup - Current markup
+   * @property {Number} discount - Discount applicable
+   * @property {Number} defaultMarkup - Default markup
+   */
+  /**
+   * @param {Object} params
+   * @param {('input' | 'api')} params.source - the source of the data
+   * @param {PaymentValues} [params.data] - data supplied by the api response
+   */
+  function calculatePayment({ source, data }) {
+    handleTotalPackageCostPriceChange({
+      source,
+      getValues,
+      setValue,
+      ...(source === 'api' ? { data } : {})
+    });
+
+    if (
+      finalPriceWarningMessageRef.current &&
+      getValues('totalPackageSalesPriceAfterDiscount') < 0
+    ) {
+      if (finalPriceWarningMessageRef.current.style.display === 'none') {
+        finalPriceWarningMessageRef.current.style.display = 'block';
+      }
+    } else {
+      if (finalPriceWarningMessageRef.current.style.display === 'block') {
+        finalPriceWarningMessageRef.current.style.display = 'none';
+      }
+    }
+
+    if (grossMarginWarningMessageRef.current && getValues('grossMargin') < 0) {
+      if (grossMarginWarningMessageRef.current.style.display === 'none') {
+        grossMarginWarningMessageRef.current.style.display = 'block';
+      }
+    } else {
+      if (grossMarginWarningMessageRef.current.style.display === 'block') {
+        grossMarginWarningMessageRef.current.style.display = 'none';
+      }
+    }
+  }
+
   useEffect(() => {
     if (bookingDate && journeyDate) {
       trigger('journeyDate');
@@ -826,6 +754,17 @@ export const BookingFormBody = ({
                   register={register}
                   errors={errors}
                 />
+                {/* <div className="col-lg-10">
+                  <CustomInput
+                    name="invoiceAddress"
+                    control={control}
+                    isRequired
+                    label="Invoice Address"
+                    placeholder="Invoice address here"
+                    isMultiline
+                    position="5/7"
+                  />
+                </div> */}
                 <AppInput
                   isRequired
                   name="invoiceAddress"
@@ -833,6 +772,7 @@ export const BookingFormBody = ({
                   placeholder="Invoice address here"
                   register={register}
                   errors={errors}
+                  isMultiline
                 />
               </div>
               <div className="col-xl-6">
@@ -1016,7 +956,7 @@ export const BookingFormBody = ({
                 {nonInputVariables?.isPackageActivityBased ? (
                   <AppInput
                     name="activityDuration"
-                    label="Activity Duration"
+                    label="Activity Duration (In Hours)"
                     placeholder="Enter the activity duration"
                     isRequired
                     register={register}
@@ -1054,6 +994,9 @@ export const BookingFormBody = ({
                       isRequired
                       name="journeyDate"
                       label="Journey Date"
+                      // {...(fetchedFormData?.bookingNumber
+                      //   ? {}
+                      //   : { min: dateFormatter(new Date()) })}
                       hideLabel
                       control={control}
                     />
@@ -1463,14 +1406,14 @@ export const BookingFormBody = ({
             <div className="row">
               <div className="col-md-12 col-lg-10 offset-lg-1 col-xl-9 offset-xl-2 d-flex flex-column align-items-end">
                 <div className="col-12">
-                  <TourSmallTextDisplay
-                    // name="perPersonCostPrice"
+                  <TourSmallInput
+                    name="perPersonCostPrice"
                     label="Package Cost Price (Per Person) :"
-                    value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     currency="BDT"
                     isRequired
-                    // register={register}
-                    // errors={errors}
+                    isDisabled
+                    register={register}
+                    errors={errors}
                   />
 
                   <TourSmallInput
@@ -1486,6 +1429,7 @@ export const BookingFormBody = ({
                   <TourSmallInput
                     name="packageCostPrice"
                     label="Total Package Cost Price :"
+                    onChange={() => calculatePayment({ source: 'input' })}
                     currency="BDT"
                     isRequired
                     register={register}
@@ -1506,15 +1450,12 @@ export const BookingFormBody = ({
                         <input
                           type="text"
                           className="form-control"
-                          value={nonInputPaymentValues.defaultMarkup?.toFixed(
-                            2
-                          )}
                           id="defaultMarkup"
                           {...register('defaultMarkup')}
                           readOnly={true}
                           style={{ textAlign: 'right' }}
                         />
-                        {parseInt(defaultMarkupType) === 1 ? (
+                        {parseInt(getValues('defaultMarkupType')) === 1 ? (
                           <strong className="text-end" style={{ width: '5ch' }}>
                             BDT
                           </strong>
@@ -1527,15 +1468,13 @@ export const BookingFormBody = ({
                     </div>
                   </div>
 
-                  <TourSmallTextDisplay
-                    // name="packagePriceAfterDefaultMarkup"
+                  <TourSmallInput
+                    isDisabled
+                    name="packagePriceAfterDefaultMarkup"
                     label="Total Package Price After Default Markup :"
-                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
-                      2
-                    )}
                     currency="BDT"
-                    // register={register}
-                    // errors={errors}
+                    register={register}
+                    errors={errors}
                   />
 
                   <div className="form-group row mb-2">
@@ -1554,22 +1493,31 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="currentMarkupAmount"
-                                    checked={parseInt(currentMarkupType) === 1}
+                                    checked={
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('currentMarkup');
+                                      calculatePayment({ source: 'input' });
                                     }}
                                     value={1}
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(currentMarkupType) === 1
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(currentMarkupType) === 1
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 1
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1583,22 +1531,31 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="currentMarkupPercentage"
-                                    checked={parseInt(currentMarkupType) === 2}
+                                    checked={
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('currentMarkup');
+                                      calculatePayment({ source: 'input' });
                                     }}
                                     value={2}
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(currentMarkupType) === 2
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(currentMarkupType) === 2
+                                      parseInt(
+                                        getValues('currentMarkupType')
+                                      ) === 2
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1619,10 +1576,13 @@ export const BookingFormBody = ({
                           type="number"
                           className="form-control"
                           id="currentMarkup"
-                          {...register('currentMarkup')}
+                          {...register('currentMarkup', {
+                            onChange: () =>
+                              calculatePayment({ source: 'input' })
+                          })}
                           style={{ textAlign: 'right' }}
                         />
-                        {parseInt(currentMarkupType) === 1 ? (
+                        {parseInt(getValues('currentMarkupType')) === 1 ? (
                           <strong className="text-end" style={{ width: '5ch' }}>
                             BDT
                           </strong>
@@ -1665,22 +1625,25 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="amount"
-                                    checked={parseInt(discountType) === 1}
+                                    checked={
+                                      parseInt(getValues('discountType')) === 1
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('discount');
+                                      calculatePayment({ source: 'input' });
                                     }}
                                     value={1}
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(discountType) === 1
+                                      parseInt(getValues('discountType')) === 1
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(discountType) === 1
+                                      parseInt(getValues('discountType')) === 1
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1694,22 +1657,25 @@ export const BookingFormBody = ({
                                   <input
                                     type="radio"
                                     id="percentage"
-                                    checked={parseInt(discountType) === 2}
+                                    checked={
+                                      parseInt(getValues('discountType')) === 2
+                                    }
                                     {...field}
                                     onChange={(e) => {
                                       field.onChange(e);
                                       trigger('discount');
+                                      calculatePayment({ source: 'input' });
                                     }}
                                     value={2}
                                   />
                                   <label
                                     className={`mb-0 ${
-                                      parseInt(discountType) === 2
+                                      parseInt(getValues('discountType')) === 2
                                         ? 'fw-bold'
                                         : ''
                                     }`}
                                     style={
-                                      parseInt(discountType) === 2
+                                      parseInt(getValues('discountType')) === 2
                                         ? { color: '#000' }
                                         : { color: '#555' }
                                     }
@@ -1730,10 +1696,13 @@ export const BookingFormBody = ({
                           type="number"
                           className="form-control"
                           id="discount"
-                          {...register('discount')}
+                          {...register('discount', {
+                            onChange: () =>
+                              calculatePayment({ source: 'input' })
+                          })}
                           style={{ textAlign: 'right' }}
                         />
-                        {parseInt(discountType) === 1 ? (
+                        {parseInt(getValues('discountType')) === 1 ? (
                           <strong className="text-end" style={{ width: '5ch' }}>
                             BDT
                           </strong>
@@ -1751,98 +1720,69 @@ export const BookingFormBody = ({
                     </div>
                   </div>
 
-                  <TourSmallTextDisplay
-                    // name="totalPackageSalesPriceAfterDiscount"
+                  <TourSmallInput
+                    isDisabled
+                    name="totalPackageSalesPriceAfterDiscount"
                     label="Total Package Sales Price after discount :"
-                    value={numberFormat(
-                      Number(
-                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                      ),
-                      { method: 'NA' }
-                    )}
                     currency="BDT"
-                    // register={register}
-                    // errors={errors}
+                    register={register}
+                    errors={errors}
                   />
 
-                  {nonInputPaymentValues.totalPackageSalesPriceAfterDiscount <
-                    0 && (
-                    <div
-                      style={{
-                        textAlign: 'right',
-                        fontSize: '0.815rem'
-                      }}
-                      className="text-warning mt-3">
-                      <i className="fa-solid fa-circle-info"></i> Total Package
-                      Sales Price after discount is negative
-                    </div>
-                  )}
+                  <div
+                    ref={finalPriceWarningMessageRef}
+                    style={{
+                      textAlign: 'right',
+                      display: 'none',
+                      fontSize: '0.815rem'
+                    }}
+                    className="text-warning mt-3">
+                    <i className="fa-solid fa-circle-info"></i> Total Package
+                    Sales Price after discount is negative
+                  </div>
                 </div>
 
                 <hr className="w-100" />
 
                 <div className="col-12">
-                  <TourSmallTextDisplay
-                    // name="totalPaid"
+                  <TourSmallInput
+                    isDisabled
+                    name="totalPaid"
                     label="Total Paid :"
-                    value={numberFormat(nonInputPaymentValues.totalPaid, {
-                      method: 'NA'
-                    })}
                     currency="BDT"
-                    // register={register}
-                    // errors={errors}
+                    register={register}
+                    errors={errors}
                   />
 
-                  <TourSmallTextDisplay
-                    // name="totalDue"
+                  <TourSmallInput
+                    isDisabled
+                    name="totalDue"
                     label="Total Due :"
-                    value={numberFormat(nonInputPaymentValues.totalDue, {
-                      method: 'NA'
-                    })}
                     currency="BDT"
-                    // register={register}
-                    // errors={errors}
+                    register={register}
+                    errors={errors}
                   />
 
-                  <TourSmallTextDisplay
-                    // name="totalDue"
+                  <TourSmallInput
+                    isDisabled
+                    name="grossMargin"
                     label="Gross Margin :"
-                    value={
-                      isNumber(
-                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                      ) && isNumber(packageCostPrice)
-                        ? numberFormat(
-                            nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
-                              packageCostPrice,
-                            {
-                              method: 'NA'
-                            }
-                          )
-                        : ''
-                    }
                     currency="BDT"
-                    // register={register}
-                    // errors={errors}
+                    register={register}
+                    errors={errors}
                   />
 
-                  {isNumber(
-                    nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                  ) &&
-                    isNumber(packageCostPrice) &&
-                    Number(
-                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount -
-                        packageCostPrice
-                    ) < 0 && (
-                      <div
-                        style={{
-                          textAlign: 'right',
-                          fontSize: '0.815rem'
-                        }}
-                        className="text-warning mt-3">
-                        <i className="fa-solid fa-circle-info"></i> Gross margin
-                        is negative
-                      </div>
-                    )}
+                  <div
+                    ref={grossMarginWarningMessageRef}
+                    style={{
+                      textAlign: 'right',
+                      display: 'none',
+                      fontSize: '0.815rem'
+                    }}
+                    className="text-warning mt-3">
+                    <i className="fa-solid fa-circle-info"></i> Gross margin is
+                    negative
+                  </div>
                 </div>
 
                 <div className="col-12 mt-3">
