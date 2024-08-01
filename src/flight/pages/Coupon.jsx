@@ -10,7 +10,6 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
-import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponTable from '../components/Flight/Coupon/CouponTable';
@@ -23,7 +22,7 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const Coupon = () => {
   // coupon id setup
-  const [couponId, setCouponId] = useState('');
+  const [couponId, setCouponId] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
@@ -56,7 +55,7 @@ const Coupon = () => {
         setFormValues(data);
       },
       onError: (response) => {
-        setCouponId('');
+        setCouponId(null);
         handleOnErrorValidationMessage(response);
       }
     }
@@ -183,7 +182,6 @@ const Coupon = () => {
   // coupon submit form
   const {
     handleSubmit,
-    setValue,
     setFocus,
     control,
     reset,
@@ -225,15 +223,10 @@ const Coupon = () => {
       endpoint: '/api/Coupon/Update',
       onSuccess: () => {
         refetch();
-        reset();
-        setCouponId('');
+        reset(defaultValues);
+        setCouponId(null);
       }
     });
-
-  //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankBinInfo = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForBankBinInfo'
-  ]);
 
   const formInputs = [
     {
@@ -353,28 +346,62 @@ const Coupon = () => {
     }
   ];
 
+  const defaultValues = {
+    validFrom: null,
+    validTo: null,
+    activationStart: null,
+    activationEnd: null,
+    couponPaymentMethods: [{}],
+    maximumDiscountAmount: null,
+    discountRate: null,
+    flightType: null,
+    defaultPaymentMethodId: null,
+    description: '',
+    code: '',
+    isActive: true
+  };
+
+  //.........getting  payment Method card information data.........//
+  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForBankBinInfo'
+  ]);
+
   const setFormValues = (data) => {
-    reset();
+    reset(defaultValues);
 
-    formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+    const payload = {
+      validFrom: data?.validFrom,
+      validTo: data?.validTo,
+      activationStart: data?.activationStart,
+      activationEnd: data?.activationEnd,
+      maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
+      discountRate: data?.discountRate || '',
+      flightType: data?.flightType,
+      defaultPaymentMethodId: data?.defaultPaymentMethodId,
+      description: data?.description,
+      code: data?.code,
+      resourcePath: data?.resourcePath,
+      externalLink: data?.externalLink,
+      isActive: data?.isActive,
+      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
+        return {
+          paymentMethodId: method?.paymentMethodId || '',
+          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
+            return paymentMethodBankInfo.find(
+              (item) => item.id === bin?.bankBinInfoId
+            );
+          })
+        };
+      })
+    };
+
+    reset(payload);
+
+    setFocus('code');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop || 0
     });
-
-    const couponPaymentMethods = data?.couponPaymentMethods?.map((method) => {
-      return {
-        paymentMethodId: method?.paymentMethodId || '',
-        couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-          return paymentMethodBankBinInfo.find(
-            (item) => item.id === bin?.bankBinInfoId
-          );
-        })
-      };
-    });
-
-    setValue('couponPaymentMethods', couponPaymentMethods);
-
-    setFocus(formInputs[0].name);
-    scrollToForm();
   };
 
   return (
@@ -407,7 +434,7 @@ const Coupon = () => {
                         control={control}
                         watch={watch}
                         paymentMethodTypeData={paymentMethodOptions}
-                        paymentMethodBankBinInfo={paymentMethodBankBinInfo}
+                        paymentMethodBankBinInfo={paymentMethodBankInfo}
                       />
                       {!!errors?.couponPaymentMethods?.root && (
                         <p className="text-danger mb-4 mx-2">
@@ -449,7 +476,7 @@ const Coupon = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCouponId('');
+                              setCouponId(null);
                             }}
                             className="btn btn-danger">
                             {couponId ? 'Cancel' : 'Reset'}
