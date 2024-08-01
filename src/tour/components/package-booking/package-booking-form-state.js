@@ -1,6 +1,8 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import { configs } from '../../tour-configs/config';
+import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -23,8 +25,8 @@ export const packageBookingFormDefaultValues = {
   journeyDate: null,
   isHajjUmrah: false,
   tourDescription: '',
-  paymentInstruction: null,
-  remarks: null,
+  paymentInstruction: '',
+  remarks: '',
   refundPolicyId: '',
   childPolicies: '',
   otherPolicy: null,
@@ -49,6 +51,15 @@ export const packageBookingFormDefaultValues = {
 };
 
 export function getPackageBookingFormSchema() {
+  // const maxNumberOfDigitsRegex = /^\d{0,18}(\.\d{1,2})?$/; // Max 18 digits before the decimal and max 2 digits after the decimal
+  // const maxNumberOfDigitsRegex = new RegExp(
+  //   '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d{1,2})?$'
+  // );
+  const maxNumberOfDigitsRegex = new RegExp(
+    '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d*)?$'
+  );
+  const maxNumberOfFractionsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
+
   const travelerSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
@@ -58,7 +69,7 @@ export function getPackageBookingFormSchema() {
         .notRequired(),
       emailAddress: yup
         .string()
-        .email('Email is not properly formatted')
+        .email('Not a valid Email Address')
         .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
@@ -109,6 +120,7 @@ export function getPackageBookingFormSchema() {
       mobileNumber: yup
         .string()
         .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .max(15, 'Maximum 15 characters')
         .required('Mobile number is required'),
       bookingEmail: yup
         .string()
@@ -249,6 +261,16 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .min(0, 'Minimum is 0')
+        .test({
+          name: 'Max digits test',
+          message: 'Must be less than 10000000',
+          test: (value) => maxNumberOfDigitsRegex.test(value)
+        })
+        .test({
+          name: 'Max digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) => maxNumberOfFractionsRegex.test(value)
+        })
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
@@ -376,8 +398,8 @@ export function setTourPackageFormSection(
   setValue('noOfDays', data?.noOfDays);
 
   setValue('tourDescription', data?.tourDescription || '');
-  setValue('paymentInstruction', data?.paymentInstruction || null);
-  setValue('remarks', data?.remarks || null);
+  setValue('paymentInstruction', data?.paymentInstruction || '');
+  setValue('remarks', data?.remarks || '');
 
   const fieldsToReValidate = [
     'tourCode',
@@ -446,10 +468,27 @@ export function setPackageBookingForm(
   setValue('childPolicies', data?.childPolicies);
 
   // payment section
-  setValue('packageSalesPriceWeb', data?.packageSalesPriceWeb);
-  setValue('packageCostPrice', data?.packageTotalCostPrice);
-  setValue('currentMarkup', data?.currentMarkup);
-  setValue('totalPackageSalesPrice', data?.packageSalesPrice);
-  setValue('discount', data?.discount);
+  setValue(
+    'perPersonCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
+  );
+  setValue(
+    'packageSalesPriceWeb',
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
+  );
+  setValue(
+    'packageCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.packageTotalCostPrice })
+  );
+  setValue(
+    'currentMarkup',
+    maxTwoDigitsAfterDecimal({ number: data?.currentMarkup })
+  );
+  setValue(
+    'totalPackageSalesPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPrice })
+  );
+  setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
+  setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 }
 

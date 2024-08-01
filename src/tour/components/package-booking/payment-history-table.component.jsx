@@ -1,6 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { TableCellLargeText } from '../../../shared/components/table/CustomTableActions';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 
 export const PaymentHistoryTable = ({
@@ -49,7 +50,8 @@ export const PaymentHistoryTable = ({
       header: () => <span>Payment Amount</span>
     }),
     columnHelper.accessor('remarks', {
-      header: () => <span>Remarks</span>
+      header: () => <span>Remarks</span>,
+      cell: (row) => <TableCellLargeText cellValue={row.getValue()} />
     }),
     ...(previewMode
       ? []

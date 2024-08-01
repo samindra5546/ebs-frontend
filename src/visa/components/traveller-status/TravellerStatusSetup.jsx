@@ -55,7 +55,7 @@ export const TravellerStatusSetup = () => {
       lineHeight: '1.5',
       color: '#212529',
       backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
+      border: '1px solid var(--primary) !important',
       borderRadius: '0.625rem'
     })
   };
@@ -302,13 +302,13 @@ export const TravellerStatusSetup = () => {
               <AppCardHeader title="Search Info" />
 
               <div className="card-body">
-                <div className="row justify-content-md-center">
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">
+                <div className="row ">
+                  <div className="row col-lg-6 form-group mb-3">
+                    <label className="col-lg-4 col-form-label">
                       Request ID
                       <span className="text-danger">&nbsp;*</span>
                     </label>
-                    <div>
+                    <div className="col-lg-8">
                       <CreatableSelect
                         isClearable={true}
                         menuIsOpen={menuIsOpen}
@@ -333,9 +333,11 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Request Date</label>
-                    <div>
+                  <div className="row col-lg-6 form-group mb-3">
+                    <label className="col-lg-4 col-form-label">
+                      Request Date
+                    </label>
+                    <div className="col-lg-8">
                       <input
                         ref={requestDateRef}
                         disabled
@@ -355,10 +357,12 @@ export const TravellerStatusSetup = () => {
               <AppCardHeader title="Visa Service Info" />
 
               <div className="card-body">
-                <div className="row justify-content-md-center">
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Visa Country</label>
-                    <div>
+                <div className="row ">
+                  <div className="row col-lg-6 form-group mb-5">
+                    <label className="col-lg-4 col-form-label">
+                      Visa Country
+                    </label>
+                    <div className="col-lg-8">
                       <input
                         ref={visaCountryRef}
                         disabled
@@ -369,9 +373,11 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Visa Service</label>
-                    <div>
+                  <div className="row col-lg-6 form-group mb-5">
+                    <label className="col-lg-4 col-form-label">
+                      Visa Service
+                    </label>
+                    <div className="col-lg-8">
                       <input
                         ref={visaServiceRef}
                         disabled
@@ -382,9 +388,9 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Visa Type</label>
-                    <div>
+                  <div className="row col-lg-6 form-group mb-3">
+                    <label className="col-lg-4 col-form-label">Visa Type</label>
+                    <div className="col-lg-8">
                       <input
                         ref={visaTypeRef}
                         disabled
@@ -395,9 +401,9 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Visa Mode</label>
-                    <div>
+                  <div className="row col-6 form-group mb-3">
+                    <label className="col-lg-4 col-form-label">Visa Mode</label>
+                    <div className="col-lg-8">
                       <input
                         ref={visaModeRef}
                         disabled
@@ -417,10 +423,12 @@ export const TravellerStatusSetup = () => {
               <AppCardHeader title="Booking Customer Info" />
 
               <div className="card-body">
-                <div className="row justify-content-md-center">
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Customer Name</label>
-                    <div>
+                <div className="row ">
+                  <div className="row col-6 form-group mb-5">
+                    <label className="col-lg-4 col-form-label">
+                      Customer Name
+                    </label>
+                    <div className="col-lg-8">
                       <input
                         ref={customerNameRef}
                         disabled
@@ -431,9 +439,11 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Phone Number</label>
-                    <div>
+                  <div className="row col-6 form-group mb-5">
+                    <label className="col-lg-4 col-form-label">
+                      Phone Number
+                    </label>
+                    <div className="col-lg-8">
                       <input
                         ref={customerMobileRef}
                         disabled
@@ -444,9 +454,11 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">Email Address</label>
-                    <div>
+                  <div className="row col-6 form-group mb-5">
+                    <label className="col-lg-4 col-form-label">
+                      Email Address
+                    </label>
+                    <div className="col-lg-8">
                       <input
                         ref={customerEmailRef}
                         disabled
@@ -457,12 +469,12 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-6 form-group mb-3">
-                    <label className="col-form-label">
+                  <div className="row col-6 form-group mb-5">
+                    <label className="col-lg-4 col-form-label">
                       Status Update
                       <span className="text-danger">&nbsp;*</span>
                     </label>
-                    <div>
+                    <div className="col-lg-8">
                       <select
                         className="form-select"
                         onChange={(e) => {
@@ -483,30 +495,32 @@ export const TravellerStatusSetup = () => {
                     </div>
                   </div>
 
-                  <div className="col col-12 form-group mb-3 row">
-                    <label className="col-form-label px-0">Remarks</label>
-                    <textarea
-                      ref={customerRemarksRef}
-                      rows="2"
-                      className="form-control"
-                      placeholder="Enter Remarks"
-                      onChange={() =>
-                        setRemarksLengthError(
-                          customerRemarksRef.current.value.length > 300
-                        )
-                      }></textarea>
-                    {remarksLengthError && (
-                      <p className="text-danger mt-2 mb-0 p-0">
-                        Remarks cannot exceed 300 characters
-                      </p>
-                    )}
+                  <div className="row col-lg-6 form-group mb-3">
+                    <label className="col-lg-4 col-form-label ">Remarks</label>
+                    <div className="col-lg-8">
+                      <textarea
+                        ref={customerRemarksRef}
+                        rows="2"
+                        className="form-control"
+                        placeholder="Enter Remarks"
+                        onChange={() =>
+                          setRemarksLengthError(
+                            customerRemarksRef.current.value.length > 300
+                          )
+                        }></textarea>
+                      {remarksLengthError && (
+                        <p className="text-danger mt-2 mb-0 p-0">
+                          Remarks cannot exceed 300 characters
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-1">
             <div className="row">
               <div className="col-lg-12 p-0 text-end">
                 <button
@@ -524,13 +538,10 @@ export const TravellerStatusSetup = () => {
           </div>
         </div>
 
-        <div className="row">
-          <div className="mt-4 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Traveler List
-            </h1>
-          </div>
-          <div className="col-lg-12">
+        <div className="card mt-5">
+          <AppCardHeader title="Traveler List" className="pb-2"/>
+
+          <div className="col-lg-12 card-body pt-3">
             <TravellerStatusTable
               ref={travelerTableRef}
               bookingId={bookingId}
