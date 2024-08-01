@@ -24,7 +24,7 @@ tfoot th {
 /* index.css */
 .custom-tooltip-top {
   position: absolute;
-  background-color: #9568ff;
+  background-color: var(--primary);
   /* Change the background color */
   color: #fff;
   /* Change the text color */
@@ -54,13 +54,13 @@ tfoot th {
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-top: 5px solid #9568ff;
+  border-top: 5px solid var(--primary);
   /* Change 'border-bottom' to 'border-top' */
 }
 
 .custom-tooltip-bottom {
   position: absolute;
-  background-color: #9568ff;
+  background-color: var(--primary);
   color: #fff;
   padding: 5px 10px;
   border-radius: 4px;
@@ -87,7 +87,7 @@ tfoot th {
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-bottom: 5px solid #9568ff; /* Change 'border-top' to 'border-bottom' */
+  border-bottom: 5px solid var(--primary); /* Change 'border-top' to 'border-bottom' */
 }
 
 
