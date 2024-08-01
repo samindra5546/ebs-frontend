@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PackageImageTable from './PackageImageTable';
-import { CustomInput, CustomSelect } from '../../../shared/hook-form-components';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 
 const ItineraryItem = ({
@@ -52,7 +55,7 @@ const ItineraryItem = ({
             <CustomInput
               name={`itineraries.${index}.itineraryTitle`}
               control={control}
-              placeholder="Enter Tour Code"
+              placeholder="Enter itinerary title"
               label="Itinerary Title"
               isRequired
             />
