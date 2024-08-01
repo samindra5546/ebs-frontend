@@ -507,8 +507,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
     let totalCr = 0;
 
     data?.forEach((transaction) => {
-      totalDr += Math.abs(transaction.totalDrAmount);
-      totalCr += Math.abs(transaction.totalCrAmount);
+      totalDr += Math.abs(Number(transaction.totalDrAmount) ?? 0);
+      totalCr += Math.abs(Number(transaction.totalCrAmount) ?? 0);
     });
 
     return {
