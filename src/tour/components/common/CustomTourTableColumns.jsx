@@ -61,6 +61,14 @@ export const PackageListColumns = [
       </div>
     )
   }),
+  columnHelper.accessor('packagePriceAfterDiscount', {
+    header: () => <span>Package Sales Price </span>,
+    cell: (p) => (
+      <span className="d-flex justify-content-center">
+        &#2547; {p.getValue()}
+      </span>
+    )
+  }),
   columnHelper.accessor('tourDirection', {
     header: () => <span>Tour Direction</span>
   }),
@@ -93,4 +101,3 @@ export const PackageListColumns = [
     cell: packageActionColumn
   })
 ];
-

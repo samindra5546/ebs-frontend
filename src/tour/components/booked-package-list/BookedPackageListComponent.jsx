@@ -447,6 +447,7 @@ const BookedPackageListComponent = () => {
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
         if (result.isConfirmed) {
+          console.log({ result });
           const data = {
             id: bookedPackageId,
             cancellationRemarks: result?.value

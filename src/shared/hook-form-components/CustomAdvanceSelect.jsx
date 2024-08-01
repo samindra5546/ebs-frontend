@@ -4,6 +4,7 @@ import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import FormLabel from '../components/FormLabel';
+import { useDebounce } from '../hooks/useDebounce';
 
 /**
  * @typedef {'start' | 'center' | 'end' | 'between' | 'around'} Separator
@@ -125,6 +126,8 @@ const CustomAdvanceSelect = ({
   ...otherProps
 }) => {
   const [localOptions, setLocalOptions] = useState(options);
+  const [searchInput, setSearchInput] = useState('');
+  const debouncedSearchInput = useDebounce(searchInput, 500);
   const positionValue = useMemo(() => {
     const arr = position?.split('/');
     if (arr.length != 2) {
@@ -152,6 +155,13 @@ const CustomAdvanceSelect = ({
     if (!options) return;
     setLocalOptions(options);
   }, [options]);
+
+  useEffect(() => {
+    onSearch(
+      debouncedSearchInput
+      // , { action: 'input-change' }
+    );
+  }, [debouncedSearchInput]);
 
   return (
     <div className={`row justify-content-${separator}`}>
@@ -201,7 +211,7 @@ const CustomAdvanceSelect = ({
                   getOptionLabel={getOptionLabel}
                   getOptionValue={getOptionValue}
                   options={options}
-                  onInputChange={onSearch}
+                  onInputChange={(newValue) => setSearchInput(newValue)}
                   onBlur={onBlur ? onBlur : field.onBlur}
                   className="basic-multi-select"
                   styles={{
@@ -243,6 +253,7 @@ const CustomAdvanceSelect = ({
                       : (newValue) =>
                           handleCreateOption(newValue, field.onChange)
                   }
+                  onInputChange={(newValue) => setSearchInput(newValue)}
                   className="basic-multi-select"
                   styles={{
                     control: (baseStyles, state) => ({

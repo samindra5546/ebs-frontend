@@ -46,7 +46,7 @@ export const VisaInquirySetup = () => {
       lineHeight: '1.5',
       color: '#212529',
       backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
+      border: '1px solid var(--primary) !important',
       borderRadius: '0.625rem'
     })
   };

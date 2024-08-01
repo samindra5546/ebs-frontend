@@ -243,7 +243,7 @@ const InquirySetup = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group mb-3 row">
-                        <div className="col-lg-3">
+                          <div className="col-lg-3">
                             <FormLabel
                               id="inquiry_list"
                               required
@@ -661,6 +661,13 @@ const InquirySetup = () => {
               </div>
             </div>
           </div>
+          {!selectedInquiryId && (
+            <div className="card alert alert-warning" role="alert">
+              <p className="m-0">
+                Provide <strong>Inquiry ID</strong> to get response
+              </p>
+            </div>
+          )}
         </form>
       </Fragment>
 
