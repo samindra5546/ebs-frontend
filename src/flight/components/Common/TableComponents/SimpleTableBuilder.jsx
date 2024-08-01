@@ -108,13 +108,17 @@ const TableBody = ({ data, columns }) => {
       {data.map((item, idx) => (
         <tr
           key={`table-body-row-${idx}`}
-          onClick={() => handleClick(idx)}
           className={clickedRowIndex === idx ? 'selected-row' : ''}>
           {columns.map(
             ({ field = '', bodyClasses = '', renderCell } = {}, colIndex) => (
               <td
                 key={`table-body-cell-for-${field}-${colIndex}`}
-                className={bodyClasses ?? ''}>
+                className={bodyClasses ?? ''}
+                onClick={() => {
+                  if (!bodyClasses?.includes('sticky-col')) {
+                    handleClick(idx);
+                  }
+                }}>
                 {renderCell
                   ? renderCell({
                       index: idx,

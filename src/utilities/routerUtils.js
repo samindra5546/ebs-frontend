@@ -1,12 +1,16 @@
 import { createBrowserRouter } from 'react-router-dom';
+import { ON_PRODUCTION } from '../constants/envVariables';
 
 export const buildBrowserRouter = (appRoutes = []) => {
-  const isValid = validateAppRoutes(appRoutes);
-  if (!isValid) {
-    console.warn(
-      'Validation completed with errors. Check the console for duplicate routes.'
-    );
+  if (!ON_PRODUCTION) {
+    const isValid = validateAppRoutes(appRoutes);
+    if (!isValid) {
+      console.warn(
+        'Validation completed with errors. Check the console for duplicate routes.'
+      );
+    }
   }
+
   return createBrowserRouter(appRoutes);
 };
 

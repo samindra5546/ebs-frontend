@@ -104,7 +104,8 @@ const BookingInfoUpdateForm = ({
             dateOfBirth: validateDate().max(new Date()),
             passportNumber: yup
               .string()
-              .max(20, 'Passport number cannot be more than 20 characters')
+              .min(3, "Passport number can't be less then 3 characters")
+              .max(12, "Passport number can't be more than 12 characters")
           })
         )
         .min(1, 'Atleast one traveller information is required')
