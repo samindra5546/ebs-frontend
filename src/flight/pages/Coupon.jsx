@@ -228,11 +228,6 @@ const Coupon = () => {
       }
     });
 
-  //.........getting  payment Method card information data.........//
-  // const { data: { data: paymentMethodBankBinInfo = [] } = {} } = useQuery([
-  //   '/api/CommonDropdown/DropdownForBankBinInfo'
-  // ]);
-
   const formInputs = [
     {
       name: 'code',
@@ -350,30 +345,6 @@ const Coupon = () => {
       }
     }
   ];
-
-  // const setFormValues = (data) => {
-  //   reset();
-
-  //   formInputs.forEach((el) => {
-  //     setValue(el.name, data[el.name]);
-  //   });
-
-  //   const couponPaymentMethods = data?.couponPaymentMethods?.map((method) => {
-  //     return {
-  //       paymentMethodId: method?.paymentMethodId || '',
-  //       couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-  //         return paymentMethodBankBinInfo.find(
-  //           (item) => item.id === bin?.bankBinInfoId
-  //         );
-  //       })
-  //     };
-  //   });
-
-  //   setValue('couponPaymentMethods', couponPaymentMethods);
-
-  //   setFocus(formInputs[0].name);
-  //   scrollToForm();
-  // };
 
   const defaultValues = {
     validFrom: null,
