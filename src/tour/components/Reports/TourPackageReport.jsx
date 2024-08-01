@@ -12,10 +12,12 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomAdvanceSelect,
+  CustomCheck,
   CustomDatePicker,
   CustomSelect
 } from '../../../shared/hook-form-components';
 import ReportTable from './ReportTable';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -316,32 +318,24 @@ const TourPackageReport = () => {
               <div className="row mb-4">
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <label
-                      htmlFor="inquiry_list"
-                      className="col-lg-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
-                      Date Range
-                      <span className="text-danger ps-1">*</span>
-                    </label>
-                    <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
-                      <p className="d-inline-block mb-0 ">
-                        <input
-                          type="radio"
-                          defaultChecked
-                          value={true}
-                          className="form-check-input me-0"
-                          {...register('isBookingDate')}
-                        />
-                        <span className="px-2">Booking Date</span>
-                      </p>
-                      <p className="d-inline-block mb-0 mx-3">
-                        <input
-                          type="radio"
-                          value={false}
-                          className="form-check-input me-0 "
-                          {...register('isBookingDate')}
-                        />
-                        <span className="px-2">Journey Date</span>
-                      </p>
+                    <div className="col-lg-3 col-sm-6 ">
+                      <FormLabel required title="Date Range"></FormLabel>
+                    </div>
+                    <div className="col-lg-8 mx-lg-3 mt-1">
+                      <CustomCheck
+                        type="radio"
+                        hideLabel
+                        radioGap="4"
+                        name="isBookingDate"
+                        control={control}
+                        isRequired
+                        options={[
+                          { label: 'Booking Date', value: true },
+                          { label: 'Journey Date', value: false }
+                        ]}
+                        isSwitchSingleItem={false}
+                        inlineLabel
+                      />
                     </div>
                   </div>
                 </div>

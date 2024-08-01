@@ -298,4 +298,3 @@ CustomAdvanceSelect.propTypes = {
   position      : PropTypes.string,
   ...PropTypes.any  // Other additional props supported by the Select component
 };
-

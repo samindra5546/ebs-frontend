@@ -6,12 +6,14 @@ export const numberFormat = (value, options = {}) => {
 
   if (opt.method === 'NA') {
     return v?.toLocaleString(opt.format, {
-      minimumFractionDigits: opt.fractionDigits
+      minimumFractionDigits: opt.fractionDigits,
+      maximumFractionDigits: opt?.maxFractionDigits
     });
   }
 
   return Math[opt.method](v)?.toLocaleString(opt.format, {
-    minimumFractionDigits: opt.fractionDigits
+    minimumFractionDigits: opt.fractionDigits,
+    maximumFractionDigits: opt?.maxFractionDigits
   });
 };
 

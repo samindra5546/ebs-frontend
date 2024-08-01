@@ -28,11 +28,8 @@ export const BookingFormHead = ({
     }
   });
 
-  // useEffect(() => {
-  //   if (!bookingId && !selectedPackage?.id) {
-  //     setActiveTab('setup');
-  //   }
-  // }, [bookingId, selectedPackage?.id]);
+  const [inquiryDropdown, setInquiryDropdown] = useState([]);
+  const [bookingDropdown, setBookingDropdown] = useState([]);
 
   const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
   const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
@@ -55,11 +52,18 @@ export const BookingFormHead = ({
     {
       refetchOnMount: true,
       onSuccess: (data) => {
-        setTourInquirySearchTerm(data?.inquiryNumber);
+        // setTourInquirySearchTerm(data?.inquiryNumber);
 
         if (data?.inquiryNumber && data?.tourInquiryId) {
+          setInquiryDropdown([
+            {
+              label: data?.inquiryNumber,
+              value: data?.tourInquiryId
+            }
+          ]);
           setValue('inquiryId', data?.tourInquiryId);
         }
+
         setFetchedFormData(data);
         setSelectedPackage({
           id: data?.tourPackageId,
@@ -83,15 +87,28 @@ export const BookingFormHead = ({
     {
       refetchOnMount: true,
       onSuccess: (data) => {
-        setTourInquirySearchTerm(data?.inquiryNumber);
-        setTourBookingSearchTerm(data?.bookingNumber);
+        // setTourInquirySearchTerm(data?.inquiryNumber);
+        // setTourBookingSearchTerm(data?.bookingNumber);
 
         if (data?.bookingNumber && data?.id) {
+          setBookingDropdown([
+            {
+              label: data?.bookingNumber,
+              value: data?.id
+            }
+          ]);
           setValue('bookingId', data?.id);
         }
         if (data?.inquiryNumber && data?.tourInquiryId) {
+          setInquiryDropdown([
+            {
+              label: data?.inquiryNumber,
+              value: data?.tourInquiryId
+            }
+          ]);
           setValue('inquiryId', data?.tourInquiryId);
         }
+
         setFetchedFormData(data);
         setSelectedPackage({
           id: data?.tourPackageId,
@@ -111,49 +128,67 @@ export const BookingFormHead = ({
   );
 
   // this uses debounced react-select server-side search
-  const { data: inquiryDropdown } = useGetQuery(
+  const { data: dataInquiryDropdown } = useGetQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
     `/tourInquiryResponses/inquiryNumber/list${
-      debouncedTourInquirySearchTerm &&
-      `?inquiryNumber=${debouncedTourInquirySearchTerm}`
+      debouncedTourInquirySearchTerm
+        ? `?inquiryNumber=${debouncedTourInquirySearchTerm}`
+        : ''
     }`,
     {
-      select: (data) => {
-        const dropdownData = data?.map((tourInquiry) => ({
-          label: tourInquiry?.displayName || tourInquiry?.name,
-          value: tourInquiry?.id
-        }));
-
-        // any inquiry associated with booking is not available in the dropdownData list
-        // so we have to append it to the dropdown list in this case
-        if (bookingData?.inquiryNumber && bookingData?.tourInquiryId) {
-          dropdownData.push({
-            label: bookingData?.inquiryNumber,
-            value: bookingData?.tourInquiryId
-          });
-        }
-
-        return dropdownData;
+      onSuccess: (result) => {
+        setInquiryDropdown(
+          result?.map((tourInquiry) => ({
+            label: tourInquiry?.displayName || tourInquiry?.name,
+            value: tourInquiry?.id
+          }))
+        );
       }
+      // select: (data) => {
+      //   const dropdownData = data?.map((tourInquiry) => ({
+      //     label: tourInquiry?.displayName || tourInquiry?.name,
+      //     value: tourInquiry?.id
+      //   }));
+
+      //   // // any inquiry associated with booking is not available in the dropdownData list
+      //   // // so we have to append it to the dropdown list in this case
+      //   // if (bookingData?.inquiryNumber && bookingData?.tourInquiryId) {
+      //   //   dropdownData.push({
+      //   //     label: bookingData?.inquiryNumber,
+      //   //     value: bookingData?.tourInquiryId
+      //   //   });
+      //   // }
+
+      //   return dropdownData;
+      // }
     }
   );
 
   // this uses debounced react-select server-side search
-  const { data: bookingDropdown } = useGetQuery(
+  const { data: dataBookingDropdown } = useGetQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
-      debouncedTourBookingSearchTerm &&
-      `?bookingNumber=${debouncedTourBookingSearchTerm}`
+      debouncedTourBookingSearchTerm
+        ? `?bookingNumber=${debouncedTourBookingSearchTerm}`
+        : ''
     }`,
     {
-      select: (data) => {
-        const dropdownData = data?.map((tourBooking) => ({
-          label: tourBooking?.displayName || tourBooking?.name,
-          value: tourBooking?.id
-        }));
-
-        return dropdownData;
+      onSuccess: (result) => {
+        setBookingDropdown(
+          result?.map((tourBooking) => ({
+            label: tourBooking?.displayName || tourBooking?.name,
+            value: tourBooking?.id
+          }))
+        );
       }
+      // select: (data) => {
+      //   const dropdownData = data?.map((tourBooking) => ({
+      //     label: tourBooking?.displayName || tourBooking?.name,
+      //     value: tourBooking?.id
+      //   }));
+
+      //   return dropdownData;
+      // }
     }
   );
 
@@ -231,40 +266,6 @@ export const BookingFormHead = ({
           </div>
         </div>
       </div>
-
-      {/* <div className="d-flex mb-4" style={{ width: 'fit-content' }}>
-        <div
-          role="button"
-          onClick={() => {
-            setActiveTab('setup');
-          }}
-          className={`user-select-none px-3 py-2 border-bottom ${
-            activeTab === 'setup'
-              ? 'fw-bold border-primary border-4'
-              : 'border-light border-2'
-          }`}>
-          Booking
-        </div>
-        <div
-          role="button"
-          onClick={() => {
-            if (bookingId && selectedPackage?.id) {
-              setActiveTab('payment');
-            }
-          }}
-          style={
-            bookingId && selectedPackage?.id ? {} : { cursor: 'not-allowed' }
-          }
-          className={`${
-            bookingId && selectedPackage?.id ? '' : 'text-muted'
-          } user-select-none px-3 py-2 border-bottom border-2 ${
-            activeTab === 'payment'
-              ? 'fw-bold border-primary border-4'
-              : 'border-light border-2'
-          }`}>
-          Payment Request & History
-        </div>
-      </div> */}
     </div>
   );
 };
