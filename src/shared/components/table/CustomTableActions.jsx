@@ -58,7 +58,8 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
     <div
       className="d-flex gap-1 justify-content-center "
       onClick={() => deleteHandler(id)}>
-      <OverlayTrigger
+        
+      {/* <OverlayTrigger
         placement="top"
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
@@ -68,7 +69,13 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
         <button className="btn btn-danger shadow btn-xs sharp">
           <i className="fa fa-trash"></i>
         </button>
-      </OverlayTrigger>
+      </OverlayTrigger> */}
+
+      <ActionButton
+        type="delete"
+        label={'Delete'}
+        onCLick={() => deleteHandler(id)}
+      />
     </div>
   );
 };

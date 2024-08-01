@@ -45,7 +45,7 @@ const StepThree = ({
             configs.MAX_INPUT_TEXT,
             `Maximum character should be ${configs.MAX_INPUT_TEXT}`
           )
-          .required('Itinerary Title required'),
+          .required('Itinerary title required'),
         itineraryElementId: yup
           .number()
           .typeError('Element required')

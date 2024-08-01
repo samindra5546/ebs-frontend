@@ -1,22 +1,25 @@
 import React, { Fragment, useRef, useState } from 'react';
-import Select from 'react-select';
 import * as yup from 'yup';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { VisaSupplierListComponent } from './VisaSupplierListComponent';
+import {
+  CustomAdvanceSelect,
+  CustomInput
+} from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
 
 export const ServiceWiseVisaSupplier = () => {
   const inputFormRef = useRef(null);
-  const typeaheadRef = useRef();
   const [isSaveSuccess, setIsSaveSuccess] = useState(false);
   const [selectedSupplierDropdown, setSelectedSupplierDropdown] = useState([]);
 
   //visa supplier create schema
   const visaSupplierSchema = yup
     .object({
-      supplierId: yup.number().required('Supplier is required'),
+      supplierId: yup.mixed().required('Supplier is required'),
       remarks: yup
         .string()
         .max(250, "Remarks can't be greater than 250 characters")
@@ -36,6 +39,7 @@ export const ServiceWiseVisaSupplier = () => {
     register,
     handleSubmit,
     setValue,
+    control,
     clearErrors,
     reset,
     formState: { errors }
@@ -46,27 +50,11 @@ export const ServiceWiseVisaSupplier = () => {
   const handleReset = () => {
     clearErrors();
     reset();
-    setSelectedSupplierDropdown([]);
     setValue('supplierId', null);
   };
 
   const onSubmit = (data) => {
-    addVisaSupplierMutate(data);
-  };
-
-  const customReactSelectStyles = {
-    control: (defaultStyles) => ({
-      ...defaultStyles,
-      padding: '5px !important',
-      fontSize: '1rem',
-      fontWeight: '400',
-      lineHeight: '1.5',
-      color: '#212529',
-      backgroundColor: '#fff',
-      border: '1px solid #212529 !important',
-      borderRadius: '0.625rem',
-      marginBottom: '10px'
-    })
+    addVisaSupplierMutate({ ...data, supplierId: data?.supplierId?.value });
   };
 
   // get all common supplier list
@@ -101,34 +89,29 @@ export const ServiceWiseVisaSupplier = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group row mb-3">
-                          <label
-                            htmlFor="inquiry_list"
-                            className="col-lg-3 col-form-label">
-                            Supplier Name/Code
-                            <span className="text-danger ps-1">*</span>
-                          </label>
+                          <div className="col-lg-3 col-form-label">
+                            <FormLabel
+                              title="Supplier Name/Code"
+                              required={true}
+                              xl={true}
+                            />
+                          </div>
                           <div className="col-lg-9 mt-2">
-                            <Select
-                              placeholder="Write Supplier Name/Code"
-                              ref={typeaheadRef}
-                              {...register('supplierId')}
-                              value={selectedSupplierDropdown}
+                            <CustomAdvanceSelect
+                              control={control}
+                              name="supplierId"
                               options={
                                 supplierOptionList ? supplierOptionList : []
                               }
+                              hideLabel
                               onChange={(e) => {
-                                setValue('supplierId', e.value, {
+                                setValue('supplierId', e, {
                                   shouldValidate: true
                                 });
-                                setSelectedSupplierDropdown(e);
                               }}
-                              styles={customReactSelectStyles}
+                              isRequired
+                              isLabelCenter
                             />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.supplierId?.message}
-                              </p>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -136,23 +119,18 @@ export const ServiceWiseVisaSupplier = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group row">
-                          <label
-                            htmlFor="inquiry_list"
-                            className="col-lg-3 col-form-label">
-                            Remarks
-                          </label>
+                          <div className="col-lg-3 col-form-label">
+                            <FormLabel title="Remarks" xl={true} />
+                          </div>
                           <div className="col-lg-9 mt-2">
-                            <textarea
+                            <CustomInput
+                              hideLabel
                               placeholder="Write Remarks"
-                              rows={4}
-                              {...register('remarks')}
-                              className="form-control border-dark"
+                              control={control}
+                              name="remarks"
+                              isMultiline
+                              conditions={{ rows: 3 }}
                             />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.remarks?.message}
-                              </p>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -207,4 +185,3 @@ export const ServiceWiseVisaSupplier = () => {
     </>
   );
 };
-
