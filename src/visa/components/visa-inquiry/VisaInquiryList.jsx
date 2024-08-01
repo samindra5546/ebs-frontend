@@ -30,6 +30,7 @@ import PageTitle from './../../../shared/components/Pagetitle';
 import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
+import RemarksModal from './RemarksModal';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -38,6 +39,8 @@ const VisaInquiryList = () => {
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState('');
 
   const columnHelper = createColumnHelper();
 
@@ -371,7 +374,22 @@ const VisaInquiryList = () => {
     }),
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>,
-      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
+      // cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
+      cell: ({ row }) => (
+        <div>
+          {row?.original.remarks.length > 0 && (
+            <i
+              style={{
+                cursor: 'pointer'
+              }}
+              onClick={() => {
+                setShowModal(true);
+                setModalData(row?.original.remarks);
+              }}
+              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+          )}
+        </div>
+      )
     }),
     columnHelper.accessor('visaType', {
       header: () => <span>Service Type</span>,
@@ -481,6 +499,11 @@ const VisaInquiryList = () => {
           serverPagination
         />
       )}
+      <RemarksModal
+        setShowModal={setShowModal}
+        showModal={showModal}
+        modalData={modalData}
+      />
     </Fragment>
   );
 };
