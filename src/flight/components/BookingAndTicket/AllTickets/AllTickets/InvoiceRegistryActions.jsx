@@ -21,7 +21,6 @@ const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const InvoiceRegistryActions = ({
   ticketData = {},
-  ticketDataLoading = false,
   refetchTicketReportInfo = () => {}
 }) => {
   const navigate = useNavigate();
@@ -145,12 +144,16 @@ const InvoiceRegistryActions = ({
     {
       title: 'DOWNLOAD',
       action: () => setETicketDownloadPreview(true),
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      enabled:
+        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        ticketData?.bookingId
     },
     {
       title: 'MAIL',
       action: () => setETicketEmailPreview(true),
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      enabled:
+        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        ticketData?.bookingId
     },
     {
       title: 'APPROVE',
@@ -187,59 +190,57 @@ const InvoiceRegistryActions = ({
 
   return (
     <div>
-      {!ticketDataLoading && ticketData?.bookingId && (
-        <div>
-          {!!activatedTicketActionButtons?.length && (
-            <div className="card py-3">
-              <div className=" d-flex justify-content-evenly gap-2 custom-button">
-                {activatedTicketActionButtons?.map(
-                  ({ title = '', action = console.log }, idx) => {
-                    return (
-                      <button key={idx} className="btn" onClick={action}>
-                        {title} E-TICKET
-                      </button>
-                    );
-                  }
-                )}
-              </div>
-
-              <div className="d-none">{ticketInvoice}</div>
+      <div>
+        {!!activatedTicketActionButtons?.length && (
+          <div className="card py-3">
+            <div className=" d-flex justify-content-evenly gap-2 custom-button">
+              {activatedTicketActionButtons?.map(
+                ({ title = '', action = console.log }, idx) => {
+                  return (
+                    <button key={idx} className="btn" onClick={action}>
+                      {title} E-TICKET
+                    </button>
+                  );
+                }
+              )}
             </div>
-          )}
 
-          {/* Edit Confirm Modal */}
-          {!!eTicketEditModal && (
-            <EditETicket
-              open={!!eTicketEditModal}
-              handleClose={() => setETicketEditModal(false)}
-              bookingId={bookingId}
-            />
-          )}
+            <div className="d-none">{ticketInvoice}</div>
+          </div>
+        )}
 
-          {/* Download Confirm Modal */}
-          {!!eTicketDownloadPreview && (
-            <DownloadETicket
-              open={!!eTicketDownloadPreview}
-              handleClose={() => setETicketDownloadPreview(false)}
-              bookingId={bookingId}
-              ticketInvoice={ticketInvoice}
-              printRef={printRef}
-            />
-          )}
+        {/* Edit Confirm Modal */}
+        {!!eTicketEditModal && (
+          <EditETicket
+            open={!!eTicketEditModal}
+            handleClose={() => setETicketEditModal(false)}
+            bookingId={bookingId}
+          />
+        )}
 
-          {/* Email Confirm Modal */}
-          {!!eTicketEmailPreview && (
-            <SendETicketEmail
-              open={!!eTicketEmailPreview}
-              handleClose={() => setETicketEmailPreview(false)}
-              emailEticketMutationAsync={emailEticketMutationAsync}
-              bookingId={bookingId}
-              ticketInvoice={ticketInvoice}
-              printRef={printRef}
-            />
-          )}
-        </div>
-      )}
+        {/* Download Confirm Modal */}
+        {!!eTicketDownloadPreview && (
+          <DownloadETicket
+            open={!!eTicketDownloadPreview}
+            handleClose={() => setETicketDownloadPreview(false)}
+            bookingId={bookingId}
+            ticketInvoice={ticketInvoice}
+            printRef={printRef}
+          />
+        )}
+
+        {/* Email Confirm Modal */}
+        {!!eTicketEmailPreview && (
+          <SendETicketEmail
+            open={!!eTicketEmailPreview}
+            handleClose={() => setETicketEmailPreview(false)}
+            emailEticketMutationAsync={emailEticketMutationAsync}
+            bookingId={bookingId}
+            ticketInvoice={ticketInvoice}
+            printRef={printRef}
+          />
+        )}
+      </div>
     </div>
   );
 };
