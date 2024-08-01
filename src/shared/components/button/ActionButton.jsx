@@ -35,12 +35,12 @@ const ACTION_BTN_INIT_DATA = {
   delete: {
     label: 'Delete',
     iconClass: 'fa-solid fa-trash',
-    btnClass: 'btn-danger light'
+    btnClass: 'btn-danger'
   },
   decline: {
     label: 'Delete',
     iconClass: 'fa-solid fa-xmark',
-    btnClass: 'btn-danger light'
+    btnClass: 'btn-danger'
   },
   view: {
     label: 'View',
