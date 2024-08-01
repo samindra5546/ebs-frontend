@@ -80,14 +80,16 @@ const locationSetupSchema = yup
     ),
     countryId: yup.string().required('Country is required'),
     cityId: yup.mixed().required('City is required'),
-    locationImage: yup.object().shape({
-      file: yup
-        .mixed()
-        .nullable()
-        .test('isFile', 'Location image must be a file', (value) => {
-          return value === null || value instanceof File;
-        })
-    }),
+    locationImage: yup
+      .object({
+        file: yup
+          .mixed()
+          .required('Location image is required')
+          .test('isFile', 'Location image must be a file', (value) => {
+            return value instanceof File;
+          })
+      })
+      .required('Location image object is required'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
