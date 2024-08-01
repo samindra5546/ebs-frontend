@@ -85,7 +85,7 @@ export const CustomTable = ({
       <thead className="thead-primary">
         {tableInstance.getHeaderGroups().map((headerGroup) => (
           <tr key={headerGroup.id}>
-            <th scope="col" className="fw-bolder">
+            <th scope="col" className="">
               SL
             </th>
             {headerGroup.headers.map((header) => (

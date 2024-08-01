@@ -304,11 +304,11 @@ export const TravellerStatusSetup = () => {
               <div className="card-body">
                 <div className="row ">
                   <div className="row col-lg-6 form-group mb-3">
-                    <label className="col-lg-3 col-form-label">
+                    <label className="col-lg-4 col-form-label">
                       Request ID
                       <span className="text-danger">&nbsp;*</span>
                     </label>
-                    <div className="col-lg-9">
+                    <div className="col-lg-8">
                       <CreatableSelect
                         isClearable={true}
                         menuIsOpen={menuIsOpen}
@@ -334,10 +334,10 @@ export const TravellerStatusSetup = () => {
                   </div>
 
                   <div className="row col-lg-6 form-group mb-3">
-                    <label className="col-lg-3 col-form-label">
+                    <label className="col-lg-4 col-form-label">
                       Request Date
                     </label>
-                    <div className="col-lg-9">
+                    <div className="col-lg-8">
                       <input
                         ref={requestDateRef}
                         disabled
@@ -359,10 +359,10 @@ export const TravellerStatusSetup = () => {
               <div className="card-body">
                 <div className="row ">
                   <div className="row col-lg-6 form-group mb-5">
-                    <label className="col-lg-3 col-form-label">
+                    <label className="col-lg-4 col-form-label">
                       Visa Country
                     </label>
-                    <div className="col-lg-9">
+                    <div className="col-lg-8">
                       <input
                         ref={visaCountryRef}
                         disabled
@@ -374,10 +374,10 @@ export const TravellerStatusSetup = () => {
                   </div>
 
                   <div className="row col-lg-6 form-group mb-5">
-                    <label className="col-lg-3 col-form-label">
+                    <label className="col-lg-4 col-form-label">
                       Visa Service
                     </label>
-                    <div className="col-lg-9">
+                    <div className="col-lg-8">
                       <input
                         ref={visaServiceRef}
                         disabled
@@ -389,8 +389,8 @@ export const TravellerStatusSetup = () => {
                   </div>
 
                   <div className="row col-lg-6 form-group mb-3">
-                    <label className="col-lg-3 col-form-label">Visa Type</label>
-                    <div className="col-lg-9">
+                    <label className="col-lg-4 col-form-label">Visa Type</label>
+                    <div className="col-lg-8">
                       <input
                         ref={visaTypeRef}
                         disabled
@@ -402,8 +402,8 @@ export const TravellerStatusSetup = () => {
                   </div>
 
                   <div className="row col-6 form-group mb-3">
-                    <label className="col-lg-3 col-form-label">Visa Mode</label>
-                    <div className="col-lg-9">
+                    <label className="col-lg-4 col-form-label">Visa Mode</label>
+                    <div className="col-lg-8">
                       <input
                         ref={visaModeRef}
                         disabled
@@ -520,7 +520,7 @@ export const TravellerStatusSetup = () => {
             </div>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-1">
             <div className="row">
               <div className="col-lg-12 p-0 text-end">
                 <button
@@ -538,13 +538,10 @@ export const TravellerStatusSetup = () => {
           </div>
         </div>
 
-        <div className="row">
-          <div className="mt-4 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
-              Traveler List
-            </h1>
-          </div>
-          <div className="col-lg-12">
+        <div className="card mt-5">
+          <AppCardHeader title="Traveler List" className="pb-2"/>
+
+          <div className="col-lg-12 card-body pt-3">
             <TravellerStatusTable
               ref={travelerTableRef}
               bookingId={bookingId}
