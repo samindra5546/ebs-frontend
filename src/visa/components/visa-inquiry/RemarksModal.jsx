@@ -7,7 +7,7 @@ const RemarksModal = ({ showModal, setShowModal, modalData }) => {
       showModal={showModal}
       onClose={() => setShowModal(false)}
       title="Remarks">
-      <div className="border border-2 rounded-3 p-2 modalData-class">
+      <div className="border border-2 rounded-3 p-2 modal-data-class">
         {modalData}
       </div>
     </CustomModal>
