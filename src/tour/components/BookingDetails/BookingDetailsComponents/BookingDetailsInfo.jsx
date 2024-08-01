@@ -5,13 +5,13 @@ const BookingDetailsInfo = ({ title, data = {} }) => {
     <div className="row booking-info justify-content-between px-3">
       <div className="col-6">
         <div className="info-container">
-          <div className="row gap-2 booking-info-row">
-            <div className="col-3 invoice-fw-medium booking-info-col">
+          <div className="row booking-info-row">
+            <div className="col-3 pe-0 invoice-fw-medium booking-info-col">
               <p className="col-3 invoice-fw-medium booking-info-col">
                 Booking ID
               </p>
               <p className="col-3 invoice-fw-medium booking-info-col mt-0">
-                Last Updated
+                Date
               </p>
             </div>
 
@@ -22,8 +22,11 @@ const BookingDetailsInfo = ({ title, data = {} }) => {
           </div>
         </div>
       </div>
-      <div className="col-6 fs-2 text-secondary d-flex justify-content-end align-items-center invoice-fw-medium">
-        {title}
+
+      <div
+        style={{ fontSize: '1.4rem' }}
+        className="col-6 d-flex justify-content-end align-items-end invoice-fw-medium invoice-theme-color">
+        <span className="lh-1">{title}</span>
       </div>
     </div>
   );
