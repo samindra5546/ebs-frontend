@@ -416,6 +416,20 @@ const StepFour = ({
     prevStep();
   };
 
+  const checkRefundPolicy = () => {
+    if (!stepFourDefaultData?.refundPolicyId) return;
+
+    const idx = dataRefundPolicyList?.findIndex(
+      (i) => i?.id === stepFourDefaultData?.refundPolicyId
+    );
+
+    if (idx != -1) {
+      setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId);
+    } else {
+      setValue('refundPolicyId', '');
+    }
+  };
+
   useEffect(() => {
     setCalValue(
       calculate({
@@ -442,9 +456,7 @@ const StepFour = ({
   ]);
 
   useEffect(() => {
-    if (stepFourDefaultData?.refundPolicyId) {
-      setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId);
-    }
+    checkRefundPolicy();
   }, [dataRefundPolicyList]);
 
   return (
