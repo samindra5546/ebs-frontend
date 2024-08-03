@@ -147,8 +147,17 @@ const BookingInfoUpdateForm = ({
             passportExpireDate: validateDate(),
             passportNumber: yup
               .string()
-              .min(3, "Passport number can't be less then 3 characters")
-              .max(12, "Passport number can't be more than 12 characters")
+              .trim()
+              .test(
+                'is-valid-passport-number',
+                'Passport number must be between 3 and 12 characters if provided',
+                function (value) {
+                  if (!value) {
+                    return true;
+                  }
+                  return value.length >= 3 && value.length <= 12;
+                }
+              )
           })
         )
         .min(1, 'Atleast one traveller information is required'),
