@@ -150,7 +150,8 @@ const Notifications = () => {
       renderCell: ({ row }) => {
         const redirectPath = getNotificationActionPath(
           row?.pushNotificationType,
-          row?.bookingId
+          row?.bookingId,
+          row?.bookingCode
         );
 
         if (redirectPath && redirectPath !== '/') {

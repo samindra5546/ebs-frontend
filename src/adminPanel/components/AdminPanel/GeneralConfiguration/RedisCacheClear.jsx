@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 
-const RedisCashClear = () => {
+const RedisCacheClear = () => {
   const { data: { data: allRedisData = [] } = {}, refetch: dataRefetch } =
     useQuery([`/api/GeneralConfiguration/GetRedisKeyList`], {
       cacheTime: 0
@@ -53,7 +53,7 @@ const RedisCashClear = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Redis Cash Clear</h4>
+              <h4 className="card-title">Redis Cache Clear</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -77,6 +77,7 @@ const RedisCashClear = () => {
                                 inputId="val-countryId"
                                 classNamePrefix="select"
                                 placeholder="Select a key"
+                                menuPlacement="top"
                                 noOptionsMessage={() => 'Type to create new'}
                                 options={allRedisData.map((e) => ({
                                   value: e,
@@ -121,4 +122,4 @@ const RedisCashClear = () => {
   );
 };
 
-export default RedisCashClear;
+export default RedisCacheClear;
