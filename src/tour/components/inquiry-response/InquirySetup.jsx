@@ -1,6 +1,6 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import {
@@ -83,6 +83,12 @@ const InquirySetup = () => {
     // defaultValues: initialFormData,
   });
 
+  const inquiryIdWatch = useWatch({
+    control,
+    name: 'inquiry_list' // without supply name will watch the entire form, or ['firstName', 'lastName'] to watch both
+    // defaultValue: "default", // default value before the render
+  });
+
   // get all Inquiry ID's list
   const {
     isLoading: allLocationLoading,
@@ -107,11 +113,6 @@ const InquirySetup = () => {
       }
     }
   );
-
-  // const inquiryOptionList = allInquiryIdList?.map((item) => ({
-  //   label: item?.displayName,
-  //   value: item?.id
-  // }));
 
   const handleInputChange = (inputValue) => {
     setSelectedInquiryNumber(inputValue);
@@ -243,7 +244,7 @@ const InquirySetup = () => {
             <div className="col-lg-12">
               <div className="card card-body">
                 <div className="form-validation">
-                  <div className="form-group  row">
+                  <div className="form-group row">
                     <div className="col-lg-3">
                       <FormLabel
                         id="inquiry_list"
@@ -278,7 +279,7 @@ const InquirySetup = () => {
               </div>
             </div>
           </div>
-          {!selectedInquiryId ? (
+          {!inquiryIdWatch ? (
             <div className="card alert alert-warning" role="alert">
               <p className="m-0">
                 Provide <strong>Inquiry ID</strong> to get response
@@ -582,21 +583,20 @@ const InquirySetup = () => {
                   </div>
                 )}
               </div>
+              <Fragment>
+                <div>
+                  <InquiryHistoryListComponent
+                    dataLoading={inquiryHistoryListLoading}
+                    data={inquiryHistoryListById}
+                    setLatestResponseRow={setLatestResponseRow}
+                    setValue={setValue}
+                    setSelectedInquiryHistory={setSelectedInquiryHistory}
+                  />
+                </div>
+              </Fragment>
             </>
           )}
         </form>
-      </Fragment>
-
-      <Fragment>
-        <div>
-          <InquiryHistoryListComponent
-            dataLoading={inquiryHistoryListLoading}
-            data={inquiryHistoryListById}
-            setLatestResponseRow={setLatestResponseRow}
-            setValue={setValue}
-            setSelectedInquiryHistory={setSelectedInquiryHistory}
-          />
-        </div>
       </Fragment>
     </>
   );
