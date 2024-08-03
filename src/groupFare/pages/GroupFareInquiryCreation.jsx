@@ -91,6 +91,7 @@ const GroupFareInquiryCreation = () => {
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
+        .max(999, 'Number of travellers must not more than 3 digits')
         .required('Number of travellers is required'),
       tripType: yup
         .number('Trip type is required')
