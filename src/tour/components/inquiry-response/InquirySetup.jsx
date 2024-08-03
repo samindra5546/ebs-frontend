@@ -85,8 +85,7 @@ const InquirySetup = () => {
 
   const inquiryIdWatch = useWatch({
     control,
-    name: 'inquiry_list' // without supply name will watch the entire form, or ['firstName', 'lastName'] to watch both
-    // defaultValue: "default", // default value before the render
+    name: 'inquiry_list'
   });
 
   // get all Inquiry ID's list
