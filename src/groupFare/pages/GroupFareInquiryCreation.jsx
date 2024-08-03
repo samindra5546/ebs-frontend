@@ -50,11 +50,12 @@ const GroupFareInquiryCreation = () => {
   const groupFareCreationSchema = yup
     .object()
     .shape({
-      customerName: yup.string().required('Customer name is required'),
-      phone: yup.string().required('Customer phone number is required'),
+      customerName: yup.string().trim().required('Customer name is required'),
+      phone: yup.string().trim().required('Customer phone number is required'),
       email: validateEmail().required('Email is required'),
       originAirportCode: yup
         .string()
+        .trim()
         .required('Origin airport is required')
         .test(
           'notSame',
@@ -65,6 +66,7 @@ const GroupFareInquiryCreation = () => {
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('Destination airport is required')
         .test(
           'notSame',

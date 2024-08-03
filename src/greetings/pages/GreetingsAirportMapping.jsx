@@ -26,7 +26,7 @@ const GreetingsAirportMapping = () => {
   const mappedAirportSchema = yup
     .object()
     .shape({
-      airportCode: yup.string().required('Airport is required'),
+      airportCode: yup.string().trim().required('Airport is required'),
       supplierCost: yup
         .number()
         .typeError('Supplier Cost is required')

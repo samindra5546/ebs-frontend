@@ -26,15 +26,18 @@ const GreetingsInquiryRegistration = () => {
   const inquiryCreationSchema = yup
     .object()
     .shape({
-      customerName: yup.string().required('Customer name is required'),
+      customerName: yup.string().trim().required('Customer name is required'),
       flightNumber: yup
         .string()
         .trim()
         .max(100, 'Maximum length is 100 characters')
         .required('Flight number is required'),
-      phone: yup.string().required('Customer phone number is required'),
+      phone: yup.string().trim().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
-      airportCode: yup.string().required('The field cannot be left blank.'),
+      airportCode: yup
+        .string()
+        .trim()
+        .required('The field cannot be left blank.'),
       flightDate: validateDate().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')

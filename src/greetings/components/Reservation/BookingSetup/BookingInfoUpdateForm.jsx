@@ -46,14 +46,17 @@ const BookingInfoUpdateForm = ({
         .max(999, 'Number of travellers must not more than 3 digits'),
       serviceDescription: yup
         .string()
+        .trim()
         .max(2000, 'Service description cannot be more than 2000 characters')
         .notRequired(),
       termsAndConditions: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       remarks: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       airportCode: yup.string().required('The field cannot be left blank.'),

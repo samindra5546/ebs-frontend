@@ -41,6 +41,7 @@ const PaymentMethodType = () => {
     .shape({
       paymentMethodType: yup
         .string()
+        .trim()
         .required('Payment method type is required')
     })
     .required();
