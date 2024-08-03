@@ -187,7 +187,7 @@ const TopAirlines = () => {
     },
     {
       name: 'image',
-      label: 'Ailines Image',
+      label: 'Airline Image',
       required: true,
       controller: ImageInputController,
       inputProps: {
