@@ -422,54 +422,56 @@ const AirlineWiseSalesReport = () => {
                   {allAirlinesReportsDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
-                    <tbody>
+                    <>
                       {allAirlinesReportsData?.data?.data?.length === 0 && (
                         <TableEmptyMessage />
                       )}
-                      {allAirlinesReportsData?.data?.data?.map((data, i) => (
-                        <Fragment key={i}>
-                          <>
-                            <tr
-                              onClick={() => handleClick(i)}
-                              className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
-                              <td>{data?.airlinesCode}</td>
-                              <td></td>
-                              <td>{formatNum(data?.salesAmount)}</td>
-                              <td>{data?.salesContribution}%</td>
-                              <td>{data?.numberOfTicket}</td>
-                              <td>{data?.sumOfTicketCount}%</td>
-                              <td>{data?.totalSegment}</td>
-                            </tr>
-                            {data?.detailsList.map((details) => (
+                      <tbody>
+                        {allAirlinesReportsData?.data?.data?.map((data, i) => (
+                          <Fragment key={i}>
+                            <>
                               <tr
-                                key={details.route}
                                 onClick={() => handleClick(i)}
-                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
+                                <td>{data?.airlinesCode}</td>
                                 <td></td>
-                                <td>{details.route}</td>
-                                <td>{formatNum(details.salesAmount)}</td>
-                                <td>{details.salesContribution}%</td>
-                                <td>{formatNum(details.numberOfTicket)}</td>
-                                <td>{details.sumOfTicketCount}%</td>
-                                <td>{formatNum(details.totalSegment)}</td>
+                                <td>{formatNum(data?.salesAmount)}</td>
+                                <td>{data?.salesContribution}%</td>
+                                <td>{data?.numberOfTicket}</td>
+                                <td>{data?.sumOfTicketCount}%</td>
+                                <td>{data?.totalSegment}</td>
                               </tr>
-                            ))}
-                          </>
-                        </Fragment>
-                      ))}
-                      {!!allAirlinesReportsData?.data?.data?.length && (
-                        <tr className="fw-bold">
-                          <td colSpan={2} className="text-end">
-                            Grand Total:
-                          </td>
-                          <td>{formatNum(totalSalesAmount)}</td>
-                          <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{formatNum(totalNumberOfTicket)}</td>
-                          <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{formatNum(grandTotalSegment)}</td>
-                        </tr>
-                      )}
-                    </tbody>
+                              {data?.detailsList.map((details) => (
+                                <tr
+                                  key={details.route}
+                                  onClick={() => handleClick(i)}
+                                  className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                  <td></td>
+                                  <td>{details.route}</td>
+                                  <td>{formatNum(details.salesAmount)}</td>
+                                  <td>{details.salesContribution}%</td>
+                                  <td>{formatNum(details.numberOfTicket)}</td>
+                                  <td>{details.sumOfTicketCount}%</td>
+                                  <td>{formatNum(details.totalSegment)}</td>
+                                </tr>
+                              ))}
+                            </>
+                          </Fragment>
+                        ))}
+                        {!!allAirlinesReportsData?.data?.data?.length && (
+                          <tr className="fw-bold">
+                            <td colSpan={2} className="text-end">
+                              Grand Total:
+                            </td>
+                            <td>{formatNum(totalSalesAmount)}</td>
+                            <td>{Math.round(totalSalesContribution)}%</td>
+                            <td>{formatNum(totalNumberOfTicket)}</td>
+                            <td>{Math.round(totalSumOfTicketCount)}%</td>
+                            <td>{formatNum(grandTotalSegment)}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </>
                   )}
                 </Table>
               </div>
