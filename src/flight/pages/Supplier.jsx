@@ -137,6 +137,7 @@ const Supplier = () => {
         ),
       feesValue: yup
         .string()
+        .trim()
         .when('supplierTypeId', (supplierTypeId, schema) =>
           supplierTypeId[0] === aggreator
             ? schema

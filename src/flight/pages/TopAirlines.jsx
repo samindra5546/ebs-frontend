@@ -89,7 +89,7 @@ const TopAirlines = () => {
             })
             .required('Image is required');
         } else {
-          return yup.string().required('Image is required');
+          return yup.string().trim().required('Image is required');
         }
       })
     })
@@ -112,7 +112,7 @@ const TopAirlines = () => {
             })
             .required('Image is required');
         } else {
-          return yup.string().notRequired();
+          return yup.string().trim().notRequired();
         }
       })
     })

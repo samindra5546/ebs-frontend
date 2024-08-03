@@ -92,6 +92,7 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
+        .trim()
         .test('isValue', 'Please type commission value', (value, context) => {
           return !!context.parent.commissionType;
         })
