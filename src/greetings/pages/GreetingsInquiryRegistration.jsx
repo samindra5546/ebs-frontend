@@ -30,7 +30,7 @@ const GreetingsInquiryRegistration = () => {
       flightNumber: yup
         .string()
         .trim()
-        .max(100, 'Maximum length is 100 characters')
+        .max(8, "Flight number can't exceed 8 characters")
         .required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
