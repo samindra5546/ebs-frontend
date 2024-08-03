@@ -21,6 +21,7 @@ const airline_schema = yup
   .shape({
     name: yup
       .string()
+      .trim()
       .required('Airline Name is required')
       .max(200, 'Airline Name should not be more than 200 characters')
       .matches(
@@ -29,6 +30,7 @@ const airline_schema = yup
       ),
     code: yup
       .string()
+      .trim()
       .required('Airline Code is required')
       .max(50, 'Airline Code should not be more than 50 characters')
       .matches(
