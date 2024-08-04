@@ -28,10 +28,10 @@ const ImageDropzone = ({
             noClick
             maxFiles={1}
             accept={accept}>
-            {({ getRootProps, getInputProps, open, fileRejections ,}) => (
+            {({ getRootProps, getInputProps, open, fileRejections }) => (
               <div
                 {...getRootProps({
-                  className: 'dropzone col-lg-10',
+                  className: 'dropzone col-lg-11 d-flex',
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
@@ -40,7 +40,7 @@ const ImageDropzone = ({
                 })}>
                 <input {...getInputProps()} />
                 {!value ? (
-                  <div className="dropzone__selector">
+                  <div className="dropzone__selector justify-content-center align-items-center">
                     <p className="text-primary ">
                       Select File from your Local Device
                     </p>

@@ -26,6 +26,7 @@ const Airport = () => {
     .shape({
       name: yup
         .string()
+        .trim()
         .required('Airport Name is required')
         .max(200, 'Airport Name should not be more than 200 characters')
         .matches(
@@ -34,6 +35,7 @@ const Airport = () => {
         ),
       code: yup
         .string()
+        .trim()
         .required('Airport Code is required')
         .max(50, 'Airport Code should not be more than 50 characters')
         .matches(

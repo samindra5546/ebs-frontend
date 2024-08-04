@@ -176,74 +176,78 @@ const RefundReport = () => {
                   {allDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
-                    <tbody>
+                    <>
                       {allData?.data?.data?.length === 0 && (
                         <TableEmptyMessage />
                       )}
-                      {allData?.data?.data?.map((data, i) => (
-                        <Fragment key={i}>
-                          <tr
-                            onClick={() => handleClick(i)}
-                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                            <td>{(page - 1) * size + (i + 1)}</td>
-                            <td>{data?.userCode}</td>
-                            <td>{data?.userName}</td>
-                            <td>{data?.bookingId}</td>
-                            <td>{data?.leadPax}</td>
-                            <td>{data?.paxType}</td>
-                            <td>{data?.ticketNumber}</td>
-                            <td>{dateFormatter(data?.bookingDate)}</td>
-                            <td>{timeFormatter(data?.bookingDate)}</td>
-                            <td>{dateFormatter(data?.issueDate)}</td>
-                            <td>{timeFormatter(data?.issueDate)}</td>
-                            <td className="text-pre">
-                              {commaText(data?.route)}
-                            </td>
-                            <td className="text-pre">
-                              {dateFormatter(data?.departureDate)}
-                            </td>
-                            <td className="text-pre">
-                              {timeFormatter(data?.departureDate)}
-                            </td>
-                            <td className="text-pre">
-                              {dateFormatter(data?.arrivalDate)}
-                            </td>
-                            <td className="text-pre">
-                              {timeFormatter(data?.arrivalDate)}
-                            </td>
-                            <td>{dateFormatter(data?.refundPostingDate)}</td>
-                            <td>{timeFormatter(data?.refundPostingDate)}</td>
-                            <td>{data?.adminUser}</td>
-                            <td>{data?.segment}</td>
-                            <td>{data?.tripType}</td>
-                            <td>{data?.category}</td>
-                            <td>{data?.refundRoute}</td>
-                            <td>{data?.refundSegment}</td>
-                            <td>{data?.airline}</td>
-                            <td>{data?.supplier}</td>
-                            <td>{data?.airLinePNR}</td>
-                            <td>{data?.supplierPNR}</td>
-                            <td>{formatNum(data?.publicBaseFare)}</td>
-                            <td>{formatNum(data?.tax)}</td>
-                            <td>{formatNum(data?.publicGrossFare)}</td>
-                            <td>{formatNum(data?.addOns)}</td>
-                            <td>{formatNum(data?.convenienceCharge)}</td>
-                            <td>{formatNum(data?.dynamicDiscount)}</td>
-                            <td>{formatNum(data?.couponDiscount)}</td>
-                            <td>{formatNum(data?.specialCouponDiscount)}</td>
-                            <td>{formatNum(data?.publicNetFare)}</td>
-                            <td>{formatNum(data?.refundPrice)}</td>
-                            <td>{formatNum(data?.publicRefundPenalty)}</td>
-                            <td>
-                              {formatNum(data?.firstTripServiceChargeforRefund)}
-                            </td>
-                            <td>{formatNum(data?.otherChargesforRefund)}</td>
-                            <td>{formatNum(data?.totalRefundValue)}</td>
-                            <td>{data?.refundType}</td>
-                          </tr>
-                        </Fragment>
-                      ))}
-                    </tbody>
+                      <tbody>
+                        {allData?.data?.data?.map((data, i) => (
+                          <Fragment key={i}>
+                            <tr
+                              onClick={() => handleClick(i)}
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                              <td>{(page - 1) * size + (i + 1)}</td>
+                              <td>{data?.userCode}</td>
+                              <td>{data?.userName}</td>
+                              <td>{data?.bookingId}</td>
+                              <td>{data?.leadPax}</td>
+                              <td>{data?.paxType}</td>
+                              <td>{data?.ticketNumber}</td>
+                              <td>{dateFormatter(data?.bookingDate)}</td>
+                              <td>{timeFormatter(data?.bookingDate)}</td>
+                              <td>{dateFormatter(data?.issueDate)}</td>
+                              <td>{timeFormatter(data?.issueDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {dateFormatter(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {timeFormatter(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {dateFormatter(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {timeFormatter(data?.arrivalDate)}
+                              </td>
+                              <td>{dateFormatter(data?.refundPostingDate)}</td>
+                              <td>{timeFormatter(data?.refundPostingDate)}</td>
+                              <td>{data?.adminUser}</td>
+                              <td>{data?.segment}</td>
+                              <td>{data?.tripType}</td>
+                              <td>{data?.category}</td>
+                              <td>{data?.refundRoute}</td>
+                              <td>{data?.refundSegment}</td>
+                              <td>{data?.airline}</td>
+                              <td>{data?.supplier}</td>
+                              <td>{data?.airLinePNR}</td>
+                              <td>{data?.supplierPNR}</td>
+                              <td>{formatNum(data?.publicBaseFare)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.publicGrossFare)}</td>
+                              <td>{formatNum(data?.addOns)}</td>
+                              <td>{formatNum(data?.convenienceCharge)}</td>
+                              <td>{formatNum(data?.dynamicDiscount)}</td>
+                              <td>{formatNum(data?.couponDiscount)}</td>
+                              <td>{formatNum(data?.specialCouponDiscount)}</td>
+                              <td>{formatNum(data?.publicNetFare)}</td>
+                              <td>{formatNum(data?.refundPrice)}</td>
+                              <td>{formatNum(data?.publicRefundPenalty)}</td>
+                              <td>
+                                {formatNum(
+                                  data?.firstTripServiceChargeforRefund
+                                )}
+                              </td>
+                              <td>{formatNum(data?.otherChargesforRefund)}</td>
+                              <td>{formatNum(data?.totalRefundValue)}</td>
+                              <td>{data?.refundType}</td>
+                            </tr>
+                          </Fragment>
+                        ))}
+                      </tbody>
+                    </>
                   )}
                 </Table>
 

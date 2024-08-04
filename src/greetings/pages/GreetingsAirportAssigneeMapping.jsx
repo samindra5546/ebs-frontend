@@ -23,7 +23,7 @@ export default function GreetingsAirportAssigneeMapping() {
 
   // schema
   const airportAssigneeMapSchema = yup.object().shape({
-    airportCode: yup.string().required('Airport is required'),
+    airportCode: yup.string().trim().required('Airport is required'),
     assigneeId: yup
       .number()
       .transform((value) => (isNaN(value) ? undefined : value))

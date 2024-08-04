@@ -21,7 +21,7 @@ const Notifications = () => {
     data: { data: allPushNotifications = {} } = {}
   } = useQuery(
     [
-      `/api/PushNotification/GetAll?BooklingId=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      `/api/PushNotification/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -150,7 +150,8 @@ const Notifications = () => {
       renderCell: ({ row }) => {
         const redirectPath = getNotificationActionPath(
           row?.pushNotificationType,
-          row?.bookingId
+          row?.bookingId,
+          row?.bookingCode
         );
 
         if (redirectPath && redirectPath !== '/') {

@@ -33,7 +33,7 @@ export const VisaBookingPaymentHistoryTable = ({
             </button>
           )}
           <button
-            className="btn btn-info shadow btn-xs sharp me-1"
+            className="btn btn-info light shadow btn-xs sharp me-1"
             type="button"
             onClick={() => {
               setRowID?.(row.getValue());

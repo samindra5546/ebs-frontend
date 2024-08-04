@@ -11,10 +11,12 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomDatePicker,
-  CustomSelect
+  CustomSelect,
+  CustomCheck
 } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import ReportTable from './ReportTable';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -38,7 +40,7 @@ const VisaPackageReport = () => {
           yup
             .date()
             .required('Select an end date')
-            
+
             .max(new Date(), 'End date cannot be in the future')
             .typeError('Please provide a valid end date'),
         otherwise: () =>
@@ -173,7 +175,6 @@ const VisaPackageReport = () => {
   };
 
   const onSearch = (data) => {
-   
     const reqBody = createRequestBody(data);
 
     getValues('reportType') == '1'
@@ -318,32 +319,25 @@ const VisaPackageReport = () => {
                 <div className="row mb-4">
                   <div className="col-lg-6">
                     <div className="form-group mx-3 row">
-                      <label
-                        htmlFor="inquiry_list"
-                        className="col-lg-4 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
-                        Date Range
-                        <span className="text-danger ps-1">*</span>
-                      </label>
-                      <div className="col-lg-8 d-flex align-items-center ">
-                        <p className="d-flex align-items-center m-0">
-                          <input
-                            type="radio"
-                            defaultChecked
-                            value={true}
-                            className="form-check-input m-0"
-                            {...register('isBookingDate')}
-                          />
-                          <span className="px-2">Booking Date</span>
-                        </p>
-                        <p className="d-flex align-items-center m-0">
-                          <input
-                            type="radio"
-                            value={false}
-                            className="form-check-input m-0 "
-                            {...register('isBookingDate')}
-                          />
-                          <span className="px-2">Estimated Journey Date</span>
-                        </p>
+                      <div className="col-lg-4 col-sm-6 ">
+                        <FormLabel required title="Date Range" />
+                      </div>
+
+                      <div className="col-lg-8 px-1 mt-1">
+                        <CustomCheck
+                          type="radio"
+                          hideLabel
+                          radioGap="4"
+                          name="isBookingDate"
+                          control={control}
+                          isRequired
+                          options={[
+                            { label: 'Booking Date', value: true },
+                            { label: 'Estimated Journey Date', value: false }
+                          ]}
+                          isSwitchSingleItem={false}
+                          inlineLabel
+                        />
                       </div>
                     </div>
                   </div>
@@ -395,4 +389,3 @@ const VisaPackageReport = () => {
 };
 
 export default VisaPackageReport;
-
