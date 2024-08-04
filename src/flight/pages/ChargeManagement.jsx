@@ -28,6 +28,7 @@ const ChargeManagement = () => {
         .required(),
       platformFees: yup
         .string()
+        .trim()
         .test('isValue', 'Value type is not selected', (value, context) => {
           return !!context.parent.platformFeesType;
         })
@@ -60,6 +61,7 @@ const ChargeManagement = () => {
 
       reissuePenalty: yup
         .string()
+        .trim()
         .test(
           '2DigitAndMax16Num',
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
@@ -74,6 +76,7 @@ const ChargeManagement = () => {
 
       reissueServiceCharge: yup
         .string()
+        .trim()
         .test(
           '2DigitAndMax16Num',
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
@@ -88,6 +91,7 @@ const ChargeManagement = () => {
 
       refundPenalty: yup
         .string()
+        .trim()
         .test(
           '2DigitAndMax16Num',
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
@@ -102,6 +106,7 @@ const ChargeManagement = () => {
 
       refundServiceCharge: yup
         .string()
+        .trim()
         .test(
           '2DigitAndMax16Num',
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
@@ -120,6 +125,7 @@ const ChargeManagement = () => {
         .required(),
       aitFees: yup
         .string()
+        .trim()
         .test('isValue', 'Value type is not selected', (value, context) => {
           return !!context.parent.aitFeesType;
         })

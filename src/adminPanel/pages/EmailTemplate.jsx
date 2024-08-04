@@ -1,13 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import RichTextEditor from '../../flight/components/Common/RichTextEditor';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -17,15 +17,10 @@ import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const EmailTemplate = () => {
-  const inputFormRef = useRef(null);
+  const joditEditorRef = useRef(null);
   const [emailId, setEmailId] = useState('');
-
-  // notification area id
-  const [editorData, setEditorData] = useState('');
-  const [mailFormatVal, setMailFormatVal] = useState('');
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('');
 
   // validation schema
   const validationSchema = yup
@@ -39,20 +34,13 @@ const EmailTemplate = () => {
         .string()
         .min(1, 'Receiver is required')
         .required('Receiver area is required'),
-      subject: yup.string().trim().required('Subject is required')
+      subject: yup.string().trim().required('Subject is required'),
+      body: yup.string().trim().required('Body is required')
     })
     .required();
 
   // Module submit form
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    watch
-  } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
     mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
@@ -76,12 +64,11 @@ const EmailTemplate = () => {
   //getting Single Data
   const { refetch: singleDataRefetch } = useQuery(
     [`/api/EmailTemplate/Get/${emailId}`],
-
     {
       enabled: !!emailId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
-        emailUpdateHandler(data);
+        setFormData(data);
       },
       onError: (response) => {
         setEmailId('');
@@ -119,7 +106,6 @@ const EmailTemplate = () => {
     endpoint: '/api/EmailTemplate/Add',
     onSuccess: () => {
       refetch();
-      setEditorData('');
       reset();
     }
   });
@@ -131,8 +117,6 @@ const EmailTemplate = () => {
   } = useAdminPanelUpdate({
     endpoint: '/api/EmailTemplate/Update',
     onSuccess: () => {
-      setEmailTemplateUpdate(null);
-      setEditorData('');
       setEmailId('');
       refetch();
       reset();
@@ -140,14 +124,13 @@ const EmailTemplate = () => {
   });
 
   const formSubmitHandler = (data) => {
+    const payload = { ...data };
+
     if (!emailId) {
-      addEmailTemplateMutation({ ...data, body: editorData });
+      addEmailTemplateMutation(payload);
     } else {
-      updateEmailTemplateMutation({
-        ...emailTemplateUpdate,
-        ...data,
-        body: editorData
-      });
+      payload.id = emailId;
+      updateEmailTemplateMutation(payload);
     }
   };
 
@@ -155,37 +138,10 @@ const EmailTemplate = () => {
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
+    setValue('body', data?.body);
 
     setFocus(formInputs[0].name);
     scrollToForm();
-  };
-
-  const emailUpdateHandler = (data) => {
-    clearErrors();
-    setEmailTemplateUpdate(data);
-    setEditorData(data?.body);
-    setFormData(data);
-    setFocus('notificationAreaId');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop - 100
-    });
-  };
-
-  const handleCopy = async (text) => {
-    try {
-      const textToCopy = text;
-      setMailFormatVal(textToCopy);
-      let insertIndex = editorData.length - 4;
-      let modifiedString =
-        editorData.slice(0, insertIndex) +
-        textToCopy +
-        editorData.slice(insertIndex);
-
-      setEditorData(modifiedString);
-    } catch (error) {
-      console.error('Failed to copy text:', error);
-    }
   };
 
   const formInputs = [
@@ -220,7 +176,6 @@ const EmailTemplate = () => {
 
       <div className="row">
         <div className="col-xl-12">
-          <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
@@ -247,35 +202,82 @@ const EmailTemplate = () => {
                           className="col-xl-3 col-form-label"
                           htmlFor="val-body">
                           Body
-                          {/* <span className="text-danger">&nbsp;*</span> */}
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-xl-9">
-                          <div className="pb-3">
-                            Format:
-                            {notificationOptionData?.length > 0 ? (
-                              notificationOptionData?.map(
-                                ({ name = '', id = '' }) => (
-                                  <span
-                                    key={id}
-                                    className="text-primary m-1 inline-block"
-                                    role="button"
-                                    onClick={() => handleCopy(name)}>
-                                    {name},
-                                  </span>
-                                )
-                              )
-                            ) : (
-                              <span className="text-primary px-2">
-                                No format available!!
-                              </span>
-                            )}
-                          </div>
+                          <Controller
+                            control={control}
+                            name="body"
+                            defaultValue=""
+                            render={({
+                              field: {
+                                value: editorData = '',
+                                onChange: setEditorData
+                              },
+                              fieldState: { error }
+                            }) => {
+                              const handleCopy = (text) => {
+                                try {
+                                  const textToCopy = text;
+                                  let insertIndex = editorData.length - 4;
+                                  let modifiedString =
+                                    editorData.slice(0, insertIndex) +
+                                    textToCopy +
+                                    editorData.slice(insertIndex);
 
-                          <RichTextEditor
-                            mailFormatVal={mailFormatVal}
-                            setMailFormatVal={setMailFormatVal}
-                            editorData={editorData}
-                            setEditorData={setEditorData}
+                                  setEditorData(modifiedString);
+                                } catch (error) {
+                                  console.error('Failed to copy text:', error);
+                                }
+                              };
+
+                              return (
+                                <>
+                                  <div className="pb-3">
+                                    Format:
+                                    {notificationOptionData?.length > 0 ? (
+                                      notificationOptionData?.map(
+                                        ({ name = '', id = '' }) => (
+                                          <span
+                                            key={id}
+                                            className="text-primary m-1 inline-block"
+                                            role="button"
+                                            onClick={() => handleCopy(name)}>
+                                            {name},
+                                          </span>
+                                        )
+                                      )
+                                    ) : (
+                                      <span className="text-primary px-2">
+                                        No format available!!
+                                      </span>
+                                    )}
+                                  </div>
+                                  <JoditEditor
+                                    ref={joditEditorRef}
+                                    config={{
+                                      minHeight: 350,
+                                      uploader: {
+                                        insertImageAsBase64URI: true
+                                      }
+                                    }}
+                                    value={editorData}
+                                    onBlur={(newContent) => {
+                                      if (newContent !== '<p><br></p>') {
+                                        setEditorData(newContent);
+                                      }
+                                    }}
+                                  />
+
+                                  {!!error && (
+                                    <p className="text-danger m-0">
+                                      {error?.message ??
+                                        'This field is required'}
+                                    </p>
+                                  )}
+                                </>
+                              );
+                            }}
                           />
                         </div>
                       </div>
@@ -283,9 +285,7 @@ const EmailTemplate = () => {
                   </div>
                   <SimpleFormActions
                     onFormReset={() => {
-                      setEmailTemplateUpdate({});
                       setEmailId('');
-                      setEditorData('');
                       reset();
                     }}
                     onUpdateReset={() => singleDataRefetch()}
@@ -303,7 +303,7 @@ const EmailTemplate = () => {
         <div className="col-xl-12">
           <div className="card">
             <div className="card-header d-flex flex-wrap justify-content-between gap-2">
-              <h4 className="card-title col-xl-8">Email Template List</h4>
+              <h4 className="card-title">Email Template List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">

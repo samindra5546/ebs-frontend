@@ -30,7 +30,7 @@ const EditETicket = ({
   const passengerInfoValidationScheme = yup.object().shape({
     passengerInfo: yup.array().of(
       yup.object().shape({
-        bookingPassengerId: yup.string().notRequired(),
+        bookingPassengerId: yup.string().trim().notRequired(),
         isLeadPax: yup.boolean().notRequired(),
         email: yup
           .string()

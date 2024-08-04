@@ -50,11 +50,12 @@ const GroupFareInquiryCreation = () => {
   const groupFareCreationSchema = yup
     .object()
     .shape({
-      customerName: yup.string().required('Customer name is required'),
-      phone: yup.string().required('Customer phone number is required'),
+      customerName: yup.string().trim().required('Customer name is required'),
+      phone: yup.string().trim().required('Customer phone number is required'),
       email: validateEmail().required('Email is required'),
       originAirportCode: yup
         .string()
+        .trim()
         .required('Origin airport is required')
         .test(
           'notSame',
@@ -65,6 +66,7 @@ const GroupFareInquiryCreation = () => {
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('Destination airport is required')
         .test(
           'notSame',
@@ -91,6 +93,7 @@ const GroupFareInquiryCreation = () => {
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
+        .max(999, 'Number of travellers must not more than 3 digits')
         .required('Number of travellers is required'),
       tripType: yup
         .number('Trip type is required')

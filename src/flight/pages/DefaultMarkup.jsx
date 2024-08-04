@@ -86,6 +86,7 @@ const DefaultMarkup = () => {
         .required(),
       markupValue: yup
         .string()
+        .trim()
         .test('isValue', 'Please type markup value', (value, context) => {
           return !!context.parent.markupType;
         })
