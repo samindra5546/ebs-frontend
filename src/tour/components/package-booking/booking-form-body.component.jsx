@@ -234,24 +234,6 @@ export const BookingFormBody = ({
         noOfChilds: fetchedFormData?.noOfChilds || 0,
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
-      setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      if (fetchedFormData?.bookingNumber !== null) {
-        setValue(
-          'currentMarkupType',
-          fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
-            fetchedFormData?.isCurrentMarkUpBookingInPercentage === null
-            ? 2
-            : 1
-        );
-      } else if (fetchedFormData?.bookingNumber === null) {
-        setValue(
-          'currentMarkupType',
-          fetchedFormData?.isPackageCurrentMarkUpInPercentage === true ||
-            fetchedFormData?.isPackageCurrentMarkUpInPercentage === null
-            ? 2
-            : 1
-        );
-      }
 
       const ageArray = [];
       for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
@@ -1858,4 +1840,3 @@ function isNumber(value) {
 
   return false; // for all other cases like undefined or null etc.
 }
-
