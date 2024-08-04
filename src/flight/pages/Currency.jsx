@@ -71,15 +71,18 @@ const Currency = () => {
     .shape({
       name: yup
         .string()
+        .trim()
         .required('Name is required')
         .max(200, 'Name should not be more than 200 characters'),
       countryId: yup.string().trim().required('Country is required'),
       code: yup
         .string()
+        .trim()
         .required('Code is required')
         .max(50, 'Code should not be more than 50 characters'),
       symbol: yup
         .string()
+        .trim()
         .required('Symbol is required')
         .max(20, 'Symbol should not be more than 20 characters'),
       isActive: yup.boolean().required('Status is required')

@@ -1,7 +1,7 @@
+import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import JoditEditor from 'jodit-react';
 
 const RichTextEditorController = ({
   control = {},
@@ -42,7 +42,11 @@ const RichTextEditorController = ({
               buttons: editorButtons
             }}
             value={value}
-            onBlur={(newContent) => onChange(newContent)}
+            onBlur={(newContent) => {
+              if (newContent !== '<p><br></p>') {
+                onChange(newContent);
+              }
+            }}
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
           />
           {!hideErrorMessage && !!error && (
@@ -57,4 +61,3 @@ const RichTextEditorController = ({
 };
 
 export default RichTextEditorController;
-

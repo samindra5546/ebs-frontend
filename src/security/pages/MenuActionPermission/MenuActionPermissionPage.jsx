@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -11,26 +12,26 @@ import MenuActionListForm from '../../components/MenuActionPermission/MenuAction
 import useSecurityCreate from './../../hooks/useSecurityCreate';
 
 const MenuActionPermissionPage = () => {
-  const [moduleId, setModuleId] = useState('');
   const [roleId, setRoleId] = useState('');
+  const [moduleId, setModuleId] = useState('');
   const [submoduleId, setSubmoduleId] = useState('');
 
-  const { data: { data: roles = [] } = {} } = useQuery([
+  const { data: { data: roles = [] } = {}, isLoading: roleLoading } = useQuery([
     `/api/Role/DropdownForRoles`
   ]);
 
   //getting modules
-  const { data: { data: modules = [] } = {} } = useQuery([
-    `/api/Module/DropdownForModules`
-  ]);
+  const { data: { data: modules = [] } = {}, isLoading: moduleLoading } =
+    useQuery([`/api/Module/DropdownForModules`]);
 
   //getting Services
-  const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
-    {
-      enabled: !!moduleId
-    }
-  );
+  const { data: { data: submodules = [] } = {}, isLoading: submoduleLoading } =
+    useQuery(
+      [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
+      {
+        enabled: !!moduleId
+      }
+    );
 
   //getting menu list
   const {
@@ -118,85 +119,63 @@ const MenuActionPermissionPage = () => {
           <div className="row">
             <div className="col-xl-3">
               <div className="form-group mb-3 row">
-                <label className="col-form-label" htmlFor="val-roleId">
+                <label className="col-form-label" htmlFor="input-roleId">
                   Role
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
-                  <select
-                    className="form-select"
-                    id="val-roleId"
-                    name="val-roleId"
-                    onChange={(e) => {
-                      setRoleId(e.target.value);
+                  <ReactSelectInput
+                    id="roleId"
+                    options={roles}
+                    isLoading={roleLoading}
+                    value={roleId}
+                    onChange={(value) => {
+                      setRoleId(value);
                     }}
-                    value={roleId}>
-                    <option value={''} hidden>
-                      Please select role
-                    </option>
-                    {roles?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
             </div>
 
             <div className="col-xl-3">
               <div className="form-group mb-3">
-                <label className=" col-form-label" htmlFor="val-moduleId">
-                  Module
+                <label className="col-form-label" htmlFor="input-moduleId">
+                  Module Name
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
-                  <select
-                    className="form-select"
-                    id="val-moduleId"
-                    name="val-moduleId"
-                    disabled={!roleId}
-                    onChange={(e) => {
-                      setModuleId(e.target.value);
+                  <ReactSelectInput
+                    id="moduleId"
+                    options={modules}
+                    readOnly={!roleId}
+                    isLoading={roleId && moduleLoading}
+                    value={moduleId}
+                    onChange={(value) => {
+                      setModuleId(value);
                       setSubmoduleId('');
                     }}
-                    value={moduleId}>
-                    <option value={''} hidden>
-                      Please select module
-                    </option>
-                    {modules?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
             </div>
 
             <div className="col-xl-3">
               <div className="form-group mb-3 ">
-                <label className="col-form-label" htmlFor="val-serviceId">
-                  Submodule
+                <label className="col-form-label" htmlFor="input-subModuleId">
+                  Submodule Name
                   <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
-                  <select
+                  <ReactSelectInput
+                    id="subModuleId"
+                    options={submodules}
+                    readOnly={!moduleId}
+                    isLoading={moduleId && submoduleLoading}
                     value={submoduleId}
-                    className=" form-select"
-                    id="val-serviceId"
-                    name="val-serviceId"
-                    disabled={!moduleId}
-                    onChange={(e) => setSubmoduleId(e.target.value)}>
-                    <option value={''} hidden>
-                      Please select service
-                    </option>
-                    {services?.map(({ name, id }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(value) => {
+                      setSubmoduleId(value);
+                    }}
+                  />
                 </div>
               </div>
             </div>
