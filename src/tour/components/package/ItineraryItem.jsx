@@ -30,7 +30,7 @@ const ItineraryItem = ({
         title={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}>
         <button
           className="btn btn-danger"
-          disabled={fieldsLength === 1}
+          // disabled={fieldsLength === 1}
           onClick={() => remove(index)}>
           <i className="fa fa-trash"></i>
         </button>
