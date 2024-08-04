@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import PaymentExpireTimeLimit from '../components/AdminPanel/GeneralConfiguration/PaymentExpireTimeLimit';
-import RedisCashClear from '../components/AdminPanel/GeneralConfiguration/RedisCashClear';
+import RedisCacheClear from '../components/AdminPanel/GeneralConfiguration/RedisCacheClear';
 
 const GeneralConfiguration = () => {
   return (
@@ -12,7 +12,7 @@ const GeneralConfiguration = () => {
       />
 
       <PaymentExpireTimeLimit />
-      <RedisCashClear />
+      <RedisCacheClear />
     </Fragment>
   );
 };

@@ -86,6 +86,7 @@ const Country = () => {
         ),
       nationality: yup
         .string()
+        .trim()
         .required('Country nationality is required')
         .max(200, 'Country nationality should not be more than 200 characters')
         .matches(
@@ -94,6 +95,7 @@ const Country = () => {
         ),
       shortCode: yup
         .string()
+        .trim()
         .required('Country code is required')
         .max(5, 'Country code should not be more than 5 characters')
         .min(1, 'Country code should not be more than 5 characters')

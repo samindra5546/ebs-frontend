@@ -55,6 +55,7 @@ const ReactSelectInput = ({
       onChange={handleSelectChange}
       value={isMulti ? value : selectedOption}
       components={{ MenuList: VirtualizedReactSelectMenu }}
+      menuPortalTarget={window?.document?.body}
     />
   );
 };

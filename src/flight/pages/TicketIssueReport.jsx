@@ -185,143 +185,151 @@ const TicketIssueReport = () => {
                   {allDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
-                    <tbody>
+                    <>
                       {allData?.data?.data?.length === 0 && (
                         <TableEmptyMessage />
                       )}
-                      {allData?.data?.data?.map((data, i) => (
-                        <Fragment key={i}>
-                          <tr
-                            onClick={() => handleClick(i)}
-                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {(page - 1) * size + (i + 1)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data?.documentId}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data?.documentType}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>{data?.userCode}</td>
-                            <td rowSpan={paxLength[i] + 1}>{data?.userName}</td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data?.userMobile}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data?.userEmail}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data?.bookingId}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {reportDateFormatter(data?.postingDate)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {timeFormatter(data?.postingDate)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>{data?.user}</td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {reportDateFormatter(data?.bookingDate)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {timeFormatter(data?.bookingDate)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {reportDateFormatter(data?.issueDate)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {timeFormatter(data?.issueDate)}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>{data?.tripType}</td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data.supplierName}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data.supplierType}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data.supplierPNR}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data.airlinePNR}
-                            </td>
-                            <td rowSpan={paxLength[i] + 1}>
-                              {data.ticketCount}
-                            </td>
-                          </tr>
-                          {data.paxInfoList.map((pax, index) => (
+                      <tbody>
+                        {allData?.data?.data?.map((data, i) => (
+                          <Fragment key={i}>
                             <tr
-                              key={index}
                               onClick={() => handleClick(i)}
                               className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                              {index === 0 ? (
-                                <>
-                                  <td>{pax.ticketNumber}</td>
-                                  <td>{pax.paxName}</td>
-                                  <td>{pax.paxMobile}</td>
-                                  <td>{pax.paxEmail}</td>
-                                  <td>{pax.paxType}</td>
-                                  <td>{pax.paxPassport}</td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {commaText(data?.routeDetails)}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.category}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.stopsOver}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.segmentCount}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.totalSegment}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {commaDate(data?.departureDate)}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {commaTime(data?.departureDate)}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {commaDate(data?.arrivalDate)}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {commaTime(data?.arrivalDate)}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.carrier}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.cabinClass}
-                                  </td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {data?.rbd}
-                                  </td>
-                                  <td>{pax.ticketStatus}</td>
-                                  <td>{formatNum(pax.subTotalPerTicket)}</td>
-                                  <td rowSpan={paxLength[i] + 1}>
-                                    {formatNum(data.subTotalPNR)}
-                                  </td>
-                                </>
-                              ) : (
-                                <>
-                                  <td>{pax.ticketNumber}</td>
-                                  <td>{pax.paxName}</td>
-                                  <td>{pax.paxMobile}</td>
-                                  <td>{pax.paxEmail}</td>
-                                  <td>{pax.paxType}</td>
-                                  <td>{pax.paxPassport}</td>
-                                  <td>{formatNum(pax.ticketStatus)}</td>
-                                  <td>{formatNum(pax.subTotalPerTicket)}</td>
-                                </>
-                              )}
+                              <td rowSpan={paxLength[i] + 1}>
+                                {(page - 1) * size + (i + 1)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.documentId}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.documentType}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.userCode}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.userName}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.userMobile}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.userEmail}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.bookingId}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {reportDateFormatter(data?.postingDate)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {timeFormatter(data?.postingDate)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>{data?.user}</td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {reportDateFormatter(data?.bookingDate)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {timeFormatter(data?.bookingDate)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {reportDateFormatter(data?.issueDate)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {timeFormatter(data?.issueDate)}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.tripType}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data.supplierName}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data.supplierType}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data.supplierPNR}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data.airlinePNR}
+                              </td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data.ticketCount}
+                              </td>
                             </tr>
-                          ))}
-                        </Fragment>
-                      ))}
-                    </tbody>
+                            {data.paxInfoList.map((pax, index) => (
+                              <tr
+                                key={index}
+                                onClick={() => handleClick(i)}
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                {index === 0 ? (
+                                  <>
+                                    <td>{pax.ticketNumber}</td>
+                                    <td>{pax.paxName}</td>
+                                    <td>{pax.paxMobile}</td>
+                                    <td>{pax.paxEmail}</td>
+                                    <td>{pax.paxType}</td>
+                                    <td>{pax.paxPassport}</td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {commaText(data?.routeDetails)}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.category}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.stopsOver}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.segmentCount}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.totalSegment}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {commaDate(data?.departureDate)}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {commaTime(data?.departureDate)}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {commaDate(data?.arrivalDate)}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {commaTime(data?.arrivalDate)}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.carrier}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.cabinClass}
+                                    </td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {data?.rbd}
+                                    </td>
+                                    <td>{pax.ticketStatus}</td>
+                                    <td>{formatNum(pax.subTotalPerTicket)}</td>
+                                    <td rowSpan={paxLength[i] + 1}>
+                                      {formatNum(data.subTotalPNR)}
+                                    </td>
+                                  </>
+                                ) : (
+                                  <>
+                                    <td>{pax.ticketNumber}</td>
+                                    <td>{pax.paxName}</td>
+                                    <td>{pax.paxMobile}</td>
+                                    <td>{pax.paxEmail}</td>
+                                    <td>{pax.paxType}</td>
+                                    <td>{pax.paxPassport}</td>
+                                    <td>{formatNum(pax.ticketStatus)}</td>
+                                    <td>{formatNum(pax.subTotalPerTicket)}</td>
+                                  </>
+                                )}
+                              </tr>
+                            ))}
+                          </Fragment>
+                        ))}
+                      </tbody>
+                    </>
                   )}
                 </Table>
 

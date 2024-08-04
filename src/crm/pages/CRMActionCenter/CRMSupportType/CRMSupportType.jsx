@@ -24,7 +24,7 @@ const CRMSupportType = () => {
   const supportTypeSchema = yup
     .object()
     .shape({
-      name: yup.string().required('Support Type name is required')
+      name: yup.string().trim().required('Support Type name is required')
     })
     .required();
 

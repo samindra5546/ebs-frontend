@@ -37,6 +37,7 @@ const GroupFareSupplier = () => {
         .transform((p, o) => (o === '' ? null : p)),
       remarks: yup
         .string()
+        .trim()
         .notRequired()
         .max(200, 'Remarks should not exceed 200 characters')
     })
