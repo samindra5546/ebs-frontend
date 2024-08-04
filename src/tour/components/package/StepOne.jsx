@@ -105,9 +105,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? dataPackageModeList?.filter(
+        ? (dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? []
+          ) ?? [])
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -341,7 +341,24 @@ const StepOne = ({
         </div>
 
         <div className="card">
-          <AppCardHeader title="Validity Period" />
+          <AppCardHeader title="Validity Period">
+            <CustomConfirmationCheck
+              control={control}
+              name="status"
+              label="Status"
+              type="switch"
+              position="8/4"
+              inlineLabel
+              isSwitchSingleItem
+              className="align-items-center"
+              options={[
+                { value: true, label: '' },
+                { value: false, label: '' }
+              ]}
+              defaultValue={stepOneData.status}
+              fieldName="package"
+            />
+          </AppCardHeader>
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
@@ -452,7 +469,6 @@ const StepOne = ({
                         <CustomDatePicker
                           control={control}
                           name="packageStartDate"
-                          readOnly={isEditMode}
                           dateOnly
                           hideLabel
                           isClearable
@@ -507,7 +523,7 @@ const StepOne = ({
                   <div className="col-lg-4">
                     <FormLabel title="Package Booking Method" />
                   </div>
-                  <div className="col-lg-5">
+                  <div className="col-lg-8">
                     <div className="d-flex">
                       <div className="form-check form-check-inline cursor-pointer">
                         <input
@@ -551,43 +567,6 @@ const StepOne = ({
                         )}
                       </div>
                     </div>
-                  </div>
-                  <div className="col-lg-3">
-                    <CustomConfirmationCheck
-                      control={control}
-                      name="status"
-                      label="Status"
-                      type="switch"
-                      position="8/4"
-                      inlineLabel
-                      isSwitchSingleItem
-                      options={[
-                        { value: true, label: '' },
-                        { value: false, label: '' }
-                      ]}
-                      defaultValue={stepOneData.status}
-                      fieldName="package"
-                    />
-
-                    {/* <div className="form-group d-flex">
-                      <FormLabel title="Status" />
-                      <div className="form-check form-switch">
-                        <input
-                          {...register('status')}
-                          style={{ marginLeft: '-20px' }}
-                          className="form-check-input"
-                          type="checkbox"
-                          role="switch"
-                          id="status"
-                          defaultChecked={stepOneData.status}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.status?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div> */}
                   </div>
                 </div>
               </div>
@@ -656,3 +635,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

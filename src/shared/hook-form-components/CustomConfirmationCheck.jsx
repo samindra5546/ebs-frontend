@@ -22,7 +22,8 @@ const CustomConfirmationCheck = ({
   isSwitchSingleItem = false,
   onChange,
   disabled = false,
-  fieldName = ''
+  fieldName = '',
+  ...props
 }) => {
   const positionValue = useMemo(() => {
     const arr = position?.split('/');
@@ -70,7 +71,8 @@ const CustomConfirmationCheck = ({
   };
 
   return (
-    <div className={`row justify-content-${separator}`}>
+    <div
+      className={`row justify-content-${separator} ${props?.className ? props.className : ''}`}>
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
@@ -198,3 +200,4 @@ CustomConfirmationCheck.propTypes = {
 CustomConfirmationCheck.defaultProps = {
   disabled: false
 };
+
