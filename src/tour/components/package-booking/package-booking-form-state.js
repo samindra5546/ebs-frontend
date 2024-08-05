@@ -490,5 +490,23 @@ export function setPackageBookingForm(
   );
   setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
   setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
-}
 
+  setValue('discountType', data?.isDiscountInPercentage ? 2 : 1);
+  if (data?.bookingNumber !== null) {
+    setValue(
+      'currentMarkupType',
+      data?.isCurrentMarkUpBookingInPercentage === true ||
+        data?.isCurrentMarkUpBookingInPercentage === null
+        ? 2
+        : 1
+    );
+  } else if (data?.bookingNumber === null) {
+    setValue(
+      'currentMarkupType',
+      data?.isPackageCurrentMarkUpInPercentage === true ||
+        data?.isPackageCurrentMarkUpInPercentage === null
+        ? 2
+        : 1
+    );
+  }
+}
