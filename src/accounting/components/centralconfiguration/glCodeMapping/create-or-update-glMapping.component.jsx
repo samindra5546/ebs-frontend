@@ -84,7 +84,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const onSuccess = (message) => {
     notifySuccess(message);
     reset();
-    refetch();
+    // refetch();
     // closebtn()
     setTableData([]);
   };
@@ -152,10 +152,12 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
       })
     );
 
+    // console.log(preparedData);
     mutate(preparedData);
     // clear storage data
     localStorage.removeItem('tableData');
     setTableData([]);
+    // reset();
     setAddSameData(false);
   };
 
@@ -228,7 +230,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     if (!glCodeId || (glCodeId && branchList?.data?.length > 0))
       return 'Select Branch';
 
-    return 'All available brances are mapped';
+    return 'All available branches are mapped';
   }
 
   // get actual GL Code
@@ -258,6 +260,10 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
 
     setTableData(cTableData);
   }, []);
+
+  useEffect(() => {
+    if (!watch('glCode')) setGLCodeId(null)
+  }, [watch('glCode')]);
 
   return (
     <div className="card">
@@ -291,7 +297,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                         dataValue="accountNo"
                         required={true}
                         getSelectedValue={handleAutoCompleteChange}
-                        onPasteAutoFill={true}
+                      // onPasteAutoFill={true}
                       />
                       <Button
                         className="position-absolute top-0 p-2"
