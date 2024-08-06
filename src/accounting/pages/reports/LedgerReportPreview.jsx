@@ -110,10 +110,11 @@ const LedgerReportPreview = ({ params }) => {
     let totalCr = 0;
 
     data?.forEach((transaction) => {
-      if (transaction.transactionAmount > 0) {
-        totalDr += transaction.transactionAmount;
-      } else if (transaction.transactionAmount < 0) {
-        totalCr += transaction.transactionAmount * -1;
+      const amt = Number(transaction.transactionAmount) ?? 0;
+      if (amt > 0) {
+        totalDr += amt;
+      } else if (amt < 0) {
+        totalCr += amt * -1;
       }
     });
 
