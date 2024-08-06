@@ -2,7 +2,10 @@ import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
 import { configs } from '../../tour-configs/config';
-import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
+import {
+  isNumber,
+  maxTwoDigitsAfterDecimal
+} from '../../tour-utils/helperUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -296,15 +299,13 @@ export function getPackageBookingFormSchema() {
           name: 'Max global digits test',
           message: 'Must be less than 10000000',
           test: (value) =>
-            value === undefined
-              ? true
-              : maxGlobalNumberOfDigitsRegex.test(value)
+            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
         })
         .test({
           name: 'Max global digits test',
           message: 'Must not exceed two fraction digits',
           test: (value) =>
-            value === undefined ? true : maxTwoDecimalPointsRegex.test(value)
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
         })
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
@@ -326,15 +327,13 @@ export function getPackageBookingFormSchema() {
                 name: 'Max global digits test',
                 message: 'Must be less than 100000',
                 test: (value) =>
-                  value === undefined ? true : maxFiveDigitsRegex.test(value)
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
               })
               .test({
                 name: 'Max global digits test',
                 message: 'Must not exceed two fraction digits',
                 test: (value) =>
-                  value === undefined
-                    ? true
-                    : maxTwoDecimalPointsRegex.test(value)
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
               }),
           otherwise: (schema) =>
             schema
@@ -342,15 +341,13 @@ export function getPackageBookingFormSchema() {
                 name: 'Max global digits test',
                 message: 'Must be less than 1000',
                 test: (value) =>
-                  value === undefined ? true : maxThreeDigitsRegex.test(value)
+                  isNumber(value) ? maxThreeDigitsRegex.test(value) : true
               })
               .test({
                 name: 'Max global digits test',
                 message: 'Must not exceed two fraction digits',
                 test: (value) =>
-                  value === undefined
-                    ? true
-                    : maxTwoDecimalPointsRegex.test(value)
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
               })
         })
         .notRequired(),
@@ -371,24 +368,20 @@ export function getPackageBookingFormSchema() {
                 name: 'Max global digits test',
                 message: 'Must be less than 100000',
                 test: (value) =>
-                  value === undefined ? true : maxFiveDigitsRegex.test(value)
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
               })
               .test({
                 name: 'Max global digits test',
                 message: 'Must not exceed two fraction digits',
                 test: (value) =>
-                  value === undefined
-                    ? true
-                    : maxTwoDecimalPointsRegex.test(value)
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
               }),
           otherwise: (schema) =>
             schema.max(100, 'Maximum 100').test({
               name: 'Max global digits test',
               message: 'Must not exceed two fraction digits',
               test: (value) =>
-                value === undefined
-                  ? true
-                  : maxTwoDecimalPointsRegex.test(value)
+                isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
             })
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
