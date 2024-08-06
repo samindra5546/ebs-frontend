@@ -55,10 +55,39 @@ export function getPackageBookingFormSchema() {
   // const maxNumberOfDigitsRegex = new RegExp(
   //   '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d{1,2})?$'
   // );
-  const maxNumberOfDigitsRegex = new RegExp(
+  const maxGlobalNumberOfDigitsRegex = new RegExp(
     '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d*)?$'
   );
-  const maxNumberOfFractionsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
+  // const maxGlobalNumberOfDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 10000000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxGlobalNumberOfDigitsRegex.test(value)
+  // };
+
+  const maxFiveDigitsRegex = /^\d{0,5}(\.\d*)?$/;
+  // const maxFiveDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 100000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxFiveDigitsRegex.test(value)
+  // };
+
+  const maxThreeDigitsRegex = /^\d{0,3}(\.\d*)?$/;
+  // const maxThreeDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 1000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxThreeDigitsRegex.test(value)
+  // };
+
+  const maxTwoDecimalPointsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
+  // const maxTwoDecimalPointsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must not exceed two fraction digits',
+  //   test: (value) =>
+  //     value === undefined ? true : maxTwoDecimalPointsRegex.test(value)
+  // };
 
   const travelerSchema = yup.array().of(
     yup.object().shape({
@@ -261,15 +290,21 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .min(0, 'Minimum is 0')
+        // .test(maxGlobalNumberOfDigitsTest)
+        // .test(maxTwoDecimalPointsTest)
         .test({
-          name: 'Max digits test',
+          name: 'Max global digits test',
           message: 'Must be less than 10000000',
-          test: (value) => maxNumberOfDigitsRegex.test(value)
+          test: (value) =>
+            value === undefined
+              ? true
+              : maxGlobalNumberOfDigitsRegex.test(value)
         })
         .test({
-          name: 'Max digits test',
+          name: 'Max global digits test',
           message: 'Must not exceed two fraction digits',
-          test: (value) => maxNumberOfFractionsRegex.test(value)
+          test: (value) =>
+            value === undefined ? true : maxTwoDecimalPointsRegex.test(value)
         })
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
@@ -283,6 +318,41 @@ export function getPackageBookingFormSchema() {
         .min(0, 'Minimum 0')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
+        .when(['currentMarkupType'], {
+          is: (currentMarkupType) => currentMarkupType === 1,
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  value === undefined ? true : maxFiveDigitsRegex.test(value)
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  value === undefined
+                    ? true
+                    : maxTwoDecimalPointsRegex.test(value)
+              }),
+          otherwise: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 1000',
+                test: (value) =>
+                  value === undefined ? true : maxThreeDigitsRegex.test(value)
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  value === undefined
+                    ? true
+                    : maxTwoDecimalPointsRegex.test(value)
+              })
+        })
         .notRequired(),
       totalPackageSalesPrice: yup
         .number()
@@ -295,9 +365,31 @@ export function getPackageBookingFormSchema() {
         .min(0, 'Minimum 0')
         .when(['discountType'], {
           is: (discountType) => discountType === 1,
-          then: (schema) => schema,
-          // schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
-          otherwise: (schema) => schema.max(100, 'Maximum 100')
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  value === undefined ? true : maxFiveDigitsRegex.test(value)
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  value === undefined
+                    ? true
+                    : maxTwoDecimalPointsRegex.test(value)
+              }),
+          otherwise: (schema) =>
+            schema.max(100, 'Maximum 100').test({
+              name: 'Max global digits test',
+              message: 'Must not exceed two fraction digits',
+              test: (value) =>
+                value === undefined
+                  ? true
+                  : maxTwoDecimalPointsRegex.test(value)
+            })
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
