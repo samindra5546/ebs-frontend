@@ -29,9 +29,6 @@ const VisaBookingInvoiceModal = ({
     `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}`,
     {
       enabled: !!bookingPackageID
-    },
-    {
-      claimId: rowId
     }
   );
 
