@@ -108,6 +108,7 @@ const BookingInfoUpdateForm = ({
       ),
       totalSellingPrice: validateAmount({ allowDecimal: false })
         .required('Total selling price is required')
+        .min(1, 'Cannot be less than 1')
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
