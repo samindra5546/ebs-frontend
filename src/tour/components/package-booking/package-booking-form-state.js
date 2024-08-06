@@ -2,7 +2,10 @@ import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
 import { configs } from '../../tour-configs/config';
-import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
+import {
+  isNumber,
+  maxTwoDigitsAfterDecimal
+} from '../../tour-utils/helperUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -55,10 +58,39 @@ export function getPackageBookingFormSchema() {
   // const maxNumberOfDigitsRegex = new RegExp(
   //   '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d{1,2})?$'
   // );
-  const maxNumberOfDigitsRegex = new RegExp(
+  const maxGlobalNumberOfDigitsRegex = new RegExp(
     '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d*)?$'
   );
-  const maxNumberOfFractionsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
+  // const maxGlobalNumberOfDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 10000000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxGlobalNumberOfDigitsRegex.test(value)
+  // };
+
+  const maxFiveDigitsRegex = /^\d{0,5}(\.\d*)?$/;
+  // const maxFiveDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 100000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxFiveDigitsRegex.test(value)
+  // };
+
+  const maxThreeDigitsRegex = /^\d{0,3}(\.\d*)?$/;
+  // const maxThreeDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 1000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxThreeDigitsRegex.test(value)
+  // };
+
+  const maxTwoDecimalPointsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
+  // const maxTwoDecimalPointsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must not exceed two fraction digits',
+  //   test: (value) =>
+  //     value === undefined ? true : maxTwoDecimalPointsRegex.test(value)
+  // };
 
   const travelerSchema = yup.array().of(
     yup.object().shape({
@@ -261,15 +293,19 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .min(0, 'Minimum is 0')
+        // .test(maxGlobalNumberOfDigitsTest)
+        // .test(maxTwoDecimalPointsTest)
         .test({
-          name: 'Max digits test',
+          name: 'Max global digits test',
           message: 'Must be less than 10000000',
-          test: (value) => maxNumberOfDigitsRegex.test(value)
+          test: (value) =>
+            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
         })
         .test({
-          name: 'Max digits test',
+          name: 'Max global digits test',
           message: 'Must not exceed two fraction digits',
-          test: (value) => maxNumberOfFractionsRegex.test(value)
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
         })
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
@@ -283,6 +319,37 @@ export function getPackageBookingFormSchema() {
         .min(0, 'Minimum 0')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
+        .when(['currentMarkupType'], {
+          is: (currentMarkupType) => currentMarkupType === 1,
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              }),
+          otherwise: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 1000',
+                test: (value) =>
+                  isNumber(value) ? maxThreeDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              })
+        })
         .notRequired(),
       totalPackageSalesPrice: yup
         .number()
@@ -295,9 +362,27 @@ export function getPackageBookingFormSchema() {
         .min(0, 'Minimum 0')
         .when(['discountType'], {
           is: (discountType) => discountType === 1,
-          then: (schema) => schema,
-          // schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
-          otherwise: (schema) => schema.max(100, 'Maximum 100')
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              }),
+          otherwise: (schema) =>
+            schema.max(100, 'Maximum 100').test({
+              name: 'Max global digits test',
+              message: 'Must not exceed two fraction digits',
+              test: (value) =>
+                isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+            })
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
@@ -490,5 +575,23 @@ export function setPackageBookingForm(
   );
   setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
   setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
-}
 
+  setValue('discountType', data?.isDiscountInPercentage ? 2 : 1);
+  if (data?.bookingNumber !== null) {
+    setValue(
+      'currentMarkupType',
+      data?.isCurrentMarkUpBookingInPercentage === true ||
+        data?.isCurrentMarkUpBookingInPercentage === null
+        ? 2
+        : 1
+    );
+  } else if (data?.bookingNumber === null) {
+    setValue(
+      'currentMarkupType',
+      data?.isPackageCurrentMarkUpInPercentage === true ||
+        data?.isPackageCurrentMarkUpInPercentage === null
+        ? 2
+        : 1
+    );
+  }
+}
