@@ -2,7 +2,9 @@ import React from 'react';
 import { Controller, useFieldArray, useWatch } from 'react-hook-form';
 import PhoneNumberInputController from '../../../../../common/components/FormComponents/PhoneNumberInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import CustomTable from '../../../Common/TableComponents/SimpleTableBuilder';
+import SimpleTableBuilder from '../../../Common/TableComponents/SimpleTableBuilder';
+
+const VALID_LEAD_PAX_TYPES = ['ADT', 'CHD', 'CNN'];
 
 const SplitTicketFormTable = ({
   control,
@@ -32,7 +34,7 @@ const SplitTicketFormTable = ({
     ];
 
     const leadPaxExists = targetTable.some((pax) => pax.isLeadPax === true);
-    const isValidType = ['ADT', 'CHD'].includes(movedItem.type);
+    const isValidType = VALID_LEAD_PAX_TYPES.includes(movedItem.type);
 
     movedItem.isLeadPax = Boolean(!leadPaxExists && isValidType);
     targetTable.push(movedItem);
@@ -86,7 +88,7 @@ const SplitTicketFormTable = ({
       field: 'isLeadPax',
       headerName: 'Lead Pax',
       headerClasses: 'w-5',
-      bodyClasses: 'text-center',
+      bodyClasses: 'text-center form-field',
       renderCell: ({ value, row, index }) => {
         return (
           <Controller
@@ -116,6 +118,7 @@ const SplitTicketFormTable = ({
     },
     {
       field: 'email',
+      bodyClasses: 'form-field',
       renderCell: ({ value, row, index }) => {
         return (
           <TextInputController
@@ -130,6 +133,7 @@ const SplitTicketFormTable = ({
       }
     },
     {
+      bodyClasses: 'form-field',
       field: 'phone',
       renderCell: ({ value, row, index }) => {
         return (
@@ -179,7 +183,11 @@ const SplitTicketFormTable = ({
   ];
 
   return (
-    <CustomTable columns={columns} data={passengersInfo} responsive={false} />
+    <SimpleTableBuilder
+      columns={columns}
+      data={passengersInfo}
+      responsive={false}
+    />
   );
 };
 
