@@ -11,6 +11,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TopAirlinesTable from '../components/Flight/TopAirlines/TopAirlinesTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
@@ -63,6 +64,10 @@ const TopAirlines = () => {
       enabled: !!topAirlineId,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setTopAirlineId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -84,7 +89,7 @@ const TopAirlines = () => {
             })
             .required('Image is required');
         } else {
-          return yup.string().required('Image is required');
+          return yup.string().trim().required('Image is required');
         }
       })
     })
@@ -107,7 +112,7 @@ const TopAirlines = () => {
             })
             .required('Image is required');
         } else {
-          return yup.string().notRequired();
+          return yup.string().trim().notRequired();
         }
       })
     })
@@ -182,7 +187,7 @@ const TopAirlines = () => {
     },
     {
       name: 'image',
-      label: 'Ailines Image',
+      label: 'Airline Image',
       required: true,
       controller: ImageInputController,
       inputProps: {

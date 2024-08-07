@@ -10,6 +10,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import AirlinesTable from '../components/AdminPanel/AirlinesTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -20,6 +21,7 @@ const airline_schema = yup
   .shape({
     name: yup
       .string()
+      .trim()
       .required('Airline Name is required')
       .max(200, 'Airline Name should not be more than 200 characters')
       .matches(
@@ -28,6 +30,7 @@ const airline_schema = yup
       ),
     code: yup
       .string()
+      .trim()
       .required('Airline Code is required')
       .max(50, 'Airline Code should not be more than 50 characters')
       .matches(
@@ -60,7 +63,7 @@ const Airlines = () => {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
-      onError: ({ response }) => {
+      onError: (response) => {
         toast.error(response?.data?.message);
       }
     }
@@ -74,8 +77,9 @@ const Airlines = () => {
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
-      onError: ({ response }) => {
-        toast.error(response?.data?.message);
+      onError: (response) => {
+        setAirlineId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

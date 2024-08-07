@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -19,6 +19,12 @@ import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
 const RouteWiseSalesReport = () => {
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
+
   //.........getting sector Type data?.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -43,6 +49,10 @@ const RouteWiseSalesReport = () => {
   } = useMutation((payload) =>
     flightAPI.post('/api/Report/GetRouteWiseSalesReport', payload)
   );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allRoutesReportsData?.data?.data]);
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, donwloadPayload) => {
@@ -371,51 +381,60 @@ const RouteWiseSalesReport = () => {
                   {allRoutesReportsDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
-                    <tbody>
+                    <>
                       {allRoutesReportsData?.data?.data?.length === 0 && (
                         <TableEmptyMessage />
                       )}
-                      {allRoutesReportsData?.data?.data?.map((data, i) => (
-                        <Fragment key={i}>
-                          <>
-                            <tr className="fw-bold">
-                              <td>{data?.route}</td>
-                              <td></td>
-                              <td>{formatNum(data?.salesAmount)}</td>
-                              <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>{formatNum(data?.numberOfTicket)}</td>
-                              <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>{formatNum(data?.totalSegment)}</td>
-                            </tr>
-                            {data?.detailsList.map((details) => (
-                              <tr key={details.airlinesCode}>
+                      <tbody>
+                        {allRoutesReportsData?.data?.data?.map((data, i) => (
+                          <Fragment key={i}>
+                            <>
+                              <tr
+                                onClick={() => handleClick(i)}
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
+                                <td>{data?.route}</td>
                                 <td></td>
-                                <td>{details.airlinesCode || ''}</td>
-                                <td>{formatNum(details.salesAmount)}</td>
-                                <td>
-                                  {details.salesContribution?.toFixed(2)}%
-                                </td>
-                                <td>{formatNum(details.numberOfTicket)}</td>
-                                <td>{details.sumOfTicketCount?.toFixed(2)}%</td>
-                                <td>{formatNum(details.totalSegment)}</td>
+                                <td>{formatNum(data?.salesAmount)}</td>
+                                <td>{data?.salesContribution?.toFixed(2)}%</td>
+                                <td>{formatNum(data?.numberOfTicket)}</td>
+                                <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
+                                <td>{formatNum(data?.totalSegment)}</td>
                               </tr>
-                            ))}
-                          </>
-                        </Fragment>
-                      ))}
-                      {!!allRoutesReportsData?.data?.data?.length && (
-                        <tr className="fw-bold">
-                          <td colSpan={2} className="text-end">
-                            Grand Total:
-                          </td>
-                          <td>{formatNum(totalSalesAmount)}</td>
-                          <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{formatNum(totalNumberOfTicket)}</td>
-                          <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{formatNum(grandTotalSegment)}</td>
-                        </tr>
-                      )}
-                    </tbody>
+                              {data?.detailsList.map((details) => (
+                                <tr
+                                  key={details.airlinesCode}
+                                  onClick={() => handleClick(i)}
+                                  className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
+                                  <td></td>
+                                  <td>{details.airlinesCode || ''}</td>
+                                  <td>{formatNum(details.salesAmount)}</td>
+                                  <td>
+                                    {details.salesContribution?.toFixed(2)}%
+                                  </td>
+                                  <td>{formatNum(details.numberOfTicket)}</td>
+                                  <td>
+                                    {details.sumOfTicketCount?.toFixed(2)}%
+                                  </td>
+                                  <td>{formatNum(details.totalSegment)}</td>
+                                </tr>
+                              ))}
+                            </>
+                          </Fragment>
+                        ))}
+                        {!!allRoutesReportsData?.data?.data?.length && (
+                          <tr className="fw-bold">
+                            <td colSpan={2} className="text-end">
+                              Grand Total:
+                            </td>
+                            <td>{formatNum(totalSalesAmount)}</td>
+                            <td>{Math.round(totalSalesContribution)}%</td>
+                            <td>{formatNum(totalNumberOfTicket)}</td>
+                            <td>{Math.round(totalSumOfTicketCount)}%</td>
+                            <td>{formatNum(grandTotalSegment)}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </>
                   )}
                 </Table>
               </div>

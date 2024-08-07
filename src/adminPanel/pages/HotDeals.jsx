@@ -67,8 +67,6 @@ const HotDeals = () => {
   );
 
   //hot deals create schema
-  let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
-  let serviceCodesData = serviceCodes?.map((item = {}) => `${item?.id}`);
   const hotdeals_create_schema = yup
     .object()
     .shape({
@@ -82,14 +80,8 @@ const HotDeals = () => {
         .trim()
         .max(5000, 'Max character limit is 5000')
         .required('Description is required'),
-      platformType: yup
-        .mixed()
-        .oneOf(platformTypesData ?? [], 'Choose a platform type')
-        .required(),
-      serviceCode: yup
-        .mixed()
-        .oneOf(serviceCodesData ?? [], 'Choose a service code')
-        .required(),
+      platformType: validateNumber().required('Choose a platform type'),
+      serviceCode: validateNumber().required('Choose a service'),
       resourcePath: yup
         .string()
         .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -173,8 +165,9 @@ const HotDeals = () => {
       onSuccess: ({ data }) => {
         hotDealsUpdateHandler(data);
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        setHotDealsId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

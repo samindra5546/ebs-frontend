@@ -11,6 +11,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
@@ -25,7 +26,7 @@ const GreetingsAirportMapping = () => {
   const mappedAirportSchema = yup
     .object()
     .shape({
-      airportCode: yup.string().required('Airport is required'),
+      airportCode: yup.string().trim().required('Airport is required'),
       supplierCost: yup
         .number()
         .typeError('Supplier Cost is required')
@@ -113,6 +114,10 @@ const GreetingsAirportMapping = () => {
       enabled: !!mappedAirportIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setAirportMappingIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

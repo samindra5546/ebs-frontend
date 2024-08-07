@@ -13,6 +13,7 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import SupplierUpdateModal from '../components/Flight/SupplierUpdateModal';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const Supplier = () => {
@@ -61,6 +62,10 @@ const Supplier = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupplierId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -132,6 +137,7 @@ const Supplier = () => {
         ),
       feesValue: yup
         .string()
+        .trim()
         .when('supplierTypeId', (supplierTypeId, schema) =>
           supplierTypeId[0] === aggreator
             ? schema

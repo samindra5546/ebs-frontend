@@ -12,7 +12,7 @@ export const formControlStyles = {
   padding: '0.375rem 0.75rem',
   fontWeight: '400',
   color: '#000',
-  border: '1px solid #9568ff',
+  border: '1px solid var(--primary)',
   appearance: 'none',
   transition: 'border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out'
 };

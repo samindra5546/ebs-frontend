@@ -10,6 +10,7 @@ import TablePagination from '../../../../flight/components/Common/TableComponent
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import useCrmCreate from '../../../hooks/useCrmCreate';
 import useCrmDelete from '../../../hooks/useCrmDelete';
@@ -23,7 +24,7 @@ const CRMSupportType = () => {
   const supportTypeSchema = yup
     .object()
     .shape({
-      name: yup.string().required('Support Type name is required')
+      name: yup.string().trim().required('Support Type name is required')
     })
     .required();
 
@@ -70,6 +71,10 @@ const CRMSupportType = () => {
       enabled: !!supportTypeIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupportTypeIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

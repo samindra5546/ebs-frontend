@@ -11,6 +11,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import BannerTable from '../components/AdminPanel/Banner/BannerTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -34,7 +35,11 @@ const Banner = () => {
   //get by id
   const { refetch: singleRefetch } = useQuery([`/api/Banner/Get/${bannerId}`], {
     enabled: !!bannerId,
-    onSuccess: ({ data }) => setFormValues(data)
+    onSuccess: ({ data }) => setFormValues(data),
+    onError: (response) => {
+      setBannerId('');
+      handleOnErrorValidationMessage(response);
+    }
   });
 
   //POST Add Banner

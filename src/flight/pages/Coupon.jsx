@@ -10,19 +10,19 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
-import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import CouponTable from '../components/Flight/Coupon/CouponTable';
 import PaymentFormTable from '../components/Flight/Coupon/PaymentFormTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const Coupon = () => {
   // coupon id setup
-  const [couponId, setCouponId] = useState('');
+  const [couponId, setCouponId] = useState(null);
 
   // page and size for pagination
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
@@ -53,6 +53,10 @@ const Coupon = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setCouponId(null);
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -233,49 +237,9 @@ const Coupon = () => {
       onSuccess: () => {
         refetch();
         reset(defaultValues);
-        setCouponId('');
+        setCouponId(null);
       }
     });
-
-  //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForBankBinInfo'
-  ]);
-
-  const setFormValues = (data) => {
-    reset(defaultValues);
-
-    const payload = {
-      validFrom: data?.validFrom,
-      validTo: data?.validTo,
-      activationStart: data?.activationStart,
-      activationEnd: data?.activationEnd,
-      maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
-      discountRate: data?.discountRate || '',
-      flightType: data?.flightType,
-      defaultPaymentMethodId: data?.defaultPaymentMethodId || '',
-      description: data?.description,
-      code: data?.code,
-      resourcePath: data?.resourcePath,
-      externalLink: data?.externalLink,
-      isActive: data?.isActive,
-      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
-        return {
-          paymentMethodId: method?.paymentMethodId || '',
-          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-            return paymentMethodBankInfo.find(
-              (item) => item.id === bin?.bankBinInfoId
-            );
-          })
-        };
-      })
-    };
-
-    reset(payload);
-
-    setFocus('code');
-    scrollToForm();
-  };
 
   const formInputs = [
     {
@@ -299,7 +263,10 @@ const Coupon = () => {
     {
       name: 'discountRate',
       label: 'Discount Rate (%)',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'validTo',
@@ -318,7 +285,10 @@ const Coupon = () => {
     {
       name: 'maximumDiscountAmount',
       label: 'Max Discount Amount',
-      required: true
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'activationStart',
@@ -395,6 +365,49 @@ const Coupon = () => {
     }
   ];
 
+  //.........getting  payment Method card information data.........//
+  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForBankBinInfo'
+  ]);
+
+  const setFormValues = (data) => {
+    reset(defaultValues);
+
+    const payload = {
+      validFrom: data?.validFrom,
+      validTo: data?.validTo,
+      activationStart: data?.activationStart,
+      activationEnd: data?.activationEnd,
+      maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
+      discountRate: data?.discountRate || '',
+      flightType: data?.flightType,
+      defaultPaymentMethodId: data?.defaultPaymentMethodId,
+      description: data?.description,
+      code: data?.code,
+      resourcePath: data?.resourcePath,
+      externalLink: data?.externalLink,
+      isActive: data?.isActive,
+      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
+        return {
+          paymentMethodId: method?.paymentMethodId || '',
+          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
+            return paymentMethodBankInfo.find(
+              (item) => item.id === bin?.bankBinInfoId
+            );
+          })
+        };
+      })
+    };
+
+    reset(payload);
+
+    setFocus('code');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop || 0
+    });
+  };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
@@ -422,8 +435,10 @@ const Coupon = () => {
                     </div>
                     <div>
                       <PaymentFormTable
-                        paymentMethodTypeData={paymentMethodOptions}
                         control={control}
+                        watch={watch}
+                        paymentMethodTypeData={paymentMethodOptions}
+                        paymentMethodBankBinInfo={paymentMethodBankInfo}
                       />
                       {!!errors?.couponPaymentMethods?.root && (
                         <p className="text-danger mb-4 mx-2">
@@ -465,7 +480,7 @@ const Coupon = () => {
                             type="button"
                             onClick={() => {
                               reset(defaultValues);
-                              setCouponId('');
+                              setCouponId(null);
                             }}
                             className="btn btn-danger">
                             {couponId ? 'Cancel' : 'Reset'}

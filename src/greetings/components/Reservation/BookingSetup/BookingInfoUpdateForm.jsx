@@ -32,7 +32,11 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      flightNumber: yup.string().required('The field cannot be left blank.'),
+      flightNumber: yup
+        .string()
+        .trim()
+        .max(100, 'Maximum length is 100 characters')
+        .required('Flight number is required'),
       flightDate: validateDate().required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
@@ -42,14 +46,17 @@ const BookingInfoUpdateForm = ({
         .max(999, 'Number of travellers must not more than 3 digits'),
       serviceDescription: yup
         .string()
+        .trim()
         .max(2000, 'Service description cannot be more than 2000 characters')
         .notRequired(),
       termsAndConditions: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       remarks: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       airportCode: yup.string().required('The field cannot be left blank.'),
@@ -58,6 +65,7 @@ const BookingInfoUpdateForm = ({
       ),
       totalSellingPrice: validateAmount({ allowDecimal: false })
         .required('Total selling price is required')
+        .min(1, 'Cannot be less than 1')
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
@@ -100,7 +108,17 @@ const BookingInfoUpdateForm = ({
             dateOfBirth: validateDate().max(new Date()),
             passportNumber: yup
               .string()
-              .max(20, 'Passport number cannot be more than 20 characters')
+              .trim()
+              .test(
+                'is-valid-passport-number',
+                'Passport number must be between 3 and 12 characters if provided',
+                function (value) {
+                  if (!value) {
+                    return true;
+                  }
+                  return value.length >= 3 && value.length <= 12;
+                }
+              )
           })
         )
         .min(1, 'Atleast one traveller information is required')

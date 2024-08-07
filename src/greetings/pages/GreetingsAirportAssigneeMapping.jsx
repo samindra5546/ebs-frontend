@@ -9,12 +9,13 @@ import useValidatedForm from '../../common/hooks/useValidatedForm';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
-import PageTitle from './../../shared/components/Pagetitle';
 
 export default function GreetingsAirportAssigneeMapping() {
   const [mapIDForUpdate, setMapIDForUpdate] = useState();
@@ -22,7 +23,7 @@ export default function GreetingsAirportAssigneeMapping() {
 
   // schema
   const airportAssigneeMapSchema = yup.object().shape({
-    airportCode: yup.string().required('Airport is required'),
+    airportCode: yup.string().trim().required('Airport is required'),
     assigneeId: yup
       .number()
       .transform((value) => (isNaN(value) ? undefined : value))
@@ -85,6 +86,10 @@ export default function GreetingsAirportAssigneeMapping() {
       enabled: !!mapIDForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setMapIDForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

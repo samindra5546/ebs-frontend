@@ -97,12 +97,12 @@ const fields = [
     options: [
       {
         value: 'p',
-        label: 'Parent Gl'
+        label: 'Parent GL'
       },
-      // {
-      //   value: 'c',
-      //   label: 'Subsidiary Gl'
-      // },
+      {
+        value: 'c',
+        label: 'Subsidiary GL'
+      },
       {
         value: '',
         label: 'Both'

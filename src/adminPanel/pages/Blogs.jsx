@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
@@ -12,6 +11,7 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import BlogsTable from '../components/AdminPanel/BlogsTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -43,16 +43,15 @@ const Blogs = () => {
   //getting Single Data
   const { refetch: singleDataRefetch } = useQuery(
     [`/api/BlogPost/Get/${blogIdForUpdate}`],
-
     {
       enabled: !!blogIdForUpdate,
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormData(data);
       },
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: (response) => {
+        setBlogIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

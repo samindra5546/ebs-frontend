@@ -3,23 +3,16 @@ import * as yup from 'yup';
 //location create schema
 const MAX_IMAGE_SIZE = 2097152;
 
-const locationContentSchema = yup.object().shape({
-  file: yup
-    .mixed()
-    .notRequired()
-    .test(
-      'isFile',
-      'File is Required',
-      (value) => !value || value instanceof File
-    ),
-
-  isActive: yup.boolean().nullable(),
-  position: yup.string().when('file', {
-    is: (file) => file && file instanceof File,
-    then: () => yup.string().required('Position is required'),
-    otherwise: () => yup.string().notRequired()
-  })
-});
+// const locationContentSchema = yup.object().shape({
+//   file: yup
+//     .mixed()
+//     .notRequired()
+//     .test(
+//       'isFile',
+//       'File is Required',
+//       (value) => !value || value instanceof File
+//     )
+// });
 
 const pointOfInterestSchema = yup.object({
   poiName: yup
@@ -51,7 +44,7 @@ const pointOfInterestSchema = yup.object({
     })
   )
 });
-const locationSetupScheme = yup
+const locationSetupSchema = yup
   .object({
     locationName: yup
       .string()
@@ -87,10 +80,18 @@ const locationSetupScheme = yup
     ),
     countryId: yup.string().required('Country is required'),
     cityId: yup.mixed().required('City is required'),
-    locationContents: yup.array().of(locationContentSchema),
-    //   .min(1, 'Image must have at least 1 item'),
+    locationImage: yup
+      .object({
+        file: yup
+          .mixed()
+          .required('Location image is required')
+          .test('isFile', 'Location image must be a file', (value) => {
+            return value instanceof File;
+          })
+      })
+      .required('Location image object is required'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
 
-export default locationSetupScheme;
+export default locationSetupSchema;

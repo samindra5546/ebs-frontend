@@ -5,6 +5,7 @@ import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import useGET from '../../../hooks/use-get.hook';
 
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
@@ -99,7 +100,7 @@ function transactionDetailsPDF({
           widths: ['47%', '53%'],
           body: [
             [{ text: 'Transaction Summary', style: 'title', colSpan: 2 }, {}],
-            [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
+            // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
               `Transaction No: ${transactionNo}`,
               `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`
@@ -170,16 +171,21 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
   const reportRef = useRef();
 
   //.........getting Transaction report details data.........//
+  // const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
+  //   useQuery(
+  //     [
+  //       `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+  //       id
+  //     ],
+  //     {
+  //       cacheTime: 0,
+  //       enabled: !!id
+  //     }
+  //   );
+
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useQuery(
-      [
-        `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
-        id
-      ],
-      {
-        cacheTime: 0,
-        enabled: !!id
-      }
+    useGET(
+      `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`, null, !!id
     );
 
   let {
@@ -287,7 +293,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <Table className={`table-responsive table-bordered`}>
               <thead className="thead-white "></thead>
               <thead>
-                <tr>
+                {/* <tr>
                   <td className="p-2">
                     <span className="fw-bolder">Branch Code :</span>{' '}
                     {branchCode}
@@ -296,7 +302,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     <span className="fw-bolder">Branch Name :</span>{' '}
                     {branchName}
                   </td>
-                </tr>
+                </tr> */}
                 <tr>
                   <td className="p-2">
                     <span className="fw-bolder">Transaction No.: </span>

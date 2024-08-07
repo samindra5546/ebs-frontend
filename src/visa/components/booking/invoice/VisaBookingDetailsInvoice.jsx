@@ -4,6 +4,7 @@ import BookingDetailsInfo from '../../../../tour/components/BookingDetails/Booki
 import { VisaCustomerDetails } from './VisaCustomerDetails';
 import { VisaNotice } from './VisaNotice';
 import { VisaOrderDetails } from './VisaOrderDetails';
+import { VisaTermsAndConditions } from './VisaTermsAndConditions';
 const VisaBookingDetailsInvoice = ({ data }, ref) => {
   return (
     <div
@@ -20,6 +21,7 @@ const VisaBookingDetailsInvoice = ({ data }, ref) => {
       <div className="customer-details invoice-spacing-between-children">
         <VisaCustomerDetails data={data?.body} />
         <VisaOrderDetails data={data} />
+        <VisaTermsAndConditions htmlContent={data?.body?.termsAndCondition} />
         <VisaNotice data={data} />
       </div>
     </div>

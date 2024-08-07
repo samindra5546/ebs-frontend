@@ -18,6 +18,7 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
@@ -50,7 +51,7 @@ const Users = () => {
     [`/api/Role/DropdownForRoles`],
     {
       cacheTime: 0,
-      onError: ({ response }) => {
+      onError: (response) => {
         notifyError(response?.data?.message);
       }
     }
@@ -116,6 +117,10 @@ const Users = () => {
       enabled: !!userId,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setUserId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

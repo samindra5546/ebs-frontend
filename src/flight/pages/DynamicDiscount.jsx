@@ -140,7 +140,10 @@ const dynamicDiscountSchema = yup.object().shape({
       test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
     }),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters'),
+  remarks: yup
+    .string()
+    .notRequired()
+    .max(500, 'Remarks can not be more than 500 characters'),
   resourcePath: yup
     .string()
     .max(2000, 'Blog Resource Path should be less than 2000 characters')
@@ -191,7 +194,11 @@ const DynamicDiscount = () => {
     [`/api/DynamicDiscount/Get/${discountForUpdateId}`],
     {
       enabled: !!discountForUpdateId,
-      cacheTime: 0
+      cacheTime: 0,
+      onError: (response) => {
+        setDiscountForUpdateId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

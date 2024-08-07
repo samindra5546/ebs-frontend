@@ -11,6 +11,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import PaymentMethodTable from '../components/AdminPanel/PaymentMethod/PaymentMethodTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -46,7 +47,11 @@ const PaymentMethod = () => {
     [`/api/PaymentMethod/Get/${paymentMethodId}`],
     {
       enabled: !!paymentMethodId,
-      onSuccess: ({ data }) => setFormValues(data)
+      onSuccess: ({ data }) => setFormValues(data),
+      onError: (response) => {
+        setPaymentMethodId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

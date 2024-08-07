@@ -173,8 +173,9 @@ const SpecialOffers = () => {
       onSuccess: ({ data }) => {
         specialOffersUpdateHandler(data);
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        setSpecialOffersId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

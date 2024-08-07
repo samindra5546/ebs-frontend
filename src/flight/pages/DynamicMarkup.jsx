@@ -139,7 +139,10 @@ const dynamicMarkupSchema = yup.object().shape({
       }
     ),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters')
+  remarks: yup
+    .string()
+    .notRequired()
+    .max(500, 'Remarks can not be more than 500 characters')
 });
 
 const DynamicMarkup = () => {
@@ -180,7 +183,12 @@ const DynamicMarkup = () => {
   const { data: { data: dynamicMarkupForUpdate = {} } = {} } = useQuery(
     [`/api/DynamicMarkup/Get/${markupForUpdateId}`],
     {
-      enabled: !!markupForUpdateId
+      enabled: !!markupForUpdateId,
+      cacheTime: 0,
+      onError: (response) => {
+        setMarkupForUpdateId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

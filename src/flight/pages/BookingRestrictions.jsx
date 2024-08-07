@@ -107,7 +107,10 @@ const bookingRestrictionSchema = yup.object().shape({
         : schema.notRequired()
     ),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters')
+  remarks: yup
+    .string()
+    .notRequired()
+    .max(500, 'Remarks can not be more than 500 characters')
 });
 
 const BookingRestrictions = () => {
@@ -150,7 +153,11 @@ const BookingRestrictions = () => {
     [`/api/BookingRestriction/Get/${bookingRestrictionUpdateId}`],
     {
       enabled: !!bookingRestrictionUpdateId,
-      cacheTime: 0
+      cacheTime: 0,
+      onError: (response) => {
+        setBookingRestrictionUpdateId('');
+        handleOnErrorValidationMessage(response);
+      }
     }
   );
 

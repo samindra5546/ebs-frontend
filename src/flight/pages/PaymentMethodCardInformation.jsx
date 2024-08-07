@@ -44,8 +44,9 @@ const PaymentMethodCardInformation = () => {
       onSuccess: ({ data }) => {
         selectForUpdateHandler(data);
       },
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        setCardInfoId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -115,6 +116,7 @@ const PaymentMethodCardInformation = () => {
         .required('Card type is required'),
       channel: yup
         .string()
+        .trim()
         .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return parseInt(value) > 0;
         })
@@ -125,6 +127,7 @@ const PaymentMethodCardInformation = () => {
         .required('Channel number required'),
       cardChannel: yup
         .string()
+        .trim()
         .test(
           'cardChannel',
           'Card channel number must be greater then 0 ',

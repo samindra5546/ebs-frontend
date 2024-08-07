@@ -139,7 +139,10 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
       }
     ),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters')
+  remarks: yup
+    .string()
+    .notRequired()
+    .max(500, 'Remarks can not be more than 500 characters')
 });
 
 const DynamicSupplierCommision = () => {
@@ -183,7 +186,12 @@ const DynamicSupplierCommision = () => {
     useQuery(
       [`/api/DynamicSupplierCommission/Get/${supplierCommissionForUpdateId}`],
       {
-        enabled: !!supplierCommissionForUpdateId
+        enabled: !!supplierCommissionForUpdateId,
+        cacheTime: 0,
+        onError: (response) => {
+          setSupplierCommissionForUpdateId('');
+          handleOnErrorValidationMessage(response);
+        }
       }
     );
 

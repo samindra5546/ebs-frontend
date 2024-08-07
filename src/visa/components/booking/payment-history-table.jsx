@@ -8,7 +8,8 @@ export const VisaBookingPaymentHistoryTable = ({
   setClaimData,
   setRowID = () => {},
   previewMode,
-  isLoading
+  isLoading,
+  tableViewMode
 }) => {
   const columnHelper = createColumnHelper();
 
@@ -16,24 +17,26 @@ export const VisaBookingPaymentHistoryTable = ({
     return (
       row.getValue() && (
         <div className="text-end">
-          {row.row.index == 0 && !row?.row?.original?.paymentAmount && (
-            <button
-              className="btn btn-info shadow btn-xs sharp me-1"
-              type="button"
-              onClick={() => {
-                setClaimData?.((prevState) => ({
-                  ...prevState,
-                  id: row.getValue(),
-                  amount: row.row.getValue('claimAmount'),
-                  updateMode: true,
-                  updateValue: row.row.getValue('claimAmount')
-                }));
-              }}>
-              <i className="fas fa-pen"></i>
-            </button>
-          )}
+          {!tableViewMode &&
+            row.row.index == 0 &&
+            !row?.row?.original?.paymentAmount && (
+              <button
+                className="btn btn-info shadow btn-xs sharp me-1"
+                type="button"
+                onClick={() => {
+                  setClaimData?.((prevState) => ({
+                    ...prevState,
+                    id: row.getValue(),
+                    amount: row.row.getValue('claimAmount'),
+                    updateMode: true,
+                    updateValue: row.row.getValue('claimAmount')
+                  }));
+                }}>
+                <i className="fas fa-pen"></i>
+              </button>
+            )}
           <button
-            className="btn btn-info shadow btn-xs sharp me-1"
+            className="btn btn-info light shadow btn-xs sharp me-1"
             type="button"
             onClick={() => {
               setRowID?.(row.getValue());

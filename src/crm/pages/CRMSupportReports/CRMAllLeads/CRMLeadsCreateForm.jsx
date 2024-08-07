@@ -59,16 +59,16 @@ const CRMLeadsCreateForm = () => {
   ]);
 
   const leadsSchema = yup.object().shape({
-    firstName: yup.string().required('First name is required'),
-    lastName: yup.string().required('Last name is required'),
+    firstName: yup.string().trim().required('First name is required'),
+    lastName: yup.string().trim().required('Last name is required'),
     dateOfBirth: validateDate().required('Birth date is required'),
     genderId: yup
       .number('Gender is required')
       .typeError('Gender is required')
       .required('Gender is required'),
-    phone: yup.string().required('Phone is required'),
+    phone: yup.string().trim().required('Phone is required'),
     email: validateEmail().required('Email is required'),
-    serviceInterest: yup.string().required('This is required field'),
+    serviceInterest: yup.string().trim().required('This is required field'),
     details: yup.string()
   });
 

@@ -13,6 +13,7 @@ import TableSearchBar from '../components/Common/TableComponents/TableSearchBar'
 import SpecialCouponTable from '../components/Flight/SpecialCouponTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
@@ -42,7 +43,11 @@ const SpecialCoupon = () => {
   const { data: { data: couponForUpdate } = {}, refetch: singleDataFetch } =
     useQuery([`/api/SpecialCoupon/Get/${specialCouponId}`], {
       enabled: !!specialCouponId,
-      onSuccess: ({ data }) => setFormValues(data)
+      onSuccess: ({ data }) => setFormValues(data),
+      onError: (response) => {
+        setSpecialCouponId('');
+        handleOnErrorValidationMessage(response);
+      }
     });
 
   //schema
@@ -80,6 +85,7 @@ const SpecialCoupon = () => {
         }),
       maximumUseLimit: yup
         .string()
+        .trim()
         .required('Maximum use limit is required')
         .matches(/^(?!0)[1-9][0-9]{0,8}$/, 'Must be min 1 digit, max 9 digits')
     })

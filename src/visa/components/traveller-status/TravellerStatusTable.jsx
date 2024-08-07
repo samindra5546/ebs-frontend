@@ -150,7 +150,7 @@ export const TravellerStatusTable = forwardRef(
           )}
         </Table>
 
-        <div className="mt-3 mb-5">
+        <div className="mt-3 mb-3">
           <div className="row">
             <div className="form-group row p-0">
               <div className="col-lg-12 p-0 text-end">

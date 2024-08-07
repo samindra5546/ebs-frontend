@@ -12,6 +12,8 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoader from '../../flight/components/SharedLayouts/CustomLoader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { validateNumber } from '../../utilities/validationUtils';
 import HeroBannerTable from '../components/AdminPanel/HeroBannerTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -49,6 +51,10 @@ const HeroBanner = () => {
       onSuccess: ({ data = {} }) => {
         reset();
         setFormValues(data);
+      },
+      onError: (response) => {
+        setHeroBannerId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -76,7 +82,7 @@ const HeroBanner = () => {
     });
 
   //hero banner create schema
-  const heroBannerSchema = yup
+  const heroBannerAddSchema = yup
     .object()
     .shape({
       headerText: yup
@@ -89,10 +95,7 @@ const HeroBanner = () => {
         .trim()
         .required('Header sub text is required')
         .max(200, 'Header sub text should less than 200 characters'),
-      platformTypes: yup
-        .mixed()
-        .oneOf(platformTypesData ?? [], 'Choose a platform type')
-        .required(),
+      platformTypes: validateNumber().required('Choose a platform type'),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -140,6 +143,7 @@ const HeroBanner = () => {
     .shape({
       headerText: yup.string().required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
+      platformTypes: validateNumber().required('Choose a platform type'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -192,7 +196,7 @@ const HeroBanner = () => {
     useForm({
       mode: 'onChange',
       resolver: yupResolver(
-        heroBannerId ? heroBannerUpdateSchema : heroBannerSchema
+        heroBannerId ? heroBannerUpdateSchema : heroBannerAddSchema
       )
     });
 

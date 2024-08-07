@@ -49,6 +49,7 @@ const CurrencyConversion = () => {
     .shape({
       rate: yup
         .string()
+        .trim()
         .test('greater then 0', 'Enter number greater then 0', (value) => {
           return value > 0;
         })

@@ -12,6 +12,7 @@ import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 // import CommonInputFields from '../../common/CommonInputFields';
 import AccDatePickerController from '../../common/AccDatePickerController';
 import formatDate from '../../../utils/formatDate';
+import useGET from '../../../hooks/use-get.hook';
 
 const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
@@ -22,18 +23,18 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const [transactionList, setTransactionList] = useState([]);
 
   // state for getting subsidiary gl code data
-  const [subsidiaryGlCodeId, setSubsidiaryGlCodeId] = useState('');
-  const [subsidiaryGlCodeIdList, setSubsidiaryGlCodeIdList] = useState([]);
+  // const [subsidiaryGlCodeId, setSubsidiaryGlCodeId] = useState('');
+  // const [subsidiaryGlCodeIdList, setSubsidiaryGlCodeIdList] = useState([]);
 
   //.........getting users data.........//
-  const { data: { data: usersData = [] } = {} } = useQuery([
+  const { data: { data: usersData = [] } = {} } = useGET(
     '/api/User/DropdownForUsers'
-  ]);
+  );
 
   //.........getting voucher categories.........//
-  const { data: { data: voucherTypesData = [] } = {} } = useQuery([
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(
     '/api/Transaction/DropdownForVoucherCategories'
-  ]);
+  );
 
   //.........getting GetVoucherByTransactionNo data.........//
   const { data: { data: transactionsData = [] } = {} } = useQuery(
@@ -57,26 +58,26 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   );
 
   //.........getting Subsidiary GL Code data.........//
-  const { data: { data: subsidiaryGLCodeData = [] } = {} } = useQuery(
-    [
-      `api/ChartofAccount/GetByGLCode?glCode=${subsidiaryGlCodeId}`,
-      subsidiaryGlCodeId
-    ],
-    {
-      cacheTime: 0,
-      enabled: !!subsidiaryGlCodeId,
-      onSuccess: ({ data }) => {
-        const res = data.map((item) => {
-          return {
-            id: item.id,
-            name: item.accountNo,
-            accName: item.accName
-          };
-        });
-        setSubsidiaryGlCodeIdList(res);
-      }
-    }
-  );
+  // const { data: { data: subsidiaryGLCodeData = [] } = {} } = useQuery(
+  //   [
+  //     `api/ChartofAccount/GetByGLCode?glCode=${subsidiaryGlCodeId}`,
+  //     subsidiaryGlCodeId
+  //   ],
+  //   {
+  //     cacheTime: 0,
+  //     enabled: !!subsidiaryGlCodeId,
+  //     onSuccess: ({ data }) => {
+  //       const res = data.map((item) => {
+  //         return {
+  //           id: item.id,
+  //           name: item.accountNo,
+  //           accName: item.accName
+  //         };
+  //       });
+  //       setSubsidiaryGlCodeIdList(res);
+  //     }
+  //   }
+  // );
 
   // schema
   const schema = yup
@@ -126,21 +127,21 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
     reset();
     setTransactionId('');
     setTransactionList([]);
-    setSubsidiaryGlCodeIdList([]);
+    // setSubsidiaryGlCodeIdList([]);
     setQuery(
       `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
     );
     setPage('1');
   };
 
-  useEffect(() => {
-    if (watch('AccountId')) {
-      const remainObj = subsidiaryGlCodeIdList.find(
-        (item) => item.id === watch('AccountId')
-      );
-      setValue('SubsidiaryGLName', remainObj?.accName);
-    }
-  }, [watch('AccountId')]);
+  // useEffect(() => {
+  //   if (watch('AccountId')) {
+  //     const remainObj = subsidiaryGlCodeIdList.find(
+  //       (item) => item.id === watch('AccountId')
+  //     );
+  //     setValue('SubsidiaryGLName', remainObj?.accName);
+  //   }
+  // }, [watch('AccountId')]);
 
   useEffect(() => {
     if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {

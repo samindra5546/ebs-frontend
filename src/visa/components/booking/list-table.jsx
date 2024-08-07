@@ -79,63 +79,72 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
     });
   };
 
-  return Object.keys(actionableStatus)?.includes(
-    props.original?.visaBookingStatus
-  ) ? (
-    <>
-      <Fragment>
-        <div className="d-flex gap-2">
-          <EditAction
-            onCLick={() => {
-              navigate('/visa-booking-list/create', {
-                state: {
-                  bookingId: props?.original?.id
-                }
-              });
-            }}
-          />
-          <ViewAction
-            onCLick={() =>
-              handleModalOpen?.(props?.original?.id, 'payment_history')
-            }
-            label="Payment History"
-          />
-          <MailAction
-            onCLick={() =>
-              handleModalOpen?.(props?.original?.id, 'mail_invoice')
-            }
-          />
-          <UpdateAction
-            onCLick={() => {
-              navigate('/traveller-status', {
-                state: {
-                  inquiryNumber: props?.original?.inquiryNumber
-                }
-              });
-            }}
-          />
-          <CancelAction
-            onCLick={() => {
-              handleCancel(props);
-            }}
-          />
+  return (
+    <div className="d-flex gap-2">
+      <div className="d-flex gap-2">
+        <ViewAction
+          onCLick={() =>
+            handleModalOpen?.(props?.original?.id, 'payment_history')
+          }
+          label="Payment History"
+        />
+        {props.original?.visaBookingStatus !== 'Draft' &&
+          props.original?.visaBookingStatus !== 'Processing' && (
+            <MailAction
+              onCLick={() =>
+                handleModalOpen?.(props?.original?.id, 'mail_invoice')
+              }
+            />
+          )}
+      </div>
+
+      {Object.keys(actionableStatus)?.includes(
+        props.original?.visaBookingStatus
+      ) ? (
+        <div className="d-flex">
+          <div className="d-flex gap-2">
+            <EditAction
+              onCLick={() => {
+                navigate('/visa-booking-list/create', {
+                  state: {
+                    bookingId: props?.original?.id
+                  }
+                });
+              }}
+            />
+
+            <UpdateAction
+              onCLick={() => {
+                navigate('/traveller-status', {
+                  state: {
+                    inquiryNumber: props?.original?.inquiryNumber
+                  }
+                });
+              }}
+            />
+            <CancelAction
+              onCLick={() => {
+                handleCancel(props);
+              }}
+            />
+          </div>
+          {showCancellationMailModal && (
+            <CustomMailModal
+              mailData={mailData}
+              showModal={showCancellationMailModal}
+              // setShowModal={setShowCancellationMailModal}
+              onSubmit={(formData) => sendMailMutate(formData)}
+              onClose={() => {
+                setShowCancellationMailModal(false);
+                setShouldGetCancellationEmail(false);
+                handleReset();
+              }}
+            />
+          )}
         </div>
-        {showCancellationMailModal && (
-          <CustomMailModal
-            mailData={mailData}
-            showModal={showCancellationMailModal}
-            // setShowModal={setShowCancellationMailModal}
-            onSubmit={(formData) => sendMailMutate(formData)}
-            onClose={() => {
-              setShowCancellationMailModal(false);
-              setShouldGetCancellationEmail(false);
-              handleReset();
-            }}
-          />
-        )}
-      </Fragment>
-    </>
-  ) : null;
+      ) : null}
+    </div>
+  );
 };
 
 export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
@@ -306,4 +315,3 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
       VisaBookingActionColumn(row, handleReset, handleModalOpen)
   })
 ];
-

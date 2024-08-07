@@ -8,6 +8,7 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import CountryTable from '../components/AdminPanel/CountryTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -42,6 +43,10 @@ const Country = () => {
       enabled: !!countryId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setCountryId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -81,6 +86,7 @@ const Country = () => {
         ),
       nationality: yup
         .string()
+        .trim()
         .required('Country nationality is required')
         .max(200, 'Country nationality should not be more than 200 characters')
         .matches(
@@ -89,6 +95,7 @@ const Country = () => {
         ),
       shortCode: yup
         .string()
+        .trim()
         .required('Country code is required')
         .max(5, 'Country code should not be more than 5 characters')
         .min(1, 'Country code should not be more than 5 characters')

@@ -59,13 +59,13 @@ const TicketImportByPNR = () => {
   );
 
   const ticketImportSchema = yup.object().shape({
-    bookingCode: yup.string().required('Booking Code is required'),
-    ticketStatus: yup.string().required('Ticket Status is required'),
+    bookingCode: yup.string().trim().required('Booking Code is required'),
+    ticketStatus: yup.string().trim().required('Ticket Status is required'),
     ticketIssueDate: validateDate()
       .required('Ticket Issue Date is required')
       .max(getCurrentUTCMaxDate(), 'Must be less than current date time'),
-    supplierPNR: yup.string().required('Supplier PNR is required'),
-    airlinePNR: yup.string().required('Airline PNR is required'),
+    supplierPNR: yup.string().trim().required('Supplier PNR is required'),
+    airlinePNR: yup.string().trim().required('Airline PNR is required'),
     tripTypeId: yup
       .number()
       .typeError('Trip Type is required')
@@ -87,8 +87,14 @@ const TicketImportByPNR = () => {
       }),
     passengerDetails: yup.array().of(
       yup.object().shape({
-        passengerName: yup.string().required('Passenger Name is required'),
-        passengerType: yup.string().required('Passenger Type is required'),
+        passengerName: yup
+          .string()
+          .trim()
+          .required('Passenger Name is required'),
+        passengerType: yup
+          .string()
+          .trim()
+          .required('Passenger Type is required'),
         isLeadPax: yup.boolean(),
         email: yup
           .string()
@@ -104,8 +110,11 @@ const TicketImportByPNR = () => {
               ? schema.required('Phone number is required')
               : schema.notRequired()
           ),
-        countryCode: yup.string().required('Country code is required'),
-        eTicketNumber: yup.string().required('E-Ticket Number is required'),
+        countryCode: yup.string().trim().required('Country code is required'),
+        eTicketNumber: yup
+          .string()
+          .trim()
+          .required('E-Ticket Number is required'),
         importBasePurchasePrice: yup
           .number()
           .required('Base Purchase Price is required'),
@@ -149,15 +158,27 @@ const TicketImportByPNR = () => {
             .number('Airline is required')
             .transform((p, o) => (!o ? null : p))
             .required('Airline is required'),
-          flightNumber: yup.string().required('Flight Number is required'),
+          flightNumber: yup
+            .string()
+            .trim()
+            .required('Flight Number is required'),
           cabinClassId: yup
             .number()
             .typeError('Cabin Class is required')
             .required('Cabin Class is required'),
-          bookingClass: yup.string().required('Booking Class is required'),
-          airlineModel: yup.string().required('Airline Model is required'),
-          travelTime: yup.string().required('Travel Time is required'),
-          originTerminal: yup.string().required('Origin Terminal is required'),
+          bookingClass: yup
+            .string()
+            .trim()
+            .required('Booking Class is required'),
+          airlineModel: yup
+            .string()
+            .trim()
+            .required('Airline Model is required'),
+          travelTime: yup.string().trim().required('Travel Time is required'),
+          originTerminal: yup
+            .string()
+            .trim()
+            .required('Origin Terminal is required'),
           destinationTerminal: yup
             .string()
             .required('Destination Terminal is required'),

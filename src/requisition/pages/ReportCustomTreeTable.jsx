@@ -5,7 +5,7 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState, Fragment } from 'react';
+import React, { memo, useMemo, useState, Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../flight/components/SharedLayouts/TableLoaderSkeleton';
@@ -45,7 +45,8 @@ const ReportCustomTreeTable = ({
   actionIcons,
   isActionSticky = true,
   checkPermission = false,
-  colSpan = 4
+  colSpan = 4,
+  isExpandedByDefault = true
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -54,6 +55,21 @@ const ReportCustomTreeTable = ({
   };
 
   const [expanded, setExpanded] = useState({});
+
+  // useEffect(() => {
+  //   if (isExpandedByDefault) {
+  //     const initialExpanded = {};
+  //     data?.forEach((row, index) => {
+  //       initialExpanded[index] = true;
+  //       if (row.subTrees) {
+  //         row.subTrees.forEach((subRow, subIndex) => {
+  //           initialExpanded[`${index}_${subIndex}`] = true;
+  //         });
+  //       }
+  //     });
+  //     setExpanded(initialExpanded);
+  //   }
+  // }, [data, isExpandedByDefault]);
 
   // columns
   const columnList = useMemo(
@@ -159,6 +175,10 @@ const ReportCustomTreeTable = ({
     debugHeaders: true,
     debugColumns: false
   });
+
+  useEffect(() => {
+    table.toggleAllRowsExpanded(isExpandedByDefault);
+  }, [table, isExpandedByDefault]);
 
   // selected row style function
   //   const fnSelectedRowStyle = ({ cellValue }) => {

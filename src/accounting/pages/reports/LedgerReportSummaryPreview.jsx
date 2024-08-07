@@ -1,12 +1,12 @@
 import React, { useRef, useState, useEffect } from 'react';
-// import { Table } from 'react-bootstrap';
+import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList } from 'react-icons/fa';
 
 import { useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-// import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
@@ -351,16 +351,42 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       {
         fontSize: 8,
         table: {
-          widths: ['*', '*', '*', '*'],
+          widths: ['*', '*', '*', '*', '*', '*', '*', '*'],
           body: [
             [
               {
                 text: 'Month Wise Ledger Summary Report',
-                colSpan: 4,
+                colSpan: 8,
                 alignment: 'center',
                 style: 'header'
               },
               {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
+                alignment: 'left',
+                colSpan: 2
+              },
+              {},
+              {
+                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
+                alignment: 'center',
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                alignment: 'right',
+                colSpan: 3
+              },
               {},
               {}
             ]
@@ -459,6 +485,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
                 accountNumber: queryParams?.accountNumber,
                 accTypeId: queryParams?.accTypeId,
                 accountName: queryParams?.accountName,
+                chartOfAccountId: queryParams?.chartOfAccountId,
 
                 fromDate: formatDate(firstDay),
                 toDate: formatDate(lastDay),
@@ -480,8 +507,8 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
     let totalCr = 0;
 
     data?.forEach((transaction) => {
-      totalDr += Math.abs(transaction.totalDrAmount);
-      totalCr += Math.abs(transaction.totalCrAmount);
+      totalDr += Math.abs(Number(transaction.totalDrAmount) ?? 0);
+      totalCr += Math.abs(Number(transaction.totalCrAmount) ?? 0);
     });
 
     return {
@@ -539,28 +566,28 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
           </div>
 
           <div ref={reportRef} className="bg-white rounded px-3 py-4">
-            {/* <Table className=" table-hover table-responsive">
+            <Table className=" table-hover table-responsive">
               <thead className="thead-white "></thead>
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Subsidiary Ledger Wise Details Ledger Report
+                    Month Wise Ledger Summary Report
                   </td>
                 </tr>
 
-                <tr className="  ">
+                {/* <tr className="  ">
                   <td className="p-2  text-start">
                     Branch Code: {dataArr[1]?.branchCode}
                   </td>
                   <td className="p-2  text-center ml-2">
-                    Account No: {queryParams?.['accountNumber']}{' '}
+                    Branch Name: {dataArr[1]?.branchName}
                   </td>
                   <td className="p-2  text-end"></td>
-                </tr>
+                </tr> */}
 
                 <tr className=" ">
                   <td className="p-2  text-start">
-                    Branch Name: {dataArr[1]?.branchName}
+                    Account No: {queryParams?.['accountNumber']}{' '}
                   </td>
                   <td className="p-2  text-center">
                     Account Name: {queryParams?.['accountName'] || ''}
@@ -571,7 +598,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
                   </td>
                 </tr>
               </thead>
-            </Table> */}
+            </Table>
 
             {/* {dataArr?.length > 0 && (
   <div> */}

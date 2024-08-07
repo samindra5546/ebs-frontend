@@ -110,10 +110,11 @@ const LedgerReportPreview = ({ params }) => {
     let totalCr = 0;
 
     data?.forEach((transaction) => {
-      if (transaction.transactionAmount > 0) {
-        totalDr += transaction.transactionAmount;
-      } else if (transaction.transactionAmount < 0) {
-        totalCr += transaction.transactionAmount * -1;
+      const amt = Number(transaction.transactionAmount) ?? 0;
+      if (amt > 0) {
+        totalDr += amt;
+      } else if (amt < 0) {
+        totalCr += amt * -1;
       }
     });
 
@@ -438,32 +439,32 @@ const LedgerReportPreview = ({ params }) => {
               {},
               {}
             ],
+            // [
+            //   {
+            //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
+            //     alignment: 'left',
+            //     colSpan: 2
+            //   },
+            //   {},
+            //   {
+            //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
+            //     alignment: 'center',
+            //     colSpan: 3
+            //   },
+            //   {},
+            //   {},
+            //   {
+            //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
+            //     alignment: 'right',
+            //     colSpan: 3,
+            //     color: '#fff'
+            //   },
+            //   {},
+            //   {}
+            // ],
             [
-              {
-                text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
-                alignment: 'left',
-                colSpan: 2
-              },
-              {},
               {
                 text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
-                alignment: 'center',
-                colSpan: 3
-              },
-              {},
-              {},
-              {
-                text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
-                alignment: 'right',
-                colSpan: 3,
-                color: '#fff'
-              },
-              {},
-              {}
-            ],
-            [
-              {
-                text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -614,29 +615,29 @@ const LedgerReportPreview = ({ params }) => {
                   </td>
                 </tr>
 
-                <tr className="  ">
+                {/* <tr className="  ">
                   <td className="p-2  text-start">
                     Branch Code: {dataArr[1]?.branchCode}
                   </td>
                   <td className="p-2  text-center ml-2">
-                    Account No: {queryParams?.['accountNumber']}{' '}
-                  </td>
-                  <td className="p-2  text-end">
-                    {/* Previous Amount:{' '}
-        {dataArr[0]?.previousAmount
-          ? Math.abs(dataArr[0]?.previousAmount)
-          : 0} */}
-                  </td>
-                </tr>
+                    Branch Name: {dataArr[1]?.branchName}
+                  </td>{' '}
+                </tr> */}
+                {/* <td className="p-2  text-end">
+                    Previous Amount:{' '}
+                    {dataArr[0]?.previousAmount
+                      ? Math.abs(dataArr[0]?.previousAmount)
+                      : 0}
+                  </td> */}
 
                 <tr className=" ">
-                  <td className="p-2  text-start">
-                    Branch Name: {dataArr[1]?.branchName}
+                  <td className="p-2 text-start">
+                    Account No: {queryParams?.['accountNumber']}
                   </td>
-                  <td className="p-2  text-center">
+                  <td className="p-2 text-center">
                     Account Name: {queryParams?.['accountName'] || ''}
                   </td>
-                  <td className="p-2 text-end ">
+                  <td className="p-2 text-end">
                     Date Range:{' '}
                     {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
                   </td>

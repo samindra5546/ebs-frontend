@@ -512,6 +512,7 @@ const FinancialReportPreview = ({ params }) => {
               accountNumber: item?.accountNo,
               accTypeId: item?.accTypeId,
               accountName: item?.accountName,
+              chartOfAccountId: item?.accountId,
               fromDate: formatDate(item?.previousStartDate),
               toDate: formatDate(item?.transactionDate)
             },

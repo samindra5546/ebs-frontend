@@ -11,8 +11,10 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -21,7 +23,7 @@ const DefaultSupplierCommission = () => {
   const [supplierCommissionId, setSupplierCommissionId] = useState('');
   const inputFormRef = useRef(null);
 
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //getting all supplier data
   const { refetch: singleRefetch } = useQuery(
@@ -30,6 +32,10 @@ const DefaultSupplierCommission = () => {
       enabled: !!supplierCommissionId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupplierCommissionId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -40,7 +46,7 @@ const DefaultSupplierCommission = () => {
     refetch
   } = useQuery(
     [
-      `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}`,
+      `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`,
       page,
       size
     ],
@@ -86,6 +92,7 @@ const DefaultSupplierCommission = () => {
         .required(),
       commissionValue: yup
         .string()
+        .trim()
         .test('isValue', 'Please type commission value', (value, context) => {
           return !!context.parent.commissionType;
         })
@@ -145,11 +152,13 @@ const DefaultSupplierCommission = () => {
   });
 
   const onSubmit = (data) => {
+    const payload = { ...data };
+
     if (supplierCommissionId) {
-      data.id = supplierCommissionId;
-      supplierUpdateMutate(data);
+      payload.id = supplierCommissionId;
+      supplierUpdateMutate(payload);
     } else {
-      supplierCreateMutate(data);
+      supplierCreateMutate(payload);
     }
   };
 
@@ -238,6 +247,7 @@ const DefaultSupplierCommission = () => {
     },
     {
       field: 'action',
+      headerClasses: 'text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
@@ -295,9 +305,15 @@ const DefaultSupplierCommission = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Default Supplier Commission List</h4>
+            <div className="card-header d-block">
+              <div className="d-flex justify-content-between gap-2">
+                <h4 className="card-title">Default Supplier Commission List</h4>
+                <div className="d-flex gap-2 align-items-center">
+                  <TableSearchBar placeholderText="Name" />
+                </div>
+              </div>
             </div>
+
             <div className="card-body">
               <CustomTable
                 columns={tableColumns}
