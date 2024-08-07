@@ -28,7 +28,8 @@ export const PackageInquirySetup = () => {
   const [isCreate, setIsCreate] = useState(true);
   const [inquiryType, setInquiryType] = useState('2');
   const [selectedDropdownPackage, setSelectedDropdownPackage] = useState([]);
-  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
+  const [lastSelectedPackage, setLastSelectedPackage] = useState(null);
+
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false);
   const nonInputVariablesInitial = {
@@ -128,7 +129,7 @@ export const PackageInquirySetup = () => {
     })
     .required();
 
-  const initialFormValues = {
+  const [initialFormValues, setInitialFormValues] = useState({
     inquiryType: '2',
     customerName: '',
     customerEmail: '',
@@ -139,8 +140,9 @@ export const PackageInquirySetup = () => {
     journeyDestination: '',
     journeyDate: null,
     packageId: null,
-    locationId: null
-  };
+    locationId: null,
+    ...nonInputVariablesInitial
+  });
 
   const {
     register,
@@ -167,12 +169,12 @@ export const PackageInquirySetup = () => {
 
   const { mutate: piCreateMutation } = usePostMutation(`/packageInquiries`, {
     onSuccess: ({ data }) => {
-      setNonInputVariables(nonInputVariablesInitial);
       setShowZeroTravelerError(false);
-
-      setFormValues(data);
+      setInitialFormValues(data);
+      // setFormValues(data);
       setIsCreate(false);
       setSavedInquiryId(data?.id);
+
       if (isHajjUmrahWatch === true) {
         setCustomInquiryDisabled(true);
         setHajjUmrahDisabled(true);
@@ -193,10 +195,10 @@ export const PackageInquirySetup = () => {
     `/packageInquiries/${savedInquiryId}`,
     {
       onSuccess: ({ data }) => {
-        setNonInputVariables(nonInputVariablesInitial);
+        // setFormValues(data?.data);
+        // setNonInputVariables(nonInputVariablesInitial);
         setShowZeroTravelerError(false);
-
-        setFormValues(data?.data);
+        setInitialFormValues(data?.data);
         setIsCreate(false);
       }
     }
@@ -244,7 +246,7 @@ export const PackageInquirySetup = () => {
       value: item
     }));
 
-  const handleDropdownChange = (selectedPackage) => {
+  const handleDropdownChange = (selectedPackage, resetMood = false) => {
     const selectedPackageItem = selectedPackage?.value;
     setLocationId(selectedPackageItem?.locationId);
     setPackageId(selectedPackageItem?.packageId);
@@ -252,11 +254,14 @@ export const PackageInquirySetup = () => {
     setValue('locationId', selectedPackageItem?.locationName);
     clearErrors(['packageId', 'locationId']);
     setSelectedDropdownPackage(selectedPackage);
+    {
+      resetMood = true && setLastSelectedPackage(selectedPackage);
+    }
   };
 
   const setFormValues = (data) => {
-    clearErrors();
-    reset();
+    // clearErrors();
+    // reset();
     setValue('customerName', data.customerName);
     setValue('customerEmail', data.customerEmail);
     setValue('customerMobile', data.customerMobile);
@@ -270,14 +275,40 @@ export const PackageInquirySetup = () => {
     }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
+
+    // Reset childAges fields
+    const currentChildAges = getValues('childAges');
+    const initialChildAges = data.childAges || [];
+
+    // Remove excess child ages if there are more than initial ones
+    if (currentChildAges.length > initialChildAges.length) {
+      for (
+        let i = currentChildAges.length - 1;
+        i >= initialChildAges.length;
+        i--
+      ) {
+        removeChildAge(i);
+      }
+    }
+
+    // Add missing child ages
+    for (let i = 0; i < initialChildAges.length; i++) {
+      if (!currentChildAges[i]) {
+        appendChildAge({ age: initialChildAges[i] });
+      } else {
+        setValue(`childAges.${i}.age`, initialChildAges[i]);
+      }
+    }
+
     setNonInputVariables({
       noOfAdults: data.noOfAdults,
       noOfChilds: data.noOfChilds,
       noOfInfants: data.noOfInfants
     });
-    data.childAges.map((age) => {
-      appendChildAge({ age: age });
-    });
+
+    // data.childAges.map((age) => {
+    //   appendChildAge({ age: age });
+    // });
     inquiryNumberRef.current.value = data.inquiryNumber;
   };
 
@@ -285,6 +316,10 @@ export const PackageInquirySetup = () => {
     control,
     name: ['inquiryType', 'isHajjUmrah']
   });
+
+  console.log({ initialFormValues });
+
+  console.log({ lastSelectedPackage });
 
   return (
     <Fragment>
@@ -621,26 +656,6 @@ export const PackageInquirySetup = () => {
                         </div>
 
                         <div className="col-lg-8">
-                          {/* <CustomAdvanceSelect
-                            hideLabel
-                            placeholder={'Select an Inquiry ID'}
-                            defaultValue={selectedDropdownPackage}
-                            control={control}
-                            name="packageId"
-                            options={
-                              isHajjUmrahWatch
-                                ? hajjPackageDropdownList
-                                  ? hajjPackageDropdownList
-                                  : []
-                                : tourPackageDropdownList
-                                  ? tourPackageDropdownList
-                                  : []
-                            }
-                            // label="Package Name/Code"
-                            onChange={handleDropdownChange}
-                            isRequired
-                            isLabelCenter
-                          /> */}
                           <Select
                             ref={selectRef}
                             value={selectedDropdownPackage}
@@ -672,11 +687,7 @@ export const PackageInquirySetup = () => {
                       <div className="col-lg-4">
                         <FormLabel id="inquiryNumber" title="Inquiry ID" />
                       </div>
-                      {/* <label
-                        className="col-lg-4 col-form-label"
-                        htmlFor="inquiryNumber">
-                        Inquiry ID
-                      </label> */}
+
                       <div className="col-lg-8">
                         <input
                           ref={inquiryNumberRef}
@@ -835,19 +846,14 @@ export const PackageInquirySetup = () => {
                   {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
-                  type="reset"
+                  type="button"
                   className="btn btn-outline-secondary"
                   onClick={() => {
-                    reset();
-                    setSelectedDropdownPackage([]);
-                    setSelectedJourneyDate(null);
-                    updateInquiryType('2');
-                    setIsTourSpecificInquiry(true);
-                    setIsCreate(true);
-                    childAges.length = 0;
-                    setNonInputVariables(nonInputVariablesInitial);
-                    setShowZeroTravelerError(false);
-                    setTravelerAddPanelOpenStatus(false);
+                    setFormValues(initialFormValues);
+                    if (lastSelectedPackage) {
+                      // Update the dropdown value without triggering the change handler
+                      handleDropdownChange(lastSelectedPackage);
+                    }
                   }}>
                   Reset
                 </button>
