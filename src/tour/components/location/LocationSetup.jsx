@@ -530,7 +530,7 @@ export const LocationSetup = () => {
                               'image/svg': ['.svg']
                             }}
                             filePathName={`locationImage.path`}
-                            widthInfo={'350px'}
+                            widthInfo={'300px'}
                           />
                         </div>
                       </div>
