@@ -36,7 +36,7 @@ export const PackageImageDropZone = ({
                 })}>
                 <input {...getInputProps()} />
                 {!value ? (
-                  <div className="dropzone__selector d-flex justify-content-center align-items-center">
+                  <div className="dropzone__selector d-flex flex-column justify-content-center align-items-center">
                     <p className="text-primary ">
                       Drag and drop your image here...
                     </p>
