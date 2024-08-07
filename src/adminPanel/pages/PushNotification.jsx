@@ -145,7 +145,7 @@ const Notifications = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

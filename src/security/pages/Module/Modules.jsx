@@ -158,7 +158,7 @@ const Modules = () => {
       headerName: 'Module Name'
     },
     {
-      field: 'Action',
+      field: 'actions',
       headerClasses: 'w-5 text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

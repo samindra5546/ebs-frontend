@@ -123,7 +123,7 @@ const PendingManualRefundTable = ({
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

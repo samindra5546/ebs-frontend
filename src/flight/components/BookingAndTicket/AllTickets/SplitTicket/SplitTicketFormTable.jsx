@@ -18,7 +18,8 @@ const SplitTicketFormTable = ({
 
   const { fields: passengersInfo, replace: passengersReplace } = useFieldArray({
     control,
-    name: `splitTicket[${ticketIndex}].passengersInfoSplitETicket`
+    name: `splitTicket[${ticketIndex}].passengersInfoSplitETicket`,
+    keyName: 'fieldId'
   });
 
   const shiftPassengerToOtherTable = (targetIndex, targetTableIndex) => {
@@ -89,8 +90,9 @@ const SplitTicketFormTable = ({
       renderCell: ({ value, row, index }) => {
         return (
           <Controller
-            control={control}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax`}
+            key={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax-${row?.fieldId}`}
+            control={control}
             defaultValue={value}
             render={({ field: { value } }) => {
               return (
@@ -114,12 +116,13 @@ const SplitTicketFormTable = ({
     },
     {
       field: 'email',
-      renderCell: ({ value, index }) => {
+      renderCell: ({ value, row, index }) => {
         return (
           <TextInputController
             control={control}
             defaultValue={value}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]`}
+            key={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]-${row?.fieldId}`}
             placeholder="Enter Email"
             hideErrorMessage
           />
@@ -128,12 +131,13 @@ const SplitTicketFormTable = ({
     },
     {
       field: 'phone',
-      renderCell: ({ value, index }) => {
+      renderCell: ({ value, row, index }) => {
         return (
           <PhoneNumberInputController
             control={control}
             defaultValue={value}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]`}
+            key={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]-${row?.fieldId}`}
             countryCodeKey="phoneCountryCode"
             hideErrorMessage
           />
@@ -143,9 +147,10 @@ const SplitTicketFormTable = ({
     {
       field: 'actions',
       bodyClasses: 'text-center',
-      renderCell: ({ index }) => {
+      renderCell: ({ index, row }) => {
         return (
-          <div>
+          <div
+            key={`splitTicket-${ticketIndex}.passengersInfoSplitETicket-${index}.action-${row?.fieldId}`}>
             {totalTickets > 1 ? (
               new Array(totalTickets).fill(null).map((_, targetTableIndex) => {
                 return (
@@ -174,12 +179,7 @@ const SplitTicketFormTable = ({
   ];
 
   return (
-    <CustomTable
-      columns={columns}
-      data={passengersInfo}
-      tableLoading={false}
-      responsive={false}
-    />
+    <CustomTable columns={columns} data={passengersInfo} responsive={false} />
   );
 };
 
