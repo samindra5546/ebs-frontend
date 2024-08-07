@@ -457,7 +457,7 @@ const StepFour = ({
 
   useEffect(() => {
     checkRefundPolicy();
-  }, [dataRefundPolicyList]);
+  }, [dataRefundPolicyList, stepFourDefaultData?.refundPolicyId]);
 
   return (
     <>
