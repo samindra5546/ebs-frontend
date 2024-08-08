@@ -722,12 +722,7 @@ export const PackageInquirySetup = () => {
                             title="Location"
                           />
                         </div>
-                        {/* <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="locationId">
-                          Location
-                          <span className="text-danger">&nbsp;*</span>
-                        </label> */}
+                      
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -765,11 +760,7 @@ export const PackageInquirySetup = () => {
                             title="Where you leaving from"
                           />
                         </div>
-                        {/* <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="journeySource">
-                          Where you leaving from
-                        </label> */}
+                       
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -795,12 +786,7 @@ export const PackageInquirySetup = () => {
                             title="Location"
                           />
                         </div>
-                        {/* <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="journeyDestination">
-                          Location
-                          <span className="text-danger">&nbsp;*</span>
-                        </label> */}
+
                         <div className="col-lg-8">
                           <input
                             type="text"
