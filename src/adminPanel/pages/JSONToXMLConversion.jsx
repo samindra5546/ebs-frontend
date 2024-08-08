@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import React from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
@@ -10,56 +10,72 @@ import indigoAPI from '../helpers/IndigoApi';
 import FormInputLabel from './../../common/components/FormComponents/FormInputLabel';
 
 function JSONToXMLConversion() {
-  const [isConverting, setIsConverting] = useState(false);
-
-  // const jsonToxmlConversionSchema = yup.object().shape({
-  //   Json: yup.string().test('isValidJson', 'Invalid JSON', (Json) => {
-
-  //   })
-  // });
-
   const {
     handleSubmit,
     control,
     reset,
+    setValue,
     formState: { isDirty }
   } = useForm({
-    Json: ''
+    defaultValues: {
+      Json: '',
+      convertedValue: ''
+    }
   });
 
+  const convertedValue = useWatch({ control, name: 'convertedValue' });
+
   const { mutateAsync: JsonToXmlMutationAsync, isLoading } = useMutation(
-    (data) => mutationToaster(indigoAPI.post('/api/Converter/JsonToXML', data)),
+    (data) =>
+      mutationToaster(
+        indigoAPI.post('/api/Converter/JsonToXML', data, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+      ),
     {
-      onSuccess: (data) => {
-        console.log('success data: ', data);
+      onSuccess: ({ data }) => {
+        const XMLString = data?.Data;
+
+        const PADDING = '    ';
+        let formatted = '';
+        let indent = '';
+
+        XMLString.split(/>\s*</).forEach((node) => {
+          if (node.match(/^\/\w/)) {
+            indent = indent.substring(PADDING.length);
+          }
+
+          formatted += indent + '<' + node + '>\n';
+          if (node.match(/^<?\w[^>]*[^/]$/)) {
+            indent += PADDING;
+          }
+        });
+
+        const formattedXML = formatted.trim();
+
+        setValue(
+          'convertedValue',
+          formattedXML.substring(1, formattedXML.length - 1)
+        );
       },
       onError: (error) => {
-        console.log('error-data: ', error);
+        notifyError(error?.message);
       }
     }
   );
 
-  function handleFormSubmit(data) {
-    const stringifiedXML =
-      '<root type="object">\n\
-     <userId type="number">1</userId>\n\
-     <id type="number">1</id>\n\
-     <title type="string">delectus aut autem</title>\n\
-     <completed type="boolean">false</completed>\n\
-    </root>';
-
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(stringifiedXML, 'text/xml');
-
-    console.log(xmlDoc);
-
-    return;
+  async function handleFormSubmit(data) {
     const inputJson = data?.Json;
+    setValue('convertedValue', '');
 
-    if (JSON.parse(inputJson)) {
-      const payload = { Json: JSON.stringify(inputJson) };
+    try {
+      JSON.parse(inputJson);
+      const payload = { Json: inputJson };
+
       JsonToXmlMutationAsync(payload);
-    } else {
+    } catch (error) {
       notifyError('invalid json data, please check again.');
     }
   }
@@ -118,18 +134,20 @@ function JSONToXMLConversion() {
                   <div className="d-flex gap-2 align-items-center">
                     <FormInputLabel label={'Converted XML'} />-
                     <button
-                      disabled={true}
+                      type="button"
+                      disabled={!convertedValue}
                       title="Click to copy"
-                      onClick={() => copyToClipboard('value')}
+                      onClick={() => copyToClipboard(convertedValue)}
                       className="btn btn-primary shadow btn-xs sharp me-1">
                       <i className="fa-solid fa-copy"></i>
                     </button>
                   </div>
+
                   <textarea
+                    value={convertedValue}
                     className="form-control"
                     rows={10}
                     placeholder={'No Converted XML...'}
-                    value={''}
                     readOnly
                   />
                 </div>
@@ -143,3 +161,4 @@ function JSONToXMLConversion() {
 }
 
 export default JSONToXMLConversion;
+
