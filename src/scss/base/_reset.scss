@@ -999,6 +999,16 @@ label {
       color: white !important;
     }
   }
+
+  .select__menu {
+    margin: 6px auto auto;
+    left: 0;
+    right: 0;
+    width: 95%;
+    &__list::-webkit-scrollbar {
+      width: 0.25rem;
+    }
+  }
 }
 
 // sweet alert

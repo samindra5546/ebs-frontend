@@ -82,7 +82,7 @@ const PaymentReceivedAllTable = ({
     { field: 'paymentreference', headerName: 'Payment Reference' },
     { field: 'remarks', headerName: 'Remarks' },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (

@@ -327,7 +327,7 @@ const GreetingsInquiryRequestResponse = () => {
       field: 'inquiryStatus'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',

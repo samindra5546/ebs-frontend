@@ -8,13 +8,12 @@ const CRM_SUPPORT_REQUEST = 1000;
 
 export const ERROR_NOTIFICATION_TYPES = [FLIGHT_FAILED_AUTO_TICKET];
 
-export const getNotificationActionPath = (
-  pushNotificationType,
-  bookingId,
-  bookingCode
-) => {
+export const getNotificationActionPath = (notificationData) => {
+  const { pushNotificationType, bookingId, bookingCode } =
+    notificationData || {};
+
   if (isNaN(pushNotificationType) || (!bookingId && !bookingCode)) {
-    return '/';
+    return '';
   }
 
   switch (parseInt(pushNotificationType)) {
@@ -40,6 +39,6 @@ export const getNotificationActionPath = (
       return `/crm-unassigned-requests?search=${bookingCode}`;
 
     default:
-      return '/';
+      return '';
   }
 };

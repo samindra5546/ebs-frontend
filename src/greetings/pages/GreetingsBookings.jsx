@@ -177,7 +177,7 @@ const GreetingsBookings = () => {
       renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'N/A')
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

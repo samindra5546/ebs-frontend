@@ -93,7 +93,7 @@ const GreetingsInquiryList = () => {
       headerName: 'Customer Status'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

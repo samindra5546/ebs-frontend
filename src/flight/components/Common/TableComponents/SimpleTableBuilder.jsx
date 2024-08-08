@@ -5,33 +5,45 @@ import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 /**
- * CustomTable Component
+ * SimpleTableBuilder Component
  *
- * A table component that renders a customizable table with optional loading state,
- * custom column definitions, and responsive behavior.
+ * This component renders a customizable table with optional loading state and responsive behavior.
+ * It supports custom column definitions and allows for dynamic cell content rendering.
  *
  * Props:
- * @param {boolean} tableLoading - Indicates whether the table is in a loading state.
+ * @param {boolean} tableLoading - Indicates whether the table is in a loading state. Default is false.
+ * @param {number} tableLoadingRows - Number of skeleton rows to display during loading. Default is 10.
  * @param {Array<Object>} columns - Array of column definitions.
  * @param {Array<Object>} data - Array of data objects to be displayed in the table.
- * @param {boolean} responsive - Determines if the table should be responsive.
+ * @param {boolean} responsive - Determines if the table should be responsive. Default is true.
  *
  * Column Object Structure:
  * Each column object should have the following properties:
- *   - headerClasses {string, optional} CSS classes for the header cell.
- *   - headerName {string, optional} Text to display in the header cell.
+ *   - headerClasses {string} CSS classes for the header cell. Default is 'text-capitalize'.
+ *   - headerName {string} Text to display in the header cell. If not provided, the field name will be used in title case.
  *   - field {string} Field name associated with the column, should match the property name in the 'data' array.
- *   - bodyClasses {string, optional} CSS classes for the body cell.
- *   - renderCell {function, optional} Function to render the cell content. It receives an object with the 'row' and 'value' properties.
+ *   - bodyClasses {string} CSS classes for the body cell.
+ *   - renderCell {function} Function to render the cell content. It receives an object with the 'index', 'row', and 'value' properties.
  *
  * Example:
  * const columns = [
  *   {
  *     headerName: "Name",
  *     field: "name",
- *     // ... other optional properties
+ *     headerClasses: "custom-header-class",
+ *     bodyClasses: "custom-body-class",
+ *     renderCell: ({ row, value }) => <span>{value}</span>,
  *   },
  * ];
+ *
+ * Usage:
+ * <SimpleTableBuilder
+ *   tableLoading={true}
+ *   tableLoadingRows={5}
+ *   columns={columns}
+ *   data={data}
+ *   responsive={false}
+ * />
  */
 const SimpleTableBuilder = ({
   tableLoading = false,
@@ -115,7 +127,10 @@ const TableBody = ({ data, columns }) => {
                 key={`table-body-cell-for-${field}-${colIndex}`}
                 className={bodyClasses ?? ''}
                 onClick={() => {
-                  if (!bodyClasses?.includes('sticky-col')) {
+                  if (
+                    field !== 'actions' &&
+                    !bodyClasses.includes('form-field')
+                  ) {
                     handleClick(idx);
                   }
                 }}>

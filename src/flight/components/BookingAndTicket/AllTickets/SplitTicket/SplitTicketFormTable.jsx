@@ -2,7 +2,9 @@ import React from 'react';
 import { Controller, useFieldArray, useWatch } from 'react-hook-form';
 import PhoneNumberInputController from '../../../../../common/components/FormComponents/PhoneNumberInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import CustomTable from '../../../Common/TableComponents/SimpleTableBuilder';
+import SimpleTableBuilder from '../../../Common/TableComponents/SimpleTableBuilder';
+
+const VALID_LEAD_PAX_TYPES = ['ADT', 'CHD', 'CNN'];
 
 const SplitTicketFormTable = ({
   control,
@@ -18,7 +20,8 @@ const SplitTicketFormTable = ({
 
   const { fields: passengersInfo, replace: passengersReplace } = useFieldArray({
     control,
-    name: `splitTicket[${ticketIndex}].passengersInfoSplitETicket`
+    name: `splitTicket[${ticketIndex}].passengersInfoSplitETicket`,
+    keyName: 'fieldId'
   });
 
   const shiftPassengerToOtherTable = (targetIndex, targetTableIndex) => {
@@ -31,7 +34,7 @@ const SplitTicketFormTable = ({
     ];
 
     const leadPaxExists = targetTable.some((pax) => pax.isLeadPax === true);
-    const isValidType = ['ADT', 'CHD'].includes(movedItem.type);
+    const isValidType = VALID_LEAD_PAX_TYPES.includes(movedItem.type);
 
     movedItem.isLeadPax = Boolean(!leadPaxExists && isValidType);
     targetTable.push(movedItem);
@@ -85,12 +88,13 @@ const SplitTicketFormTable = ({
       field: 'isLeadPax',
       headerName: 'Lead Pax',
       headerClasses: 'w-5',
-      bodyClasses: 'text-center',
+      bodyClasses: 'text-center form-field',
       renderCell: ({ value, row, index }) => {
         return (
           <Controller
-            control={control}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax`}
+            key={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].isLeadPax-${row?.fieldId}`}
+            control={control}
             defaultValue={value}
             render={({ field: { value } }) => {
               return (
@@ -114,12 +118,14 @@ const SplitTicketFormTable = ({
     },
     {
       field: 'email',
-      renderCell: ({ value, index }) => {
+      bodyClasses: 'form-field',
+      renderCell: ({ value, row, index }) => {
         return (
           <TextInputController
             control={control}
             defaultValue={value}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]`}
+            key={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].email]-${row?.fieldId}`}
             placeholder="Enter Email"
             hideErrorMessage
           />
@@ -127,13 +133,15 @@ const SplitTicketFormTable = ({
       }
     },
     {
+      bodyClasses: 'form-field',
       field: 'phone',
-      renderCell: ({ value, index }) => {
+      renderCell: ({ value, row, index }) => {
         return (
           <PhoneNumberInputController
             control={control}
             defaultValue={value}
             name={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]`}
+            key={`splitTicket[${ticketIndex}].passengersInfoSplitETicket[${index}].phone]-${row?.fieldId}`}
             countryCodeKey="phoneCountryCode"
             hideErrorMessage
           />
@@ -143,9 +151,10 @@ const SplitTicketFormTable = ({
     {
       field: 'actions',
       bodyClasses: 'text-center',
-      renderCell: ({ index }) => {
+      renderCell: ({ index, row }) => {
         return (
-          <div>
+          <div
+            key={`splitTicket-${ticketIndex}.passengersInfoSplitETicket-${index}.action-${row?.fieldId}`}>
             {totalTickets > 1 ? (
               new Array(totalTickets).fill(null).map((_, targetTableIndex) => {
                 return (
@@ -174,10 +183,9 @@ const SplitTicketFormTable = ({
   ];
 
   return (
-    <CustomTable
+    <SimpleTableBuilder
       columns={columns}
       data={passengersInfo}
-      tableLoading={false}
       responsive={false}
     />
   );

@@ -173,7 +173,7 @@ const AllTicketsTable = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
