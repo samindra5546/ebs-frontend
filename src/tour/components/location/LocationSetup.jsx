@@ -228,7 +228,7 @@ export const LocationSetup = () => {
     setValue('countryId', data?.country?.id);
     setCountryId(data?.country?.id);
     const transformedCity = {
-      label: `${data.city.cityName}`,
+      label: `${data.city.cityName}(${data.city.cityCode})`,
       value: data.city.id
     };
 

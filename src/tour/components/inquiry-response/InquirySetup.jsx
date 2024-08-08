@@ -445,6 +445,7 @@ const InquirySetup = () => {
                               id="responseText"
                               required
                               title="Response Text"
+                              xl
                             />
                           </div>
                           <div className="col-lg-4">
