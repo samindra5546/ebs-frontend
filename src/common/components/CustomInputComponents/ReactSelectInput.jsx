@@ -55,6 +55,7 @@ const ReactSelectInput = ({
       onChange={handleSelectChange}
       value={isMulti ? value : selectedOption}
       components={{ MenuList: VirtualizedReactSelectMenu }}
+      menuPortalTarget={window?.document?.body}
     />
   );
 };
@@ -67,14 +68,14 @@ const VirtualizedReactSelectMenu = ({
   const optionHeight = 35;
   const value = getValue();
 
-  const listHeight =
-    children?.length < 6 ? children?.length * optionHeight : 200;
+  const childrenLength = children?.length || 0;
+  const listHeight = childrenLength < 6 ? childrenLength * optionHeight : 200;
 
-  const selectedOptionIndex = Array.isArray(value)
-    ? options?.findIndex((o) => o?.id === value[0]?.id)
-    : options?.findIndex((o) => o?.id === value?.id);
+  const valueId = Array.isArray(value) ? value[0]?.id : value?.id;
+  const selectedOptionIndex = options?.findIndex((o) => o?.id === valueId) || 0;
+
   const initialScrollOffset =
-    selectedOptionIndex > 0 ? selectedOptionIndex * optionHeight : 0;
+    Math.max(0, selectedOptionIndex - 3) * optionHeight;
 
   if (!Array.isArray(children) || children?.length === 0) {
     return (

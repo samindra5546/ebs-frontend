@@ -350,202 +350,216 @@ const RBDWiseSalesReport = () => {
                   {allRBDReportsDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
-                    <tbody>
+                    <>
                       {allRBDReportsData?.data?.data?.length === 0 && (
                         <TableEmptyMessage />
                       )}
-                      {allRBDReportsData?.data?.data?.map((data, i) => (
-                        <Fragment key={i}>
-                          <>
-                            <tr
-                              onClick={() => handleClick(i)}
-                              className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold fs-5`}>
-                              <td>{data?.airlinesCode}</td>
-                              <td></td>
-                              <td></td>
-                              <td></td>
-                              <td>{formatNum(data?.salesAmount)}</td>
-                              <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>{formatNum(data?.numberOfTicket)}</td>
-                              <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>{formatNum(data?.totalSegment)}</td>
-                            </tr>
-                            {data?.detailsListByCabinClass.map(
-                              (details, idx) => (
-                                <Fragment key={idx}>
-                                  <>
-                                    <tr
-                                      onClick={() => handleClick(i)}
-                                      className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
-                                      <td></td>
-                                      <td>{details.cabinClass}</td>
-                                      <td></td>
-                                      <td></td>
-                                      <td>
-                                        {details.salesAmount?.toLocaleString(
-                                          'en-US',
-                                          {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                          }
-                                        )}
-                                      </td>
-                                      <td>
-                                        {details.salesContribution?.toFixed(2)}%
-                                      </td>
-                                      <td>
-                                        {details.numberOfTicket?.toLocaleString(
-                                          'en-US',
-                                          {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                          }
-                                        )}
-                                      </td>
-                                      <td>
-                                        {details.sumOfTicketCount?.toFixed(2)}%
-                                      </td>
-                                      <td>
-                                        {details.totalSegment?.toLocaleString(
-                                          'en-US',
-                                          {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                          }
-                                        )}
-                                      </td>
-                                    </tr>
-                                    {details?.detailsListByRBD?.map((d, id) => (
-                                      <Fragment key={id}>
-                                        <>
-                                          <tr
-                                            onClick={() => handleClick(i)}
-                                            className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                            <td></td>
-                                            <td></td>
-                                            <td>{d.rbd}</td>
-                                            <td></td>
-                                            <td>
-                                              {d.salesAmount?.toLocaleString(
-                                                'en-US',
-                                                {
-                                                  minimumFractionDigits: 2,
-                                                  maximumFractionDigits: 2
-                                                }
-                                              )}
-                                            </td>
-                                            <td>{d.salesContribution}%</td>
-                                            <td>
-                                              {d.numberOfTicket?.toLocaleString(
-                                                'en-US',
-                                                {
-                                                  minimumFractionDigits: 2,
-                                                  maximumFractionDigits: 2
-                                                }
-                                              )}
-                                            </td>
-                                            <td>{d.sumOfTicketCount}%</td>
-                                            <td>
-                                              {d.totalSegment?.toLocaleString(
-                                                'en-US',
-                                                {
-                                                  minimumFractionDigits: 2,
-                                                  maximumFractionDigits: 2
-                                                }
-                                              )}
-                                            </td>
-                                          </tr>
-                                          {d.detailsListByRoute?.map(
-                                            (route, idx) => (
-                                              <Fragment key={idx}>
-                                                <>
-                                                  <tr
-                                                    onClick={() =>
-                                                      handleClick(i)
-                                                    }
-                                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td>{route.route}</td>
-                                                    <td>
-                                                      {route.salesAmount?.toLocaleString(
-                                                        'en-US',
-                                                        {
-                                                          minimumFractionDigits: 2,
-                                                          maximumFractionDigits: 2
-                                                        }
-                                                      )}
-                                                    </td>
-                                                    <td>
-                                                      {route.salesContribution}%
-                                                    </td>
-                                                    <td>
-                                                      {route.numberOfTicket?.toLocaleString(
-                                                        'en-US',
-                                                        {
-                                                          minimumFractionDigits: 2,
-                                                          maximumFractionDigits: 2
-                                                        }
-                                                      )}
-                                                    </td>
-                                                    <td>
-                                                      {route.sumOfTicketCount}%
-                                                    </td>
-                                                    <td>
-                                                      {route.totalSegment?.toLocaleString(
-                                                        'en-US',
-                                                        {
-                                                          minimumFractionDigits: 2,
-                                                          maximumFractionDigits: 2
-                                                        }
-                                                      )}
-                                                    </td>
-                                                  </tr>
-                                                </>
-                                              </Fragment>
-                                            )
+                      <tbody>
+                        {allRBDReportsData?.data?.data?.map((data, i) => (
+                          <Fragment key={i}>
+                            <>
+                              <tr
+                                onClick={() => handleClick(i)}
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold fs-5`}>
+                                <td>{data?.airlinesCode}</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>{formatNum(data?.salesAmount)}</td>
+                                <td>{data?.salesContribution?.toFixed(2)}%</td>
+                                <td>{formatNum(data?.numberOfTicket)}</td>
+                                <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
+                                <td>{formatNum(data?.totalSegment)}</td>
+                              </tr>
+                              {data?.detailsListByCabinClass.map(
+                                (details, idx) => (
+                                  <Fragment key={idx}>
+                                    <>
+                                      <tr
+                                        onClick={() => handleClick(i)}
+                                        className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
+                                        <td></td>
+                                        <td>{details.cabinClass}</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                          {details.salesAmount?.toLocaleString(
+                                            'en-US',
+                                            {
+                                              minimumFractionDigits: 2,
+                                              maximumFractionDigits: 2
+                                            }
                                           )}
-                                        </>
-                                      </Fragment>
-                                    ))}
-                                  </>
-                                </Fragment>
-                              )
-                            )}
-                          </>
-                        </Fragment>
-                      ))}
-                      {!!allRBDReportsData?.data?.data?.length && (
-                        <tr className="fw-bold">
-                          <td></td>
-                          <td colSpan={2} className="text-end">
-                            Total Result:
-                          </td>
-                          <td></td>
-                          <td>
-                            {totalSalesAmount?.toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
-                          </td>
-                          <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>
-                            {totalNumberOfTicket?.toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
-                          </td>
-                          <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>
-                            {grandTotalSegment?.toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
+                                        </td>
+                                        <td>
+                                          {details.salesContribution?.toFixed(
+                                            2
+                                          )}
+                                          %
+                                        </td>
+                                        <td>
+                                          {details.numberOfTicket?.toLocaleString(
+                                            'en-US',
+                                            {
+                                              minimumFractionDigits: 2,
+                                              maximumFractionDigits: 2
+                                            }
+                                          )}
+                                        </td>
+                                        <td>
+                                          {details.sumOfTicketCount?.toFixed(2)}
+                                          %
+                                        </td>
+                                        <td>
+                                          {details.totalSegment?.toLocaleString(
+                                            'en-US',
+                                            {
+                                              minimumFractionDigits: 2,
+                                              maximumFractionDigits: 2
+                                            }
+                                          )}
+                                        </td>
+                                      </tr>
+                                      {details?.detailsListByRBD?.map(
+                                        (d, id) => (
+                                          <Fragment key={id}>
+                                            <>
+                                              <tr
+                                                onClick={() => handleClick(i)}
+                                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                                <td></td>
+                                                <td></td>
+                                                <td>{d.rbd}</td>
+                                                <td></td>
+                                                <td>
+                                                  {d.salesAmount?.toLocaleString(
+                                                    'en-US',
+                                                    {
+                                                      minimumFractionDigits: 2,
+                                                      maximumFractionDigits: 2
+                                                    }
+                                                  )}
+                                                </td>
+                                                <td>{d.salesContribution}%</td>
+                                                <td>
+                                                  {d.numberOfTicket?.toLocaleString(
+                                                    'en-US',
+                                                    {
+                                                      minimumFractionDigits: 2,
+                                                      maximumFractionDigits: 2
+                                                    }
+                                                  )}
+                                                </td>
+                                                <td>{d.sumOfTicketCount}%</td>
+                                                <td>
+                                                  {d.totalSegment?.toLocaleString(
+                                                    'en-US',
+                                                    {
+                                                      minimumFractionDigits: 2,
+                                                      maximumFractionDigits: 2
+                                                    }
+                                                  )}
+                                                </td>
+                                              </tr>
+                                              {d.detailsListByRoute?.map(
+                                                (route, idx) => (
+                                                  <Fragment key={idx}>
+                                                    <>
+                                                      <tr
+                                                        onClick={() =>
+                                                          handleClick(i)
+                                                        }
+                                                        className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td>{route.route}</td>
+                                                        <td>
+                                                          {route.salesAmount?.toLocaleString(
+                                                            'en-US',
+                                                            {
+                                                              minimumFractionDigits: 2,
+                                                              maximumFractionDigits: 2
+                                                            }
+                                                          )}
+                                                        </td>
+                                                        <td>
+                                                          {
+                                                            route.salesContribution
+                                                          }
+                                                          %
+                                                        </td>
+                                                        <td>
+                                                          {route.numberOfTicket?.toLocaleString(
+                                                            'en-US',
+                                                            {
+                                                              minimumFractionDigits: 2,
+                                                              maximumFractionDigits: 2
+                                                            }
+                                                          )}
+                                                        </td>
+                                                        <td>
+                                                          {
+                                                            route.sumOfTicketCount
+                                                          }
+                                                          %
+                                                        </td>
+                                                        <td>
+                                                          {route.totalSegment?.toLocaleString(
+                                                            'en-US',
+                                                            {
+                                                              minimumFractionDigits: 2,
+                                                              maximumFractionDigits: 2
+                                                            }
+                                                          )}
+                                                        </td>
+                                                      </tr>
+                                                    </>
+                                                  </Fragment>
+                                                )
+                                              )}
+                                            </>
+                                          </Fragment>
+                                        )
+                                      )}
+                                    </>
+                                  </Fragment>
+                                )
+                              )}
+                            </>
+                          </Fragment>
+                        ))}
+                        {!!allRBDReportsData?.data?.data?.length && (
+                          <tr className="fw-bold">
+                            <td></td>
+                            <td colSpan={2} className="text-end">
+                              Total Result:
+                            </td>
+                            <td></td>
+                            <td>
+                              {totalSalesAmount?.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                              })}
+                            </td>
+                            <td>{Math.round(totalSalesContribution)}%</td>
+                            <td>
+                              {totalNumberOfTicket?.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                              })}
+                            </td>
+                            <td>{Math.round(totalSumOfTicketCount)}%</td>
+                            <td>
+                              {grandTotalSegment?.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                              })}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </>
                   )}
                 </Table>
               </div>

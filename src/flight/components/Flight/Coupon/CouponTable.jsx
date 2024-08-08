@@ -84,7 +84,7 @@ const CouponTable = ({
     },
     {
       headerName: 'Blog URL',
-      field: 'action',
+      field: 'actions',
       renderCell: ({ value }) =>
         value ? (
           <a

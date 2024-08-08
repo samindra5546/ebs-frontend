@@ -62,7 +62,7 @@ const GreetingsInquiryRequestResponse = () => {
             .max(100, 'Maximum length is 100 characters')
             .required('Flight number is required'),
           flightDate: validateDate().required('Flight date is required'),
-          airportCode: yup.string().required('Airport is required')
+          airportCode: yup.string().trim().required('Airport is required')
         })
         .required(),
       inquiryResponse: yup
@@ -327,7 +327,7 @@ const GreetingsInquiryRequestResponse = () => {
       field: 'inquiryStatus'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',

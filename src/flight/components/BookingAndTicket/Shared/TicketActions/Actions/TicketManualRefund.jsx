@@ -27,7 +27,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
     paymentMethodId: yup.string().trim().required('Payment Method is required'),
     transactionId: yup.string().trim().required('Transaction Id is required'),
     evidence: yup.mixed().required('Please select a file.'),
-    isCardType: yup.string().notRequired(),
+    isCardType: yup.string().trim().notRequired(),
     paymentMethodCardInformationId: yup
       .string()
       .when('isCardType', (isCardType, schema) =>

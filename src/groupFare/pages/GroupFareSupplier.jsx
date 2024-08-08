@@ -37,6 +37,7 @@ const GroupFareSupplier = () => {
         .transform((p, o) => (o === '' ? null : p)),
       remarks: yup
         .string()
+        .trim()
         .notRequired()
         .max(200, 'Remarks should not exceed 200 characters')
     })
@@ -198,6 +199,7 @@ const GroupFareSupplier = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
+            {/* <PermissionWrapper componentKey="5103"> */}
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
@@ -205,6 +207,7 @@ const GroupFareSupplier = () => {
               onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
+            {/* </PermissionWrapper> */}
             <button
               onClick={() => handleSupplierDelete(row?.id)}
               className="btn btn-danger shadow btn-xs sharp"
@@ -274,6 +277,10 @@ const GroupFareSupplier = () => {
     <div>
       <PageTitle activeMenu="Group Fare Supplier" motherMenu="Configuration" />
 
+      {/* <FormPermissionWrapper
+        addComponentKey="5101"
+        updateComponentKey="5102"
+        isUpdating={!!supplierForUpdate?.id}> */}
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
@@ -297,6 +304,7 @@ const GroupFareSupplier = () => {
           </form>
         </div>
       </div>
+      {/* </FormPermissionWrapper> */}
 
       <div className="card">
         <div className="card-header d-block">

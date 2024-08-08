@@ -50,6 +50,7 @@ const GroupFareInquiryRequestResponse = () => {
     .shape({
       originAirportCode: yup
         .string()
+        .trim()
         .required('From airport is required')
         .test(
           'notSame',
@@ -60,6 +61,7 @@ const GroupFareInquiryRequestResponse = () => {
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('To airport is required')
         .test(
           'notSame',
@@ -407,7 +409,7 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'Status'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

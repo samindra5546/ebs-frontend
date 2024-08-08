@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -15,13 +16,14 @@ const Notifications = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const navigate = useNavigate();
 
   const {
     isLoading: allPushNotificationsLoading,
     data: { data: allPushNotifications = {} } = {}
   } = useQuery(
     [
-      `/api/PushNotification/GetAll?BooklingId=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      `/api/PushNotification/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -143,23 +145,20 @@ const Notifications = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
-        const redirectPath = getNotificationActionPath(
-          row?.pushNotificationType,
-          row?.bookingId
-        );
+        const redirectPath = getNotificationActionPath(row);
 
-        if (redirectPath && redirectPath !== '/') {
+        if (redirectPath) {
           return (
             <div className="d-flex justify-content-center">
               <button
                 className="btn btn-primary shadow btn-xs sharp"
                 title="Notification Action"
-                onClick={() => window?.open(redirectPath, '_blank')}>
+                onClick={() => navigate(redirectPath)}>
                 <i className="fas fa-link"></i>
               </button>
             </div>

@@ -25,8 +25,11 @@ const BookingInfoUpdateForm = ({
   const bookingInfoUpdateSchema = yup
     .object()
     .shape({
-      customerName: yup.string().required('The field cannot be left blank.'),
-      phone: yup.string().required('The field cannot be left blank.'),
+      customerName: yup
+        .string()
+        .trim()
+        .required('The field cannot be left blank.'),
+      phone: yup.string().trim().required('The field cannot be left blank.'),
       email: validateEmail().required('The field cannot be left blank.'),
       tripType: yup
         .number('Trip type is required')
@@ -42,6 +45,7 @@ const BookingInfoUpdateForm = ({
       }),
       originAirportCode: yup
         .string()
+        .trim()
         .required('The field cannot be left blank.')
         .test(
           'notSame',
@@ -52,6 +56,7 @@ const BookingInfoUpdateForm = ({
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('The field cannot be left blank.')
         .test(
           'notSame',
@@ -85,14 +90,17 @@ const BookingInfoUpdateForm = ({
         }),
       serviceDescription: yup
         .string()
+        .trim()
         .max(2000, 'Service description cannot be more than 2000 characters')
         .notRequired(),
       termsAndConditions: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       remarks: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       totalSupplierCost: validateAmount({ allowDecimal: false }).required(
@@ -100,6 +108,7 @@ const BookingInfoUpdateForm = ({
       ),
       totalSellingPrice: validateAmount({ allowDecimal: false })
         .required('Total selling price is required')
+        .min(1, 'Cannot be less than 1')
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
@@ -144,7 +153,20 @@ const BookingInfoUpdateForm = ({
               .transform((p, o) => (o === '' ? null : p))
               .notRequired(),
             dateOfBirth: validateDate(),
-            passportExpireDate: validateDate()
+            passportExpireDate: validateDate(),
+            passportNumber: yup
+              .string()
+              .trim()
+              .test(
+                'is-valid-passport-number',
+                'Passport number must be between 3 and 12 characters if provided',
+                function (value) {
+                  if (!value) {
+                    return true;
+                  }
+                  return value.length >= 3 && value.length <= 12;
+                }
+              )
           })
         )
         .min(1, 'Atleast one traveller information is required'),
