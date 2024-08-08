@@ -613,7 +613,7 @@ const VisaBookingList = () => {
       </CustomModal>
 
       <VisaBookingInvoiceModal
-        notificationArea="VISA_BOOKING_SUBMITTED"
+        notificationArea="VISA_BOOKING_STATUS_UPDATE"
         bookingId={bookingId}
         setShow={setRowID}
         show={rowId}

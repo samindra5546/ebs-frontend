@@ -36,9 +36,9 @@ function GlCodeMapping() {
     setAddBtn(true);
   };
   // Get fetch all Currency RATE
-  const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`
-  );
+  // const { data, isLoading, isError, error, refetch } = useGET(
+  //   API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`
+  // );
 
   // delete currency
   const handleDelete = (item) => {
@@ -65,10 +65,10 @@ function GlCodeMapping() {
       />
 
       <CreateorUpdateGlMapping
-        // closebtn={handleCloseForm}
-        // edititem={edititem}
-        // title={title}
-        refetch={refetch}
+      // closebtn={handleCloseForm}
+      // edititem={edititem}
+      // title={title}
+      // refetch={refetch}
       />
     </Fragment>
   );

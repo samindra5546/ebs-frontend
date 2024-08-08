@@ -145,18 +145,14 @@ const Notifications = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
-        const redirectPath = getNotificationActionPath(
-          row?.pushNotificationType,
-          row?.bookingId,
-          row?.bookingCode
-        );
+        const redirectPath = getNotificationActionPath(row);
 
-        if (redirectPath && redirectPath !== '/') {
+        if (redirectPath) {
           return (
             <div className="d-flex justify-content-center">
               <button

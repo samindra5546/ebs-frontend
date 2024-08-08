@@ -144,7 +144,7 @@ const columns = [
     )
   },
   {
-    field: 'action',
+    field: 'actions',
     headerName: 'Action',
     bodyClasses: 'text-center',
     renderCell: () => {
