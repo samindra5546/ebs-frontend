@@ -18,9 +18,23 @@ import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 
 export const PackageInquirySetup = () => {
+  // * Hooks
   const inputFormRef = useRef(null);
   const selectRef = useRef(null);
   const inquiryNumberRef = useRef(null);
+
+  // * Init Data
+  const nonInputVariablesInitial = {
+    noOfAdults: 1,
+    noOfChilds: 0,
+    noOfInfants: 0
+  };
+
+  const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
+  const emailAddressPattern =
+    /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+
+  // * States
   const [isTourSpecificInquiry, setIsTourSpecificInquiry] = useState(true);
   const [savedInquiryId, setSavedInquiryId] = useState('');
   const [packageId, setPackageId] = useState('');
@@ -28,15 +42,8 @@ export const PackageInquirySetup = () => {
   const [isCreate, setIsCreate] = useState(true);
   const [inquiryType, setInquiryType] = useState('2');
   const [selectedDropdownPackage, setSelectedDropdownPackage] = useState([]);
-  const [lastSelectedPackage, setLastSelectedPackage] = useState(null);
-
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false);
-  const nonInputVariablesInitial = {
-    noOfAdults: 1,
-    noOfChilds: 0,
-    noOfInfants: 0
-  };
   const [nonInputVariables, setNonInputVariables] = useState(
     nonInputVariablesInitial
   );
@@ -45,9 +52,23 @@ export const PackageInquirySetup = () => {
   const [customInquiryDisabled, setCustomInquiryDisabled] = useState(false);
   const [tourPackageInquiryDisabled, setTourPackageInquiryDisabled] =
     useState(false);
-  const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
-  const emailAddressPattern =
-    /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+  const [initialFormValues, setInitialFormValues] = useState({
+    inquiryType: '2',
+    customerName: '',
+    customerEmail: '',
+    customerMobile: '',
+    customerNeed: '',
+    isHajjUmrah: false,
+    journeySource: '',
+    journeyDestination: '',
+    journeyDate: null,
+    packageId: null,
+    locationId: null,
+    ...nonInputVariablesInitial
+  });
+
+  const [updatedData, setUpdatedData] = useState(null);
+  // TODO: set initially updated data for edit mode
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -129,21 +150,6 @@ export const PackageInquirySetup = () => {
     })
     .required();
 
-  const [initialFormValues, setInitialFormValues] = useState({
-    inquiryType: '2',
-    customerName: '',
-    customerEmail: '',
-    customerMobile: '',
-    customerNeed: '',
-    isHajjUmrah: false,
-    journeySource: '',
-    journeyDestination: '',
-    journeyDate: null,
-    packageId: null,
-    locationId: null,
-    ...nonInputVariablesInitial
-  });
-
   const {
     register,
     handleSubmit,
@@ -167,6 +173,27 @@ export const PackageInquirySetup = () => {
     control: control
   });
 
+  const [inquiryTypeWatch, isHajjUmrahWatch] = useWatch({
+    control,
+    name: ['inquiryType', 'isHajjUmrah']
+  });
+
+  const handlePackageType = () => {
+    if (isHajjUmrahWatch === true) {
+      setCustomInquiryDisabled(true);
+      setHajjUmrahDisabled(true);
+    }
+    if (isHajjUmrahWatch === false && inquiryTypeWatch == 1) {
+      setTourPackageInquiryDisabled(true);
+      setHajjUmrahDisabled(true);
+    }
+    if (isHajjUmrahWatch === false && inquiryTypeWatch == 2) {
+      setTourPackageInquiryDisabled(true);
+      setHajjUmrahDisabled(true);
+      setCustomInquiryDisabled(true);
+    }
+  };
+
   const { mutate: piCreateMutation } = usePostMutation(`/packageInquiries`, {
     onSuccess: ({ data }) => {
       setShowZeroTravelerError(false);
@@ -175,19 +202,7 @@ export const PackageInquirySetup = () => {
       setIsCreate(false);
       setSavedInquiryId(data?.id);
 
-      if (isHajjUmrahWatch === true) {
-        setCustomInquiryDisabled(true);
-        setHajjUmrahDisabled(true);
-      }
-      if (isHajjUmrahWatch === false && inquiryTypeWatch == 1) {
-        setTourPackageInquiryDisabled(true);
-        setHajjUmrahDisabled(true);
-      }
-      if (isHajjUmrahWatch === false && inquiryTypeWatch == 2) {
-        setTourPackageInquiryDisabled(true);
-        setHajjUmrahDisabled(true);
-        setCustomInquiryDisabled(true);
-      }
+      handlePackageType();
     }
   });
 
@@ -220,6 +235,8 @@ export const PackageInquirySetup = () => {
     data.childAges = data.childAges?.map((item) => item.age);
     data = { ...data, ...nonInputVariables };
 
+    setUpdatedData({ ...data, selectedDropdownPackage });
+
     if (isCreate) {
       piCreateMutation(data);
     } else {
@@ -246,7 +263,9 @@ export const PackageInquirySetup = () => {
       value: item
     }));
 
-  const handleDropdownChange = (selectedPackage, resetMood = false) => {
+  const handleDropdownChange = (selectedPackage) => {
+    console.log({ selectedPackage });
+
     const selectedPackageItem = selectedPackage?.value;
     setLocationId(selectedPackageItem?.locationId);
     setPackageId(selectedPackageItem?.packageId);
@@ -254,9 +273,6 @@ export const PackageInquirySetup = () => {
     setValue('locationId', selectedPackageItem?.locationName);
     clearErrors(['packageId', 'locationId']);
     setSelectedDropdownPackage(selectedPackage);
-    {
-      resetMood = true && setLastSelectedPackage(selectedPackage);
-    }
   };
 
   const setFormValues = (data) => {
@@ -309,17 +325,15 @@ export const PackageInquirySetup = () => {
     // data.childAges.map((age) => {
     //   appendChildAge({ age: age });
     // });
-    inquiryNumberRef.current.value = data.inquiryNumber;
+    inquiryNumberRef.current.value = data?.inquiryNumber ?? null;
+    if (data?.selectedDropdownPackage) {
+      handleDropdownChange(data.selectedDropdownPackage);
+    }
   };
 
-  const [inquiryTypeWatch, isHajjUmrahWatch] = useWatch({
-    control,
-    name: ['inquiryType', 'isHajjUmrah']
-  });
-
-  console.log({ initialFormValues });
-
-  console.log({ lastSelectedPackage });
+  const handleResetForm = () => {
+    setFormValues(updatedData || initialFormValues);
+  };
 
   return (
     <Fragment>
@@ -848,13 +862,7 @@ export const PackageInquirySetup = () => {
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
-                  onClick={() => {
-                    setFormValues(initialFormValues);
-                    if (lastSelectedPackage) {
-                      // Update the dropdown value without triggering the change handler
-                      handleDropdownChange(lastSelectedPackage);
-                    }
-                  }}>
+                  onClick={handleResetForm}>
                   Reset
                 </button>
               </div>
@@ -865,3 +873,4 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
+
