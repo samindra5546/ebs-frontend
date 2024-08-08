@@ -1,29 +1,30 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import InsuranceRequestTable from '../components/AdminPanel/InsuranceRequestTable';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import InsuranceRequestTable from '../components/Flight/InsuranceRequestTable';
+import PageTitle from '../components/SharedLayouts/PageTitle';
 
 const InsuranceRequest = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [status, setStatus] = useState(2);
+  const [status, setStatus] = useState();
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForInsuranceRequestStatus'
+    '/api/CommonDropdown/DropdownForInsuranceRequestStatus',
+    status
   ]);
 
   const {
-    data: { data: paymentTransactionData = {} } = {},
-    isLoading: paymentTransactionLoading,
-    refetch: refetchPaymentTransaction
+    data: { data: insuranceRequestData = {} } = {},
+    isLoading: insuranceRequestLoading,
+    refetch: refetchInsuranceRequest
   } = useQuery(
     [
-      `/api/Insurance/GetAllTravelInsuranceRequest?PageNumber=${page}&PageSize=${size}&bookingId=${searchParam}`
+      `/api/Insurance/GetAllTravelInsuranceRequest?PageNumber=${page}&PageSize=${size}&bookingCode=${searchParam}&Status=${status}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -59,19 +60,19 @@ const InsuranceRequest = () => {
                 )}
               </select>
             </div>
-            <TableSearchBar placeholderText={'Enter booking id'} />
+            <TableSearchBar placeholderText={'Enter booking code'} />
           </div>
         </div>
 
         <div className="card-body table-container">
           <InsuranceRequestTable
-            data={paymentTransactionData}
-            dataLoading={paymentTransactionLoading}
+            data={insuranceRequestData}
+            dataLoading={insuranceRequestLoading}
             page={page}
             setPage={setPage}
             size={size}
             setSize={setSize}
-            refetch={refetchPaymentTransaction}
+            refetch={refetchInsuranceRequest}
           />
         </div>
       </div>

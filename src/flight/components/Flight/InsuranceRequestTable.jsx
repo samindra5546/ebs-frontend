@@ -1,8 +1,8 @@
 import React from 'react';
-import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import copyToClipboard from '../../../flight/helpers/copyToClipboard';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import copyToClipboard from '../../helpers/copyToClipboard';
+import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../Common/TableComponents/TablePagination';
 
 const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
   // Table Columns
@@ -17,20 +17,17 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
     {
       field: 'bookingCode'
     },
-    {
-      field: 'serviceName'
-    },
 
     {
       field: 'bookingDate',
       renderCell: ({ value }) => prettyDateTime(value)
     },
     {
-      field: 'enrollemntId'
+      field: 'enrollmentId'
     },
 
-    { field: 'uniqePassengerCode' },
-    { field: 'uniqePassengerName' },
+    { field: 'uniquePassengerCode' },
+    { field: 'uniquePassengerName' },
     {
       field: 'requestBody',
       renderCell: ({ value }) => {
@@ -69,10 +66,14 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
     },
 
     {
-      field: 'status',
+      field: 'isSuccess',
       headerName: 'Status',
-      renderCell: ({ row }) => {
-        return <div>{row?.status ? 'Success' : 'Failed'}</div>;
+      renderCell: ({ value }) => {
+        return (
+          <div className={`${value ? 'text-success' : 'text-danger'}`}>
+            {value ? 'Success' : 'Failed'}
+          </div>
+        );
       }
     }
     // {

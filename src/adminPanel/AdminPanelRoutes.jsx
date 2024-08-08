@@ -31,7 +31,6 @@ const Country = lazy(() => import('./pages/Country.jsx'));
 const Blogs = lazy(() => import('./pages/Blogs.jsx'));
 const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
-const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
 const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
 const GeneralConfiguration = lazy(
@@ -153,10 +152,6 @@ const AdminPanelRoutes = [
   {
     path: 'payment-transaction',
     element: <PaymentTransaction />
-  },
-  {
-    path: 'insurance-request',
-    element: <InsuranceRequest />
   },
   {
     path: 'payment-received-all',
