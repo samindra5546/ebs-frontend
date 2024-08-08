@@ -264,8 +264,6 @@ export const PackageInquirySetup = () => {
     }));
 
   const handleDropdownChange = (selectedPackage) => {
-    console.log({ selectedPackage });
-
     const selectedPackageItem = selectedPackage?.value;
     setLocationId(selectedPackageItem?.locationId);
     setPackageId(selectedPackageItem?.packageId);
