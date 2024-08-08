@@ -67,7 +67,9 @@ export const PackageInquirySetup = () => {
     ...nonInputVariablesInitial
   });
 
-  const [updatedData, setUpdatedData] = useState(null);
+  const [updatedData, setUpdatedData] = useState({
+    selectedDropdownPackage
+  });
   // TODO: set initially updated data for edit mode
 
   const customReactSelectStyles = {
@@ -722,7 +724,7 @@ export const PackageInquirySetup = () => {
                             title="Location"
                           />
                         </div>
-                      
+
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -760,7 +762,7 @@ export const PackageInquirySetup = () => {
                             title="Where you leaving from"
                           />
                         </div>
-                       
+
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -857,4 +859,3 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
-

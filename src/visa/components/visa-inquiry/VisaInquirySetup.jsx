@@ -14,6 +14,19 @@ import PageTitle from './../../../shared/components/Pagetitle';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
 
 export const VisaInquirySetup = () => {
+  // * init data
+  const [initialFormValues, setInitialFormValues] = useState({
+    requestDate: moment(new Date()).format('YYYY-MM-DDTHH:mm:ss'),
+    customerName: '',
+    customerMobile: '',
+    customerEmail: '',
+    journeyDate: '',
+    noOfTravellers: '',
+    inquiryMessage: '',
+    isReRequest: false
+  });
+
+  // * states
   const inputFormRef = useRef(null);
   const inquiryNumberSearchRef = useRef(null);
   const inquiryNumberRef = useRef(null);
@@ -30,6 +43,12 @@ export const VisaInquirySetup = () => {
   const [visaServiceId, setVisaServiceId] = useState('');
   const [showMailModal, setShowMailModal] = useState(false);
   const [mailData, setMailData] = useState({});
+  const [updatedData, setUpdatedData] = useState({
+    selectedCountry,
+    selectedVisaService
+  });
+
+  // *
   const dashedPlaceholder = '---------------';
   const noErrorValueForSelect = '_';
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
@@ -128,9 +147,7 @@ export const VisaInquirySetup = () => {
     control,
     formState: { errors }
   } = useHookForm({
-    defaultValues: {
-      requestDate: moment(new Date()).format('YYYY-MM-DDTHH:mm:ss')
-    },
+    defaultValues: initialFormValues,
     schema: viSchema
   });
 
@@ -171,7 +188,7 @@ export const VisaInquirySetup = () => {
   );
   const { mutate: viCreateMutate } = usePostMutation(`/visaInquiries`, {
     onSuccess: (response) => {
-      setFormValues(response.data);
+      setInitialFormValues(response?.data);
       setIsCreate(false);
       setSavedInquiryId(response.data.id);
       refetchInquiryNumbers();
@@ -183,8 +200,9 @@ export const VisaInquirySetup = () => {
     `/visaInquiries/${savedInquiryId}`,
     {
       onSuccess: (response) => {
-        setFormValues(response.data);
-        setSavedInquiryId(response.data.id);
+        // setFormValues(response.data);
+        setInitialFormValues(response?.data);
+        setSavedInquiryId(response?.data?.id);
         refetchInquiryNumbers();
         refetchMailData();
       }
@@ -199,12 +217,16 @@ export const VisaInquirySetup = () => {
     data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
     data.journeyDate = moment.utc(data.journeyDate).local();
 
+    setUpdatedData({ ...data, selectedCountry, selectedVisaService });
+
     if (isCreate) {
       viCreateMutate(data);
     } else {
       viUpdateMutate(data);
     }
   };
+
+  console.log(updatedData);
 
   const handleInquiryNumberChange = (selectedItem) => {
     setSelectedInquiryNumber(selectedItem);
@@ -238,7 +260,7 @@ export const VisaInquirySetup = () => {
       setValue('requestDate', itemData.requestDate);
       setValue('journeyDate', itemData.journeyDate);
       inquiryNumberRef.current.value = dashedPlaceholder;
-      visaTypeRef.current.value = itemData.visaType;
+      visaTypeRef.current.value = itemData?.visaType ?? "";
     } else {
       clearForm();
       setValue('previousInquiryNumber', '');
@@ -251,7 +273,7 @@ export const VisaInquirySetup = () => {
 
   const handleCountryChange = (selectedItem) => {
     if (selectedItem) {
-      clearErrors('visaCountry');
+      // clearErrors('visaCountry');
       setValue('visaCountry', noErrorValueForSelect);
       setSelectedCountry(selectedItem);
       const visaServices = selectedItem?.value?.map((item) => ({
@@ -261,32 +283,33 @@ export const VisaInquirySetup = () => {
       setVisaServices(visaServices);
       setSelectedVisaService([]);
       visaTypeRef.current.value = dashedPlaceholder;
-    } else {
-      setValue('visaCountry', '');
-      setValue('visaService', '');
-      setSelectedCountry([]);
-      setSelectedVisaService([]);
-      setVisaServices([]);
-      setVisaServiceId('');
-      visaTypeRef.current.value = dashedPlaceholder;
-      setError('visaCountry', {
-        type: 'required',
-        message: 'Visa country is required'
-      });
-      setError('visaService', {
-        type: 'required',
-        message: 'Visa service is required'
-      });
     }
+    // else {
+    //   setValue('visaCountry', '');
+    //   setValue('visaService', '');
+    //   setSelectedCountry([]);
+    //   setSelectedVisaService([]);
+    //   setVisaServices([]);
+    //   setVisaServiceId('');
+    //   visaTypeRef.current.value = dashedPlaceholder;
+    //   setError('visaCountry', {
+    //     type: 'required',
+    //     message: 'Visa country is required'
+    //   });
+    //   setError('visaService', {
+    //     type: 'required',
+    //     message: 'Visa service is required'
+    //   });
+    // }
   };
 
   const handleVisaServiceChange = (selectedItem) => {
     if (selectedItem) {
-      clearErrors('visaService');
+      // clearErrors('visaService');
       setSelectedVisaService(selectedItem);
-      setValue('visaService', selectedItem.value.visaServiceId);
-      setVisaServiceId(selectedItem.value.visaServiceId);
-      visaTypeRef.current.value = selectedItem.value.visaType;
+      setValue('visaService', selectedItem?.value?.visaServiceId);
+      setVisaServiceId(selectedItem?.value?.visaServiceId);
+      visaTypeRef.current.value = selectedItem?.value?.visaType ?? "";
     } else {
       setValue('visaService', '');
       setSelectedVisaService([]);
@@ -300,8 +323,9 @@ export const VisaInquirySetup = () => {
   };
 
   const setFormValues = (data) => {
-    clearErrors();
-    reset();
+    console.log({ data });
+    // clearErrors();
+    // reset();
     setValue('customerName', data.customerName);
     setValue('customerEmail', data.customerEmail);
     setValue('customerMobile', data.customerMobile);
@@ -311,11 +335,22 @@ export const VisaInquirySetup = () => {
     setValue('visaCountry', noErrorValueForSelect);
     setValue('requestDate', data.requestDate);
     setValue('journeyDate', data.journeyDate);
-    inquiryNumberRef.current.value = data.inquiryNumber;
-    visaTypeRef.current.value = data.visaType;
+    inquiryNumberRef.current.value = data?.inquiryNumber ?? null;
+    visaTypeRef.current.value = data?.visaType ?? null;
     if (isReRequest) {
       setValue('previousInquiryNumber', noErrorValueForSelect);
     }
+
+    if (data?.selectedCountry) {
+      handleCountryChange(data?.selectedCountry);
+    }
+    if (data?.selectedVisaService) {
+      handleVisaServiceChange(data?.selectedVisaService);
+    }
+  };
+
+  const handleResetForm = () => {
+    setFormValues(updatedData || initialFormValues);
   };
 
   const clearForm = () => {
@@ -679,10 +714,7 @@ export const VisaInquirySetup = () => {
                 <button
                   type="button"
                   className="btn btn-outline-secondary me-3"
-                  onClick={() => {
-                    clearForm();
-                    setIsCreate(true);
-                  }}>
+                  onClick={handleResetForm}>
                   Reset
                 </button>
                 <button
