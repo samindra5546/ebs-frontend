@@ -26,7 +26,7 @@ import { TableView } from './TableView';
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inquirySearch, setInquirySearch] = useState('');
-  const [customerNameSearch, setCustomerNameSearch] = useState('');
+  const [customerNameSearch, setCustomerNameSearch] = useState(null);
   const [serviceNameSearch, setServiceNameSearch] = useState('');
   const [countryNameSearch, setCountryNameSearch] = useState('');
   const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
@@ -585,6 +585,7 @@ const VisaBookingList = () => {
                   setIsDateTypeSelected(false);
                   setBookingDateSelected(false);
                   setInquiryDateSelected(false);
+                  setCustomerNameSearch(null);
                   // handleReset();
                 }}
                 disabled={isLoading}>
