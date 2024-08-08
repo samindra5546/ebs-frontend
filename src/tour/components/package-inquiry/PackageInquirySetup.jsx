@@ -52,6 +52,7 @@ export const PackageInquirySetup = () => {
   const [customInquiryDisabled, setCustomInquiryDisabled] = useState(false);
   const [tourPackageInquiryDisabled, setTourPackageInquiryDisabled] =
     useState(false);
+
   const [initialFormValues, setInitialFormValues] = useState({
     inquiryType: '2',
     customerName: '',
@@ -64,7 +65,8 @@ export const PackageInquirySetup = () => {
     journeyDate: null,
     packageId: null,
     locationId: null,
-    ...nonInputVariablesInitial
+    ...nonInputVariablesInitial,
+    selectedDropdownPackage
   });
 
   const [updatedData, setUpdatedData] = useState(null);
@@ -857,4 +859,3 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
-
