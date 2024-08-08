@@ -88,7 +88,7 @@ const InsuranceInquiryList = () => {
       field: 'inquiryStatus'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

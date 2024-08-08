@@ -409,7 +409,7 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'Status'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

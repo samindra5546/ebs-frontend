@@ -246,7 +246,7 @@ const DefaultSupplierCommission = () => {
       field: 'commissionValue'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">

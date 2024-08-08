@@ -48,7 +48,7 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
       field: 'remarks'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

@@ -170,7 +170,7 @@ const SupplierTypes = () => {
       field: 'description'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => {
         return (
