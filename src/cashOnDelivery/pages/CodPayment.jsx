@@ -72,7 +72,7 @@ const CodPayment = () => {
       field: 'ticketPrice'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right w-10',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

@@ -49,7 +49,7 @@ const CRMAllLeadsTable = ({ data, dataLoading, page, size }) => {
       headerName: <>Other Details</>
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (

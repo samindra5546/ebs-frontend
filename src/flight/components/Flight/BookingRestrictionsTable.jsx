@@ -46,7 +46,7 @@ const BookingRestrictionsTable = ({
         )
     },
     {
-      field: 'Action',
+      field: 'actions',
       renderCell: ({ row }) => (
         <div>
           <button

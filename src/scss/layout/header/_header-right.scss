@@ -171,17 +171,9 @@
 
   .menu-control {
     min-width: 225px;
+
     .select__control {
       width: 100%;
-    }
-    .select__menu {
-      margin: 5px auto;
-      left: 0;
-      right: 0;
-      width: 95%;
-      &__list::-webkit-scrollbar {
-        width: 0.25rem;
-      }
     }
   }
 }

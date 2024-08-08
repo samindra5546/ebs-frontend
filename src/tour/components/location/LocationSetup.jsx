@@ -129,7 +129,6 @@ export const LocationSetup = () => {
       });
     }
 
-
     if (locationImage instanceof File) {
       formData.append('locationImage', locationImage);
     }
@@ -531,6 +530,7 @@ export const LocationSetup = () => {
                               'image/svg': ['.svg']
                             }}
                             filePathName={`locationImage.path`}
+                            widthInfo={'300px'}
                           />
                         </div>
                       </div>

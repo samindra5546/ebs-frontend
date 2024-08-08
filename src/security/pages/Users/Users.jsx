@@ -263,7 +263,7 @@ const Users = () => {
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">

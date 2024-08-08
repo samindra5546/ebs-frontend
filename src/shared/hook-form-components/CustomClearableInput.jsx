@@ -40,7 +40,7 @@ const CustomClearableInput = ({
           name={name}
           control={control}
           render={({ field }) => (
-            <div className="position-relative">
+            <div className="search-input">
               <input
                 type="text"
                 {...field}
@@ -79,3 +79,4 @@ CustomClearableInput.propTypes = {
   handleClear      : PropTypes.func,
   handleSubmit     : PropTypes.func
 };
+
