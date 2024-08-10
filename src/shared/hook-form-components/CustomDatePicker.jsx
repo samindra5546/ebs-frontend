@@ -156,7 +156,10 @@ const CustomDatePicker = ({
       <div
         className={
           inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
-        }>
+        }
+        style={{
+          zIndex: 2
+        }}>
         <Controller
           name={name}
           control={control}
@@ -166,7 +169,7 @@ const CustomDatePicker = ({
               <div className="w-100">
                 <DatePicker
                   {...otherProps}
-                  className="form-control"
+                  className="form-control "
                   minDate={min}
                   maxDate={max}
                   dateFormat={format}
@@ -293,4 +296,3 @@ function range(start, end, step) {
   // Return the array
   return array;
 }
-
