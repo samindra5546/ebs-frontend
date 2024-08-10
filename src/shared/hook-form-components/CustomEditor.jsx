@@ -25,7 +25,7 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'hr',
     'table',
     'link',
-    'image',
+    // 'image',
     'undo',
     'redo',
     'cut',
