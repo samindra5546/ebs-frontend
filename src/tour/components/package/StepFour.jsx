@@ -309,7 +309,7 @@ const StepFour = ({
       // Update by Shourov - Discount can be a fraction number
       reqFormData.append('generalDiscount', parseFloat(stepFour.discount));
     }
-    if (stepFour.refundPolicyId > 0) {
+    if (stepFour.refundPolicyId) {
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
     }
     reqFormData.append('otherPolicy', stepFour?.otherPolicy ?? '');
@@ -430,6 +430,20 @@ const StepFour = ({
     }
   };
 
+  const checkChildPolicy = () => {
+    if (!stepFourDefaultData?.childPolicyIds) return;
+
+    const idx = childPolicyData?.findIndex(
+      (i) => i?.value === stepFourDefaultData?.childPolicyIds
+    );
+
+    if (idx != -1) {
+      setValue('childPolicyIds', stepFourDefaultData?.childPolicyIds);
+    } else {
+      setValue('childPolicyIds', '');
+    }
+  };
+
   useEffect(() => {
     setCalValue(
       calculate({
@@ -459,6 +473,10 @@ const StepFour = ({
     checkRefundPolicy();
   }, [dataRefundPolicyList, stepFourDefaultData?.refundPolicyId]);
 
+  useEffect(() => {
+    checkChildPolicy();
+  }, [childPolicyData, stepFourDefaultData?.childPolicyIds]);
+
   return (
     <>
       <form
@@ -480,7 +498,6 @@ const StepFour = ({
                     value: refundPolicy?.id,
                     label: refundPolicy?.displayName
                   }))}
-                  defaultValue={stepFourDefaultData?.refundPolicyId}
                 />
               </div>
 
@@ -488,12 +505,10 @@ const StepFour = ({
                 <div className="form-group mb-3">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepFourDefaultData?.childPolicyIds}
                     name="childPolicyIds"
                     label="Child Policy"
                     options={childPolicyData}
                     isClearable
-                    // isMultiSelect
                   />
                 </div>
               </div>

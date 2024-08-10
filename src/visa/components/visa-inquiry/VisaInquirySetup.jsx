@@ -677,7 +677,7 @@ export const VisaInquirySetup = () => {
                   {isCreate ? 'Save' : 'Update'}
                 </button>
                 <button
-                  type="reset"
+                  type="button"
                   className="btn btn-outline-secondary me-3"
                   onClick={() => {
                     clearForm();
