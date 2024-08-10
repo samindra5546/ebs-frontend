@@ -53,7 +53,7 @@ const PackageTourImageDropzone = ({
                   <input {...getInputProps()} />
                   {!value ? (
                     <div
-                      className="dropzone__selector px-5 text-center d-flex flex-column justify-content-centre align-items-center"
+                      className="dropzone__selector px-5 text-center d-flex flex-column justify-content-center align-items-center"
                       {...selectorConditions}>
                       <p className="text-primary">
                         Drag and drop image from local device...
