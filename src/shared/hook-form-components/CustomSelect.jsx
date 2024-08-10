@@ -158,7 +158,7 @@ const CustomSelect = ({
                 />
               ) : (
                 <div className="position-relative w-100">
-                  {isClearable && (
+                  {isClearable && field?.value && (
                     <div
                       className="position-absolute bg-white top-50 end-0 translate-middle me-4 border-end d-flex justify-content-center align-items-center"
                       style={{ width: 25, height: '95%', cursor: 'pointer' }}
