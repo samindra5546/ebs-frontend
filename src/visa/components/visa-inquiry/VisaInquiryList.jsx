@@ -29,8 +29,8 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import PageTitle from './../../../shared/components/Pagetitle';
 import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
-import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import RemarksModal from './RemarksModal';
+import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -80,15 +80,15 @@ const VisaInquiryList = () => {
     }
   );
 
-  const { data: contactNames } = useGetQuery(
-    [searchState?.name],
-    '/visaInquiries/contactNames/DropDown',
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { contactName: searchState.name }
-  );
+  // const { data: contactNames } = useGetQuery(
+  //   [searchState?.name],
+  //   '/visaInquiries/contactNames/DropDown',
+  //   {
+  //     enabled: isModalOpen,
+  //     select: (res) => res.map((item) => ({ label: item, value: item }))
+  //   },
+  //   { contactName: searchState.name }
+  // );
 
   const { data: modes } = useGetQuery(
     ['modes'],
@@ -465,7 +465,7 @@ const VisaInquiryList = () => {
           setIsModalOpen={setIsModalOpen}
           setSearchState={setSearchState}
           // inquiryNumbers={inquiryNumbers}
-          contactNames={contactNames}
+          // contactNames={contactNames}
           modes={modes}
           countries={countries}
           control={control}
@@ -509,3 +509,4 @@ const VisaInquiryList = () => {
 };
 
 export default VisaInquiryList;
+
