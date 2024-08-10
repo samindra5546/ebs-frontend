@@ -538,7 +538,7 @@ table.dataTable.display tbody td {
       top: 0;
       &:first-child {
         position: sticky;
-        left: 0px;
+        left: -1px;
         z-index: 1;
       }
       &:last-child {
