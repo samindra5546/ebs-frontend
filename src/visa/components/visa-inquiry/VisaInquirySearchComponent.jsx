@@ -15,7 +15,7 @@ export const VisaInquirySearchComponent = ({
   isModalOpen = false,
   setIsModalOpen,
   setSearchState,
-  contactNames = [],
+  // contactNames = [],
   modes = [],
   countries = [],
   control,
@@ -36,6 +36,9 @@ export const VisaInquirySearchComponent = ({
   const [inquirySearch, setInquirySearch] = useState('');
   const debouncedinquirySearch = useDebounce(inquirySearch, 500);
 
+  const [customerNameSearch, setCustomerNameSearch] = useState('');
+  const debouncedCustomerNameSearch = useDebounce(customerNameSearch, 500);
+
   const { data: inquiryNumbers } = useGetQuery(
     ['inquiry-search-getall', debouncedinquirySearch],
     '/visaInquiries/inquiryNumbers/DropDown',
@@ -49,6 +52,16 @@ export const VisaInquirySearchComponent = ({
         }))
     },
     { ...(inquirySearch && { inquiryNumber: debouncedinquirySearch }) }
+  );
+
+  const { data: contactNames } = useGetQuery(
+    ['visa-inquiry-contact-names-dropdown', debouncedCustomerNameSearch],
+    '/visaInquiries/contactNames/DropDown',
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { contactName: debouncedCustomerNameSearch }
   );
 
   const handleInquiryNumberSearch = (newValue, action) => {
@@ -137,6 +150,9 @@ export const VisaInquirySearchComponent = ({
                 // handleSearch={(newValue, action) =>
                 //   handleSearchState(newValue, action, 'name')
                 // }
+                handleSearch={(value) => {
+                  setCustomerNameSearch(value);
+                }}
                 isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.label,
@@ -207,3 +223,4 @@ export const VisaInquirySearchComponent = ({
     </Modal>
   );
 };
+
