@@ -1,7 +1,7 @@
 import * as yup from 'yup';
 const BranchWiseGlValidationSchema = yup
   .object({
-    glCode: yup.string().required('Gl code is required'),
+    glCode: yup.string().required('GL code is required'),
     branchName: yup.string().required('Please give a branch name'),
     accStatus: yup.boolean()
   })

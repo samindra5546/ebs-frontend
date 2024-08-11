@@ -19,7 +19,7 @@ import CommonInputFields, {
   CustomCheckbox
 } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
-import BranchWiseGlValidationSchema from '../validation/branchWise-Gl-validation-schema';
+import BranchWiseGlValidationSchema from '../validation/branchWise-GL-validation-schema';
 import TableNoDataFound from '../../common/TableNoDataFound';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { toast } from 'react-toastify';
@@ -270,7 +270,7 @@ export const CreateorUpdateGlMapping = () =>
 
     return (
       <div className="card">
-        <h4 className="card-title p-4">Add Branch Wise Gl Mapping</h4>
+        <h4 className="card-title p-4">Add Branch Wise GL Mapping</h4>
         <div className="card-body">
           <div className="form-validation">
             <form
@@ -556,8 +556,8 @@ export const CreateorUpdateGlMapping = () =>
                   className="primary-table-bordered table-bordered">
                   <thead className="thead-primary">
                     <tr>
-                      <th>Actual Gl Code</th>
-                      <th>Gl Name</th>
+                      <th>Actual GL Code</th>
+                      <th>GL Name</th>
                       <th>Currency</th>
                       <th>Branch Code</th>
                       <th>Branch Name</th>
