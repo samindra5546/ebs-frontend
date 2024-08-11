@@ -311,7 +311,10 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
 
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: ({ row }) =>
-      VisaBookingActionColumn(row, handleReset, handleModalOpen)
+    cell: ({ row }) => (
+      <div className="d-flex justify-content-center">
+        {VisaBookingActionColumn(row, handleReset, handleModalOpen)}
+      </div>
+    )
   })
 ];
