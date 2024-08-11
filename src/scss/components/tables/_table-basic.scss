@@ -92,19 +92,15 @@
       border: none;
       font-weight: 500;
     }
-
     td {
       color: $black;
-
       @at-root [data-theme-version='dark'] & {
         color: $white;
       }
     }
-
     th {
       color: #6c6c6c;
     }
-
     tr:hover {
       td,
       th {
@@ -113,22 +109,18 @@
       }
     }
   }
-
   &.bg-info-hover {
     th,
     td {
       border: none;
       font-weight: 500;
     }
-
     td {
       color: $black;
     }
-
     th {
       color: #6c6c6c;
     }
-
     tr:hover {
       td,
       th {
@@ -137,26 +129,21 @@
       }
     }
   }
-
   &.bg-warning-hover {
     th,
     td {
       border: none;
       font-weight: 500;
     }
-
     td {
       color: $black;
-
       @at-root [data-theme-version='dark'] & {
         color: $white;
       }
     }
-
     th {
       color: #6c6c6c;
     }
-
     tr:hover {
       td,
       th {
@@ -165,13 +152,11 @@
       }
     }
   }
-
   &.border-no {
     td {
       border: 0;
     }
   }
-
   &.short-one {
     tr {
       td,
@@ -182,7 +167,6 @@
       }
     }
   }
-
   &.compact-header {
     tr {
       th {
@@ -193,7 +177,6 @@
       }
     }
   }
-
   thead th {
     border-bottom: 0.0625rem solid $border-color;
     text-transform: capitalize;
@@ -202,12 +185,10 @@
     white-space: nowrap;
     font-weight: 500;
     border-color: $border !important;
-
     @at-root [data-theme-version='dark'] & {
       border-color: $d-border !important;
     }
   }
-
   tbody tr td {
     // color: $l-ctd;
     // line-height: 2.5rem;
@@ -231,22 +212,18 @@
     background-color: var(--primary);
     color: $white;
   }
-
   .thead-info th {
     background-color: $info;
     color: $white;
   }
-
   .thead-warning th {
     background-color: $warning;
     color: $white;
   }
-
   .thead-danger th {
     background-color: $danger;
     color: $white;
   }
-
   .thead-success th {
     background-color: $success;
     color: $white;
@@ -255,7 +232,6 @@
   //table border
   &.primary-table-bordered {
     border: 0.0625rem solid $border;
-
     @at-root [data-theme-version='dark'] & {
       border-color: $d-border;
     }
@@ -351,38 +327,7 @@
       background-color: darken($primary, 10%);
     }
   }
-
-  .table-empty-container {
-    isolation: isolate;
-
-    .empty-image-container {
-      height: 15rem;
-      width: 32rem;
-      position: sticky;
-      margin: auto;
-      inset: 0;
-      z-index: -1;
-
-      .empty-image {
-        height: 100%;
-        width: 100%;
-      }
-    }
-  }
-
-  .selected-row {
-    background-color: var(--rgba-primary-1) !important;
-
-    td {
-      border-color: rgba(128, 128, 128, 0.1);
-    }
-  }
 }
-
-.table-container {
-  position: relative !important;
-}
-
 .table-primary,
 .table-primary > th,
 .table-primary > td {
@@ -406,39 +351,32 @@
 .table-info > td {
   background-color: $info-light;
   color: $info;
-
   @at-root [data-theme-version='dark'] & {
     background-color: $info-opacity;
   }
 }
-
 .table-warning,
 .table-warning > th,
 .table-warning > td {
   background-color: $warning-light;
   color: $warning;
-
   @at-root [data-theme-version='dark'] & {
     background-color: $warning-opacity;
   }
 }
-
 .table-danger,
 .table-danger > th,
 .table-danger > td {
   background-color: $danger-light;
   color: $danger;
-
   @at-root [data-theme-version='dark'] & {
     background-color: $danger-opacity;
   }
 }
-
 .table-active,
 .table-active > th,
 .table-active > td {
   background-color: $l-bg;
-
   @at-root [data-theme-version='dark'] & {
     background-color: $d-bg;
   }
@@ -449,22 +387,18 @@
   td {
     &:first-child {
       padding-left: 1.875rem;
-
       @include respond('phone') {
         padding-left: 0.9375rem;
       }
     }
-
     &:last-child {
       padding-right: 1.875rem;
-
       @include respond('phone') {
         padding-right: 0.9375rem;
       }
     }
   }
 }
-
 .table-sell {
   tbody {
     tr {
@@ -473,23 +407,19 @@
       }
     }
   }
-
   thead {
     th {
       border-color: #ffffff66 !important;
     }
   }
-
   tr td {
     padding: 0.67rem 0.625rem;
   }
-
   tr th {
     padding: 0.67rem 0.625rem;
     font-size: 1rem;
   }
 }
-
 .order-tbl {
   tbody {
     tr {
@@ -499,7 +429,6 @@
     }
   }
 }
-
 .dataTablemarket {
   tbody {
     tr td {
@@ -507,7 +436,6 @@
     }
   }
 }
-
 .table-sell {
   tbody {
     tr td {
@@ -516,7 +444,6 @@
       }
     }
   }
-
   thead th {
     @at-root [data-theme-version='dark'] & {
       border-color: #ffffff66 !important;
@@ -596,7 +523,6 @@ table.dataTable.display tbody td {
     color: strong {
       color: $dark;
     }
-
     thead tr th {
       border-bottom: 0.0625rem solid $border-color;
       text-transform: capitalize;
@@ -605,14 +531,11 @@ table.dataTable.display tbody td {
       white-space: nowrap;
       font-weight: 500;
       border-color: $border !important;
-
       @at-root [data-theme-version='dark'] & {
         border-color: $d-border !important;
       }
-
       position: sticky;
       top: 0;
-
       &:first-child {
         position: sticky;
         left: -1px;
