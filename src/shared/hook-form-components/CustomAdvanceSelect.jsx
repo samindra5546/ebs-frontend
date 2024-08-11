@@ -170,7 +170,8 @@ const CustomAdvanceSelect = ({
       <div
         className={
           inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
-        }>
+        }
+        >
         <Controller
           name={name}
           control={control}
