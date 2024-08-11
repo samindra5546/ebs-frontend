@@ -234,7 +234,7 @@ const ParticularWiseGLmap = () => {
       if (isMapped) {
         formData?.chartOfAccountId && formData?.chartOfParentAccountId
           ? UpdateMapping(formData)
-          : notifyWarning('Both Gl and Sub Gl should be selected');
+          : notifyWarning('Both GL and Sub GL should be selected');
       } else UpdateMapping(formData);
     }
   };
