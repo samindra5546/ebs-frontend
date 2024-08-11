@@ -257,11 +257,16 @@ export const CreateorUpdateGlMapping = () =>
       }
     }
 
-    // side-effects
-    useEffect(() => {
-      const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
-      setTableData(cTableData);
-    }, []);
+  // side-effects
+  useEffect(() => {
+    const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
+
+    setTableData(cTableData);
+  }, []);
+
+  // useEffect(() => {
+  //   if (!watch('glCode')) setGLCodeId(null)
+  // }, [watch('glCode')]);
 
     return (
       <div className="card">
