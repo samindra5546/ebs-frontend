@@ -724,7 +724,7 @@ export const PackageInquirySetup = () => {
                             title="Location"
                           />
                         </div>
-                      
+
                         <div className="col-lg-8">
                           <input
                             type="text"
@@ -762,7 +762,7 @@ export const PackageInquirySetup = () => {
                             title="Where you leaving from"
                           />
                         </div>
-                       
+
                         <div className="col-lg-8">
                           <input
                             type="text"
