@@ -6,6 +6,7 @@
       }
     }
   }
+
   tbody {
     tr {
       td {
@@ -62,33 +63,59 @@
   .p {
     margin: 0 !important;
     padding: 0;
+
     span {
       color: var(--accent);
     }
   }
+
   .title {
     background-color: #efefef;
     font-weight: bold;
     color: var(--accent);
+
     th {
       padding: 5px !important;
     }
   }
+
   .data {
     border-bottom: 1px solid#000;
+
     td {
       padding: 5px !important;
     }
+
     tr {
       padding: 5px !important;
     }
+
+    &:last-child {
+      border-bottom: none;
+
+      td,
+      tr {
+        padding: 0
+      }
+    }
   }
+
   tbody {
     tr {
       td {
         padding: 5px !important;
       }
     }
+  }
+}
+
+.flight-details-table {
+  table-layout: fixed;
+
+  td {
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    white-space: normal !important;
   }
 }
 
@@ -101,12 +128,14 @@
     padding: 0 30px;
   }
 }
+
 .custom-tab {
   .nav-link.active {
     background-color: var(--accent) !important;
     color: #fff;
   }
 }
+
 .cusotom-icon {
   color: var(--primary);
   font-size: 25px;
@@ -120,6 +149,7 @@
 
 .passenger-info-edit {
   table {
+
     th,
     td {
       padding: 5px;
@@ -146,12 +176,12 @@
   }
 
   .nav-item {
-    > a {
+    >a {
       font-size: 14px;
       display: flex;
       align-items: center;
 
-      > i {
+      >i {
         font-size: 12px;
         margin-right: 10px;
       }
