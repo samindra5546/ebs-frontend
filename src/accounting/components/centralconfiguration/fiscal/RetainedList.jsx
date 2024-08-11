@@ -28,7 +28,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
       className: 'w-25',
       key: 'chartOfAccountName'
     },
-    { label: 'Gl Code', className: 'w-25', key: 'chartOfAccountNo' },
+    { label: 'GL Code', className: 'w-25', key: 'chartOfAccountNo' },
     {
       label: 'Retained EarningAmmount',
       className: 'w-25',
