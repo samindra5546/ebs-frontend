@@ -133,11 +133,11 @@ const fields = [
     options: [
       {
         value: 'p',
-        label: 'Parent Gl'
+        label: 'Parent GL'
       },
       {
         value: 'c',
-        label: 'Subsidiary Gl'
+        label: 'Subsidiary GL'
       }
     ]
   },

@@ -345,12 +345,12 @@ const StepOne = ({
             <CustomConfirmationCheck
               control={control}
               name="status"
-              label="Status"
+              label="Package Status"
               type="switch"
-              position="8/4"
+              position="9/3"
               inlineLabel
               isSwitchSingleItem
-              className="align-items-center"
+              className="align-items-center me-1"
               options={[
                 { value: true, label: '' },
                 { value: false, label: '' }

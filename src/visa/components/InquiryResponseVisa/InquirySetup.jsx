@@ -484,15 +484,25 @@ const InquirySetup = () => {
                   <div className="row">
                     <div className="col-lg-12">
                       <div className="form-group mb-3 row">
-                        <CustomInput
-                          isRequired
-                          label="Response Text"
-                          control={control}
-                          name="responseText"
-                          separator="start"
-                          position="3/4"
-                          placeholder="Write Your Response"
-                        />
+                        <div className="col-lg-3">
+                          <FormLabel
+                            id="responseText"
+                            required
+                            title="Response Text"
+                            xl
+                          />
+                        </div>
+                        <div className="col-lg-4">
+                          <CustomInput
+                            hideLabel
+                            label="Response Text"
+                            placeholder="Enter Response"
+                            control={control}
+                            name="responseText"
+                            isMultiline
+                            conditions={{ rows: 3 }}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -503,17 +513,28 @@ const InquirySetup = () => {
                     <div className="row">
                       <div className="col-lg-12">
                         <div className="form-group mb-3 row">
-                          <CustomDatePicker
-                            separator="start"
-                            position="3/4"
-                            autoComplete="off"
-                            isRequired
-                            label="Next Reminder Date"
-                            id="nextReminderDate"
-                            name={'nextReminderDate'}
-                            control={control}
-                            min={moment(new Date()).toDate()}
-                          />
+                          <div className="col-lg-3">
+                            <FormLabel
+                              id="responseText"
+                              required
+                              title="Next Reminder Date"
+                              xl
+                            />
+                          </div>
+                          <div className="col-lg-4">
+                            <CustomDatePicker
+                              separator="start"
+                              position="3/4"
+                              autoComplete="off"
+                              isRequired
+                              hideLabel
+                              label="Next Reminder Date"
+                              id="nextReminderDate"
+                              name={'nextReminderDate'}
+                              control={control}
+                              min={moment(new Date()).toDate()}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>

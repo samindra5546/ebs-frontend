@@ -60,10 +60,10 @@ const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
       header: () => <span>Total Buying Price</span>
     }),
     columnHelper.accessor('defaultMarkup', {
-      header: () => <span>Default Markup Rate</span>
+      header: () => <span>Default Markup Value</span>
     }),
     columnHelper.accessor('currentMarkup', {
-      header: () => <span>Current Markup Rate</span>
+      header: () => <span>Current Markup value</span>
     }),
     columnHelper.accessor('appliedMarkupValue', {
       header: () => <span>Applied Markup Value</span>
