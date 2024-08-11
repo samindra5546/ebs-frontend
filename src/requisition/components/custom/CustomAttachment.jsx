@@ -119,11 +119,11 @@ const CustomAttachment = ({
 
                 {/* {!value ? ( */}
                 <div
-                  className="dropzone__selector"
+                  className="dropzone__selector d-flex flex-column justify-content-center align-items-center"
                   style={{
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
-                  <p className="text-primary ">
+                  <p className="text-primary">
                     Drag and drop your image/pdf/excel here...
                   </p>
                   <p
@@ -219,8 +219,7 @@ const CustomAttachment = ({
                     backgroundColor: 'hsl(0, 0%, 90%)',
                     borderRadius: '0.525rem'
                   }}
-                  key={index}
-                  >
+                  key={index}>
                   <p key={index} className="m-0 fs-6 ps-2">
                     {index + 1}. {val?.name} ({sizeOfFile(val?.size)}){' '}
                     {val?.type.startsWith('image/') ? '🖼️' : '📄'}
