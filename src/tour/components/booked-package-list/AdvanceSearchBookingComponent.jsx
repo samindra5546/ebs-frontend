@@ -232,11 +232,60 @@ export const AdvanceSearchBookingComponent = ({
                             <p className="text-danger m-0">{error?.message}</p>
                           </div>
                         )}
+                        <div className="row mt-1">
+                          <div className="col-lg-6">
+                            <CustomSelect
+                              control={control}
+                              name="bookingStatus"
+                              label="Booking Status"
+                              options={bookingStatuses}
+                              inlineLabel={false}
+                              handleSearch={(newValue, action) =>
+                                handleSearchState(
+                                  newValue,
+                                  action,
+                                  'bookingStatus'
+                                )
+                              }
+                              isMultiSelect
+                              conditions={{
+                                getOptionLabel: (option) => option?.label,
+                                getOptionValue: (option) => option?.value,
+                                isClearable: true
+                              }}
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomSelect
+                              control={control}
+                              name="paymentStatus"
+                              label="Payment Status"
+                              options={paymentStatuses}
+                              inlineLabel={false}
+                              handleSearch={(newValue, action) =>
+                                handleSearchState(
+                                  newValue,
+                                  action,
+                                  'paymentStatus'
+                                )
+                              }
+                              isMultiSelect
+                              conditions={{
+                                getOptionLabel: (option) => option?.label,
+                                getOptionValue: (option) => option?.value,
+                                isClearable: true
+                              }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     )}
                   />
                 </div>
-                <div className="row mt-1">
+              </div>
+
+              <div className="col-lg-12">
+                <div className="row ">
                   <div className="col-lg-6">
                     <FormLabel title="From Date" />
                     <CustomDatePicker
@@ -255,49 +304,15 @@ export const AdvanceSearchBookingComponent = ({
                       hideLabel
                     />
                   </div>
+
+                  {errors?.date && (
+                    <div className="col-lg-6 mt-2">
+                      <p className="text-danger m-0">{errors?.date?.message}</p>
+                    </div>
+                  )}
                 </div>
-                {errors?.date && (
-                  <div className="col-lg-6 mt-2">
-                    <p className="text-danger m-0">{errors?.date?.message}</p>
-                  </div>
-                )}
               </div>
-              <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  name="bookingStatus"
-                  label="Booking Status"
-                  options={bookingStatuses}
-                  inlineLabel={false}
-                  handleSearch={(newValue, action) =>
-                    handleSearchState(newValue, action, 'bookingStatus')
-                  }
-                  isMultiSelect
-                  conditions={{
-                    getOptionLabel: (option) => option?.label,
-                    getOptionValue: (option) => option?.value,
-                    isClearable: true
-                  }}
-                />
-              </div>
-              <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  name="paymentStatus"
-                  label="Payment Status"
-                  options={paymentStatuses}
-                  inlineLabel={false}
-                  handleSearch={(newValue, action) =>
-                    handleSearchState(newValue, action, 'paymentStatus')
-                  }
-                  isMultiSelect
-                  conditions={{
-                    getOptionLabel: (option) => option?.label,
-                    getOptionValue: (option) => option?.value,
-                    isClearable: true
-                  }}
-                />
-              </div>
+
               {errors?.search && (
                 <div className="col-lg-12">
                   <p className="text-danger m-0">{errors?.search?.message}</p>

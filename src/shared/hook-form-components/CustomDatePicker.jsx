@@ -157,9 +157,7 @@ const CustomDatePicker = ({
         className={
           inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
         }
-        style={{
-          zIndex: 2
-        }}>
+        >
         <Controller
           name={name}
           control={control}
