@@ -69,9 +69,7 @@ export const PackageInquirySetup = () => {
     selectedDropdownPackage
   });
 
-  const [updatedData, setUpdatedData] = useState({
-    selectedDropdownPackage
-  });
+  const [updatedData, setUpdatedData] = useState(null);
   // TODO: set initially updated data for edit mode
 
   const customReactSelectStyles = {
