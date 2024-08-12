@@ -333,6 +333,7 @@ export const PackageInquirySetup = () => {
 
   const handleResetForm = () => {
     setFormValues(updatedData || initialFormValues);
+    clearErrors();
   };
 
   return (
