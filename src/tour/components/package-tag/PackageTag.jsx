@@ -19,8 +19,17 @@ export const PackageTag = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [packageTagId, setPackageTagId] = useState('');
-  const [showTagList, setShowTagList] = useState(true);
-  const [singlePackageTag, setSinglePackageTag] = useState({});
+  const [initialState, setInitialState] = useState(
+    state
+      ? state
+      : {
+          isActive: true,
+          isApplicableForHajjUmrah: false,
+          colorCode: '#F3F3F3',
+          textColorCode: '#333333',
+          tagIdentifierId: ''
+        }
+  );
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -43,7 +52,7 @@ export const PackageTag = () => {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.data?.id);
-        setSinglePackageTag(response?.data?.data);
+        setInitialState(response?.data?.data);
         setFormValues(response?.data?.data);
       }
     });
@@ -54,7 +63,7 @@ export const PackageTag = () => {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.data?.id);
-        setSinglePackageTag(response?.data?.data);
+        setInitialState(response?.data?.data);
         setFormValues(response?.data?.data);
       }
     });
@@ -130,12 +139,7 @@ export const PackageTag = () => {
     formState: { errors }
   } = useHookForm({
     schema: packageTagSchema,
-    defaultValues: {
-      isActive: true,
-      isApplicableForHajjUmrah: false,
-      colorCode: '#F3F3F3',
-      textColorCode: '#333333'
-    }
+    defaultValues: initialState
   });
 
   const activeStatus = watch('isActive');
@@ -154,10 +158,9 @@ export const PackageTag = () => {
 
   // package tag update handler
   const packageTagUpdateHandler = (data) => {
-    setShowTagList(false);
     clearErrors();
     setPackageTagId(data?.id);
-    setSinglePackageTag(data);
+    setInitialState(data);
     setFormValues(data);
   };
 
@@ -418,7 +421,7 @@ export const PackageTag = () => {
                             packageTagCreateLoading || packageTagUpdateLoading
                           }
                           onReset={() => {
-                            setFormValues(singlePackageTag);
+                            setFormValues(initialState);
                             clearErrors();
                           }}
                           onUpdate={() => {
