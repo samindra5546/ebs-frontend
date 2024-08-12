@@ -7,7 +7,7 @@ function CustomModal({ showModal, onClose, children, title }) {
       show={showModal}
       onHide={onClose}
       backdrop="static"
-      centered
+      // centered
       size="xl">
       <Modal.Header closeButton>
         <h3 className="my-2">{title}</h3>

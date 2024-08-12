@@ -45,7 +45,7 @@ const ACTION_BTN_INIT_DATA = {
   view: {
     label: 'View',
     iconClass: 'fa-solid fa-eye',
-    btnClass: 'btn-dark'
+    btnClass: 'btn-primary'
   }
 };
 

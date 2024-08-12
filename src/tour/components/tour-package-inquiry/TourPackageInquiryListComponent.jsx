@@ -20,7 +20,8 @@ import {
   DeclineAction,
   ResponseAction,
   WithToolTip,
-  ViewAction
+  ViewAction,
+  TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
@@ -437,9 +438,7 @@ const TourPackageInquiryListComponent = () => {
       id: 'packageName',
       header: () => <span>Package Name</span>,
       accessorFn: (row) => `${row?.packageName} `,
-      cell: ({ row }) => {
-        return <div>{row.original.packageName}</div>;
-      }
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     },
     {
       id: 'inquiryLocation',

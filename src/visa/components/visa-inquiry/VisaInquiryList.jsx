@@ -16,7 +16,8 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction,
-  TableCellLargeText
+  TableCellLargeText,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
 import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { declineConfirmation } from '../../../shared/utils/swal';
@@ -378,15 +379,12 @@ const VisaInquiryList = () => {
       cell: ({ row }) => (
         <div>
           {row?.original?.remarks?.length > 0 && (
-            <i
-              style={{
-                cursor: 'pointer'
-              }}
-              onClick={() => {
+            <ViewAction
+              onCLick={() => {
                 setShowModal(true);
                 setModalData(row?.original.remarks);
               }}
-              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+            />
           )}
         </div>
       )
@@ -509,4 +507,3 @@ const VisaInquiryList = () => {
 };
 
 export default VisaInquiryList;
-

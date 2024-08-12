@@ -13,13 +13,23 @@ import { CreateOrBackToList } from '../../../shared/components/table/CustomTable
 import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const PackageTag = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [packageTagId, setPackageTagId] = useState('');
-  const [showTagList, setShowTagList] = useState(true);
-  const [singlePackageTag, setSinglePackageTag] = useState({});
+  const [initialState, setInitialState] = useState(
+    state
+      ? state
+      : {
+          isActive: true,
+          isApplicableForHajjUmrah: false,
+          colorCode: '#F3F3F3',
+          textColorCode: '#333333',
+          tagIdentifierId: ''
+        }
+  );
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -42,7 +52,7 @@ export const PackageTag = () => {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.data?.id);
-        setSinglePackageTag(response?.data?.data);
+        setInitialState(response?.data?.data);
         setFormValues(response?.data?.data);
       }
     });
@@ -53,7 +63,7 @@ export const PackageTag = () => {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.data?.id);
-        setSinglePackageTag(response?.data?.data);
+        setInitialState(response?.data?.data);
         setFormValues(response?.data?.data);
       }
     });
@@ -129,12 +139,7 @@ export const PackageTag = () => {
     formState: { errors }
   } = useHookForm({
     schema: packageTagSchema,
-    defaultValues: {
-      isActive: true,
-      isApplicableForHajjUmrah: false,
-      colorCode: '#F3F3F3',
-      textColorCode: '#333333'
-    }
+    defaultValues: initialState
   });
 
   const activeStatus = watch('isActive');
@@ -153,10 +158,9 @@ export const PackageTag = () => {
 
   // package tag update handler
   const packageTagUpdateHandler = (data) => {
-    setShowTagList(false);
     clearErrors();
     setPackageTagId(data?.id);
-    setSinglePackageTag(data);
+    setInitialState(data);
     setFormValues(data);
   };
 
@@ -411,42 +415,19 @@ export const PackageTag = () => {
                   <div className="row">
                     <div className="form-group mb-3 row gap-4 mt-2">
                       <div className="col-lg-8 ms-auto d-flex gap-2">
-                        {!packageTagId ? (
-                          <button
-                            type="submit"
-                            className="btn btn-secondary"
-                            disabled={packageTagCreateLoading}>
-                            {packageTagCreateLoading ? `Saving...` : 'Save'}
-                          </button>
-                        ) : (
-                          <button
-                            type="submit"
-                            className="btn btn-secondary"
-                            disabled={packageTagUpdateLoading}>
-                            {packageTagUpdateLoading ? 'Updating...' : 'Update'}
-                          </button>
-                        )}
-                        {packageTagId && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFormValues(singlePackageTag);
-                              clearErrors();
-                            }}
-                            className="btn btn-info">
-                            Reset
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            packageTagId
-                              ? navigate('/package-tag-list')
-                              : reset();
+                        <CustomSubmit
+                          isUpdateMood={packageTagId}
+                          isLoading={
+                            packageTagCreateLoading || packageTagUpdateLoading
+                          }
+                          onReset={() => {
+                            setFormValues(initialState);
+                            clearErrors();
                           }}
-                          className="btn btn-danger">
-                          {packageTagId ? 'Cancel' : 'Reset'}
-                        </button>
+                          onUpdate={() => {
+                            navigate('/package-tag-list');
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
