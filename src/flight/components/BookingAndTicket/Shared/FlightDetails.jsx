@@ -41,25 +41,39 @@ const FlightDetails = ({ flightSegment = [] }) => {
                   {flight?.airlineModel}
                 </td>
 
-                <td>{flight?.travelTime}</td>
+                <td>
+                  {!!flight?.layoverDuration && (
+                    <span>
+                      <b>Layover: </b>
+                      {flight?.layoverDuration}
+                      <br />
+                    </span>
+                  )}
+                  {!!flight?.travelTime && (
+                    <span>
+                      <b>Travel: </b>
+                      {flight?.travelTime}
+                    </span>
+                  )}
+                </td>
 
                 <td>
                   {!!flight?.checkInBaggageForAdult && (
-                    <span className="text-nowrap">
+                    <span>
                       <b>Adult: </b>
                       {flight?.checkInBaggageForAdult}
+                      <br />
                     </span>
                   )}
                   {!!flight?.checkInBaggageForChild && (
-                    <span className="text-nowrap">
-                      <br />
+                    <span>
                       <b>Child: </b>
                       {flight?.checkInBaggageForChild}
+                      <br />
                     </span>
                   )}
                   {!!flight?.checkInBaggageForInfant && (
-                    <span className="text-nowrap">
-                      <br />
+                    <span>
                       <b>Infant: </b>
                       {flight?.checkInBaggageForInfant}
                     </span>
