@@ -11,15 +11,16 @@ export default function FlightSegmentDetails({ flights = [] }) {
               {flight?.departureAirportCode} &#8640;{' '}
               {flight?.arrivalAirportCode}
             </th>
-            <th className="font-w400 fs-15">
-              Total Journey Time: {flight?.totalTravelTime}
+            <th></th>
+            <th colSpan={2} className="font-w400 fs-15 text-end">
+              Total Journey Time: {flight?.totalTravelTime} &nbsp;
             </th>
           </tr>
         </thead>
 
         <tbody>
           <tr>
-            <td colSpan={3}>
+            <td colSpan={5}>
               <FlightDetails flightSegment={flight?.itinerarySegments} />
             </td>
           </tr>
