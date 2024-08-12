@@ -12,6 +12,7 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction,
+  ViewAction,
   WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -400,16 +401,14 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
         <div>
-          {row?.original.requirement.length > 0 && (
-            <i
-              style={{
-                cursor: 'pointer'
-              }}
-              onClick={() => {
+          {row?.original?.requirement?.length > 0 && (
+            <ViewAction
+              onCLick={() => {
                 setShowModal(true);
                 setModalData(row?.original.requirement);
               }}
-              className="fa-solid text-warning fa-eye d-flex justify-content-center"></i>
+            />
+          
           )}
         </div>
       )
