@@ -24,6 +24,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
+    clearErrors('accountNumber');
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
     setValue('chartOfAccountId', obj?.id);
