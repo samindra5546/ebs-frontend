@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
+import FlightSegmentDetails from '../../../../../../flight/components/BookingAndTicket/Shared/FlightSegmentDetails';
 import CustomLoading from '../../../../../../flight/components/SharedLayouts/CustomLoading';
 import FareDetails from './FareDetails';
-import FlightDetails from './FlightDetails';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
 import PassengerDetails from './PassengerDetails';
 import TicketBookingInfo from './TicketBookingInfo';
@@ -46,10 +46,8 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
             </div>
             <div className="mb-3 passenger-info-header">
               <p className="my-1 text-uppercase">Flight Details</p>
-              <FlightDetails
+              <FlightSegmentDetails
                 flights={ticketHistoryDetailsData?.eTicketHistoryFlightDetails}
-                currentTicket={false}
-                bookingId={ticketHistoryDetailsData?.bookingId}
               />
             </div>
             <div className=" passenger-info-header">

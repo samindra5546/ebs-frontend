@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
-import PassengerDetails from '../../../Shared/PassengerDetails';
-import FlightDetails from '../../../Shared/FlightDetails';
-import FareDetails from '../../../Shared/FareDetails';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
-import TicketBookingInfo from '../TicketBookingInfo';
+import FareDetails from '../../../Shared/FareDetails';
+import FlightSegmentDetails from '../../../Shared/FlightSegmentDetails';
+import PassengerDetails from '../../../Shared/PassengerDetails';
 import InvoiceRegistryTable from '../InvoiceRegistryTable';
+import TicketBookingInfo from '../TicketBookingInfo';
 
 const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
   // getting Ticket histoy details data
@@ -46,10 +46,8 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
             </div>
             <div className="mb-3 passenger-info-header">
               <p className="my-1 text-uppercase">Flight Details</p>
-              <FlightDetails
+              <FlightSegmentDetails
                 flights={ticketHistoryDetailsData?.eTicketHistoryFlightDetails}
-                currentTicket={false}
-                bookingId={ticketHistoryDetailsData?.bookingId}
               />
             </div>
             <div className=" passenger-info-header">
