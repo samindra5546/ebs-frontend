@@ -124,7 +124,6 @@ const TicketHistoryTreeView = ({ bookingId }) => {
           />
         </div>
       )}
-
       {ticketBookingId && (
         <TicketHistoryDetailsPopup
           show={show}

@@ -50,7 +50,7 @@ export const getUrlByTicketFinalStatus = (ticketStatus, bookingId) => {
       return `/reissue-requests/invoice-registry/${bookingId}`;
 
     case TICKET_REISSUED: // 12
-      return `reissued-tickets/invoice-registry/${bookingId}`;
+      return `/reissued-tickets/invoice-registry/${bookingId}`;
 
     case TICKET_REFUND_REQUEST_FORWARDED: // 13
       return `/pending-manual-refund/invoice-registry/${bookingId}`;
