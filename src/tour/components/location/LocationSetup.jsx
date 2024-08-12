@@ -554,7 +554,7 @@ export const LocationSetup = () => {
                     </div>
 
                     <div
-                      className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
+                      className={`row border border-1 rounded pb-0 pt-2 ${
                         locationTagSorts.length > 0 ? '' : 'd-none'
                       }`}>
                       <LocationTagSorts
