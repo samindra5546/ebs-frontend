@@ -122,10 +122,10 @@ const fields = [
         value: 'vd',
         label: 'Value Date'
       },
-      {
-        value: 'td',
-        label: 'Transaction Date'
-      }
+      // {
+      //   value: 'td',
+      //   label: 'Transaction Date'
+      // }
     ]
   },
 
