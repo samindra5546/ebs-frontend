@@ -20,6 +20,7 @@ const BookingForm = ({ inquiryId, bookingId }) => {
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
 
+
   return (
     <div>
       <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
@@ -32,27 +33,37 @@ const BookingForm = ({ inquiryId, bookingId }) => {
         setSelectedBooking={setSelectedBooking}
       />
 
-      <Tabs defaultActiveKey="setup" className="custom-tab border-0 ps-2">
-        <Tab title="Booking" eventKey="setup">
-          <BookingFormBody
-            inquiryId={inquiryId}
-            bookingId={bookingId}
-            setSelectedPackage={setSelectedPackage}
-            fetchedFormData={fetchedFormData}
-          />
-        </Tab>
+      {inquiryId || bookingId ? (
+        <div>
+          <Tabs defaultActiveKey="setup" className="custom-tab border-0 ps-2">
+            <Tab title="Booking" eventKey="setup">
+              <BookingFormBody
+                inquiryId={inquiryId}
+                bookingId={bookingId}
+                setSelectedPackage={setSelectedPackage}
+                fetchedFormData={fetchedFormData}
+              />
+            </Tab>
 
-        <Tab
-          title="Payment Registry & History"
-          eventKey="payment"
-          disabled={!bookingId || !selectedPackage?.id}
-          mountOnEnter>
-          <BookingPayment
-            bookingInfo={selectedBooking}
-            selectedPackage={selectedPackage}
-          />
-        </Tab>
-      </Tabs>
+            <Tab
+              title="Payment Registry & History"
+              eventKey="payment"
+              disabled={!bookingId || !selectedPackage?.id}
+              mountOnEnter>
+              <BookingPayment
+                bookingInfo={selectedBooking}
+                selectedPackage={selectedPackage}
+              />
+            </Tab>
+          </Tabs>
+        </div>
+      ) : (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Inquiry ID or Booking ID</strong> to create new booking or update existing one
+          </p>
+        </div>
+      )}
     </div>
   );
 };
