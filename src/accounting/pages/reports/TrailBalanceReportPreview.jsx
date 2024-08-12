@@ -324,13 +324,19 @@ const TrailBalanceReportPreview = ({ params }) => {
             margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
-            text: amountFormatter(Math.abs(parentAccountBalance)) ?? 0,
+            text:
+              parentAccountBalance > 0
+                ? amountFormatter(Math.abs(parentAccountBalance))
+                : 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
-            text: amountFormatter(Math.abs(parentAccountBalance)) ?? 0,
+            text:
+              parentAccountBalance < 0
+                ? amountFormatter(Math.abs(parentAccountBalance))
+                : 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''

@@ -127,6 +127,13 @@ const CreateFinancialReport = ({
       notifyError('Current year as on date is required');
       return;
     }
+    if (
+      preparedData?.reportType === 'IS' &&
+      (!preparedData?.currentToDate || !preparedData?.currentFromDate)
+    ) {
+      notifyError('Current year date is required');
+      return;
+    }
     setFields(preparedData);
 
     //--------------------------------------------------------------------------------------------
@@ -191,7 +198,7 @@ const CreateFinancialReport = ({
     setValueIS('isIgnoreZero', false);
     setValueIS('isIgnoreClosingYear', false);
     setValueIS('branchId', 2);
-  }
+  };
 
   const setBSinitialValue = () => {
     setValueBS('dateFilter', 'vd');
@@ -199,7 +206,7 @@ const CreateFinancialReport = ({
     setValueBS('isIgnoreZero', false);
     setValueBS('isIgnoreClosingYear', false);
     setValueBS('branchId', 2);
-  }
+  };
 
   useEffect(() => {
     switch (filtering?.reportType) {
@@ -238,7 +245,7 @@ const CreateFinancialReport = ({
     setCurrentForm(form);
     resetBS();
     resetIS();
-    form === 'IS' ? setISinitialValue() : setBSinitialValue()
+    form === 'IS' ? setISinitialValue() : setBSinitialValue();
   };
 
   return (
@@ -320,7 +327,7 @@ const CreateFinancialReport = ({
                 type="submit"
                 variant="primary"
                 className="mt-2"
-              // disabled={isDisable}
+                // disabled={isDisable}
               >
                 {PREVIEW}
               </Button>
@@ -349,7 +356,7 @@ const CreateFinancialReport = ({
             <form onSubmit={handleSubmitIS(_handleSubmit)}>
               <Row>
                 {ISfields.map((item, index) => (
-                  <Col key={index} lg={6}>
+                  <Col key={index} lg={item?.name === 'Others' ? 12 : 6}>
                     <fieldset
                       key={item?.index}
                       className="border border-2 rounded"
@@ -367,7 +374,10 @@ const CreateFinancialReport = ({
                                   className="col-lg-4 col-form-label"
                                   htmlFor="val-validFrom">
                                   {field?.label}
-                                  {/* <span className="text-danger">&nbsp;*</span> */}
+                                  {(field?.name === 'currentToDate' ||
+                                    field?.name === 'currentFromDate') && (
+                                    <span className="text-danger">&nbsp;*</span>
+                                  )}
                                 </label>
                                 <div className="col-lg-8">
                                   <AccDatePickerController
@@ -416,7 +426,7 @@ const CreateFinancialReport = ({
                   type="submit"
                   variant="primary"
                   className="mt-2"
-                // disabled={isDisable}
+                  // disabled={isDisable}
                 >
                   {PREVIEW}
                 </Button>

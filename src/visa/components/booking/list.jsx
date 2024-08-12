@@ -473,7 +473,7 @@ const VisaBookingList = () => {
                     }}
                   />
                 </div>
-                <div className="col-lg-12">
+                <div className="col-lg-6">
                   <div className="row">
                     <FormLabel title="Date Type" />
                     <Controller
@@ -533,6 +533,9 @@ const VisaBookingList = () => {
                       )}
                     />
                   </div>
+                </div>
+
+                <div className="col-lg-12">
                   <div className="row mt-1">
                     <div className="col-lg-6">
                       <FormLabel title="From Date" />
@@ -624,4 +627,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-
