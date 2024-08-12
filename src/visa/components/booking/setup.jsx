@@ -944,11 +944,13 @@ const VisaBookingSetup = () => {
             )}
           </div>
         ) : (
-          <div className="card alert alert-warning" role="alert">
-            <p className="m-0">
-              Provide <strong>Request ID</strong> to create new booking or
-              update existing one
-            </p>
+          <div>
+            <div className="card alert alert-warning" role="alert">
+              <p className="m-0">
+                Provide <strong>Request ID</strong> to create new booking or
+                update existing one
+              </p>
+            </div>
           </div>
         )}
       </form>
