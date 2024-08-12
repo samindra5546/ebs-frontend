@@ -340,7 +340,11 @@ const TourPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="row mb-3">
+              <div
+                className="row mb-3"
+                style={{
+                  zIndex: 2
+                }}>
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
                     <div className="col-lg-10">

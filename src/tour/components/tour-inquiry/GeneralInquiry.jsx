@@ -23,12 +23,10 @@ export const GeneralInquiry = () => {
       </div>
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <GeneralInquiryList
-              isModalOpen={isModalOpen}
-              setIsModalOpen={setIsModalOpen}
-            />
-          </div>
+          <GeneralInquiryList
+            isModalOpen={isModalOpen}
+            setIsModalOpen={setIsModalOpen}
+          />
         </div>
       </div>
     </Fragment>

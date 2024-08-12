@@ -377,7 +377,7 @@ const VisaInquiryList = () => {
       // cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
       cell: ({ row }) => (
         <div>
-          {row?.original.remarks.length > 0 && (
+          {row?.original?.remarks?.length > 0 && (
             <i
               style={{
                 cursor: 'pointer'
