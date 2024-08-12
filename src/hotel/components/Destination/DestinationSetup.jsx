@@ -77,7 +77,7 @@ const DestinationSetup = () => {
     });
 
   //city api
-  const { data: cityResponse} = useGetQuery(
+  const { data: cityResponse } = useGetQuery(
     [`city + ${countryId}`],
     `/destination/cityDropdown`,
     {
@@ -267,8 +267,8 @@ const DestinationSetup = () => {
 
         <div className="">
           <CustomSubmit
-            updateMood={!!state || !!locationId}
-            loading={locationUpdateLoading || destinationSaveLoading}
+            isUpdateMood={!!state || !!locationId}
+            isLoading={locationUpdateLoading || destinationSaveLoading}
             onReset={() => reset(currentValue)}
           />
         </div>

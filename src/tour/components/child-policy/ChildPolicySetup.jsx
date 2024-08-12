@@ -17,6 +17,7 @@ import {
 } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
@@ -301,7 +302,6 @@ export const ChildPolicySetup = () => {
                             ]}
                             fieldName="Child Policy"
                           />
-                         
                         </div>
                       </div>
                     </div>
@@ -313,25 +313,10 @@ export const ChildPolicySetup = () => {
           <div className="col-lg-12 mt-3 mb-4">
             <div className="form-group">
               <div className="col-lg-12 text-end">
-                {!childPolicyId ? (
-                  <button
-                    type="submit"
-                    className="btn btn-secondary me-3"
-                    disabled={cpLoading}>
-                    {cpLoading ? `Saving...` : 'Save'}
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    className="btn btn-secondary me-3"
-                    disabled={cpUpdateLoading}>
-                    {cpUpdateLoading ? 'Updating...' : 'Update'}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={() => {
+                <CustomSubmit
+                  isUpdateMood={childPolicyId}
+                  isLoading={cpLoading || cpUpdateLoading}
+                  onReset={() => {
                     if (childPolicyId) {
                       setFormValues(singleChildPolicy);
                     } else {
@@ -341,17 +326,9 @@ export const ChildPolicySetup = () => {
                       setSingleChildPolicy({});
                       setIsStatusActive(true);
                     }
-                  }}>
-                  Reset
-                </button>
-                {childPolicyId && (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/child-policy-list')}
-                    className="btn ms-3  btn-danger">
-                    Cancel
-                  </button>
-                )}
+                  }}
+                  onUpdate={() => navigate('/child-policy-list')}
+                />
               </div>
             </div>
           </div>

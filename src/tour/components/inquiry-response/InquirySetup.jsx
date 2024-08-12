@@ -21,6 +21,7 @@ import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import FormLabel from '../../../shared/components/FormLabel';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const InquirySetup = () => {
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
@@ -525,61 +526,31 @@ const InquirySetup = () => {
 
                 {!isClosed && (
                   <div className="d-flex justify-content-end">
-                    <div>
-                      {!latestResponseRow ? (
-                        <button
-                          type="submit"
-                          style={{
-                            backgroundColor: '#362465',
-                            color: 'white',
-                            marginRight: '5px'
-                          }}
-                          className="btn">
-                          Save
-                        </button>
-                      ) : (
-                        <button
-                          type="submit"
-                          style={{
-                            backgroundColor: '#362465',
-                            color: 'white',
-                            marginRight: '5px'
-                          }}
-                          className="btn">
-                          Update
-                        </button>
-                      )}
-                    </div>
-                    <div className="border-primary">
-                      <button
-                        type="button"
-                        style={{
-                          backgroundColor: '#FFFFFF',
-                          color: '#362465',
-                          border: '1px solid #777777',
-                          fontWeight: 'bold'
-                        }}
-                        onClick={() => {
-                          latestResponseRow
-                            ? reset({
-                                responseText:
-                                  selectedInquiryHistory?.responseText,
-                                nextReminderDate:
-                                  selectedInquiryHistory?.nextReminderDate,
-                                inquiryStatus:
-                                  selectedInquiryHistory?.inquiryStatus
-                              })
-                            : reset({
-                                responseText: '',
-                                nextReminderDate: null,
-                                inquiryStatus: 2,
-                                latestResponseRow: setLatestResponseRow('')
-                              });
-                        }}
-                        className="btn">
-                        RESET
-                      </button>
-                    </div>
+                    <CustomSubmit
+                      isUpdateMood={latestResponseRow}
+                      isLoading={
+                        inquiryResponseAddLoading || responseUpdateLoading
+                      }
+                      isCancelButton={false}
+                      false
+                      onReset={() => {
+                        latestResponseRow
+                          ? reset({
+                              responseText:
+                                selectedInquiryHistory?.responseText,
+                              nextReminderDate:
+                                selectedInquiryHistory?.nextReminderDate,
+                              inquiryStatus:
+                                selectedInquiryHistory?.inquiryStatus
+                            })
+                          : reset({
+                              responseText: '',
+                              nextReminderDate: null,
+                              inquiryStatus: 2,
+                              latestResponseRow: setLatestResponseRow('')
+                            });
+                      }}
+                    />
                   </div>
                 )}
               </div>

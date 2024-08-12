@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-table';
 import React, { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import { AiOutlineCloseCircle } from 'react-icons/ai';
 import CustomClearableInput from '../../hook-form-components/CustomClearableInput';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import CustomTablePagination from './CustomTablePaginations';
@@ -49,7 +50,7 @@ export const CustomTable = ({
   isLoading = false
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
-  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
   const {
     page: serverPage,
     size: serverSize,
@@ -73,95 +74,47 @@ export const CustomTable = ({
     }
   });
 
-  const size = serverPagination
-    ? serverSize
-    : tableInstance?.getState().pagination.pageSize;
-  const page = serverPagination
-    ? serverPage
-    : tableInstance?.getState().pagination.pageIndex + 1;
+  const size = useMemo(() => {
+    return serverPagination
+      ? serverSize
+      : tableInstance?.getState().pagination.pageSize;
+  }, [serverPagination, serverSize, tableInstance]);
 
-  const TableHeader = () => {
-    return (
-      <thead className="thead-primary">
-        {tableInstance.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id}>
-            <th scope="col" className="">
-              SL
-            </th>
-            {headerGroup.headers.map((header) => (
-              <th colSpan={header.colSpan} className="" key={header.id}>
-                {header.isPlaceholder
-                  ? null
-                  : flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-              </th>
-            ))}
-          </tr>
-        ))}
-      </thead>
-    );
-  };
-
-  const TableBody = () => {
-    if (tableInstance?.getRowModel()?.rows?.length === 0) return <EmptyTable />;
-
-    return (
-      <tbody>
-        {tableInstance.getRowModel().rows?.map((row, idx) => (
-          <tr key={idx}>
-            <td className="text-center fw-bolder">
-              {(page - 1) * size + (idx + 1)}
-            </td>
-            {row.getVisibleCells().map((cell, idx) => (
-              <td key={idx}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    );
-  };
+  const page = useMemo(() => {
+    return serverPagination
+      ? serverPage
+      : tableInstance?.getState().pagination.pageIndex + 1;
+  }, [serverPagination, serverPage, tableInstance]);
 
   return (
     <div className="row">
       <div className="col-lg-12">
         <div className="card">
-          <section className="card-header d-flex justify-content-between gap-2">
-            <TableTitle title={title} />
-            {serverPagination && filterProps && (
-              <TableServerSearch
-                filterProps={filterProps}
-                onSearch={onSearch}
-                isFilterPanelOpen={isFilterPanelOpen}
-                setIsFilterPanelOpen={setIsFilterPanelOpen}
-              />
-            )}
+          <TitleWithFilter
+            isOpen={isOpen}
+            isServerSide={serverPagination}
+            filter={globalFilter}
+            onSearch={onSearch}
+            props={filterProps}
+            setFilter={setGlobalFilter}
+            setOpen={setOpen}
+            title={title}
+          />
 
-            {!serverPagination && !filterProps && (
-              <TableGlobalSearch
-                value={globalFilter}
-                setValue={setGlobalFilter}
-              />
-            )}
-          </section>
-
-          {isFilterPanelOpen && filterProps?.child && (
-            <div className="user-select-none">
-              <div className="card mb-3">
-                <div className="card-body py-3">{filterProps.child}</div>
-              </div>
-            </div>
-          )}
-
-          <section className="card-body" style={{ paddingTop: '10px' }}>
+          <section className="card-body pt-2 ">
             <div className="custom-tour-table-container">
               <Table className="primary-table-bordered table-bordered">
-                <TableHeader />
+                <TableHeader tableInstance={tableInstance} />
 
-                {isLoading ? <TableLoader /> : <TableBody />}
+                {isLoading ? (
+                  <TableLoader />
+                ) : (
+                  <TableBody
+                    tableInstance={tableInstance}
+                    page={page}
+                    size={size}
+                  />
+                )}
               </Table>
             </div>
 
@@ -179,45 +132,54 @@ export const CustomTable = ({
 
 function TableGlobalSearch({ value, setValue }) {
   return (
-    <div className="">
-      {
-        <input
-          className="form-control"
-          type="text"
-          placeholder="Search"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
+    <div className="search-input">
+      <input
+        className="form-control pe-5"
+        type="text"
+        placeholder="Search"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      {value && (
+        <AiOutlineCloseCircle
+          className="search-close"
+          onClick={() => setValue()}
         />
-      }
+      )}
     </div>
   );
 }
 
 function TableServerSearch({
   filterProps,
-  onSearch,
+  onSearch = () => {},
   isFilterPanelOpen,
   setIsFilterPanelOpen
 }) {
   function handleFilterToggleButtonClick() {
     setIsFilterPanelOpen?.((prev) => !prev);
   }
+  const [searchCount, setSearchCount] = useState(false);
 
   return (
     <div className="d-flex gap-2 align-items-center">
       {filterProps?.name && filterProps?.control && (
         <CustomClearableInput
+          hideLabel
           control={filterProps.control}
-          name={filterProps.name}
+          name={filterProps?.name}
           {...(filterProps?.placeholder
             ? { placeholder: filterProps.placeholder }
             : {})}
-          hideLabel
           handleClear={function () {
             filterProps?.resetField(filterProps?.name);
-            onSearch?.();
+            searchCount && onSearch();
+            setSearchCount(() => false);
           }}
-          handleSubmit={() => onSearch?.()}
+          handleSubmit={() => {
+            onSearch();
+            setSearchCount(true);
+          }}
         />
       )}
 
@@ -273,12 +235,106 @@ function TableLoader() {
 
 function EmptyTable() {
   return (
-    <div
+    <tbody
       className="d-flex justify-content-center align-items-center "
       style={{
         width: '75vw'
       }}>
       <div className=" text-primary text-center fs-4">No data available.</div>
-    </div>
+    </tbody>
+  );
+}
+
+const TableHeader = ({ tableInstance }) => {
+  return (
+    <thead className="thead-primary">
+      {tableInstance?.getHeaderGroups()?.map((headerGroup) => (
+        <tr key={headerGroup.id}>
+          <th scope="col" className="">
+            SL
+          </th>
+          {headerGroup?.headers?.map((header) => (
+            <th colSpan={header.colSpan} className="" key={header.id}>
+              {header.isPlaceholder
+                ? null
+                : flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
+            </th>
+          ))}
+        </tr>
+      ))}
+    </thead>
+  );
+};
+
+const TableBody = ({ tableInstance, page, size }) => {
+  if (tableInstance?.getRowModel()?.rows?.length === 0) return <EmptyTable />;
+
+  return (
+    <tbody>
+      {tableInstance?.getRowModel()?.rows?.map((row, idx) => (
+        <tr key={idx}>
+          <td className="text-center fw-bolder">
+            {(page - 1) * size + (idx + 1)}
+          </td>
+          {row?.getVisibleCells()?.map((cell, idx) => (
+            <td key={idx}>
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  );
+};
+
+function TitleWithFilter({
+  title,
+  isServerSide,
+  props,
+  onSearch,
+  isOpen,
+  setOpen,
+  filter,
+  setFilter
+}) {
+  return (
+    <section>
+      <div className="card-header d-flex justify-content-between gap-2">
+        <h4 className="card-title">{title}</h4>;
+        {isServerSide && props ? (
+          <TableServerSearch
+            filterProps={props}
+            onSearch={onSearch}
+            isFilterPanelOpen={isOpen}
+            setIsFilterPanelOpen={setOpen}
+          />
+        ) : (
+          <div className="search-input">
+            <input
+              className="form-control pe-5"
+              type="text"
+              placeholder="Search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+            {filter && (
+              <AiOutlineCloseCircle
+                className="search-close"
+                onClick={() => setFilter(() => '')}
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* {isOpen && props?.child && ( */}
+      <div className={`collapsible ${isOpen ? 'open' : ''}`}>
+        {props?.child && <div className=" card-body py-3">{props.child}</div>}
+      </div>
+      {/* )} */}
+    </section>
   );
 }

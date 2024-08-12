@@ -22,6 +22,7 @@ import {
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import ImageDropzone from '../../../shared/components/ImageDropzone';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -67,12 +68,13 @@ export const LocationSetup = () => {
   });
 
   // location create mutation
-  const { mutate: locationCreateMutate } = usePostMutation('/locations', {
-    onSuccess: (res) => {
-      setLocationSetupId(res?.data?.data?.id);
-      setInitialFormData(res?.data?.data);
-    }
-  });
+  const { mutate: locationCreateMutate, isLoading: locationCreateLoading } =
+    usePostMutation('/locations', {
+      onSuccess: (res) => {
+        setLocationSetupId(res?.data?.data?.id);
+        setInitialFormData(res?.data?.data);
+      }
+    });
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
@@ -554,7 +556,7 @@ export const LocationSetup = () => {
                     </div>
 
                     <div
-                      className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
+                      className={`row border border-1 rounded pb-0 pt-2 ${
                         locationTagSorts.length > 0 ? '' : 'd-none'
                       }`}>
                       <LocationTagSorts
@@ -613,41 +615,19 @@ export const LocationSetup = () => {
         </Fragment>
         <div className="form-group mb-3 row gap-2">
           <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
-            {!locationSetupId ? (
-              <button
-                type="submit"
-                className="btn"
-                style={{ backgroundColor: '#362465', color: 'white' }}>
-                Save
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="btn"
-                disabled={locationUpdateLoading}
-                style={{ backgroundColor: '#362465', color: 'white' }}>
-                {locationUpdateLoading ? 'Updating' : 'Update'}
-              </button>
-            )}
-            {locationSetupId && (
-              <button
-                type="button"
-                className="btn btn-info"
-                onClick={() => {
-                  updateHandler(initialFormData);
-                }}>
-                Reset
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                locationSetupId ? navigate('/location-list') : reset(),
-                  setTogglePointOfInterest(false);
+            <CustomSubmit
+              isUpdateMood={locationSetupId}
+              isLoading={locationCreateLoading || locationUpdateLoading}
+              onReset={() => {
+                updateHandler(initialFormData);
+                !locationSetupId && setTogglePointOfInterest(false);
               }}
-              className="btn btn-danger">
-              {locationSetupId ? 'Cancel' : 'Reset'}
-            </button>
+              onUpdate={() => {
+                navigate('/location-list');
+              }}
+            />
+
+            
           </div>
         </div>
       </form>
