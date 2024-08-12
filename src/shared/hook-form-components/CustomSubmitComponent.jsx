@@ -8,8 +8,8 @@ import { Button } from 'react-bootstrap';
  * @example
  * // Example usage:
  * <CustomSubmit
- *  loading
- *  updateMood
+ *  isLoading
+ *  isUpdateMood
  *  isSubmitOnly
  *  onReset={handleReset}
  * />
