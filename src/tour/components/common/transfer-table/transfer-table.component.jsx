@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DraggableTable } from './draggable-table.component';
 import { MainTable } from './main-table.component';
+import CustomSubmit from '../../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const TransferTable = ({
   firstTableTitle = 'All Data',
@@ -128,18 +129,17 @@ export const TransferTable = ({
             />
           </div>
         </div>
-        <div className="text-center">
-          <button
-            onClick={() => {
+        <div className="d-flex justify-content-center">
+          <CustomSubmit
+            disableButton={!submitValid}
+            isLoading={submitLoading}
+            isSubmitOnly
+            onSubmit={() => {
               onSubmit(secondaryList);
             }}
-            className="btn btn-secondary shadow btn-sm sharp me-1"
-            disabled={submitLoading || !submitValid}>
-            Save
-          </button>
+          />
         </div>
       </div>
     </div>
   );
 };
-

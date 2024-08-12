@@ -23,43 +23,43 @@ import { Button } from 'react-bootstrap';
  */
 
 const CustomSubmit = ({
-  loading = false,
-  updateMood = false,
+  isLoading = false,
+  isUpdateMood = false,
+  onSubmit = () => {},
   onReset = () => {},
-  isSubmitOnly = false
+  onUpdate = () => {},
+  isSubmitOnly = false,
+  isCancelButton = true,
+  disableButton = false
 }) => {
   return (
-    <div className="d-flex justify-content-end gap-2">
-      <Button
-        variant="secondary"
-        disabled={loading}
+    <div className="d-flex justify-content-end gap-1">
+      <button
         type="submit"
-        className="px-5">
-        {updateMood
-          ? loading
-            ? 'Updating'
-            : 'Update'
-          : loading
-          ? 'Saving'
-          : 'Save'}
-      </Button>
+        className="btn btn-primary"
+        disabled={isLoading || disableButton}
+        onClick={onSubmit}>
+        {isLoading
+          ? isUpdateMood
+            ? `Updating...`
+            : `Saving...`
+          : isUpdateMood
+            ? `Update`
+            : `Save`}
+      </button>
       {!isSubmitOnly && (
-        <Button
-          style={{
-            backgroundColor: '#FFFFFF',
-            color: '#362465',
-            border: '1px solid #777777'
-          }}
-          variant="secondary"
-          onClick={onReset}
-          type="button"
-          className="px-5">
+        <button className="btn btn-danger " onClick={onReset} type="button">
           Reset
-        </Button>
+        </button>
+      )}
+
+      {!isSubmitOnly && isCancelButton && isUpdateMood && (
+        <button type="button" onClick={onUpdate} className="btn btn-info">
+          Cancel
+        </button>
       )}
     </div>
   );
 };
 
 export default CustomSubmit;
-

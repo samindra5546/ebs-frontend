@@ -13,6 +13,7 @@ import { CreateOrBackToList } from '../../../shared/components/table/CustomTable
 import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -411,42 +412,19 @@ export const PackageTag = () => {
                   <div className="row">
                     <div className="form-group mb-3 row gap-4 mt-2">
                       <div className="col-lg-8 ms-auto d-flex gap-2">
-                        {!packageTagId ? (
-                          <button
-                            type="submit"
-                            className="btn btn-secondary"
-                            disabled={packageTagCreateLoading}>
-                            {packageTagCreateLoading ? `Saving...` : 'Save'}
-                          </button>
-                        ) : (
-                          <button
-                            type="submit"
-                            className="btn btn-secondary"
-                            disabled={packageTagUpdateLoading}>
-                            {packageTagUpdateLoading ? 'Updating...' : 'Update'}
-                          </button>
-                        )}
-                        {packageTagId && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFormValues(singlePackageTag);
-                              clearErrors();
-                            }}
-                            className="btn btn-info">
-                            Reset
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            packageTagId
-                              ? navigate('/package-tag-list')
-                              : reset();
+                        <CustomSubmit
+                          isUpdateMood={packageTagId}
+                          isLoading={
+                            packageTagCreateLoading || packageTagUpdateLoading
+                          }
+                          onReset={() => {
+                            setFormValues(singlePackageTag);
+                            clearErrors();
                           }}
-                          className="btn btn-danger">
-                          {packageTagId ? 'Cancel' : 'Reset'}
-                        </button>
+                          onUpdate={() => {
+                            navigate('/package-tag-list');
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
