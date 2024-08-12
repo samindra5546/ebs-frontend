@@ -18,13 +18,6 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     setShowModal(false);
   };
 
-  const getItemFromParentGlTable = (obj) => {
-    if (!obj) return;
-    setValue('accountNumber', obj?.accountNo);
-    setValue('accountName', obj?.accName);
-    setValue('chartOfAccountId', obj?.id);
-  };
-
   const {
     handleSubmit,
     setValue,
@@ -32,6 +25,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     watch,
     control,
     value,
+    clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
@@ -42,6 +36,14 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       toDate: new Date()
     }
   });
+
+  const getItemFromParentGlTable = (obj) => {
+    if (!obj) return;
+    clearErrors('accountNumber');
+    setValue('accountNumber', obj?.accountNo);
+    setValue('accountName', obj?.accName);
+    setValue('chartOfAccountId', obj?.id);
+  };
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
