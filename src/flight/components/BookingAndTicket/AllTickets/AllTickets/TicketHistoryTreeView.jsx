@@ -112,7 +112,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
         <CustomLoading fullscreen={false} />
       ) : (
         <>
-          {ticketHistoryData?.bookingHistoryChild && (
+          {!!ticketHistoryData?.bookingId && (
             <div className="tree-view">
               <Tree
                 showLine={true}

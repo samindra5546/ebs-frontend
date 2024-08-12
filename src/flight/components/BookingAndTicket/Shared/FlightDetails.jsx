@@ -44,14 +44,14 @@ const FlightDetails = ({ flightSegment = [] }) => {
                 <td>
                   {!!flight?.layoverDuration && (
                     <span>
-                      <b>Layover Time: </b>
+                      <b>Layover: </b>
                       {flight?.layoverDuration}
                       <br />
                     </span>
                   )}
                   {!!flight?.travelTime && (
                     <span>
-                      <b>Journey Time: </b>
+                      <b>Travel: </b>
                       {flight?.travelTime}
                     </span>
                   )}
