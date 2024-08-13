@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
@@ -13,6 +14,8 @@ const AdvanceFilter = ({
   setAdvanceSearchQuery,
   isBookingStatus = false
 }) => {
+  const location = useLocation();
+
   //.........getting Flight Type data.........//
   const { data: { data: flightTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -28,6 +31,9 @@ const AdvanceFilter = ({
   ]);
   const { data: { data: bookingStatusData = [] } = {} } = useQuery([
     '/api/CommonDropdown/GetDropdownForBookingStatus'
+  ]);
+  const { data: { data: ticketTypesDropdown = [] } = {} } = useQuery([
+    '/api/AllTicket/GetDropdownForFilterAllTicket'
   ]);
 
   const filter_schema = yup.object().shape({
@@ -79,6 +85,15 @@ const AdvanceFilter = ({
       }
     },
     {
+      name: 'FilterTypeId',
+      label: 'Ticket Status',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: ticketTypesDropdown
+      },
+      isShow: location.pathname === '/all-tickets' && show
+    },
+    {
       name: 'BookingStartDate',
       controller: DatePickerController,
       isShow: show
@@ -126,7 +141,9 @@ const AdvanceFilter = ({
       isShow: show
     }
   ];
+
   const filtered = searchFields.filter((item) => item.isShow);
+
   return (
     <div>
       <hr />

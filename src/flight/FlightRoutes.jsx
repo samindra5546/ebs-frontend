@@ -19,7 +19,7 @@ const PaymentMethodBankInformation = lazy(
 const FailedAutoTickets = lazy(() => import('./pages/FailedAutoTickets.jsx'));
 const RefundRequests = lazy(() => import('./pages/RefundRequests.jsx'));
 const ReissueRequests = lazy(() => import('./pages/ReissueRequests.jsx'));
-const AllTicketsTable = lazy(() => import('./pages/AllTicketsTable.jsx'));
+const AllTickets = lazy(() => import('./pages/AllTickets.jsx'));
 const InvoiceRegistry = lazy(() => import('./pages/InvoiceRegistry.jsx'));
 const SplitTicket = lazy(() => import('./pages/SplitTicket.jsx'));
 const CancelledBookings = lazy(() => import('./pages/CancelledBookings.jsx'));
@@ -147,7 +147,7 @@ const FlightRoutes = [
   },
   {
     path: 'all-tickets',
-    element: <AllTicketsTable />
+    element: <AllTickets />
   },
   {
     path: ':parentMenu/invoice-registry/:bookingId',
