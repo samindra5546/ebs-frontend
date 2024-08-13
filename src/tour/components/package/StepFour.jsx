@@ -18,6 +18,7 @@ import {
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { configs } from '../../tour-configs/config';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const dateFormat = 'YYYY-MM-DD';
 
@@ -744,19 +745,25 @@ const StepFour = ({
         <div className="d-flex justify-content-end align-items-center gap-2">
           <Button
             variant="outline-secondary"
-            className="px-5"
+            className=""
             onClick={handlePrevious}
             disabled={isLoading}>
             Previous
           </Button>
 
-          <Button
+          <CustomSubmit
+            isUpdateMood={packageId}
+            isLoading={isLoading}
+            isSubmitOnly
+          />
+
+          {/* <Button
             variant="secondary"
             className="px-5"
             type="submit"
             disabled={isLoading}>
             {packageId ? 'Update' : 'Confirm'}
-          </Button>
+          </Button> */}
         </div>
       </form>
     </>

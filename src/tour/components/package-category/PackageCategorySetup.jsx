@@ -13,6 +13,7 @@ import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageImageDropZone } from './PackageImageDropZone';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const PackageCategorySetup = () => {
   const { state } = useLocation();
@@ -351,49 +352,6 @@ export const PackageCategorySetup = () => {
                           />
                         </div>
                       </div>
-
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!packageCategoryId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={addPackageCategoryLoading}>
-                              {addPackageCategoryLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={packageCategoryUpdateLoading}>
-                              {packageCategoryUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {packageCategoryId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(singlePackageCategory);
-                                clearErrors();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              packageCategoryId
-                                ? navigate('/package-category-list')
-                                : reset();
-                            }}
-                            className="btn btn-danger">
-                            {packageCategoryId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
                     </div>
                     <div className="col-xl-6">
                       {/* image */}
@@ -416,6 +374,22 @@ export const PackageCategorySetup = () => {
                           />
                         </div>
                       </div>
+                    </div>
+                    <div className="form-group mb-2">
+                      <CustomSubmit
+                        isUpdateMood={packageCategoryId}
+                        isLoading={
+                          addPackageCategoryLoading ||
+                          packageCategoryUpdateLoading
+                        }
+                        onReset={() => {
+                          setFormValues(singlePackageCategory);
+                          clearErrors();
+                        }}
+                        onUpdate={() => {
+                          navigate('/package-category-list');
+                        }}
+                      />
                     </div>
                   </div>
                 </form>

@@ -35,6 +35,7 @@ import {
 import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -1769,46 +1770,12 @@ export const BookingFormBody = ({
 
                 <div className="col-12 mt-3">
                   <div className="form-group mb-3 row gap-2">
-                    <div className="d-flex justify-content-end gap-1">
-                      <button
-                        type="submit"
-                        className="btn btn-primary"
-                        style={{ backgroundColor: '#362465' }}
-                        onClick={() => setShowZeroTravelerError(true)}
-                        disabled={tourPostLoading || tourPutLoading}>
-                        {bookingId
-                          ? tourPutLoading
-                            ? 'Updating...'
-                            : 'Update'
-                          : tourPostLoading
-                            ? 'Saving...'
-                            : 'Save'}
-                      </button>
-
-                      {bookingId ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={refillHandlerForUpdateMode}
-                            className="btn btn-info">
-                            Reset
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => navigate(BOOKED_PACKAGES_LIST)}
-                            className="btn btn-danger">
-                            Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => navigate(PACKAGE_BOOKING)}
-                          className="btn btn-danger">
-                          Reset
-                        </button>
-                      )}
-                    </div>
+                    <CustomSubmit
+                      isUpdateMood={bookingId}
+                      isLoading={tourPutLoading || tourPostLoading}
+                      onReset={refillHandlerForUpdateMode}
+                      onUpdate={() => navigate(BOOKED_PACKAGES_LIST)}
+                    />
                   </div>
                 </div>
               </div>

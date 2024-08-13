@@ -16,6 +16,7 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const PackageInquirySetup = () => {
   // * Hooks
@@ -196,21 +197,21 @@ export const PackageInquirySetup = () => {
     }
   };
 
-  const { mutate: piCreateMutation } = usePostMutation(`/packageInquiries`, {
-    onSuccess: ({ data }) => {
-      setShowZeroTravelerError(false);
-      setInitialFormValues(data);
-      // setFormValues(data);
-      setIsCreate(false);
-      setSavedInquiryId(data?.id);
+  const { mutate: piCreateMutation, isLoading: inquiryCreateLoading } =
+    usePostMutation(`/packageInquiries`, {
+      onSuccess: ({ data }) => {
+        setShowZeroTravelerError(false);
+        setInitialFormValues(data);
+        // setFormValues(data);
+        setIsCreate(false);
+        setSavedInquiryId(data?.id);
 
-      handlePackageType();
-    }
-  });
+        handlePackageType();
+      }
+    });
 
-  const { mutate: piUpdateMutate } = usePutMutation(
-    `/packageInquiries/${savedInquiryId}`,
-    {
+  const { mutate: piUpdateMutate, isLoading: inquiryUpdateLoading } =
+    usePutMutation(`/packageInquiries/${savedInquiryId}`, {
       onSuccess: ({ data }) => {
         // setFormValues(data?.data);
         // setNonInputVariables(nonInputVariablesInitial);
@@ -218,8 +219,7 @@ export const PackageInquirySetup = () => {
         setInitialFormValues(data?.data);
         setIsCreate(false);
       }
-    }
-  );
+    });
 
   const onSubmit = (data) => {
     if (inquiryType === '2') {
@@ -843,15 +843,11 @@ export const PackageInquirySetup = () => {
           <div className="row">
             <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
-                <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save' : 'Update'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={handleResetForm}>
-                  Reset
-                </button>
+                <CustomSubmit
+                  isLoading={inquiryUpdateLoading || inquiryCreateLoading}
+                  onReset={handleResetForm}
+                  isCancelButton={false}
+                />
               </div>
             </div>
           </div>
