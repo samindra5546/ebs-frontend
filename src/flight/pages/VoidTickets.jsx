@@ -18,7 +18,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 
 const VoidTickets = () => {
-  const { page, size, searchParam } = useUrlPagination();
+  const { page, size } = useUrlPagination();
   const { pathname } = useLocation();
 
   // advance filter helper state
@@ -160,7 +160,7 @@ const VoidTickets = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/VoidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/VoidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onError: (error) => {
