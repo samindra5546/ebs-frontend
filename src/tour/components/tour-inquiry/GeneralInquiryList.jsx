@@ -303,14 +303,14 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   const columnsData = [
     {
-      id: 'inquiryNumber',
+      key: 'inquiryNumber',
       header: () => <span>Inquiry ID</span>,
       cell: ({ row }) => {
         return <div className="">{row.original.inquiryNumber}</div>;
       }
     },
     {
-      id: 'tagIdentifier',
+      key: 'tagIdentifier',
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
       cell: ({ row }) => {
@@ -336,8 +336,8 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'dateOf Inquiry',
-      header: () => <span>Inquiry Date/Preferred Date</span>,
+      key: 'dateOf Inquiry',
+      header: () => <span>Dates</span>,
       accessorFn: (data) =>
         `${dateFormatter(data?.dateOfInquiry)} ${dateFormatter(data?.preferredJourneyDate)}`,
       cell: ({ row }) => {
@@ -367,21 +367,21 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'inquiryLocation',
+      key: 'inquiryLocation',
       header: () => <span>Destination</span>,
       cell: ({ row }) => {
         return <div className="">{row.original.inquiryLocation}</div>;
       }
     },
     {
-      id: 'customerLocation',
+      key: 'customerLocation',
       header: () => <span>Leaving From</span>,
       cell: ({ row }) => {
         return <div className="">{row.original.customerLocation}</div>;
       }
     },
     {
-      id: 'nextReminderDate',
+      key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
       accessorFn: (data) => dateFormatter(data?.nextReminderDate),
       cell: ({ row }) => (
@@ -397,7 +397,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       )
     },
     {
-      id: 'requirement',
+      key: 'requirement',
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
         <div>
@@ -414,7 +414,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       )
     },
     {
-      id: ' customerTypes',
+      key: ' customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -425,7 +425,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'inquiry Status',
+      key: 'inquiry Status',
       header: () => <span className="d-block text-center ">Status</span>,
       cell: ({ row }) => {
         return (
@@ -441,7 +441,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      id: 'id',
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => generalInquiryActionFn(row)
     }

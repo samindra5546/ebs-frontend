@@ -506,18 +506,13 @@ table.dataTable.display tbody td {
     width: 100%;
   }
 
-  // thead {
-  //   th {
-  //     text-transform: uppercase !important;
-  //     font-weight: 400 !important;
-  //   }
-  // }
+
 }
 
 .custom-tour-table-container {
   overflow-x: auto;
   max-width: 100%;
-  max-height: 400px;
+  max-height: 450px;
 
   .table {
     color: strong {
@@ -525,8 +520,6 @@ table.dataTable.display tbody td {
     }
     thead tr th {
       border-bottom: 0.0625rem solid $border-color;
-      text-transform: capitalize;
-      // color: $dark ;
       font-size: 1rem;
       white-space: nowrap;
       font-weight: 500;
