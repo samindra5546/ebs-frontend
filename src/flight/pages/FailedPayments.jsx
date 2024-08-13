@@ -39,7 +39,6 @@ const FailedPayments = () => {
             <div className="card-header d-flex justify-content-between flex-wrap">
               <h4 className="card-title">Failed Payments</h4>
               <div className="d-flex gap-2 align-items-center">
-                {/* <TableSearchBar placeholderText={'Enter booking id'} /> */}
                 <AdvanceFilterIcon
                   show={show}
                   handleShow={handleShow}
