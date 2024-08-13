@@ -7,11 +7,22 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const VisaTypeSetupComponent = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
   const [visaTypeId, setVisaTypeId] = useState('');
+  const [currentValue, setCurrentValue] = useState(
+    state
+      ? state
+      : {
+          name: '',
+          description: '',
+          isActive: true
+        }
+  );
+
   const inputFormRef = useRef(null);
 
   const visaTypeSchema = yup
@@ -36,14 +47,11 @@ export const VisaTypeSetupComponent = () => {
     setValue,
     control,
     reset,
-    watch,
     formState: { errors }
   } = useHookForm({
     schema: visaTypeSchema,
-    defaultValues: { isActive: true }
+    defaultValues: currentValue
   });
-
-  const activeStatus = watch('isActive');
 
   // visa type create mutation
   const { mutate: visaTypeCreateMutate, isLoading: visaTypeLoading } =
@@ -51,6 +59,7 @@ export const VisaTypeSetupComponent = () => {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.data?.id);
         setFormValues(response?.data?.data);
+        setCurrentValue(response?.data?.data);
       }
     });
 
@@ -60,6 +69,7 @@ export const VisaTypeSetupComponent = () => {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.data?.id);
         setFormValues(response?.data?.data);
+        setCurrentValue(response?.data?.data);
       }
     });
 
@@ -189,20 +199,12 @@ export const VisaTypeSetupComponent = () => {
             </div>
           </div>
 
-          <div className="float-end">
-            <button className="btn btn-secondary btn-sm">
-              {visaTypeId ? 'Update' : 'Save'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                visaTypeId ? navigate('/visa-type-list') : reset();
-              }}
-              className="btn btn-danger btn-sm ms-2">
-              {visaTypeId ? 'Cancel' : 'Reset'}
-            </button>
-          </div>
+          <CustomSubmit
+            isUpdateMood={visaTypeId}
+            isLoading={visaTypeLoading || visaTypeUpdateLoading}
+            onUpdate={() => navigate('/visa-type-list')}
+            onReset={() => reset(currentValue)}
+          />
         </form>
       </div>
     </Fragment>

@@ -27,7 +27,7 @@ export const VisaServiceCreationStepOne = ({
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
-  const { handleSubmit, control, reset, setValue } = useHookForm({
+  const { handleSubmit, control, reset, setValue, clearErrors } = useHookForm({
     defaultValues: formData,
     schema: schema
   });
@@ -173,6 +173,7 @@ export const VisaServiceCreationStepOne = ({
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
     setInheritFromChanged(false);
+    clearErrors();
   };
 
   useEffect(() => {
