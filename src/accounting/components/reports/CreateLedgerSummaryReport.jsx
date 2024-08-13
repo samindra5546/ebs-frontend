@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
@@ -120,11 +120,25 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   //   }
   // }, [branchData]);
 
-  useEffect(() => {
-    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-      setValue('toDate', [watch('fromDate')]);
+  // useEffect(() => {
+  //   if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+  //     setValue('toDate', [watch('fromDate')]);
+  //   }
+  // }, [watch('fromDate')]);
+
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate);
+      clearErrors('toDate');
     }
-  }, [watch('fromDate')]);
+  }, [fromDate, toDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
@@ -237,7 +251,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
                                   canEdit
                                   min={
                                     field.name === 'toDate'
-                                      ? new Date(watch('fromDate'))
+                                      ? new Date(fromDate)
                                       : ''
                                   }
                                 />
