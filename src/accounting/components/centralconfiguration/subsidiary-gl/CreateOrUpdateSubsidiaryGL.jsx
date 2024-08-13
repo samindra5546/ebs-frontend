@@ -38,7 +38,11 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     isLoading: lastLoading,
     isError: fetchError,
     refetch: digitSumFetch
-  } = useGET(API.SUBSIDIARY_DIGIT_SUM + `?ChartOfParentAccountId=` + fetchedId);
+  } = useGET(
+    API.SUBSIDIARY_DIGIT_SUM + `?ChartOfParentAccountId=` + fetchedId,
+    null,
+    fetchedId ? true : false
+  );
 
   // All Function
   const {
@@ -168,12 +172,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     const abbreviatedDayName = format(date, 'EEE');
     return !weekend.includes(abbreviatedDayName);
   };
-
-  const {
-    data: transectiondate,
-    isLoading: IsLoading,
-    isError: IsError
-  } = useGET(API.FinancialDateTransection);
 
   // form text
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
