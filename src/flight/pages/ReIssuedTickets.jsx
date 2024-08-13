@@ -13,12 +13,11 @@ import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 
 const ReIssuedTickets = () => {
-  const { page, size, searchParam } = useUrlPagination();
+  const { page, size } = useUrlPagination();
   const { pathname } = useLocation();
   // advance filter helper state
   const [show, setShow] = useState(false);
@@ -159,7 +158,7 @@ const ReIssuedTickets = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/ReIssuedTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/ReIssuedTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onError: (error) => {
@@ -179,7 +178,6 @@ const ReIssuedTickets = () => {
           <div className="card-header d-flex justify-content-between flex-wrap gap-2">
             <h4 className="card-title">Re-Issued Tickets</h4>
             <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText={'Enter booking id'} />
               <AdvanceFilterIcon
                 show={show}
                 handleShow={handleShow}
