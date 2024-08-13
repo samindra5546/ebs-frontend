@@ -58,14 +58,33 @@ const AdvanceFilter = ({
   };
 
   const searchFields = [
-    { name: 'BookingStartDate', controller: DatePickerController },
-    { name: 'BookingEndDate', controller: DatePickerController },
     {
-      name: 'AirlinePNR'
+      name: 'AirlinePNR',
+      isShow: true
     },
     {
-      name: 'SupplierPNR'
+      name: 'SupplierPNR',
+      isShow: true
     },
+    {
+      name: 'TicketNumber',
+      isShow: true
+    },
+    {
+      name: 'BookingCode',
+      label: 'Booking Id',
+      isShow: true,
+      inputProps: {
+        placeholder: ' Enter Booking Id'
+      }
+    },
+    {
+      name: 'BookingStartDate',
+      controller: DatePickerController,
+      isShow: show
+    },
+    { name: 'BookingEndDate', controller: DatePickerController, isShow: show },
+
     {
       name: 'SupplierId',
       label: 'Supplier',
@@ -73,7 +92,8 @@ const AdvanceFilter = ({
       inputProps: {
         isClearable: true,
         options: suppliersData
-      }
+      },
+      isShow: show
     },
     {
       name: 'FlightTypeId',
@@ -82,7 +102,8 @@ const AdvanceFilter = ({
       inputProps: {
         isClearable: true,
         options: flightTypesData
-      }
+      },
+      isShow: show
     },
     {
       name: 'PlatformTypeId',
@@ -91,7 +112,8 @@ const AdvanceFilter = ({
       inputProps: {
         isClearable: true,
         options: platFormTypesData
-      }
+      },
+      isShow: show
     },
     {
       name: 'BookingStatus',
@@ -100,17 +122,18 @@ const AdvanceFilter = ({
       inputProps: {
         isClearable: true,
         options: bookingStatusData
-      }
+      },
+      isShow: show
     }
   ];
-
+  const filtered = searchFields.filter((item) => item.isShow);
   return (
-    <div className={`collapsible ${show ? 'open' : ''}`}>
+    <div>
       <hr />
-      <div className="form-validation px-4 pt-2">
+      <div className="form-validation">
         <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
-            {searchFields?.map(
+            {filtered?.map(
               ({
                 name = '',
                 label = '',
@@ -143,7 +166,7 @@ const AdvanceFilter = ({
             )}
 
             {/* action button  */}
-            <div className="form-group mb-3 row gap-2">
+            <div className="form-group row gap-2">
               <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
                 <button type="submit" className="btn btn-primary px-3">
                   Filter
