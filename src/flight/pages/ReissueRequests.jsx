@@ -3,12 +3,11 @@ import React, { Fragment, useState } from 'react';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import ReissueRequestsTable from '../components/Flight/ReissueRequestsTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 
 const ReissueRequests = () => {
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
   // advance filter helper state
@@ -23,7 +22,7 @@ const ReissueRequests = () => {
     data: { data: allReissueRequestsData = {} } = {}
   } = useQuery(
     [
-      `/api/ReIssueRequest/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/ReIssueRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -40,7 +39,6 @@ const ReissueRequests = () => {
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Re-Issue Requests</h4>
               <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText={'Enter booking id'} />
                 <AdvanceFilterIcon
                   show={show}
                   handleShow={handleShow}

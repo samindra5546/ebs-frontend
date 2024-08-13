@@ -59,11 +59,11 @@ const AdvanceFilter = ({
 
   const searchFields = [
     {
-      name: 'AirlinePNR',
+      name: 'SupplierPNR',
       isShow: true
     },
     {
-      name: 'SupplierPNR',
+      name: 'AirlinePNR',
       isShow: true
     },
     {
