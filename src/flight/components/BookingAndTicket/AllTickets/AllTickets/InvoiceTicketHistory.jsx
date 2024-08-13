@@ -4,7 +4,7 @@ import TicketHistoryTreeView from './TicketHistoryTreeView';
 
 const InvoiceTicketHistory = ({ bookingId = '', ticketHistory = [] }) => {
   const orderedTicketHistory = ticketHistory.sort(
-    (a, b) => b.ticketSlNo - a.ticketSlNo
+    (a, b) => a.ticketSlNo - b.ticketSlNo
   );
 
   return (
