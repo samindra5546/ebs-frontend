@@ -576,6 +576,7 @@ export const LocationSetup = () => {
 
           <div className="card">
             <AppCardHeader
+              className="border"
               title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
               <div className="form-check form-switch">
                 <input
