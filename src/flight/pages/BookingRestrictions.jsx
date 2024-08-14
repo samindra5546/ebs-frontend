@@ -173,6 +173,7 @@ const BookingRestrictions = () => {
   });
 
   const setFormValues = (data) => {
+    reset();
     const newFormValues = data ?? bookingRestrictionForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
