@@ -377,7 +377,7 @@ const VisaInquiryList = () => {
       header: () => <span>Remarks</span>,
       // cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
       cell: ({ row }) => (
-        <div>
+        <div className="text-center">
           {row?.original?.remarks?.length > 0 && (
             <ViewAction
               onCLick={() => {
