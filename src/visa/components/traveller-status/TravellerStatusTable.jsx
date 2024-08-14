@@ -11,6 +11,7 @@ import {
   TableLoaderSkeleton
 } from '../../../shared/components/table';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const TravellerStatusTable = forwardRef(
   (
@@ -153,22 +154,16 @@ export const TravellerStatusTable = forwardRef(
         <div className="mt-3 mb-3">
           <div className="row">
             <div className="form-group row p-0">
-              <div className="col-lg-12 p-0 text-end">
-                <button
-                  type="submit"
-                  className={`btn btn-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
-                  onClick={() => handleBookingStatusUpdateSubmit()}>
-                  Save
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-outline-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
-                  onClick={() => {
+              <div className="col-lg-12 d-flex justify-content-end gap-2 p-0">
+                <CustomSubmit
+                  onReset={() => {
                     resetTravellerStatusDropdown();
                     customerRemarksRef.current.value = '';
-                  }}>
-                  Reset
-                </button>
+                  }}
+                  onSubmit={() => handleBookingStatusUpdateSubmit()}
+                  disableButton={!bookingId}
+                />
+
                 <button
                   type="button"
                   onClick={() => {

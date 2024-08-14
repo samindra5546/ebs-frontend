@@ -311,7 +311,7 @@ function TitleWithFilter({
             isFilterPanelOpen={isOpen}
             setIsFilterPanelOpen={setOpen}
           />
-        ) : (
+        ) : !isServerSide ? (
           <div className="search-input">
             <input
               className="form-control pe-5"
@@ -327,6 +327,8 @@ function TitleWithFilter({
               />
             )}
           </div>
+        ) : (
+          <></>
         )}
       </div>
 

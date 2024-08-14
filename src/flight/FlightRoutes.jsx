@@ -19,7 +19,7 @@ const PaymentMethodBankInformation = lazy(
 const FailedAutoTickets = lazy(() => import('./pages/FailedAutoTickets.jsx'));
 const RefundRequests = lazy(() => import('./pages/RefundRequests.jsx'));
 const ReissueRequests = lazy(() => import('./pages/ReissueRequests.jsx'));
-const AllTicketsTable = lazy(() => import('./pages/AllTicketsTable.jsx'));
+const AllTickets = lazy(() => import('./pages/AllTickets.jsx'));
 const InvoiceRegistry = lazy(() => import('./pages/InvoiceRegistry.jsx'));
 const SplitTicket = lazy(() => import('./pages/SplitTicket.jsx'));
 const CancelledBookings = lazy(() => import('./pages/CancelledBookings.jsx'));
@@ -80,6 +80,8 @@ const RBDWiseSalesReport = lazy(() => import('./pages/RBDWiseSalesReport.jsx'));
 
 const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
+
+const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 //#endregion
 
 const FlightRoutes = [
@@ -145,7 +147,7 @@ const FlightRoutes = [
   },
   {
     path: 'all-tickets',
-    element: <AllTicketsTable />
+    element: <AllTickets />
   },
   {
     path: ':parentMenu/invoice-registry/:bookingId',
@@ -274,6 +276,10 @@ const FlightRoutes = [
   {
     path: 'dynamic-discount',
     element: <DynamicDiscount />
+  },
+  {
+    path: 'insurance-request',
+    element: <InsuranceRequest />
   }
 ];
 

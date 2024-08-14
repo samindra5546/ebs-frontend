@@ -10,6 +10,7 @@ import FormLabel from '../../../../shared/components/FormLabel';
 import MyJoditEditor from '../../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../../shared/hooks/useHookForm';
 import { stepTwoSchema } from './step-two-form-options';
+import CustomSubmit from '../../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const VisaServiceCreationStepTwo = ({
   formData,
@@ -166,7 +167,7 @@ export const VisaServiceCreationStepTwo = ({
                 </div>
               </div>
               <div>
-                <div className="d-flex justify-content-end gap-2">
+                <div className="d-flex justify-content-end gap-2 mx-4">
                   <Button
                     style={{
                       background: 'white',
@@ -179,21 +180,16 @@ export const VisaServiceCreationStepTwo = ({
                     Previous
                   </Button>
 
-                  <Button
-                    variant="secondary"
-                    type="submit"
-                    className="px-5"
-                    disabled={
+                  <CustomSubmit
+                    isUpdateMood={state}
+                    isLoading={
                       countryWiseVisaUpdateLoading || countryWiseVisaPostLoading
-                    }>
-                    {state
-                      ? countryWiseVisaUpdateLoading
-                        ? 'Updating'
-                        : 'Update'
-                      : countryWiseVisaPostLoading
-                        ? 'Saving'
-                        : 'Save'}
-                  </Button>
+                    }
+                    isSubmitOnly
+                    submitClassName="px-5"
+                  />
+
+                 
                 </div>
               </div>
             </div>

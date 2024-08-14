@@ -204,6 +204,7 @@ const DynamicMarkup = () => {
   });
 
   const setFormValues = (data) => {
+    reset();
     const newFormValues = data ?? dynamicMarkupForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),

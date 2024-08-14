@@ -27,8 +27,7 @@ import {
   statusMapping
 } from '../common/CommonTypes';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
-import { Modal } from 'react-bootstrap';
-import { IoIosCloseCircleOutline } from 'react-icons/io';
+import CustomModal from '../../../shared/components/CustomModal';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
@@ -400,15 +399,15 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       id: 'requirement',
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
-        <div>
+        <div className="text-center">
           {row?.original?.requirement?.length > 0 && (
             <ViewAction
+              label={'Requirement'}
               onCLick={() => {
                 setShowModal(true);
                 setModalData(row?.original.requirement);
               }}
             />
-          
           )}
         </div>
       )
@@ -451,36 +450,14 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   return (
     <Fragment>
-      <Modal
-        show={showModal}
-        size="lg"
-        data
-        onEscapeKeyDown={() => setShowModal(false)}>
-        <Modal.Header>
-          <Modal.Title>Requirement</Modal.Title>
-          <IoIosCloseCircleOutline
-            onClick={() => setShowModal(false)}
-            style={{
-              width: '32px',
-              height: '32px',
-              color: 'red',
-              cursor: 'pointer'
-            }}
-          />
-        </Modal.Header>
-        <Modal.Body
-          className="modal-body-scrollable "
-          style={{
-            maxHeight: 'calc(100vh - 200px)',
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            width: '100%',
-            whiteSpace: 'normal',
-            wordWrap: 'break-word'
-          }}>
-          <div className="border border-2 rounded-3 p-2">{modalData}</div>
-        </Modal.Body>
-      </Modal>
+      <CustomModal
+        showModal={showModal}
+        onClose={() => setShowModal(false)}
+        title="Requirements">
+        <div className="border border-2 rounded-3 p-2 modal-data-class">
+          {modalData}
+        </div>
+      </CustomModal>
       <CustomTable
         isLoading={generalInquiriesLoading}
         columns={generalInquiryColumn}

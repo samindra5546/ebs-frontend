@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import FareDetails from '../../Shared/FareDetails';
-import FlightDetails from '../../Shared/FlightDetails';
+import FlightSegmentDetails from '../../Shared/FlightSegmentDetails';
 import PassengerDetails from '../../Shared/PassengerDetails';
 import TicketActions from '../../Shared/TicketActions';
 import TicketDetailsHeader from '../../Shared/TicketDetailsHeader';
@@ -23,7 +23,7 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       <TicketDetailsHeader text="Flight Details" />
 
-      <FlightDetails flights={ticket?.eTicketHistoryFlightDetails} />
+      <FlightSegmentDetails flights={ticket?.eTicketHistoryFlightDetails} />
 
       {!!currentTicket && (
         <TicketActions

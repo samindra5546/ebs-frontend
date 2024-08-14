@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { Tab, Tabs } from 'react-bootstrap';
@@ -26,6 +25,7 @@ import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -933,13 +933,12 @@ const VisaBookingSetup = () => {
 
             {activeTab !== 'payment' && (
               <section className="d-flex justify-content-end align-items-center">
-                <Button
-                  variant="secondary"
-                  className="px-5"
-                  type="submit"
-                  disabled={!inquiryNumberWatch?.editable}>
-                  {bookingId ? 'Update' : 'Save'}
-                </Button>
+                <CustomSubmit
+                  isSubmitOnly
+                  isUpdateMood={bookingId}
+                  disableButton={!inquiryNumberWatch?.editable}
+                  submitClassName="px-5"
+                />
               </section>
             )}
           </div>
