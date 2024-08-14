@@ -67,20 +67,6 @@ export const CreateorUpdateGlMapping = () =>
     // form-text
     const { CLEAR, ADD, SAVE } = FORM_TEXTS;
 
-    // Get Valid Transaction Date
-    const validDate = API.GetValidTransactionDate;
-    const {
-      data: dateData,
-      isSuccess: dataIsSuccess,
-      isLoading: dateIsLoading,
-      isError: dateIsError,
-      error: dateError,
-      refetch: dateGetRefetch
-    } = useGET(validDate);
-
-    const lastOpenedData = dateData?.data?.lastOpenDate;
-    // let formattedDate = formatDate(lastOpenedData);
-
     //success response
     const onSuccess = (message) => {
       notifySuccess(message);
@@ -212,12 +198,6 @@ export const CreateorUpdateGlMapping = () =>
       const abbreviatedDayName = format(date, 'EEE');
       return !weekend.includes(abbreviatedDayName);
     };
-
-    const {
-      data: transectiondate,
-      isLoading: IsLoading,
-      isError: IsError
-    } = useGET(API.FinancialDateTransection);
 
     const { data: branchList } = useGET(
       `${API.GetBranchesByGLId}?glId=${glCodeId}`,
