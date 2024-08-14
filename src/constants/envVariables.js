@@ -30,5 +30,3 @@ export const DEV_ADMIN_PANEL_BASE_URL = import.meta.env
 export const DEV_TOUR_ADMIN_BASE_URL = import.meta.env.VITE_TOUR_BASE_URL;
 
 export const DEV_VISA_ADMIN_BASE_URL = import.meta.env.VITE_VISA_BASE_URL;
-
-export const DEV_INDIGO_BASE_URL = import.meta.env.VITE_INDIGO_BASE_URL;
