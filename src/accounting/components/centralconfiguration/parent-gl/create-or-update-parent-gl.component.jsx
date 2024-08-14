@@ -2,7 +2,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 
@@ -22,7 +21,7 @@ import CommonInputFields, {
 import { API } from '../../../api/endpoints';
 
 //notification toast
-import { format } from 'date-fns';
+// import { format } from 'date-fns';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
@@ -124,18 +123,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setCommonInputFieldValues(obj);
     setValue('accName', '');
     setValue('accountNo', '');
-  };
-
-  const {
-    data: transectiondate,
-    isLoading: IsLoading,
-    isError: IsError
-  } = useGET(API.FinancialDateTransection);
-
-  // Function to check if a date is weekend
-  const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE');
-    return !weekend.includes(abbreviatedDayName);
   };
 
   // form clear action
