@@ -12,6 +12,7 @@ import {
 } from './../../../shared/api/Mutations';
 import PageTitle from './../../../shared/components/Pagetitle';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const VisaInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -169,17 +170,18 @@ export const VisaInquirySetup = () => {
       }
     }
   );
-  const { mutate: viCreateMutate } = usePostMutation(`/visaInquiries`, {
-    onSuccess: (response) => {
-      setFormValues(response.data);
-      setIsCreate(false);
-      setSavedInquiryId(response.data.id);
-      refetchInquiryNumbers();
-      // refetchMailData();
-    }
-  });
+  const { mutate: viCreateMutate, isLoading: viCreateLoading } =
+    usePostMutation(`/visaInquiries`, {
+      onSuccess: (response) => {
+        setFormValues(response.data);
+        setIsCreate(false);
+        setSavedInquiryId(response.data.id);
+        refetchInquiryNumbers();
+        // refetchMailData();
+      }
+    });
 
-  const { mutate: viUpdateMutate } = usePutMutation(
+  const { mutate: viUpdateMutate, isLoading: viUpdateLoading } = usePutMutation(
     `/visaInquiries/${savedInquiryId}`,
     {
       onSuccess: (response) => {
@@ -672,19 +674,17 @@ export const VisaInquirySetup = () => {
         <div className="mt-3 mb-5">
           <div className="row">
             <div className="form-group">
-              <div className="col-lg-12 p-0 text-end">
-                <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save' : 'Update'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary me-3"
-                  onClick={() => {
+              <div className="col-lg-12 p-0 d-flex justify-content-end gap-1">
+                <CustomSubmit
+                  onReset={() => {
                     clearForm();
                     setIsCreate(true);
-                  }}>
-                  Reset
-                </button>
+                  }}
+                  isUpdateMood={!isCreate}
+                  isCancelButton={false}
+                  isLoading={viUpdateLoading || viCreateLoading}
+                />
+
                 <button
                   type="button"
                   className={`btn btn-primary ${isCreate ? 'disabled' : ''}`}
