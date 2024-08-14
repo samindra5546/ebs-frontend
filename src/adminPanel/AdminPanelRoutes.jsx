@@ -46,6 +46,9 @@ const Overview = lazy(() => import('./pages/Overview.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
+const JSONToXMLConversion = lazy(
+  () => import('./pages/JSONToXMLConversion.jsx')
+);
 //#endregion
 
 const AdminPanelRoutes = [
@@ -180,6 +183,10 @@ const AdminPanelRoutes = [
   {
     path: 'refund-details',
     element: <RefundDetails />
+  },
+  {
+    path: 'json-to-xml-conversion',
+    element: <JSONToXMLConversion />
   },
   {
     path: '/b2c-user-list',
