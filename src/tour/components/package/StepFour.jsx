@@ -745,7 +745,7 @@ const StepFour = ({
         <div className="d-flex justify-content-end align-items-center gap-2">
           <Button
             variant="outline-secondary"
-            className=""
+            className="px-5"
             onClick={handlePrevious}
             disabled={isLoading}>
             Previous
@@ -755,15 +755,10 @@ const StepFour = ({
             isUpdateMood={packageId}
             isLoading={isLoading}
             isSubmitOnly
+            submitClassName="px-5"
           />
 
-          {/* <Button
-            variant="secondary"
-            className="px-5"
-            type="submit"
-            disabled={isLoading}>
-            {packageId ? 'Update' : 'Confirm'}
-          </Button> */}
+        
         </div>
       </form>
     </>
@@ -771,4 +766,3 @@ const StepFour = ({
 };
 
 export default StepFour;
-

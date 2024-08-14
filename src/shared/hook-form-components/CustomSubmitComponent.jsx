@@ -1,5 +1,4 @@
 import React from 'react';
-import { Button } from 'react-bootstrap';
 
 /**
  * CustomSubmit component.
@@ -15,10 +14,12 @@ import { Button } from 'react-bootstrap';
  * />
  *
  * @param {object} props - The properties passed to the CustomSubmit component.
- * @param {boolean} [props.loading=false] - Specifies whether the component is in a loading state.
- * @param {boolean} [props.updateMood=false] - Specifies whether the component is in update mode.
+ * @param {boolean} [props.isLoading=false] - Specifies whether the component is in a loading state.
+ * @param {boolean} [props.isCancelButton=true] - Specifies whether the component will have cancel button or not.
+ * @param {boolean} [props.isUpdateMood=false] - Specifies whether the component is in update mode.
+ * @param {boolean} [props.disableButton=false] - Specifies whether the component will be disabled or not.
  * @param {Function} [props.onReset=()=>{}] - Callback function invoked when the reset button is clicked.
- * @param {boolean} [props.isSubmitOnly=false] - Specifies whether only the submit button is displayed, hiding the reset button.
+ * @param {boolean} [props.isSubmitOnly=false] - Specifies whether only the submit button is displayed, hiding the reset and cancel button.
  * @returns {JSX.Element} - React component representing the CustomSubmit component.
  */
 
@@ -30,13 +31,14 @@ const CustomSubmit = ({
   onUpdate = () => {},
   isSubmitOnly = false,
   isCancelButton = true,
-  disableButton = false
+  disableButton = false,
+  submitClassName = ''
 }) => {
   return (
     <div className="d-flex justify-content-end gap-1">
       <button
         type="submit"
-        className="btn btn-primary"
+        className={`btn btn-primary ${submitClassName ? submitClassName : ''}`}
         disabled={isLoading || disableButton}
         onClick={onSubmit}>
         {isLoading
