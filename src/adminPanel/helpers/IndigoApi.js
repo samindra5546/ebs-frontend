@@ -1,10 +1,10 @@
 import axios from 'axios';
-import { INDIGO_BASE_URL } from '../../constants/ServerEndpoints';
-import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
+
+const PROD_INDIGO_BASE_URL = 'http://18.138.20.165:6208';
+
+export const INDIGO_BASE_URL =
+  import.meta.env.VITE_PROD_INDIGO_BASE_URL ?? PROD_INDIGO_BASE_URL;
 
 const indigoAPI = axios.create({ baseURL: INDIGO_BASE_URL });
-
-// inject Token Interceptors
-tokenInterceptorInjection(indigoAPI);
 
 export default indigoAPI;
