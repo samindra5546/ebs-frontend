@@ -46,7 +46,8 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
-    setSearchParam(() => values);
+    console.log("🚀 ~ onSubmit ~ values:", values)
+    setSearchParam(() => ({...values}));
     mutate(
       validFilterOptions({
         pageNumber: 1,

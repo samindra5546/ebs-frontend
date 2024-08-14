@@ -13,16 +13,10 @@ function CustomFilter({
   onSearchCallback,
   fieldArray = []
 }) {
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { submitCount, dirtyFields },
-    resetField
-  } = useForm();
+  const { control, handleSubmit, reset, resetField } = useForm();
   const [isOpen, setIsOpen] = useState(false);
 
-  const primaryField = [...fieldArray].at(0);
+  const primaryField = [...fieldArray]?.at(0);
 
   return (
     <>
@@ -45,9 +39,7 @@ function CustomFilter({
                 }}
               />
 
-              <button
-                className="btn btn-primary px-3"
-                onClick={onSearchCallback}>
+              <button className="btn btn-primary px-3" type="submit">
                 Search
               </button>
 
@@ -90,6 +82,7 @@ function CustomFilter({
                       />
                     ) : field.type === 'search' ? (
                       <CustomAdvanceSelect
+                      
                         control={control}
                         name={field.name}
                         label={field.label}

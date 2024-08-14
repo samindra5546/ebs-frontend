@@ -216,7 +216,7 @@ function TitleWithFilter({
 }) {
   return (
     <section>
-      {isServerSide ? (
+      {isServerSide && fieldArray?.length ? (
         <CustomFilter
           fieldArray={fieldArray}
           onSearchCallback={onSearch}
@@ -226,21 +226,23 @@ function TitleWithFilter({
         <section>
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">{title}</h4>
-            <div className="search-input">
-              <input
-                className="form-control pe-5"
-                type="text"
-                placeholder="Search"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-              />
-              {filter && (
-                <AiOutlineCloseCircle
-                  className="search-close"
-                  onClick={() => setFilter(() => '')}
+            {!isServerSide && (
+              <div className="search-input">
+                <input
+                  className="form-control pe-5"
+                  type="text"
+                  placeholder="Search"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
                 />
-              )}
-            </div>
+                {filter && (
+                  <AiOutlineCloseCircle
+                    className="search-close"
+                    onClick={() => setFilter(() => '')}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </section>
       )}

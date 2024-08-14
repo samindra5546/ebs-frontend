@@ -449,6 +449,15 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   const { columnData: generalInquiryColumn } = useTableColumn({ columnsData });
 
+  const AdvanceSearchFields = [
+    {
+      name: 'inquiryNumber',
+      options: inquiryNumbers,
+      label: "Inquiry ID",
+      type: 'search'
+    },
+  ]
+
   return (
     <Fragment>
       <Modal
@@ -486,7 +495,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
         columns={generalInquiryColumn}
         data={allGeneralInquiries?.data?.content}
         title="General Inquiry List"
-        serverPagination={true}
+        serverPagination
       />
 
       <AdvanceSearchComponentForInquiry
