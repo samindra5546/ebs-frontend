@@ -10,13 +10,12 @@ import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const InvalidTickets = () => {
-  const { page, size, searchParam } = useUrlPagination();
+  const { page, size } = useUrlPagination();
   const { pathname } = useLocation();
   // advance filter helper state
   const [show, setShow] = useState(false);
@@ -31,7 +30,7 @@ const InvalidTickets = () => {
     refetch
   } = useQuery(
     [
-      `/api/InvalidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/InvalidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onError: (error) => {
@@ -208,19 +207,18 @@ const InvalidTickets = () => {
           <div className="card-header d-flex justify-content-between flex-wrap gap-2">
             <h4 className="card-title">Invalid Tickets</h4>
             <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText={'Enter booking id'} />
               <AdvanceFilterIcon
                 show={show}
                 handleShow={handleShow}
                 handleClose={handleClose}
               />
             </div>
+          </div>
+          <div className="card-body custom-table table-container">
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
             />
-          </div>
-          <div className="card-body custom-table table-container">
             <CustomTable
               data={allTickets?.data?.data}
               tableLoading={allTicketsLoading}

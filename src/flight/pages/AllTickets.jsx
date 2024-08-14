@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { AiFillEye, AiOutlineCloseCircle } from 'react-icons/ai';
+import { useState } from 'react';
+import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import {
@@ -15,44 +15,18 @@ import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 
-const AllTicketsTable = () => {
-  const { page, size, searchParam, setSearch } = useUrlPagination();
-  const [ticketFilterType, setTicketFilterType] = useState(1);
+const AllTickets = () => {
+  const { page, size } = useUrlPagination();
   const { pathname } = useLocation();
-  const searchRef = useRef(null);
-  const ticketFilterRef = useRef(null);
   // advance filter helper state
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
   const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
-  //search handler
-  const searchHandler = () => {
-    setSearch(searchRef?.current?.value ?? '');
-    setTicketFilterType(ticketFilterRef?.current?.value ?? 1);
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.keyCode === 13) {
-      // Enter key code is 13
-      searchHandler();
-    }
-  };
-
-  const searchClearHandler = () => {
-    setSearch('');
-    searchRef.current.value = '';
-  };
-
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery([
-    `/api/AllTicket/GetAll?bookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&FilterTypeId=${ticketFilterType}&${advanceSearchQuery}`
-  ]);
-
-  // get filter for ticket types
-  const { data: { data: ticketTypesDropdown = [] } = {} } = useQuery([
-    '/api/AllTicket/GetDropdownForFilterAllTicket'
+    `/api/AllTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
   ]);
 
   const columns = [
@@ -199,58 +173,19 @@ const AllTicketsTable = () => {
           <div className="card-header d-flex justify-content-between flex-wrap gap-2">
             <h4 className="card-title">All Tickets</h4>
             <div className="d-flex gap-2 align-items-center flex-wrap">
-              <div>
-                {!!ticketTypesDropdown?.length && (
-                  <select
-                    className="form-select"
-                    id="val-markupType"
-                    ref={ticketFilterRef}
-                    defaultValue={1}>
-                    {ticketTypesDropdown?.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {convertToTitleCase(item.name)}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <div className="search-input">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Enter Booking ID"
-                  defaultValue={searchParam}
-                  ref={searchRef}
-                  onKeyDown={handleKeyDown}
-                />
-
-                {Boolean(searchParam) && (
-                  <AiOutlineCloseCircle
-                    className="search-close"
-                    onClick={() => searchClearHandler()}
-                  />
-                )}
-              </div>
-              <button
-                className="btn btn-primary"
-                onClick={() => searchHandler()}>
-                Search
-              </button>
               <AdvanceFilterIcon
                 show={show}
                 handleShow={handleShow}
                 handleClose={handleClose}
               />
             </div>
+          </div>
+
+          <div className="card-body table-container">
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
             />
-          </div>
-
-          <div className="card-body table-container">
             <CustomTable
               columns={columns}
               data={allTickets?.data?.data}
@@ -268,4 +203,4 @@ const AllTicketsTable = () => {
   );
 };
 
-export default AllTicketsTable;
+export default AllTickets;

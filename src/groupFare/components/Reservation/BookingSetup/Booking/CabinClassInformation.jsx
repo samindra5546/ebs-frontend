@@ -4,7 +4,6 @@ import { useFieldArray, useFormState } from 'react-hook-form';
 import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const CabinClassInformation = ({ control }) => {
@@ -25,15 +24,9 @@ const CabinClassInformation = ({ control }) => {
     exact: true
   });
 
-  const { data: { data: cabinClasses = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForCabinClasses'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonDropdown/DropdownForCabinClasses'
-      );
-      return data;
-    }
-  );
+  const { data: { data: cabinClasses = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCabinClasses'
+  ]);
 
   const formInputs = [
     {
