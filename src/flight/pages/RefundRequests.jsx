@@ -44,12 +44,12 @@ const RefundRequests = () => {
                   handleClose={handleClose}
                 />
               </div>
+            </div>
+            <div className="card-body">
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
               />
-            </div>
-            <div className="card-body">
               <RefundRequestsTable
                 allRefundRequestData={allRefundRequestData}
                 allRefundRequestLoading={allRefundRequestLoading}

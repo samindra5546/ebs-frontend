@@ -185,12 +185,12 @@ const CancelledTickets = () => {
                 handleClose={handleClose}
               />
             </div>
+          </div>
+          <div className="card-body custom-table table-container">
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
             />
-          </div>
-          <div className="card-body custom-table table-container">
             <CustomTable
               data={allTickets?.data?.data}
               tableLoading={allTicketsLoading}

@@ -45,12 +45,12 @@ const FailedPayments = () => {
                   handleClose={handleClose}
                 />
               </div>
+            </div>
+            <div className="card-body">
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
               />
-            </div>
-            <div className="card-body">
               <FailedPaymentsTable
                 allFailedPaymentsData={allFailedPaymentsData}
                 allFailedPaymentsLoading={allFailedPaymentsLoading}

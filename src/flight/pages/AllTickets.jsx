@@ -179,13 +179,13 @@ const AllTickets = () => {
                 handleClose={handleClose}
               />
             </div>
+          </div>
+
+          <div className="card-body table-container">
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
             />
-          </div>
-
-          <div className="card-body table-container">
             <CustomTable
               columns={columns}
               data={allTickets?.data?.data}

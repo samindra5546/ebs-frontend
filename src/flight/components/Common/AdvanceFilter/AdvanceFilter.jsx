@@ -146,7 +146,6 @@ const AdvanceFilter = ({
 
   return (
     <div>
-      <hr />
       <div className="form-validation">
         <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
@@ -202,6 +201,7 @@ const AdvanceFilter = ({
           </div>
         </form>
       </div>
+      <hr />
     </div>
   );
 };

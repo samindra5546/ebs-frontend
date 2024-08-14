@@ -49,12 +49,12 @@ const PendingManualRefund = () => {
                   handleClose={handleClose}
                 />
               </div>
+            </div>
+            <div className="card-body">
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
               />
-            </div>
-            <div className="card-body">
               <PendingManualRefundTable
                 allPendingManualRefundData={allPendingManualRefundData}
                 allPendingManualRefundLoading={allPendingManualRefundLoading}

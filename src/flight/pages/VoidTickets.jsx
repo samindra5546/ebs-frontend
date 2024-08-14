@@ -13,7 +13,6 @@ import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 
@@ -180,19 +179,18 @@ const VoidTickets = () => {
           <div className="card-header d-flex justify-content-between flex-wrap gap-2">
             <h4 className="card-title">Void Tickets</h4>
             <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText={'Enter booking id'} />
               <AdvanceFilterIcon
                 show={show}
                 handleShow={handleShow}
                 handleClose={handleClose}
               />
             </div>
+          </div>
+          <div className="card-body custom-table table-container">
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
             />
-          </div>
-          <div className="card-body custom-table table-container">
             <CustomTable
               data={allTickets?.data?.data}
               tableLoading={allTicketsLoading}

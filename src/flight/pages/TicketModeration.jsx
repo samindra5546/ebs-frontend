@@ -46,13 +46,13 @@ const TicketModeration = () => {
                   handleClose={handleClose}
                 />
               </div>
+            </div>
+
+            <div className="card-body">
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
               />
-            </div>
-
-            <div className="card-body">
               <TicketModerationTable
                 allTicketModerationData={allTicketModerationData}
                 allTicketModerationLoading={allTicketModerationLoading}

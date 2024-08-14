@@ -47,12 +47,12 @@ const ManuallyIssuedTickets = () => {
                   handleClose={handleClose}
                 />
               </div>
+            </div>
+            <div className="card-body">
               <AdvanceFilter
                 show={show}
                 setAdvanceSearchQuery={setAdvanceSearchQuery}
               />
-            </div>
-            <div className="card-body">
               <ManuallyIssuedTicketsTable
                 allExpiredBookingData={allExpiredBookingData}
                 allExpiredBookingLoading={allExpiredBookingLoading}
