@@ -10,7 +10,7 @@ const InsuranceRequest = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [status, setStatus] = useState();
+  const [status, setStatus] = useState(1);
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
