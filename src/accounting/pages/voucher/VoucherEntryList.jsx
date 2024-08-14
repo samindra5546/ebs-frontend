@@ -221,7 +221,7 @@ export default function VoucherEntryList() {
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
-      IsUserWise: true
+      IsUserWise: false
     };
     downloadExcel(apiEndpoint, searchValue, fileName);
   };

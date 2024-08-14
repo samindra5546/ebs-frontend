@@ -20,7 +20,8 @@ import {
   DeclineAction,
   ResponseAction,
   WithToolTip,
-  ViewAction
+  ViewAction,
+  TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
@@ -33,8 +34,7 @@ import {
   statusMapping
 } from '../common/CommonTypes';
 import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
-import { Modal } from 'react-bootstrap';
-import { IoIosCloseCircleOutline } from 'react-icons/io';
+import CustomModal from '../../../shared/components/CustomModal';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -437,9 +437,7 @@ const TourPackageInquiryListComponent = () => {
       id: 'packageName',
       header: () => <span>Package Name</span>,
       accessorFn: (row) => `${row?.packageName} `,
-      cell: ({ row }) => {
-        return <div>{row.original.packageName}</div>;
-      }
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     },
     {
       id: 'inquiryLocation',
@@ -470,9 +468,10 @@ const TourPackageInquiryListComponent = () => {
       id: 'requirement',
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
-        <div>
+        <div className="text-center">
           {row?.original?.requirement?.length > 0 && (
             <ViewAction
+              label={'Requirement'}
               onCLick={() => {
                 setShowModal(true);
                 setModalData(row?.original.requirement);
@@ -529,36 +528,14 @@ const TourPackageInquiryListComponent = () => {
 
   return (
     <Fragment>
-      <Modal
-        show={showModal}
-        size="lg"
-        data
-        onEscapeKeyDown={() => setShowModal(false)}>
-        <Modal.Header>
-          <Modal.Title>Requirement</Modal.Title>
-          <IoIosCloseCircleOutline
-            onClick={() => setShowModal(false)}
-            style={{
-              width: '32px',
-              height: '32px',
-              color: 'red',
-              cursor: 'pointer'
-            }}
-          />
-        </Modal.Header>
-        <Modal.Body
-          className="modal-body-scrollable "
-          style={{
-            maxHeight: 'calc(100vh - 200px)',
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            width: '100%',
-            whiteSpace: 'normal',
-            wordWrap: 'break-word'
-          }}>
-          <div className="border border-2 rounded-3 p-2">{modalData}</div>
-        </Modal.Body>
-      </Modal>
+      <CustomModal
+        showModal={showModal}
+        onClose={() => setShowModal(false)}
+        title="Requirements">
+        <div className="border border-2 rounded-3 p-2 modal-data-class">
+          {modalData}
+        </div>
+      </CustomModal>
       <PageTitle
         activeMenu={
           !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`

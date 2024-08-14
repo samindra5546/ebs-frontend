@@ -18,6 +18,7 @@ import {
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { configs } from '../../tour-configs/config';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const dateFormat = 'YYYY-MM-DD';
 
@@ -750,13 +751,14 @@ const StepFour = ({
             Previous
           </Button>
 
-          <Button
-            variant="secondary"
-            className="px-5"
-            type="submit"
-            disabled={isLoading}>
-            {packageId ? 'Update' : 'Confirm'}
-          </Button>
+          <CustomSubmit
+            isUpdateMood={packageId}
+            isLoading={isLoading}
+            isSubmitOnly
+            submitClassName="px-5"
+          />
+
+        
         </div>
       </form>
     </>
@@ -764,4 +766,3 @@ const StepFour = ({
 };
 
 export default StepFour;
-

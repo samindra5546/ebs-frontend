@@ -11,6 +11,7 @@ import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { PolicyTypeTable } from './PolicyTypeTable';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -332,24 +333,10 @@ export const RefundPolicy = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!refundPolicyId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={createLoading}>
-                              {createLoading ? `Saving` : `Save`}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={updateLoading}>
-                              {updateLoading ? 'Updating' : 'Update'}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
+                          <CustomSubmit
+                            isUpdateMood={refundPolicyId}
+                            isLoading={createLoading || updateLoading}
+                            onReset={() => {
                               clearErrors();
                               if (refundPolicyId) {
                                 setFormValues(refundPolicy);
@@ -357,12 +344,7 @@ export const RefundPolicy = () => {
                                 setFormValues(initialFormData);
                               }
                             }}
-                            className="btn btn-info">
-                            Reset
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
+                            onUpdate={() => {
                               clearErrors();
                               setRefundPolicy({});
                               setRefundPolicyId(null);
@@ -370,9 +352,7 @@ export const RefundPolicy = () => {
                               reset();
                               navigate('/refund-policy-list');
                             }}
-                            className="btn btn-danger">
-                            Cancel
-                          </button>
+                          />
                         </div>
                       </div>
                     </div>

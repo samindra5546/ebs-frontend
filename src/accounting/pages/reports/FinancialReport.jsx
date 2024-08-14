@@ -135,24 +135,24 @@ const BSfields = [
 ];
 
 const ISfields = [
-  {
-    id: 6,
-    type: 'radioGroup',
-    name: 'dateFilter',
-    title: 'Date Filter',
-    dataLabel: 'label',
-    dataValue: 'value',
-    options: [
-      {
-        value: 'vd',
-        label: 'Value Date'
-      },
-      {
-        value: 'td',
-        label: 'Transaction Date'
-      }
-    ]
-  },
+  // {
+  //   id: 6,
+  //   type: 'radioGroup',
+  //   name: 'dateFilter',
+  //   title: 'Date Filter',
+  //   dataLabel: 'label',
+  //   dataValue: 'value',
+  //   options: [
+  //     {
+  //       value: 'vd',
+  //       label: 'Value Date'
+  //     },
+  //     {
+  //       value: 'td',
+  //       label: 'Transaction Date'
+  //     }
+  //   ]
+  // },
   {
     id: 4,
     name: 'Others',

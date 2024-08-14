@@ -32,7 +32,6 @@ import errorMessageHandler from '../../../hooks/errorMessageHandler';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
 import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
-import useGETRe from './../../../../requisition/hooks/useGet';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
@@ -42,7 +41,11 @@ import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster
 import formatTransaction from '../../../pages/reports/transactionHelper';
 
 // main component
-function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
+function CreateVoucherEntry({
+  // closebtn,
+  editItem
+  // gotoVoucherList
+}) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [allGlFiltered, setAllGlFiltered] = useState([]);
@@ -72,15 +75,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch
   } = useGET(API.DropDownListAccountingTemplate) ?? {};
-  const { data: transDate, isLoading: isLoadingTransDate } = useGET(
-    API.GetSetupDateOfParentGL
-  );
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
 
-  const {
-    data: { data: allGL } = {},
-    refetch: allGlRefetch,
-    isSuccess: coaLoaded
-  } = useGET(`${API.GlCode}?getAll=true`) ?? {};
+  const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
+    useGET(`${API.GlCode}?getAll=true`) ?? {};
   // const temp = allGL?.map((item) => ({ ...item }));
 
   //  console.log(allGL)
@@ -135,7 +133,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
   };
 
-  const { data: { data: requisitionList } = {} } = useGETRe({
+  const { data: { data: requisitionList } = {} } = RequisitionUseGet({
     apiEndpoint: API.get_requisition_dropdown__url
   });
 
@@ -244,26 +242,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   );
 
   //bank dropdown
-  const {
-    data: { data: bankDropOptions } = {},
-    refetch: bankDropOptionsRefetch
-  } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
+  const { data: { data: bankDropOptions } = {} } = useGET(
+    API.DROPDOWN_BANK,
+    {},
+    bankVoucherCategoryCode
+  );
 
   //branch dropdown
-  const {
-    data: { data: branchDropOptions } = {},
-    refetch: branchDropOptionsRefetch
-  } = useGET(
+  const { data: { data: branchDropOptions } = {} } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {},
     {},
     bankVoucherCategoryCode
   );
 
   //account dropdown
-  const {
-    data: { data: accountDropOptions } = {},
-    refetch: accountDropOptionsRefetch
-  } =
+  const { data: { data: accountDropOptions } = {} } =
     useGET(
       `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`,
       {},

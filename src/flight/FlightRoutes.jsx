@@ -80,6 +80,8 @@ const RBDWiseSalesReport = lazy(() => import('./pages/RBDWiseSalesReport.jsx'));
 
 const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
+
+const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 //#endregion
 
 const FlightRoutes = [
@@ -274,6 +276,10 @@ const FlightRoutes = [
   {
     path: 'dynamic-discount',
     element: <DynamicDiscount />
+  },
+  {
+    path: 'insurance-request',
+    element: <InsuranceRequest />
   }
 ];
 

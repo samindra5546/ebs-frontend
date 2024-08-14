@@ -42,102 +42,102 @@ const ServiceWiseSupplierSetupPage = lazy(
 );
 
 const HotelRoutes = [
-  {
-    path: '/hotel-destination-list',
-    element: <DestinationListPage />
-  },
-  {
-    path: '/hotel-destination',
-    element: <DestinationSetupPage />
-  },
-  {
-    path: '/hotel-properties',
-    element: <HotelPropertiesSetup />
-  },
-  {
-    path: '/property-type',
-    element: <PropertyTypeSetup />
-  },
-  {
-    path: '/property-type-list',
-    element: <PropertyTypeList />
-  },
-  {
-    path: '/room-type',
-    element: <RoomTypeSetup />
-  },
-  {
-    path: '/room-type-list',
-    element: <RoomTypeList />
-  },
-  {
-    path: '/image-category',
-    element: <ImageCategorySetup />
-  },
-  {
-    path: '/image-category-list',
-    element: <ImageCategoryList />
-  },
-  {
-    path: '/bed-type',
-    element: <BedTypeSetup />
-  },
-  {
-    path: '/bed-type-list',
-    element: <BedTypeList />
-  },
-  {
-    path: '/hotel-tag-setup',
-    element: <TagSetupPage />
-  },
-  {
-    path: '/hotel-tag-list',
-    element: <TagListPage />
-  },
-  {
-    path: '/hotel-child-policy',
-    element: <ChildPolicy />
-  },
-  {
-    path: '/hotel-child-policy-list',
-    element: <ChildPolicyList />
-  },
-  {
-    path: '/hotel-refund-policy',
-    element: <RefundPolicy />
-  },
-  {
-    path: '/hotel-refund-policy-list',
-    element: <RefundPolicyList />
-  },
-  {
-    path: '/hotel-property-rating',
-    element: <PropertyRating />
-  },
-  {
-    path: '/hotel-facility-type',
-    element: <FacilityType />
-  },
-  {
-    path: '/hotel-facility-type-list',
-    element: <FacilityTypeList />
-  },
-  {
-    path: '/hotel-room-view-list',
-    element: <RoomViewListPage />
-  },
-  {
-    path: '/room-view-setup',
-    element: <RoomViewSetupPage />
-  },
-  {
-    path: '/hotel-service-wise-supplier-list',
-    element: <ServiceWiseSupplierListPage />
-  },
-  {
-    path: '/service-wise-supplier-setup',
-    element: <ServiceWiseSupplierSetupPage />
-  }
+  // {
+  //   path: '/hotel-destination-list',
+  //   element: <DestinationListPage />
+  // },
+  // {
+  //   path: '/hotel-destination',
+  //   element: <DestinationSetupPage />
+  // },
+  // {
+  //   path: '/hotel-properties',
+  //   element: <HotelPropertiesSetup />
+  // },
+  // {
+  //   path: '/property-type',
+  //   element: <PropertyTypeSetup />
+  // },
+  // {
+  //   path: '/property-type-list',
+  //   element: <PropertyTypeList />
+  // },
+  // {
+  //   path: '/room-type',
+  //   element: <RoomTypeSetup />
+  // },
+  // {
+  //   path: '/room-type-list',
+  //   element: <RoomTypeList />
+  // },
+  // {
+  //   path: '/image-category',
+  //   element: <ImageCategorySetup />
+  // },
+  // {
+  //   path: '/image-category-list',
+  //   element: <ImageCategoryList />
+  // },
+  // {
+  //   path: '/bed-type',
+  //   element: <BedTypeSetup />
+  // },
+  // {
+  //   path: '/bed-type-list',
+  //   element: <BedTypeList />
+  // },
+  // {
+  //   path: '/hotel-tag-setup',
+  //   element: <TagSetupPage />
+  // },
+  // {
+  //   path: '/hotel-tag-list',
+  //   element: <TagListPage />
+  // },
+  // {
+  //   path: '/hotel-child-policy',
+  //   element: <ChildPolicy />
+  // },
+  // {
+  //   path: '/hotel-child-policy-list',
+  //   element: <ChildPolicyList />
+  // },
+  // {
+  //   path: '/hotel-refund-policy',
+  //   element: <RefundPolicy />
+  // },
+  // {
+  //   path: '/hotel-refund-policy-list',
+  //   element: <RefundPolicyList />
+  // },
+  // {
+  //   path: '/hotel-property-rating',
+  //   element: <PropertyRating />
+  // },
+  // {
+  //   path: '/hotel-facility-type',
+  //   element: <FacilityType />
+  // },
+  // {
+  //   path: '/hotel-facility-type-list',
+  //   element: <FacilityTypeList />
+  // },
+  // {
+  //   path: '/hotel-room-view-list',
+  //   element: <RoomViewListPage />
+  // },
+  // {
+  //   path: '/room-view-setup',
+  //   element: <RoomViewSetupPage />
+  // },
+  // {
+  //   path: '/hotel-service-wise-supplier-list',
+  //   element: <ServiceWiseSupplierListPage />
+  // },
+  // {
+  //   path: '/service-wise-supplier-setup',
+  //   element: <ServiceWiseSupplierSetupPage />
+  // }
 ];
 
 export default HotelRoutes;

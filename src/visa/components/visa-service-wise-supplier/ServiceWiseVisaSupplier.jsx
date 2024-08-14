@@ -10,11 +10,11 @@ import {
   CustomInput
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const ServiceWiseVisaSupplier = () => {
   const inputFormRef = useRef(null);
   const [isSaveSuccess, setIsSaveSuccess] = useState(false);
-  const [selectedSupplierDropdown, setSelectedSupplierDropdown] = useState([]);
 
   //visa supplier create schema
   const visaSupplierSchema = yup
@@ -136,37 +136,10 @@ export const ServiceWiseVisaSupplier = () => {
                       </div>
                     </div>
                     <div className="mt-4 d-flex flex-row justify-content-end mr-10">
-                      <div>
-                        <button
-                          type="submit"
-                          style={{
-                            backgroundColor: '#362465',
-                            color: 'white',
-                            marginRight: '10px',
-                            padding: '20px 35px',
-                            fontSize: '16px',
-                            fontWeight: 'bold'
-                          }}
-                          className="btn">
-                          Save
-                        </button>
-                      </div>
-                      <div>
-                        <button
-                          type="reset"
-                          style={{
-                            backgroundColor: '#FFFFFF',
-                            color: '#362465',
-                            padding: '20px 35px',
-                            border: '1px solid #777777',
-                            fontSize: '16px',
-                            fontWeight: 'bold'
-                          }}
-                          className="btn"
-                          onClick={handleReset}>
-                          Reset
-                        </button>
-                      </div>
+                      <CustomSubmit
+                        isLoading={addVisaSupplierLoading}
+                        onReset={handleReset}
+                      />
                     </div>
                   </div>
                 </div>

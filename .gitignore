@@ -28,6 +28,7 @@ build
 *.env
 *build.rar
 *build*.zip
+.scannerwork
 /.vs
 pnpm-lock.yaml
 *.zip

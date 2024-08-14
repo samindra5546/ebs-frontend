@@ -1,5 +1,4 @@
 import React from 'react';
-import { Button } from 'react-bootstrap';
 
 /**
  * CustomSubmit component.
@@ -8,58 +7,61 @@ import { Button } from 'react-bootstrap';
  * @example
  * // Example usage:
  * <CustomSubmit
- *  loading
- *  updateMood
+ *  isLoading
+ *  isUpdateMood
  *  isSubmitOnly
  *  onReset={handleReset}
  * />
  *
  * @param {object} props - The properties passed to the CustomSubmit component.
- * @param {boolean} [props.loading=false] - Specifies whether the component is in a loading state.
- * @param {boolean} [props.updateMood=false] - Specifies whether the component is in update mode.
+ * @param {boolean} [props.isLoading=false] - Specifies whether the component is in a loading state.
+ * @param {boolean} [props.isCancelButton=true] - Specifies whether the component will have cancel button or not.
+ * @param {boolean} [props.isUpdateMood=false] - Specifies whether the component is in update mode.
+ * @param {boolean} [props.disableButton=false] - Specifies whether the component will be disabled or not.
  * @param {Function} [props.onReset=()=>{}] - Callback function invoked when the reset button is clicked.
- * @param {boolean} [props.isSubmitOnly=false] - Specifies whether only the submit button is displayed, hiding the reset button.
+ * @param {boolean} [props.isSubmitOnly=false] - Specifies whether only the submit button is displayed, hiding the reset and cancel button.
  * @returns {JSX.Element} - React component representing the CustomSubmit component.
  */
 
 const CustomSubmit = ({
-  loading = false,
-  updateMood = false,
+  isLoading = false,
+  isUpdateMood = false,
+  onSubmit = () => {},
   onReset = () => {},
-  isSubmitOnly = false
+  onUpdate = () => {},
+  isSubmitOnly = false,
+  isCancelButton = true,
+  disableButton = false,
+  submitClassName = ''
 }) => {
   return (
-    <div className="d-flex justify-content-end gap-2">
-      <Button
-        variant="secondary"
-        disabled={loading}
+    <div className="d-flex justify-content-end gap-1">
+      <button
         type="submit"
-        className="px-5">
-        {updateMood
-          ? loading
-            ? 'Updating'
-            : 'Update'
-          : loading
-          ? 'Saving'
-          : 'Save'}
-      </Button>
+        className={`btn btn-primary ${submitClassName ? submitClassName : ''}`}
+        disabled={isLoading || disableButton}
+        onClick={onSubmit}>
+        {isLoading
+          ? isUpdateMood
+            ? `Updating...`
+            : `Saving...`
+          : isUpdateMood
+            ? `Update`
+            : `Save`}
+      </button>
       {!isSubmitOnly && (
-        <Button
-          style={{
-            backgroundColor: '#FFFFFF',
-            color: '#362465',
-            border: '1px solid #777777'
-          }}
-          variant="secondary"
-          onClick={onReset}
-          type="button"
-          className="px-5">
+        <button className="btn btn-danger " onClick={onReset} type="button">
           Reset
-        </Button>
+        </button>
+      )}
+
+      {!isSubmitOnly && isCancelButton && isUpdateMood && (
+        <button type="button" onClick={onUpdate} className="btn btn-info">
+          Cancel
+        </button>
       )}
     </div>
   );
 };
 
 export default CustomSubmit;
-

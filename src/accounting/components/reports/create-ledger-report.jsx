@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -18,13 +18,6 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     setShowModal(false);
   };
 
-  const getItemFromParentGlTable = (obj) => {
-    if (!obj) return;
-    setValue('accountNumber', obj?.accountNo);
-    setValue('accountName', obj?.accName);
-    setValue('chartOfAccountId', obj?.id);
-  };
-
   const {
     handleSubmit,
     setValue,
@@ -32,6 +25,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     watch,
     control,
     value,
+    clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
@@ -42,6 +36,14 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       toDate: new Date()
     }
   });
+
+  const getItemFromParentGlTable = (obj) => {
+    if (!obj) return;
+    clearErrors('accountNumber');
+    setValue('accountNumber', obj?.accountNo);
+    setValue('accountName', obj?.accName);
+    setValue('chartOfAccountId', obj?.id);
+  };
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
@@ -99,11 +101,19 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     }
   }, [GLType, filtering]);
 
-  useEffect(() => {
-    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-      setValue('toDate', [watch('fromDate')]);
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate);
+      clearErrors('toDate');
     }
-  }, [watch('fromDate')]);
+  }, [fromDate, toDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   return (
     <div>
@@ -228,7 +238,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                   // max={fnMaxValueDate()}
                                   min={
                                     field.name === 'toDate'
-                                      ? new Date(watch('fromDate'))
+                                      ? new Date(fromDate)
                                       : ''
                                   }
                                 />
