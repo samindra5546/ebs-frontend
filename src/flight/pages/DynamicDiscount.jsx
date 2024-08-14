@@ -214,6 +214,7 @@ const DynamicDiscount = () => {
   });
 
   const setFormValues = (data) => {
+    reset()
     const newFormValues = data ?? dynamicDiscountForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),

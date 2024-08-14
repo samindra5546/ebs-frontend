@@ -10,7 +10,6 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../flight/helpers/flightAPI';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
@@ -37,15 +36,9 @@ const GroupFareInquiryCreation = () => {
     '/api/Common/DropdownForAirports'
   ]);
 
-  const { data: { data: cabinClasses = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForCabinClasses'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonDropdown/DropdownForCabinClasses'
-      );
-      return data;
-    }
-  );
+  const { data: { data: cabinClasses = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCabinClasses'
+  ]);
 
   const groupFareCreationSchema = yup
     .object()
