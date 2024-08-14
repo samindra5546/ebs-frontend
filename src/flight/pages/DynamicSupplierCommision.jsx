@@ -207,6 +207,7 @@ const DynamicSupplierCommision = () => {
   });
 
   const setFormValues = (data) => {
+    reset();
     const newFormValues = data ?? dynamicSupplierCommissionForUpdate;
     setActiveFields({
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
