@@ -24,7 +24,10 @@ const CRMAllTravelers = () => {
       name: 'email'
     },
     {
-      name: 'phoneNumber'
+      name: 'phoneNumber',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'passportNumber'

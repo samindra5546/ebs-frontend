@@ -9,7 +9,7 @@ import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import { validateEmail } from '../../../../../../utilities/validationUtils';
 import { getPassengerType } from '../../../../../helpers/utilities';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
-import CustomTable from '../../../../Common/TableComponents/CustomTable';
+import CustomTable from '../../../../Common/TableComponents/SimpleTableBuilder';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const EditETicket = ({
@@ -27,10 +27,10 @@ const EditETicket = ({
     cacheTime: 0
   });
 
-  const passengerInfoValidationScheme = yup.object({
+  const passengerInfoValidationScheme = yup.object().shape({
     passengerInfo: yup.array().of(
       yup.object().shape({
-        bookingPassengerId: yup.string().notRequired(),
+        bookingPassengerId: yup.string().trim().notRequired(),
         isLeadPax: yup.boolean().notRequired(),
         email: yup
           .string()
@@ -63,7 +63,7 @@ const EditETicket = ({
     reset,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(passengerInfoValidationScheme)
   });
 

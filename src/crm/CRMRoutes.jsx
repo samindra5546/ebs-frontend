@@ -2,7 +2,7 @@ import { lazy } from '@loadable/component';
 
 // CRM action center
 const CRMLeadsCreateForm = lazy(
-  () => import('./components/CRMAllLeads/CRMLeadsCreateForm')
+  () => import('./pages/CRMSupportReports/CRMAllLeads/CRMLeadsCreateForm')
 );
 const CRMMyArchivedRequests = lazy(
   () =>
@@ -65,11 +65,12 @@ const CRMAllTravelers = lazy(
 const CRMAllLeads = lazy(
   () => import('./pages/CRMSupportReports/CRMAllLeads/CRMAllLeads')
 );
+const CRMContactInquiry = lazy(() => import('./pages/CRMContactInquiry'));
 const CRMCustomerProfile = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
 );
 const CRMLeadsUpload = lazy(
-  () => import('./components/CRMAllLeads/CRMLeadsUpload')
+  () => import('./pages/CRMSupportReports/CRMAllLeads/CRMLeadsUpload')
 );
 
 const CRMRoutes = [
@@ -122,7 +123,7 @@ const CRMRoutes = [
     element: <CRMAllLeads />
   },
   {
-    path: 'crm-all-customers/crm-customer-profile/:customer_id',
+    path: 'crm-all-customers/crm-customer-profile/:id',
     element: <CRMCustomerProfile />
   },
   {
@@ -144,6 +145,10 @@ const CRMRoutes = [
   {
     path: 'my-archived-requests',
     element: <CRMMyArchivedRequests />
+  },
+  {
+    path: 'crm-contact-inquiry',
+    element: <CRMContactInquiry />
   }
 ];
 

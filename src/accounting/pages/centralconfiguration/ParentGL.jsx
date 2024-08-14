@@ -150,6 +150,7 @@ function ParentGL() {
     const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
+         console.log("Response---",response?.data.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');

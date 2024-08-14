@@ -9,9 +9,11 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageImageDropZone } from './PackageImageDropZone';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const PackageCategorySetup = () => {
   const { state } = useLocation();
@@ -230,17 +232,8 @@ export const PackageCategorySetup = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu={
-          showCategoryList
-            ? `Category List`
-            : `Package Category List / Package Category Setup`
-        }
-        motherMenu="Policy"
-        pageContent={
-          showCategoryList
-            ? `Category List`
-            : `Package Category List / Package Category Setup`
-        }
+        activeMenu={`Package Category List / Package Category Setup`}
+        motherMenu="Package Category"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">
@@ -344,67 +337,19 @@ export const PackageCategorySetup = () => {
                           Status
                         </label>
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              role="switch"
-                              className="form-check-input"
-                              type="checkbox"
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              {activeStatus === true ? `Active` : `Inactive`}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!packageCategoryId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={addPackageCategoryLoading}>
-                              {addPackageCategoryLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={packageCategoryUpdateLoading}>
-                              {packageCategoryUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {packageCategoryId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(singlePackageCategory);
-                                clearErrors();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              packageCategoryId
-                                ? navigate('/package-category-list')
-                                : reset();
-                            }}
-                            className="btn btn-danger">
-                            {packageCategoryId ? 'Cancel' : 'Reset'}
-                          </button>
+                          <CustomConfirmationCheck
+                            name="isActive"
+                            type="switch"
+                            control={control}
+                            hideLabel={true}
+                            isSwitchSingleItem={true}
+                            defaultValue={true}
+                            options={[
+                              { label: 'Active', value: true },
+                              { label: 'Inactive', value: false }
+                            ]}
+                            fieldName="package category"
+                          />
                         </div>
                       </div>
                     </div>
@@ -429,6 +374,22 @@ export const PackageCategorySetup = () => {
                           />
                         </div>
                       </div>
+                    </div>
+                    <div className="form-group mb-2">
+                      <CustomSubmit
+                        isUpdateMood={packageCategoryId}
+                        isLoading={
+                          addPackageCategoryLoading ||
+                          packageCategoryUpdateLoading
+                        }
+                        onReset={() => {
+                          setFormValues(singlePackageCategory);
+                          clearErrors();
+                        }}
+                        onUpdate={() => {
+                          navigate('/package-category-list');
+                        }}
+                      />
                     </div>
                   </div>
                 </form>

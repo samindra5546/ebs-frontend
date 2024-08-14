@@ -1,13 +1,54 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { API } from '../../api/endpoints';
+// import { API } from '../../api/endpoints';
 import CreateFinancialReport from '../../components/reports/CreateFinancialReport';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
+import FinancialReportPreview from './FinancialReportPreview';
+import { useLocation } from 'react-router-dom';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
+  const location = useLocation();
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+
+  // console.log('Financial report page')
+  // console.log(financialReportPageFilter);
+
+  const [params, setParams] = useState({});
+  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [currentForm, setCurrentForm] = useState(financialReportPageFilter?.reportType);
+
+  useEffect(() => {
+    if (Object.keys(params).length > 0) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (financialReportPageFilter) {
+      // setCurrentForm(financialReportPageFilter?.reportType);
+      setParams(financialReportPageFilter);
+    }
+  }, [financialReportPageFilter]);
+
+  const handleAccordion0Toggle = () => {
+    setIsAccordion0Open(!isAccordion0Open);
+  };
+
+  const handleAccordion1Toggle = () => {
+    setIsAccordion1Open(!isAccordion1Open);
+  };
+
   return (
     <div>
       <PageTitle
@@ -18,35 +59,100 @@ function FinancialReport() {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header fs-3">Financial Report</div>
-            <CreateFinancialReport fields={fields} />
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion0Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion0Toggle}>
+                  <span className="fs-5 fw-bold">Financial Report Filters</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <CreateFinancialReport
+                    // fields={BSfields}
+                    BSfields={BSfields}
+                    ISfields={ISfields}
+                    currentForm={currentForm}
+                    setCurrentForm={setCurrentForm}
+                    setFields={setParams}
+                    filtering={financialReportPageFilter}
+                  />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion1Open ? '1' : null}>
+              <AccordionItem eventKey="1">
+                <AccordionHeader onClick={handleAccordion1Toggle}>
+                  <span className="fs-5 fw-bold">Financial Report Preview</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <FinancialReportPreview params={params} />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
           </div>
         </div>
       </div>
     </div>
   );
 }
-const fields = [
+
+const BSfields = [
   {
-    id: 3,
-    type: 'radioGroup',
-    name: 'reportType',
-    title: 'Report Type',
-    dataLabel: 'label',
-    dataValue: 'value',
+    id: 2,
+    name: 'dateRange',
+    title: 'As On Date',
     options: [
       {
-        value: 'BS',
-        label: 'Balance Sheet'
+        label: 'Current Year',
+        name: 'currentToDate',
+        type: 'date',
+        placeholder: 'Select Date'
       },
       {
-        value: 'IS',
-        label: 'Income Statement'
+        label: 'Comparative Year',
+        name: 'previousToDate',
+        type: 'date',
+        placeholder: 'Select Date'
       }
     ]
   },
+  {
+    id: 1,
+    name: 'Others',
+    title: 'Others',
+    options: [
+      {
+        type: 'checkbox',
+        name: 'isIgnoreZero',
+        text: 'Ignore Zero Balance'
+      }
+    ]
+  }
+];
 
+const ISfields = [
+  // {
+  //   id: 6,
+  //   type: 'radioGroup',
+  //   name: 'dateFilter',
+  //   title: 'Date Filter',
+  //   dataLabel: 'label',
+  //   dataValue: 'value',
+  //   options: [
+  //     {
+  //       value: 'vd',
+  //       label: 'Value Date'
+  //     },
+  //     {
+  //       value: 'td',
+  //       label: 'Transaction Date'
+  //     }
+  //   ]
+  // },
   {
     id: 4,
     name: 'Others',
@@ -59,51 +165,49 @@ const fields = [
       },
       {
         type: 'checkbox',
-        name: 'isIgnorClosingYear',
+        name: 'isIgnoreClosingYear',
         text: 'Ignore Year Closing'
       }
     ]
   },
   {
-    id: 5,
-    name: 'BranchSelection',
-    title: 'Branch Selection',
+    id: 8,
+    name: 'dateRange',
+    title: 'Current Year',
     options: [
       {
-        label: 'Branch Code',
-        name: 'branchId',
-        type: 'dropdown',
-        asyncOptionsUrl: API.Branchdropdownyear,
-        placeholder: 'All Branch',
-        dataLabel: 'code',
-        dataValue: 'id',
-        required: true
+        label: 'From',
+        name: 'currentFromDate',
+        type: 'date',
+        placeholder: 'Select Date'
       },
       {
-        label: 'Branch Name',
-        name: 'branchName',
-        type: 'labelText',
-        disabled: true
+        label: 'To',
+        name: 'currentToDate',
+        type: 'date',
+        placeholder: 'Select Date'
       }
     ]
   },
   {
-    id: 6,
-    type: 'radioGroup',
-    name: 'dateFilter',
-    title: 'Date Filter',
-    dataLabel: 'label',
-    dataValue: 'value',
+    id: 9,
+    name: 'dateRange',
+    title: 'Comparative Year',
     options: [
       {
-        value: 'vd',
-        label: 'Value Date'
+        label: 'From',
+        name: 'previousFromDate',
+        type: 'date',
+        placeholder: 'Select Date'
       },
       {
-        value: 'td',
-        label: 'Transaction Date'
+        label: 'To',
+        name: 'previousToDate',
+        type: 'date',
+        placeholder: 'Select Date'
       }
     ]
   }
 ];
+
 export default FinancialReport;

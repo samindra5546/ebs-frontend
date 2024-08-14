@@ -18,7 +18,6 @@ const StepThree = ({
   formData,
   setFormData,
   getFormStateValue,
-  loadingContent,
   runtimeBackup,
   setRuntimeBackup
 }) => {
@@ -46,7 +45,7 @@ const StepThree = ({
             configs.MAX_INPUT_TEXT,
             `Maximum character should be ${configs.MAX_INPUT_TEXT}`
           )
-          .required('Itinerary Title required'),
+          .required('Itinerary title required'),
         itineraryElementId: yup
           .number()
           .typeError('Element required')
@@ -55,7 +54,7 @@ const StepThree = ({
         endTime: yup.string().optional().nullable(),
         description: yup
           .string()
-          .max(250, 'Itinerary description must be at most 250 characters')
+          .max(500, 'Itinerary description must be at most 500 characters')
           .optional()
           .nullable(),
         itineraryContents: yup
@@ -106,8 +105,11 @@ const StepThree = ({
               position: yup
                 .number()
                 .required('Image Position required')
-                .transform((val, org) => (org == '' ? undefined : val)),
-              isActive: yup.boolean().optional()
+                .transform((val, org) => (org === '' ? undefined : val)),
+              isActive: yup
+                .boolean()
+                .transform((val, orig) => (!orig ? true : val))
+                .optional()
             })
           )
           .test(
@@ -115,7 +117,7 @@ const StepThree = ({
             '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
             (value) => {
               const coverCount = value.filter(
-                (item) => item.position == 2
+                (item) => item.position === 2
               ).length;
               return coverCount === 1;
             }
@@ -169,7 +171,7 @@ const StepThree = ({
   };
 
   return (
-    <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+    <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
       <div className="card">
         <AppCardHeader
           className={!isItineraryShown ? 'border-bottom-0' : ''}
@@ -202,7 +204,6 @@ const StepThree = ({
                     fieldsLength={fields?.length}
                     index={index}
                     remove={remove}
-                    isLoadingContent={loadingContent.stepThree}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -232,11 +233,7 @@ const StepThree = ({
           Previous
         </Button>
 
-        <Button
-          variant="secondary"
-          type="submit"
-          className="px-5"
-          disabled={loadingContent?.stepThree}>
+        <Button variant="secondary" type="submit" className="px-5">
           Continue
         </Button>
       </div>

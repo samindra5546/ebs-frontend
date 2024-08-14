@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -42,7 +42,8 @@ const Modules = () => {
 
   //Module create schema
   const module_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()
@@ -98,6 +99,10 @@ const Modules = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setModuleId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -153,7 +158,7 @@ const Modules = () => {
       headerName: 'Module Name'
     },
     {
-      field: 'Action',
+      field: 'actions',
       headerClasses: 'w-5 text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

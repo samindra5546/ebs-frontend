@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import CustomTable from '../../../../../flight/components/Common/TableComponents/CustomTable';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import CustomTable from '../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 
 const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
   const { page, size } = useUrlPagination();
@@ -45,7 +45,7 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
       headerName: 'Reference Number'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

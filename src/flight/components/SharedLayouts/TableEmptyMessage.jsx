@@ -1,12 +1,17 @@
 import React from 'react';
+import NoDataImage from '../../../../src/images/background/empty.svg';
 
 const TableEmptyMessage = () => {
   return (
-    <tr>
-      <td colSpan={99} className="text-center py-3">
-        <div className="text-primary fs-5">No data available.</div>
-      </td>
-    </tr>
+    <tbody>
+      <tr className="text-center table-empty-container">
+        <td colSpan={99} className="text-primary fs-5">
+          <div className="empty-image-container">
+            <img className="empty-image" src={NoDataImage} alt="empty" />
+          </div>
+        </td>
+      </tr>
+    </tbody>
   );
 };
 

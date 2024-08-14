@@ -1,12 +1,13 @@
-import FormLabel from '../common/FormLabel';
-import CustomSelect from '../hook-form-components/CustomSelect';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import FormLabel from '../../../shared/components/FormLabel';
+import { CustomSelect } from '../../../shared/hook-form-components';
 import PackageTourImageDropzone from './PackageTourImageDropzone';
 
 export const ImageItem = ({
   name,
   control,
+  register,
   index,
   setValue,
   handleRemove,
@@ -64,7 +65,7 @@ export const ImageItem = ({
                   isRequired
                 />
               </div>
-              {!isHideStatus && (
+              {!isHideStatus ? (
                 <div className="d-flex align-items-center gap-3">
                   <FormLabel title="Status" />
                   <div className="form-check form-switch">
@@ -84,6 +85,13 @@ export const ImageItem = ({
                     />
                   </div>
                 </div>
+              ) : (
+                <input
+                  {...register(`${name}.${index}.isActive`, {
+                    value: true
+                  })}
+                  hidden
+                />
               )}
             </div>
             <div
@@ -117,4 +125,3 @@ export const ImageItem = ({
     </div>
   );
 };
-

@@ -46,7 +46,8 @@ const EditRefundedInvoice = ({
   );
   // refund schema
   const refundInvoiceSchema = yup
-    .object({
+    .object()
+    .shape({
       airlineCharge: yup
         .number()
         .transform((p, o) => (o === '' ? 0 : p))
@@ -88,7 +89,7 @@ const EditRefundedInvoice = ({
     setValue,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(refundInvoiceSchema)
   });
 

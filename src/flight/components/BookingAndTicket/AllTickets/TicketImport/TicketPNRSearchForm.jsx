@@ -14,7 +14,8 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
   //branch create validation schema
   let supplierIds = suppliers?.map(({ id = 0 }) => id);
   const ticketInfoQuery_schema = yup
-    .object({
+    .object()
+    .shape({
       SupplierPnr: yup.string().trim().required(),
       SupplierId: yup
         .number()
@@ -24,7 +25,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
     .required();
 
   const { control, handleSubmit } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(ticketInfoQuery_schema),
     defaultValues: {
       SupplierPnr: routerState?.supplierPnr,

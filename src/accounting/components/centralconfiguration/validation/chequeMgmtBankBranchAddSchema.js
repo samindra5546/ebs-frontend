@@ -29,7 +29,13 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       swiftCode: yup
         .string()
         .trim()
+        .required('Bank Swift Code is required')
         .max(200, 'Swift Code can not be more than 200 characters'),
+      routingNumber: yup
+        .string()
+        .trim()
+        .required('Bank Routing Number is required')
+        .max(200, 'Routing Number can not be more than 200 characters'),
       landPhoneNo: yup
         .string()
         .trim()

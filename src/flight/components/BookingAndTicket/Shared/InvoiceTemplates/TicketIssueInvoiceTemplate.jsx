@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
-import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
-import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.svg';
+import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
@@ -17,22 +17,22 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         <div className="row">
           <div className="col-6 d-flex flex-column justify-content-between align-items-start">
             <div className="brand-logo-container">
-              <img className="w-100" src={FirstTripLogo} alt="brand-logo" />
+              <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
             </div>
             <table className="mt-3">
               <tbody>
                 <tr>
-                  <td className="fw-bold">Booking ID</td>
+                  <td className="font-w600">Booking ID</td>
                   <td className="ps-3">{ticketData?.bookingId || 'N/A'}</td>
                 </tr>
                 <tr>
-                  <td className="fw-bold">Document ID</td>
+                  <td className="font-w600">Document ID</td>
                   <td className="ps-3">{ticketData?.documentId || 'N/A'}</td>
                 </tr>
                 <tr>
-                  <td className="fw-bold">Date</td>
+                  <td className="font-w600">Date</td>
                   <td className="ps-3">
-                    {prettyDateTime(ticketData?.bookingDate, true, true)}
+                    {invoiceDateFormatter(ticketData?.bookingDate)}
                   </td>
                 </tr>
               </tbody>
@@ -42,8 +42,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
               www.firsttrip.com
             </a>
+
             <div className="airline-pnr-container d-flex align-items-end">
-              <h6 className="fw-bold">PNR</h6>
+              <h6 className="fw-normal mb-1">PNR</h6>
               <Barcode
                 value={ticketData?.pnr ?? 'N/A'}
                 height={35}
@@ -52,10 +53,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
                 fontOptions="bold"
               />
             </div>
-            <h3 className="fw-bold text-accent">Flights</h3>
+            <h3 className="font-w600 text-accent">Flights</h3>
           </div>
         </div>
-
         {/* Passenger Info */}
         {!!ticketData?.passengerInfos?.length && (
           <div className="break-avoid">
@@ -63,7 +63,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>
         )}
-
         {/* B2C User contact */}
         {!!ticketData?.contact?.email && (
           <div className="break-avoid">
@@ -75,34 +74,33 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         {/* Flight Itinenary */}
         <div className="break-avoid">
           <SectionHeader headerText="Itinenary" />
-          {/* Departing */}
-          {!!ticketData?.itinerary?.depatureAirportCode && (
-            <FlightItinenary
-              segmentName="Departing"
-              segmentRoute={ticketData?.itinerary?.depatureAirportCode}
-              segmentDuration={ticketData?.itinerary?.depatureTravelTime}
-              flightList={ticketData?.itinerary?.depatureSegments}
-            />
-          )}
+        </div>
 
-          {/* Returning */}
-          {!!ticketData?.itinerary?.returnAirportCode && (
-            <div className="mt-4">
-              <FlightItinenary
-                segmentName="Returning"
-                segmentRoute={ticketData?.itinerary?.returnAirportCode}
-                segmentDuration={ticketData?.itinerary?.returnTravelTime}
-                flightList={ticketData?.itinerary?.returnSegments}
-              />
-            </div>
-          )}
+        <div className="break-avoid">
+          {ticketData?.itineraries?.map((item, idx) => {
+            return (
+              !!item?.itinerarySegmentName &&
+              !!item?.itinerarySegments?.length && (
+                <div
+                  key={item?.itinerarySegmentName}
+                  className={idx !== 0 ? 'mt-4' : ''}>
+                  <FlightItinenary
+                    segmentName={item?.itinerarySegmentName}
+                    departureAirportCode={item?.departureAirportCode}
+                    arrivalAirportCode={item?.arrivalAirportCode}
+                    segmentDuration={item?.totalTravelTime}
+                    flightList={item?.itinerarySegments}
+                  />
+                </div>
+              )
+            );
+          })}
         </div>
 
         {/* Baggage Allowence */}
-        {!!ticketData?.itinerary && (
-          <BaggageAllowence flightSegmentData={ticketData?.itinerary} />
+        {!!ticketData?.itineraries?.length && (
+          <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
-
         {/* Document Details */}
         {/* {ticketData?.documentDetail && (
           <div className="break-avoid">
@@ -110,7 +108,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             <DocumentDetails flightList={ticketData?.documentDetail} />
           </div>
         )} */}
-
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />
@@ -120,7 +117,6 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
             paymentMode={ticketData?.paymentMode}
           />
         </div>
-
         {/* Notice For Travellers */}
         <NoticeForTravellers />
       </div>

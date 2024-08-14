@@ -32,6 +32,10 @@
     margin: 0;
   }
 
+  .text-accent {
+    color: $brand;
+  }
+
   .break-avoid {
     page-break-inside: avoid;
     break-inside: avoid;
@@ -54,9 +58,13 @@
 
     th,
     td {
+      text-wrap: wrap;
+      word-break: break-all;
+
       &:first-child {
         border-top-left-radius: $border-radius;
       }
+
       &:last-child {
         border-top-right-radius: $border-radius;
       }
@@ -66,6 +74,7 @@
       &:first-child {
         border-bottom-left-radius: $border-radius;
       }
+
       &:last-child {
         border-bottom-right-radius: $border-radius;
       }
@@ -78,8 +87,21 @@
     border-radius: $border-radius;
 
     .table {
-      th {
-        background-color: $background-color;
+      thead {
+        th {
+          background-color: $background-color;
+          font-weight: 600;
+        }
+      }
+
+      tbody {
+        tr {
+          td {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+          }
+        }
       }
     }
   }
@@ -87,6 +109,7 @@
   .table-first-cell-dashed-border {
     .table {
       tr {
+
         th:first-child,
         td:first-child {
           width: 20%;
@@ -111,7 +134,7 @@
       border-spacing: 0 0.8em;
 
       thead {
-        tr > th {
+        tr>th {
           border: unset !important;
           padding-top: 0 !important;
           padding-bottom: 0 !important;
@@ -129,6 +152,7 @@
             &:first-child {
               border-left: $invoice-common-border;
             }
+
             &:last-child {
               border-right: $invoice-common-border;
             }
@@ -148,7 +172,7 @@
             }
 
             .flight-arrow-icon {
-              width: 8rem;
+              width: 6.5rem;
               margin-bottom: 0.5rem;
             }
           }
@@ -193,15 +217,15 @@
         background-size: 100% auto;
 
         .colored-cell {
-          background-color: #f1e8f9;
+          background-color: $danger-tint;
         }
 
         .colored-refund-text {
-          color: #fa1383;
+          color: $brand;
         }
 
         .colored-refund-bg {
-          background-color: #ffb6cd;
+          background-color: $danger-tint;
         }
 
         .offer-code {
@@ -218,7 +242,7 @@
           &::before {
             content: '';
             position: absolute;
-            top: -30px;
+            top: -40px;
             right: 0px;
             height: 6rem;
             width: 8rem;
@@ -251,6 +275,7 @@
             &:first-child {
               border-left: $invoice-common-border;
             }
+
             &:last-child {
               border-right: $invoice-common-border;
             }
@@ -259,9 +284,11 @@
           &:first-child {
             td {
               border-top: $invoice-common-border;
+
               &:first-child {
                 border-top-left-radius: $border-radius;
               }
+
               &:last-child {
                 border-top-right-radius: $border-radius;
               }
@@ -271,9 +298,11 @@
           &:last-child {
             td {
               border-bottom: $invoice-common-border;
+
               &:first-child {
                 border-bottom-left-radius: $border-radius;
               }
+
               &:last-child {
                 border-bottom-right-radius: $border-radius;
               }
@@ -345,33 +374,9 @@
             p {
               color: grey;
             }
+
             p.pre-wrap {
               white-space: pre-wrap;
-            }
-          }
-
-          .between-lines {
-            width: 6.875rem;
-            border-top: 1px solid $primary;
-            position: relative;
-            margin: 0 auto;
-            opacity: 0.7;
-
-            .circle-1, .circle-2 {
-              top: -4px;
-              position: absolute;
-              height: .375rem;
-              width: .375rem;
-              border-radius: .375rem;
-              background-color: $secondary;
-            }
-
-            .circle-1 {
-              left: 0;
-            }
-
-            .circle-2 {
-              right: 0;
             }
           }
         }

@@ -1,11 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import {
-  ActiveInactive,
-  CustomCell,
-  DeleteAction,
-  EditAction
-} from './CustomTourTableActions';
+import { ActiveInactive, EditAction } from './CustomTourTableActions';
+import { TableCellLargeText } from '../../../shared/components/table/CustomTableActions';
 
 const columnHelper = createColumnHelper();
 
@@ -55,16 +51,21 @@ export const PackageListColumns = [
     header: () => <span>Package Code</span>,
     cell: (p) => <div>{p.getValue()}</div>
   }),
+
+  columnHelper.accessor('packageName', {
+    header: () => <span>Name</span>,
+    cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
+  }),
+  columnHelper.accessor('packagePriceAfterDiscount', {
+    header: () => <span>Sales Price </span>,
+    cell: (p) => (
+      <span className="d-flex justify-content-center">
+        &#2547; {p.getValue()}
+      </span>
+    )
+  }),
   columnHelper.accessor('location', {
     header: () => <span>Location</span>
-  }),
-  columnHelper.accessor('packageName', {
-    header: () => <span>Package Name</span>,
-    cell: (p) => (
-      <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-        {p.getValue()}
-      </div>
-    )
   }),
   columnHelper.accessor('tourDirection', {
     header: () => <span>Tour Direction</span>
@@ -88,12 +89,7 @@ export const PackageListColumns = [
     header: () => <span>Sales Channel</span>,
     accessorFn: salesChannelColumn
   }),
-  columnHelper.accessor('isHajjUmrahPackage', {
-    header: () => <span>Is Hajj/Umrah</span>,
-    cell: (props) => (
-      <ActiveInactive props={props} active={'Yes'} inactive={'No'} />
-    )
-  }),
+
   columnHelper.accessor('isActive', {
     header: () => <span>Status</span>,
     cell: (props) => <ActiveInactive props={props} />

@@ -1,13 +1,13 @@
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 
 function getFilterFormSchema(terms) {
   // add a new schema to this library
   // for any new filter term that you
   // want to use
   const schemaLibrary = {
-    bookingCode: yup.string().notRequired()
+    bookingCode: yup.string().trim().notRequired()
   };
 
   const selectedSchemas = {};
@@ -61,7 +61,7 @@ export function getFilterForm(terms) {
   });
 
   return useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(getFilterFormSchema(terms)),
     defaultValues: {
       fromDate: null,

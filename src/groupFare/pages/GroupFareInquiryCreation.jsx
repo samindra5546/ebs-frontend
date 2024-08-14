@@ -10,7 +10,6 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../flight/helpers/flightAPI';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
@@ -37,23 +36,19 @@ const GroupFareInquiryCreation = () => {
     '/api/Common/DropdownForAirports'
   ]);
 
-  const { data: { data: cabinClasses = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForCabinClasses'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonDropdown/DropdownForCabinClasses'
-      );
-      return data;
-    }
-  );
+  const { data: { data: cabinClasses = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCabinClasses'
+  ]);
 
   const groupFareCreationSchema = yup
-    .object({
-      customerName: yup.string().required('Customer name is required'),
-      phone: yup.string().required('Customer phone number is required'),
+    .object()
+    .shape({
+      customerName: yup.string().trim().required('Customer name is required'),
+      phone: yup.string().trim().required('Customer phone number is required'),
       email: validateEmail().required('Email is required'),
       originAirportCode: yup
         .string()
+        .trim()
         .required('Origin airport is required')
         .test(
           'notSame',
@@ -64,6 +59,7 @@ const GroupFareInquiryCreation = () => {
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('Destination airport is required')
         .test(
           'notSame',
@@ -90,6 +86,7 @@ const GroupFareInquiryCreation = () => {
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
+        .max(999, 'Number of travellers must not more than 3 digits')
         .required('Number of travellers is required'),
       tripType: yup
         .number('Trip type is required')

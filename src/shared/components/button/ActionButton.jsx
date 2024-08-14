@@ -4,12 +4,12 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 const ACTION_BTN_INIT_DATA = {
   edit: {
     label: 'Edit',
-    iconClass: 'fas fa-pencil-alt',
-    btnClass: 'btn-primary'
+    iconClass: 'fas fa-edit ',
+    btnClass: 'btn btn-primary'
   },
   cancel: {
     label: 'Cancel',
-    iconClass: 'fas fa-ban',
+    iconClass: 'fa-solid fa-xmark',
     btnClass: 'btn-danger'
   },
   update: {
@@ -25,7 +25,7 @@ const ACTION_BTN_INIT_DATA = {
   mail: {
     label: 'Mail',
     iconClass: 'fas fa-envelope',
-    btnClass: 'btn-info'
+    btnClass: 'btn-info light'
   },
   booking: {
     label: 'Booking',
@@ -34,13 +34,18 @@ const ACTION_BTN_INIT_DATA = {
   },
   delete: {
     label: 'Delete',
-    iconClass: 'fa-solid fa-phone-slash',
+    iconClass: 'fa-solid fa-trash',
     btnClass: 'btn-danger'
   },
   decline: {
     label: 'Delete',
-    iconClass: 'fa-solid fa-phone-slash',
+    iconClass: 'fa-solid fa-xmark',
     btnClass: 'btn-danger'
+  },
+  view: {
+    label: 'View',
+    iconClass: 'fa-solid fa-eye',
+    btnClass: 'btn-primary'
   }
 };
 
@@ -65,7 +70,7 @@ const ActionButton = ({
     }
   }, []);
   return (
-    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+    <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
       <OverlayTrigger
         placement="top"
         overlay={
@@ -74,7 +79,7 @@ const ActionButton = ({
           </Tooltip>
         }>
         <button
-          className={`btn shadow btn-xs sharp me-1 ${
+          className={`btn  shadow btn-xs sharp me-1 ${
             btnClass || data?.btnClass
           }`}>
           <i className={iconClass || data?.iconClass}></i>

@@ -2,7 +2,7 @@ import React, { Fragment, useState } from 'react';
 
 // Inner Import
 import { BiSolidFoodMenu } from 'react-icons/bi';
-import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
+// import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 
 import { API } from '../../api/endpoints';
 import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
@@ -26,7 +26,8 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -101,16 +102,18 @@ const FiscalYearSetup = () => {
 
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  
+
   const handleExport = () => {
     const fileName = 'FinancialData';
     downloadExcel(fiscalExport, searchValues, fileName);
   };
+
   const handleAddBtn = () => {
     setAddBtn(true);
     setIsUpdateMode(false);
     setFiscalData(null);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setFiscalData(null);
@@ -127,32 +130,33 @@ const FiscalYearSetup = () => {
     setIsUpdateMode(true);
     setFiscalData(item);
   };
+
   const handleRetainedList = (item) => {
     setFiscalData(item);
     setShow(true);
   };
 
   //delete api call
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
+  // const onSuccess = (message) => {
+  //   notifySuccess(message);
+  //   refetch();
+  // };
 
-  const fiscalDeleteEndpoint = API.DeleteFiscalYear;
-  const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
-    fiscalDeleteEndpoint,
-    onSuccess
-  );
+  // const fiscalDeleteEndpoint = API.DeleteFiscalYear;
+  // const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
+  //   fiscalDeleteEndpoint,
+  //   onSuccess
+  // );
 
-  const handleDelete = (item) => {
-    if (item?.id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          fiscalYearDelete(item?.id);
-        }
-      });
-    }
-  };
+  // const handleDelete = (item) => {
+  //   if (item?.id) {
+  //     deleteConfirmation().then((result) => {
+  //       if (result.isConfirmed) {
+  //         fiscalYearDelete(item?.id);
+  //       }
+  //     });
+  //   }
+  // };
 
   const actionIcons = [
     {
@@ -166,7 +170,7 @@ const FiscalYearSetup = () => {
       tooltip: 'List',
       handler: handleRetainedList,
       bgColor: 'btn-primary'
-    },
+    }
     // {
     //   icon: <MdDelete color="white" size={16} />, // Delete icon
     //   tooltip: 'Delete',
@@ -219,6 +223,15 @@ const FiscalYearSetup = () => {
     }
   ];
 
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      FromDate: formatDate(data?.FromDate),
+      ToDate: formatDate(data?.ToDate)
+    };
+    setSearchValues(queryData);
+  };
+
   return (
     <Fragment>
       <PageTitle
@@ -255,7 +268,7 @@ const FiscalYearSetup = () => {
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 refetch={refetch}
                 searchValues={searchValues}
               />
@@ -284,3 +297,4 @@ const FiscalYearSetup = () => {
 };
 
 export default FiscalYearSetup;
+

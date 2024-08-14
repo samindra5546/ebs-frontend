@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import {
+  validateAmount,
   validateDate,
   validateEmail
 } from '../../../../utilities/validationUtils';
@@ -22,7 +23,8 @@ const BookingInfoUpdateForm = ({
   bookingInfoRefetch = () => {}
 }) => {
   const bookingInfoUpdateSchema = yup
-    .object({
+    .object()
+    .shape({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
       email: validateEmail().required('Email is required'),
@@ -30,7 +32,11 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      flightNumber: yup.string().required('The field cannot be left blank.'),
+      flightNumber: yup
+        .string()
+        .trim()
+        .max(100, 'Maximum length is 100 characters')
+        .required('Flight number is required'),
       flightDate: validateDate().required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
@@ -40,26 +46,26 @@ const BookingInfoUpdateForm = ({
         .max(999, 'Number of travellers must not more than 3 digits'),
       serviceDescription: yup
         .string()
+        .trim()
         .max(2000, 'Service description cannot be more than 2000 characters')
         .notRequired(),
       termsAndConditions: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       remarks: yup
         .string()
+        .trim()
         .max(300, 'Terms and constions can not be more than 300 characters')
         .notRequired(),
       airportCode: yup.string().required('The field cannot be left blank.'),
-      totalSupplierCost: yup
-        .string()
-        .required('The field cannot be left blank.')
-        .matches(/^\d+$/, 'The total selling price must contain only digits')
-        .test(
-          'len',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => value.length <= 16
-        )
+      totalSupplierCost: validateAmount({ allowDecimal: false }).required(
+        'Total supplier cost is required'
+      ),
+      totalSellingPrice: validateAmount({ allowDecimal: false })
+        .required('Total selling price is required')
+        .min(1, 'Cannot be less than 1')
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
@@ -70,80 +76,69 @@ const BookingInfoUpdateForm = ({
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
         ),
-      totalSellingPrice: yup
-        .string()
-        .required('The field cannot be left blank.')
-        .matches(/^\d+$/, 'The total selling price must contain only digits')
-        .test(
-          'len',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => value.length <= 16
-        )
-        .test(
-          'minValue',
-          'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
-            return parseFloat(value) >= parseFloat(totalSupplierCost);
-          }
-        ),
-      totalDiscount: yup
-        .string()
-        .required('The field cannot be left blank.')
-        .matches(/^\d+$/, 'The total selling price must contain only digits')
-        .test(
-          'len',
-          'Total Selling Price cannot be more than 16 digits',
-          (value) => value.length <= 16
-        )
-        .test(
-          'is-profitable',
-          'Discount must be less than profit',
-          function (value, { parent, createError }) {
-            const profit =
-              BigInt(parent?.totalSellingPrice || 0) -
-              BigInt(parent?.totalSupplierCost || 0);
+      totalDiscount: validateAmount({
+        minimumDigit: 0,
+        emptyValue: 0,
+        allowDecimal: false
+      }).test(
+        'is-profitable',
+        'Discount must be less than profit',
+        function (value, { parent, createError }) {
+          const profit =
+            Number(parent?.totalSellingPrice || 0) -
+            Number(parent?.totalSupplierCost || 0);
 
-            if (BigInt(value || 0) > profit) {
-              return createError({
-                path: 'totalDiscount',
-                message: `Discount must be less than or equal to ${profit?.toString()}`
-              });
-            } else {
-              return true;
-            }
+          if (Number(value || 0) > profit) {
+            return createError({
+              path: 'totalDiscount',
+              message: `Discount must be less than or equal to ${profit?.toString()}`
+            });
+          } else {
+            return true;
           }
-        ),
+        }
+      ),
       bookingPassengers: yup
         .array()
         .of(
-          yup.object({
+          yup.object().shape({
             passengerName: yup
               .string()
               .required('The field cannot be left blank.'),
-            dateOfBirth: validateDate()
+            dateOfBirth: validateDate().max(new Date()),
+            passportNumber: yup
+              .string()
+              .trim()
+              .test(
+                'is-valid-passport-number',
+                'Passport number must be between 3 and 12 characters if provided',
+                function (value) {
+                  if (!value) {
+                    return true;
+                  }
+                  return value.length >= 3 && value.length <= 12;
+                }
+              )
           })
         )
         .min(1, 'Atleast one traveller information is required')
     })
     .required();
 
-  const { control, reset, watch, setValue } = useForm({
-    mode: 'all',
+  const { control, reset, setValue } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
       bookingPassengers: [{}]
     }
   });
 
-  const airportCode = watch('airportCode');
+  const airportCode = useWatch({ name: 'airportCode', control });
 
   useQuery(
     [`/api/AirportMapping/AirportMappingGetByCode?code=${airportCode}`],
     {
-      enabled: !bookingInfo?.bookingStatus,
+      enabled: !bookingInfo?.bookingStatus && !!airportCode,
       onSuccess: ({ data }) => {
         setValue('totalSupplierCost', data?.supplierCost);
         setValue('totalSellingPrice', data?.sellingPrice);
@@ -204,7 +199,14 @@ const BookingInfoUpdateForm = ({
                 onFormSubmit={onFormSubmit}
               />
               <hr />
-              <BookingInfo control={control} onFormSubmit={onFormSubmit} />
+              <BookingInfo
+                control={control}
+                setValue={setValue}
+                currentAssigneeId={bookingInfo?.assigneeId}
+                currentAirportCode={bookingInfo?.airportCode}
+                airportCode={airportCode}
+                onFormSubmit={onFormSubmit}
+              />
               <hr />
               <PaymentDetails control={control} onFormSubmit={onFormSubmit} />
               <hr />

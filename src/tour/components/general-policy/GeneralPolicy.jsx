@@ -6,6 +6,7 @@ import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const GeneralPolicy = () => {
   const [generalPolicyId, setGeneralPolicyId] = useState(null);
@@ -127,7 +128,7 @@ const GeneralPolicy = () => {
     setFormValues(generalPolicy);
   }
 
-  const { mutate: gpUpdateMutate } = usePutMutation('/generalPolicies', {
+  const { mutate: gpUpdateMutate , isLoading : gpUpdateLoading } = usePutMutation('/generalPolicies', {
     onSuccess: (response) => {
       setFormValues(response?.data);
       refetch();
@@ -145,9 +146,8 @@ const GeneralPolicy = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="General Policy"
-        motherMenu="Tour Configuration"
-        pageContent="General Policy"
+        activeMenu="General Policy List & Setup"
+        motherMenu="General Policy"
       />
 
       {/* <div className="d-flex justify-content-between align-items-center p-1">
@@ -386,9 +386,10 @@ const GeneralPolicy = () => {
                   <div className="row">
                     <div className="form-group mt-2">
                       <div className="col-lg-12 p-0 text-end">
-                        <button type="submit" className="btn btn-secondary">
-                          Save
-                        </button>
+                        <CustomSubmit
+                          isLoading={gpUpdateLoading}
+                          isSubmitOnly
+                        />
                       </div>
                     </div>
                   </div>
@@ -403,4 +404,3 @@ const GeneralPolicy = () => {
 };
 
 export default GeneralPolicy;
-

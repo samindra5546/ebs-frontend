@@ -32,6 +32,17 @@ import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-
 
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
+  const [fetchedId, setFetchedId] = useState('');
+  const {
+    data,
+    isLoading: lastLoading,
+    isError: fetchError,
+    refetch: digitSumFetch
+  } = useGET(
+    API.SUBSIDIARY_DIGIT_SUM + `?ChartOfParentAccountId=` + fetchedId,
+    null,
+    fetchedId ? true : false
+  );
 
   // All Function
   const {
@@ -62,6 +73,16 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const handleCloseModal = () => {
     setShowModal(false);
   };
+  useEffect(() => {
+    setValue('accNo', data?.data);
+  }, [data]);
+  const parentGlCode = watch('accParent');
+
+  useEffect(() => {
+    if (parentGlCode == '') {
+      setValue('accNo', '');
+    }
+  }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
     obj?.accountNo && setValue('accParent', obj?.accountNo);
@@ -71,6 +92,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('chartOfParentAccountId', obj?.id);
     setValue('accParentName', obj?.accName);
+    setFetchedId(obj?.id);
+
     obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
 
@@ -108,6 +131,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('chartOfParentAccountId', obj?.id);
     setValue('accParentName', obj?.accName);
+    setFetchedId(obj?.id);
+
     obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
 
@@ -147,12 +172,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     const abbreviatedDayName = format(date, 'EEE');
     return !weekend.includes(abbreviatedDayName);
   };
-
-  const {
-    data: transectiondate,
-    isLoading: IsLoading,
-    isError: IsError
-  } = useGET(API.FinancialDateTransection);
 
   // form text
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
@@ -221,8 +240,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                                   asyncOptionsUrl:
                                     API.ChartOfParentAccountGetByGLCodeAndTypeId +
                                     `?isActive=true&glCode=`,
-                                  getSelectedValue:
-                                    getSelectedValueParentGlName,
+                                  getSelectedValue: getSelectedValueParentGlName
                                 }
                               : null)}
                     />
@@ -330,10 +348,10 @@ const fields = [
     dataValue: 'id'
   },
   {
-    label: 'GL Name',
+    label: 'Subsidiary Ledger',
     name: 'accName',
     type: 'text',
-    placeholder: 'Enter GL name',
+    placeholder: 'Enter Subsidiary Ledger',
     required: true
   },
 
@@ -417,3 +435,4 @@ const fields = [
 ];
 
 export default CreateOrUpdateSubsidiaryGL;
+

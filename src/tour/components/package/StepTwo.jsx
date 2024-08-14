@@ -4,9 +4,12 @@ import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
+import {
+  CustomEditor,
+  CustomInput
+} from '../../../shared/hook-form-components';
 import { configs } from '../../tour-configs/config';
-import FormLabel from '../common/FormLabel';
-import { CustomEditor, CustomInput } from '../hook-form-components';
 
 const StepTwo = ({
   nextStep,
@@ -25,11 +28,11 @@ const StepTwo = ({
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
         )
-        .required('Adult minimum age required'),
+        .required('Adult minimum number is required'),
       adultMax: yup
         .number()
         .typeError('Adult maximum must be number field!')
-        .required('Adult maximum age required')
+        .required('Adult maximum number is required')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -42,11 +45,11 @@ const StepTwo = ({
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
         )
-        .required('Child minimum age required'),
+        .required('Child minimum number is required'),
       childMax: yup
         .number()
         .typeError('Child maximum must be number field!')
-        .required('Child maximum age required')
+        .required('Child maximum number is required')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -59,11 +62,11 @@ const StepTwo = ({
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
         )
-        .required('Infant minimum age required'),
+        .required('Infant minimum number is required'),
       infantMax: yup
         .number()
         .typeError('Infant maximum must be number field!')
-        .required('Infant maximum age required')
+        .required('Infant maximum number is required')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
@@ -144,6 +147,26 @@ const StepTwo = ({
             <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
+                  <FormLabel title="Hotel Details" />
+                  <div className="">
+                    <CustomEditor
+                      value={formData?.travelTips ?? ''}
+                      control={control}
+                      name="travelTips"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.travelTips?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="col-lg-12">
+                <div className="form-group mb-3">
                   <FormLabel title="Inclusion" />
                   <div className="">
                     <CustomEditor
@@ -174,26 +197,6 @@ const StepTwo = ({
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.exclusion?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Travel Tips" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.travelTips ?? ''}
-                      control={control}
-                      name="travelTips"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.travelTips?.message}
                       </p>
                     )}
                   </div>
@@ -257,11 +260,12 @@ const StepTwo = ({
           <AppCardHeader title="More Information" />
           <div className="card-body">
             <div className="row">
-              <div className="col-lg-4">
+              <div className="col-lg-6 mb-4">
                 <div className="form-group mb-3">
                   <FormLabel title="Number of Customer (Adult)" required />
-                  <div className="row">
-                    <div className="col-lg-6">
+                  <div className="row ">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span>Min</span>
                       <CustomInput
                         defaultValue={formData?.adultMin}
                         placeholder="Min"
@@ -272,7 +276,8 @@ const StepTwo = ({
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span>Max</span>
                       <CustomInput
                         defaultValue={formData?.adultMax}
                         placeholder="Max"
@@ -286,11 +291,12 @@ const StepTwo = ({
                 </div>
               </div>
 
-              <div className="col-lg-4">
+              <div className="col-lg-6 mb-4">
                 <div className="form-group mb-3">
                   <FormLabel title="Number of Customer (Child)" required />
                   <div className="row">
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span>Min</span>
                       <CustomInput
                         defaultValue={formData?.childMin}
                         placeholder="Min"
@@ -301,7 +307,9 @@ const StepTwo = ({
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span>Max</span>
+
                       <CustomInput
                         defaultValue={formData?.childMax}
                         placeholder="Max"
@@ -315,11 +323,13 @@ const StepTwo = ({
                 </div>
               </div>
 
-              <div className="col-lg-4">
-                <div className="form-group mb-3">
+              <div className="col-lg-6">
+                <div className="form-group ">
                   <FormLabel title="Number of Customer (Infant)" required />
                   <div className="row">
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span>Min</span>
+
                       <CustomInput
                         defaultValue={formData?.infantMin}
                         placeholder="Min"
@@ -330,7 +340,9 @@ const StepTwo = ({
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 d-flex justify-content-center align-items-center gap-2">
+                      <span>Max</span>
+
                       <CustomInput
                         defaultValue={formData?.infantMax}
                         placeholder="Max"
@@ -343,18 +355,20 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="row">
               <div className="col-lg-6">
                 <div className="form-group mb-3">
-                  <CustomInput
-                    label="Suitable Customer Number"
-                    defaultValue={formData?.noOfPeopleForDisplay}
-                    placeholder="Suitable Customer Number"
-                    control={control}
-                    name="noOfPeopleForDisplay"
-                  />
+                  <FormLabel title="Suitable Customer Number" />
+                  <div className="row">
+                    <div className="col-lg-12">
+                      <CustomInput
+                        defaultValue={formData?.noOfPeopleForDisplay}
+                        placeholder="Suitable Customer Number"
+                        control={control}
+                        name="noOfPeopleForDisplay"
+                        hideLabel
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -379,4 +393,3 @@ const StepTwo = ({
 };
 
 export default StepTwo;
-

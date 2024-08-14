@@ -17,6 +17,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import { FORM_TEXTS } from '../../utils/formText';
 import TableDataLoader from '../../components/common/TableDataLoader';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
+import amountFormatter from '../../utils/other-text';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
@@ -28,11 +29,6 @@ pdfMake.fonts = {
     bold: 'poppinsBold'
   }
 };
-
-const formatter = new Intl.NumberFormat('en-US', {
-  style: 'decimal',
-  currency: 'BDT'
-});
 
 const { REPORT_TITLE_TXT, CASHFLOW_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -117,8 +113,8 @@ const CashFlowReportPreview = () => {
               fnCheckIsHeading(item?.status) ? 'd-none' : 'd-inline-bloc'
             }`}>
             {item?.previousYearAmt > 0
-              ? formatter.format(item?.previousYearAmt)
-              : `(${formatter.format(Math.abs(item?.previousYearAmt))})`}
+              ? amountFormatter(item?.previousYearAmt)
+              : `(${amountFormatter(Math.abs(item?.previousYearAmt))})`}
           </td>
           {/* present year amount */}
           <td
@@ -126,8 +122,8 @@ const CashFlowReportPreview = () => {
               fnCheckIsHeading(item?.status) ? 'd-none' : 'd-inline-bloc'
             }`}>
             {item?.presentYearAmt > 0
-              ? formatter.format(item?.presentYearAmt)
-              : `(${formatter.format(Math.abs(item?.presentYearAmt))})`}
+              ? amountFormatter(item?.presentYearAmt)
+              : `(${amountFormatter(Math.abs(item?.presentYearAmt))})`}
           </td>
         </tr>
       );
@@ -236,8 +232,8 @@ const CashFlowReportPreview = () => {
         : {
             text: `${
               item?.previousYearAmt > 0
-                ? formatter.format(item?.previousYearAmt)
-                : `(${formatter.format(Math.abs(item?.previousYearAmt))})`
+                ? amountFormatter(item?.previousYearAmt)
+                : `(${amountFormatter(Math.abs(item?.previousYearAmt))})`
             }`,
             alignment: 'right',
             bold: item?.status === 'T',
@@ -250,8 +246,8 @@ const CashFlowReportPreview = () => {
         : {
             text: `${
               item?.presentYearAmt > 0
-                ? formatter.format(item?.presentYearAmt)
-                : `(${formatter.format(Math.abs(item?.presentYearAmt))})`
+                ? amountFormatter(item?.presentYearAmt)
+                : `(${amountFormatter(Math.abs(item?.presentYearAmt))})`
             }`,
             alignment: 'right',
             bold: item?.status === 'T',
@@ -270,6 +266,14 @@ const CashFlowReportPreview = () => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Cashflow Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     // pageOrientation: 'landscape',
     styles: {
       header: {

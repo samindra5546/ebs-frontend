@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
-import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -11,11 +10,12 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
@@ -31,9 +31,10 @@ const GreetingsAssignee = () => {
   const assigneeSchema = yup
     .object()
     .shape({
-      assigneeName: yup.string().required('Assignee Name is required'),
+      assigneeName: yup.string().trim().required('Assignee Name is required'),
       email: yup
         .string()
+        .trim()
         .notRequired()
         .test('validateEmail', 'Invalid email address', (value) => {
           if (value) {
@@ -44,8 +45,14 @@ const GreetingsAssignee = () => {
 
           return true;
         }),
-      designation: yup.string().required('Designation is required'),
-      organization: yup.string().required('Organization is required')
+      designation: yup.string().trim().required('Designation is required'),
+      organization: yup.string().trim().required('Organization is required'),
+      remarks: yup
+        .string()
+        .trim()
+        .notRequired()
+        .max(200, 'Remarks should not exceed 200 characters'),
+      isActive: yup.bool().required('Status is required')
     })
     .required();
 
@@ -71,7 +78,9 @@ const GreetingsAssignee = () => {
     {
       name: 'phone',
       label: 'Phone Number',
-      controller: PhoneNumberInputController
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'organization',
@@ -82,7 +91,8 @@ const GreetingsAssignee = () => {
       required: true,
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Active'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     },
     {
@@ -169,6 +179,10 @@ const GreetingsAssignee = () => {
       enabled: !!greetingIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setGreetingsIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

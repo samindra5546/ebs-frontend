@@ -10,9 +10,14 @@ import {
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomSelect } from '../../../shared/hook-form-components';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import {
+  CustomAdvanceSelect,
+  CustomCheck,
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import ReportTable from './ReportTable';
+import FormLabel from '../../../shared/components/FormLabel';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -21,7 +26,7 @@ const TourPackageReport = () => {
 
   const tourReportSchema = yup
     .object({
-      packageModeList: yup.mixed(),
+      packageModeList: yup.mixed().nullable(),
       fromDate: yup
         .date()
         .required('Select a start date')
@@ -177,7 +182,7 @@ const TourPackageReport = () => {
       tourPackageIds: reportPackageList,
       locationIds: reportLocationList,
       packageCategoryIds: reportCategoryList,
-      packageType: data?.packageModeList
+      packageType: data?.packageModeList?.id
     };
 
     return reqBody;
@@ -253,7 +258,7 @@ const TourPackageReport = () => {
                 <div className="col-xl-6">
                   <div className="form-group mb-3 mx-3 row">
                     <div className="col-lg-10">
-                      <CustomSelect
+                      <CustomAdvanceSelect
                         control={control}
                         name="packageModeList"
                         label="Package Type"
@@ -313,39 +318,6 @@ const TourPackageReport = () => {
               <div className="row mb-4">
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <label
-                      htmlFor="inquiry_list"
-                      className="col-lg-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
-                      Date Range
-                      <span className="text-danger ps-1">*</span>
-                    </label>
-                    <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
-                      <p className="d-inline-block mb-0 ">
-                        <input
-                          type="radio"
-                          defaultChecked
-                          value={true}
-                          className="form-check-input me-0"
-                          {...register('isBookingDate')}
-                        />
-                        <span className="px-2">Booking Date</span>
-                      </p>
-                      <p className="d-inline-block mb-0 mx-3">
-                        <input
-                          type="radio"
-                          value={false}
-                          className="form-check-input me-0 "
-                          {...register('isBookingDate')}
-                        />
-                        <span className="px-2">Journey Date</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="row mb-3">
-                <div className="col-xl-6">
-                  <div className="form-group mx-3 row">
                     <div className="col-lg-10">
                       <CustomDatePicker
                         isRequired
@@ -381,9 +353,35 @@ const TourPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="d-flex justify-content-center gap-3 card-body">
+              <div className="row mb-4">
+                <div className="col-xl-6">
+                  <div className="form-group mx-3 row">
+                    <div className="col-lg-3 col-sm-6 ">
+                      <FormLabel required title="Date Range"></FormLabel>
+                    </div>
+                    <div className="col-lg-8 mx-lg-3 mt-1">
+                      <CustomCheck
+                        type="radio"
+                        hideLabel
+                        radioGap="4"
+                        name="isBookingDate"
+                        control={control}
+                        isRequired
+                        options={[
+                          { label: 'Booking Date', value: true },
+                          { label: 'Journey Date', value: false }
+                        ]}
+                        isSwitchSingleItem={false}
+                        inlineLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-center gap-2 card-body">
                 <button
-                  className="btn btn-success"
+                  className={`btn btn-info ${isDownloadDisabledRef.current ? 'light' : ''}`}
                   type="button"
                   disabled={isDownloadDisabledRef.current}
                   onClick={() => {
@@ -397,7 +395,7 @@ const TourPackageReport = () => {
                   Search
                 </button>
                 <button
-                  className="btn btn-info"
+                  className="btn btn-danger"
                   type="button"
                   onClick={() => {
                     reset();
@@ -427,4 +425,3 @@ const TourPackageReport = () => {
 };
 
 export default TourPackageReport;
-

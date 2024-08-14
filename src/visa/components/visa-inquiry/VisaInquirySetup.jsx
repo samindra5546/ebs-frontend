@@ -12,6 +12,7 @@ import {
 } from './../../../shared/api/Mutations';
 import PageTitle from './../../../shared/components/Pagetitle';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const VisaInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -22,7 +23,7 @@ export const VisaInquirySetup = () => {
   const visaTypeRef = useRef(null);
   const [isCreate, setIsCreate] = useState(true);
   const [isReRequest, setIsReRequest] = useState(false);
-  const [savedInquiryId, setSavedInquiryId] = useState('');
+  const [savedInquiryId, setSavedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [selectedVisaService, setSelectedVisaService] = useState([]);
@@ -46,7 +47,7 @@ export const VisaInquirySetup = () => {
       lineHeight: '1.5',
       color: '#212529',
       backgroundColor: '#fff',
-      border: '1px solid #9568ff !important',
+      border: '1px solid var(--primary) !important',
       borderRadius: '0.625rem'
     })
   };
@@ -81,7 +82,19 @@ export const VisaInquirySetup = () => {
         .required('Mobile number is required')
         .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       requestDate: yup.string().required('Request Date is required'),
-      journeyDate: yup.string().required('Journey Date is required'),
+      journeyDate: yup
+        .string()
+        .required('Journey Date is required')
+        .test(
+          'is-greater',
+          'Journey Date cannot be earlier than Request Date',
+          function (value) {
+            const { requestDate } = this.parent;
+            return (
+              !requestDate || !value || new Date(value) >= new Date(requestDate)
+            );
+          }
+        ),
       noOfTravellers: yup
         .number()
         .required('No of Travellers is required')
@@ -148,33 +161,34 @@ export const VisaInquirySetup = () => {
   }
 
   const { data: fetchedMailData, refetch: refetchMailData } = useGetQuery(
-    ['mail_data', savedInquiryId],
+    [`mail_data ${savedInquiryId}`],
     `/email/getEmailData?id=${savedInquiryId}&area=VISA_INQUIRY_SUBMITTED`,
     {
-      enabled: savedInquiryId !== '',
+      enabled: !!savedInquiryId,
       onSuccess: (data) => {
         setMailData(data);
       }
     }
   );
+  const { mutate: viCreateMutate, isLoading: viCreateLoading } =
+    usePostMutation(`/visaInquiries`, {
+      onSuccess: (response) => {
+        setFormValues(response.data);
+        setIsCreate(false);
+        setSavedInquiryId(response.data.id);
+        refetchInquiryNumbers();
+        // refetchMailData();
+      }
+    });
 
-  const { mutate: viCreateMutate } = usePostMutation(`/visaInquiries`, {
-    onSuccess: (response) => {
-      setFormValues(response.data);
-      setIsCreate(false);
-      setSavedInquiryId(response.data.id);
-      refetchInquiryNumbers();
-      refetchMailData();
-    }
-  });
-
-  const { mutate: viUpdateMutate } = usePutMutation(
+  const { mutate: viUpdateMutate, isLoading: viUpdateLoading } = usePutMutation(
     `/visaInquiries/${savedInquiryId}`,
     {
       onSuccess: (response) => {
         setFormValues(response.data);
         setSavedInquiryId(response.data.id);
         refetchInquiryNumbers();
+        refetchMailData();
       }
     }
   );
@@ -309,7 +323,7 @@ export const VisaInquirySetup = () => {
   const clearForm = () => {
     reset();
     clearErrors();
-    setSavedInquiryId('');
+    // setSavedInquiryId('');
 
     setSelectedInquiryNumber([]);
     setSelectedCountry([]);
@@ -660,19 +674,17 @@ export const VisaInquirySetup = () => {
         <div className="mt-3 mb-5">
           <div className="row">
             <div className="form-group">
-              <div className="col-lg-12 p-0 text-end">
-                <button type="submit" className="btn btn-secondary me-3">
-                  {isCreate ? 'Save' : 'Update'}
-                </button>
-                <button
-                  type="reset"
-                  className="btn btn-outline-secondary me-3"
-                  onClick={() => {
+              <div className="col-lg-12 p-0 d-flex justify-content-end gap-1">
+                <CustomSubmit
+                  onReset={() => {
                     clearForm();
                     setIsCreate(true);
-                  }}>
-                  Reset
-                </button>
+                  }}
+                  isUpdateMood={!isCreate}
+                  isCancelButton={false}
+                  isLoading={viUpdateLoading || viCreateLoading}
+                />
+
                 <button
                   type="button"
                   className={`btn btn-primary ${isCreate ? 'disabled' : ''}`}
@@ -695,4 +707,3 @@ export const VisaInquirySetup = () => {
     </>
   );
 };
-

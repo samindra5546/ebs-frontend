@@ -42,7 +42,7 @@ const PackageTourImageDropzone = ({
               {({ getRootProps, getInputProps, open }) => (
                 <div
                   {...getRootProps({
-                    className: 'dropzone col-lg-10',
+                    className: 'dropzone col-lg-10 ',
                     style: {
                       aspectRatio: aspectRatioInfo,
                       width: '100%',
@@ -53,7 +53,7 @@ const PackageTourImageDropzone = ({
                   <input {...getInputProps()} />
                   {!value ? (
                     <div
-                      className="dropzone__selector px-5 text-center"
+                      className="dropzone__selector px-5 text-center d-flex flex-column justify-content-center align-items-center"
                       {...selectorConditions}>
                       <p className="text-primary">
                         Drag and drop image from local device...

@@ -22,6 +22,7 @@ import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
+import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
 
 const ParticularWiseGLmap = () => {
   const navigate = useNavigate();
@@ -109,6 +110,10 @@ const ParticularWiseGLmap = () => {
 
     setValue(`parentAccName`, data?.parentAccName);
     setValue(`parentAccountNo`, data?.parentAccountNo);
+    setValue(
+      `isDefault`,
+      data?.isDefault === true ? 1 : data?.isDefault === false ? 2 : ''
+    );
 
     // setEditableItem(data);
     setIsUpdating(true);
@@ -130,7 +135,11 @@ const ParticularWiseGLmap = () => {
       id: '3'
     }
   ];
-
+  const VoucherTypeOptions =
+    voucherDropDown?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.name} - (${item?.code})`
+    })) ?? [];
   const searchFields = [
     {
       label: 'Particular Name',
@@ -139,7 +148,7 @@ const ParticularWiseGLmap = () => {
       dataValue: 'id',
       name: 'VoucherParticularId',
       type: 'dropdown',
-      options: voucherDropDown?.data,
+      options: VoucherTypeOptions,
       isSearchable: true
     },
     {
@@ -155,13 +164,13 @@ const ParticularWiseGLmap = () => {
       placeholder: 'Enter Parent Account Number'
     },
     {
-      label: 'Sub GL Name',
+      label: 'Subsidiary Ledger Name',
       name: 'ChartOfAccountName',
       type: 'text',
       placeholder: 'Enter Account Name'
     },
     {
-      label: 'Sub GL Number',
+      label: 'Subsidiary Ledger Number',
       name: 'ChartOfAccountNo',
       type: 'text',
       placeholder: 'Enter Account Number'
@@ -217,14 +226,16 @@ const ParticularWiseGLmap = () => {
   const { mutate } = useDelete(deleteEndpoint, onSuccess);
 
   const onSubmit = (data) => {
-    // console.log(data);
-    // modalClose();
+    modalClose();
+    let formData = data;
+    if (formData?.isDefault === 1) formData.isDefault = true;
+    if (formData?.isDefault === 2) formData.isDefault = false;
     if (isUpdating) {
       if (isMapped) {
-        data?.chartOfAccountId && data?.chartOfParentAccountId
-          ? UpdateMapping(data)
-          : notifyWarning('Both Gl and Sub Gl should be selected');
-      } else UpdateMapping(data);
+        formData?.chartOfAccountId && formData?.chartOfParentAccountId
+          ? UpdateMapping(formData)
+          : notifyWarning('Both GL and Sub GL should be selected');
+      } else UpdateMapping(formData);
     }
   };
 
@@ -241,6 +252,7 @@ const ParticularWiseGLmap = () => {
 
   const headings = [
     { label: 'Particular Name', className: '', key: 'particularName' },
+    { label: 'Particular Code', className: '', key: 'particularCode' },
     { label: 'Parent Account', className: '', key: 'parentAccountNo' },
     { label: 'Parent Account Name', className: '', key: 'parentAccName' },
     {
@@ -248,9 +260,9 @@ const ParticularWiseGLmap = () => {
       className: '',
       key: 'parentAccType'
     },
-    { label: 'Sub GL Number', className: '', key: 'accountNo' },
-    { label: 'Sub GL Name', className: '', key: 'accName' },
-    { label: 'Sub GL Type', className: '', key: 'accType' },
+    { label: 'Sub Ledger Number', className: '', key: 'accountNo' },
+    { label: 'Sub Ledger Name', className: '', key: 'accName' },
+    // { label: 'Sub GL Type', className: '', key: 'accType' },
     { label: 'Supplier', className: '', key: 'supplierName' }
   ];
 
@@ -322,7 +334,7 @@ const ParticularWiseGLmap = () => {
             </div>
 
             {isUpdating && (
-              <CommonModal show={true}>
+              <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">
                     <h3>Update Mapping</h3>
@@ -338,7 +350,7 @@ const ParticularWiseGLmap = () => {
                       <div className="form-group mb-2">
                         <div className="my-3 col-lg-12">
                           <div className="row">
-                            <label
+                            {/* <label
                               htmlFor="val-supplierId"
                               className="col-4 fs-5 form-label">
                               Supplier
@@ -378,6 +390,23 @@ const ParticularWiseGLmap = () => {
                                     />
                                   );
                                 }}
+                              />
+                            </div> */}
+
+                            <div className="col-4">
+                              <label
+                                className="col-form-label fs-5"
+                                htmlFor={`input-supplierId`}>
+                                Supplier
+                              </label>
+                            </div>
+                            <div className="col-8">
+                              <AccReactSelectInputController
+                                control={control}
+                                options={MockSupplier}
+                                name="supplierId"
+                                // onInputChange={setTransactionId}
+                                isClearable
                               />
                             </div>
                           </div>
@@ -440,7 +469,7 @@ const ParticularWiseGLmap = () => {
                             getSelectedValue={(obj) =>
                               getSelectedValueSubGlName(obj)
                             }
-                            label={'Sub GL Number'}
+                            label={'Sub Ledger Number'}
                           />
                         </div>
 
@@ -450,9 +479,31 @@ const ParticularWiseGLmap = () => {
                             type={'text'}
                             name={`accName`}
                             control={control}
-                            label={'Sub GL Name'}
+                            label={'Sub Ledger Name'}
                             disabled
                           />
+                        </div>
+
+                        <div className="row">
+                          <div className="col-4">
+                            <label
+                              className="col-form-label fs-5"
+                              htmlFor={`input-isDefault`}>
+                              Default:
+                            </label>
+                          </div>
+                          <div className="col-8">
+                            <AccReactSelectInputController
+                              control={control}
+                              options={[
+                                { id: 1, name: 'Yes' },
+                                { id: 2, name: 'No' }
+                              ]}
+                              name="isDefault"
+                              // onInputChange={setTransactionId}
+                              // isClearable
+                            />
+                          </div>
                         </div>
                       </div>
 

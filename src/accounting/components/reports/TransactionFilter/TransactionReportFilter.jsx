@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -7,12 +7,14 @@ import { transactionFilterData } from '../staticData';
 import { useQuery } from '@tanstack/react-query';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
-import { useEffect } from 'react';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-import CommonInputFields from '../../common/CommonInputFields';
+// import CommonInputFields from '../../common/CommonInputFields';
+import AccDatePickerController from '../../common/AccDatePickerController';
+import formatDate from '../../../utils/formatDate';
+import useGET from '../../../hooks/use-get.hook';
 
-const TransactionReportFilter = ({ setQuery }) => {
+const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
   const { setPage } = useAccUrlPagination();
 
@@ -21,18 +23,18 @@ const TransactionReportFilter = ({ setQuery }) => {
   const [transactionList, setTransactionList] = useState([]);
 
   // state for getting subsidiary gl code data
-  const [subsidiaryGlCodeId, setSubsidiaryGlCodeId] = useState('');
-  const [subsidiaryGlCodeIdList, setSubsidiaryGlCodeIdList] = useState([]);
+  // const [subsidiaryGlCodeId, setSubsidiaryGlCodeId] = useState('');
+  // const [subsidiaryGlCodeIdList, setSubsidiaryGlCodeIdList] = useState([]);
 
   //.........getting users data.........//
-  const { data: { data: usersData = [] } = {} } = useQuery([
+  const { data: { data: usersData = [] } = {} } = useGET(
     '/api/User/DropdownForUsers'
-  ]);
+  );
 
   //.........getting voucher categories.........//
-  const { data: { data: voucherTypesData = [] } = {} } = useQuery([
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(
     '/api/Transaction/DropdownForVoucherCategories'
-  ]);
+  );
 
   //.........getting GetVoucherByTransactionNo data.........//
   const { data: { data: transactionsData = [] } = {} } = useQuery(
@@ -56,26 +58,26 @@ const TransactionReportFilter = ({ setQuery }) => {
   );
 
   //.........getting Subsidiary GL Code data.........//
-  const { data: { data: subsidiaryGLCodeData = [] } = {} } = useQuery(
-    [
-      `api/ChartofAccount/GetByGLCode?glCode=${subsidiaryGlCodeId}`,
-      subsidiaryGlCodeId
-    ],
-    {
-      cacheTime: 0,
-      enabled: !!subsidiaryGlCodeId,
-      onSuccess: ({ data }) => {
-        const res = data.map((item) => {
-          return {
-            id: item.id,
-            name: item.accountNo,
-            accName: item.accName
-          };
-        });
-        setSubsidiaryGlCodeIdList(res);
-      }
-    }
-  );
+  // const { data: { data: subsidiaryGLCodeData = [] } = {} } = useQuery(
+  //   [
+  //     `api/ChartofAccount/GetByGLCode?glCode=${subsidiaryGlCodeId}`,
+  //     subsidiaryGlCodeId
+  //   ],
+  //   {
+  //     cacheTime: 0,
+  //     enabled: !!subsidiaryGlCodeId,
+  //     onSuccess: ({ data }) => {
+  //       const res = data.map((item) => {
+  //         return {
+  //           id: item.id,
+  //           name: item.accountNo,
+  //           accName: item.accName
+  //         };
+  //       });
+  //       setSubsidiaryGlCodeIdList(res);
+  //     }
+  //   }
+  // );
 
   // schema
   const schema = yup
@@ -89,22 +91,29 @@ const TransactionReportFilter = ({ setQuery }) => {
     mode: 'all',
     resolver: yupResolver(schema),
     defaultValues: {
-      // PostingType: 'both',
-      PostingStatus: 'both'
-      // DateFilter: 'vd',
-      // FromDate: getCurrentDate(),
-      // ToDate: getCurrentDate()
+      PostingType: 'both',
+      PostingStatus: 'both',
+      DateFilter: 'vd',
+      FromDate: getCurrentDate(),
+      ToDate: getCurrentDate()
     }
   });
 
-  useEffect(() => {
-    setValue('FromDate', getCurrentDate());
-    setValue('ToDate', getCurrentDate());
-  }, []);
+  // useEffect(() => {
+  //   setValue('FromDate', getCurrentDate());
+  //   setValue('ToDate', getCurrentDate());
+  // }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
-    const searchQuery = Object.entries(data)
+    const searchData = {
+      ...data,
+      FromDate: formatDate(data.FromDate),
+      ToDate: formatDate(data.ToDate)
+    };
+
+    isEnabled(true);
+    const searchQuery = Object.entries(searchData)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
@@ -113,17 +122,29 @@ const TransactionReportFilter = ({ setQuery }) => {
     setPage('1');
   };
 
-  useEffect(() => {
-    if (watch('AccountId')) {
-      const remainObj = subsidiaryGlCodeIdList.find(
-        (item) => item.id === watch('AccountId')
-      );
-      setValue('SubsidiaryGLName', remainObj?.accName);
-    }
-  }, [watch('AccountId')]);
+  const handleReset = () => {
+    isEnabled(true);
+    reset();
+    setTransactionId('');
+    setTransactionList([]);
+    // setSubsidiaryGlCodeIdList([]);
+    setQuery(
+      `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+    );
+    setPage('1');
+  };
+
+  // useEffect(() => {
+  //   if (watch('AccountId')) {
+  //     const remainObj = subsidiaryGlCodeIdList.find(
+  //       (item) => item.id === watch('AccountId')
+  //     );
+  //     setValue('SubsidiaryGLName', remainObj?.accName);
+  //   }
+  // }, [watch('AccountId')]);
 
   useEffect(() => {
-    if (watch('FromDate')) {
+    if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {
       setValue('ToDate', watch('FromDate'));
     }
   }, [watch('FromDate')]);
@@ -146,14 +167,15 @@ const TransactionReportFilter = ({ setQuery }) => {
               options={transactionList}
               name="TransactionId"
               onInputChange={setTransactionId}
+              isClearable
             />
           </div>
         </div>
         {/* Subsidiary GL Code */}
-        <div className="col-xl-4 form-group mb-3 row">
+        {/* <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-AccountId`}>
-              Sub GL Code
+              Subsidiary Ledger Code
             </label>
           </div>
           <div className="col-xl-7">
@@ -165,7 +187,7 @@ const TransactionReportFilter = ({ setQuery }) => {
               isClearable={true}
             />
           </div>
-        </div>
+        </div> */}
         {/* Posting Type */}
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
@@ -202,12 +224,12 @@ const TransactionReportFilter = ({ setQuery }) => {
         </div>
 
         {/* Subsidiary GL Name */}
-        <div className="col-xl-4 form-group mb-3 row">
+        {/* <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label
               className="col-form-label fs-5"
               htmlFor={`input-SubsidiaryGLName`}>
-              Sub GL Name
+              Subsidiary Ledger Name
             </label>
           </div>
           <div className="col-xl-7">
@@ -221,7 +243,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                     type="text"
                     className="form-control"
                     id={`input-SubsidiaryGLName`}
-                    placeholder="Subsidiary GL Name"
+                    placeholder="Subsidiary Ledger Name"
                     {...field}
                     value={value ?? ''}
                     readOnly
@@ -230,7 +252,7 @@ const TransactionReportFilter = ({ setQuery }) => {
               )}
             />
           </div>
-        </div>
+        </div> */}
         {/* Posting Status */}
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
@@ -257,7 +279,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -265,7 +287,14 @@ const TransactionReportFilter = ({ setQuery }) => {
                 name={'FromDate'}
                 // maxDate={new Date()}
               />
-            </div>
+            </div> */}
+            <AccDatePickerController
+              control={control}
+              name="FromDate"
+              dateOnly
+              canEdit
+              max={new Date()}
+            />
           </div>
         </div>
         {/* To Date*/}
@@ -276,7 +305,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             </label>
           </div>
           <div className="col-xl-7">
-            <div>
+            {/* <div>
               <CommonInputFields
                 type={'date'}
                 control={control}
@@ -285,7 +314,14 @@ const TransactionReportFilter = ({ setQuery }) => {
                 // maxDate={new Date()}
                 minDate={new Date(watch('FromDate'))}
               />
-            </div>
+            </div> */}
+            <AccDatePickerController
+              control={control}
+              name="ToDate"
+              dateOnly
+              canEdit
+              min={new Date(watch('FromDate'))}
+            />
           </div>
         </div>
         {/* Date Filter */}
@@ -307,7 +343,7 @@ const TransactionReportFilter = ({ setQuery }) => {
         <div className="col-xl-4 form-group mb-3 row ">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-UserId`}>
-              Entry User
+              User
             </label>
           </div>
           <div className="col-xl-7">
@@ -328,14 +364,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             <button
               type="button"
               className="btn btn-danger px-3"
-              onClick={() => {
-                reset();
-                setTransactionId('');
-                setTransactionList([]);
-                setSubsidiaryGlCodeIdList([]);
-                setQuery('PostingStatus=both');
-                setPage('1');
-              }}>
+              onClick={handleReset}>
               Reset
             </button>
           </div>

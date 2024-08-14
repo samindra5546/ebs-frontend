@@ -5,6 +5,7 @@ import Select from 'react-select';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 
 export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
@@ -36,7 +37,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         })
         .test(
           'imageDimensions',
-          'Image width must be at least 1920px',
+          'Image width must be at least 1024px',
           async (file) => {
             if (!file) return true; // If no file is provided, don't perform the validation.
             if (typeof file === 'string') return true;
@@ -47,7 +48,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 if (!img.width) resolve(false); // Ensure that the width and height properties exist.
 
                 // Define your criteria for width and height here.
-                const width = 1920;
+                const width = 1024;
 
                 resolve(img.width >= width);
               };
@@ -83,7 +84,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         })
         .test(
           'imageDimensions',
-          'Image width must be at least 1920px',
+          'Image width must be at least 1024px',
           async (file) => {
             if (!file) return true; // If no file is provided, don't perform the validation.
             if (typeof file === 'string') return true;
@@ -94,7 +95,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 if (!img.width) resolve(false); // Ensure that the width and height properties exist.
 
                 // Define your criteria for width and height here.
-                const width = 1920;
+                const width = 1024;
 
                 resolve(img.width >= width);
               };
@@ -440,7 +441,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
-                    lengthInfo={`Min width 1920px`}
+                    lengthInfo={`Min width 1024px`}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
                     registerName={'bannerFile'}
@@ -457,17 +458,20 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                     Status
                   </label>
                 </div>
-                <div className="col-md-8 form-check form-switch mx-3">
-                  <input
-                    role="switch"
-                    className="form-check-input"
-                    type="checkbox"
-                    {...register('isActive')}
-                    id="isActive"
+                <div className="col-md-8">
+                  <CustomConfirmationCheck
+                    name="isActive"
+                    type="switch"
+                    control={control}
+                    hideLabel={true}
+                    isSwitchSingleItem={true}
+                    defaultValue={true}
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
+                    ]}
+                    fieldName="country"
                   />
-                  <label htmlFor="isActive" className="form-check-label">
-                    {activeStatus === true ? `Active` : `Inactive`}
-                  </label>
                 </div>
                 {errors && (
                   <p className="text-danger m-0">{errors.isActive?.message}</p>
@@ -490,4 +494,3 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
     </Fragment>
   );
 };
-

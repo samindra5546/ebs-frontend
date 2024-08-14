@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
 
@@ -48,7 +48,7 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
       field: 'remarks'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
@@ -96,5 +96,3 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
 };
 
 export default PaymentHistoryList;
-
-

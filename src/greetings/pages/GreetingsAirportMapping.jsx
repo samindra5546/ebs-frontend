@@ -6,11 +6,12 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
@@ -23,8 +24,9 @@ const GreetingsAirportMapping = () => {
 
   //#region AirportMapping Forms
   const mappedAirportSchema = yup
-    .object({
-      airportCode: yup.string().required('Airport is required'),
+    .object()
+    .shape({
+      airportCode: yup.string().trim().required('Airport is required'),
       supplierCost: yup
         .number()
         .typeError('Supplier Cost is required')
@@ -112,6 +114,10 @@ const GreetingsAirportMapping = () => {
       enabled: !!mappedAirportIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setAirportMappingIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -128,7 +134,7 @@ const GreetingsAirportMapping = () => {
       field: 'airportName'
     },
     {
-      field: 'code',
+      field: 'airportCode',
       headerName: 'Airport Code'
     },
     {
@@ -286,4 +292,3 @@ const GreetingsAirportMapping = () => {
 };
 
 export default GreetingsAirportMapping;
-

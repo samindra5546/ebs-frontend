@@ -1,12 +1,19 @@
 import React from 'react';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 
-const CRMOnHoldRequestsTable = ({ data, dataLoading }) => {
+const CRMOnHoldRequestsTable = ({ data, dataLoading, page, size }) => {
   // Table Columns
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'supportCode',
       headerName: <>Support ID</>

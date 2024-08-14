@@ -20,7 +20,7 @@
     justify-content: center;
     position: unset;
     .nav-link {
-      color: #9568ff !important;
+      color: var(--primary) !important;
       font-size: 2rem;
     }
   }
@@ -167,6 +167,14 @@
     left: 27%;
     top: 0;
     filter: blur(554px);
+  }
+
+  .menu-control {
+    min-width: 225px;
+
+    .select__control {
+      width: 100%;
+    }
   }
 }
 .dz-fullscreen {
@@ -436,12 +444,12 @@
     position: absolute;
     top: -10px;
     right: -8px;
-    width: 25px;
+    min-width: 25px;
   }
 
   .badge {
     margin: 0;
-    padding: 0;
+    padding: 0 3px;
     font-size: 12px;
   }
 }

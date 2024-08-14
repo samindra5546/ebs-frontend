@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useCallback, useContext, useMemo } from 'react';
 
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
   const {
     data: { data: userData = {} } = {},
-    isLoading: userLoading,
+    isLoading: userLoading = true,
     refetch: userRefetch
   } = useQuery(['/api/User/GetUserInfobyToken'], {
     retry: false,
@@ -18,59 +18,75 @@ const UserProvider = ({ children }) => {
     data: { data: authorizedMenus = [] } = {},
     isLoading: authorizedMenusLoading
   } = useQuery(
-    [
-      `/api/RoleWiseMenu/GetRoleWiseMenuPermission/${userData?.roleId}`,
-      userData?.roleId
-    ],
-
+    ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', userData?.roleId],
     {
-      enabled: !!userData?.roleId
+      enabled: Boolean(userData?.roleId),
+      retry: false,
+      refetchOnWindowFocus: false,
+      cacheTime: 0
     }
   );
 
-  const isActionValidForUser = (pathname) => {
-    if (
-      !pathname ||
-      pathname === '/' ||
-      pathname === '/change-password' ||
-      !authorizedMenus?.length
-    ) {
-      return true;
-    }
+  const authorizedRoutes = useMemo(
+    () => new Set(authorizedMenus.map((item) => item.frontendRoute)),
+    [authorizedMenus]
+  );
 
-    const pathParts = pathname.split('/').filter(Boolean);
-    if (pathParts.length > 0) {
-      const actionPath = pathParts[0];
-      return authorizedMenus.some((item) => item.action === actionPath);
-    } else {
-      return true;
-    }
-  };
+  const authorizedRoutesMap = useMemo(
+    () =>
+      authorizedMenus.reduce((map, item) => {
+        map[item.frontendRoute] = item;
+        return map;
+      }, {}),
+    [authorizedMenus]
+  );
 
-  const getAuthorizedMenuByPath = (pathname) => {
-    const pathParts = pathname.split('/').filter(Boolean);
-    if (pathParts[0]) {
-      const actionPath = pathParts[0];
-      return authorizedMenus.find((item) => item.action === actionPath);
-    } else {
-      return null;
-    }
-  };
+  const isActionValidForUser = useCallback(
+    (pathname) => {
+      if (!pathname || pathname === '/' || pathname === '/change-password') {
+        return true;
+      }
 
-  const userContextValues = {
-    // states
-    userData,
-    userLoading: userLoading && authorizedMenusLoading,
-    userFound: Boolean(!userLoading && !!userData?.id),
-    isPasswordUpdatedByUser: Boolean(
-      !userLoading && !!userData?.isPasswordUpdatedByUser
-    ),
+      const actionPath = pathname.split('/').find(Boolean);
+      return authorizedRoutes.has(actionPath);
+    },
+    [authorizedRoutes]
+  );
 
-    // methods
-    userRefetch,
-    isActionValidForUser,
-    getAuthorizedMenuByPath
-  };
+  const getAuthorizedMenuByPath = useCallback(
+    (pathname) => {
+      if (!pathname || pathname === '/' || pathname === '/change-password') {
+        return null;
+      }
+
+      const actionPath = pathname.split('/').find(Boolean);
+      return authorizedRoutesMap[actionPath] || null;
+    },
+    [authorizedRoutesMap]
+  );
+
+  const userContextValues = useMemo(
+    () => ({
+      userData,
+      userLoading:
+        userLoading || (Boolean(userData?.roleId) && authorizedMenusLoading),
+      userFound: !userLoading && Boolean(userData?.id),
+      isPasswordUpdatedByUser:
+        !userLoading && Boolean(userData?.isPasswordUpdatedByUser),
+      userRefetch,
+      isActionValidForUser,
+      getAuthorizedMenuByPath
+    }),
+    [
+      userData,
+      userLoading,
+      authorizedMenusLoading,
+      authorizedRoutes,
+      authorizedRoutesMap,
+      isActionValidForUser,
+      getAuthorizedMenuByPath
+    ]
+  );
 
   return (
     <UserContext.Provider value={userContextValues}>

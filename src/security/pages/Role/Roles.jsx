@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -89,7 +89,8 @@ const Roles = () => {
 
   //role create schema
   const role_schema = yup
-    .object({
+    .object()
+    .shape({
       name: yup
         .string()
         .trim()
@@ -124,6 +125,10 @@ const Roles = () => {
       cacheTime: 0,
       onSuccess: ({ data: response }) => {
         roleUpdateHandler(response);
+      },
+      onError: (response) => {
+        setRoleId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

@@ -2,19 +2,20 @@ import React, { useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
-  CustomDatePicker
+  CustomDatePicker,
+  CustomSelect
 } from '../../../shared/hook-form-components';
-import FormLabel from '../../../tour/components/common/FormLabel';
-import { CustomSelect } from '../../../tour/components/hook-form-components';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 
 export const VisaInquirySearchComponent = ({
   isModalOpen = false,
   setIsModalOpen,
   setSearchState,
-  contactNames = [],
+  // contactNames = [],
   modes = [],
   countries = [],
   control,
@@ -33,9 +34,13 @@ export const VisaInquirySearchComponent = ({
   };
 
   const [inquirySearch, setInquirySearch] = useState('');
+  const debouncedinquirySearch = useDebounce(inquirySearch, 500);
+
+  const [customerNameSearch, setCustomerNameSearch] = useState('');
+  const debouncedCustomerNameSearch = useDebounce(customerNameSearch, 500);
 
   const { data: inquiryNumbers } = useGetQuery(
-    ['inquiry-search-getall', inquirySearch],
+    ['inquiry-search-getall', debouncedinquirySearch],
     '/visaInquiries/inquiryNumbers/DropDown',
     {
       enabled: isModalOpen,
@@ -43,12 +48,27 @@ export const VisaInquirySearchComponent = ({
         inquiries?.map((inquiry) => ({
           ...inquiry,
           label: inquiry?.inquiryNumber,
-          value: inquiry?.inquiryNumber
+          value: inquiry?.id
         }))
     },
-    { ...(inquirySearch && { inquiryNumber: inquirySearch }) }
+    { ...(inquirySearch && { inquiryNumber: debouncedinquirySearch }) }
   );
 
+  const { data: contactNames } = useGetQuery(
+    ['visa-inquiry-contact-names-dropdown', debouncedCustomerNameSearch],
+    '/visaInquiries/contactNames/DropDown',
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { contactName: debouncedCustomerNameSearch }
+  );
+
+  const handleInquiryNumberSearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setInquirySearch(newValue);
+    }
+  };
   return (
     <Modal
       show={isModalOpen}
@@ -73,36 +93,19 @@ export const VisaInquirySearchComponent = ({
         <Modal.Body>
           <div className="row g-4">
             <div className="col-lg-6">
-              {/* <CustomSelect
+              <CustomAdvanceSelect
+                isMultiSelect
                 control={control}
                 name="inquiryNumber"
                 label="Request ID"
                 options={inquiryNumbers}
                 inlineLabel={false}
-                // handleSearch={(newValue, action) =>
-                //   handleSearchState(newValue, action, 'inquiryId')
-                // }
-                isMultiSelect
+                onSearch={handleInquiryNumberSearch}
                 conditions={{
-                  getOptionLabel: (option) => option?.inquiryNumber,
-                  getOptionValue: (option) => option?.inquiryNumber,
+                  getOptionLabel: (option) => option?.label,
+                  getOptionValue: (option) => option?.value,
                   isClearable: true
                 }}
-              /> */}
-
-              <CustomAdvanceSelect
-                isCreatable
-                isMultiSelect
-                control={control}
-                name="inquiryNumber"
-                label="Request ID"
-                options={inquiryNumbers}
-                inlineLabel={false}
-                isClearable={true}
-                onCreateOption={(searchTerm) => setInquirySearch(searchTerm)}
-                onMenuClose={() => setInquirySearch('')}
-                closeMenuOnSelect={false}
-                formatCreateLabel={(value) => `Search For: ${value}`}
               />
             </div>
             <div className="col-lg-6">
@@ -147,6 +150,9 @@ export const VisaInquirySearchComponent = ({
                 // handleSearch={(newValue, action) =>
                 //   handleSearchState(newValue, action, 'name')
                 // }
+                handleSearch={(value) => {
+                  setCustomerNameSearch(value);
+                }}
                 isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.label,

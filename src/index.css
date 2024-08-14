@@ -24,7 +24,7 @@ tfoot th {
 /* index.css */
 .custom-tooltip-top {
   position: absolute;
-  background-color: #9568ff;
+  background-color: var(--primary);
   /* Change the background color */
   color: #fff;
   /* Change the text color */
@@ -44,7 +44,7 @@ tfoot th {
   opacity: 1;
 }
 .custom-tooltip-top::before {
-  content: "";
+  content: '';
   position: absolute;
   bottom: -5px;
   /* Change 'top' to 'bottom' to place the arrow at the bottom */
@@ -54,9 +54,42 @@ tfoot th {
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-top: 5px solid #9568ff;
+  border-top: 5px solid var(--primary);
   /* Change 'border-bottom' to 'border-top' */
 }
+
+.custom-tooltip-bottom {
+  position: absolute;
+  background-color: var(--primary);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 4px;
+  bottom: -35px; /* Adjust the tooltip position as needed */
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  margin-top: 10px; /* Adjust margin as needed */
+}
+
+.position-relative:hover .custom-tooltip-bottom {
+  opacity: 1;
+}
+
+.custom-tooltip-bottom::before {
+  content: '';
+  position: absolute;
+  top: -5px; /* Change 'bottom' to 'top' to place the arrow at the top */
+  left: 50%;
+  margin-left: -5px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 5px solid var(--primary); /* Change 'border-top' to 'border-bottom' */
+}
+
 
 .react-datepicker-wrapper {
   width: 100%;
@@ -70,6 +103,10 @@ input::-webkit-inner-spin-button {
 }
 
 /* Firefox */
-input[type="number"] {
+input[type='number'] {
   -moz-appearance: textfield;
 }
+.accordion-button::after {
+  font-weight: bolder;
+}
+

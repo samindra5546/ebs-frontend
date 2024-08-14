@@ -1,6 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -10,15 +11,20 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import CustomModal from '../../../shared/components/CustomModal';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   CancelAction,
   EditAction,
-  MailAction
+  MailAction,
+  TableCellLargeText,
+  ViewAction
 } from '../../../shared/components/table/CustomTableActions';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { cancelConfirmation } from '../../../shared/utils/swal';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { PACKAGE_BOOKING } from '../../constants/constants';
@@ -26,7 +32,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
-import { formattedDate } from '../../../shared/utils/dateFormatter';
+import { TableView } from './TableView';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -34,24 +40,19 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
+  const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
+    useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
+  const [bookingNumber, setBookingNumber] = useState('');
   const [email, setEmail] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
-  const {
-    page: page,
-    size: size,
-    setPage,
-    setSize,
-    setPagination
-  } = useUrlPagination();
-
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -64,12 +65,27 @@ const BookedPackageListComponent = () => {
     isBookingDate: ''
   });
 
+  const debouncedBookingIdSearch = useDebounce(searchState?.bookingNumber, 500);
+  const debouncedInquiryIdSearch = useDebounce(searchState?.inquiryId, 500);
+  const debouncedPackageSearch = useDebounce(searchState?.package, 500);
+  const debouncedUserNameSearch = useDebounce(searchState?.name, 500);
+  const debouncedMobileSearch = useDebounce(searchState?.mobile, 500);
+  const debouncedLocationSearch = useDebounce(searchState?.location, 500);
+
+  const {
+    page: page,
+    size: size,
+    setPage,
+    setSize,
+    setPagination
+  } = useUrlPagination();
+
   const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId, hajjUmrahPackage],
+    [debouncedInquiryIdSearch, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     { enabled: isSearchModalOpen },
     {
-      inquiryNumber: searchState?.inquiryId,
+      inquiryNumber: debouncedInquiryIdSearch,
       inquiryType: null,
       isHajjUmrah: hajjUmrahPackage
     }
@@ -106,51 +122,52 @@ const BookedPackageListComponent = () => {
   ];
 
   const { data: bookingNumbers } = useGetQuery(
-    [searchState?.bookingNumber, hajjUmrahPackage],
+    [debouncedBookingIdSearch, hajjUmrahPackage],
     `tourBookings/bookingNumber/dropDown`,
     { enabled: isSearchModalOpen },
-    { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
+    { bookingNumber: debouncedBookingIdSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: locations } = useGetQuery(
-    [searchState?.location, hajjUmrahPackage],
+    [debouncedLocationSearch, hajjUmrahPackage],
     `tourBookings/location/dropDown`,
     {
       enabled: isSearchModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
+      select: (res) =>
+        res.map((item) => ({ label: item?.name, value: item?.id }))
     },
-    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
+    { inquiryLocation: debouncedLocationSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: names } = useGetQuery(
-    [searchState?.name, hajjUmrahPackage],
+    [debouncedUserNameSearch, hajjUmrahPackage],
     `tourBookings/customerName/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
-    { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
+    { customerName: debouncedUserNameSearch, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: mobileNumbers } = useGetQuery(
-    [searchState?.mobile, hajjUmrahPackage],
+    [debouncedMobileSearch, hajjUmrahPackage],
     `tourBookings/mobile/dropDown`,
     {
       enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
     {
-      mobileNumber: searchState?.mobile,
+      mobileNumber: debouncedMobileSearch,
       isHajjUmrah: hajjUmrahPackage
     }
   );
 
   const { data: packageNames } = useGetQuery(
-    [searchState?.package, hajjUmrahPackage],
+    [debouncedPackageSearch, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     { enabled: isSearchModalOpen },
     {
-      packageName: searchState?.package,
+      packageName: debouncedPackageSearch,
       isHajjUmrah: hajjUmrahPackage
     }
   );
@@ -221,6 +238,7 @@ const BookedPackageListComponent = () => {
 
   const advanceSearchDefault = {
     inquiryNumber: null,
+    bookingNumber: null,
     location: null,
     mobile: null,
     name: null,
@@ -336,21 +354,35 @@ const BookedPackageListComponent = () => {
       params.isBookingDate = true;
     }
     if (isDateSelected) {
+      // data?.toDate
+      //   ? (params.endDate = new Date(
+      //       moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+      //     ))
+      //   : (params.endDate = null);
+
       if (inquiryDateSelected) {
         data?.fromDate
-          ? (params.startInquiryDate = new Date(data?.fromDate).toISOString())
+          ? (params.startInquiryDate = new Date(
+              moment(data?.fromDate).startOf('days').toISOString()
+            ))
           : (params.startInquiryDate = null);
         data?.toDate
-          ? (params.endInquiryDate = new Date(data?.toDate).toISOString())
+          ? (params.endInquiryDate = new Date(
+              moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+            ))
           : (params.endInquiryDate = null);
         params.startBookingDate = null;
         params.endBookingDate = null;
       } else {
         data?.fromDate
-          ? (params.startBookingDate = new Date(data?.fromDate).toISOString())
+          ? (params.startBookingDate = new Date(
+              moment(data?.fromDate).startOf('days').toISOString()
+            ))
           : (params.startBookingDate = null);
         data?.toDate
-          ? (params.endBookingDate = new Date(data?.toDate).toISOString())
+          ? (params.endBookingDate = new Date(
+              moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+            ))
           : (params.endBookingDate = null);
         params.startInquiryDate = null;
         params.endInquiryDate = null;
@@ -385,11 +417,11 @@ const BookedPackageListComponent = () => {
   );
 
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    isDisableToaster: false,
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
       setShowCancellationMailModal(false);
-    },
-    isDisableToaster: true
+    }
   });
 
   // decline mutate
@@ -402,8 +434,8 @@ const BookedPackageListComponent = () => {
       Swal.fire(
         'Cancelled!',
         hajjUmrahPackage
-          ? 'Hajj Package Inquiry has been Cancelled '
-          : 'Tour Package Inquiry has been Cancelled',
+          ? 'Hajj Package Booking has been Cancelled '
+          : 'Tour Package Booking has been cancelled',
         'success'
       );
       refetchBookingList();
@@ -452,6 +484,13 @@ const BookedPackageListComponent = () => {
               })
             }
           />
+          <ViewAction
+            onCLick={() => {
+              setBookingNumber(row?.original?.bookingNumber);
+              setShowPaymentHistoryTableModal(true);
+            }}
+            label="Payment History"
+          />
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
           />
@@ -466,24 +505,34 @@ const BookedPackageListComponent = () => {
     ) : null;
   };
 
-  const handleHajjUmrahMood = (value) => {
-    localStorage.setItem('__tour_package_hajj_mood__', value);
-
+  const handleHajjUmrahMode = (value) => {
+    localStorage.setItem('__tour_booked_package_list_filter_by_hajj__', value);
+    setPagination({ pageNumber: 1 });
     setHajjUmrahPackage(value);
   };
 
   useEffect(() => {
-    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+    const isHajjMood = localStorage.getItem(
+      '__tour_booked_package_list_filter_by_hajj__'
+    );
     setHajjUmrahPackage(!!JSON.parse(isHajjMood));
   }, []);
 
   const BookedPackageColumns = [
     columnHelper.accessor('inquiryNumber', {
-      header: () => <span>Inquiry ID</span>
+      header: () => <span>Inquiry ID</span>,
+      cell: (p) => (
+        <div className="d-flex gap-2 justify-content-center align-items-center">
+          <span>{p.getValue() || <p className="fw-bold">N/A</p>}</span>
+        </div>
+      )
+    }),
+    columnHelper.accessor('bookingNumber', {
+      header: () => <span>Booking ID</span>
     }),
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
-      accessorFn: (row) => `${row?.name} ${row?.email}`,
+      accessorFn: (row) => `${row?.name} ${row?.email} ${row?.mobileNumber}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
@@ -497,55 +546,92 @@ const BookedPackageListComponent = () => {
               style={{ color: '#999999' }}>
               {row.original.email}
             </span>
+            <span
+              className="class-for-description"
+              style={{ color: '#999999' }}>
+              {row.original.mobileNumber}
+            </span>
           </div>
         );
       }
     }),
     columnHelper.accessor('bookingDate', {
-      header: () => <span>Date of Booking</span>,
-      accessorFn: (data) => dateFormatter(data?.bookingDate),
-      cell: (p) => (
-        <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    }),
-    columnHelper.accessor('bookingNumber', {
-      header: () => <span>Booking ID</span>
-    }),
-    columnHelper.accessor('dateOfInquiry', {
-      header: () => <span>Inquiry Date</span>,
-      accessorFn: (data) => dateFormatter(data?.dateOfInquiry),
-      cell: (p) => (
-        <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
-    }),
-    columnHelper.accessor('mobileNumber', {
-      header: () => <span>Mobile Number</span>
-    }),
-    columnHelper.accessor('packageCode', {
-      header: () => <span>Tour Code</span>
-    }),
-    columnHelper.accessor('packageName', {
-      header: () => <span>Package Name</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
+      header: () => <span>Inquiry/Booking Date</span>,
+      accessorFn: (data) =>
+        `${dateFormatter(data?.bookingDate)} ${dateFormatter(data?.dateOfInquiry)}`,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Inquiry Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="fa-regular fa-calendar text-secondary"></i>
+                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
+            <div className="mt-2">
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Booking Date
+                  </Tooltip>
+                }>
+                <div className="d-flex gap-2 align-items-center">
+                  <i className="text-secondary fa-solid fa-calendar"></i>
+                  <span>{dateFormatter(row.original.bookingDate)}</span>
+                </div>
+              </OverlayTrigger>
+            </div>
           </div>
-        </>
-      )
+        );
+      }
+      //   (
+      //   <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+      //     {p.getValue()}
+      //   </div>
+      // )
     }),
-    columnHelper.accessor('location', {
-      header: () => <span>Location</span>
-    }),
-    //
     columnHelper.accessor('journeyDate', {
       header: () => <span>Date of Travel</span>,
       accessorFn: (data) => dateFormatter(data?.journeyDate),
-      cell: (p) => <div className="text-break">{p.getValue()}</div>
+      cell: (p) => (
+        <div className="d-flex gap-2 align-items-center">
+          <i className="fa-solid text-warning fa-person-walking-luggage"></i>
+          <span>{p.getValue()}</span>
+        </div>
+      )
+    }),
+
+    columnHelper.accessor('packageCode', {
+      header: () => <span>Tour Code & Location</span>,
+      accessorFn: (row) => `${row?.packageCode} ${row?.location}`,
+      cell: ({ row }) => {
+        return (
+          <div className="d-flex align-items-center gap-1">
+            <span className="badge badge-dark light">
+              {row.original.packageCode}
+            </span>
+
+            <div className="class-for-description">
+              : {row.original.location}
+            </div>
+          </div>
+        );
+      }
+    }),
+    columnHelper.accessor('packageName', {
+      header: () => <span>Package Name</span>,
+      cell: (p) => {
+        return <TableCellLargeText cellValue={p.getValue()} />;
+      }
     }),
 
     columnHelper.accessor('customerTypes', {
@@ -570,82 +656,97 @@ const BookedPackageListComponent = () => {
     }),
     //
     columnHelper.accessor('packageSalesPrice', {
-      header: () => <span>Package Price</span>
+      header: () => <span>Package Price Details</span>,
+      cell: ({ row }) => {
+        return (
+          <>
+            <div className="d-flex justify-content-between mb-1">
+              <span>Total Amount :</span>
+              <span>&#2547; {row?.original?.packageSalesPrice}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-1">
+              <span>Paid :</span>{' '}
+              <span>&#2547; {row?.original?.totalPaid}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-0">
+              <span>Due:</span> <span>&#2547; {row?.original?.totalDue}</span>
+            </div>
+          </>
+        );
+      }
     }),
-    columnHelper.accessor('totalPaid', {
-      header: () => <span>Total Paid</span>
-    }),
-    columnHelper.accessor('totalDue', {
-      header: () => <span>Due Amount</span>
-    }),
+
     columnHelper.accessor('paymentStatus', {
-      header: () => <span>Payment Status</span>
+      header: () => <span className="d-block text-center ">Status</span>,
+      accessorFn: (row) =>
+        `${row?.paymentStatus} ${row?.bookingStatus} ${row?.refundStatus}`,
+      cell: ({ row }) => {
+        return (
+          <div className="d-flex gap-2">
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Booking Status
+                </Tooltip>
+              }>
+              <span
+                className={`badge   badge-${row?.original.bookingStatus === 'Pending' ? 'info ' : row?.original.bookingStatus === 'Confirmed' ? 'success text-black' : 'primary '}`}>
+                {row?.original.bookingStatus}
+              </span>
+            </OverlayTrigger>
+
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Payment Status
+                </Tooltip>
+              }>
+              <span
+                // className="badge badge-secondary"
+                className={`badge  badge-${row?.original.paymentStatus === 'Partial Payment' ? 'warning text-black' : row?.original.paymentStatus === 'Unpaid' ? 'danger' : 'success text-black'}`}>
+                {row?.original.paymentStatus}
+              </span>
+            </OverlayTrigger>
+
+            {row?.original.refundStatus === 'Refunded' && (
+              <OverlayTrigger
+                placement="top"
+                overlay={
+                  <Tooltip placement="top" className="in" id="tooltip-top">
+                    Refund Status
+                  </Tooltip>
+                }>
+                <span className="badge  badge-dark">
+                  {row?.original.refundStatus}
+                </span>
+              </OverlayTrigger>
+            )}
+          </div>
+        );
+      }
     }),
-    columnHelper.accessor('bookingStatus', {
-      header: () => <span>Booking Status</span>
-    }),
-    columnHelper.accessor('refundStatus', {
-      header: () => <span>Refund Status</span>
-    }),
+    // columnHelper.accessor('bookingStatus', {
+    //   header: () => <span>Booking Status</span>
+    // }),
+    // columnHelper.accessor('refundStatus', {
+    //   header: () => <span>Refund Status</span>
+    // }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
       cell: ({ row }) => tourPackageInquiryActionFn(row)
     })
   ];
 
+  useEffect(() => {
+    state && handleHajjUmrahMode(state.isHajj);
+  }, []);
+
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={`Booked Package Inquiry`}
-        motherMenu="Dashboard"
-        pageContent={`Booked Package Inquiry`}
-      />
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <div className="mb-2 ">
-                <div></div>
-                <input
-                  id="tour"
-                  className="mt-2"
-                  type="radio"
-                  name="isHajjOrUmrah"
-                  value={false}
-                  onChange={() => handleHajjUmrahMood(false)}
-                  checked={!hajjUmrahPackage}
-                  style={{
-                    height: '20px',
-                    width: '20px',
-                    ...(hajjUmrahPackage ? { cursor: 'pointer' } : null)
-                  }}
-                />
-                <label htmlFor="tour" className="ms-2 me-3">
-                  <span style={{ fontSize: '18px' }}>Tour Package</span>
-                </label>
+      <PageTitle activeMenu={`Booked Package List`} motherMenu="Dashboard" />
 
-                <input
-                  id="hajj"
-                  className="mt-2"
-                  type="radio"
-                  name="isHajjOrUmrah"
-                  value={true}
-                  onChange={() => handleHajjUmrahMood(true)}
-                  checked={hajjUmrahPackage}
-                  style={{
-                    height: '20px',
-                    width: '20px',
-                    ...(!hajjUmrahPackage ? { cursor: 'pointer' } : null)
-                  }}
-                />
-                <label htmlFor="hajj" className="ms-2 ">
-                  <span style={{ fontSize: '18px' }}>Hajj Package</span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
       <div className="d-flex justify-content-end mb-4">
         <Button
           variant="outline-secondary"
@@ -654,6 +755,15 @@ const BookedPackageListComponent = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
+
+      <Tabs
+        onSelect={(eventKey) => handleHajjUmrahMode(eventKey === 'hajj')}
+        activeKey={hajjUmrahPackage ? 'hajj' : 'tour'}
+        className="custom-tab border-0 ps-2">
+        <Tab title="Tour Package" eventKey="tour"></Tab>
+        <Tab title="Hajj Package" eventKey="hajj"></Tab>
+      </Tabs>
+
       <div>
         <CustomTable
           isLoading={bookedPackagesLoading}
@@ -710,6 +820,15 @@ const BookedPackageListComponent = () => {
           }}
         />
       )}
+
+      <CustomModal
+        title="Payment History"
+        showModal={showPaymentHistoryTableModal}
+        onClose={() => {
+          setShowPaymentHistoryTableModal(false);
+        }}>
+        <TableView bookingNumber={bookingNumber} />
+      </CustomModal>
     </Fragment>
   );
 };

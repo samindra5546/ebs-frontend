@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useWatch } from 'react-hook-form';
 import { useGetQuery } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
+import FormLabel from '../../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
   CustomAmountInput,
+  CustomConfirmationCheck,
   CustomInput,
   CustomSelect
 } from '../../../../shared/hook-form-components/index';
@@ -21,23 +22,18 @@ export const VisaServiceCreationStepOne = ({
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
+  const [inheritFromChanged, setInheritFromChanged] = useState(true);
+  const [countryId, setCountryId] = useState('');
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    getValues,
-    reset,
-    formState: { errors },
-    setValue
-  } = useHookForm({
+  const { handleSubmit, control, reset, setValue, clearErrors } = useHookForm({
     defaultValues: formData,
     schema: schema
   });
 
-  const setFormFunction = (item) => {
+  const setFormFunction = (item, updateVisaCountryId = true) => {
+    setCountryId(item?.visaCountryId);
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
@@ -51,7 +47,9 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaTypeId', item.visaTypeId);
     setValue('visaEntryTypeId', item.visaEntryTypeId);
     {
-      state && setValue('visaCountryId', item.visaCountryId);
+      updateVisaCountryId
+        ? setValue('visaCountryId', item.visaCountryId)
+        : setValue('visaCountryId', '');
     }
     setValue('isActive', item.isActive);
     setValue('applicationGuideline', item.applicationGuideline);
@@ -68,11 +66,7 @@ export const VisaServiceCreationStepOne = ({
 
   //api calls
   //visa service name
-  const {
-    data: inheritFromVisaNameList,
-    isLoading: inheritFromVisaNameListLoading,
-    refetch: inheritFromVisaNameRefetch
-  } = useGetQuery(
+  const { data: inheritFromVisaNameList } = useGetQuery(
     [`inherit-from-dropdown + ${debouncedSearchTerm}`],
     `countryWiseVisaService/countryWiseVisaService/dropDown`,
     {
@@ -90,73 +84,52 @@ export const VisaServiceCreationStepOne = ({
   );
 
   //visa service on change of inherit From
-  const {
-    data: visaServicedataOnInheritedFrom,
-    isLoading: visaServiceOnInheritedFromLoading,
-    refetch: visaServiceOnInheritedFromRefetch
-  } = useGetQuery(
+  useGetQuery(
     [`inherit-from + ${inheritedFromId}`],
     `countryWiseVisaService/${inheritedFromId}`,
     {
       onSuccess: (data) => {
-        setFormFunction(data);
+        setFormFunction(data, inheritFromChanged);
       },
       enabled: !!inheritedFromId
     }
   );
   //country name
-  const {
-    data: countryList,
-    isLoading: countryLoading,
-    refetch: countryRefetch
-  } = useGetQuery(
-    [`country-name`],
-    `countryWiseVisaService/visaCountry/dropDown`,
+  const { data: countryList } = useGetQuery(
+    [`country-name + ${countryId}`],
+    `/visaInquiries/active/countryNames/DropDown`,
     {
-      onSuccess: (data) => {}
-    }
-  );
-  //entry type
-  const {
-    data: entryTypeList,
-    isLoading: entryTypeLoading,
-    refetch: entryTypeRefetch
-  } = useGetQuery([`entry-type`], `countryWiseVisaService/entryType/dropDown`, {
-    onSuccess: (data) => {}
-  });
-  //visa type
-  const {
-    data: visaTypeList,
-    isLoading: visaTypeLoading,
-    refetch: visaTypeRefetch
-  } = useGetQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
-    onSuccess: (data) => {}
-  });
-  //visa mode
-  const {
-    data: visaModeList,
-    isLoading: visaModeLoading,
-    refetch: visaModeRefetch
-  } = useGetQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
-    onSuccess: (data) => {}
-  });
-  //sales channel
-  const {
-    data: salesChannelList,
-    isLoading: salesChannelLoading,
-    refetch: salesChannelRefetch
-  } = useGetQuery(
-    [`sales-channel`],
-    `countryWiseVisaService/salesChannel/dropDown`,
-    {
-      onSuccess: (data) => {}
+      onSuccess: (res) => {
+        if (!state) return;
+        inheritFromChanged &&
+          setValue(
+            'visaCountryId',
+            res?.find((i) => i.id == countryId)
+          );
+      }
     }
   );
 
-  const [isActive, totalChargePerPersonInWeb] = useWatch({
-    control,
-    name: ['isActive', 'totalChargePerPersonInWeb']
-  });
+  //entry type
+  const { data: entryTypeList } = useGetQuery(
+    ['entry-type'],
+    'countryWiseVisaService/entryType/dropDown'
+  );
+  //visa type
+  const { data: visaTypeList } = useGetQuery(
+    ['visa-type'],
+    'countryWiseVisaService/visaType/dropDown'
+  );
+  //visa mode
+  const { data: visaModeList } = useGetQuery(
+    ['visa-mode'],
+    'countryWiseVisaService/visaMode/dropDown'
+  );
+  //sales channel
+  const { data: salesChannelList } = useGetQuery(
+    ['sales-channel'],
+    'countryWiseVisaService/salesChannel/dropDown'
+  );
 
   const feeDefaults = {
     visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
@@ -164,6 +137,10 @@ export const VisaServiceCreationStepOne = ({
     totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
+
+  const handleContryChange = (e) => {
+    setValue('visaCountryId', e);
+  };
 
   useEffect(() => {
     const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
@@ -183,17 +160,20 @@ export const VisaServiceCreationStepOne = ({
   const onSubmit = (value) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
-      ...value
+      ...value,
+      visaCountryId: value?.visaCountryId?.id
     }));
     nextStep();
   };
 
-  const handleInheritFrom = (v, action, e) => {
+  const handleInheritFrom = (v) => {
     if (!v?.value) {
       reset();
     }
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
+    setInheritFromChanged(false);
+    clearErrors();
   };
 
   useEffect(() => {
@@ -209,15 +189,13 @@ export const VisaServiceCreationStepOne = ({
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6 mb-sm-3">
-                <CustomSelect
+                <CustomAdvanceSelect
                   isRequired
                   name="visaCountryId"
                   control={control}
                   label="Country name"
-                  options={countryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
-                  }))}
+                  onChange={handleContryChange}
+                  options={countryList}
                 />
               </div>
 
@@ -229,7 +207,7 @@ export const VisaServiceCreationStepOne = ({
                   label="Inherit From - Visa Service Name"
                   options={inheritFromVisaNameList}
                   onChange={handleInheritFrom}
-                  handleSearch={(value, action) => {
+                  handleSearch={(value) => {
                     setInheritFromText(value);
                   }}
                 />
@@ -346,34 +324,27 @@ export const VisaServiceCreationStepOne = ({
               </div>
               <div className="col-xl-6">
                 <div className="text-nowrap d-flex gap-2 align-items-center">
-                  <label
-                    role="button"
-                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
-                    htmlFor="isActive">
-                    Status
-                  </label>
-                  <div className="col-lg-6 form-check form-switch">
-                    <input
-                      defaultChecked={
-                        getValues('isActive') != undefined
-                          ? getValues('isActive')
-                          : true
-                      }
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      id="isActive"
-                      {...register('isActive')}
+                  <div className="col-lg-4">
+                    <FormLabel title="Status" />
+                  </div>
+                  <div className="col-lg-6 ">
+                    <CustomConfirmationCheck
+                      name="isActive"
+                      type="switch"
+                      control={control}
+                      hideLabel={true}
+                      isSwitchSingleItem={true}
+                      defaultValue={true}
+                      options={[
+                        { label: 'Active', value: true },
+                        { label: 'Inactive', value: false }
+                      ]}
+                      fieldName="visa service"
                     />
-                    <label htmlFor="isActive" className="form-check-label mx-2">
-                      {getValues('isActive') == true ? 'Active' : 'Inactive'}
-                    </label>
                   </div>
                 </div>
               </div>
             </div>
-
-            {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </div>
 
@@ -415,7 +386,13 @@ export const VisaServiceCreationStepOne = ({
                 label="Per Person price in Web :"
                 name="totalChargePerPersonInWeb"
                 defaultValue={0}
-                conditions={{ disabled: true, readOnly: true }}
+                conditions={{
+                  disabled: true,
+                  readOnly: true,
+                  formattedValueOptions: {
+                    method: 'NA'
+                  }
+                }}
                 isFormattedValue
                 isRequired
               />

@@ -444,8 +444,8 @@ export const RefundPolicySetup = () => {
 
         <div className="mt-2 mb-4">
           <CustomSubmit
-            loading={!formValues?.id ? rpCreateLoading : rpUpdateLoading}
-            updateMood={!!formValues?.id}
+            isLoading={!formValues?.id ? rpCreateLoading : rpUpdateLoading}
+            isUpdateMood={!!formValues?.id}
             onReset={() => reset(formValues)}
           />
         </div>

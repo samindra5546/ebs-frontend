@@ -12,18 +12,19 @@ import useSecurityUpdate from '../../hooks/useSecurityUpdate';
 
 //Menu create schema
 const menu_schema = yup
-  .object({
+  .object()
+  .shape({
     name: yup
       .string()
       .trim()
       .required('Menu name is required')
       .max(200, 'Menu name should be less than 200 characters'),
     menuOrder: yup.string().trim().required('Menu Order is required'),
-    action: yup
+    frontendRoute: yup
       .string()
       .trim()
-      .required('Menu Action Path is required')
-      .max(200, 'Menu action path should be less than 200 characters')
+      .required('Frontend Route is required')
+      .max(200, 'Frontend Route should be less than 200 characters')
   })
   .required();
 
@@ -33,8 +34,8 @@ const menuFields = [
     name: 'name'
   },
   {
-    title: 'Menu Action Path',
-    name: 'action'
+    title: 'Frontend Route',
+    name: 'frontendRoute'
   },
   {
     title: 'Menu Order',
@@ -72,6 +73,9 @@ const MenuActionModal = ({
     enabled: menuAction?.action === 'edit',
     onSuccess: (data) => {
       reset(data?.data);
+    },
+    onError: (response) => {
+      handleOnErrorValidationMessage(response);
     }
   });
 
@@ -203,7 +207,7 @@ const MenuActionModal = ({
                 <div className="form-group mb-3 row gap-2">
                   <div className="col-lg-7 ms-auto d-flex gap-1">
                     <button type="submit" className="btn btn-primary">
-                      {addMenuLoading ? 'Adding Menu...' : 'Add Menu'}
+                      {addMenuLoading ? 'Adding...' : 'Add Menu'}
                     </button>
                     <button
                       type="button"

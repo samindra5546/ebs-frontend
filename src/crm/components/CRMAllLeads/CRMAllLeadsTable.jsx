@@ -1,13 +1,20 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 
-const CRMAllLeadsTable = ({ data, dataLoading }) => {
+const CRMAllLeadsTable = ({ data, dataLoading, page, size }) => {
   const navigate = useNavigate();
   //table columns define
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'firstName',
       headerName: <>First Name</>
@@ -42,7 +49,7 @@ const CRMAllLeadsTable = ({ data, dataLoading }) => {
       headerName: <>Other Details</>
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (

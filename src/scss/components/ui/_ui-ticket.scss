@@ -2,14 +2,15 @@
   thead {
     tr {
       th {
-        padding: 5px !important;
+        padding: .3125rem !important;
       }
     }
   }
+
   tbody {
     tr {
       td {
-        padding: 5px !important;
+        padding: .3125rem !important;
       }
     }
   }
@@ -22,8 +23,8 @@
     thead {
       th {
         background-color: #efefef !important;
-        color: #703e97 !important;
-        font-size: 14px !important;
+        color: var(--accent) !important;
+        font-size: .875rem !important;
         font-weight: 600;
       }
 
@@ -45,15 +46,15 @@
 
     td,
     th {
-      padding: 5px !important;
+      padding: .3125rem !important;
     }
   }
 }
 
 .passenger-info-header {
   p {
-    color: #703e97;
-    font-size: 16px;
+    color: var(--accent);
+    font-size: 1rem;
     font-weight: bold;
   }
 }
@@ -62,73 +63,116 @@
   .p {
     margin: 0 !important;
     padding: 0;
+
     span {
-      color: #703e97;
+      color: var(--accent);
     }
   }
+
   .title {
     background-color: #efefef;
     font-weight: bold;
-    color: #703e97;
+    color: var(--accent);
+
     th {
-      padding: 5px !important;
+      padding: .3125rem !important;
     }
   }
+
   .data {
-    border-bottom: 1px solid#000;
+    border-bottom: .0625rem solid#000;
+
     td {
-      padding: 5px !important;
+      padding: .3125rem !important;
     }
+
     tr {
-      padding: 5px !important;
+      padding: .3125rem !important;
+    }
+
+    &:last-child {
+      border-bottom: none;
+
+      td,
+      tr {
+        padding: 0
+      }
     }
   }
+
   tbody {
     tr {
       td {
-        padding: 5px !important;
+        padding: .3125rem !important;
       }
+    }
+  }
+}
+
+.flight-details-table {
+  table-layout: fixed;
+
+  th,
+  td {
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    white-space: normal !important;
+  }
+
+  th {
+
+    &:first-child,
+    &:nth-child(2) {
+      width: 28%;
+    }
+
+    &:nth-child(3),
+    &:nth-child(4) {
+      width: 12%;
     }
   }
 }
 
 .custom-button {
   button {
-    background-color: #703e97;
-    border-radius: 30px;
-    height: 35px !important;
+    background-color: var(--accent);
+    border-radius: 1.875rem;
+    height: 2.1875rem !important;
     color: #fff !important;
-    padding: 0 30px;
+    padding: 0 1.875rem;
   }
 }
+
 .custom-tab {
   .nav-link.active {
-    background-color: #703e97 !important;
+    background-color: var(--accent) !important;
     color: #fff;
   }
 }
+
 .cusotom-icon {
-  color: #9568ff;
-  font-size: 25px;
+  color: var(--primary);
+  font-size: 1.5625rem;
 }
 
 .table-input {
-  border-radius: 4px !important;
-  height: 30px !important;
-  padding: 0 5px !important;
+  border-radius: .25rem !important;
+  height: 1.875rem !important;
+  padding: 0 .3125rem !important;
 }
 
 .passenger-info-edit {
   table {
+
     th,
     td {
-      padding: 5px;
+      padding: .3125rem;
     }
 
     .form-control {
-      height: 40px !important;
-      font-size: 15px !important;
-      border-radius: 5px !important;
+      height: 2.5rem !important;
+      font-size: .9375rem !important;
+      border-radius: .3125rem !important;
     }
   }
 
@@ -146,14 +190,14 @@
   }
 
   .nav-item {
-    > a {
-      font-size: 14px;
+    >a {
+      font-size: .875rem;
       display: flex;
       align-items: center;
 
-      > i {
-        font-size: 12px;
-        margin-right: 10px;
+      >i {
+        font-size: .75rem;
+        margin-right: .625rem;
       }
     }
   }

@@ -6,8 +6,6 @@ export const cancelConfirmation = () => {
     text: "You won't be able to revert this!",
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, cancel it!',
     input: 'text',
     inputPlaceholder: 'Please enter remarks',

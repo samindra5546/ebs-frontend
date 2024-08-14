@@ -1,19 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useValidatedForm from '../../../../common/hooks/useValidatedForm';
+import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import useCrmCreate from '../../../hooks/useCrmCreate';
 import useCrmDelete from '../../../hooks/useCrmDelete';
 import useCrmUpdate from '../../../hooks/useCrmUpdate';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import useValidatedForm from '../../../../common/hooks/useValidatedForm';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMSupportType = () => {
   const [supportTypeIdForUpdate, setSupportTypeIdForUpdate] = useState(null);
@@ -21,8 +22,9 @@ const CRMSupportType = () => {
 
   //#region Support Type Forms
   const supportTypeSchema = yup
-    .object({
-      name: yup.string().required('Support Type name is required')
+    .object()
+    .shape({
+      name: yup.string().trim().required('Support Type name is required')
     })
     .required();
 
@@ -69,6 +71,10 @@ const CRMSupportType = () => {
       enabled: !!supportTypeIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupportTypeIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

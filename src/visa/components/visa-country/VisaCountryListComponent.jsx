@@ -1,12 +1,13 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  EditAction,
-  DeleteAction
-} from '../../../shared/components/table/CustomTableActions';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import {
+  CreateOrBackToList,
+  DeleteAction,
+  EditAction
+} from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 export const VisaCountryListComponent = () => {
@@ -84,7 +85,6 @@ export const VisaCountryListComponent = () => {
 
   const { columnData } = useTableColumn({ columnsData });
 
-
   return (
     <Fragment>
       <PageTitle
@@ -95,13 +95,7 @@ export const VisaCountryListComponent = () => {
         }
       />
 
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/visa-country-list/create')}>
-          {'Create'}
-        </button>
-      </div>
+      <CreateOrBackToList path={'/visa-country-list/create'} />
 
       <CustomTable
         isLoading={isLoading}

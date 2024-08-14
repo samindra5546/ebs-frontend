@@ -10,11 +10,12 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useInsuranceCreate from '../hooks/useInsuranceCreate';
 import useInsuranceDelete from '../hooks/useInsuranceDelete';
@@ -28,7 +29,8 @@ const InsuranceSupplier = () => {
 
   //#region Insurance Supplier Forms
   const supplierSchema = yup
-    .object({
+    .object()
+    .shape({
       commonSupplierId: yup
         .number('Common Supplier is required')
         .required('Common Supplier is required')
@@ -139,6 +141,10 @@ const InsuranceSupplier = () => {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupplierIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -333,4 +339,3 @@ const InsuranceSupplier = () => {
 };
 
 export default InsuranceSupplier;
-

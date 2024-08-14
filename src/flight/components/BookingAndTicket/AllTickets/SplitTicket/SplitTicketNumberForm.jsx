@@ -10,7 +10,8 @@ const SplitTicketNumberForm = ({
 }) => {
   //split size  schema
   const splitTicketNumberFormSchema = yup
-    .object({
+    .object()
+    .shape({
       splitSize: yup
         .number()
         .typeError('Please enter a valid number')
@@ -24,7 +25,7 @@ const SplitTicketNumberForm = ({
     handleSubmit,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(splitTicketNumberFormSchema)
   });
 

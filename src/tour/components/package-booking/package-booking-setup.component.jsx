@@ -1,61 +1,68 @@
 import React, { useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
-import TourPageTitle from '../common/TourPageTitle';
 import { BookingFormBody } from './booking-form-body.component';
 import { BookingFormHead } from './booking-form-head.component';
 import { BookingPayment } from './booking-payment.component';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
-  
 
-  return (
-    <BookingForm
-      key={key}
-      inquiryId={inquiryId}
-      bookingId={bookingId}
-  
-    />
-  );
+  return <BookingForm key={key} inquiryId={inquiryId} bookingId={bookingId} />;
 };
 
 const BookingForm = ({ inquiryId, bookingId }) => {
-  const [activeTab, setActiveTab] = useState('setup');
-  const [fetchedFormData, setFetchedFormData] = useState({});
+  const [fetchedFormData, setFetchedFormData] = useState();
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
 
+
   return (
     <div>
-      <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
+      <PageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <BookingFormHead
         inquiryId={inquiryId}
         bookingId={bookingId}
-        selectedPackage={selectedPackage}
         setSelectedPackage={setSelectedPackage}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
         setFetchedFormData={setFetchedFormData}
         setSelectedBooking={setSelectedBooking}
       />
 
-      {activeTab === 'setup' ? (
-        <BookingFormBody
-          inquiryId={inquiryId}
-          bookingId={bookingId}
-          setSelectedPackage={setSelectedPackage}
-          fetchedFormData={fetchedFormData}
-    
-        />
+      {inquiryId || bookingId ? (
+        <div>
+          <Tabs defaultActiveKey="setup" className="custom-tab border-0 ps-2">
+            <Tab title="Booking" eventKey="setup">
+              <BookingFormBody
+                inquiryId={inquiryId}
+                bookingId={bookingId}
+                setSelectedPackage={setSelectedPackage}
+                fetchedFormData={fetchedFormData}
+              />
+            </Tab>
+
+            <Tab
+              title="Payment Registry & History"
+              eventKey="payment"
+              disabled={!bookingId || !selectedPackage?.id}
+              mountOnEnter>
+              <BookingPayment
+                bookingInfo={selectedBooking}
+                selectedPackage={selectedPackage}
+              />
+            </Tab>
+          </Tabs>
+        </div>
       ) : (
-        <BookingPayment
-          bookingInfo={selectedBooking}
-          selectedPackage={selectedPackage}
-        />
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Inquiry ID or Booking ID</strong> to create new booking or update existing one
+          </p>
+        </div>
       )}
     </div>
   );

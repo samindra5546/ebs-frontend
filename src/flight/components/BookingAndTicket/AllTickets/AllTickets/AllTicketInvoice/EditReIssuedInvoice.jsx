@@ -9,7 +9,8 @@ import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const reissueInvoiceSchema = yup
-  .object({
+  .object()
+  .shape({
     adjustmentPrice: yup
       .number()
       .transform((p, o) => (o === '' ? 0 : p))
@@ -50,7 +51,7 @@ const EditReIssuedInvoice = ({
     setValue,
     formState: { errors }
   } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(reissueInvoiceSchema)
   });
 

@@ -13,24 +13,31 @@ const OrderForTicketIssue = ({
   const totalSavingAmount =
     totalDiscountOfferAmount + orderDetailsInfo?.totalSpecialCouponAmount || 0;
 
+  const travellerCount = orderDetailsInfo?.orderDetails?.reduce(
+    (acc, item) => acc + item?.count || 0,
+    0
+  );
+
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
       <Table>
         <thead>
           <tr>
-            <th className="fw-bold">Product/ Services</th>
+            <th className="fw-semibold">Product/ Services</th>
             <th></th>
-            <th className="fw-bold">Order Summery</th>
-            <th className="text-end pe-5 fw-bold">Amount (BDT)</th>
+            <th className="fw-semibold">Order Summery</th>
+            <th className="text-end pe-5 fw-semibold">Amount (BDT)</th>
           </tr>
         </thead>
         <tbody>
           {orderDetailsInfo?.orderDetails?.map((item, index) => (
             <tr key={item?.passengerType}>
-              <td>{index === 0 && <p className="fw-bold">1. Flight(s)</p>}</td>
+              <td>
+                {index === 0 && <p className="font-w600">1. Flight(s)</p>}
+              </td>
               <td></td>
               <td className="">
-                <h6 className="fw-bold m-0">
+                <h6 className="font-w600 m-0">
                   {item?.passengerType} x {item?.count} Traveler
                 </h6>
                 <p>
@@ -108,24 +115,21 @@ const OrderForTicketIssue = ({
 
           <tr>
             <td>
-              <p className="fw-bold">Form of Payment</p>
+              <p className="font-w600">Form of Payment</p>
             </td>
             <td className={isPaid ? 'paid-invoice-icon' : ''}>{paymentMode}</td>
             <td className="pe-0">
-              <p className="fw-bold colored-cell ps-1">
-                You pay (for{' '}
-                {orderDetailsInfo?.orderDetails?.reduce(
-                  (acc, item) => acc + item?.count || 0,
-                  0
-                )}{' '}
-                traveller)
+              <p className="font-w600 colored-cell ps-1">
+                You pay (for {travellerCount}{' '}
+                {travellerCount > 1 ? 'travelers' : 'traveller'})
               </p>
               {!!totalSavingAmount && (
                 <p className="text-success ps-1">You Save</p>
               )}
             </td>
+
             <td className="text-end ps-0 pe-4">
-              <p className="fw-bold colored-cell pe-4">
+              <p className="font-w600 colored-cell pe-4">
                 {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
               </p>
               {!!totalSavingAmount && (
@@ -140,5 +144,4 @@ const OrderForTicketIssue = ({
     </div>
   );
 };
-
 export default OrderForTicketIssue;

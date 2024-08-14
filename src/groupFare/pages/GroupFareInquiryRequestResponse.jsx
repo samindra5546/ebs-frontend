@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -12,7 +13,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -36,7 +37,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
   const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
   const [bookingCodeQuery, setBookingCodeQuery] = useState('');
-  const [responseForUpdate, setResponseForUpdate] = useState(null);
+  const [inquiryResponseId, setInquiryResponseId] = useState(null);
 
   const handleBookingCodeChange = (code = '') => {
     setBookingCodeQuery(code);
@@ -45,9 +46,11 @@ const GroupFareInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       originAirportCode: yup
         .string()
+        .trim()
         .required('From airport is required')
         .test(
           'notSame',
@@ -58,6 +61,7 @@ const GroupFareInquiryRequestResponse = () => {
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('To airport is required')
         .test(
           'notSame',
@@ -89,7 +93,8 @@ const GroupFareInquiryRequestResponse = () => {
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Inquiry Status is required')
             .required('Inquiry Status is required')
@@ -106,6 +111,23 @@ const GroupFareInquiryRequestResponse = () => {
               value[0] !== INQUIRY_DECLINED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
+                    .test(
+                      'journeyDate',
+                      'Next reminder date cannot exceed Journey Date',
+                      function (val) {
+                        const nextDate = new Date(
+                          val.getTime() + val.getTimezoneOffset() * 60000
+                        );
+                        const journeyDate = moment(journeyFormDate)
+                          .subtract(1, 'days')
+                          .endOf('day')
+                          .toDate();
+
+                        return (
+                          !journeyDate || moment(nextDate).isBefore(journeyDate)
+                        );
+                      }
+                    )
                     .min(
                       getCurrentUTCMinDate(),
                       'Must be greater than current date time'
@@ -120,7 +142,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { control, handleSubmit, setValue, reset, watch, clearErrors } =
     useForm({
       resolver: yupResolver(inquiryResponseSchema),
-      mode: 'all',
+      mode: 'onChange',
       defaultValues: { inquiryResponseDto: { id: 0 } }
     });
 
@@ -154,6 +176,21 @@ const GroupFareInquiryRequestResponse = () => {
         '/api/CommonDropdown/DropdownForCabinClasses'
       );
       return data;
+    }
+  );
+
+  //get by booking id inquiry history list
+  const { data: { data: inquiryResponse } = {} } = useQuery(
+    [
+      `/api/Inquiry/GetResponseById?id=${inquiryResponseId}&bookingId=${bookingIdQuery}`
+    ],
+
+    {
+      enabled: !!inquiryResponseId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setInquiryResponseFormValues(data);
+      }
     }
   );
 
@@ -263,7 +300,7 @@ const GroupFareInquiryRequestResponse = () => {
       inputProps: {
         min: new Date(),
         max: journeyFormDate
-          ? new Date(journeyFormDate).setHours(23, 59, 59)
+          ? moment(journeyFormDate).subtract(1, 'days').endOf('day').toDate()
           : null,
         readOnly:
           watch('inquiryResponseDto.inquiryStatus') ===
@@ -307,14 +344,15 @@ const GroupFareInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
+    clearErrors();
     setValue('inquiryResponseDto.id', data?.id);
-    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
     setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
 
     window.scrollTo({
       behavior: 'smooth',
-      top: 600
+      top: 360
     });
   };
   //#endregion
@@ -371,7 +409,7 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'Status'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
@@ -382,14 +420,13 @@ const GroupFareInquiryRequestResponse = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
               disabled={
-                row?.id === responseForUpdate?.id ||
+                row?.id === inquiryResponseId ||
                 inquiryRequestDetails?.inquiryStatus ===
                   INQUIRY_CLOSED_STATUS ||
                 inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
               }
               onClick={() => {
-                setResponseForUpdate(row);
-                setInquiryResponseFormValues(row);
+                setInquiryResponseId(row?.id);
                 clearErrors();
               }}>
               <i className="fas fa-edit"></i>
@@ -413,7 +450,7 @@ const GroupFareInquiryRequestResponse = () => {
 
   const handleFormReset = () => {
     reset();
-    setResponseForUpdate(null);
+    setInquiryResponseId(null);
     setFormValues(inquiryRequestDetails);
   };
 
@@ -499,9 +536,9 @@ const GroupFareInquiryRequestResponse = () => {
                         saveText="Save Response"
                         onFormReset={handleFormReset}
                         onUpdateReset={() =>
-                          setInquiryResponseFormValues(responseForUpdate)
+                          setInquiryResponseFormValues(inquiryResponse)
                         }
-                        isUpdating={responseForUpdate?.id}
+                        isUpdating={inquiryResponseId}
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===
@@ -550,4 +587,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-

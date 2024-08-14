@@ -55,29 +55,20 @@ const ImageInputController = ({
                     className={`dropzone__selector ${
                       fieldValue ? 'dropzone__selector__hidden' : ''
                     }`}>
-                    <p className="text-primary dropzone__selector__instruction">
-                      Drag and drop image here...
-                    </p>
+                    <div className="dropzone__selector__content">
+                      <button
+                        type="button"
+                        onClick={open}
+                        className="btn btn-primary dropzone__selector__content__btn">
+                        Drag and drop or <br /> Click to select an image here..
+                      </button>
 
-                    {!!recommendation && (
-                      <div className="dropzone__selector__recommendation">
-                        <p
-                          className="text-primary "
-                          style={{
-                            fontSize: '11px',
-                            fontStyle: 'italic'
-                          }}>
-                          {recommendation}
+                      {!!recommendation && (
+                        <p className="dropzone__selector__content__recommendation">
+                          <small>{recommendation}</small>
                         </p>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={open}
-                      className="btn btn-primary my-2 dropzone__selector__btn">
-                      Choose image
-                    </button>
+                      )}
+                    </div>
                   </label>
                 )}
 

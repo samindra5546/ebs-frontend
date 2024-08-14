@@ -1,3 +1,4 @@
+import { lazy } from '@loadable/component';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
 import React, { useMemo, useRef, useState } from 'react';
@@ -6,11 +7,13 @@ import Swal from 'sweetalert2';
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
-import TicketIssueInvoiceTemplate from '../../Shared/InvoiceTemplates/TicketIssueInvoiceTemplate';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import SendETicketEmail from './Popups/SendETicketEmail';
 
+const TicketIssueInvoiceTemplate = lazy(
+  () => import('../../Shared/InvoiceTemplates/TicketIssueInvoiceTemplate')
+);
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
 
@@ -18,7 +21,6 @@ const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const InvoiceRegistryActions = ({
   ticketData = {},
-  ticketDataLoading = false,
   refetchTicketReportInfo = () => {}
 }) => {
   const navigate = useNavigate();
@@ -80,8 +82,6 @@ const InvoiceRegistryActions = ({
       title: 'Are you sure?',
       text: 'Are you sure you want to approve this ticket? Once approved, you can only refund or re-issue it later.',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Approve'
     });
 
@@ -119,8 +119,6 @@ const InvoiceRegistryActions = ({
       },
       text: 'Are you sure you want to escalate this ticket? Escalating a ticket means it will be sent to a higher level of support for further assistance.',
       showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
       confirmButtonText: 'Escalate'
     });
 
@@ -146,12 +144,16 @@ const InvoiceRegistryActions = ({
     {
       title: 'DOWNLOAD',
       action: () => setETicketDownloadPreview(true),
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      enabled:
+        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        ticketData?.bookingId
     },
     {
       title: 'MAIL',
       action: () => setETicketEmailPreview(true),
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      enabled:
+        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        ticketData?.bookingId
     },
     {
       title: 'APPROVE',
@@ -188,59 +190,57 @@ const InvoiceRegistryActions = ({
 
   return (
     <div>
-      {!ticketDataLoading && ticketData?.bookingId && (
-        <div>
-          {!!activatedTicketActionButtons?.length && (
-            <div className="card py-3">
-              <div className=" d-flex justify-content-evenly gap-2 custom-button">
-                {activatedTicketActionButtons?.map(
-                  ({ title = '', action = console.log }, idx) => {
-                    return (
-                      <button key={idx} className="btn" onClick={action}>
-                        {title} E-TICKET
-                      </button>
-                    );
-                  }
-                )}
-              </div>
-
-              <div className="d-none">{ticketInvoice}</div>
+      <div>
+        {!!activatedTicketActionButtons?.length && (
+          <div className="card py-3">
+            <div className=" d-flex justify-content-evenly gap-2 custom-button">
+              {activatedTicketActionButtons?.map(
+                ({ title = '', action = console.log }, idx) => {
+                  return (
+                    <button key={idx} className="btn" onClick={action}>
+                      {title} E-TICKET
+                    </button>
+                  );
+                }
+              )}
             </div>
-          )}
 
-          {/* Edit Confirm Modal */}
-          {!!eTicketEditModal && (
-            <EditETicket
-              open={!!eTicketEditModal}
-              handleClose={() => setETicketEditModal(false)}
-              bookingId={bookingId}
-            />
-          )}
+            <div className="d-none">{ticketInvoice}</div>
+          </div>
+        )}
 
-          {/* Download Confirm Modal */}
-          {!!eTicketDownloadPreview && (
-            <DownloadETicket
-              open={!!eTicketDownloadPreview}
-              handleClose={() => setETicketDownloadPreview(false)}
-              bookingId={bookingId}
-              ticketInvoice={ticketInvoice}
-              printRef={printRef}
-            />
-          )}
+        {/* Edit Confirm Modal */}
+        {!!eTicketEditModal && (
+          <EditETicket
+            open={!!eTicketEditModal}
+            handleClose={() => setETicketEditModal(false)}
+            bookingId={bookingId}
+          />
+        )}
 
-          {/* Email Confirm Modal */}
-          {!!eTicketEmailPreview && (
-            <SendETicketEmail
-              open={!!eTicketEmailPreview}
-              handleClose={() => setETicketEmailPreview(false)}
-              emailEticketMutationAsync={emailEticketMutationAsync}
-              bookingId={bookingId}
-              ticketInvoice={ticketInvoice}
-              printRef={printRef}
-            />
-          )}
-        </div>
-      )}
+        {/* Download Confirm Modal */}
+        {!!eTicketDownloadPreview && (
+          <DownloadETicket
+            open={!!eTicketDownloadPreview}
+            handleClose={() => setETicketDownloadPreview(false)}
+            bookingId={bookingId}
+            ticketInvoice={ticketInvoice}
+            printRef={printRef}
+          />
+        )}
+
+        {/* Email Confirm Modal */}
+        {!!eTicketEmailPreview && (
+          <SendETicketEmail
+            open={!!eTicketEmailPreview}
+            handleClose={() => setETicketEmailPreview(false)}
+            emailEticketMutationAsync={emailEticketMutationAsync}
+            bookingId={bookingId}
+            ticketInvoice={ticketInvoice}
+            printRef={printRef}
+          />
+        )}
+      </div>
     </div>
   );
 };

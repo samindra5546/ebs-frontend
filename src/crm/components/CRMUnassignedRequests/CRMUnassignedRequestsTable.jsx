@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -10,11 +10,24 @@ import {
   assignToMeConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
 
-const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
+const CRMUnassignedRequestsTable = ({
+  data,
+  dataLoading,
+  refetch,
+  page,
+  size
+}) => {
   const [supportId, setSupportId] = useState('');
 
   // Table Columns
   const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
     {
       field: 'supportCode',
       headerName: <>Support ID</>
@@ -97,7 +110,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
     },
 
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (

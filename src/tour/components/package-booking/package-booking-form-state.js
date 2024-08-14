@@ -1,6 +1,11 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import { configs } from '../../tour-configs/config';
+import {
+  isNumber,
+  maxTwoDigitsAfterDecimal
+} from '../../tour-utils/helperUtils';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
@@ -23,10 +28,10 @@ export const packageBookingFormDefaultValues = {
   journeyDate: null,
   isHajjUmrah: false,
   tourDescription: '',
-  paymentInstruction: null,
-  remarks: null,
-  refundPolicyId: null,
-  childPolicies: [],
+  paymentInstruction: '',
+  remarks: '',
+  refundPolicyId: '',
+  childPolicies: '',
   otherPolicy: null,
   packageCostPrice: null,
   packagePriceAfterDefaultMarkup: null,
@@ -49,6 +54,44 @@ export const packageBookingFormDefaultValues = {
 };
 
 export function getPackageBookingFormSchema() {
+  // const maxNumberOfDigitsRegex = /^\d{0,18}(\.\d{1,2})?$/; // Max 18 digits before the decimal and max 2 digits after the decimal
+  // const maxNumberOfDigitsRegex = new RegExp(
+  //   '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d{1,2})?$'
+  // );
+  const maxGlobalNumberOfDigitsRegex = new RegExp(
+    '^\\d{0,' + configs.MAX_INPUT_DIGIT.toString().length + '}(\\.\\d*)?$'
+  );
+  // const maxGlobalNumberOfDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 10000000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxGlobalNumberOfDigitsRegex.test(value)
+  // };
+
+  const maxFiveDigitsRegex = /^\d{0,5}(\.\d*)?$/;
+  // const maxFiveDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 100000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxFiveDigitsRegex.test(value)
+  // };
+
+  const maxThreeDigitsRegex = /^\d{0,3}(\.\d*)?$/;
+  // const maxThreeDigitsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must be less than 1000',
+  //   test: (value) =>
+  //     value === undefined ? true : maxThreeDigitsRegex.test(value)
+  // };
+
+  const maxTwoDecimalPointsRegex = new RegExp('^(\\d*)?(\\.\\d{1,2})?$');
+  // const maxTwoDecimalPointsTest = {
+  //   name: 'Max global digits test',
+  //   message: 'Must not exceed two fraction digits',
+  //   test: (value) =>
+  //     value === undefined ? true : maxTwoDecimalPointsRegex.test(value)
+  // };
+
   const travelerSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
@@ -58,7 +101,7 @@ export function getPackageBookingFormSchema() {
         .notRequired(),
       emailAddress: yup
         .string()
-        .email('Email is not properly formatted')
+        .email('Not a valid Email Address')
         .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
@@ -80,21 +123,36 @@ export function getPackageBookingFormSchema() {
       invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid date')
         .when(['journeyDate'], {
           is: (journeyDate) => journeyDate,
           then: (schema) =>
-            schema.max(
-              yup.ref('journeyDate'),
-              'Booking date can not exceed journey date'
-            ),
+            schema.test({
+              name: 'booking-date-less-equal-to-journey-date',
+              test: (value, context) => {
+                const bookingDate = value;
+                const journeyDate = context.parent.journeyDate;
+
+                if (bookingDate && journeyDate) {
+                  // test
+                  return (
+                    dateFormatter(bookingDate) <= dateFormatter(journeyDate)
+                  );
+                } else {
+                  // don't test and just let it pass
+                  return true;
+                }
+              },
+              message: 'Booking date must not exceed journey date'
+            }),
           otherwise: (schema) => schema
         })
-        .transform((val, orig) => (orig == '' ? undefined : val))
-        .typeError('Invalid date')
         .required('Booking date is required'),
       mobileNumber: yup
         .string()
         .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .max(15, 'Maximum 15 characters')
         .required('Mobile number is required'),
       bookingEmail: yup
         .string()
@@ -161,25 +219,64 @@ export function getPackageBookingFormSchema() {
       journeyDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
-        .min(today, 'Journey date can not be any previous date')
         .typeError('Invalid date')
+        .test((value, context) =>
+          context.options.context?.bookingNumber
+            ? true
+            : value < today
+              ? context.createError({
+                  message: 'Journey date can not be any previous date'
+                })
+              : true
+        )
+        // .min(today, 'Journey date can not be any previous date')
+        .when(['bookingDate'], {
+          is: (bookingDate) => bookingDate,
+          then: (schema) =>
+            schema.test({
+              name: 'journey-date-greater-equal-to-booking-date',
+              test: (value, context) => {
+                const journeyDate = value;
+                const bookingDate = context.parent.bookingDate;
+
+                if (journeyDate && bookingDate) {
+                  // test
+                  return (
+                    dateFormatter(journeyDate) >= dateFormatter(bookingDate)
+                  );
+                } else {
+                  // don't test and just let it pass
+                  return true;
+                }
+              },
+              message: 'Journey date must not be less than booking date'
+            }),
+          otherwise: (schema) => schema
+        })
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
-      tourDescription: yup.string().required('Tour description is required'),
+      tourDescription: yup.string().required('Tour Highlights is required'),
       paymentInstruction: yup.string().notRequired(),
       remarks: yup.string().notRequired(),
 
       // booking policy
-      refundPolicyId: yup.number().notRequired(),
-      childPolicies: yup
-        .array()
-        .of(
-          yup.object().shape({
-            label: yup.string().notRequired(),
-            value: yup.number().notRequired()
-          })
-        )
+      refundPolicyId: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
+      childPolicies: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .notRequired(),
+      // childPolicies: yup
+      //   .array()
+      //   .of(
+      //     yup.object().shape({
+      //       label: yup.string().notRequired(),
+      //       value: yup.number().notRequired()
+      //     })
+      //   )
+      //   .notRequired(),
       otherPolicy: yup.string().notRequired(),
 
       // travelers information
@@ -195,6 +292,21 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
+        .min(0, 'Minimum is 0')
+        // .test(maxGlobalNumberOfDigitsTest)
+        // .test(maxTwoDecimalPointsTest)
+        .test({
+          name: 'Max global digits test',
+          message: 'Must be less than 10000000',
+          test: (value) =>
+            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+        })
+        .test({
+          name: 'Max global digits test',
+          message: 'Must not exceed two fraction digits',
+          test: (value) =>
+            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+        })
         .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
@@ -204,9 +316,40 @@ export function getPackageBookingFormSchema() {
       currentMarkupType: yup.number().notRequired(),
       currentMarkup: yup
         .number()
-        .min(0.1, 'Minimum 0')
+        .min(0, 'Minimum 0')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
+        .when(['currentMarkupType'], {
+          is: (currentMarkupType) => currentMarkupType === 1,
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              }),
+          otherwise: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 1000',
+                test: (value) =>
+                  isNumber(value) ? maxThreeDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              })
+        })
         .notRequired(),
       totalPackageSalesPrice: yup
         .number()
@@ -220,8 +363,26 @@ export function getPackageBookingFormSchema() {
         .when(['discountType'], {
           is: (discountType) => discountType === 1,
           then: (schema) =>
-            schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
-          otherwise: (schema) => schema.max(100, 'Maximum 100')
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              }),
+          otherwise: (schema) =>
+            schema.max(100, 'Maximum 100').test({
+              name: 'Max global digits test',
+              message: 'Must not exceed two fraction digits',
+              test: (value) =>
+                isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+            })
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
@@ -229,7 +390,8 @@ export function getPackageBookingFormSchema() {
     },
     [
       ['activityDuration', 'noOfNights'],
-      ['activityDuration', 'noOfDays']
+      ['activityDuration', 'noOfDays'],
+      ['bookingDate', 'journeyDate']
     ]
   );
 }
@@ -321,8 +483,8 @@ export function setTourPackageFormSection(
   setValue('noOfDays', data?.noOfDays);
 
   setValue('tourDescription', data?.tourDescription || '');
-  setValue('paymentInstruction', data?.paymentInstruction || null);
-  setValue('remarks', data?.remarks || null);
+  setValue('paymentInstruction', data?.paymentInstruction || '');
+  setValue('remarks', data?.remarks || '');
 
   const fieldsToReValidate = [
     'tourCode',
@@ -388,17 +550,48 @@ export function setPackageBookingForm(
   // booking policy
   setValue('otherPolicy', data?.otherPolicy);
   setValue('refundPolicyId', data?.refundPolicyId);
-  const childPoliciesDropdownData = data?.childPolicies?.map((policy) => ({
-    label: policy?.policyTitle,
-    value: policy?.id
-  }));
-  setValue('childPolicies', childPoliciesDropdownData);
+  setValue('childPolicies', data?.childPolicies);
 
   // payment section
-  setValue('packageSalesPriceWeb', data?.packageSalesPriceWeb);
-  setValue('packageCostPrice', data?.packageTotalCostPrice);
-  setValue('currentMarkup', data?.currentMarkup);
-  setValue('totalPackageSalesPrice', data?.packageSalesPrice);
-  setValue('discount', data?.discount);
-}
+  setValue(
+    'perPersonCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
+  );
+  setValue(
+    'packageSalesPriceWeb',
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
+  );
+  setValue(
+    'packageCostPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.packageTotalCostPrice })
+  );
+  setValue(
+    'currentMarkup',
+    maxTwoDigitsAfterDecimal({ number: data?.currentMarkup })
+  );
+  setValue(
+    'totalPackageSalesPrice',
+    maxTwoDigitsAfterDecimal({ number: data?.packageSalesPrice })
+  );
+  setValue('discount', maxTwoDigitsAfterDecimal({ number: data?.discount }));
+  setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 
+  setValue('discountType', data?.isDiscountInPercentage ? 2 : 1);
+  if (data?.bookingNumber !== null) {
+    setValue(
+      'currentMarkupType',
+      data?.isCurrentMarkUpBookingInPercentage === true ||
+        data?.isCurrentMarkUpBookingInPercentage === null
+        ? 2
+        : 1
+    );
+  } else if (data?.bookingNumber === null) {
+    setValue(
+      'currentMarkupType',
+      data?.isPackageCurrentMarkUpInPercentage === true ||
+        data?.isPackageCurrentMarkUpInPercentage === null
+        ? 2
+        : 1
+    );
+  }
+}

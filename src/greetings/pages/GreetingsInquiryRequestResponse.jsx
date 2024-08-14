@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -12,7 +13,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -34,7 +35,7 @@ const GreetingsInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
   const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
   const [bookingCodeQuery, setBookingCodeQuery] = useState('');
-  const [responseForUpdate, setResponseForUpdate] = useState(null);
+  const [inquiryResponseId, setInquiryResponseId] = useState(null);
 
   const handleBookingCodeChange = (code = '') => {
     setBookingCodeQuery(code);
@@ -43,9 +44,11 @@ const GreetingsInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       inquiryRegistration: yup
-        .object({
+        .object()
+        .shape({
           numberOfTravelers: yup
             .number('Number of travellers is required')
             .typeError('Number of travellers must be a number')
@@ -56,13 +59,15 @@ const GreetingsInquiryRequestResponse = () => {
           flightNumber: yup
             .string()
             .trim()
+            .max(100, 'Maximum length is 100 characters')
             .required('Flight number is required'),
           flightDate: validateDate().required('Flight date is required'),
-          airportCode: yup.string().required('Airport is required')
+          airportCode: yup.string().trim().required('Airport is required')
         })
         .required(),
       inquiryResponse: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')
@@ -79,6 +84,23 @@ const GreetingsInquiryRequestResponse = () => {
               value[0] !== INQUIRY_DECLINED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
+                    .test(
+                      'journeyDate',
+                      'Next reminder date cannot exceed Journey Date',
+                      function (val) {
+                        const nextDate = new Date(
+                          val.getTime() + val.getTimezoneOffset() * 60000
+                        );
+                        const journeyDate = moment(flightFormDate)
+                          .subtract(1, 'days')
+                          .endOf('day')
+                          .toDate();
+
+                        return (
+                          !journeyDate || moment(nextDate).isBefore(journeyDate)
+                        );
+                      }
+                    )
                     .min(
                       getCurrentUTCMinDate(),
                       'Must be greater than current date time'
@@ -90,11 +112,12 @@ const GreetingsInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset, watch } = useForm({
-    resolver: yupResolver(inquiryResponseSchema),
-    mode: 'all',
-    defaultValues: { inquiryResponse: { id: 0 } }
-  });
+  const { control, handleSubmit, setValue, reset, watch, clearErrors } =
+    useForm({
+      resolver: yupResolver(inquiryResponseSchema),
+      mode: 'onChange',
+      defaultValues: { inquiryResponse: { id: 0 } }
+    });
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
@@ -103,6 +126,21 @@ const GreetingsInquiryRequestResponse = () => {
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/GetDropdownForMappedAirports'
   ]);
+
+  //get by booking id inquiry history list
+  const { data: { data: inquiryResponse } = {} } = useQuery(
+    [
+      `/api/Inquiry/GetResponseById?id=${inquiryResponseId}&bookingId=${bookingIdQuery}`
+    ],
+
+    {
+      enabled: !!inquiryResponseId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setInquiryResponseFormValues(data);
+      }
+    }
+  );
 
   const flightFormDate = watch('inquiryRegistration.flightDate');
 
@@ -175,7 +213,7 @@ const GreetingsInquiryRequestResponse = () => {
       inputProps: {
         min: new Date(),
         max: flightFormDate
-          ? new Date(flightFormDate).setHours(23, 59, 59)
+          ? moment(flightFormDate).subtract(1, 'days').endOf('day').toDate()
           : null,
         readOnly:
           watch('inquiryResponse.inquiryStatus') === `${INQUIRY_CLOSED_STATUS}`
@@ -225,14 +263,15 @@ const GreetingsInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
+    clearErrors();
     setValue('inquiryResponse.id', data?.id);
-    setValue('inquiryResponse.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponse.inquiryStatus', data?.inquiryStatus);
     setValue('inquiryResponse.responseMessage', data?.responseMessage);
     setValue('inquiryResponse.nextReminderDate', data?.nextReminderDate);
 
     window.scrollTo({
       behavior: 'smooth',
-      top: 600
+      top: 360
     });
   };
   //#endregion
@@ -288,7 +327,7 @@ const GreetingsInquiryRequestResponse = () => {
       field: 'inquiryStatus'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
@@ -299,13 +338,13 @@ const GreetingsInquiryRequestResponse = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
               disabled={
-                row?.id === responseForUpdate?.id ||
+                row?.id === inquiryResponseId ||
                 inquiryRequestDetails?.inquiryStatus ===
                   INQUIRY_CLOSED_STATUS ||
                 inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
               }
               onClick={() => {
-                setResponseForUpdate(row);
+                setInquiryResponseId(row?.id);
                 setInquiryResponseFormValues(row);
               }}>
               <i className="fas fa-edit"></i>
@@ -329,7 +368,7 @@ const GreetingsInquiryRequestResponse = () => {
 
   const handleFormReset = () => {
     reset();
-    setResponseForUpdate(null);
+    setInquiryResponseId(null);
     setFormValues(inquiryRequestDetails);
   };
 
@@ -415,9 +454,9 @@ const GreetingsInquiryRequestResponse = () => {
                         saveText="Save Response"
                         onFormReset={handleFormReset}
                         onUpdateReset={() =>
-                          setInquiryResponseFormValues(responseForUpdate)
+                          setInquiryResponseFormValues(inquiryResponse)
                         }
-                        isUpdating={responseForUpdate?.id}
+                        isUpdating={inquiryResponseId}
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===

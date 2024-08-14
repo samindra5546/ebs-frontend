@@ -7,13 +7,14 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import { useNavigate, useLocation } from 'react-router-dom';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+// import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useGET from '../../hooks/use-get.hook';
-import Swal from 'sweetalert2';
+// import Swal from 'sweetalert2';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 
 const BankBranchModify = () => {
@@ -44,6 +45,7 @@ const BankBranchModify = () => {
       setValue('mobileNo', BRANCH_INFO?.mobileNo);
       setValue('postalCode', BRANCH_INFO?.postalCode);
       setValue('swiftCode', BRANCH_INFO?.swiftCode);
+      setValue('routingNumber', BRANCH_INFO?.routingNumber);
       setValue('website', BRANCH_INFO?.website);
       setValue('bankId', BRANCH_INFO?.bankId);
       setValue('address', BRANCH_INFO?.address);
@@ -94,6 +96,7 @@ const BankBranchModify = () => {
       mobileNo: BRANCH_INFO?.mobileNo,
       postalCode: BRANCH_INFO?.postalCode,
       swiftCode: BRANCH_INFO?.swiftCode,
+      routingNumber: BRANCH_INFO?.routingNumber,
       website: BRANCH_INFO?.website,
       bankId: BRANCH_INFO?.bankId,
       address: BRANCH_INFO?.address
@@ -167,6 +170,7 @@ const BankBranchModify = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-swiftCode">
                           Bank Swift Code
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -180,6 +184,30 @@ const BankBranchModify = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.swiftCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-routingNumber">
+                          Bank Routing Number
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-routingNumber"
+                            name="val-routingNumber"
+                            placeholder="Enter Bank Routing Number"
+                            {...register('routingNumber')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.routingNumber?.message}
                             </p>
                           )}
                         </div>

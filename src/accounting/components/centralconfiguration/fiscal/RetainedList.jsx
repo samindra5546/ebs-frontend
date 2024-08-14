@@ -15,9 +15,9 @@ const RetainedList = ({ tableData, show, setShow }) => {
 
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllRetaindedGL +
-      `?FinancialYearId=${
-        tableData ? tableData?.id : 0
-      }&PageNumber=${page}&PageSize=${size}`
+      `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
+    null,
+    tableData?.id ? true : false
   );
 
   const headings = [
@@ -28,7 +28,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
       className: 'w-25',
       key: 'chartOfAccountName'
     },
-    { label: 'Gl Code', className: 'w-25', key: 'chartOfAccountNo' },
+    { label: 'GL Code', className: 'w-25', key: 'chartOfAccountNo' },
     {
       label: 'Retained EarningAmmount',
       className: 'w-25',
@@ -77,3 +77,4 @@ const RetainedList = ({ tableData, show, setShow }) => {
 };
 
 export default RetainedList;
+

@@ -30,7 +30,8 @@ $dark_bg_lighter: #1e2a4a;
 $primary-light: lighten($primary, 25%);
 $secondary-light: lighten($secondary, 43%);
 $success-light: lighten($success, 30%);
-$warning-light: lighten($warning, 48%);
+// $warning-light: lighten($warning, 48%);
+$warning-light: lighten($warning, 35%);
 $danger-light: lighten($danger, 20%);
 $info-light: lighten($info, 30%);
 $dark-light: lighten($dark, 50%);
@@ -94,7 +95,6 @@ $grey: #d2d6de;
 $pale-sky: #6a707e;
 $athensGray: #f0f0f2;
 $sky: #2290ff;
-$accent: #703e97;
 
 $color_pallate_1: $white;
 $color_pallate_2: #18a594;

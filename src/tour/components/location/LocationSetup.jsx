@@ -11,10 +11,18 @@ import {
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
-import locationSetupScheme from './LocationSchema';
+import locationSetupSchema from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import {
+  CustomAdvanceSelect,
+  CustomSelect,
+  CustomInput,
+  CustomConfirmationCheck
+} from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
+import ImageDropzone from '../../../shared/components/ImageDropzone';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -22,9 +30,8 @@ export const LocationSetup = () => {
   const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
-  const [locationStatus, setLocationStatus] = useState(true);
   const [loadingState, setLoadingState] = useState({
-    locationContents: false,
+    // locationContents: false,
     pointsOfInterestContents: false
   });
   const inputFormRef = useRef(null);
@@ -32,17 +39,42 @@ export const LocationSetup = () => {
     locationName: '',
     isActive: true,
     pointsOfInterests: [],
-    locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
+    locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
+    cityId: null,
+    countryId: null,
+    locationImage: null
   };
-  const [initialFormData, setInitialFormData] = useState(initialData);
+  const [initialFormData, setInitialFormData] = useState(
+    state ? state : initialData
+  );
   const [locationTagSorts, setLocationTagSorts] = useState([]);
 
-  // location create mutation
-  const { mutate: locationCreateMutate } = usePostMutation('/locations', {
-    onSuccess: (res) => {
-      setLocationSetupId(res?.data?.data?.id);
-    }
+  // Location submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    getValues,
+    reset,
+    control,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(locationSetupSchema),
+    defaultValues: initialFormData
   });
+
+  // location create mutation
+  const { mutate: locationCreateMutate, isLoading: locationCreateLoading } =
+    usePostMutation('/locations', {
+      onSuccess: (res) => {
+        setLocationSetupId(res?.data?.data?.id);
+        setInitialFormData(res?.data?.data);
+      }
+    });
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
@@ -50,8 +82,7 @@ export const LocationSetup = () => {
       apiEndPoint: `/locations/${locationSetupId}`,
       options: {
         onSuccess: (res) => {
-
-          console.log({res})
+          setInitialFormData(res?.data?.data);
         }
       }
     });
@@ -73,29 +104,20 @@ export const LocationSetup = () => {
     refetch: cityRefetch,
     isLoading: cityIsLoading
   } = useGetQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
-    enabled: !!countryId
+    enabled: !!countryId,
+    select: (res) =>
+      res.map((item) => ({ label: item?.cityName, value: item?.id })),
+    onSuccess: (res) => {
+      if (!state) return;
+
+      setValue(
+        'cityId',
+        res?.find((i) => i.value === state?.city.id)
+      );
+    }
   });
 
-  // Location submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    getValues,
-    reset,
-    resetField,
-    control,
-    watch,
-    setError,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(locationSetupScheme),
-    defaultValues: initialFormData
-  });
-
-  const convertToFormData = async (poiImages, locationImages, jsonObject) => {
+  const convertToFormData = async (poiImages, locationImage, jsonObject) => {
     const formData = new FormData();
 
     formData.append('request', JSON.stringify(jsonObject, null, 2));
@@ -109,32 +131,39 @@ export const LocationSetup = () => {
       });
     }
 
-    if (!!locationImages && Array.isArray(locationImages)) {
-      locationImages.forEach((item) => {
-        const fileInputName = 'locationImages';
-        if (item instanceof File) {
-          formData.append(fileInputName, item);
-        }
-      });
+    if (locationImage instanceof File) {
+      formData.append('locationImage', locationImage);
     }
 
     return formData;
   };
 
   const onSubmit = (data) => {
-    const { pointsOfInterests = [], locationContents = [] } = data;
-    const poiImages = pointsOfInterests?.reduce((acc, item) => {
+    const { pointsOfInterests = [] } = data;
+
+    // const filteredLocationContents = locationContents.filter(
+    //   (content) => content.position && content.path
+    // );
+
+    const poiImages = pointsOfInterests.reduce((acc, item) => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
     }, []);
-    const locationImages = locationContents.map(
-      (contentItem) => contentItem?.file
-    );
+
+    const locationImage = data.locationImage?.file;
+
     delete data.locationTagSorts;
+    delete data.locationImage;
 
-    const sanitizedJsonObject = removeFilePropertiesFromJSON(data);
+    const filteredObject = {
+      ...data,
+      // locationContents: filteredLocationContents,
+      cityId: data?.cityId?.value
+    };
 
-    convertToFormData(poiImages, locationImages, sanitizedJsonObject).then(
+    const sanitizedJsonObject = removeFilePropertiesFromJSON(filteredObject);
+
+    convertToFormData(poiImages, locationImage, sanitizedJsonObject).then(
       (converted) => {
         if (locationSetupId) {
           locationUpdateMutate(converted);
@@ -167,7 +196,9 @@ export const LocationSetup = () => {
       pointsOfInterests: jsonData.pointsOfInterests?.map(
         removeFilePropertiesFromNestedJson
       ),
-      locationContents: jsonData.locationContents?.map(removeFileProperties),
+      // locationImage: jsonData.locationImage
+      //   ? removeFileProperties(jsonData.locationImage)
+      //   : null,
       countryId: jsonData.countryId,
       cityId: jsonData.cityId,
       isActive: jsonData.isActive,
@@ -198,42 +229,27 @@ export const LocationSetup = () => {
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
     setCountryId(data?.country?.id);
-    setValue('cityId', data?.city?.id);
+    const transformedCity = {
+      label: `${data.city.cityName}(${data.city.cityCode})`,
+      value: data.city.id
+    };
+
+    setValue('cityId', transformedCity);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       setLocationTagSorts(data.locationTagSorts);
     }
-
-    if (
-      Array.isArray(data?.locationContents) &&
-      data?.locationContents.length > 0
-    ) {
-      setLoadingState((prev) => ({ ...prev, locationContents: true }));
-
-      const locContentPromise = data.locationContents.map(
-        async (item, index) => {
-          setValue(`locationContents[${index}].id`, item.id);
-          setValue(`locationContents[${index}].position`, item.position);
-          setValue(`locationContents[${index}].contentType`, item.contentType);
-          setValue(`locationContents[${index}].mimeType`, item.mimeType);
-          setValue(`locationContents[${index}].path`, item.path);
-          setValue(`locationContents[${index}].isActive`, item.isActive);
-          try {
-            const response = await fetch(item.path);
-            const blob = await response?.blob();
-            const urlObj = new URL(item.path);
-            const fileName = urlObj.pathname.split('/').pop();
-            const existingFile = new File([blob], fileName);
-
-            setValue(`locationContents[${index}].file`, existingFile);
-          } catch (error) {
-            // toast.error('Image Loading Failed');
-          }
-        }
-      );
-
-      await Promise.all(locContentPromise);
-      setLoadingState((prev) => ({ ...prev, locationContents: false }));
+    if (data?.path) {
+      try {
+        const response = await fetch(data.path);
+        const blob = await response?.blob();
+        const urlObj = new URL(data.path);
+        const fileName = urlObj.pathname.split('/').pop();
+        const existingFile = new File([blob], fileName);
+        setValue('locationImage.file', existingFile);
+      } catch (error) {
+        console.error('Image Loading Failed', error);
+      }
     }
 
     if (
@@ -282,10 +298,10 @@ export const LocationSetup = () => {
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
                     content?.position
                   );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                    content?.videoLink
-                  );
+                  // setValue(
+                  //   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+                  //   content?.videoLink
+                  // );
                 } catch (error) {
                   // toast.error('Image Loading Failed');
                 }
@@ -305,18 +321,17 @@ export const LocationSetup = () => {
     }
   };
 
+  const handleCountryChange = (e, handler) => {
+    setCountryId(e.target.value);
+    setValue('cityId', '');
+    handler(e);
+  };
+
   useEffect(() => {
     if (state) {
       updateHandler(state);
     }
   }, [state, tagIdentifierResponse, countryResponse]);
-
-  useEffect(() => {
-    if (state && watch('cityId')) {
-      setValue('cityId', state?.city?.id);
-      // setValue("countryId", state?.country?.id)
-    }
-  }, [state, cityResponse]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -326,7 +341,7 @@ export const LocationSetup = () => {
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
 
-    if (fields.length === 0) {
+    if (state ? state.pointsOfInterests.length === 0 : fields.length === 0) {
       append({
         poiName: '',
         description: '',
@@ -334,8 +349,8 @@ export const LocationSetup = () => {
         pointsOfInterestContents: [
           {
             file: null,
-            position: '',
-            videoLink: ''
+            position: ''
+            // videoLink: ''
           }
         ]
       });
@@ -347,9 +362,8 @@ export const LocationSetup = () => {
   return (
     <>
       <PageTitle
-        activeMenu={'Location Setup'}
+        activeMenu={'Location List / Location Setup'}
         motherMenu="Location"
-        pageContent="Location Setup"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">
@@ -369,310 +383,186 @@ export const LocationSetup = () => {
 
                 <div className="card-body">
                   <div className="form-validation">
-                    <div className="row">
-                      <div className="col-xl-12">
-                        <div className="form-group mb-3 row">
-                          <label
-                            htmlFor="locationName"
-                            className="col-lg-2 col-form-label">
-                            Location Name
-                            <span className="text-danger ps-1">*</span>
-                          </label>
-                          <div className="col-lg-9">
-                            <input
-                              type="text"
-                              className="form-control"
-                              placeholder="Enter location name"
-                              {...register('locationName')}
-                            />
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors?.locationName?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <div className="col-xl-12">
-                          <div className="form-group mb-3 row">
-                            <label
-                              htmlFor="description"
-                              className="col-lg-2 col-form-label">
-                              Description
-                            </label>
-                            <div className="col-lg-9">
-                              <textarea
-                                rows={5}
-                                type="text"
-                                className="form-txtarea form-control"
-                                placeholder="Write Location description here"
-                                {...register('description')}
-                              />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors?.description?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-xl-12">
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="latitude">
-                                Latitude
-                              </label>
-                              <div className="col-lg-6">
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Latitude"
-                                  {...register('latitude')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors?.latitude?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="longitude">
-                                Longitude
-                              </label>
+                    <div className="form-group mb-3 row col-lg-8">
+                      <CustomInput
+                        isRequired
+                        position="3/9"
+                        name="locationName"
+                        control={control}
+                        label="Location Name"
+                        placeholder="Enter location name"
+                        handleChange={handleCountryChange}
+                      />
+                    </div>
 
-                              <div className="col-lg-6">
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Longitude"
-                                  {...register('longitude')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors?.longitude?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-xl-12">
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="locationMapLink">
-                                Location Map Link
-                                <span className="text-danger ps-1">*</span>
-                              </label>
-                              <div className="col-lg-6">
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Map Link"
-                                  {...register('locationMapLink')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {' '}
-                                    {errors?.locationMapLink?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                htmlFor="localCurrency"
-                                className="col-lg-4 col-form-label">
-                                Local Currency
-                              </label>
-                              <div className="col-lg-6">
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Local Currency"
-                                  {...register('localCurrency')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors?.localCurrency?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-xl-12">
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                htmlFor="localLanguage"
-                                className="col-lg-4 col-form-label">
-                                Language
-                              </label>
-                              <div className="col-lg-6">
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Local Language"
-                                  {...register('localLanguage')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors?.localCurrency?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="weather">
-                                Weather Information
-                              </label>
-                              <div className="col-lg-6">
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  placeholder="Enter Weather Information"
-                                  {...register('weather')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors?.weatherInformation?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="countryId">
-                                Location Country
-                                <span className="text-danger ps-1">*</span>
-                              </label>
-                              <div className="col-lg-6">
-                                <select
-                                  className="form-select"
-                                  {...register('countryId', {
-                                    onChange: (e) => {
-                                      setCountryId(e.target.value);
-                                      setValue('cityId', '');
-                                    }
-                                  })}>
-                                  <option value={''}>--Select--</option>
-                                  {countryResponse?.map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.name}
-                                    </option>
-                                  ))}
-                                </select>
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors.countryId?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="cityId">
-                                City
-                                <span className="text-danger ps-1">*</span>
-                              </label>
-                              <div className="col-lg-6">
-                                <select
-                                  className="form-select"
-                                  // defaultValue={''}
-                                  {...register('cityId')}>
-                                  <option value="">--Select--</option>
-                                  {cityResponse?.map((item) => (
-                                    <option key={item?.id} value={item?.id}>
-                                      {item?.cityName}
-                                    </option>
-                                  ))}
-                                </select>
-
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors.cityId?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-xl-6">
-                            <div className="form-group mb-3 row align-items-center">
-                              <label
-                                className="col-lg-4 col-form-label"
-                                htmlFor="isActive">
-                                Status
-                                <span className="text-danger ps-1">*</span>
-                              </label>
-                              <div className="col-lg-6">
-                                <div className="form-check form-switch">
-                                  <input
-                                    defaultChecked={
-                                      getValues('isActive') != undefined
-                                        ? getValues('isActive')
-                                        : true
-                                    }
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    role="switch"
-                                    id="isActive"
-                                    {...register('isActive')}
-                                    onClick={() =>
-                                      setLocationStatus(!locationStatus)
-                                    }
-                                  />
-                                  <label
-                                    htmlFor="isActive"
-                                    className="form-check-label mx-2">
-                                    {getValues('isActive') == true
-                                      ? 'Active'
-                                      : 'Inactive'}
-                                  </label>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
-                          locationTagSorts.length > 0 ? '' : 'd-none'
-                        }`}>
-                        <LocationTagSorts
-                          locationTagSorts={locationTagSorts}
-                          tagIdentifierResponse={tagIdentifierResponse}
+                    <div>
+                      <div className="form-group mb-3 row col-lg-12">
+                        <CustomInput
+                          position="2/10"
+                          isMultiline
+                          name="description"
+                          control={control}
+                          label="Description"
+                          placeholder="Write Location description here"
+                          handleChange={handleCountryChange}
                         />
                       </div>
+
+                      <div className="row col-lg-12">
+                        <div className="col-lg-6">
+                          <div className="form-group mb-3 row">
+                            <CustomSelect
+                              isRequired
+                              name="countryId"
+                              control={control}
+                              label="Location Country"
+                              placeholder="Select Country"
+                              options={countryResponse?.map((item) => ({
+                                label: item?.name,
+                                value: item?.id
+                              }))}
+                              handleChange={handleCountryChange}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-lg-6">
+                          <div className="form-group mb-3 row">
+                            <CustomAdvanceSelect
+                              isRequired
+                              control={control}
+                              name="cityId"
+                              label="City"
+                              options={cityResponse}
+                              placeholder="Select A City"
+                              // inlineLabel={false}
+
+                              // conditions={{
+                              //   getOptionLabel: (option) => option?.label,
+                              //   getOptionValue: (option) => option?.value,
+                              //   isClearable: true
+                              // }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row col-lg-12">
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row">
+                            <CustomInput
+                              name="localLanguage"
+                              control={control}
+                              label="Language"
+                              placeholder="Enter Local Language"
+                            />
+                          </div>
+                        </div>
+                        <div className="col-xl-6">
+                          <div className="form-group mb-3 row">
+                            <CustomInput
+                              name="weather"
+                              control={control}
+                              label="Weather Information"
+                              placeholder="Enter Weather Information"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row col-lg-12">
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            name="latitude"
+                            control={control}
+                            label="Latitude"
+                            placeholder="Enter Latitude"
+                          />
+                        </div>
+                      </div>
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            name="longitude"
+                            control={control}
+                            label="Longitude"
+                            placeholder="Enter Longitude"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row col-lg-12">
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            isRequired
+                            name="locationMapLink"
+                            control={control}
+                            label="Location Map Link"
+                            placeholder="Enter Map Link"
+                          />
+                        </div>
+                      </div>
+                      <div className="col-xl-6">
+                        <div className="form-group mb-3 row">
+                          <CustomInput
+                            name="localCurrency"
+                            control={control}
+                            label="Local Currency"
+                            placeholder="Enter Local Currency"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="row col-lg-6">
+                        <div className="col-lg-4">
+                          <FormLabel required={true} title="Location Image" />
+                        </div>
+                        <div className="col-lg-8">
+                          <ImageDropzone
+                            control={control}
+                            aspectRatioInfo={'16/9'}
+                            registerName={`locationImage.file`}
+                            setValue={setValue}
+                            accept={{
+                              'image/jpeg': [],
+                              'image/png': [],
+                              'image/webp': [],
+                              'image/svg': ['.svg']
+                            }}
+                            filePathName={`locationImage.path`}
+                            widthInfo={'300px'}
+                          />
+                        </div>
+                      </div>
+                      <div className="row col-lg-6 mx-1">
+                        <CustomConfirmationCheck
+                          label="Status"
+                          name="isActive"
+                          type="switch"
+                          control={control}
+                          inlineLabel={true}
+                          // hideLabel={true}
+                          isSwitchSingleItem={true}
+                          defaultValue={true}
+                          options={[
+                            { label: 'Active', value: true },
+                            { label: 'Inactive', value: false }
+                          ]}
+                          fieldName="location"
+                        />
+                      </div>
+                    </div>
+
+                    <div
+                      className={`row border border-1 rounded pb-0 pt-2 ${
+                        locationTagSorts.length > 0 ? '' : 'd-none'
+                      }`}>
+                      <LocationTagSorts
+                        locationTagSorts={locationTagSorts}
+                        tagIdentifierResponse={tagIdentifierResponse}
+                      />
                     </div>
                   </div>
                 </div>
@@ -682,36 +572,11 @@ export const LocationSetup = () => {
         </Fragment>
 
         <Fragment>
-          <div className="card">
-            {loadingState.locationContents ? (
-              <CustomLoader />
-            ) : (
-              <Fragment>
-                <AppCardHeader
-                  title={`${locationSetupId ? 'Update' : 'Upload'} Location Image`}
-                />
-
-                <div className="py-2 px-4">
-                  <LocationImageTable
-                    register={register}
-                    getValues={getValues}
-                    setValue={setValue}
-                    setError={setError}
-                    watch={watch}
-                    control={control}
-                    errors={errors}
-                    clearErrors={clearErrors}
-                  />
-                </div>
-              </Fragment>
-            )}
-          </div>
-        </Fragment>
-        <Fragment>
           <div ref={inputFormRef} />
 
           <div className="card">
             <AppCardHeader
+              className="border"
               title={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}>
               <div className="form-check form-switch">
                 <input
@@ -751,41 +616,19 @@ export const LocationSetup = () => {
         </Fragment>
         <div className="form-group mb-3 row gap-2">
           <div className="col-lg-8 ms-auto d-flex justify-content-end gap-1">
-            {!locationSetupId ? (
-              <button
-                type="submit"
-                className="btn"
-                style={{ backgroundColor: '#362465', color: 'white' }}>
-                Save
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="btn"
-                disabled={locationUpdateLoading}
-                style={{ backgroundColor: '#362465', color: 'white' }}>
-                {locationUpdateLoading ? 'Updating' : 'Update'}
-              </button>
-            )}
-            {locationSetupId && (
-              <button
-                type="button"
-                className="btn btn-info"
-                onClick={() => {
-                  updateHandler(state);
-                }}>
-                Reset
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                locationSetupId ? navigate('/location-list') : reset(),
-                  setTogglePointOfInterest(false);
+            <CustomSubmit
+              isUpdateMood={locationSetupId}
+              isLoading={locationCreateLoading || locationUpdateLoading}
+              onReset={() => {
+                updateHandler(initialFormData);
+                !locationSetupId && setTogglePointOfInterest(false);
               }}
-              className="btn btn-danger">
-              {locationSetupId ? 'Cancel' : 'Reset'}
-            </button>
+              onUpdate={() => {
+                navigate('/location-list');
+              }}
+            />
+
+            
           </div>
         </div>
       </form>

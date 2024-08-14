@@ -4,11 +4,14 @@ import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { CustomConfirmationCheck } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { PolicyTypeTable } from './PolicyTypeTable';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -241,9 +244,8 @@ export const RefundPolicy = () => {
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu="Refund Policy"
-        motherMenu="Tour Configuration"
-        pageContent="Refund Policy"
+        activeMenu="Refund Policy List / Refund Policy Setup"
+        motherMenu="Refund Policy"
       />
 
       <div className="d-flex justify-content-end align-items-center p-1">
@@ -259,20 +261,13 @@ export const RefundPolicy = () => {
 
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
+                <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-12">
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-policy-name">
-                          Refund Policy Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel title="Refund Policy Name" />
+                        </div>
                         <div className="col-lg-6">
                           <input
                             type="text"
@@ -290,11 +285,10 @@ export const RefundPolicy = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="description">
-                          Description
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel title="Description" />
+                        </div>
+
                         <div className="col-lg-6">
                           <MyJoditEditor
                             id="description"
@@ -309,35 +303,24 @@ export const RefundPolicy = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="status">
-                          Status
-                        </label>
+                        <div className="col-lg-2">
+                          <FormLabel title="Status" />
+                        </div>
+
                         <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked={activeStatus}
-                              id="status"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('status')}
-                              onClick={() => {
-                                setActiveStatus(!activeStatus);
-                              }}
-                            />
-                            <label
-                              htmlFor="status"
-                              className="form-check-label">
-                              {activeStatus ? 'Active' : 'Inactive'}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.status?.message}
-                            </p>
-                          )}
+                          <CustomConfirmationCheck
+                            name="status"
+                            type="switch"
+                            control={control}
+                            hideLabel={true}
+                            isSwitchSingleItem={true}
+                            defaultValue={true}
+                            options={[
+                              { label: 'Active', value: true },
+                              { label: 'Inactive', value: false }
+                            ]}
+                            fieldName="Refund Policy"
+                          />
                         </div>
                       </div>
                       <div>
@@ -350,24 +333,10 @@ export const RefundPolicy = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!refundPolicyId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={createLoading}>
-                              {createLoading ? `Saving` : `Save`}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-secondary"
-                              disabled={updateLoading}>
-                              {updateLoading ? 'Updating' : 'Update'}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
+                          <CustomSubmit
+                            isUpdateMood={refundPolicyId}
+                            isLoading={createLoading || updateLoading}
+                            onReset={() => {
                               clearErrors();
                               if (refundPolicyId) {
                                 setFormValues(refundPolicy);
@@ -375,12 +344,7 @@ export const RefundPolicy = () => {
                                 setFormValues(initialFormData);
                               }
                             }}
-                            className="btn btn-info">
-                            Reset
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
+                            onUpdate={() => {
                               clearErrors();
                               setRefundPolicy({});
                               setRefundPolicyId(null);
@@ -388,9 +352,7 @@ export const RefundPolicy = () => {
                               reset();
                               navigate('/refund-policy-list');
                             }}
-                            className="btn btn-danger">
-                            Cancel
-                          </button>
+                          />
                         </div>
                       </div>
                     </div>
@@ -404,4 +366,3 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
-

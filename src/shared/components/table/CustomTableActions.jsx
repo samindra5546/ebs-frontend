@@ -26,6 +26,9 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
+export const ViewAction = ({ onCLick, label }) => {
+  return <ActionButton type="view" label={label} onCLick={onCLick} />;
+};
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
@@ -55,7 +58,8 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
     <div
       className="d-flex gap-1 justify-content-center "
       onClick={() => deleteHandler(id)}>
-      <OverlayTrigger
+        
+      {/* <OverlayTrigger
         placement="top"
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
@@ -65,7 +69,13 @@ export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
         <button className="btn btn-danger shadow btn-xs sharp">
           <i className="fa fa-trash"></i>
         </button>
-      </OverlayTrigger>
+      </OverlayTrigger> */}
+
+      <ActionButton
+        type="delete"
+        label={'Delete'}
+        onCLick={() => deleteHandler(id)}
+      />
     </div>
   );
 };
@@ -77,12 +87,12 @@ export const ActiveInactive = ({ props, active, inactive }) => {
       {props.getValue() ? (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-success me-1"></i>{' '}
-          {!!active ? active : 'Active'}
+          {active ? active : 'Active'}
         </div>
       ) : (
         <div className="d-flex align-items-center justify-content-center">
           <i className="fa fa-circle text-danger me-1"></i>{' '}
-          {!!inactive ? inactive : 'Inactive'}
+          {inactive ? inactive : 'Inactive'}
         </div>
       )}
     </>
@@ -112,11 +122,11 @@ export const CreateOrBackToList = ({
     <div className="d-flex justify-content-end mb-3">
       <button
         className="btn btn-secondary"
-        style={
-          type === 'create'
-            ? { backgroundColor: '#362465', color: 'white' }
-            : { backgroundColor: '#EAE0FF', color: 'black' }
-        }
+        // style={
+        //   type === 'create'
+        //     ? { backgroundColor: '#362465', color: 'white' }
+        //     : { backgroundColor: '#EAE0FF', color: 'black' }
+        // }
         onClick={() => {
           navigate(path);
           refetch && refetch();
@@ -130,7 +140,7 @@ export const CreateOrBackToList = ({
 export const TableCellLargeText = ({ cellValue }) => {
   return (
     <>
-      {cellValue?.length > 50 ? (
+      {cellValue?.length > 20 ? (
         <OverlayTrigger
           placement="top"
           overlay={
@@ -171,6 +181,38 @@ export const NestedCell = ({ props, type }) => {
         </div>
       ))}
     </>
+  );
+};
+
+export const CustomCellLargeText = ({ text }) => {
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={
+        <Tooltip placement="top" className="in" id="tooltip-top">
+          {text}
+        </Tooltip>
+      }>
+      <span
+        style={{ maxWidth: '10rem' }}
+        className="d-inline-block text-truncate">
+        {text}
+      </span>
+    </OverlayTrigger>
+  );
+};
+
+export const WithToolTip = ({ text, children }) => {
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={
+        <Tooltip placement="top" className="in" id="tooltip-top">
+          {text}
+        </Tooltip>
+      }>
+      {children}
+    </OverlayTrigger>
   );
 };
 

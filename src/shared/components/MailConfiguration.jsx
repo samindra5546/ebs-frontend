@@ -54,6 +54,8 @@ const MailConfiguration = ({
     );
     setValue('subject', data?.subject);
     setValue('mailBody', mailBody);
+    setValue('notificationArea', data?.notificationArea);
+    setValue('claimId', data?.claimId);
   };
 
   useEffect(() => {
@@ -78,6 +80,8 @@ const MailConfiguration = ({
     formData.append('ccMail', ccMail);
     formData.append('subject', data.subject);
     formData.append('mailBody', data.mailBody);
+    formData.append('claimId', data.claimId);
+    formData.append('notificationArea', data.notificationArea);
 
     if (invoice) {
       formData.append(

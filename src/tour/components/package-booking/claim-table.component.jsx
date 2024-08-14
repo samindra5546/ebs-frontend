@@ -1,7 +1,9 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import TableEmptyMessage from '../common/table/TableEmptyMessage';
-import TableLoaderSkeleton from '../common/table/TableLoaderSkeleton';
+import {
+  TableEmptyMessage,
+  TableLoaderSkeleton
+} from '../../../shared/components/table';
 
 export const ClaimTable = ({
   tableData,
@@ -37,7 +39,7 @@ export const ClaimTable = ({
               <TableEmptyMessage />
             ) : (
               tableData?.map((item, idx) => {
-                const { totalServiceAmount, totalPaid, totalDue } = item;
+                const { totalServiceAmount, totalPaid, totalDue } = item || {};
                 return (
                   <tr key={idx}>
                     <td>{totalServiceAmount}</td>

@@ -1,0 +1,165 @@
+import React from 'react';
+import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+
+const CouponTable = ({
+  data,
+  dataLoading,
+  page,
+  size,
+  refetch,
+  couponId: couponIdFromParent,
+  setCouponId: setCouponIdFromParent
+}) => {
+  // coupon Delete mutation
+  const { mutate: deleteMutate } = useFlightDelete({
+    endpoint: '/api/Coupon/Delete',
+    onSuccess: () => {
+      refetch();
+    }
+  });
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMutate(id);
+        }
+      });
+    }
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'code'
+    },
+    {
+      field: 'couponPaymentMethods',
+      renderCell: ({ value }) =>
+        value?.map((m_type, idx) => (
+          <span className="badge badge-pill badge-primary m-1" key={idx + 1}>
+            {m_type?.paymentMethodName}
+          </span>
+        ))
+    },
+    {
+      field: 'discountRate',
+      renderCell: ({ value }) => value + '%'
+    },
+    {
+      field: 'maximumDiscountAmount',
+      headerName: 'Max Discount',
+      renderCell: ({ value }) => value?.toLocaleString('en-IN')
+    },
+    {
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
+    },
+    {
+      field: 'validFrom',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'validTo',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'activationStart',
+      renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
+    },
+    {
+      field: 'activationEnd',
+      renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
+    },
+    {
+      headerName: 'Blog URL',
+      field: 'actions',
+      renderCell: ({ value }) =>
+        value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        )
+    },
+    {
+      headerName: 'Exteral Link',
+      field: 'externalLink',
+      renderCell: ({ value }) =>
+        value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>N/A</span>
+        )
+    },
+    {
+      field: 'isActive',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              onClick={() => setCouponIdFromParent(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={couponIdFromParent === row?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                deleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+
+  return (
+    <>
+      <CustomTable
+        columns={tableColumns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
+    </>
+  );
+};
+
+export default CouponTable;

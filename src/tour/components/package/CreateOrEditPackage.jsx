@@ -3,15 +3,16 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 
-const COLOR_CODE = '#362465';
+const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
     status: true,
@@ -35,8 +36,6 @@ const DEFAULT_FORM_DATA = {
     ]
   },
   stepFour: {
-    currentMarkUp: 0,
-    discount: 0,
     isDiscountInPercentage: true,
     isCurrentMarkupInPercentage: true
   }
@@ -54,13 +53,6 @@ const CreateOrEditPackage = () => {
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
-  const [loadingContent, setLoadingContent] = useState({
-    stepOne: {
-      brochure: false,
-      images: false
-    },
-    stepThree: false
-  });
   const [runtimeBackup, setRuntimeBackup] = useState({
     stepTwo: null,
     stepThree: null,
@@ -118,7 +110,11 @@ const CreateOrEditPackage = () => {
     }
   );
 
-  const { data: packageDetails = {}, refetch } = useGetQuery(
+  const {
+    data: packageDetails = {},
+    refetch,
+    isLoading
+  } = useGetQuery(
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
     {
@@ -139,6 +135,8 @@ const CreateOrEditPackage = () => {
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
         cityId: _data?.city?.id,
+        cityName: _data?.city?.cityName,
+        countryName: _data?.country?.name,
         countryId: _data?.country?.id,
         suitableFor: _data?.tourAudience?.id,
         travelMode: _data?.travelMode,
@@ -192,6 +190,7 @@ const CreateOrEditPackage = () => {
                 itineraryElementId: item?.itineraryElement?.id,
                 itineraryContents: item?.itineraryContents?.map((item) => ({
                   ...item,
+                  isActive: true,
                   file: item?.path
                 }))
               };
@@ -205,11 +204,18 @@ const CreateOrEditPackage = () => {
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
+        childPolicyIds: _data?.childPolicyIds,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
-        currentMarkUp: _data?.currentMarkUp ?? 0,
-        discount: _data?.generalDiscount ?? 0,
+        currentMarkUp:
+          typeof _data?.currentMarkUp === 'number'
+            ? _data?.currentMarkUp
+            : undefined,
+        discount:
+          typeof _data?.generalDiscount === 'number'
+            ? _data?.generalDiscount
+            : undefined,
         isDiscountInPercentage: !!_data?.isDiscountInPercentage,
         isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
       }
@@ -268,14 +274,17 @@ const CreateOrEditPackage = () => {
     if (packageId) {
       refetch();
     }
+    // scrollToForm();
   };
 
   const nextStep = () => {
     setStep((current) => current + 1);
+    // scrollToForm();
   };
 
   const prevStep = () => {
     setStep((current) => current - 1);
+    // scrollToForm();
   };
 
   const getFormStateValue = ({ step, key }) => {
@@ -291,7 +300,6 @@ const CreateOrEditPackage = () => {
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      loadingContent={loadingContent}
       isEditMode={!!packageId}
     />,
     <StepTwo
@@ -311,7 +319,6 @@ const CreateOrEditPackage = () => {
       formData={formData.stepThree}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      loadingContent={loadingContent}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
     />,
@@ -351,9 +358,9 @@ const CreateOrEditPackage = () => {
     if (Array.isArray(dataPackageTagList)) {
       updateTagsData();
     }
-    if (Array.isArray(dataChildPolicy)) {
-      updateChildPolicyData();
-    }
+    // if (Array.isArray(dataChildPolicy)) {
+    //   updateChildPolicyData();
+    // }
     if (Array.isArray(dataTourDayList)) {
       updateTourDaysData();
     }
@@ -372,16 +379,16 @@ const CreateOrEditPackage = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           !packageId
-            ? 'Package List / Package Creation'
+            ? 'Package List / Package Setup'
             : 'Package List / Update Package '
         }
         motherMenu="Package"
         pageContent={'Package'}
       />
-      <CreateOrBackToList path="/package-list" title="Back to List" />
+      <CreateOrBackToList path="/package-list" type="list" />
 
       <div ref={inputFormRef} />
 
@@ -394,7 +401,15 @@ const CreateOrEditPackage = () => {
         />
       </div>
       <div className="jodit-react-container">
-        <StepFormComponent />
+        {isLoading && !!packageId ? (
+          <div
+            className="w-100 h-100 d-flex justify-content-center align-items-center"
+            style={{ minHeight: '40vh' }}>
+            <Loader />
+          </div>
+        ) : (
+          <StepFormComponent />
+        )}
       </div>
     </Fragment>
   );
@@ -452,4 +467,3 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
     </div>
   );
 };
-

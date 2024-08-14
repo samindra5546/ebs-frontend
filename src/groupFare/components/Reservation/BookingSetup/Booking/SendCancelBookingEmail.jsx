@@ -4,11 +4,11 @@ import { toFormData } from 'multipart-object';
 import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
-import { toast } from 'react-toastify';
 
 const SendCancelBookingEmail = ({
   modalOpen = false,
@@ -21,7 +21,8 @@ const SendCancelBookingEmail = ({
 
   // validation schema
   const validationSchema = yup
-    .object({
+    .object()
+    .shape({
       to: yup.array().min(1, 'Select at least one option'),
       cc: yup.array().notRequired(),
       subject: yup.string().trim().required('Subject is required'),
@@ -30,7 +31,7 @@ const SendCancelBookingEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
 
@@ -126,4 +127,3 @@ const SendCancelBookingEmail = ({
 };
 
 export default SendCancelBookingEmail;
-

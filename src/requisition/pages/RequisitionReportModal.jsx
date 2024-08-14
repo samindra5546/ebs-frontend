@@ -1,12 +1,13 @@
 import React, { Fragment, useRef, useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
+import amountFormatter from '../../accounting/utils/other-text';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -22,6 +23,14 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
     pdfMake
       .createPdf(getDefinition(item ?? {}), undefined, undefined, vfs_fonts)
       .download(`Requisition Summary Report_${Date.now()}.pdf`);
+
+    // console.log();
+  };
+
+  const printPdf = () => {
+    pdfMake
+      .createPdf(getDefinition(item ?? {}), undefined, undefined, vfs_fonts)
+      .print();
 
     // console.log();
   };
@@ -67,7 +76,16 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
         <Modal.Title>Requisition Summary</Modal.Title>
       </Modal.Header>
       <Fragment>
-        <div className="d-flex justify-content-end my-3 mx-4">
+        <div className="d-flex justify-content-end my-3 gap-2 mx-4">
+          <CommonTooltip text={'Print'}>
+            <button
+              type="button"
+              onClick={printPdf}
+              className={`btn btn-primary shadow sharp me-1`}>
+              <BsPrinter className="fs-3" />
+            </button>
+          </CommonTooltip>
+
           <CommonTooltip text={'PDF'}>
             <button
               type="button"
@@ -143,32 +161,44 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                   {item.department ?? ''}
                 </td>
                 <td className="p-2 ">
-                  <span className="fw-bolder">Total Amount :</span>{' '}
-                  {item.totalAmount}
+                  <span className="fw-bolder">Grand Total :</span>{' '}
+                  {amountFormatter(item.totalAmount)}
                 </td>
               </tr>
             </thead>
-          </Table>{' '}
+          </Table>
+
           {item?.requisitionDetails?.length > 0 && (
             <Table className={`table-responsive table-bordered`}>
               <thead>
-                <h5 className="p-2">#Requistion Items</h5>
-
+                <tr>
+                  <th colSpan={6}>
+                    <h5 className="p-2">#Requisition Items</h5>
+                  </th>
+                </tr>
+              </thead>
+              <thead>
                 <tr className="bg-primary">
-                  <td className="p-2">
+                  <th className="p-2" style={{ width: '5%' }}>
                     <span className="text-white fw-bolder">SL </span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">
                       Item Description
                     </span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">Quantity</span>{' '}
-                  </td>
-                  <td className="p-2">
+                  </th>
+                  <th className="p-2">
+                    <span className="text-white fw-bolder">Unit</span>{' '}
+                  </th>
+                  <th className="p-2">
                     <span className="text-white fw-bolder">Unit Price</span>{' '}
-                  </td>
+                  </th>
+                  <th className="p-2">
+                    <span className="text-white fw-bolder">Total Price</span>{' '}
+                  </th>
                 </tr>
               </thead>
 
@@ -184,7 +214,17 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                     <span> {req?.quantity ?? ''}</span>{' '}
                   </td>
                   <td className="p-2">
-                    <span> {req?.unitPrice ?? ''}</span>{' '}
+                    <span> {req?.unit ?? ''}</span>{' '}
+                  </td>
+                  <td className="p-2">
+                    <span> {amountFormatter(req?.unitPrice) ?? ''}</span>{' '}
+                  </td>
+                  <td className="p-2">
+                    <span>
+                      {amountFormatter(
+                        Number(req?.quantity) * Number(req?.unitPrice)
+                      ) ?? ''}
+                    </span>
                   </td>
                 </tr>
               ))}

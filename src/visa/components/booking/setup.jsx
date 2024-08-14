@@ -1,14 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
+import { Tab, Tabs } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -19,12 +20,12 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
-import FormLabel from '../../../shared/components/FormLabel';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -38,15 +39,15 @@ const VisaBookingSetup = () => {
   });
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
-    totalChargePerPersonInWeb: 0,
-    totalSupplierCost: 0,
-    totalVisaFeeBooking: 0,
-    totalServiceChargeBooking: 0,
-    convinienceFeeBooking: 0,
-    courierFeeBooking: 0,
-    otherFeeBooking: 0,
+    totalChargePerPersonInWeb: undefined,
+    totalSupplierCost: undefined,
+    totalVisaFeeBooking: undefined,
+    totalServiceChargeBooking: undefined,
+    convinienceFeeBooking: undefined,
+    courierFeeBooking: undefined,
+    otherFeeBooking: undefined,
     totalPaid: 0,
-    totalDue: 0,
+    totalDue: undefined,
     visaBookingTravellerInfo: [
       {
         travellerName: '',
@@ -69,7 +70,7 @@ const VisaBookingSetup = () => {
   // const [inquiryDebounceSearch, setInquiryDebounceSearch] = useState();
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
 
-  const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
+  const { data: inquiryData } = useGetQuery(
     ['inquiry-number', debouncedInquirySearchTerm],
     `/visaBooking/inquiryNumber/dropDown`,
     {},
@@ -77,11 +78,7 @@ const VisaBookingSetup = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const {
-    data: selectedInquiry,
-    isLoading: isSelectedInquiry,
-    refetch: inquiryNumDataRefetch
-  } = useGetQuery(
+  const { refetch: inquiryNumDataRefetch } = useGetQuery(
     ['inquiry-number', inquiryNum],
     '/visaBooking/inquiryNumber/dropDown',
     {
@@ -97,7 +94,7 @@ const VisaBookingSetup = () => {
     { searchText: inquiryNum }
   );
 
-  const { data: suppliers, isLoading: isSuppliersLoading } = useGetQuery(
+  const { data: suppliers } = useGetQuery(
     ['suppliers'],
     '/visaBooking/supplier/dropDown',
     {
@@ -105,27 +102,29 @@ const VisaBookingSetup = () => {
         res?.map((item) => ({ label: item?.displayName, value: item?.id }))
     }
   );
-  const { data: deliveryModes, isLoading: isDeliveryModesLoading } =
-    useGetQuery(
-      ['delivery-mode'],
-      '/visaBooking/passportDeliveryMode/dropDown',
-      {
-        select: (res) =>
-          res?.map((item) => ({ label: item?.displayName, value: item?.id }))
-      }
-    );
-  const { data: nationalities, isLoading: isNationalitiesLoading } =
-    useGetQuery(['nationality'], '/visaBooking/nationality', {
+  const { data: deliveryModes } = useGetQuery(
+    ['delivery-mode'],
+    '/visaBooking/passportDeliveryMode/dropDown',
+    {
+      select: (res) =>
+        res?.map((item) => ({ label: item?.displayName, value: item?.id }))
+    }
+  );
+  const { data: nationalities } = useGetQuery(
+    ['nationality'],
+    '/visaBooking/nationality',
+    {
       select: (res) =>
         res?.map((item) => ({ label: item?.displayName, value: item?.name }))
-    });
-  const {
-    data: bookingDetails,
-    isLoading: isBookingDetailsLoading,
-    refetch
-  } = useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
-    enabled: !!bookingId
-  });
+    }
+  );
+  const { data: bookingDetails, refetch: visaBookingRefetch } = useGetQuery(
+    ['booking-details', bookingId],
+    `/visaBooking/${bookingId}`,
+    {
+      enabled: !!bookingId
+    }
+  );
   const {
     data: payments,
     isLoading: isPaymentsLoading,
@@ -142,10 +141,12 @@ const VisaBookingSetup = () => {
       }
     }
   );
+
   const { mutate: claimPayment } = usePostMutation('/visaClaimGeneration', {
     onSuccess: () => {
       setClaimData({ amount: '', error: '', id: null });
       refetchPayments();
+      visaBookingRefetch();
     }
   });
 
@@ -175,7 +176,6 @@ const VisaBookingSetup = () => {
     handleSubmit: handleSetupSubmit,
     setValue,
     control,
-    getValues,
     reset,
     trigger,
     formState: { errors }
@@ -191,7 +191,7 @@ const VisaBookingSetup = () => {
   });
 
   const [
-    inquiryNumber,
+    inquiryNumberWatch,
     passportDeliveryMode,
     noOfTravellers,
     totalSupplierCost,
@@ -231,7 +231,7 @@ const VisaBookingSetup = () => {
 
   const handleInquiryNumberChange = (data, action) => {
     if (action?.action === 'clear') {
-      setValue('inquiryNumber', undefined);
+      setValue('inquiryNumber', '');
       setValue('dateOfInquiry', '');
       setValue('countryName', '');
       setValue('preferredJourneyDate', '');
@@ -276,7 +276,7 @@ const VisaBookingSetup = () => {
     if (!claimData.id) {
       const payload = {
         visaBookingId: bookingId,
-        inquiryNumber: inquiryNumber?.inquiryNumber,
+        inquiryNumber: inquiryNumberWatch?.inquiryNumber,
         claimDate: new Date().toISOString(),
         claimAmount: Number(claimData.amount)
       };
@@ -343,7 +343,7 @@ const VisaBookingSetup = () => {
     handler(data);
   };
 
-  useEffect(() => {
+  const calculate = () => {
     const visaFee =
       typeof totalVisaFeeBooking === 'number'
         ? totalVisaFeeBooking
@@ -366,13 +366,17 @@ const VisaBookingSetup = () => {
     if (discount) {
       netAmount = total - discount;
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - defaultState.totalPaid);
+      setValue('totalDue', netAmount - (defaultState.totalPaid ?? 0));
     } else {
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - defaultState.totalPaid);
+      setValue('totalDue', netAmount - (defaultState.totalPaid ?? 0));
     }
     setValue('grossMargin', netAmount - supplier);
     trigger('grossMargin');
+  };
+
+  useEffect(() => {
+    calculate();
   }, [
     totalVisaFeeBooking,
     totalServiceChargeBooking,
@@ -385,7 +389,7 @@ const VisaBookingSetup = () => {
   ]);
 
   const handleSetupSave = (data) => {
-    if (!inquiryNumber?.editable) return;
+    if (!inquiryNumberWatch?.editable) return;
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
       visaInquiryId: data?.inquiryNumber?.id,
@@ -393,8 +397,8 @@ const VisaBookingSetup = () => {
         ? new Date(data?.dateOfInquiry).toISOString()
         : null,
       // processingTime: 'string',
-      visaFeePerPerson: inquiryNumber?.visaFeePerPerson,
-      serviceChargePerPerson: inquiryNumber?.serviceChargePerPerson,
+      visaFeePerPerson: inquiryNumberWatch?.visaFeePerPerson,
+      serviceChargePerPerson: inquiryNumberWatch?.serviceChargePerPerson,
       totalChargePerPersonInWeb: data?.totalChargePerPersonInWeb,
       contactName: data?.contactName,
       phoneNumber: data?.phoneNumber,
@@ -408,19 +412,22 @@ const VisaBookingSetup = () => {
       remarks: data?.remarks,
       passportDeliveryMode: data?.passportDeliveryMode,
       courierAddress: data?.courierAddress,
-      totalSupplierCost: data?.totalSupplierCost,
-      totalVisaFeeBooking: data?.totalVisaFeeBooking,
-      totalServiceChargeBooking: data?.totalServiceChargeBooking,
-      convinienceFeeBooking: data?.convinienceFeeBooking,
-      courierFeeBooking: data?.courierFeeBooking,
-      otherFeeBooking: data?.otherFeeBooking,
+
+      totalSupplierCost: data?.totalSupplierCost ?? null,
+      totalVisaFeeBooking: data?.totalVisaFeeBooking ?? null,
+      totalServiceChargeBooking: data?.totalServiceChargeBooking ?? null,
+      convinienceFeeBooking: data?.convinienceFeeBooking ?? null,
+      courierFeeBooking: data?.courierFeeBooking ?? null,
+      otherFeeBooking: data?.otherFeeBooking ?? null,
       totalSellingPriceWithoutDiscBooking:
-        data?.totalSellingPriceWithoutDiscBooking,
-      discountInAmount: data?.discountInAmount,
-      netServiceAmountAfterDiscBooking: data?.netServiceAmountAfterDiscBooking,
-      grossMargin: data?.grossMargin,
-      totalPaid: data?.totalPaid,
-      totalDue: data?.totalDue,
+        data?.totalSellingPriceWithoutDiscBooking ?? null,
+      discountInAmount: data?.discountInAmount ?? null,
+      netServiceAmountAfterDiscBooking:
+        data?.netServiceAmountAfterDiscBooking ?? null,
+      grossMargin: data?.grossMargin ?? null,
+      totalPaid: data?.totalPaid ?? 0,
+      totalDue: data?.totalDue ?? null,
+
       visaBookingStatus: data?.visaBookingStatus,
       remarksForStatus: data?.remarksForStatus,
       cancellationDate: data?.cancellationDate,
@@ -428,7 +435,7 @@ const VisaBookingSetup = () => {
       // countryWiseVisaServiceId: data?.countryWiseVisaServiceId,
       visaModeId: data?.visaModeId,
       visaTypeId: data?.visaTypeId,
-      visaEntryTypeId: inquiryNumber?.visaEntryTypeId,
+      visaEntryTypeId: inquiryNumberWatch?.visaEntryTypeId,
       supplierId: data?.supplierId,
       visaBookingTravellerInfo: data?.visaBookingTravellerInfo?.map((item) => ({
         dateOfBirth: item?.dateOfBirth
@@ -534,425 +541,418 @@ const VisaBookingSetup = () => {
             </div>
           </section>
         )}
-        <section>
-          {/* TAB */}
-          <div className="d-flex mb-4" style={{ width: 'fit-content' }}>
-            <div
-              role="button"
-              onClick={() => {
-                setActiveTab('booking');
-              }}
-              className={`user-select-none px-3 py-2 border-bottom ${
-                activeTab === 'booking'
-                  ? 'fw-bold border-primary border-4'
-                  : 'border-light border-2'
-              }`}>
-              Booking
-            </div>
-            <div
-              role="button"
-              onClick={() =>
-                payments?.claimGenerationBookingResponse?.id &&
-                setActiveTab('payment')
-              }
-              style={{
-                cursor: !payments?.claimGenerationBookingResponse?.id
-                  ? 'not-allowed'
-                  : 'pointer'
-              }}
-              className={`${'text-muted'} user-select-none px-3 py-2 border-bottom border-2 ${
-                activeTab === 'payment'
-                  ? 'fw-bold border-primary border-4'
-                  : 'border-light border-2'
-              }`}>
-              Payment Request & History
-            </div>
-          </div>
-          {/* TAB BODY */}
-          {activeTab === 'booking' && (
+
+        {inquiryNumberWatch ? (
+          <div>
             <section>
-              <div className="card">
-                <AppCardHeader title="Visa Service Booking Info" />
+              <Tabs
+                onSelect={(key) => {
+                  setActiveTab(key);
+                }}
+                defaultActiveKey="booking"
+                className="custom-tab border-0 ps-2">
+                <Tab title="Booking" eventKey="booking">
+                  <section>
+                    <div className="card">
+                      <AppCardHeader title="Visa Service Booking Info" />
 
-                <div className="card-body">
-                  <div className="row justify-content-lg-between gy-3">
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="countryName"
-                        label="Country"
-                        placeholder="Select request ID"
-                        conditions={{ disabled: true, readOnly: true }}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomDatePicker
-                        control={control}
-                        name="preferredJourneyDate"
-                        label="Preferred Date of Journey"
-                        min={new Date()}
-                        isRequired
-                        dateOnly
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="visaServiceName"
-                        label="Visa Service Name"
-                        conditions={{ disabled: true, readOnly: true }}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="visaEntryTypeName"
-                        label="Entry Type"
-                        conditions={{ disabled: true, readOnly: true }}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomSelect
-                        control={control}
-                        name="visaModeId"
-                        label="Visa Mode"
-                        placeholder="Select visa mode"
-                        options={selectedBookingDropdowns.visaMode}
-                        isRequired
-                        conditions={{ disabled: true, readOnly: true }}
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomSelect
-                        control={control}
-                        name="visaTypeId"
-                        label="Visa Type"
-                        placeholder="Select visa type"
-                        options={selectedBookingDropdowns.visaType}
-                        isRequired
-                        conditions={{ disabled: true, readOnly: true }}
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomSelect
-                        control={control}
-                        name="supplierId"
-                        label="Supplier Name"
-                        placeholder="Select Supplier Name"
-                        options={suppliers}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="noOfTravellers"
-                        label="Number of travelers"
-                        placeholder="Number of travelers"
-                        isRequired
-                        conditions={{ disabled: true, readOnly: true }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="card">
-                <AppCardHeader title="Booking Customer Info" />
-
-                <div className="card-body">
-                  <div className="row justify-content-lg-between gy-3">
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="contactName"
-                        label="Customer Name"
-                        placeholder="Select request ID"
-                        conditions={{ disabled: true, readOnly: true }}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="phoneNumber"
-                        label="Phone Number"
-                        placeholder="Select request ID"
-                        conditions={{ disabled: true, readOnly: true }}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="email"
-                        label="Customer Email Address"
-                        placeholder="Select request ID"
-                        conditions={{ disabled: true, readOnly: true }}
-                        isRequired
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomSelect
-                        control={control}
-                        name="passportDeliveryMode"
-                        label="Passport Delivery Mode"
-                        placeholder="Select Passport Delivery Mode"
-                        options={deliveryModes}
-                        handleChange={handlePassportDeliveryMode}
-                        isRequired
-                      />
-                    </div>
-                    {isDeliveryModeCourier && (
-                      <div className="col-lg-12">
-                        <CustomInput
-                          control={control}
-                          name="courierAddress"
-                          label="Courier address"
-                          placeholder="Write courier address here"
-                          isMultiline
-                          conditions={{ rows: 2 }}
-                          position="2"
-                          isRequired
-                        />
+                      <div className="card-body">
+                        <div className="row justify-content-lg-between gy-3">
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="countryName"
+                              label="Country"
+                              placeholder="Select request ID"
+                              conditions={{ disabled: true, readOnly: true }}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomDatePicker
+                              control={control}
+                              name="preferredJourneyDate"
+                              label="Preferred Date of Journey"
+                              min={new Date()}
+                              isRequired
+                              dateOnly
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="visaServiceName"
+                              label="Visa Service Name"
+                              conditions={{ disabled: true, readOnly: true }}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="visaEntryTypeName"
+                              label="Entry Type"
+                              conditions={{ disabled: true, readOnly: true }}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomSelect
+                              control={control}
+                              name="visaModeId"
+                              label="Visa Mode"
+                              placeholder="Select visa mode"
+                              options={selectedBookingDropdowns.visaMode}
+                              isRequired
+                              conditions={{ disabled: true, readOnly: true }}
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomSelect
+                              control={control}
+                              name="visaTypeId"
+                              label="Visa Type"
+                              placeholder="Select visa type"
+                              options={selectedBookingDropdowns.visaType}
+                              isRequired
+                              conditions={{ disabled: true, readOnly: true }}
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomSelect
+                              control={control}
+                              name="supplierId"
+                              label="Supplier Name"
+                              placeholder="Select Supplier Name"
+                              options={suppliers}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="noOfTravellers"
+                              label="Number of travelers"
+                              placeholder="Number of travelers"
+                              isRequired
+                              conditions={{ disabled: true, readOnly: true }}
+                            />
+                          </div>
+                        </div>
                       </div>
-                    )}
-                    <div className="col-lg-12">
-                      <CustomInput
-                        control={control}
-                        name="visaServiceShortDescription"
-                        label="Visa Service Short Description"
-                        placeholder="Write visa service short description here"
-                        isMultiline
-                        conditions={{ rows: 2 }}
-                        isRequired
-                        position="2"
-                      />
                     </div>
+                    <div className="card">
+                      <AppCardHeader title="Booking Customer Info" />
 
-                    <div className="col-lg-12 row my-3">
-                      <div className="col-lg-2">
-                        <FormLabel title="Terms and Conditions" />
+                      <div className="card-body">
+                        <div className="row justify-content-lg-between gy-3">
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="contactName"
+                              label="Customer Name"
+                              placeholder="Select request ID"
+                              conditions={{ disabled: true, readOnly: true }}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="phoneNumber"
+                              label="Phone Number"
+                              placeholder="Select request ID"
+                              conditions={{ disabled: true, readOnly: true }}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomInput
+                              control={control}
+                              name="email"
+                              label="Customer Email Address"
+                              placeholder="Select request ID"
+                              conditions={{ disabled: true, readOnly: true }}
+                              isRequired
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <CustomSelect
+                              control={control}
+                              name="passportDeliveryMode"
+                              label="Passport Delivery Mode"
+                              placeholder="Select Passport Delivery Mode"
+                              options={deliveryModes}
+                              handleChange={handlePassportDeliveryMode}
+                              isRequired
+                            />
+                          </div>
+                          {isDeliveryModeCourier && (
+                            <div className="col-lg-12">
+                              <CustomInput
+                                control={control}
+                                name="courierAddress"
+                                label="Courier address"
+                                placeholder="Write courier address here"
+                                isMultiline
+                                conditions={{ rows: 2 }}
+                                position="2"
+                                isRequired
+                              />
+                            </div>
+                          )}
+                          <div className="col-lg-12">
+                            <CustomInput
+                              control={control}
+                              name="visaServiceShortDescription"
+                              label="Visa Service Short Description"
+                              placeholder="Write visa service short description here"
+                              isMultiline
+                              conditions={{ rows: 2 }}
+                              isRequired
+                              position="2"
+                            />
+                          </div>
+
+                          <div className="col-lg-12 row my-3">
+                            <div className="col-lg-2">
+                              <FormLabel title="Terms and Conditions" />
+                            </div>
+                            <div className="col-lg-10">
+                              <MyJoditEditor
+                                control={control}
+                                name="termsAndCondition"
+                              />
+                              {errors && (
+                                <p className="text-danger m-0">
+                                  {errors.termsAndCondition?.message}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="col-lg-12">
+                            <CustomInput
+                              control={control}
+                              name="remarks"
+                              label="Remarks"
+                              placeholder="Write remarks here"
+                              position="2"
+                              isMultiline
+                              conditions={{ rows: 2 }}
+                            />
+                          </div>
+                        </div>
                       </div>
-                      <div className="col-lg-10">
-                        <MyJoditEditor
-                          control={control}
-                          name="termsAndCondition"
-                        />
+                    </div>
+                    <div className="card">
+                      <AppCardHeader title="Payment Details" />
+
+                      <div className="card-body">
+                        <div
+                          className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
+                          style={{ marginLeft: 'auto' }}>
+                          <CustomAmountInput
+                            control={control}
+                            name="totalChargePerPersonInWeb"
+                            label="Per Person Price In Web  :"
+                            conditions={{ disabled: true, readOnly: true }}
+                            isRequired
+                            isFormattedValue
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="totalSupplierCost"
+                            defaultValue={defaultState?.totalSupplierCost}
+                            label="Total Supplier Cost  :"
+                            placeholder="__"
+                            isRequired
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="totalVisaFeeBooking"
+                            defaultValue={defaultState.totalVisaFeeBooking}
+                            placeholder="__"
+                            label="Visa Fee  :"
+                            isRequired
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="totalServiceChargeBooking"
+                            label="Service Charge  :"
+                            placeholder="__"
+                            isRequired
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="convinienceFeeBooking"
+                            placeholder="__"
+                            label="Convenience Fee  :"
+                          />
+                          {isDeliveryModeCourier && (
+                            <CustomAmountInput
+                              control={control}
+                              name="courierFeeBooking"
+                              placeholder="__"
+                              label="Courier Fee  :"
+                            />
+                          )}
+                          <CustomAmountInput
+                            control={control}
+                            name="otherFeeBooking"
+                            placeholder="__"
+                            label="Other Fee  :"
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="totalSellingPriceWithoutDiscBooking"
+                            label="Total Selling Price :"
+                            isRequired
+                            conditions={{
+                              disabled: true,
+                              readOnly: true,
+                              formattedValueOptions: { method: 'NA' }
+                            }}
+                            isFormattedValue
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="discountInAmount"
+                            placeholder="__"
+                            label="Discount in Amount  :"
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="netServiceAmountAfterDiscBooking"
+                            label="Net Service Amount :"
+                            isRequired
+                            conditions={{
+                              disabled: true,
+                              readOnly: true,
+                              formattedValueOptions: { method: 'NA' }
+                            }}
+                            isFormattedValue
+                          />
+                          <hr />
+                          <CustomAmountInput
+                            control={control}
+                            name="totalPaid"
+                            label="Total Paid Amount   :"
+                            isRequired
+                            conditions={{
+                              disabled: true,
+                              readOnly: true,
+                              formattedValueOptions: { method: 'NA' }
+                            }}
+                            isFormattedValue
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="totalDue"
+                            label="Total Due Amount   :"
+                            isRequired
+                            conditions={{
+                              disabled: true,
+                              readOnly: true,
+                              formattedValueOptions: { method: 'NA' }
+                            }}
+                            isFormattedValue
+                          />
+                          <CustomAmountInput
+                            control={control}
+                            name="grossMargin"
+                            placeholder="__"
+                            label="Gross Margin   :"
+                            isRequired
+                            conditions={{
+                              disabled: true,
+                              readOnly: true,
+                              formattedValueOptions: { method: 'NA' }
+                            }}
+                            isFormattedValue
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="card">
+                      <AppCardHeader title="Travelers Information" />
+
+                      <div className="card-body">
+                        {fields?.length > 0 &&
+                          fields.map((item, index) => (
+                            <TravelerInformation
+                              key={item.id}
+                              id={item.id}
+                              control={control}
+                              index={index}
+                              name="visaBookingTravellerInfo"
+                              nationalities={nationalities}
+                              remove={remove}
+                              totalItems={fields?.length}
+                            />
+                          ))}
+
+                        {parseInt(noOfTravellers) > fields?.length && (
+                          <div className="d-flex justify-content-end my-3">
+                            <button
+                              className="btn btn-primary"
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                append({}, { shouldFocus: false });
+                              }}>
+                              Add Traveler
+                            </button>
+                          </div>
+                        )}
                         {errors && (
                           <p className="text-danger m-0">
-                            {errors.termsAndCondition?.message}
+                            {errors?.visaBookingTravellerInfo?.root?.message}
                           </p>
                         )}
                       </div>
                     </div>
-                    <div className="col-lg-12">
-                      <CustomInput
-                        control={control}
-                        name="remarks"
-                        label="Remarks"
-                        placeholder="Write remarks here"
-                        position="2"
-                        isMultiline
-                        conditions={{ rows: 2 }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="card">
-                <AppCardHeader title="Payment Details" />
+                  </section>
+                </Tab>
 
-                <div className="card-body">
-                  <div
-                    className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
-                    style={{ marginLeft: 'auto' }}>
-                    <CustomAmountInput
-                      control={control}
-                      name="totalChargePerPersonInWeb"
-                      defaultValue=""
-                      label="Per Person Price In Web  :"
-                      conditions={{ disabled: true, readOnly: true }}
-                      isRequired
-                      isFormattedValue
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="totalSupplierCost"
-                      defaultValue={defaultState?.totalSupplierCost}
-                      label="Total Supplier Cost  :"
-                      isRequired
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="totalVisaFeeBooking"
-                      defaultValue={defaultState.totalVisaFeeBooking}
-                      label="Visa Fee  :"
-                      isRequired
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="totalServiceChargeBooking"
-                      defaultValue=""
-                      label="Service Charge  :"
-                      isRequired
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="convinienceFeeBooking"
-                      defaultValue=""
-                      label="Convenience Fee  :"
-                    />
-                    {isDeliveryModeCourier && (
-                      <CustomAmountInput
-                        control={control}
-                        name="courierFeeBooking"
-                        defaultValue={0}
-                        label="Courier Fee  :"
-                      />
-                    )}
-                    <CustomAmountInput
-                      control={control}
-                      name="otherFeeBooking"
-                      defaultValue=""
-                      label="Other Fee  :"
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="totalSellingPriceWithoutDiscBooking"
-                      defaultValue=""
-                      label="Total Selling Price :"
-                      isRequired
-                      conditions={{ disabled: true, readOnly: true }}
-                      isFormattedValue
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="discountInAmount"
-                      defaultValue=""
-                      label="Discount in Amount  :"
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="netServiceAmountAfterDiscBooking"
-                      defaultValue=""
-                      label="Net Service Amount :"
-                      isRequired
-                      conditions={{
-                        disabled: true,
-                        readOnly: true,
-                        formattedValueOptions: { method: 'NA' }
-                      }}
-                      isFormattedValue
-                    />
-                    <hr />
-                    <CustomAmountInput
-                      control={control}
-                      name="totalPaid"
-                      defaultValue=""
-                      label="Total Paid Amount   :"
-                      isRequired
-                      conditions={{
-                        disabled: true,
-                        readOnly: true,
-                        formattedValueOptions: { method: 'NA' }
-                      }}
-                      isFormattedValue
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="totalDue"
-                      defaultValue=""
-                      label="Total Due Amount   :"
-                      isRequired
-                      conditions={{
-                        disabled: true,
-                        readOnly: true,
-                        formattedValueOptions: { method: 'NA' }
-                      }}
-                      isFormattedValue
-                    />
-                    <CustomAmountInput
-                      control={control}
-                      name="grossMargin"
-                      defaultValue=""
-                      label="Gross Margin   :"
-                      isRequired
-                      conditions={{
-                        disabled: true,
-                        readOnly: true,
-                        formattedValueOptions: { method: 'NA' }
-                      }}
-                      isFormattedValue
-                    />
-                  </div>
-                </div>
-              </div>
-              <div className="card">
-                <AppCardHeader title="Travelers Information" />
-
-                <div className="card-body">
-                  {fields?.length > 0 &&
-                    fields.map((item, index) => (
-                      <TravelerInformation
-                        key={item.id}
-                        id={item.id}
-                        control={control}
-                        index={index}
-                        name="visaBookingTravellerInfo"
-                        nationalities={nationalities}
-                        remove={remove}
-                        totalItems={fields?.length}
-                      />
-                    ))}
-
-                  {parseInt(noOfTravellers) > fields?.length && (
-                    <div className="d-flex justify-content-end my-3">
-                      <button
-                        className="btn btn-primary"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          append({}, { shouldFocus: false });
-                        }}>
-                        Add Traveler
-                      </button>
-                    </div>
-                  )}
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors?.visaBookingTravellerInfo?.root?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
+                <Tab
+                  title="Payment Request & History"
+                  eventKey="payment"
+                  disabled={!payments?.claimGenerationBookingResponse?.id}
+                  mountOnEnter>
+                  <VisaBookingPaymentTabBody
+                    paymentData={payments}
+                    isPaymentsLoading={isPaymentsLoading}
+                    country={inquiryNumberWatch?.countryName}
+                    claimData={claimData}
+                    setClaimData={setClaimData}
+                    claimPayment={handleClaimPayment}
+                  />
+                </Tab>
+              </Tabs>
             </section>
-          )}
-        </section>
-        {activeTab !== 'payment' && (
-          <section className="d-flex justify-content-end align-items-center">
-            <Button
-              variant="secondary"
-              className="px-5"
-              type="submit"
-              disabled={!inquiryNumber?.editable}>
-              {bookingId ? 'Update' : 'Save'}
-            </Button>
-          </section>
+
+            {activeTab !== 'payment' && (
+              <section className="d-flex justify-content-end align-items-center">
+                <CustomSubmit
+                  isSubmitOnly
+                  isUpdateMood={bookingId}
+                  disableButton={!inquiryNumberWatch?.editable}
+                  submitClassName="px-5"
+                />
+              </section>
+            )}
+          </div>
+        ) : (
+          <div>
+            <div className="card alert alert-warning" role="alert">
+              <p className="m-0">
+                Provide <strong>Request ID</strong> to create new booking or
+                update existing one
+              </p>
+            </div>
+          </div>
         )}
       </form>
-      {activeTab === 'payment' && (
-        <VisaBookingPaymentTabBody
-          paymentData={payments}
-          isPaymentsLoading={isPaymentsLoading}
-          country={inquiryNumber?.countryName}
-          claimData={claimData}
-          setClaimData={setClaimData}
-          claimPayment={handleClaimPayment}
-        />
-      )}
     </Fragment>
   );
 };

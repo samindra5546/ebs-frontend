@@ -1,5 +1,6 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
+import { PROD_ACCOUNTING_BASE_URL } from '../../constants/prodVariables';
 
 // BACKEND URLs
 /**
@@ -11,11 +12,8 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const ACCOUNTING_BASE_URL__FALLBACK = 'http://18.138.20.165:6300';
-
 export const ACCOUNTING_BASE_URL =
-  import.meta.env.VITE_ACCOUNTING_BASE_URL ??
-  ACCOUNTING_BASE_URL__FALLBACK;
+  import.meta.env.VITE_ACCOUNTING_BASE_URL ?? PROD_ACCOUNTING_BASE_URL;
 
 const accountingAxiosInstance = axios.create({
   baseURL: ACCOUNTING_BASE_URL
@@ -25,3 +23,4 @@ const accountingAxiosInstance = axios.create({
 tokenInterceptorInjection(accountingAxiosInstance);
 
 export default accountingAxiosInstance;
+

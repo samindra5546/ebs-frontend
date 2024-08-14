@@ -4,7 +4,7 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdApproval, MdModeEditOutline } from 'react-icons/md';
+import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
@@ -17,7 +17,7 @@ import {
 } from '../utils/routePathName';
 import { useUserContext } from '../../context/UserProvider';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
-import { BsEyeFill, BsFiletypePdf } from 'react-icons/bs';
+import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import styles from '../../accounting/pages/chequeManagement/common.module.css';
@@ -29,6 +29,14 @@ import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+import requisitionAPI from '../helpers/requisitionAPI';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import amountFormatter from '../../accounting/utils/other-text';
+import formatDate from '../../accounting/utils/formatDate';
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -74,11 +82,34 @@ function RequisitionDashboard() {
     setSearchLayout(false);
     refetch();
   }
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    modalClose();
+    refetch();
+  };
 
   const modalClose = () => {
     setApproversListModal(false);
   };
-
+  const deleteDraftedInfo = async (id) => {
+    try {
+      const resp = await requisitionAPI.delete(
+        `${API.DELETE_REQUISTION_DRAFTED}/${id}`
+      );
+      onSuccess(resp?.data?.message);
+    } catch (error) {
+      notifyError(error?.response?.data?.message);
+    }
+  };
+  const handleDelete = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteDraftedInfo(id);
+        }
+      });
+    }
+  };
   // data fetching
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
@@ -258,19 +289,23 @@ function RequisitionDashboard() {
     },
     // requisition from date
     {
-      label: 'Requisition From Date',
+      label: 'Created From Date',
       name: 'createdDateFrom',
       type: 'date',
-      placeholder: 'Select Requisition Form Date'
+      placeholder: 'Select Created Form Date'
     },
     // requisition to date
     {
-      label: 'Requisition To Date',
+      label: 'Created To Date',
       name: 'createdDateTo',
       type: 'date',
-      placeholder: 'Select Requisition To Date'
+      placeholder: 'Select Created To Date'
     }
   ];
+
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
 
   const printPDF = (content, fileName) => {
     pdfMake
@@ -322,6 +357,16 @@ function RequisitionDashboard() {
         }
 
         return false;
+      }
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: (item) => handleDelete(item?.id),
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      isShow: (item) => {
+        const show = item?.statusName == 'Drafted' ? true : false;
+        return show;
       }
     },
     {
@@ -381,7 +426,6 @@ function RequisitionDashboard() {
             }
           }
         );
-
         const modifiedApproversAndNotify = {
           ...item,
           notifyTo: convertToString(_selectedNotifyList),
@@ -395,6 +439,44 @@ function RequisitionDashboard() {
       },
       bgColor: 'btn-success',
       tooltip: 'PDF',
+      isShow: () => true
+    },
+    {
+      icon: <BsPrinter size={16} />,
+      handler: (item) => {
+        const selectedNotifyList = item?.notifyTo?.split(',');
+        const _selectedNotifyList = notifyToDropdownData?.data?.filter(
+          (user) => {
+            if (selectedNotifyList?.includes(user?.email)) {
+              return user;
+            }
+          }
+        );
+
+        const selectedApprovedByList = approversDropdownData?.data?.filter(
+          (user) => {
+            if (
+              item?.requisitionApproverRemarks?.some(
+                (ap) => ap?.approverId === user?.id
+              )
+            ) {
+              return user;
+            }
+          }
+        );
+        const modifiedApproversAndNotify = {
+          ...item,
+          notifyTo: convertToString(_selectedNotifyList),
+          approvedBy: convertToString(selectedApprovedByList)
+        };
+
+        printPDFprint(
+          getDefinition(modifiedApproversAndNotify),
+          `Requisition Details_${item.requisitionCode ?? ''}`
+        );
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'Print',
       isShow: () => true
     }
   ];
@@ -438,7 +520,12 @@ function RequisitionDashboard() {
     //   key: 'requisitionApproverRemarks',
     //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
     // },
-    { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
+    {
+      label: 'In Amount',
+      className: 'text-end',
+      key: 'totalAmount',
+      render: (value) => amountFormatter(value)
+    },
     { label: 'Priority', className: '', key: 'priorityName' },
     {
       label: 'Status',
@@ -472,6 +559,16 @@ function RequisitionDashboard() {
   function handleDashboardItemClick(status) {
     setSearchStatus(status);
   }
+  const getSearchValues = (data) => {
+    const queryData = {
+      ...data,
+      requiredDateFrom: formatDate(data?.requiredDateFrom),
+      requiredDateTo: formatDate(data?.requiredDateTo),
+      createdDateTo: formatDate(data?.createdDateTo),
+      createdDateFrom: formatDate(data?.createdDateFrom)
+    };
+    setSearchValues(queryData);
+  };
 
   return (
     <Fragment>
@@ -504,7 +601,7 @@ function RequisitionDashboard() {
             {searchLayout && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={getSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
                 setSearchPage={setSearchPage}

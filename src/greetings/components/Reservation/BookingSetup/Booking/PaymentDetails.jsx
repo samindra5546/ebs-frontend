@@ -5,19 +5,21 @@ import TextInputController from '../../../../../common/components/FormComponents
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const PaymentDetails = ({ control }) => {
+  const PAYMENT_STATUS_FULL_PAID = 3;
+
   const bookingInfo = useWatch({ control });
 
   const totalSupplierCost = !isNaN(bookingInfo?.totalSupplierCost)
-    ? BigInt(bookingInfo?.totalSupplierCost)
+    ? Number(bookingInfo?.totalSupplierCost)
     : 0;
   const totalSellingPrice = !isNaN(bookingInfo?.totalSellingPrice)
-    ? BigInt(bookingInfo?.totalSellingPrice)
+    ? Number(bookingInfo?.totalSellingPrice)
     : 0;
   const totalDiscount = !isNaN(bookingInfo?.totalDiscount)
-    ? BigInt(bookingInfo?.totalDiscount)
+    ? Number(bookingInfo?.totalDiscount)
     : 0;
   const totalPaidAmount = !isNaN(bookingInfo?.totalPaidAmount)
-    ? BigInt(bookingInfo?.totalPaidAmount)
+    ? Number(bookingInfo?.totalPaidAmount)
     : 0;
 
   const formInputs = [
@@ -32,14 +34,18 @@ const PaymentDetails = ({ control }) => {
       name: 'totalSellingPrice',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        readOnly:
+          parseInt(bookingInfo?.paymentStatus) === PAYMENT_STATUS_FULL_PAID
       }
     },
     {
       name: 'totalDiscount',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        readOnly:
+          parseInt(bookingInfo?.paymentStatus) === PAYMENT_STATUS_FULL_PAID
       }
     }
   ];

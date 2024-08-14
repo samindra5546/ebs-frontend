@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { format } from 'date-fns';
-import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
+// import { format } from 'date-fns';
+import { Fragment, useEffect, useState } from 'react';
 import {
   Button,
   Col,
@@ -17,7 +17,8 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import usePost from '../../../hooks/use-post.hook';
+import RequisitionUseGet from './../../../../requisition/hooks/useGet';
+// import usePost from '../../../hooks/use-post.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
@@ -28,26 +29,35 @@ import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from 'sweetalert2';
 import errorMessageHandler from '../../../hooks/errorMessageHandler';
-import styles from './CreateVoucherEntry.module.css';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
 import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
-import useGETRe from './../../../../requisition/hooks/useGet';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 import PreviewFiles from '../../ui/PreviewFiles';
+import { API as ReqAPI } from '../../../../requisition/api/endpoints';
+import AccDatePickerController from '../../common/AccDatePickerController';
+import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import formatTransaction from '../../../pages/reports/transactionHelper';
 
 // main component
-function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
+function CreateVoucherEntry({
+  // closebtn,
+  editItem
+  // gotoVoucherList
+}) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
+  const [allGlFiltered, setAllGlFiltered] = useState([]);
   const [tempId, setTempId] = useState();
-  const [reqNo, setRequisitionNo] = useState('');
-  const [templateId, setTemplateId] = useState('');
+  // const [reqNo, setRequisitionNo] = useState('');
+  const [reqID, setReqID] = useState('');
+  // const [templateId, setTemplateId] = useState('');
   const [selectedVoucherCategoryCode, setSelectedVoucherCategoryCode] =
     useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
   const [deletedIds, setDeletedIds] = useState(['']);
+  const [reqAttachments, setReqAttachments] = useState([]);
 
   const storeDeletedIds = (newDeletId) => {
     setDeletedIds((prevState) => {
@@ -65,16 +75,18 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch
   } = useGET(API.DropDownListAccountingTemplate) ?? {};
-  const { data: transDate, isLoading: isLoadingTransDate } = useGET(
-    API.GetSetupDateOfParentGL
-  );
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
 
-  const { data: { data: allGL } = {}, refetch: allGlRefetch } =
+  const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true`) ?? {};
+  // const temp = allGL?.map((item) => ({ ...item }));
 
   //  console.log(allGL)
 
-  const allGlFiltered = allGL?.map((item) => ({ ...item }));
+  useEffect(() => {
+    const temp = allGL?.map((item) => ({ ...item }));
+    setAllGlFiltered(temp);
+  }, [coaLoaded]);
 
   const reqForAddCheque = async (data, trNo) => {
     const payload = {
@@ -84,8 +96,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       party: data?.party,
       chequeNo: data?.chequeNo,
       chequeType: data?.chequeType,
-      passDate: data?.passDate,
-      expireDate: data?.expireDate,
+      passDate: formatDate(data?.passDate),
+      expireDate: formatDate(data?.expireDate),
       transactionNo: trNo,
       chequeAmount: data?.totalAmount?.totalCrAmount
     };
@@ -111,18 +123,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         expireDate
       ) {
         await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
+      } else {
+        sectionsToShow.some((item) => item.name === 'chequeInfo')
+          ? notifyError('Cheque not added - Missing Information !')
+          : '';
       }
     } catch (error) {
       axiosErrorHandler(error);
     }
   };
 
-  const { data: { data: requisitionList } = {} } = useGETRe({
+  const { data: { data: requisitionList } = {} } = RequisitionUseGet({
     apiEndpoint: API.get_requisition_dropdown__url
   });
 
   const _requisitionList = requisitionList?.map((data) => ({
-    name: data?.code,
+    name: `${data?.code} (${data?.name})`,
     id: data?.code
   }));
 
@@ -226,26 +242,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   );
 
   //bank dropdown
-  const {
-    data: { data: bankDropOptions } = {},
-    refetch: bankDropOptionsRefetch
-  } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
+  const { data: { data: bankDropOptions } = {} } = useGET(
+    API.DROPDOWN_BANK,
+    {},
+    bankVoucherCategoryCode
+  );
 
   //branch dropdown
-  const {
-    data: { data: branchDropOptions } = {},
-    refetch: branchDropOptionsRefetch
-  } = useGET(
+  const { data: { data: branchDropOptions } = {} } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {},
     {},
     bankVoucherCategoryCode
   );
 
   //account dropdown
-  const {
-    data: { data: accountDropOptions } = {},
-    refetch: accountDropOptionsRefetch
-  } =
+  const { data: { data: accountDropOptions } = {} } =
     useGET(
       `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`,
       {},
@@ -264,7 +275,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const files = watch('files');
   const fileChecks = (data) => {
-    if (!files) {
+    if (!files && !Array.isArray(editItem?.voucherAttachments)) {
       Swal.fire({
         title: 'Are you sure?',
         text: 'You have not uploaded any file yet',
@@ -355,9 +366,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           title: voucherEntryResponse?.data?.message,
           text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
-        }).then((res) => {
-          if (res.isConfirmed) navigate(voucher_list_route__path);
-        });
+        }).then(() => navigate(voucher_list_route__path));
       }
 
       //if file upload then create or modify request
@@ -399,14 +408,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               title: voucherEntryResponse?.data?.message,
               text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
-            }).then((res) => {
-              if (res.isConfirmed) {
-                // reset();
-                // closebtn();
-                setIsMutationLoading(false);
-                navigate(voucher_list_route__path);
-              }
-            });
+            }).then(() => navigate(voucher_list_route__path));
+            // .then((res) => {
+            //   if (res.isConfirmed) {
+            //     // reset();
+            //     // closebtn();
+            //     setIsMutationLoading(false);
+            //     navigate(voucher_list_route__path);
+            //   }
+            // });
           } catch (error) {
             setIsMutationLoading(false);
             axiosErrorHandler(error);
@@ -521,28 +531,55 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       parseFloat(currentBalance || 0) +
       (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
 
-    if (currAccTypeId === 1 || currAccTypeId === 4) {
-      if (_currentBalance >= 0) {
-        return <span>C.B. : {_currentBalance ?? 0}</span>;
-      }
-      return (
-        <span className="text-danger">
-          C.B. : ({Math.abs(_currentBalance) ?? 0})
-        </span>
-      );
-    } else {
-      if (_currentBalance >= 0) {
-        return (
-          <span className="text-danger">
-            C.B. : {Math.abs(_currentBalance ?? 0)}
-          </span>
-        );
-      }
-      return <span>C.B. : ({Math.abs(_currentBalance ?? 0)})</span>;
-    }
+    const { amount } = formatTransaction(currAccTypeId, _currentBalance);
+
+    return amount.startsWith('(') ? (
+      <span className="text-danger">C.B. : {amount ?? 0}</span>
+    ) : (
+      <span>C.B. : {amount ?? 0}</span>
+    );
+
+    // if (currAccTypeId === 1 || currAccTypeId === 4) {
+    //   if (_currentBalance >= 0) {
+    //     return <span>C.B. : {_currentBalance ?? 0}</span>;
+    //   }
+    //   return (
+    //     <span className="text-danger">
+    //       C.B. : ({Math.abs(_currentBalance) ?? 0})
+    //     </span>
+    //   );
+    // } else {
+    //   if (_currentBalance >= 0) {
+    //     return (
+    //       <span className="text-danger">
+    //         C.B. : {Math.abs(_currentBalance ?? 0)}
+    //       </span>
+    //     );
+    //   }
+    //   return <span>C.B. : ({Math.abs(_currentBalance ?? 0)})</span>;
+    // }
   }
 
   const getItemFromParentGlTable = (item) => {
+    // item.id = Date.now();
+    // console.log(item)
+    // console.log(allGlFiltered)
+
+    const accountExists = allGlFiltered.some(
+      (account) => account.accountNo === item.accountNo
+    );
+
+    if (!accountExists) {
+      const keys = Object.keys(allGlFiltered[0]);
+      const newAccountConsistent = keys.reduce((acc, key) => {
+        acc[key] = item[key] !== undefined ? item[key] : '';
+        return acc;
+      }, {});
+
+      // console.log([...allGlFiltered, newAccountConsistent])
+      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+    }
+
     setValue(`${modalName}.accountNo`, item?.accountNo);
     setValue(`${modalName}.accName`, item?.accName);
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
@@ -562,7 +599,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const fetchTempData = async (id) => {
     if (!id) return;
-    setTemplateId(id);
+    // setTemplateId(id);
     try {
       const response = await accountingAxiosInstance.get(
         API.GetAccountingTemplateById + `Id=${id}`
@@ -666,7 +703,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   // clear form state
   const fnClear = () => {
-    setTemplateId(null);
+    // setTemplateId(null);
+    setReqAttachments([]);
     if (editItem?.id) {
       reset({
         ...editItem,
@@ -742,10 +780,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   // Function to check if a date is weekend
-  const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE');
-    return !weekend?.includes(abbreviatedDayName);
-  };
+  // const isWeekend = (date, weekend) => {
+  //   const abbreviatedDayName = format(date, 'EEE');
+  //   return !weekend?.includes(abbreviatedDayName);
+  // };
 
   useEffect(() => {
     !editItem?.id &&
@@ -822,6 +860,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       ]
     },
     {
+      id: 6,
+      name: 'selectTemplateInfo',
+      title: 'Template Selection',
+      fields: [
+        {
+          label: 'Select Template',
+          name: 'template',
+          type: 'dropdown',
+          placeholder: 'Select Template',
+          options: tempDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        }
+      ]
+    },
+    {
       id: 2,
       name: 'voucherDetails',
       title: 'Voucher Details',
@@ -854,10 +908,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         },
 
         {
-          label: 'General Particulars',
+          label: 'Narration',
           name: 'genParticular',
           type: 'textarea',
-          placeholder: 'Enter General Particulars',
+          placeholder: 'Enter Narration',
           style: { minHeight: '100px' },
           required: true
         }
@@ -875,17 +929,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     {
       id: 3,
       name: 'templateInfo',
-      title: 'Template Info',
+      title: 'Save Template Info',
       fields: [
-        {
-          label: 'Select Template',
-          name: 'template',
-          type: 'dropdown',
-          placeholder: 'Select Template',
-          options: tempDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
+        // {
+        //   label: 'Select Template',
+        //   name: 'template',
+        //   type: 'dropdown',
+        //   placeholder: 'Select Template',
+        //   options: tempDropOptions,
+        //   dataLabel: 'name',
+        //   dataValue: 'id'
+        // },
         {
           label: 'Template Name',
           name: 'templateName',
@@ -898,7 +952,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         }
       ]
     },
-
     {
       id: 5,
       name: 'chequeInfo',
@@ -976,7 +1029,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
 
-  const templateID = watch('template');
+  // const templateID = watch('template');
 
   // const extractAcronym = (inputString) => {
   //   const startIndex = inputString.lastIndexOf('(');
@@ -993,7 +1046,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (field?.type === 'dropdown') {
       const placeholder =
         tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
-
       return placeholder;
     } else {
       return 'Enter Template Name';
@@ -1011,16 +1063,37 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
   }, [watch('voucherCategoryId')]);
 
-  const clearChequeRelatedFields = () => {
-    setValue('bankId', '');
-    setValue('bankBranchId', '');
-    setValue('banKAccountId', '');
-    setValue('chequeNo', '');
-    setValue('passDate', '');
-    setValue('expireDate', '');
-    setValue('party', '');
-    setValue('chequeType', '');
-  };
+  useEffect(() => {
+    if (watch('requisitionNo')) {
+      const ReqID = requisitionList?.filter(
+        (item) => item.code === getValues('requisitionNo')
+      )[0].id;
+
+      setReqID(ReqID);
+    }
+  }, [watch('requisitionNo')]);
+
+  const { data: ReqAttachments } = RequisitionUseGet({
+    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+    isEnable: reqID ? true : false
+  });
+
+  useEffect(() => {
+    setReqAttachments(ReqAttachments?.data);
+  }, [ReqAttachments]);
+
+  // console.log(ReqAttachments?.data);
+
+  // const clearChequeRelatedFields = () => {
+  //   setValue('bankId', '');
+  //   setValue('bankBranchId', '');
+  //   setValue('banKAccountId', '');
+  //   setValue('chequeNo', '');
+  //   setValue('passDate', '');
+  //   setValue('expireDate', '');
+  //   setValue('party', '');
+  //   setValue('chequeType', '');
+  // };
 
   const sectionsToShow = sections.filter((section) => {
     if (section.id === 5) {
@@ -1030,10 +1103,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
     return true;
   });
-
-  const dynamicStyles = {
-    minWidth: templateID && 'auto'
-  };
 
   return (
     <div className="card-body">
@@ -1047,101 +1116,51 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               <legend className="float-none w-auto fs-4 fw-bold">
                 {item?.title}
               </legend>
+
               {item?.name === 'voucherDetails' && (
                 <>
-                  <div className="row">
-                    <Table
-                      responsive
-                      className="primary-table-bordered table-bordered row">
+                  <div
+                    // style={{ border: '1px solid red', paddingRight: '2rem' }}
+                    className="pe-4">
+                    <Table responsive>
                       <thead className="thead-primary">
-                        <tr className="row bg-primary">
-                          <th className="" style={{ maxWidth: '3rem' }}>
-                            SL
-                          </th>
-                          <th className="col-md-2">Account No. </th>
-                          <th className="col-md-4">Account Name</th>
+                        <tr>
+                          <th className="text-center">SL</th>
+                          <th className="text-center">Account Number</th>
+                          <th className="text-center">Account Name</th>
+                          <th className="text-center">Dr. Amount</th>
+                          <th className="text-center">Cr. Amount</th>
+                          <th className="text-center">Remarks / Note</th>
                           <th
-                            className="col-md-1"
-                            style={{ minWidth: '140px' }}>
-                            Dr. Amount
-                          </th>
-                          <th
-                            className="col-md-1"
-                            style={{ minWidth: '140px' }}>
-                            Cr. Amount
-                          </th>
-                          <th className="col-md-2" style={dynamicStyles}>
-                            Particulars
+                            // scope="col"
+                            style={{
+                              position: 'sticky',
+                              right: '0',
+                              zIndex: '1'
+                            }}
+                            className="text-center">
+                            Action
                           </th>
                         </tr>
                       </thead>
-                    </Table>
+                      <tbody>
+                        {fields.map((item, index) => {
+                          return (
+                            <tr key={item.id}>
+                              <td>
+                                <div style={{ maxWidth: '100px' }}>
+                                  {index + 1}
+                                </div>
+                              </td>
 
-                    <div className="row">
-                      {fields.map((item, index) => {
-                        return (
-                          <div key={item.id} className="row mt-2">
-                            <div
-                              className=""
-                              style={{
-                                maxWidth: '3rem',
-                                transform: 'translateY(10px)',
-                                whiteSpace: 'nowrap'
-                              }}>
-                              {index + 1}
-                            </div>
-
-                            <div className="col-md-2 col-xxxl- p-0 ms-1">
-                              <div className="position-relative">
-                                {/*  
-                                {templateId ? (
-                                  item?.type === 'autocomplete' ? (
-                                    <>
-                                      <CommonInputFields
-                                        errors={errors}
-                                        type={'autocomplete'}
-                                        name={`transactionDetailsGlobals.${index}.accountNo`}
-                                        // asyncOptionsUrl={
-                                        //   API.GlCode + '?glCode='
-                                        // }
-                                        options={allGlFiltered}
-                                        dataLabel="accountNo"
-                                        dataValue="accountNo"
-                                        control={control}
-                                        inputDisable={true}
-                                        getSelectedValue={(obj) =>
-                                          getSelectedValueGlName(
-                                            obj,
-                                            `transactionDetailsGlobals.${index}`
-                                          )
-                                        }
-                                      />
-                                      <Button
-                                        className="position-absolute top-0 p-2"
-                                        variant="outline-primary"
-                                        style={{ right: 0 }}>
-                                        <BiSearch
-                                          size={25}
-                                          onClick={() => {
-                                            setShowModal(true);
-                                            setModalName(
-                                              `transactionDetailsGlobals.${index}`
-                                            );
-                                          }}
-                                        />
-                                      </Button>
-                                    </>
-                                  ) : (
-                                    <CommonInputFields
-                                      errors={errors}
-                                      type={'text'}
-                                      name={`transactionDetailsGlobals.${index}.accountNo`}
-                                      control={control}
-                                      disabled
-                                    />
-                                  )
-                                ) : (
-                                  <>
+                              <td>
+                                <div
+                                  className="pt-3 mb-3"
+                                  style={{
+                                    minWidth: '11rem',
+                                    border: '1px solid transparent'
+                                  }}>
+                                  <div className="position-relative mt-1">
                                     <CommonInputFields
                                       errors={errors}
                                       type={'autocomplete'}
@@ -1151,13 +1170,19 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       dataLabel="accountNo"
                                       dataValue="accountNo"
                                       control={control}
-                                      inputDisable={true}
-                                      getSelectedValue={(obj) =>
-                                        getSelectedValueGlName(
-                                          obj,
-                                          `transactionDetailsGlobals.${index}`
-                                        )
-                                      }
+                                      // inputDisable={true}
+                                      getSelectedValue={(obj) => {
+                                        obj
+                                          ? getSelectedValueGlName(
+                                              obj,
+                                              `transactionDetailsGlobals.${index}`
+                                            )
+                                          : setValue(
+                                              `transactionDetailsGlobals.${index}.accName`,
+                                              ''
+                                            );
+                                      }}
+                                      onPasteAutoFill
                                     />
                                     <Button
                                       className="position-absolute top-0 p-2"
@@ -1173,168 +1198,146 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                         }}
                                       />
                                     </Button>
-                                  </>
-                                )} */}
+                                  </div>
 
-                                <>
+                                  {/* current balance information */}
+                                  <div
+                                    style={{ transform: 'translateY(-5px)' }}
+                                    className="">
+                                    {transactionDetailsGlobalsList?.[index]
+                                      ?.currentAccTypeId &&
+                                      getCurrentBalance(index)}
+                                  </div>
+
+                                  {errors?.transactionDetailsGlobals && (
+                                    <div
+                                      className="text-danger"
+                                      style={{ marginTop: -15 }}>
+                                      {
+                                        errors?.transactionDetailsGlobals[index]
+                                          ?.accountNo?.message
+                                      }
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+
+                              <td>
+                                <div
+                                  className="pt-1"
+                                  style={{
+                                    minWidth: '16rem'
+                                  }}>
                                   <CommonInputFields
                                     errors={errors}
-                                    type={'autocomplete'}
-                                    name={`transactionDetailsGlobals.${index}.accountNo`}
-                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
-                                    options={allGlFiltered}
-                                    dataLabel="accountNo"
-                                    dataValue="accountNo"
+                                    type={'text'}
+                                    name={`transactionDetailsGlobals.${index}.accName`}
                                     control={control}
-                                    // inputDisable={true}
-                                    getSelectedValue={(obj) => {
-                                      obj
-                                        ? getSelectedValueGlName(
-                                            obj,
-                                            `transactionDetailsGlobals.${index}`
-                                          )
-                                        : setValue(
-                                            `transactionDetailsGlobals.${index}.accName`,
-                                            ''
-                                          );
-                                    }}
-                                    onPasteAutoFill
-                                  />
-                                  <Button
-                                    className="position-absolute top-0 p-2"
-                                    variant="outline-primary"
-                                    style={{ right: 0 }}>
-                                    <BiSearch
-                                      size={25}
-                                      onClick={() => {
-                                        setShowModal(true);
-                                        setModalName(
-                                          `transactionDetailsGlobals.${index}`
-                                        );
-                                      }}
-                                    />
-                                  </Button>
-                                </>
-                              </div>
-
-                              {/* current balance information */}
-                              <div
-                                style={{ transform: 'translateY(-15px)' }}
-                                className="mt-4">
-                                {transactionDetailsGlobalsList?.[index]
-                                  ?.currentAccTypeId &&
-                                  getCurrentBalance(index)}
-                              </div>
-
-                              {errors?.transactionDetailsGlobals && (
-                                <div
-                                  className="text-danger"
-                                  style={{ marginTop: -15 }}>
-                                  {
-                                    errors?.transactionDetailsGlobals[index]
-                                      ?.accountNo?.message
-                                  }
+                                    disabled={true}
+                                  />{' '}
                                 </div>
-                              )}
-                            </div>
+                              </td>
 
-                            <div className="col-md-4 p-0 ms-1">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.accName`}
-                                control={control}
-                                disabled={true}
-                              />
-                            </div>
+                              <td>
+                                <div
+                                  className="pt-1"
+                                  style={{ minWidth: '7rem' }}>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'text'}
+                                    style={{ textAlign: 'right' }}
+                                    name={`transactionDetailsGlobals.${index}.drAmount`}
+                                    disabled={watch(
+                                      `transactionDetailsGlobals.${index}.crAmount`
+                                    )}
+                                    control={control}
+                                    onKeyPress={allowOnlyNumber}
+                                    onChangeCustom={(e) => {
+                                      let input = e.target.value;
+                                      input = input
+                                        .replace(/[^\d.]/g, '')
+                                        .replace(
+                                          /^(\d*\.)(.*)$/,
+                                          (_, g1, g2) =>
+                                            `${g1}${g2.replace(/\./g, '')}`
+                                        );
 
-                            <div
-                              className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: '140px' }}>
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                style={{ textAlign: 'right' }}
-                                name={`transactionDetailsGlobals.${index}.drAmount`}
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.crAmount`
-                                )}
-                                control={control}
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={(e) => {
-                                  let input = e.target.value;
-                                  input = input
-                                    .replace(/[^\d.]/g, '')
-                                    .replace(
-                                      /^(\d*\.)(.*)$/,
-                                      (_, g1, g2) =>
-                                        `${g1}${g2.replace(/\./g, '')}`
-                                    );
+                                      // Split the input by the decimal point
+                                      const parts = input.split('.');
 
-                                  // Split the input by the decimal point
-                                  const parts = input.split('.');
+                                      // Limit the decimal part to two characters
+                                      if (parts[1] && parts[1].length > 2) {
+                                        parts[1] = parts[1].slice(0, 2);
+                                      }
 
-                                  // Limit the decimal part to two characters
-                                  if (parts[1] && parts[1].length > 2) {
-                                    parts[1] = parts[1].slice(0, 2);
-                                  }
+                                      // Rejoin the parts with a decimal point and update the input value
+                                      e.target.value = parts.join('.');
+                                    }}
+                                  />{' '}
+                                </div>
+                              </td>
 
-                                  // Rejoin the parts with a decimal point and update the input value
-                                  e.target.value = parts.join('.');
-                                }}
-                              />
-                            </div>
+                              <td>
+                                <div
+                                  className="pt-1"
+                                  style={{ minWidth: '7rem' }}>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'text'}
+                                    style={{ textAlign: 'right' }}
+                                    name={`transactionDetailsGlobals.${index}.crAmount`}
+                                    disabled={watch(
+                                      `transactionDetailsGlobals.${index}.drAmount`
+                                    )}
+                                    control={control}
+                                    onKeyPress={allowOnlyNumber}
+                                    onChangeCustom={(e) => {
+                                      let input = e.target.value;
+                                      input = input
+                                        .replace(/[^\d.]/g, '')
+                                        .replace(
+                                          /^(\d*\.)(.*)$/,
+                                          (_, g1, g2) =>
+                                            `${g1}${g2.replace(/\./g, '')}`
+                                        );
 
-                            <div
-                              className="col-md-1 p-0 ms-1"
-                              style={{ minWidth: '140px' }}>
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                style={{ textAlign: 'right' }}
-                                name={`transactionDetailsGlobals.${index}.crAmount`}
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.drAmount`
-                                )}
-                                control={control}
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={(e) => {
-                                  let input = e.target.value;
-                                  input = input
-                                    .replace(/[^\d.]/g, '')
-                                    .replace(
-                                      /^(\d*\.)(.*)$/,
-                                      (_, g1, g2) =>
-                                        `${g1}${g2.replace(/\./g, '')}`
-                                    );
+                                      // Split the input by the decimal point
+                                      const parts = input.split('.');
 
-                                  // Split the input by the decimal point
-                                  const parts = input.split('.');
+                                      // Limit the decimal part to two characters
+                                      if (parts[1] && parts[1].length > 2) {
+                                        parts[1] = parts[1].slice(0, 2);
+                                      }
 
-                                  // Limit the decimal part to two characters
-                                  if (parts[1] && parts[1].length > 2) {
-                                    parts[1] = parts[1].slice(0, 2);
-                                  }
+                                      // Rejoin the parts with a decimal point and update the input value
+                                      e.target.value = parts.join('.');
+                                    }}
+                                  />{' '}
+                                </div>
+                              </td>
 
-                                  // Rejoin the parts with a decimal point and update the input value
-                                  e.target.value = parts.join('.');
-                                }}
-                              />
-                            </div>
+                              <td>
+                                <div className="pt-1">
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'text'}
+                                    name={`transactionDetailsGlobals.${index}.accountParticular`}
+                                    control={control}
+                                  />
+                                </div>
+                              </td>
 
-                            <div className="col-md-2 p-0 ms-1">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'text'}
-                                name={`transactionDetailsGlobals.${index}.accountParticular`}
-                                control={control}
-                              />
-                            </div>
-
-                            {/* {!templateId && ( */}
-                            <div className="position-relative">
-                              <div
-                                className={`${styles.removeBtnPositionStyle} position-absolute`}>
+                              <td
+                                style={{
+                                  position: 'sticky',
+                                  right: '0',
+                                  zIndex: '1',
+                                  background: '#fff',
+                                  maxWidth: '100px'
+                                }}>
+                                {/* <div className="position-relative">
+                                  <div
+                                    className={`${styles.removeBtnPositionStyle} position-absolute`}> */}
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -1351,115 +1354,125 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                     }}
                                   />
                                 </Button>
-                              </div>
+                                {/* </div>
+                                </div> */}
+                              </td>
+                            </tr>
+                          );
+                        })}
+
+                        {/* total amount */}
+                        <tr>
+                          <td colSpan={3}>
+                            <div className="text-end fs-4 fw-bold">
+                              Total Amount:
                             </div>
-                            {/* )} */}
-                          </div>
-                        );
-                      })}
-                    </div>
+                          </td>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`totalDrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={totalDrCrAmount()?.totalDrAmount}
+                              />
+                            </div>
+                          </td>
 
-                    {/* total amount */}
-                    <div className="row">
-                      <div
-                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
-                        style={{ marginLeft: '2.55rem' }}>
-                        Total Amount:
-                      </div>
-                      <div className="col-1 p-0 " style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`totalDrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={totalDrCrAmount()?.totalDrAmount}
-                        />
-                      </div>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`totalCrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={totalDrCrAmount()?.totalCrAmount}
+                              />
+                            </div>
+                          </td>
+                          <td></td>
+                          <td></td>
+                        </tr>
 
-                      <div
-                        className="col-1 p-0 ms-2"
-                        style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`totalCrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={totalDrCrAmount()?.totalCrAmount}
-                        />
-                      </div>
-                    </div>
+                        {/* remaining amount */}
+                        <tr>
+                          <td colSpan={3}>
+                            <div className="text-end fs-4 fw-bold">
+                              Remaining Amount:
+                            </div>
+                          </td>
 
-                    {/* remaining amount */}
-                    <div className="row">
-                      <div
-                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
-                        style={{ marginLeft: '2.55rem' }}>
-                        Remaining Amount:
-                      </div>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`remainingDrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={remainingCrDrAmount()?.remainingDrAmount}
+                              />
+                            </div>
+                          </td>
 
-                      <div className="col-1 p-0 " style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`remainingDrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount}
-                        />
-                      </div>
+                          <td>
+                            <div className="pt-3">
+                              <CommonInputFields
+                                errors={errors}
+                                type={'number'}
+                                name={`remainingCrAmount`}
+                                control={control}
+                                disabled={true}
+                                value={remainingCrDrAmount()?.remainingCrAmount}
+                              />
+                            </div>
+                          </td>
 
-                      <div
-                        className="col-1 p-0 ms-2"
-                        style={{ minWidth: '140px' }}>
-                        <CommonInputFields
-                          errors={errors}
-                          type={'number'}
-                          name={`remainingCrAmount`}
-                          control={control}
-                          disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount}
-                        />
-                      </div>
-
-                      {/* {!templateId && ( */}
-                      <div className="position-relative">
-                        <div
-                          className={`${styles.createBtnPositionStyle} position-absolute`}>
-                          <Button
-                            type="button"
+                          <td></td>
+                          <td
                             style={{
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              display: 'flex'
-                            }}
-                            variant="none"
-                            onClick={() => {
-                              // setTemplateId(null);
-                              append({
-                                serialNo: fields?.length + 1,
-                                accountNo: '',
-                                accName: '',
-                                drAmount: '',
-                                crAmount: '',
-                                accountParticular: '',
-                                chartofAccountId: 0
-                                // type: 'autocomplete'
-                              });
+                              position: 'sticky',
+                              right: '0',
+                              zIndex: '1',
+                              background: '#fff',
+                              maxWidth: '100px'
                             }}>
-                            <MdAddCircle
+                            <Button
+                              type="button"
                               style={{
-                                width: '30px',
-                                height: '30px',
-                                color: 'green'
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                display: 'flex'
                               }}
-                            />
-                          </Button>
-                        </div>
-                      </div>
-                      {/* )} */}
-                    </div>
+                              variant="none"
+                              onClick={() => {
+                                // setTemplateId(null);
+                                append({
+                                  serialNo: fields?.length + 1,
+                                  accountNo: '',
+                                  accName: '',
+                                  drAmount: '',
+                                  crAmount: '',
+                                  accountParticular: '',
+                                  chartofAccountId: 0
+                                  // type: 'autocomplete'
+                                });
+                              }}>
+                              <MdAddCircle
+                                style={{
+                                  width: '30px',
+                                  height: '30px',
+                                  color: 'green'
+                                }}
+                              />
+                            </Button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </Table>
                   </div>
                 </>
               )}
@@ -1490,6 +1503,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                 control={control}
                                 options={tempDropOptions}
                                 name={'template'}
+                                isClearable
                                 // onInputChange={setTemplateId}
                               />
                             </div>
@@ -1500,7 +1514,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           xs={12}
                           sm={field?.type === 'templateSaveButton' ? 2 : 5}>
                           {field?.type === 'templateSaveButton' && (
-                            <Button onClick={_handleSaveTemplate}>
+                            <Button
+                              onClick={_handleSaveTemplate}
+                              // disabled={selectedTempId}
+                            >
                               {tempId ? 'Update Template' : field?.label}
                             </Button>
                           )}
@@ -1513,6 +1530,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             {...field}
                             // getSelectedValue={_handleChangeTemplate}
                             placeholder={fnSetTemplatePlaceholder(field)}
+                            disabled={selectedTempId}
                             // {...(field?.name === 'template' && {
                             //   getSelectedValue: _handleChangeTemplate,
                             // })}
@@ -1613,6 +1631,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               setDeletedIds={storeDeletedIds}
                               files={editItem?.voucherAttachments}
                             />
+
+                            {reqAttachments?.length > 0 && (
+                              <PreviewFiles
+                                deletedIds={deletedIds}
+                                setDeletedIds={storeDeletedIds}
+                                files={reqAttachments}
+                                hideDeleteBtn
+                              />
+                            )}
                           </div>
                         </div>
                       ) : field?.type === 'searchableDropdown' ? (
@@ -1627,7 +1654,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             control={control}
                             options={_requisitionList}
                             name="requisitionNo"
-                            onInputChange={setRequisitionNo}
+                            // onInputChange={setRequisitionNo}
                           />
                         </div>
                       ) : (
@@ -1635,6 +1662,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           <Label
                             label={field?.label}
                             required={field?.required}
+                            className="fs-5"
+                            style={{ fontWeight: 'bold' }}
                           />
                           <CommonInputFields
                             // label={field?.label}
@@ -1656,7 +1685,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                 <Accordion>
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
-                      <span className="fs-5">
+                      <span className="fs-5 fw-bold">
                         Enter Cheque and Bank Details Here
                       </span>
                     </AccordionHeader>
@@ -1685,14 +1714,36 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               </Col>
                             ) : (
                               <Col lg={6} md={12} xs={12}>
-                                <CommonInputFields
-                                  type={field?.type}
-                                  name={field?.name}
-                                  label={field?.label}
-                                  errors={errors}
-                                  control={control}
-                                  {...field}
-                                />
+                                {field?.type === 'date' ? (
+                                  <div className="form-group mb-3 row">
+                                    <label
+                                      className="col-lg-4 col-form-label fs-5"
+                                      htmlFor="val-validFrom">
+                                      {field?.label}
+                                      <span className="text-danger">
+                                        &nbsp;*
+                                      </span>
+                                    </label>
+                                    <div className="col-lg-8">
+                                      <AccDatePickerController
+                                        control={control}
+                                        name={field?.name}
+                                        // onDateSelect={(data) => console.log(data)}
+                                        dateOnly
+                                        canEdit
+                                      />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <CommonInputFields
+                                    type={field?.type}
+                                    name={field?.name}
+                                    label={field?.label}
+                                    errors={errors}
+                                    control={control}
+                                    {...field}
+                                  />
+                                )}
                               </Col>
                             )}
                           </Fragment>
@@ -1701,6 +1752,28 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                     </AccordionBody>
                   </AccordionItem>
                 </Accordion>
+              ) : item?.name === 'selectTemplateInfo' ? (
+                <Row>
+                  {item?.fields?.map((field, index) => (
+                    <Col key={index} xs={6}>
+                      <div className="row mb-3">
+                        <div className="col-12 col-lg-4 col-xl-4">
+                          <Label label={'Select Template: '} />
+                        </div>
+
+                        <div className="col-12 col-lg-8 col-xl-8">
+                          <AccReactSelectInputController
+                            control={control}
+                            options={tempDropOptions}
+                            name={'template'}
+                            isClearable
+                            // onInputChange={setTemplateId}
+                          />
+                        </div>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1711,27 +1784,88 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       {field?.type === 'templateSaveButton' && (
                         <Button>{field?.label}</Button>
                       )}
-                      <CommonInputFields
-                        type={field?.type}
-                        name={field?.name}
-                        label={field?.label}
-                        errors={errors}
-                        control={control}
-                        {...field}
-                        {...(field?.name === 'clearingDate' && {
-                          minDate: fnMinValueDate(transectiondate?.data),
-                          maxDate: fnMaxValueDate(),
-                          filterDate: (date) =>
-                            !transectiondate?.data?.weekendTransAllowed
-                              ? isWeekend(
-                                  date,
-                                  transectiondate?.data?.weekends.split(',')
-                                )
-                              : true
-                        })}
-                      />
+                      {field?.type === 'date' ? (
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-4 col-form-label fs-5"
+                            htmlFor="val-validFrom">
+                            {field?.label}
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
+
+                          <div className="col-lg-8">
+                            <AccDatePickerController
+                              control={control}
+                              name={field?.name}
+                              // onDateSelect={(data) => console.log(data)}
+                              dateOnly
+                              canEdit
+                              weekEnds={
+                                !transectiondate?.data?.weekendTransAllowed
+                                  ? transectiondate?.data?.weekends
+                                  : ''
+                              }
+                              min={fnMinValueDate(transectiondate?.data)}
+                              max={fnMaxValueDate()}
+                              {...(field?.name === 'transDate'
+                                ? { readOnly: true }
+                                : { readOnly: false })}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <CommonInputFields
+                          type={field?.type}
+                          name={field?.name}
+                          label={field?.label}
+                          errors={errors}
+                          control={control}
+                          {...field}
+                          // {...(field?.name === 'clearingDate' && {
+                          //   minDate: fnMinValueDate(transectiondate?.data),
+                          //   maxDate: fnMaxValueDate(),
+                          //   filterDate: (date) =>
+                          //     !transectiondate?.data?.weekendTransAllowed
+                          //       ? isWeekend(
+                          //           date,
+                          //           transectiondate?.data?.weekends.split(',')
+                          //         )
+                          //       : true
+                          // })}
+                        />
+                      )}
                     </Col>
                   ))}
+                  {/* clearingDate */}
+
+                  {/* <div className="row">
+                    <div className="col-xl-6">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-validFrom">
+                          Test Date
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <AccDatePickerController
+                            control={control}
+                            name="validFrom"
+                            onDateSelect={(data) => console.log(data)}
+                            dateOnly
+                            canEdit
+                            weekEnds={
+                              !transectiondate?.data?.weekendTransAllowed
+                                ? transectiondate?.data?.weekends
+                                : ''
+                            }
+                            min={fnMinValueDate(transectiondate?.data)}
+                            max={fnMaxValueDate()}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div> */}
                 </Row>
               )}
             </fieldset>
@@ -1771,6 +1905,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           size={'lg'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
+          hasScrollAnimation={false}
         />
       </div>
     </div>

@@ -16,6 +16,43 @@ export const validateEmail = (message = 'Invalid email address') => {
     });
 };
 
+export const validateNumber = () => {
+  return yup
+    .number()
+    .transform((parsedValue, originalValue) =>
+      originalValue === '' || isNaN(originalValue) ? null : parsedValue
+    )
+    .typeError('Value must be a number.')
+    .nullable(true);
+};
+
+export const validateAmount = ({
+  minimumDigit = 1,
+  maximumDigit = 10,
+  allowDecimal = true,
+  emptyValue = null
+} = {}) => {
+  const regex = allowDecimal
+    ? new RegExp(`^\\d{${minimumDigit},${maximumDigit}}(\\.\\d{0,2})?$`)
+    : new RegExp(`^\\d{${minimumDigit},${maximumDigit}}$`);
+  const errorMessage = allowDecimal
+    ? `Must be ${minimumDigit}-${maximumDigit} digits with up to 2 decimals.`
+    : `Must be ${minimumDigit}-${maximumDigit} digits without decimals.`;
+
+  return yup
+    .number()
+    .transform((parsedValue, originalValue) =>
+      originalValue === '' || isNaN(originalValue) ? emptyValue : parsedValue
+    )
+    .typeError('Value must be a number.')
+    .nullable(true)
+    .test(
+      'max-and-min',
+      errorMessage,
+      (value) => !value || regex.test(value.toString())
+    );
+};
+
 export const validateDate = () => {
   return yup.date().notRequired();
   // .transform((current) => {

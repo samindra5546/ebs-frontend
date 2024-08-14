@@ -29,7 +29,8 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 function SubsidiaryGL() {
   // All Use State .......
@@ -42,16 +43,15 @@ function SubsidiaryGL() {
   const [showModal, setShowModal] = useState(false);
 
   // Get All Parent GL data
-  const {
-    data,
-    isLoading: subLoading,
-    isError,
-    error,
-    refetch
-  } = useGET(API.GetChartOfAccountTree);
+  const { data, isLoading: subLoading, isError, error, refetch } =
+    // = useGET(API.GetChartOfAccountTree);
+    useGET(API.GetChartOfAccount_subGL);
+    // useGET(API.GetAllChartofAccount);
+
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);
   }, []);
+  
   const columns = useMemo(
     () => [
       {
@@ -104,7 +104,7 @@ function SubsidiaryGL() {
         header: 'Action',
         cell: ({ row }) => (
           <TreeTableActions
-            showAction={row?.original?.isParent === 'C'}
+            // showAction={row?.original?.isParent === 'C'}
             disabled={!row?.original?.accParent}
             actionIcons={actionIcons}
             data={row?.original}
@@ -145,7 +145,7 @@ function SubsidiaryGL() {
     };
     exportToExcel(
       data?.data,
-      'Subsidiary GL',
+      'Subsidiary Ledger',
       setIsLoading,
       transformProperties
     );
@@ -256,3 +256,4 @@ function SubsidiaryGL() {
 }
 
 export default SubsidiaryGL;
+

@@ -7,7 +7,7 @@ import FilterFormBuilder from '../../common/components/FormComponents/FilterForm
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -168,6 +168,12 @@ const GroupFareBookings = () => {
       headerName: 'Total Service Amount'
     },
     {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
+    },
+    {
       field: 'paymentStatusName',
       headerName: 'Payment Status',
       renderCell: ({ value }) => convertToTitleCase(value)
@@ -188,7 +194,7 @@ const GroupFareBookings = () => {
       renderCell: ({ value }) => (value ? convertToTitleCase(value) : 'N/A')
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

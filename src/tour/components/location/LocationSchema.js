@@ -3,26 +3,22 @@ import * as yup from 'yup';
 //location create schema
 const MAX_IMAGE_SIZE = 2097152;
 
-const locationContentSchema = yup.object().shape({
-  file: yup
-    .mixed()
-    .notRequired()
-    .test(
-      'isFile',
-      'File is Required',
-      (value) => !value || value instanceof File
-    ),
-
-  isActive: yup.boolean().nullable(),
-  position: yup.string().when('file', {
-    is: (file) => file && file instanceof File,
-    then: () => yup.string().required('Position is required'),
-    otherwise: () => yup.string().notRequired()
-  })
-});
+// const locationContentSchema = yup.object().shape({
+//   file: yup
+//     .mixed()
+//     .notRequired()
+//     .test(
+//       'isFile',
+//       'File is Required',
+//       (value) => !value || value instanceof File
+//     )
+// });
 
 const pointOfInterestSchema = yup.object({
-  poiName: yup.string().required('Name Required'),
+  poiName: yup
+    .string()
+    .max(255, 'Point of interest name should not exceed 255 character')
+    .required('Name Required'),
   description: yup.string().nullable(),
   isActive: yup.boolean(),
   pointsOfInterestContents: yup.array().of(
@@ -39,7 +35,7 @@ const pointOfInterestSchema = yup.object({
           (value) => value && value.size <= MAX_IMAGE_SIZE
         ),
 
-      videoLink: yup.string().nullable(),
+      // videoLink: yup.string().nullable(),
       position: yup.string().when('file', {
         is: (file) => file && file instanceof File,
         then: () => yup.string().required('Position is required'),
@@ -48,15 +44,28 @@ const pointOfInterestSchema = yup.object({
     })
   )
 });
-const locationSetupScheme = yup
+const locationSetupSchema = yup
   .object({
-    locationName: yup.string().trim().required('Location name is required'),
+    locationName: yup
+      .string()
+      .trim()
+      .max(100, 'Location name cannot exceed 100 character')
+      .required('Location name is required'),
     description: yup
       .string()
       .trim()
-      .max(500, 'Description must not exceed 500 characters'),
-    localCurrency: yup.string().trim().nullable(),
-    localLanguage: yup.string().trim().nullable(),
+      .max(500, 'Description must not exceed 500 characters')
+      .nullable(),
+    localCurrency: yup
+      .string()
+      .max(30, 'local currency cannot be larger than 30 character')
+      .trim()
+      .nullable(),
+    localLanguage: yup
+      .string()
+      .max(100, 'language cannot be larger than 100 character')
+      .trim()
+      .nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
     locationMapLink: yup.string().required('Location Map Link is required'),
@@ -70,11 +79,19 @@ const locationSetupScheme = yup
       })
     ),
     countryId: yup.string().required('Country is required'),
-    cityId: yup.string().required('City is required'),
-    locationContents: yup.array().of(locationContentSchema),
-    //   .min(1, 'Image must have at least 1 item'),
+    cityId: yup.mixed().required('City is required'),
+    locationImage: yup
+      .object({
+        file: yup
+          .mixed()
+          .required('Location image is required')
+          .test('isFile', 'Location image must be a file', (value) => {
+            return value instanceof File;
+          })
+      })
+      .required('Location image object is required'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
 
-export default locationSetupScheme;
+export default locationSetupSchema;

@@ -29,6 +29,13 @@ const tokenInterceptorInjection = (axiosInstance) => {
     const accessToken = getAccessToken();
     if (!config.headers.Authorization && accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
+      if (window?.location?.pathname) {
+        const pathnameParts = window.location.pathname
+          ?.split('/')
+          ?.filter(Boolean);
+        const activeMenuPath = pathnameParts[0] ?? '';
+        config.headers['X-Active-Route'] = activeMenuPath;
+      }
     }
 
     return config;

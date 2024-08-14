@@ -72,3 +72,45 @@ export const getPassengerType = (passengerType) => {
       return passengerType?.toUpperCase();
   }
 };
+
+/**
+ * This function checks if a supplied value is truly a number or not
+ * @param {(Number | String)} number - a value, can be in Number or String data type
+ * @returns {Boolean} - true for a number, false for a non-number
+ */
+export function isNumber(value) {
+  if (typeof value === 'number') {
+    return !Number.isNaN(value); // if it's a valid number, then this will return true
+  }
+
+  if (typeof value === 'string') {
+    if (value === '') {
+      return false;
+    }
+    const parsedValue = Number(value); // Number(number) will return NaN for strings containing characters other than numbers
+    return !Number.isNaN(parsedValue); // if it's NaN, then this will return false, otherwise this will return true for true numbers
+  }
+
+  return false; // for all other cases like undefined or null etc.
+}
+
+/**
+ * This function converts a number with or without decimal into a string,
+ * that represents a number with two decimal points precision
+ * @param {Object} params
+ * @param {(Number | String)} number - A value in Number or String data type
+ * @param {Boolean} makeCeil - A flag that enables ceil mode
+ * @returns {(Number | String)} Number type for Math.ceil() and String type for  Number.toFixed()
+ */
+export function maxTwoDigitsAfterDecimal({ number, makeCeil = false }) {
+  return isNumber(number)
+    ? // numberFormat(number, {
+      //     method: 'NA',
+      //     maxFractionDigits: 2
+      //   })
+      makeCeil
+      ? Math.ceil(number)
+      : number?.toFixed(2)
+    : '';
+}
+

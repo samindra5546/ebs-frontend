@@ -32,9 +32,7 @@ export const AppSelectControlled = ({
                   onChange(e);
                 }}
                 disabled={disabled}>
-                <option value={0} hidden>
-                  {placeholder || 'Select one'}
-                </option>
+                <option value="">{placeholder || 'Select one'}</option>
 
                 {items?.map(({ name, id }) => (
                   <option value={id} key={id}>
@@ -50,3 +48,4 @@ export const AppSelectControlled = ({
     />
   );
 };
+

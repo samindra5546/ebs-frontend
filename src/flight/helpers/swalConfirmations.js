@@ -6,20 +6,18 @@ export const defaultConfirmation = () => {
     text: 'This card will be default',
     icon: 'question',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, default it!'
   });
 };
 
-export const deleteConfirmation = () => {
+export const deleteConfirmation = ({
+  text = "You won't be able to revert this!"
+} = {}) => {
   return Swal.fire({
     title: 'Are you sure?',
-    text: "You won't be able to revert this!",
+    text,
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, delete it!'
   });
 };
@@ -30,8 +28,6 @@ export const saveConfirmation = () => {
     text: 'Do you really want to save the data ?',
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes!'
   });
 };
@@ -42,8 +38,6 @@ export const tansactionConfirmation = () => {
     text: 'Do you want to retry this transaction?',
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes'
   });
 };
@@ -54,8 +48,6 @@ export const emailConfirmation = () => {
     text: 'Do you want send to the customer',
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568FF',
-    cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, send it!'
   });
 };

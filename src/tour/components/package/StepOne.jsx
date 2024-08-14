@@ -1,15 +1,16 @@
 import React from 'react';
-import { Controller } from 'react-hook-form';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import FormLabel from '../../../shared/components/FormLabel';
 import {
+  CustomCheck,
   CustomDatePicker,
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomConfirmationCheck
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import FormLabel from '../common/FormLabel';
+import { defaultConfirmation } from '../../../shared/utils/swal';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
@@ -21,7 +22,6 @@ const StepOne = ({
   categories,
   tags,
   days,
-  loadingContent,
   isEditMode
 }) => {
   const stepOneData = formData?.stepOne;
@@ -50,6 +50,15 @@ const StepOne = ({
   const { data: dataSuitableForList } = useGetQuery(
     ['suitable_for_list'],
     `/tourAudiences`
+    // This will make Tour Audience multiple -> Need Backend Implementation first
+    // ,{
+    //   select: (res) =>
+    //     res?.map((item) => ({
+    //       ...item,
+    //       label: item?.name,
+    //       value: item?.id
+    //     }))
+    // }
   );
 
   const { data: dataTravelModeList } = useGetQuery(
@@ -96,9 +105,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? dataPackageModeList?.filter(
-            (item) => item?.hajjUmrah == isHajjUmrahPackage
-          ) ?? []
+        ? (dataPackageModeList?.filter(
+            (item) => item?.hajjUmrah === isHajjUmrahPackage
+          ) ?? [])
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -112,11 +121,15 @@ const StepOne = ({
     if (!event) return;
 
     const locationId = event?.target?.value;
-    const locationObj = dataLocationList.find((l) => l.id == locationId);
+    const locationObj = dataLocationList.find(
+      (l) => l.id === parseInt(locationId)
+    );
 
     if (locationObj) {
-      setValue('countryId', locationObj?.countryId);
-      setValue('cityId', locationObj?.cityId);
+      // setValue('countryId', locationObj?.countryId);
+      // setValue('cityId', locationObj?.cityId);
+      setValue('countryName', locationObj?.countryName);
+      setValue('cityName', locationObj?.cityName);
     }
 
     handler(event);
@@ -130,42 +143,52 @@ const StepOne = ({
     setValue('activityDuration', 0);
     handler(value);
   };
+  const handleDayChange = (v, handler) => {
+    if (v.find((item) => item.value === 'ALL')) {
+      handler(days);
+    } else {
+      handler(v);
+    }
+  };
+  const handleOptionDisabled = (v, selected) => {
+    return v.value === 'ALL' && selected?.length > 0;
+  };
 
+  const onStatusChange = ({ value, handler }) => {
+    defaultConfirmation({ text: 'This will change the status' }).then(
+      (result) => {
+        if (result.isConfirmed) {
+          handler(!value);
+        }
+      }
+    );
+
+    handler(value);
+  };
   return (
     <div>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <AppCardHeader title="Package Details">
-            <div className="form-group d-flex align-items-center gap-2">
-              <FormLabel title="Hajj/Umrah" />
-              <div className="form-check form-switch mb-1">
-                <Controller
-                  name="isHajjUmrahPackage"
-                  control={control}
-                  defaultValue={stepOneData?.isHajjUmrahPackage}
-                  render={({ field }) => (
-                    <>
-                      <input
-                        {...field}
-                        onChange={(e) =>
-                          handleIsHajjUmrahToggle(e, field.onChange)
-                        }
-                        style={{ marginLeft: '-20px' }}
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="isHajjUmrahPackage"
-                        defaultChecked={stepOneData?.isHajjUmrahPackage}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.isHajjUmrahPackage?.message}
-                        </p>
-                      )}
-                    </>
-                  )}
-                />
-              </div>
+          <AppCardHeader className="align-items-center" title="Package Details">
+            <div className="form-group">
+              <CustomCheck
+                control={control}
+                name="isHajjUmrahPackage"
+                label="Hajj/Umrah"
+                type="switch"
+                position="8/4"
+                inlineLabel
+                isSwitchSingleItem
+                disabled={isEditMode}
+                onChange={({ value, handler }) =>
+                  handleIsHajjUmrahToggle(!value, handler)
+                }
+                options={[
+                  { value: true, label: '' },
+                  { value: false, label: '' }
+                ]}
+                defaultValue={stepOneData?.isHajjUmrahPackage}
+              />
             </div>
           </AppCardHeader>
 
@@ -228,42 +251,24 @@ const StepOne = ({
 
             <div className="row mb-3">
               <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.countryId}
-                  name="countryId"
+                <CustomInput
                   label="Country"
-                  placeholder="---Select location---"
-                  options={
-                    dataLocationList?.length
-                      ? dataLocationList.map((item) => ({
-                          label: item?.countryName,
-                          value: item?.countryId
-                        }))
-                      : []
-                  }
+                  defaultValue={stepOneData.countryName}
+                  placeholder="Select Location"
+                  name="countryName"
+                  control={control}
                   conditions={{ disabled: true }}
                 />
               </div>
 
               <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.cityId}
-                  name="cityId"
+                <CustomInput
                   label="City"
-                  placeholder="---Select location---"
-                  options={
-                    dataLocationList?.length
-                      ? dataLocationList.map((item) => ({
-                          label: item?.cityName,
-                          value: item?.cityId
-                        }))
-                      : []
-                  }
-                  conditions={{
-                    disabled: true
-                  }}
+                  defaultValue={stepOneData.cityName}
+                  placeholder="Select Location"
+                  name="cityName"
+                  control={control}
+                  conditions={{ disabled: true }}
                 />
               </div>
             </div>
@@ -277,9 +282,9 @@ const StepOne = ({
                   label="Package Category"
                   options={categories?.filter((i) => {
                     if (isEditMode) {
-                      return i.hajjUmrah == isHajjUmrahPackage;
+                      return i.hajjUmrah === isHajjUmrahPackage;
                     } else {
-                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                      return i.hajjUmrah === isHajjUmrahPackage && i.active;
                     }
                   })}
                   isRequired
@@ -295,9 +300,9 @@ const StepOne = ({
                   label="Package Tag"
                   options={tags?.filter((i) => {
                     if (isEditMode) {
-                      return i.hajjUmrah == isHajjUmrahPackage;
+                      return i.hajjUmrah === isHajjUmrahPackage;
                     } else {
-                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                      return i.hajjUmrah === isHajjUmrahPackage && i.active;
                     }
                   })}
                   isRequired
@@ -315,6 +320,7 @@ const StepOne = ({
                   label="Suitable For"
                   options={dataSuitableForList}
                   isRequired
+                  // isMultiSelect
                 />
               </div>
               <div className="col-lg-6">
@@ -335,7 +341,24 @@ const StepOne = ({
         </div>
 
         <div className="card">
-          <AppCardHeader title="Validity Period" />
+          <AppCardHeader title="Validity Period">
+            <CustomConfirmationCheck
+              control={control}
+              name="status"
+              label="Package Status"
+              type="switch"
+              position="9/3"
+              inlineLabel
+              isSwitchSingleItem
+              className="align-items-center me-1"
+              options={[
+                { value: true, label: '' },
+                { value: false, label: '' }
+              ]}
+              defaultValue={stepOneData.status}
+              fieldName="package"
+            />
+          </AppCardHeader>
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
@@ -347,7 +370,7 @@ const StepOne = ({
                   options={
                     isHajjUmrahPackage
                       ? dataPackageModeList?.filter(
-                          (item) => item?.hajjUmrah == isHajjUmrahPackage
+                          (item) => item?.hajjUmrah === isHajjUmrahPackage
                         )
                       : dataPackageModeList
                   }
@@ -379,6 +402,7 @@ const StepOne = ({
                                   'noOfDays',
                                   parseInt(e?.target?.value) + 1
                                 );
+                                trigger('noOfDays');
                               }
                             })}
                           />
@@ -425,6 +449,7 @@ const StepOne = ({
                     control={control}
                     name="activityDuration"
                     isRequired
+                    isNumberLeftAlign
                     type="number"
                     conditions={{ min: 0 }}
                   />
@@ -444,9 +469,9 @@ const StepOne = ({
                         <CustomDatePicker
                           control={control}
                           name="packageStartDate"
-                          readOnly={isEditMode}
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
 
@@ -456,6 +481,7 @@ const StepOne = ({
                           name="packageEndDate"
                           dateOnly
                           hideLabel
+                          isClearable
                         />
                       </div>
                     </div>
@@ -469,8 +495,12 @@ const StepOne = ({
                   defaultValue={stepOneData?.selectionOfDays}
                   name="selectionOfDays"
                   label="Tour Operation Days"
-                  options={days}
+                  options={
+                    days && [{ value: 'ALL', label: 'Everyday' }, ...days]
+                  }
                   isRequired
+                  isOptionDisabled={handleOptionDisabled}
+                  handleChange={handleDayChange}
                   isMultiSelect
                 />
               </div>
@@ -480,7 +510,7 @@ const StepOne = ({
               <div className="col-lg-6">
                 <CustomSelect
                   control={control}
-                  defaultValue={stepOneData?.salesChannel}
+                  defaultValue={stepOneData?.salesChannel ?? 6} // 6 for default selection of "ALL" option
                   name="salesChannel"
                   label="Sales Channel"
                   options={dataSalesChannelList}
@@ -493,7 +523,7 @@ const StepOne = ({
                   <div className="col-lg-4">
                     <FormLabel title="Package Booking Method" />
                   </div>
-                  <div className="col-lg-6">
+                  <div className="col-lg-8">
                     <div className="d-flex">
                       <div className="form-check form-check-inline cursor-pointer">
                         <input
@@ -503,7 +533,7 @@ const StepOne = ({
                           id="inlineRadio1"
                           value={1}
                           defaultChecked={
-                            stepOneData?.packageBookingMethod == 1
+                            stepOneData?.packageBookingMethod === 1
                           }
                         />
                         <label
@@ -522,7 +552,7 @@ const StepOne = ({
                           disabled
                           readOnly
                           defaultChecked={
-                            stepOneData?.packageBookingMethod == 2
+                            stepOneData?.packageBookingMethod === 2
                           }
                         />
                         <label
@@ -538,27 +568,6 @@ const StepOne = ({
                       </div>
                     </div>
                   </div>
-                  <div className="col-lg-2">
-                    <div className="form-group d-flex">
-                      <FormLabel title="Status" />
-                      <div className="form-check form-switch">
-                        <input
-                          {...register('status')}
-                          style={{ marginLeft: '-20px' }}
-                          className="form-check-input"
-                          type="checkbox"
-                          role="switch"
-                          id="status"
-                          defaultChecked={stepOneData.status}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.status?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -569,22 +578,11 @@ const StepOne = ({
           <AppCardHeader title="Brochure & Video" />
 
           <div className="card-body position-relative">
-            {loadingContent?.stepOne?.brochure ? (
-              <div
-                className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  zIndex: 1
-                }}>
-                Loading...
-              </div>
-            ) : null}
-
             <div className="row align-items-center">
               <div className="col-lg-6">
                 <div className="row justify-content-between">
                   <div className="col-lg-4">
-                    <FormLabel title="Brochure Upload" required />
+                    <FormLabel title="Brochure Upload" />
                   </div>
                   <div
                     className="col-lg-8"
@@ -609,30 +607,22 @@ const StepOne = ({
           </div>
         </div>
 
-        {loadingContent?.stepOne?.images ? (
-          <div className="card">
-            <div className="card-body position-relative">
-              <Loader />
-            </div>
-          </div>
-        ) : (
-          <>
-            <PackageImageTable
-              control={control}
-              setValue={setValue}
-              watch={watch}
-              name="image"
-              errors={errors}
-              isEditMode={false}
-              trigger={trigger}
-            />
-            {errors && (
-              <p className="text-danger m-0">
-                {errors.image?.message || errors.image?.root?.message}
-              </p>
-            )}
-          </>
-        )}
+        <>
+          <PackageImageTable
+            control={control}
+            setValue={setValue}
+            watch={watch}
+            name="image"
+            errors={errors}
+            isEditMode={false}
+            trigger={trigger}
+          />
+          {errors && (
+            <p className="text-danger m-0">
+              {errors.image?.message || errors.image?.root?.message}
+            </p>
+          )}
+        </>
 
         <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
           <button type="submit" className="btn btn-secondary float-end px-5">

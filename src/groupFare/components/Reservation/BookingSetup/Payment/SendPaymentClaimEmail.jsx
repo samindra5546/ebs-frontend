@@ -4,13 +4,13 @@ import { toFormData } from 'multipart-object';
 import React, { useRef, useState } from 'react';
 import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
+import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
 import GroupFareBookingInvoicePreview from '../../BookingInvoices/GroupFareBookingInvoicePreview';
-import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
-import { useParams } from 'react-router-dom';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -23,7 +23,8 @@ const SendPaymentClaimEmail = ({
 
   // validation schema
   const validationSchema = yup
-    .object({
+    .object()
+    .shape({
       to: yup.array().min(1, 'Select at least one option'),
       cc: yup.array().notRequired(),
       subject: yup.string().trim().required('Subject is required'),
@@ -32,7 +33,7 @@ const SendPaymentClaimEmail = ({
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: 'all',
+    mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
   const {
