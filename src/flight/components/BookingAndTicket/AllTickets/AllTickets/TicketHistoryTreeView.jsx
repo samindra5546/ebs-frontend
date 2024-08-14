@@ -111,20 +111,23 @@ const TicketHistoryTreeView = ({ bookingId }) => {
       {isLoading ? (
         <CustomLoading fullscreen={false} />
       ) : (
-        <div className="tree-view">
-          <Tree
-            showLine={true}
-            selectable={true}
-            titleRender={titleRender}
-            defaultExpandedKeys={[`0-${ticketHistoryData?.bookingId}`]}
-            defaultExpandAll={true}
-            treeData={rootNode}
-            onSelect={handleSelect}
-            selectedKeys={false}
-          />
-        </div>
+        <>
+          {!!ticketHistoryData?.bookingId && (
+            <div className="tree-view">
+              <Tree
+                showLine={true}
+                selectable={true}
+                titleRender={titleRender}
+                defaultExpandedKeys={[`0-${!ticketHistoryData?.bookingId}`]}
+                defaultExpandAll={true}
+                treeData={rootNode}
+                onSelect={handleSelect}
+                selectedKeys={false}
+              />
+            </div>
+          )}
+        </>
       )}
-
       {ticketBookingId && (
         <TicketHistoryDetailsPopup
           show={show}
