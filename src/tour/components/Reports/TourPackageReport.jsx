@@ -318,35 +318,6 @@ const TourPackageReport = () => {
               <div className="row mb-4">
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <div className="col-lg-3 col-sm-6 ">
-                      <FormLabel required title="Date Range"></FormLabel>
-                    </div>
-                    <div className="col-lg-8 mx-lg-3 mt-1">
-                      <CustomCheck
-                        type="radio"
-                        hideLabel
-                        radioGap="4"
-                        name="isBookingDate"
-                        control={control}
-                        isRequired
-                        options={[
-                          { label: 'Booking Date', value: true },
-                          { label: 'Journey Date', value: false }
-                        ]}
-                        isSwitchSingleItem={false}
-                        inlineLabel
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="row mb-3"
-                style={{
-                  zIndex: 2
-                }}>
-                <div className="col-xl-6">
-                  <div className="form-group mx-3 row">
                     <div className="col-lg-10">
                       <CustomDatePicker
                         isRequired
@@ -382,9 +353,35 @@ const TourPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="d-flex justify-content-center gap-3 card-body">
+              <div className="row mb-4">
+                <div className="col-xl-6">
+                  <div className="form-group mx-3 row">
+                    <div className="col-lg-3 col-sm-6 ">
+                      <FormLabel required title="Date Range"></FormLabel>
+                    </div>
+                    <div className="col-lg-8 mx-lg-3 mt-1">
+                      <CustomCheck
+                        type="radio"
+                        hideLabel
+                        radioGap="4"
+                        name="isBookingDate"
+                        control={control}
+                        isRequired
+                        options={[
+                          { label: 'Booking Date', value: true },
+                          { label: 'Journey Date', value: false }
+                        ]}
+                        isSwitchSingleItem={false}
+                        inlineLabel
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-center gap-2 card-body">
                 <button
-                  className="btn btn-success"
+                  className={`btn btn-info ${isDownloadDisabledRef.current ? 'light' : ''}`}
                   type="button"
                   disabled={isDownloadDisabledRef.current}
                   onClick={() => {
@@ -398,7 +395,7 @@ const TourPackageReport = () => {
                   Search
                 </button>
                 <button
-                  className="btn btn-info"
+                  className="btn btn-danger"
                   type="button"
                   onClick={() => {
                     reset();
