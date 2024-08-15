@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import {
@@ -11,11 +11,27 @@ import {
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
 const LocationListComponent = () => {
+  const [locationData, setLocationData] = useState({});
+  const { page, size, setPagination, rollbackPageByRecords } =
+    useUrlPagination();
   const { data, isLoading, refetch } = useGetQuery(
-    ['location-list'],
-    `/locations`
+    [`location-list ${page} ${size}`],
+    `/locations?page=${page}&size=${size}`,
+    {
+      enabled: !!page || !!size,
+      onSuccess: (res) => {
+        rollbackPageByRecords(res?.totalElements);
+        setLocationData(res?.content);
+        setPagination({
+          pageNumber: page,
+          pageSize: size,
+          totalElements: res?.totalElements
+        });
+      }
+    }
   );
 
   const locationActionFn = ({ row }) => {
@@ -84,8 +100,9 @@ const LocationListComponent = () => {
       <CustomTable
         isLoading={isLoading}
         columns={tourLocationColumn}
-        data={data}
+        data={locationData}
         title="Location List"
+        serverPagination={true}
       />
     </Fragment>
   );
