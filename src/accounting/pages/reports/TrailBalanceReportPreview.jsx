@@ -695,14 +695,16 @@ const TrailBalanceReportPreview = ({ params }) => {
           gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
           gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
           gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
-          gtDrAmount: amountFormatter(Math.abs(gtDrAmount))
+          gtDrAmount: amountFormatter(Math.abs(gtDrAmount)),
+          summaryTextColSpan: accType === 'c' ? 1 : 2
         }
       : {
           totalCr: amountFormatter(totalCr),
           totalDr: amountFormatter(totalDr),
           summaryText: 'Grand Total',
           columns,
-          data: tableData
+          data: tableData,
+          summaryTextColSpan: accType === 'c' ? 1 : 2
         };
 
   return (

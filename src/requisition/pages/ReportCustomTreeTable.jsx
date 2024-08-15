@@ -37,6 +37,7 @@ const ReportCustomTreeTable = ({
   totalCr = null,
   totalDr = null,
   summaryText = null,
+  summaryTextColSpan = 2,
   gtClosingBalance = null,
   gtOpeningBalance = null,
   gtCrAmount = null,
@@ -371,7 +372,7 @@ const ReportCustomTreeTable = ({
                   })}
                   {summaryText && (
                     <tr className="text-center">
-                      <td colSpan="2" className="fw-bold text-end">
+                      <td colSpan={summaryTextColSpan} className="fw-bold text-end">
                         {summaryText}
                       </td>
                       {colSpan === 6 ? (
