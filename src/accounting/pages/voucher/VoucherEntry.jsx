@@ -26,7 +26,7 @@ function VoucherEntry() {
     navigate(voucher_list_route__path);
   }
 
-  function showListActionHanlder() {
+  function showListActionHandler() {
     gotoVoucherList();
   }
 
@@ -86,7 +86,7 @@ function VoucherEntry() {
               disabledFilter={true}
               disabledAdd={true}
               showList={true}
-              showListAction={showListActionHanlder}
+              showListAction={showListActionHandler}
             />
 
               <CreateVoucherEntry
