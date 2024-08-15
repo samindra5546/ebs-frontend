@@ -22,8 +22,10 @@
           margin-right: 0.45rem;
         }
 
-        padding: 0.5rem 0.7rem;
-        margin: 0 0.75rem;
+        & {
+          padding: 0.5rem 0.7rem;
+          margin: 0 0.75rem;
+        }
 
         @at-root [data-theme-version='dark'] & {
           color: $white;
