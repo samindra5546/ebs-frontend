@@ -46,7 +46,8 @@ const ReportCustomTreeTable = ({
   isActionSticky = true,
   checkPermission = false,
   colSpan = 4,
-  isExpandedByDefault = true
+  isExpandedByDefault = true,
+  isTree = true
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -77,7 +78,7 @@ const ReportCustomTreeTable = ({
       columns?.length
         ? columns?.map((column, index) => {
             let newColumnList = { ...column };
-            if (index === 0) {
+            if (index === 0 && isTree) {
               return {
                 id: 'headerOfCustomTable' + column?.accessorKey,
                 accessorKey: column?.accessorKey,
@@ -135,7 +136,7 @@ const ReportCustomTreeTable = ({
             return newColumnList;
           })
         : [],
-    [columns]
+    [columns, isTree]
   );
 
   // data

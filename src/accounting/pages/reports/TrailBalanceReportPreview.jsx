@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -53,6 +53,7 @@ const TrailBalanceReportPreview = ({ params }) => {
 
   const queryParams = params;
   const { reportType } = params;
+  const { accType } = params;
 
   const {
     data,
@@ -570,111 +571,116 @@ const TrailBalanceReportPreview = ({ params }) => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      // {
-      //   header: 'Account Name',
-      //   accessorKey: 'accountName'
-      // },
-      // {
-      //   header: 'Account Number',
-      //   accessorKey: 'accountNo'
-      // },
-      {
-        header: 'Account Information',
-        accessorKey: 'accountInfo',
-        cell: (info) => {
-          const { accountName, accountNo } = info.row.original;
-          return `${accountName} (${accountNo})`;
-        }
-      },
-      {
-        id: 'drAmount',
-        accessorKey: 'parentAccountBalance',
-        header: () => 'Dr. Amount',
-        // enableColumnFilter: true
-        // filterFn: filterByColumn
-        cell: (info) =>
-          info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
-      },
-      {
-        id: 'crAmount',
-        accessorKey: 'parentAccountBalance',
-        header: () => 'Cr. Amount',
-        // filterFn: filterByColumn
-        cell: (info) =>
-          info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
-      }
-    ],
-    []
-  );
+  const expandableColumn = [
+    {
+      header: '',
+      accessorKey: 'accNameNav'
+    }
+  ];
 
-  const detailColumns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      // {
-      //   header: 'Account Name',
-      //   accessorKey: 'accountName'
-      // },
-      // {
-      //   header: 'Account Number',
-      //   accessorKey: 'accountNo'
-      // },
-      {
-        header: 'Particulars',
-        accessorKey: 'accountInfo',
-        cell: (info) => {
-          const { accountName, accountNo } = info.row.original;
-          return `${accountName} (${accountNo})`;
-        }
-      },
-      {
-        // id: 'drAmount',
-        accessorKey: 'openingBalance',
-        header: () => 'Opening Balance',
-        // enableColumnFilter: true
-        // filterFn: filterByColumn
-        cell: (info) => {
-          // amountFormatter(Math.abs(info.getValue()))
-          const { accTypeId, openingBalance } = info.row.original;
-          return formatOpeningClosingBalance(accTypeId, openingBalance);
-        }
-      },
-      {
-        // id: 'crAmount',
-        accessorKey: 'totalDrAmount',
-        header: () => 'Total Dr.',
-        // filterFn: filterByColumn
-        cell: (info) => amountFormatter(Math.abs(info.getValue()))
-      },
-      {
-        // id: 'crAmount',
-        accessorKey: 'totalCrAmount',
-        header: () => 'Total Cr.',
-        // filterFn: filterByColumn
-        cell: (info) => amountFormatter(Math.abs(info.getValue()))
-      },
-      {
-        // id: 'crAmount',
-        accessorKey: 'closingBalance',
-        header: () => 'Closing Balance',
-        // filterFn: filterByColumn
-        cell: (info) => {
-          // amountFormatter(Math.abs(info.getValue()))
-          const { accTypeId, closingBalance } = info.row.original;
-          return formatOpeningClosingBalance(accTypeId, closingBalance);
-        }
+  const generalColumns = [
+    // {
+    //   header: 'Account Name',
+    //   accessorKey: 'accountName'
+    // },
+    // {
+    //   header: 'Account Number',
+    //   accessorKey: 'accountNo'
+    // },
+    {
+      header: 'Account Information',
+      accessorKey: 'accountInfo',
+      cell: (info) => {
+        const { accountName, accountNo } = info.row.original;
+        return `${accountName} (${accountNo})`;
       }
-    ],
-    []
-  );
+    },
+    {
+      id: 'drAmount',
+      accessorKey: 'parentAccountBalance',
+      header: () => 'Dr. Amount',
+      // enableColumnFilter: true
+      // filterFn: filterByColumn
+      cell: (info) =>
+        info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
+    },
+    {
+      id: 'crAmount',
+      accessorKey: 'parentAccountBalance',
+      header: () => 'Cr. Amount',
+      // filterFn: filterByColumn
+      cell: (info) =>
+        info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
+    }
+  ];
+
+  const detailsGeneralColumns = [
+    // {
+    //   header: 'Account Name',
+    //   accessorKey: 'accountName'
+    // },
+    // {
+    //   header: 'Account Number',
+    //   accessorKey: 'accountNo'
+    // },
+    {
+      header: 'Particulars',
+      accessorKey: 'accountInfo',
+      cell: (info) => {
+        const { accountName, accountNo } = info.row.original;
+        return `${accountName} (${accountNo})`;
+      }
+    },
+    {
+      // id: 'drAmount',
+      accessorKey: 'openingBalance',
+      header: () => 'Opening Balance',
+      // enableColumnFilter: true
+      // filterFn: filterByColumn
+      cell: (info) => {
+        // amountFormatter(Math.abs(info.getValue()))
+        const { accTypeId, openingBalance } = info.row.original;
+        return formatOpeningClosingBalance(accTypeId, openingBalance);
+      }
+    },
+    {
+      // id: 'crAmount',
+      accessorKey: 'totalDrAmount',
+      header: () => 'Total Dr.',
+      // filterFn: filterByColumn
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+    },
+    {
+      // id: 'crAmount',
+      accessorKey: 'totalCrAmount',
+      header: () => 'Total Cr.',
+      // filterFn: filterByColumn
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+    },
+    {
+      // id: 'crAmount',
+      accessorKey: 'closingBalance',
+      header: () => 'Closing Balance',
+      // filterFn: filterByColumn
+      cell: (info) => {
+        // amountFormatter(Math.abs(info.getValue()))
+        const { accTypeId, closingBalance } = info.row.original;
+        return formatOpeningClosingBalance(accTypeId, closingBalance);
+      }
+    }
+  ];
+
+  const columns = useMemo(() => {
+    if (accType === 'c') {
+      return generalColumns;
+    } else return [...expandableColumn, ...generalColumns];
+  }, [accType]);
+
+  const detailColumns = useMemo(() => {
+    if (accType === 'c') {
+      return detailsGeneralColumns;
+    } else return [...expandableColumn, ...detailsGeneralColumns];
+  }, [accType]);
 
   const tableData = useMemo(() => dataArr, [dataArr]);
   const detailTableData = useMemo(() => detailDataArr, [detailDataArr]);
@@ -814,6 +820,7 @@ const TrailBalanceReportPreview = ({ params }) => {
             <ReportCustomTreeTable
               isLoading={trialBalanceDataLoading}
               {...conditionalProps}
+              isTree={accType === 'c' ? false : true}
             />
           </div>
         </div>

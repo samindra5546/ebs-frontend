@@ -143,7 +143,7 @@ function CustomTreeTable({
             return newColumnList;
           })
         : [],
-    [columns]
+    [columns, isTree]
   );
 
   // data
