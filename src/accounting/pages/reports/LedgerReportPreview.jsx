@@ -556,7 +556,13 @@ const LedgerReportPreview = ({ params }) => {
         setShow(true);
       },
       bgColor: 'btn-primary',
-      tooltip: 'Details'
+      tooltip: 'Details',
+      isShow: (item) => {
+        if (Number(item?.transactionId)) {
+          return true;
+        }
+        return false;
+      }
     }
   ];
 
@@ -652,6 +658,7 @@ const LedgerReportPreview = ({ params }) => {
               page={0}
               disablePagination={true}
               size={0}
+              checkPermission={true}
               actionIcons={actionIcons}
               isActionSticky>
               {dataArr?.length > 0 && (
