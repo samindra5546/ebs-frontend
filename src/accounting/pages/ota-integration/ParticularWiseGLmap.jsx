@@ -135,11 +135,13 @@ const ParticularWiseGLmap = () => {
       id: '3'
     }
   ];
+
   const VoucherTypeOptions =
     voucherDropDown?.data?.map((item) => ({
       id: item.id,
       name: `${item.name} - (${item?.code})`
     })) ?? [];
+    
   const searchFields = [
     {
       label: 'Particular Name',
