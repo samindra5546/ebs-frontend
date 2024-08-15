@@ -123,24 +123,24 @@ const fields = [
     ]
   },
 
-  {
-    id: 2,
-    dataLabel: 'label',
-    dataValue: 'value',
-    type: 'radioGroup',
-    name: 'glType',
-    title: 'GLType',
-    options: [
-      {
-        value: 'p',
-        label: 'Parent GL'
-      },
-      {
-        value: 'c',
-        label: 'Subsidiary GL'
-      }
-    ]
-  },
+  // {
+  //   id: 2,
+  //   dataLabel: 'label',
+  //   dataValue: 'value',
+  //   type: 'radioGroup',
+  //   name: 'glType',
+  //   title: 'GLType',
+  //   options: [
+  //     {
+  //       value: 'p',
+  //       label: 'Parent GL'
+  //     },
+  //     {
+  //       value: 'c',
+  //       label: 'Subsidiary GL'
+  //     }
+  //   ]
+  // },
 
   {
     id: 3,

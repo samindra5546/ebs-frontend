@@ -37,6 +37,7 @@ const ReportCustomTreeTable = ({
   totalCr = null,
   totalDr = null,
   summaryText = null,
+  summaryTextColSpan = 2,
   gtClosingBalance = null,
   gtOpeningBalance = null,
   gtCrAmount = null,
@@ -46,7 +47,8 @@ const ReportCustomTreeTable = ({
   isActionSticky = true,
   checkPermission = false,
   colSpan = 4,
-  isExpandedByDefault = true
+  isExpandedByDefault = true,
+  isTree = true
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -77,7 +79,7 @@ const ReportCustomTreeTable = ({
       columns?.length
         ? columns?.map((column, index) => {
             let newColumnList = { ...column };
-            if (index === 0) {
+            if (index === 0 && isTree) {
               return {
                 id: 'headerOfCustomTable' + column?.accessorKey,
                 accessorKey: column?.accessorKey,
@@ -135,7 +137,7 @@ const ReportCustomTreeTable = ({
             return newColumnList;
           })
         : [],
-    [columns]
+    [columns, isTree]
   );
 
   // data
@@ -370,7 +372,7 @@ const ReportCustomTreeTable = ({
                   })}
                   {summaryText && (
                     <tr className="text-center">
-                      <td colSpan="2" className="fw-bold text-end">
+                      <td colSpan={summaryTextColSpan} className="fw-bold text-end">
                         {summaryText}
                       </td>
                       {colSpan === 6 ? (
