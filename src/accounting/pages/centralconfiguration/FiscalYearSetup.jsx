@@ -129,6 +129,7 @@ const FiscalYearSetup = () => {
     setAddBtn(true);
     setIsUpdateMode(true);
     setFiscalData(item);
+    setSearchLayout(false);
   };
 
   const handleRetainedList = (item) => {

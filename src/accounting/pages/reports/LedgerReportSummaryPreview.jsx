@@ -498,7 +498,13 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
         }
       },
       bgColor: 'btn-primary',
-      tooltip: 'Details'
+      tooltip: 'Details',
+      isShow: (item) => {
+        if (Number(item?.year)) {
+          return true;
+        }
+        return false;
+      }
     }
   ];
 
@@ -608,6 +614,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
               data={dataArr}
               page={0}
               disablePagination={true}
+              checkPermission={true}
               size={0}
               actionIcons={actionIcons}
               isActionSticky>
