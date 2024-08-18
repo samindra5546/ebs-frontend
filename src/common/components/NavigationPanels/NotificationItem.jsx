@@ -10,29 +10,27 @@ const NotificationItem = ({
 }) => {
   const [readMutationLoading, setReadMutationLoading] = useState(false);
 
-  const handleNotificationReadAction = async (e) => {
-    e.stopPropagation();
-    setReadMutationLoading(true);
-
+  const handleNotificationReadAction = async (event) => {
     try {
+      event?.stopPropagation();
+      setReadMutationLoading(true);
       await handleNotificationReadAsync(notificationData?.id);
     } catch (err) {
       console.log(err);
+    } finally {
+      setReadMutationLoading(false);
     }
-
-    setReadMutationLoading(false);
   };
 
   const handleNotificationOnClickAction = async () => {
-    setReadMutationLoading(true);
-
     try {
+      setReadMutationLoading(true);
       await handleNotificationOnClickAsync(notificationData);
     } catch (err) {
       console.log(err);
+    } finally {
+      setReadMutationLoading(false);
     }
-
-    setReadMutationLoading(false);
   };
 
   return (

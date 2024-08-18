@@ -6,23 +6,24 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
-import PageTitle from './../../shared/components/Pagetitle';
 
 export default function GreetingsAirportAssigneeMapping() {
   const [mapIDForUpdate, setMapIDForUpdate] = useState();
   const { page, size, searchParam } = useUrlPagination();
 
   // schema
-  const airportAssigneeMapSchema = yup.object({
-    airportCode: yup.string().required('Airport is required'),
+  const airportAssigneeMapSchema = yup.object().shape({
+    airportCode: yup.string().trim().required('Airport is required'),
     assigneeId: yup
       .number()
       .transform((value) => (isNaN(value) ? undefined : value))
@@ -85,6 +86,10 @@ export default function GreetingsAirportAssigneeMapping() {
       enabled: !!mapIDForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setMapIDForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

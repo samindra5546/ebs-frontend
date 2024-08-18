@@ -343,7 +343,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           <div>
             <div>
               <WithToolTip text="Inquiry Date">
-                <div className="d-flex gap-2 align-items-center">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{dateFormatter(row.original.dateOfInquiry)}</span>
                 </div>
@@ -351,7 +351,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
             </div>
             <div className="mt-2">
               <WithToolTip text="Preferred Journey Date">
-                <div className="d-flex gap-2 align-items-center">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
                   <i className="fa-solid text-warning fa-person-walking-luggage"></i>
 
                   <span>
@@ -384,7 +384,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       accessorFn: (data) => dateFormatter(data?.nextReminderDate),
       cell: ({ row }) => (
         <WithToolTip text="Next Reminder Date">
-          <div className="d-flex gap-2 align-items-center">
+          <div className="d-flex gap-2 align-items-center justify-content-center">
             {row.original.nextReminderDate && (
               <i className="fa-regular fa-calendar text-secondary"></i>
             )}
@@ -398,9 +398,10 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       key: 'requirement',
       header: () => <span>Requirement</span>,
       cell: ({ row }) => (
-        <div>
+        <div className="text-center">
           {row?.original?.requirement?.length > 0 && (
             <ViewAction
+              label={'Requirement'}
               onCLick={() => {
                 setShowModal(true);
                 setModalData(row?.original.requirement);

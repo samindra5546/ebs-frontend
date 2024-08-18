@@ -2,7 +2,7 @@ import React, { Fragment, useState } from 'react';
 
 // Inner Import
 import { BiSolidFoodMenu } from 'react-icons/bi';
-import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
+// import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 
 import { API } from '../../api/endpoints';
 import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
@@ -107,11 +107,13 @@ const FiscalYearSetup = () => {
     const fileName = 'FinancialData';
     downloadExcel(fiscalExport, searchValues, fileName);
   };
+
   const handleAddBtn = () => {
     setAddBtn(true);
     setIsUpdateMode(false);
     setFiscalData(null);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setFiscalData(null);
@@ -127,33 +129,35 @@ const FiscalYearSetup = () => {
     setAddBtn(true);
     setIsUpdateMode(true);
     setFiscalData(item);
+    setSearchLayout(false);
   };
+
   const handleRetainedList = (item) => {
     setFiscalData(item);
     setShow(true);
   };
 
   //delete api call
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
+  // const onSuccess = (message) => {
+  //   notifySuccess(message);
+  //   refetch();
+  // };
 
-  const fiscalDeleteEndpoint = API.DeleteFiscalYear;
-  const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
-    fiscalDeleteEndpoint,
-    onSuccess
-  );
+  // const fiscalDeleteEndpoint = API.DeleteFiscalYear;
+  // const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
+  //   fiscalDeleteEndpoint,
+  //   onSuccess
+  // );
 
-  const handleDelete = (item) => {
-    if (item?.id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          fiscalYearDelete(item?.id);
-        }
-      });
-    }
-  };
+  // const handleDelete = (item) => {
+  //   if (item?.id) {
+  //     deleteConfirmation().then((result) => {
+  //       if (result.isConfirmed) {
+  //         fiscalYearDelete(item?.id);
+  //       }
+  //     });
+  //   }
+  // };
 
   const actionIcons = [
     {
@@ -219,6 +223,7 @@ const FiscalYearSetup = () => {
       dataValue: 'value'
     }
   ];
+
   const getSearchValues = (data) => {
     const queryData = {
       ...data,
@@ -227,6 +232,7 @@ const FiscalYearSetup = () => {
     };
     setSearchValues(queryData);
   };
+
   return (
     <Fragment>
       <PageTitle

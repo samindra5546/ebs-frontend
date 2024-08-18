@@ -20,6 +20,7 @@ const LocationListComponent = () => {
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
+    
 
     return (
       <>

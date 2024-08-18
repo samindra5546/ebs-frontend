@@ -1,16 +1,21 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
-import React, { Fragment } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { DatePicker } from 'rsuite';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const AdvanceFilter = ({
   show,
   setAdvanceSearchQuery,
   isBookingStatus = false
 }) => {
+  const location = useLocation();
+
   //.........getting Flight Type data.........//
   const { data: { data: flightTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -18,7 +23,7 @@ const AdvanceFilter = ({
 
   //.........getting Suppliers Type data.........//
   const { data: { data: suppliersData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliers'
+    '/api/Supplier/DropdownForSuppliers'
   ]);
   //.........getting platForm Type data.........//
   const { data: { data: platFormTypesData = [] } = {} } = useQuery([
@@ -27,17 +32,23 @@ const AdvanceFilter = ({
   const { data: { data: bookingStatusData = [] } = {} } = useQuery([
     '/api/CommonDropdown/GetDropdownForBookingStatus'
   ]);
+  const { data: { data: ticketTypesDropdown = [] } = {} } = useQuery([
+    '/api/AllTicket/GetDropdownForFilterAllTicket'
+  ]);
 
-  const filter_schema = yup.object({
-    SupplierId: yup.string().trim(),
-    SupplierPNR: yup.string().trim(),
-    AirlinePNR: yup.string().trim(),
-    FlightTypeId: yup.string().trim(),
-    PlatformTypeId: yup.string().trim()
+  const filter_schema = yup.object().shape({
+    BookingStartDate: yup.string().trim().notRequired(),
+    BookingEndDate: yup.string().trim().notRequired(),
+    AirlinePNR: yup.string().trim().notRequired(),
+    SupplierPNR: yup.string().trim().notRequired(),
+    SupplierId: yup.string().trim().notRequired(),
+    FlightTypeId: yup.string().trim().notRequired(),
+    PlatformTypeId: yup.string().trim().notRequired(),
+    BookingStatus: yup.string().trim().notRequired()
   });
 
   //  Hook form for  validation  and  form  handling //
-  const { register, handleSubmit, reset, control } = useForm({
+  const { handleSubmit, reset, control } = useForm({
     mode: 'onChange',
     resolver: yupResolver(filter_schema)
   });
@@ -52,279 +63,146 @@ const AdvanceFilter = ({
     setAdvanceSearchQuery(searchQuery);
   };
 
+  const searchFields = [
+    {
+      name: 'SupplierPNR',
+      isShow: true
+    },
+    {
+      name: 'AirlinePNR',
+      isShow: true
+    },
+    {
+      name: 'TicketNumber',
+      isShow: true
+    },
+    {
+      name: 'BookingCode',
+      label: 'Booking Id',
+      isShow: true,
+      inputProps: {
+        placeholder: ' Enter Booking Id'
+      }
+    },
+    {
+      name: 'FilterTypeId',
+      label: 'Ticket Status',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: ticketTypesDropdown
+      },
+      isShow: location.pathname === '/all-tickets' && show
+    },
+    {
+      name: 'BookingStartDate',
+      controller: DatePickerController,
+      isShow: show
+    },
+    { name: 'BookingEndDate', controller: DatePickerController, isShow: show },
+
+    {
+      name: 'SupplierId',
+      label: 'Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: suppliersData
+      },
+      isShow: show
+    },
+    {
+      name: 'FlightTypeId',
+      label: 'Flight Type',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: flightTypesData
+      },
+      isShow: show
+    },
+    {
+      name: 'PlatformTypeId',
+      label: 'Platform Type',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: platFormTypesData
+      },
+      isShow: show
+    },
+    {
+      name: 'BookingStatus',
+      shouldShow: isBookingStatus,
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: bookingStatusData
+      },
+      isShow: show
+    }
+  ];
+
+  const filtered = searchFields.filter((item) => item.isShow);
+
   return (
-    <>
-      {' '}
-      {show && (
-        <div className="card mb-3">
-          <div className="card-body py-3">
-            <div className="form-validation">
-              <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                <div className="row">
-                  {/* from date  */}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="BookingStartDate">
-                        Booking From Date
+    <div>
+      <div className="form-validation">
+        <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+          <div className="row">
+            {filtered?.map(
+              ({
+                name = '',
+                label = '',
+                required = false,
+                shouldShow = true,
+                controller: InputController = TextInputController,
+                inputProps = {}
+              }) =>
+                !!shouldShow && (
+                  <div className={'form-group mb-3 col-xl-3'} key={name}>
+                    <div>
+                      <label className="fs-5" htmlFor={`input-${name}`}>
+                        {`${label || convertToTitleCase(name)}:`}
+                        {required ? (
+                          <span className="text-danger ms-1">*</span>
+                        ) : (
+                          ''
+                        )}
                       </label>
-                      <div className="col-lg-12">
-                        <Controller
-                          name={'BookingStartDate'}
-                          control={control}
-                          defaultValue={''}
-                          render={({
-                            field: { value, onChange },
-                            fieldState: { error }
-                          }) => {
-                            const dateValue = moment(value);
+                    </div>
+                    <div>
+                      <InputController
+                        control={control}
+                        name={name}
+                        {...inputProps}
+                      />
+                    </div>
+                  </div>
+                )
+            )}
 
-                            return (
-                              <Fragment>
-                                <DatePicker
-                                  block
-                                  size="lg"
-                                  editable={false}
-                                  placeholder="DD MMM, YYYY - HH:MM"
-                                  classPrefix="custom-date-picker"
-                                  format={'dd MMM, yyyy - HH:mm'}
-                                  value={
-                                    dateValue.isValid()
-                                      ? dateValue.toDate()
-                                      : null
-                                  }
-                                  onChange={(value) =>
-                                    onChange(value ? value?.toISOString() : '')
-                                  }
-                                />
-
-                                {error && (
-                                  <p className="text-danger m-0">
-                                    {error?.message}
-                                  </p>
-                                )}
-                              </Fragment>
-                            );
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {/* To date  */}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="BookingEndDate">
-                        Booking To Date
-                      </label>
-                      <div className="col-lg-12">
-                        <Controller
-                          name={'BookingEndDate'}
-                          control={control}
-                          defaultValue={''}
-                          render={({
-                            field: { value, onChange },
-                            fieldState: { error }
-                          }) => {
-                            const dateValue = moment(value);
-
-                            return (
-                              <Fragment>
-                                <DatePicker
-                                  block
-                                  size="lg"
-                                  editable={false}
-                                  placeholder="DD MMM, YYYY - HH:MM"
-                                  classPrefix="custom-date-picker"
-                                  format={'dd MMM, yyyy - HH:mm'}
-                                  value={
-                                    dateValue.isValid()
-                                      ? dateValue.toDate()
-                                      : null
-                                  }
-                                  onChange={(value) =>
-                                    onChange(value ? value?.toISOString() : '')
-                                  }
-                                />
-
-                                {error && (
-                                  <p className="text-danger m-0">
-                                    {error?.message}
-                                  </p>
-                                )}
-                              </Fragment>
-                            );
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {/* Supplies   */}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="supplier">
-                        Supplier
-                      </label>
-                      <div className="col-lg-12">
-                        <select
-                          className="form-select"
-                          id="supplier"
-                          name="supplier"
-                          {...register('SupplierId')}>
-                          <option value={''}>All</option>
-                          {suppliersData?.map(({ name = '', id = '' }) => (
-                            <option value={id} key={id}>
-                              {name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Airline   PNR*/}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="val-airlines-pnr">
-                        Airlines PNR
-                      </label>
-                      <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="val-airlines-pnr"
-                          name="val-airlines-pnr"
-                          placeholder="Enter Airlines PNR"
-                          {...register('AirlinePNR')}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {/* Supplier PNR*/}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="val-supplier-pnr">
-                        Supplier PNR
-                      </label>
-                      <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="val-supplier-pnr"
-                          name="val-supplier-pnr"
-                          placeholder="Enter Supplier PNR"
-                          {...register('SupplierPNR')}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {/* FlightType  */}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="flightType">
-                        Flight Type
-                      </label>
-                      <div className="col-lg-12">
-                        <select
-                          className="form-select"
-                          id="flightType"
-                          name="flightType"
-                          {...register('FlightTypeId')}>
-                          <option value={''}>All</option>
-                          {flightTypesData?.map(({ name = '', id = '' }) => (
-                            <option value={id} key={id}>
-                              {name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Platform Type  */}
-                  <div className="col-xl-3">
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="platformType">
-                        Platform Type
-                      </label>
-                      <div className="col-lg-12">
-                        <select
-                          className="form-select"
-                          id="platformType"
-                          name="platformType"
-                          {...register('PlatformTypeId')}>
-                          <option value={''}>All</option>
-                          {platFormTypesData?.map(({ name = '', id = '' }) => (
-                            <option value={id} key={id}>
-                              {name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Booking Status  */}
-                  {isBookingStatus && (
-                    <div className="col-xl-3">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="bookingStatus">
-                          Booking Status
-                        </label>
-                        <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="bookingStatus"
-                            name="bookingStatus"
-                            {...register('bookingStatus')}>
-                            <option value={''}>All</option>
-                            {bookingStatusData?.map(
-                              ({ name = '', id = '' }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  {/* action button  */}
-                  <div className="form-group mb-3 row gap-2">
-                    <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
-                      <button type="submit" className="btn btn-primary px-3">
-                        Filter
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger px-3"
-                        onClick={() => {
-                          reset();
-                          setAdvanceSearchQuery('');
-                        }}>
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </form>
+            {/* action button  */}
+            <div className="form-group row gap-2">
+              <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
+                <button type="submit" className="btn btn-primary px-3">
+                  Filter
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger px-3"
+                  onClick={() => {
+                    reset();
+                    setAdvanceSearchQuery('');
+                  }}>
+                  Reset
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </>
+        </form>
+      </div>
+      <hr />
+    </div>
   );
 };
 

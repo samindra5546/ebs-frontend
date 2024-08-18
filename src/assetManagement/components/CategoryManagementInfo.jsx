@@ -45,9 +45,9 @@ const CategoryManagementInfo = () => {
   const navigate = useNavigate();
 
   const headings = [
-    { label: 'Category Name', className: '', key: 'name' },
+    { label: 'Name', className: '', key: 'name' },
     {
-      label: 'Category Description',
+      label: 'Description',
       className: '',
       key: 'description'
     },
@@ -191,7 +191,7 @@ const CategoryManagementInfo = () => {
               searchlayout={searchLayout}
               // addbtn={addbtn}
               handleExport={handleExport}
-              enableExport
+              // enableExport
               excelIsLoading={excelLoading}
               refetch={refetch}
             />

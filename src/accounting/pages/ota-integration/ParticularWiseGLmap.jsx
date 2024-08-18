@@ -135,11 +135,13 @@ const ParticularWiseGLmap = () => {
       id: '3'
     }
   ];
+
   const VoucherTypeOptions =
     voucherDropDown?.data?.map((item) => ({
       id: item.id,
       name: `${item.name} - (${item?.code})`
     })) ?? [];
+    
   const searchFields = [
     {
       label: 'Particular Name',
@@ -234,7 +236,7 @@ const ParticularWiseGLmap = () => {
       if (isMapped) {
         formData?.chartOfAccountId && formData?.chartOfParentAccountId
           ? UpdateMapping(formData)
-          : notifyWarning('Both Gl and Sub Gl should be selected');
+          : notifyWarning('Both GL and Sub GL should be selected');
       } else UpdateMapping(formData);
     }
   };

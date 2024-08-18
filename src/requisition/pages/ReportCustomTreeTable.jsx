@@ -5,7 +5,7 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState, Fragment } from 'react';
+import React, { memo, useMemo, useState, Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../flight/components/SharedLayouts/TableLoaderSkeleton';
@@ -37,10 +37,18 @@ const ReportCustomTreeTable = ({
   totalCr = null,
   totalDr = null,
   summaryText = null,
+  summaryTextColSpan = 2,
+  gtClosingBalance = null,
+  gtOpeningBalance = null,
+  gtCrAmount = null,
+  gtDrAmount = null,
   isLoading,
   actionIcons,
   isActionSticky = true,
-  checkPermission = false
+  checkPermission = false,
+  colSpan = 4,
+  isExpandedByDefault = true,
+  isTree = true
 }) => {
   const stickyCSS = {
     position: 'sticky',
@@ -50,13 +58,28 @@ const ReportCustomTreeTable = ({
 
   const [expanded, setExpanded] = useState({});
 
+  // useEffect(() => {
+  //   if (isExpandedByDefault) {
+  //     const initialExpanded = {};
+  //     data?.forEach((row, index) => {
+  //       initialExpanded[index] = true;
+  //       if (row.subTrees) {
+  //         row.subTrees.forEach((subRow, subIndex) => {
+  //           initialExpanded[`${index}_${subIndex}`] = true;
+  //         });
+  //       }
+  //     });
+  //     setExpanded(initialExpanded);
+  //   }
+  // }, [data, isExpandedByDefault]);
+
   // columns
   const columnList = useMemo(
     () =>
       columns?.length
         ? columns?.map((column, index) => {
             let newColumnList = { ...column };
-            if (index === 0) {
+            if (index === 0 && isTree) {
               return {
                 id: 'headerOfCustomTable' + column?.accessorKey,
                 accessorKey: column?.accessorKey,
@@ -114,7 +137,7 @@ const ReportCustomTreeTable = ({
             return newColumnList;
           })
         : [],
-    [columns]
+    [columns, isTree]
   );
 
   // data
@@ -154,6 +177,10 @@ const ReportCustomTreeTable = ({
     debugHeaders: true,
     debugColumns: false
   });
+
+  useEffect(() => {
+    table.toggleAllRowsExpanded(isExpandedByDefault);
+  }, [table, isExpandedByDefault]);
 
   // selected row style function
   //   const fnSelectedRowStyle = ({ cellValue }) => {
@@ -215,14 +242,15 @@ const ReportCustomTreeTable = ({
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header, headerIndex) => {
-                const isLastTwoColumns =
-                  headerIndex >= headerGroup.headers.length - 2;
+                const isTextEnd =
+                  headerIndex >=
+                  headerGroup.headers.length - (Number(colSpan) - 2);
                 return (
                   <th
                     key={header.id}
                     colSpan={header.colSpan}
                     style={fnFirstColStyle(headerIndex)}
-                    className={isLastTwoColumns ? 'text-end' : ''}>
+                    className={isTextEnd ? 'text-end' : ''}>
                     {header.isPlaceholder ? null : (
                       <div>
                         {flexRender(
@@ -280,12 +308,14 @@ const ReportCustomTreeTable = ({
                             : ''
                         }>
                         {row.getVisibleCells().map((cell, index) => {
-                          const isLastTwoColumns =
-                            index >= row.getVisibleCells().length - 2;
+                          const isTextEnd =
+                            index >=
+                            row.getVisibleCells().length -
+                              (Number(colSpan) - 2);
                           return (
                             <td
                               key={cell.id}
-                              className={isLastTwoColumns ? 'text-end' : ''}>
+                              className={isTextEnd ? 'text-end' : ''}>
                               <span
                                 className="d-inline-block"
                                 //   style={fnSelectedRowStyle({
@@ -342,17 +372,32 @@ const ReportCustomTreeTable = ({
                   })}
                   {summaryText && (
                     <tr className="text-center">
-                      <td colSpan="2" className="fw-bold text-end">
+                      <td colSpan={summaryTextColSpan} className="fw-bold text-end">
                         {summaryText}
                       </td>
-                      <td className="fw-bold text-end">{totalDr}</td>
-                      <td className="fw-bold text-end">{totalCr}</td>
+                      {colSpan === 6 ? (
+                        <>
+                          <td className="fw-bold text-end">
+                            {gtOpeningBalance}
+                          </td>
+                          <td className="fw-bold text-end">{gtDrAmount}</td>
+                          <td className="fw-bold text-end">{gtCrAmount}</td>
+                          <td className="fw-bold text-end">
+                            {gtClosingBalance}
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="fw-bold text-end">{totalDr}</td>
+                          <td className="fw-bold text-end">{totalCr}</td>
+                        </>
+                      )}
                     </tr>
                   )}
                 </>
               ) : (
                 <tr className="text-center">
-                  <td colSpan="4" className="text-center text-danger">
+                  <td colSpan={colSpan} className="text-center text-danger">
                     Sorry! No Data Found.
                   </td>
                 </tr>

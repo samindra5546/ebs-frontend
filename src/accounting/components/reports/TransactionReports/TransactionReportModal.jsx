@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+// import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import useGET from '../../../hooks/use-get.hook';
 
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
@@ -32,7 +33,8 @@ function transactionDetailsPDF({
   postingBy,
   entryDate,
   postedDate,
-  total
+  total,
+  isPrint = false
 }) {
   const tableColumns = [
     { text: 'Account No', style: 'header' },
@@ -60,6 +62,14 @@ function transactionDetailsPDF({
 
   const documentDefinition = {
     pageSize: 'A4',
+    info: {
+      title: 'Transaction Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     defaultStyle: {
       fontSize: 10,
       font: 'poppins'
@@ -90,7 +100,7 @@ function transactionDetailsPDF({
           widths: ['47%', '53%'],
           body: [
             [{ text: 'Transaction Summary', style: 'title', colSpan: 2 }, {}],
-            [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
+            // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
               `Transaction No: ${transactionNo}`,
               `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`
@@ -144,26 +154,38 @@ function transactionDetailsPDF({
     ]
   };
 
-  // pdfMake.createPdf(documentDefinition).download('Transaction Report');
-  pdfMake
-    .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-    .download(`Transaction Report ${Date.now()}`);
+  if (isPrint) {
+    // pdfMake.createPdf(documentDefinition).download('Transaction Report');
+    pdfMake
+      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+      .print();
+  } else {
+    // pdfMake.createPdf(documentDefinition).download('Transaction Report');
+    pdfMake
+      .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
+      .download(`Transaction Report ${Date.now()}`);
+  }
 }
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
   const reportRef = useRef();
 
   //.........getting Transaction report details data.........//
+  // const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
+  //   useQuery(
+  //     [
+  //       `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+  //       id
+  //     ],
+  //     {
+  //       cacheTime: 0,
+  //       enabled: !!id
+  //     }
+  //   );
+
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useQuery(
-      [
-        `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
-        id
-      ],
-      {
-        cacheTime: 0,
-        enabled: !!id
-      }
+    useGET(
+      `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`, null, !!id
     );
 
   let {
@@ -207,7 +229,35 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
         </Modal.Body>
       ) : (
         <Fragment>
-          <div className="d-flex justify-content-end my-3 mx-4">
+          <div className="d-flex justify-content-end my-3 mx-4 gap-2">
+            <CommonTooltip text={'Print'}>
+              <button
+                type="button"
+                onClick={() =>
+                  transactionDetailsPDF({
+                    transactionNo,
+                    branchCode,
+                    branchName,
+                    transDate,
+                    clearingDate,
+                    transactionDetails,
+                    genParticular,
+                    genAdditionalInfo,
+                    postingStatus,
+                    entryBy,
+                    postingBy,
+                    entryDate,
+                    postedDate,
+                    total,
+                    isPrint: true
+                  })
+                }
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 type="button"
@@ -243,7 +293,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <Table className={`table-responsive table-bordered`}>
               <thead className="thead-white "></thead>
               <thead>
-                <tr>
+                {/* <tr>
                   <td className="p-2">
                     <span className="fw-bolder">Branch Code :</span>{' '}
                     {branchCode}
@@ -252,7 +302,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     <span className="fw-bolder">Branch Name :</span>{' '}
                     {branchName}
                   </td>
-                </tr>
+                </tr> */}
                 <tr>
                   <td className="p-2">
                     <span className="fw-bolder">Transaction No.: </span>

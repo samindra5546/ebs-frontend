@@ -2,7 +2,7 @@ import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import CustomTable from '../Common/TableComponents/CustomTable';
+import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
 
 const FailedPaymentsTable = ({
@@ -121,7 +121,7 @@ const FailedPaymentsTable = ({
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

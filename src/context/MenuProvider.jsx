@@ -24,31 +24,41 @@ const MenuProvider = ({ children }) => {
   const [selectedSubmoduleId, setSelectedSubmoduleId] = useState(
     getLocalSubmoduleId()
   );
-  const [expandedRootMenuId, setExpandedRootMenuId] =
+  const [selectedRootMenuId, setSelectedRootMenuId] =
     useState(getLocalActiveMenu());
 
-  const { getAuthorizedMenuByPath } = useUserContext();
-  const { pathname } = useLocation();
+  const parsedModuleId = !isNaN(selectedModuleId)
+    ? Number(selectedModuleId)
+    : null;
+  const parsedSubmoduleId = !isNaN(selectedSubmoduleId)
+    ? Number(selectedSubmoduleId)
+    : null;
+  const parsedRootMenuId = !isNaN(selectedRootMenuId)
+    ? Number(selectedRootMenuId)
+    : null;
 
-  const authorizedMenu = getAuthorizedMenuByPath(pathname);
+  const { pathname } = useLocation();
+  const { getAuthorizedMenuByPath } = useUserContext();
+  const authorizedMenu = getAuthorizedMenuByPath(pathname ?? '');
+
   const authorizedMenuModuleId = `${authorizedMenu?.moduleId ?? ''}`;
   const authorizedMenuSubmoduleId = `${authorizedMenu?.submoduleId ?? ''}`;
   const authorizedMenuParentId = `${authorizedMenu?.parentId ?? ''}`;
 
   useEffect(() => {
-    setLocalModuleId(selectedModuleId);
-  }, [selectedModuleId]);
+    setLocalModuleId(parsedModuleId);
+  }, [parsedModuleId]);
 
   useEffect(() => {
-    setLocalSubmoduleId(selectedSubmoduleId);
-  }, [selectedSubmoduleId]);
+    setLocalSubmoduleId(parsedSubmoduleId);
+  }, [parsedSubmoduleId]);
 
   useEffect(() => {
-    setLocalActiveMenu(expandedRootMenuId);
-  }, [expandedRootMenuId]);
+    setLocalActiveMenu(parsedRootMenuId);
+  }, [parsedRootMenuId]);
 
   // Get module data by user
-  const { data: moduleResponse } = useQuery(
+  const { data: moduleResponse, isLoading: moduleLoading } = useQuery(
     ['/api/Module/DropdownForUserWiseModules'],
     {
       cacheTime: 0,
@@ -71,12 +81,10 @@ const MenuProvider = ({ children }) => {
   }, [authorizedMenuModuleId, moduleData]);
 
   // Get submodule data by module id
-  const { data: submoduleResponse } = useQuery(
-    [
-      `/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${selectedModuleId}`
-    ],
+  const { data: submoduleResponse, isLoading: submoduleLoading } = useQuery(
+    [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${parsedModuleId}`],
     {
-      enabled: Boolean(selectedModuleId),
+      enabled: Boolean(parsedModuleId),
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
@@ -99,12 +107,9 @@ const MenuProvider = ({ children }) => {
 
   // Get menu data by submodule id
   const { data: menuResponse } = useQuery(
-    [
-      `/api/Menu/GetUserWiseMenu?SubmoduleId=${selectedSubmoduleId}`,
-      selectedSubmoduleId
-    ],
+    [`/api/Menu/GetUserWiseMenu?SubmoduleId=${parsedSubmoduleId}`],
     {
-      enabled: Boolean(selectedSubmoduleId),
+      enabled: Boolean(parsedSubmoduleId),
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
@@ -118,29 +123,33 @@ const MenuProvider = ({ children }) => {
       const foundMenu = menuData.some(
         ({ id = '' }) => `${id}` === `${menuForLookup}`
       );
-      setExpandedRootMenuId(foundMenu ? menuForLookup : menuData[0]?.id);
+      setSelectedRootMenuId(foundMenu ? menuForLookup : menuData[0]?.id);
     }
   }, [menuData, authorizedMenuParentId]);
 
   const menuContextValues = useMemo(
     () => ({
       moduleData,
+      moduleLoading,
       submoduleData,
+      submoduleLoading,
       menuData,
-      selectedModuleId,
-      selectedSubmoduleId,
-      expandedRootMenuId,
+      selectedModuleId: parsedModuleId,
+      selectedSubmoduleId: parsedSubmoduleId,
+      selectedRootMenuId: parsedRootMenuId,
       setSelectedModuleId,
       setSelectedSubmoduleId,
-      setExpandedRootMenuId
+      setSelectedRootMenuId
     }),
     [
       moduleData,
+      moduleLoading,
       submoduleData,
+      submoduleLoading,
       menuData,
-      selectedModuleId,
-      selectedSubmoduleId,
-      expandedRootMenuId
+      parsedModuleId,
+      parsedSubmoduleId,
+      parsedRootMenuId
     ]
   );
 

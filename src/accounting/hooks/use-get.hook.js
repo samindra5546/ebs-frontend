@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
+import errorMessageHandler from './errorMessageHandler';
 
 const useGET = (apiEndpoint, queryParams, condition) => {
   // Define a unique query key based on the endpoint and query parameters
@@ -14,7 +15,11 @@ const useGET = (apiEndpoint, queryParams, condition) => {
       });
       return response.data;
     } catch (error) {
-      // console.log('===////////>', error);
+      // console.log('===////////>', error?.response?.status);
+
+      if (error?.response?.status === 403) {
+        errorMessageHandler(error);
+      }
       throw new Error('Error fetching data from API');
     }
   };
@@ -25,7 +30,7 @@ const useGET = (apiEndpoint, queryParams, condition) => {
     fetchApiData,
     {
       enabled: condition ?? true,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: false
     }
   );
 
@@ -40,3 +45,4 @@ const useGET = (apiEndpoint, queryParams, condition) => {
 };
 
 export default useGET;
+

@@ -1,26 +1,20 @@
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
-const FlightDetails = ({ flights = [] }) => {
+const FlightDetails = ({ flightSegment = [] }) => {
   return (
     <div className=" table-responsive">
-      <table className="table table-borderless table-information">
+      <table className="table table-borderless table-information flight-details-table mb-0">
         <tbody className="">
           <tr className="title">
-            {/* {!!currentTicket && <th></th>} */}
             <th>Departure</th>
             <th>Arrival</th>
             <th>Flight Number</th>
             <th>Duration</th>
             <th>Baggage</th>
           </tr>
-          {flights?.map((flight, idx) => {
+          {flightSegment?.map((flight, idx) => {
             return (
               <tr className="data" key={idx}>
-                {/* {!!currentTicket && (
-                    <td>
-                      <input type="checkbox" name="" id="" />
-                    </td>
-                  )} */}
                 <td>
                   {flight?.originAirportCode} ({flight?.originCity},
                   {flight?.originCountry}) <br /> {flight?.originAirportName}{' '}
@@ -29,6 +23,7 @@ const FlightDetails = ({ flights = [] }) => {
                   <br />
                   Terminal:&nbsp;{flight?.originTerminal ?? 'N/A'}
                 </td>
+
                 <td>
                   {flight?.destinationAirportCode} ({flight?.destinationCity},
                   {flight?.destinationCountry}) <br />{' '}
@@ -37,33 +32,50 @@ const FlightDetails = ({ flights = [] }) => {
                   <br />
                   Terminal:&nbsp;{flight?.destinationTerminal ?? 'N/A'}
                 </td>
+
                 <td>
                   {flight?.airlineCode} - {flight?.flightNumber} <br />
-                  {flight?.cabinClassName}
+                  {flight?.cabinClass}
                   {!!flight?.bookingClass && ' - ' + flight?.bookingClass}
                   <br />
                   {flight?.airlineModel}
                 </td>
-                <td>{flight?.travelTime}</td>
+
                 <td>
-                  {!!flight?.adultBaggageAmount && (
-                    <span className="text-nowrap">
+                  {!!flight?.layoverDuration && (
+                    <span>
+                      <b>Layover: </b>
+                      {flight?.layoverDuration}
+                      <br />
+                    </span>
+                  )}
+                  {!!flight?.travelTime && (
+                    <span>
+                      <b>Travel: </b>
+                      {flight?.travelTime}
+                    </span>
+                  )}
+                </td>
+
+                <td>
+                  {!!flight?.checkInBaggageForAdult && (
+                    <span>
                       <b>Adult: </b>
-                      {`${flight?.adultBaggageAmount} ${flight?.adultBaggageUnit}`}
+                      {flight?.checkInBaggageForAdult}
+                      <br />
                     </span>
                   )}
-                  {!!flight?.childBaggageAmount && (
-                    <span className="text-nowrap">
-                      <br />
+                  {!!flight?.checkInBaggageForChild && (
+                    <span>
                       <b>Child: </b>
-                      {`${flight?.childBaggageAmount} ${flight?.childBaggageUnit}`}
+                      {flight?.checkInBaggageForChild}
+                      <br />
                     </span>
                   )}
-                  {!!flight?.infantBaggageAmount && (
-                    <span className="text-nowrap">
-                      <br />
+                  {!!flight?.checkInBaggageForInfant && (
+                    <span>
                       <b>Infant: </b>
-                      {`${flight?.infantBaggageAmount} ${flight?.infantBaggageUnit}`}
+                      {flight?.checkInBaggageForInfant}
                     </span>
                   )}
                 </td>

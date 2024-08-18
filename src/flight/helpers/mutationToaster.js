@@ -20,7 +20,8 @@ const renderErrorMessage = ({ data = {} }) => {
   }
 
   return (
-    responseMessage ?? 'Server connection unavailable. Please check back later.'
+    responseMessage ??
+    'We have encountered an unexpected error. Please contact the help desk.'
   );
 };
 

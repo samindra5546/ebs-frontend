@@ -344,14 +344,14 @@ const VisaInquiryList = () => {
                     Inquiry Date
                   </Tooltip>
                 }>
-                <div className="d-flex gap-2 align-items-center">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{row.original.dateOfInquiry}</span>
                 </div>
               </OverlayTrigger>
             </div>
             {row.original.departureDate && (
-              <div className="mt-2">
+              <div className="mt-2 d-flex justify-content-center">
                 <OverlayTrigger
                   placement="top"
                   overlay={
@@ -377,7 +377,7 @@ const VisaInquiryList = () => {
       header: () => <span>Remarks</span>,
       // cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
       cell: ({ row }) => (
-        <div>
+        <div className="text-center">
           {row?.original?.remarks?.length > 0 && (
             <ViewAction
               onCLick={() => {
@@ -410,7 +410,7 @@ const VisaInquiryList = () => {
                     Next Reminder Date
                   </Tooltip>
                 }>
-                <div className="d-flex gap-2 align-items-center">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{row.original.nextReminderDate}</span>
                 </div>

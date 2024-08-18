@@ -12,7 +12,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -43,7 +43,8 @@ const CodInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       flightType: yup
         .number()
         .typeError('Flight type is required')
@@ -81,7 +82,8 @@ const CodInquiryRequestResponse = () => {
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       cashOnDeliveryInquiryResponses: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')
@@ -367,7 +369,7 @@ const CodInquiryRequestResponse = () => {
       headerName: 'Inquiry Status'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',

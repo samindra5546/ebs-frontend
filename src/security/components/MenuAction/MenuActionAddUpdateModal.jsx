@@ -6,6 +6,7 @@ import FormInputLabel from '../../../common/components/FormComponents/FormInputL
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../common/components/FormComponents/TextInputController';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -46,6 +47,9 @@ const MenuActionAddUpdateModal = ({
     enabled: !!menuActionId,
     onSuccess: ({ data }) => {
       setFormValues(data);
+    },
+    onError: (response) => {
+      handleOnErrorValidationMessage(response);
     }
   });
 

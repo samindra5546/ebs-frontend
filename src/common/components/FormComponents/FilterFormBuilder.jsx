@@ -73,7 +73,7 @@ const FilterFormBuilder = ({
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>
       <hr />
-      <div className="form-validation">
+      <div className="form-validation px-1">
         <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
           <div className="form-group row">
             {searchFields?.map(

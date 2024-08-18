@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import {
   dateFormatter,
@@ -74,7 +74,7 @@ const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
     },
 
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (

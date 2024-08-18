@@ -12,12 +12,13 @@ import SwitchInputController from '../../../common/components/FormComponents/Swi
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { useUserContext } from '../../../context/UserProvider';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
@@ -50,13 +51,14 @@ const Users = () => {
     [`/api/Role/DropdownForRoles`],
     {
       cacheTime: 0,
-      onError: ({ response }) => {
+      onError: (response) => {
         notifyError(response?.data?.message);
       }
     }
   );
   const userSchema = yup
-    .object({
+    .object()
+    .shape({
       userName: yup
         .string()
         .trim()
@@ -68,6 +70,10 @@ const Users = () => {
       password: yup
         .string()
         .trim()
+        .matches(
+          /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%^&*\-_=+(){}[\]|:;'"<>,.?\\/]).{8,}$/,
+          'Password must contain uppercase, lowercase, special charecter and must 8 charecter'
+        )
         .when('$checkIfUpdating', (_, schema) =>
           !userId
             ? schema
@@ -111,6 +117,10 @@ const Users = () => {
       enabled: !!userId,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setUserId('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -253,7 +263,7 @@ const Users = () => {
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
@@ -325,7 +335,7 @@ const Users = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <CustomTable
+              <SimpleTableBuilder
                 columns={tableColumns}
                 data={allUsers?.data}
                 tableLoading={allUserLoading}

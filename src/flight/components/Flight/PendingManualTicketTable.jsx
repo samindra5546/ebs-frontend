@@ -2,7 +2,7 @@ import React from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
-import CustomTable from '../Common/TableComponents/CustomTable';
+import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
 
 const PendingManualTicketTable = ({
@@ -83,7 +83,7 @@ const PendingManualTicketTable = ({
       field: 'primaryTravelerPhone'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

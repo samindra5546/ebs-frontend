@@ -1,12 +1,12 @@
 import React, { useRef, useState, useEffect } from 'react';
-// import { Table } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { Table } from 'react-bootstrap';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList } from 'react-icons/fa';
 
 import { useNavigate } from 'react-router-dom';
 // import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-// import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
 import { API } from '../../api/endpoints';
@@ -46,7 +46,7 @@ pdfMake.fonts = {
 const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
   BREADCRUMB_TEXT.report;
 
-const LedgerReportSummaryPreview = ({ params }) => {
+const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [totalCr, setTotalCr] = useState(0);
@@ -331,6 +331,14 @@ const LedgerReportSummaryPreview = ({ params }) => {
 
   var docDef = {
     pageSize: 'A4',
+    info: {
+      title: 'Ledger Summary Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
     pageOrientation: 'portrait',
     styles: {
       header: {
@@ -343,16 +351,42 @@ const LedgerReportSummaryPreview = ({ params }) => {
       {
         fontSize: 8,
         table: {
-          widths: ['*', '*', '*', '*'],
+          widths: ['*', '*', '*', '*', '*', '*', '*', '*'],
           body: [
             [
               {
                 text: 'Month Wise Ledger Summary Report',
-                colSpan: 4,
+                colSpan: 8,
                 alignment: 'center',
                 style: 'header'
               },
               {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
+                alignment: 'left',
+                colSpan: 2
+              },
+              {},
+              {
+                text: `Account Name: ${queryParams?.['accountName'] || ''}`,
+                alignment: 'center',
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
+                alignment: 'right',
+                colSpan: 3
+              },
               {},
               {}
             ]
@@ -406,6 +440,10 @@ const LedgerReportSummaryPreview = ({ params }) => {
     }
   };
 
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  };
+
   const printPDF = (content, fileName) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
@@ -442,22 +480,31 @@ const LedgerReportSummaryPreview = ({ params }) => {
               filtering: {
                 dateFilter: queryParams?.dateFilter,
                 // isIgnoreZero: queryParams?.isIgnoreZero,
-                // isIgnorClosingYear: queryParams?.isIgnorClosingYear,
+                // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
 
                 accountNumber: queryParams?.accountNumber,
                 accTypeId: queryParams?.accTypeId,
                 accountName: queryParams?.accountName,
+                chartOfAccountId: queryParams?.chartOfAccountId,
 
                 fromDate: formatDate(firstDay),
                 toDate: formatDate(lastDay),
                 glType: 'c'
-              }
+              },
+              summaryPageFilter: queryParams,
+              financialReportPageFilter
             }
           });
         }
       },
       bgColor: 'btn-primary',
-      tooltip: 'Details'
+      tooltip: 'Details',
+      isShow: (item) => {
+        if (Number(item?.year)) {
+          return true;
+        }
+        return false;
+      }
     }
   ];
 
@@ -466,8 +513,8 @@ const LedgerReportSummaryPreview = ({ params }) => {
     let totalCr = 0;
 
     data?.forEach((transaction) => {
-      totalDr += Math.abs(transaction.totalDrAmount);
-      totalCr += Math.abs(transaction.totalCrAmount);
+      totalDr += Math.abs(Number(transaction.totalDrAmount) ?? 0);
+      totalCr += Math.abs(Number(transaction.totalCrAmount) ?? 0);
     });
 
     return {
@@ -493,6 +540,15 @@ const LedgerReportSummaryPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+            <CommonTooltip text={'Print'}>
+              <button
+                onClick={() => printPDFprint(docDef, LEDGER_TXT)}
+                className={`btn btn-primary shadow sharp me-1`}
+                disabled={isLoading || ledgerDataLoading}>
+                <BsPrinter className="fs-3" />
+              </button>
+            </CommonTooltip>
+
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
@@ -516,28 +572,28 @@ const LedgerReportSummaryPreview = ({ params }) => {
           </div>
 
           <div ref={reportRef} className="bg-white rounded px-3 py-4">
-            {/* <Table className=" table-hover table-responsive">
+            <Table className=" table-hover table-responsive">
               <thead className="thead-white "></thead>
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Subsidiary Ledger Wise Details Ledger Report
+                    Month Wise Ledger Summary Report
                   </td>
                 </tr>
 
-                <tr className="  ">
+                {/* <tr className="  ">
                   <td className="p-2  text-start">
                     Branch Code: {dataArr[1]?.branchCode}
                   </td>
                   <td className="p-2  text-center ml-2">
-                    Account No: {queryParams?.['accountNumber']}{' '}
+                    Branch Name: {dataArr[1]?.branchName}
                   </td>
                   <td className="p-2  text-end"></td>
-                </tr>
+                </tr> */}
 
                 <tr className=" ">
                   <td className="p-2  text-start">
-                    Branch Name: {dataArr[1]?.branchName}
+                    Account No: {queryParams?.['accountNumber']}{' '}
                   </td>
                   <td className="p-2  text-center">
                     Account Name: {queryParams?.['accountName'] || ''}
@@ -548,7 +604,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
                   </td>
                 </tr>
               </thead>
-            </Table> */}
+            </Table>
 
             {/* {dataArr?.length > 0 && (
   <div> */}
@@ -558,6 +614,7 @@ const LedgerReportSummaryPreview = ({ params }) => {
               data={dataArr}
               page={0}
               disablePagination={true}
+              checkPermission={true}
               size={0}
               actionIcons={actionIcons}
               isActionSticky>

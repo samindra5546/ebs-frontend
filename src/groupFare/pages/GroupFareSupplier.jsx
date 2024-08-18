@@ -10,11 +10,12 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useGroupFareCreate from '../hooks/useGroupFareCreate';
 import useGroupFareDelete from '../hooks/useGroupFareDelete';
@@ -28,12 +29,17 @@ const GroupFareSupplier = () => {
 
   //#region Group Fare Supplier Forms
   const supplierSchema = yup
-    .object({
+    .object()
+    .shape({
       commonSupplierId: yup
         .number('Common Supplier is required')
         .required('Common Supplier is required')
         .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup.string().notRequired()
+      remarks: yup
+        .string()
+        .trim()
+        .notRequired()
+        .max(200, 'Remarks should not exceed 200 characters')
     })
     .required();
 
@@ -139,6 +145,10 @@ const GroupFareSupplier = () => {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setSupplierIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -189,6 +199,7 @@ const GroupFareSupplier = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
+            {/* <PermissionWrapper componentKey="5103"> */}
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
@@ -196,6 +207,7 @@ const GroupFareSupplier = () => {
               onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
+            {/* </PermissionWrapper> */}
             <button
               onClick={() => handleSupplierDelete(row?.id)}
               className="btn btn-danger shadow btn-xs sharp"
@@ -265,6 +277,10 @@ const GroupFareSupplier = () => {
     <div>
       <PageTitle activeMenu="Group Fare Supplier" motherMenu="Configuration" />
 
+      {/* <FormPermissionWrapper
+        addComponentKey="5101"
+        updateComponentKey="5102"
+        isUpdating={!!supplierForUpdate?.id}> */}
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
@@ -288,6 +304,7 @@ const GroupFareSupplier = () => {
           </form>
         </div>
       </div>
+      {/* </FormPermissionWrapper> */}
 
       <div className="card">
         <div className="card-header d-block">

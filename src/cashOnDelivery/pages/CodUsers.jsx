@@ -7,11 +7,12 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import useFlightCreate from '../../flight/hooks/useFlightCreate';
 import useFlightDelete from '../../flight/hooks/useFlightDelete';
 import useFlightUpdate from '../../flight/hooks/useFlightUpdate';
@@ -153,6 +154,10 @@ const CodUsers = () => {
       enabled: !!codUserIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
+      },
+      onError: (response) => {
+        setCodUserIdForUpdate('');
+        handleOnErrorValidationMessage(response);
       }
     }
   );

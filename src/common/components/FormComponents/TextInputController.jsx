@@ -13,11 +13,6 @@ const TextInputController = ({
   min = null,
   max = null
 }) => {
-  const getPlaceholderTextFromName = (name) => {
-    const lastName = (name || '').trim().split('.').pop().trim();
-    return lastName ? `Enter ${convertToTitleCase(lastName)}` : '';
-  };
-
   return (
     <Controller
       control={control}
@@ -36,6 +31,7 @@ const TextInputController = ({
             max={type === 'number' ? max : null}
             maxLength={type === 'text' ? max : null}
             readOnly={readOnly}
+            onKeyDown={(e) => handleOnKeyDown(e, type)}
           />
 
           {!hideErrorMessage && !!error && (
@@ -47,6 +43,19 @@ const TextInputController = ({
       )}
     />
   );
+};
+
+const getPlaceholderTextFromName = (name) => {
+  const lastName = (name || '').trim().split('.').pop().trim();
+  return lastName ? `Enter ${convertToTitleCase(lastName)}` : '';
+};
+
+const handleOnKeyDown = (event, type = 'text') => {
+  if (type === 'number') {
+    if (event?.key === 'e' || event?.key === 'E') {
+      event?.preventDefault();
+    }
+  }
 };
 
 export default TextInputController;

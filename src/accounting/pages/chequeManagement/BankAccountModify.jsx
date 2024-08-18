@@ -53,7 +53,8 @@ const BankAccountModify = () => {
       bankAccountTypeId: ACCOUNT_INFO?.bankAccountTypeId,
       chartofAccountId: ACCOUNT_INFO?.chartofAccountId,
       bankAccountNo: ACCOUNT_INFO?.bankAccountNo,
-      bankAccountName: ACCOUNT_INFO?.bankAccountName
+      bankAccountName: ACCOUNT_INFO?.bankAccountName,
+      accountNo: ACCOUNT_INFO?.accountNo
     }
   });
 

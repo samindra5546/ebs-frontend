@@ -89,7 +89,6 @@ a {
 }
 
 .btn-link {
-
   &:hover,
   &:focus,
   &.active {
@@ -388,7 +387,6 @@ h6,
 .btn {
   &-primary {
     &:not(:disabled):not(.disabled) {
-
       &:active,
       &.active {
         &:focus {
@@ -972,7 +970,8 @@ h6,
   white-space: nowrap;
 }
 
-.jodit-status-bar-link[href="https://xdsoft.net/jodit/"] {
+.jodit-status-bar-link[href="https://xdsoft.net/jodit/"]
+{
   display: none;
 }
 
@@ -984,6 +983,32 @@ label {
 .select__menu-portal {
   z-index: 1111 !important;
   isolation: isolate;
+}
+
+.select__menu,
+.select__menu-portal {
+  .select__option {
+    white-space: nowrap;
+    overflow-x: hidden;
+
+    &--is-focused {
+      background-color: var(--rgba-primary-1) !important;
+    }
+    &--is-selected {
+      background-color: var(--primary) !important;
+      color: white !important;
+    }
+  }
+
+  .select__menu {
+    margin: 6px auto auto;
+    left: 0;
+    right: 0;
+    width: 95%;
+    &__list::-webkit-scrollbar {
+      width: 0.25rem;
+    }
+  }
 }
 
 // sweet alert
@@ -998,7 +1023,6 @@ label {
 .swal2-cancel {
   background-color: $danger !important;
 }
-
 
 // toast
 .Toastify__progress-bar--success {

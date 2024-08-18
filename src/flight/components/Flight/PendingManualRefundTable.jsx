@@ -1,10 +1,10 @@
 import React from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
-import CustomTable from '../Common/TableComponents/CustomTable';
-import TablePagination from '../Common/TableComponents/TablePagination';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../Common/TableComponents/TablePagination';
 
 const PendingManualRefundTable = ({
   allPendingManualRefundData,
@@ -123,7 +123,7 @@ const PendingManualRefundTable = ({
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

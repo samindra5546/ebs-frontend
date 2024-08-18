@@ -5,7 +5,7 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
-import CustomTable from '../../../Common/TableComponents/CustomTable';
+import CustomTable from '../../../Common/TableComponents/SimpleTableBuilder';
 import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
@@ -130,7 +130,7 @@ const InvoiceRegistryTable = ({
       headerName: <>PGW</>
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'w-5 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">

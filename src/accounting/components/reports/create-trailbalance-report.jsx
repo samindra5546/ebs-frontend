@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
@@ -22,10 +22,10 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
   const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
-    register,
+    // register,
     handleSubmit,
     setValue,
-    setFocus,
+    // setFocus,
     reset,
     clearErrors,
     control,
@@ -38,8 +38,9 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
       accType: '',
       reportType: 'summary',
       isIgnoreZero: true,
-      isIgnorClosingYear: false,
-      branchId: userData?.branchId || '',
+      isIgnoreClosingYear: false,
+      branchId: 2,
+      // branchId: userData?.branchId || '',
       branchName: userData?.branchName || '',
       fromDate: new Date(),
       toDate: new Date()
@@ -53,7 +54,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
       toDate: formatDate(data?.toDate)
     };
     setFields(filterFields);
-    
+
     // const searchParams = new URLSearchParams({
     //   ...data,
     //   fromDate: formatDate(data?.fromDate),
@@ -90,11 +91,19 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
     }
   }, [branchData]);
 
-  useEffect(() => {
-    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-      setValue('toDate', [watch('fromDate')]);
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate);
+      clearErrors('toDate');
     }
-  }, [watch('fromDate')]);
+  }, [fromDate, toDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   return (
     <div className="card-body">
@@ -171,7 +180,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
                                 canEdit
                                 min={
                                   field.name === 'toDate'
-                                    ? new Date(watch('fromDate'))
+                                    ? new Date(fromDate)
                                     : ''
                                 }
                               />
@@ -227,11 +236,11 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
               onClick={() => {
                 reset();
 
-                if (userData?.branchId) {
-                  setIsDisable(false);
-                } else {
-                  setIsDisable(true);
-                }
+                // if (userData?.branchId) {
+                //   setIsDisable(false);
+                // } else {
+                //   setIsDisable(true);
+                // }
               }}>
               {CLEAR}
             </button>

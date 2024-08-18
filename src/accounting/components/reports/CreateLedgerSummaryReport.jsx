@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
@@ -24,8 +24,10 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
+    clearErrors('accountNumber');
     setValue('accountNumber', obj?.accountNo);
     setValue('accountName', obj?.accName);
+    setValue('chartOfAccountId', obj?.id);
     setValue('accTypeId', obj?.accTypeId);
   };
   // const [isDisable, setIsDisable] = useState(false);
@@ -38,10 +40,11 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       setValue('accTypeId', filtering?.accTypeId);
       setValue('accountName', filtering?.accountName);
       setValue('accountNumber', filtering?.accountNumber);
+      setValue('chartOfAccountId', filtering?.chartOfAccountId);
       setValue('dateFilter', filtering?.dateFilter);
       setValue('fromDate', filtering?.fromDate);
       setValue('toDate', filtering?.toDate);
-      setValue('isIgnorClosingYear', filtering?.isIgnorClosingYear);
+      setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
       setValue('isIgnoreZero', filtering?.isIgnoreZero);
     }
   }, [filtering]);
@@ -62,6 +65,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       dateFilter: 'vd',
       // accType: '',
       accountNumber: '',
+      chartOfAccountId: '',
       // reportType: 'summary',
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
@@ -116,16 +120,32 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   //   }
   // }, [branchData]);
 
-  useEffect(() => {
-    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-      setValue('toDate', [watch('fromDate')]);
+  // useEffect(() => {
+  //   if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+  //     setValue('toDate', [watch('fromDate')]);
+  //   }
+  // }, [watch('fromDate')]);
+
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate);
+      clearErrors('toDate');
     }
-  }, [watch('fromDate')]);
+  }, [fromDate, toDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
     setValue('accTypeId', obj?.accTypeId);
+    // setValue('accountNumber', obj?.accountNo);
+    setValue('chartOfAccountId', obj?.id);
   };
 
   const GLType = 'c';
@@ -231,7 +251,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
                                   canEdit
                                   min={
                                     field.name === 'toDate'
-                                      ? new Date(watch('fromDate'))
+                                      ? new Date(fromDate)
                                       : ''
                                   }
                                 />
@@ -266,7 +286,8 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset({
-                    accountNumber: ''
+                    accountNumber: '',
+                    chartOfAccountId: ''
                   });
                 }}>
                 {CLEAR}

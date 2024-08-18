@@ -71,7 +71,8 @@ function CustomTreeTable({
   columns,
   data,
   enableGlobalFilter = true,
-  showColumnFilters = false
+  showColumnFilters = false,
+  isTree = true
 }) {
   // use states
   const [globalFilter, setGlobalFilter] = useState('');
@@ -84,7 +85,7 @@ function CustomTreeTable({
       columns?.length
         ? columns?.map((column, index) => {
             let newColumnList = { ...column };
-            if (index === 0) {
+            if (index === 0 && isTree) {
               return {
                 id: 'headerOfCustomTable' + column?.accessorKey,
                 accessorKey: column?.accessorKey,
@@ -142,7 +143,7 @@ function CustomTreeTable({
             return newColumnList;
           })
         : [],
-    [columns]
+    [columns, isTree]
   );
 
   // data
@@ -362,7 +363,9 @@ function CustomTreeTable({
             })
           ) : (
             <tr className="text-center">
-              <td colSpan="6" className="text-center text-danger">
+              <td
+                colSpan={columns?.length ?? '6'}
+                className="text-center text-danger">
                 Sorry! No Data Found.
               </td>
             </tr>
@@ -437,3 +440,4 @@ function CustomTreeTable({
 }
 
 export default memo(CustomTreeTable);
+

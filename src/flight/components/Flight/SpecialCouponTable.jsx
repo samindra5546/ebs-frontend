@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { deleteConfirmation } from '../../helpers/swalConfirmations';
 import useFlightDelete from '../../hooks/useFlightDelete';
-import CustomTable from '../Common/TableComponents/CustomTable';
+import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
 import Loader from '../SharedLayouts/Loader';
 
@@ -102,7 +102,7 @@ const SpecialCouponTable = ({
         )
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">

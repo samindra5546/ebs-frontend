@@ -13,7 +13,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -46,9 +46,11 @@ const GroupFareInquiryRequestResponse = () => {
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
-    .object({
+    .object()
+    .shape({
       originAirportCode: yup
         .string()
+        .trim()
         .required('From airport is required')
         .test(
           'notSame',
@@ -59,6 +61,7 @@ const GroupFareInquiryRequestResponse = () => {
         ),
       destinationAirportCode: yup
         .string()
+        .trim()
         .required('To airport is required')
         .test(
           'notSame',
@@ -90,7 +93,8 @@ const GroupFareInquiryRequestResponse = () => {
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
-        .object({
+        .object()
+        .shape({
           inquiryStatus: yup
             .number('Inquiry Status is required')
             .required('Inquiry Status is required')
@@ -405,7 +409,7 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'Status'
     },
     {
-      field: 'action',
+      field: 'actions',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',

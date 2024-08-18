@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { API } from '../../api/endpoints';
+// import { API } from '../../api/endpoints';
 import CreateTrailbalanceReport from '../../components/reports/create-trailbalance-report';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
@@ -70,7 +70,9 @@ const TrailBalanceReport = () => {
             <Accordion activeKey={isAccordion1Open ? '1' : null}>
               <AccordionItem eventKey="1">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">Trial Balance Report Preview</span>
+                  <span className="fs-5 fw-bold">
+                    Trial Balance Report Preview
+                  </span>
                 </AccordionHeader>
                 <AccordionBody>
                   <TrailBalanceReportPreview params={params} />
@@ -95,11 +97,11 @@ const fields = [
     options: [
       {
         value: 'p',
-        label: 'Parent Gl'
+        label: 'Parent GL'
       },
       {
         value: 'c',
-        label: 'Subsidiary Gl'
+        label: 'Subsidiary GL'
       },
       {
         value: '',
@@ -120,10 +122,10 @@ const fields = [
         value: 'vd',
         label: 'Value Date'
       },
-      {
-        value: 'td',
-        label: 'Transaction Date'
-      }
+      // {
+      //   value: 'td',
+      //   label: 'Transaction Date'
+      // }
     ]
   },
 
@@ -158,35 +160,34 @@ const fields = [
       },
       {
         type: 'checkbox',
-        name: 'isIgnorClosingYear',
+        name: 'isIgnoreClosingYear',
         text: 'Ignore Year Closing'
       }
     ]
   },
-  {
-    id: 5,
-    name: 'BranchSelection',
-    title: 'Branch Selection',
-    options: [
-      {
-        label: 'Branch Code',
-        name: 'branchId',
-        type: 'dropdown',
-        asyncOptionsUrl: API.Branchdropdownyear,
-        placeholder: 'All Branch',
-        dataLabel: 'code',
-        dataValue: 'id',
-        required: true
-      },
-      {
-        label: 'Branch Name',
-        name: 'branchName',
-        type: 'labelText',
-        disabled: true
-      }
-    ]
-  },
-
+  // {
+  //   id: 5,
+  //   name: 'BranchSelection',
+  //   title: 'Branch Selection',
+  //   options: [
+  //     {
+  //       label: 'Branch Code',
+  //       name: 'branchId',
+  //       type: 'dropdown',
+  //       asyncOptionsUrl: API.Branchdropdownyear,
+  //       placeholder: 'All Branch',
+  //       dataLabel: 'code',
+  //       dataValue: 'id',
+  //       required: true
+  //     },
+  //     {
+  //       label: 'Branch Name',
+  //       name: 'branchName',
+  //       type: 'labelText',
+  //       disabled: true
+  //     }
+  //   ]
+  // },
   {
     id: 6,
     name: 'DateRange',

@@ -15,7 +15,7 @@ const RequisitionCreation = lazy(() => import('./pages/RequisitionCreation'));
 const RequisitionApproval = lazy(() => import('./pages/RequisitionApproval'));
 const RequisitionView = lazy(() => import('./pages/RequisitionView'));
 const RequisitionReports = lazy(() => import('./pages/RequisitionReports'));
-const ReportDetails = lazy(() => import('./RequisitionFilter/ReportDetails'));
+// const ReportDetails = lazy(() => import('./RequisitionFilter/ReportDetails'));
 const Configuration = lazy(() => import('./pages/Configuration'));
 const DepartmentInfo = lazy(() => import('./pages/DepartmentInfo'));
 const RequisitionRoutes = [
@@ -47,10 +47,10 @@ const RequisitionRoutes = [
     path: REQUISITION_REPORTS,
     element: <RequisitionReports />
   },
-  {
-    path: `${REQUISITION_REPORTS}/preview`,
-    element: <ReportDetails />
-  },
+  // {
+  //   path: `${REQUISITION_REPORTS}/preview`,
+  //   element: <ReportDetails />
+  // },
   {
     path: `${REQUISITION_CONFIG}`,
     element: <Configuration />

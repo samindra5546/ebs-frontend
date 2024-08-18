@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import CustomTable from '../../Common/TableComponents/CustomTable';
+import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
 import { useDeleteCheapestFlightData } from './useCheapestFlightData';
@@ -79,7 +79,7 @@ export const CheapestFlightTable = ({
         )
     },
     {
-      field: 'action',
+      field: 'actions',
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">

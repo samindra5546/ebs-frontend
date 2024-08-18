@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { toast } from 'react-toastify';
+import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import ReactTreeView from '../../../flight/components/SharedLayouts/ReactTreeView/ReactTreeView';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
@@ -31,35 +32,37 @@ const Menus = () => {
   const [menuActionType, setMenuActionType] = useState({});
 
   //getting modules
-  const { data: { data: modules = [] } = {} } = useQuery(
-    [`/api/Module/DropdownForModules`],
+  const { data: { data: modules = [] } = {}, isLoading: moduleLoading } =
+    useQuery(
+      [`/api/Module/DropdownForModules`],
 
-    {
-      cacheTime: 0,
-      onSuccess: (res = []) => {
-        if (res.isSuccess) {
-          // setAllModules(res);
-        } else {
-          toast.error(res.message);
+      {
+        cacheTime: 0,
+        onSuccess: (res = []) => {
+          if (res.isSuccess) {
+            // setAllModules(res);
+          } else {
+            toast.error(res.message);
+          }
+        },
+        onError: (response) => {
+          notifyError(response.data.message);
         }
-      },
-      onError: ({ response }) => {
-        notifyError(response.data.message);
       }
-    }
-  );
+    );
 
   //getting Services
-  const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
+  const { data: { data: submodules = [] } = {}, isLoading: submoduleLoading } =
+    useQuery(
+      [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
 
-    {
-      enabled: !!moduleId,
-      onError: ({ response }) => {
-        notifyError(response.data.message);
+      {
+        enabled: !!moduleId,
+        onError: (response) => {
+          notifyError(response.data.message);
+        }
       }
-    }
-  );
+    );
 
   // service wise menu
   const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
@@ -121,55 +124,41 @@ const Menus = () => {
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="val-moduleId">
+                      htmlFor="input-moduleId">
                       Module Name
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
-                      <select
-                        className="form-select"
-                        id="val-moduleId"
-                        name="val-moduleId"
-                        onChange={(e) => {
-                          setModuleId(e.target.value);
+                      <ReactSelectInput
+                        id="moduleId"
+                        options={modules}
+                        isLoading={moduleLoading}
+                        value={moduleId}
+                        onChange={(value) => {
+                          setModuleId(value);
                           setSubModuleId('');
                         }}
-                        value={moduleId}>
-                        <option value={''} hidden>
-                          Please select module
-                        </option>
-                        {modules?.map(({ name, id }) => (
-                          <option value={id} key={id}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
+                      />
                     </div>
                   </div>
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="val-subModuleId">
+                      htmlFor="input-subModuleId">
                       Submodule Name
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
-                      <select
-                        className=" form-select"
-                        id="val-subModuleId"
-                        name="val-subModuleId"
-                        onChange={(e) => setSubModuleId(e.target.value)}
+                      <ReactSelectInput
+                        id="subModuleId"
+                        options={submodules}
+                        readOnly={!moduleId}
+                        isLoading={moduleId && submoduleLoading}
                         value={subModuleId}
-                        disabled={!moduleId}>
-                        <option value={''} hidden>
-                          Please select service
-                        </option>
-                        {services?.map(({ name, id }) => (
-                          <option value={id} key={id}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(value) => {
+                          setSubModuleId(value);
+                        }}
+                      />
                     </div>
                   </div>
                 </div>
