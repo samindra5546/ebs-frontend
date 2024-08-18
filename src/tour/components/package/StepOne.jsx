@@ -105,9 +105,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? (dataPackageModeList?.filter(
+        ? dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? [])
+          ) ?? []
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -178,24 +178,6 @@ const StepOne = ({
                 ]}
                 fieldName="Hajj/Umrah"
               />
-              {/* <CustomCheck
-                control={control}
-                name="isHajjUmrahPackage"
-                label="Hajj/Umrah"
-                type="switch"
-                position="8/4"
-                inlineLabel
-                isSwitchSingleItem
-                disabled={isEditMode}
-                onChange={({ value, handler }) =>
-                  handleIsHajjUmrahToggle(!value, handler)
-                }
-                options={[
-                  { value: true, label: '' },
-                  { value: false, label: '' }
-                ]}
-                defaultValue={stepOneData?.isHajjUmrahPackage}
-              /> */}
             </div>
           </AppCardHeader>
 
