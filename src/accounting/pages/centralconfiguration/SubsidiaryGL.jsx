@@ -54,10 +54,10 @@ function SubsidiaryGL() {
 
   const columns = useMemo(
     () => [
-      // {
-      //   header: '',
-      //   accessorKey: 'accNameNav'
-      // },
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
       {
         header: 'GL Name',
         accessorKey: 'accName',
