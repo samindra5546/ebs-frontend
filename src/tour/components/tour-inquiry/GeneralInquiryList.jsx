@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import {
-  useGetQuery,
   usePatchMutation,
   usePostMutation
 } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
@@ -15,7 +15,6 @@ import {
   ViewAction,
   WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
@@ -28,13 +27,11 @@ import {
 } from '../common/CommonTypes';
 import { InquiryStatuses } from './InquiryStatuses';
 
-const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
+const GeneralInquiryList = () => {
   const navigate = useNavigate();
-  // const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
-  const [showModal, setShowModal] = useState(false);
-  const [modalData, setModalData] = useState('');
+
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
@@ -78,47 +75,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       });
     }
   };
-
-  const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId],
-    `tourInquiries/inquiryNumbers/dropDown`,
-    { enabled: isModalOpen },
-    {
-      inquiryNumber: searchState?.inquiryId,
-      inquiryType: 1,
-      isHajjUmrah: false
-    }
-  );
-
-  const { data: locations } = useGetQuery(
-    [searchState?.location],
-    `tourInquiries/inquiryLocations/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { inquiryLocation: searchState?.location, isHajjUmrah: false }
-  );
-
-  const { data: names } = useGetQuery(
-    [searchState?.name],
-    `tourInquiries/names/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { name: searchState?.name, inquiryType: 1, isHajjUmrah: false }
-  );
-
-  const { data: mobileNumbers } = useGetQuery(
-    [searchState?.mobile],
-    `tourInquiries/mobileNumbers/dropDown`,
-    {
-      enabled: isModalOpen,
-      select: (res) => res.map((item) => ({ label: item, value: item }))
-    },
-    { mobileNumber: searchState?.mobile, inquiryType: 1, isHajjUmrah: false }
-  );
 
   const advanceSearchSchema = yup
     .object({
@@ -171,33 +127,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     });
 
-  const advanceSearchDefault = {
-    inquiryNumber: null,
-    location: null,
-    mobile: null,
-    name: null,
-    status: null,
-    fromDate: null,
-    toDate: null
-  };
-
-  const {
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors }
-  } = useHookForm({
-    schema: advanceSearchSchema,
-    defaultValues: advanceSearchDefault
-  });
-
-  const resetForm = () => {
-    reset(advanceSearchDefault);
-    setPage(1);
-    setSize(10);
-    setIsSearchOn(false);
-  };
-
   const {
     mutate,
     data: allGeneralInquiries,
@@ -210,9 +139,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
         if (data?.data) {
           const { content, ...rest } = data.data;
           setPagination(rest);
-          if (isSearchOn) {
-            setIsModalOpen(false);
-          }
         }
       }
     },
@@ -402,10 +328,10 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           {row?.original?.requirement?.length > 0 && (
             <ViewAction
               label={'Requirement'}
-              onCLick={() => {
-                setShowModal(true);
-                setModalData(row?.original.requirement);
-              }}
+              // onCLick={() => {
+              //   setShowModal(true);
+              //   setModalData(row?.original.requirement);
+              // }}
             />
           )}
         </div>
@@ -459,6 +385,15 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       type: 'input'
     },
     {
+      name: 'status',
+      label: 'InquiryStatus',
+      options: InquiryStatuses,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
       name: 'customerName',
       label: 'Customer Name',
       type: 'input'
@@ -468,15 +403,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       label: 'Mobile Number',
       type: 'input'
     },
-    {
-      name: 'status',
-      label: 'InquiryStatus',
-      options: InquiryStatuses,
-      type: 'select',
-      fieldProps: {
-        isMultiSelect: true
-      }
-    },
+
     {
       name: 'startDate',
       label: 'From Date',
@@ -490,15 +417,27 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   ];
 
   return (
-    <CustomTable
-      isLoading={generalInquiriesLoading}
-      columns={generalInquiryColumn}
-      fieldArray={AdvanceSearchFields}
-      onSearch={val => console.log(val)}
-      data={allGeneralInquiries?.data?.content}
-      title="General Inquiry List"
-      serverPagination
-    />
+    <>
+      <PageTitle
+        activeMenu="General Inquiries"
+        motherMenu="Tour Inquiry"
+        pageContent="General Inquiries"
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <CustomTable
+            isLoading={generalInquiriesLoading}
+            columns={generalInquiryColumn}
+            serverPagination
+            fieldArray={AdvanceSearchFields}
+            onSearch={(val) => console.log(val)}
+            data={allGeneralInquiries?.data?.content}
+            title="General Inquiry List"
+          />
+        </div>
+      </div>
+    </>
   );
 };
 
