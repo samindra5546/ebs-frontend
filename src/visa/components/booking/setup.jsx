@@ -504,41 +504,43 @@ const VisaBookingSetup = () => {
       <form
         className="form-validate"
         onSubmit={handleSetupSubmit(handleSetupSave)}>
-        <section>
-          <div className="card">
-            <AppCardHeader title="Search Info" />
+        {activeTab === 'booking' && (
+          <section>
+            <div className="card">
+              <AppCardHeader title="Search Info" />
 
-            <div className="card-body">
-              <div className="row justify-content-lg-between">
-                <div className="col-lg-6">
-                  <CustomAdvanceSelect
-                    control={control}
-                    name="inquiryNumber"
-                    label="Request ID"
-                    placeholder="Select request ID"
-                    options={inquiryData}
-                    onSearch={handleSearchInquiry}
-                    onBlur={handleInquiryBlur}
-                    getOptionLabel={(option) => option?.inquiryNumber}
-                    getOptionValue={(option) => option?.inquiryNumber}
-                    onChange={handleInquiryNumberChange}
-                    isClearable
-                    isRequired
-                  />
-                </div>
-                <div className="col-lg-6">
-                  <CustomDatePicker
-                    control={control}
-                    name="dateOfInquiry"
-                    label="Request Date"
-                    isRequired
-                    readOnly
-                  />
+              <div className="card-body">
+                <div className="row justify-content-lg-between">
+                  <div className="col-lg-6">
+                    <CustomAdvanceSelect
+                      control={control}
+                      name="inquiryNumber"
+                      label="Request ID"
+                      placeholder="Select request ID"
+                      options={inquiryData}
+                      onSearch={handleSearchInquiry}
+                      onBlur={handleInquiryBlur}
+                      getOptionLabel={(option) => option?.inquiryNumber}
+                      getOptionValue={(option) => option?.inquiryNumber}
+                      onChange={handleInquiryNumberChange}
+                      isClearable
+                      isRequired
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      control={control}
+                      name="dateOfInquiry"
+                      label="Request Date"
+                      isRequired
+                      readOnly
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {inquiryNumberWatch ? (
           <div>

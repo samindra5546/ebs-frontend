@@ -105,9 +105,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? dataPackageModeList?.filter(
+        ? (dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? []
+          ) ?? [])
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -154,13 +154,24 @@ const StepOne = ({
     return v.value === 'ALL' && selected?.length > 0;
   };
 
+  const onStatusChange = ({ value, handler }) => {
+    defaultConfirmation({ text: 'This will change the status' }).then(
+      (result) => {
+        if (result.isConfirmed) {
+          handler(!value);
+        }
+      }
+    );
+
+    handler(value);
+  };
   return (
     <div>
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
             <div className="form-group">
-              <CustomConfirmationCheck
+              <CustomCheck
                 control={control}
                 name="isHajjUmrahPackage"
                 label="Hajj/Umrah"
@@ -169,14 +180,14 @@ const StepOne = ({
                 inlineLabel
                 isSwitchSingleItem
                 disabled={isEditMode}
-                callback={({ value, handler }) => {
-                  handleIsHajjUmrahToggle(!value, handler);
-                }}
+                onChange={({ value, handler }) =>
+                  handleIsHajjUmrahToggle(!value, handler)
+                }
                 options={[
                   { value: true, label: '' },
                   { value: false, label: '' }
                 ]}
-                fieldName="Hajj/Umrah"
+                defaultValue={stepOneData?.isHajjUmrahPackage}
               />
             </div>
           </AppCardHeader>
@@ -624,3 +635,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

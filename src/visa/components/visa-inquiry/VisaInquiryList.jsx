@@ -344,14 +344,14 @@ const VisaInquiryList = () => {
                     Inquiry Date
                   </Tooltip>
                 }>
-                <div className="d-flex gap-2 align-items-center justify-content-center">
+                <div className="d-flex gap-2 align-items-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{row.original.dateOfInquiry}</span>
                 </div>
               </OverlayTrigger>
             </div>
             {row.original.departureDate && (
-              <div className="mt-2 d-flex justify-content-center">
+              <div className="mt-2">
                 <OverlayTrigger
                   placement="top"
                   overlay={
@@ -410,7 +410,7 @@ const VisaInquiryList = () => {
                     Next Reminder Date
                   </Tooltip>
                 }>
-                <div className="d-flex gap-2 align-items-center justify-content-center">
+                <div className="d-flex gap-2 align-items-center">
                   <i className="fa-regular fa-calendar text-secondary"></i>
                   <span>{row.original.nextReminderDate}</span>
                 </div>
