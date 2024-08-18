@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import TransactionReportFilter from '../../../components/reports/TransactionFilter/TransactionReportFilter';
-import TransactionReportsTable from '../../../components/reports/TransactionReports/TransactionReportsTable';
-import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
+import TransactionReportsTable from '../../components/reports/TransactionReports/TransactionReportsTable';
+import useAccUrlPagination from '../../hooks/useAccUrlPagination';
 // import { useQuery } from '@tanstack/react-query';
-import CommonTooltip from '../../../components/common/CommonTooltip';
+import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 import * as pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../vfs_fonts';
+import { vfs_fonts } from './vfs_fonts';
 import {
   dateFormatter,
   getCurrentDate
-} from '../../../../utilities/dateFormatter';
-import amountFormatter from '../../../utils/other-text';
+} from '../../../utilities/dateFormatter';
+import amountFormatter from '../../utils/other-text';
 import {
   Accordion,
   AccordionBody,
