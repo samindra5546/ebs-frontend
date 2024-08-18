@@ -23,7 +23,6 @@ const CustomConfirmationCheck = ({
   onChange,
   disabled = false,
   fieldName = '',
-  callback,
   ...props
 }) => {
   const positionValue = useMemo(() => {
@@ -67,12 +66,6 @@ const CustomConfirmationCheck = ({
     }).then((result) => {
       if (result.isConfirmed) {
         confirmChange();
-        callback({
-          type,
-          prevState,
-          value,
-          handler
-        });
       }
     });
   };

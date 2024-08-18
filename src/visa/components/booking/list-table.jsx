@@ -192,7 +192,7 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
                   Request Date
                 </Tooltip>
               }>
-              <div className="d-flex gap-2 align-items-center justify-content-center">
+              <div className="d-flex gap-2 align-items-center">
                 <i className="fa-regular fa-calendar text-secondary"></i>
                 <span>{dateFormatter(row.original.requestDate)}</span>
               </div>
@@ -206,7 +206,7 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
                   Booking Date
                 </Tooltip>
               }>
-              <div className="d-flex gap-2 align-items-center justify-content-center">
+              <div className="d-flex gap-2 align-items-center">
                 <i className="text-secondary fa-solid fa-calendar"></i>
                 <span>{dateFormatter(row.original.bookingDate)}</span>
               </div>

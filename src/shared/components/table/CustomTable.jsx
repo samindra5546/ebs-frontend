@@ -303,7 +303,7 @@ function TitleWithFilter({
   return (
     <section>
       <div className="card-header d-flex justify-content-between gap-2">
-        <h4 className="card-title">{title}</h4>
+        <h4 className="card-title">{title}</h4>;
         {isServerSide && props ? (
           <TableServerSearch
             filterProps={props}
