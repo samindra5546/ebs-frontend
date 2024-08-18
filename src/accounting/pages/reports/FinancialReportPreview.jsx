@@ -66,13 +66,16 @@ const FinancialReportPreview = ({ params }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const transactionDate = formatDatewithMonth(
-    data?.data?.chartofAccountTree[0]?.transactionDate
-  );
+  const currentYearDateRange = `${formatDatewithMonth(queryParams?.currentFromDate)} to ${formatDatewithMonth(queryParams?.currentToDate)}`;
+  const previousYearDateRange = `${formatDatewithMonth(queryParams?.previousFromDate)} to ${formatDatewithMonth(queryParams?.previousToDate)}`;
 
-  const lastYearDate = formatDatewithMonth(
-    data?.data?.chartofAccountTree[0]?.lastYearDate
-  );
+  // const transactionDate = formatDatewithMonth(
+  //   data?.data?.chartofAccountTree[0]?.transactionDate
+  // );
+
+  // const lastYearDate = formatDatewithMonth(
+  //   data?.data?.chartofAccountTree[0]?.lastYearDate
+  // );
 
   const renderRows = (items, level = 0) => {
     return (
@@ -220,7 +223,8 @@ const FinancialReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Amount(${transactionDate})`,
+      text: `Amount(${currentYearDateRange})`,
+      // text: `Amount(${transactionDate})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -228,7 +232,8 @@ const FinancialReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Amount(${lastYearDate})`,
+      // text: `Amount(${lastYearDate})`,
+      text: `Amount(${previousYearDateRange})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -398,7 +403,7 @@ const FinancialReportPreview = ({ params }) => {
                   (queryParams?.reportType === 'BS'
                     ? 'Statement of Financial Position As on '
                     : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
-                  transactionDate
+                  currentYearDateRange
                 }`,
                 colSpan: 3,
                 alignment: 'center',
@@ -465,7 +470,7 @@ const FinancialReportPreview = ({ params }) => {
     {
       id: 'drAmount',
       accessorKey: 'parentAccountBalance',
-      header: () => `Amount(${transactionDate})`,
+      header: () => `Amount(${currentYearDateRange})`,
       cell: (info) => {
         const { accTypeId, parentAccountBalance } = info.row.original;
         const { amount } = formatTransaction(accTypeId, parentAccountBalance);
@@ -478,7 +483,7 @@ const FinancialReportPreview = ({ params }) => {
     {
       id: 'crAmount',
       accessorKey: 'preParentAccountBalance',
-      header: () => `Amount(${lastYearDate})`,
+      header: () => `Amount(${previousYearDateRange})`,
       cell: (info) => {
         const { accTypeId, preParentAccountBalance } = info.row.original;
         const { amount } = formatTransaction(
@@ -635,7 +640,7 @@ const FinancialReportPreview = ({ params }) => {
                     {(queryParams?.reportType === 'BS'
                       ? 'Statement of Financial Position As on '
                       : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
-                      transactionDate}
+                      currentYearDateRange}
                   </td>
                 </tr>
               </thead>

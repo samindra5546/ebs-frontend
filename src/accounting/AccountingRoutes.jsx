@@ -21,13 +21,14 @@ import {
 } from '../accounting/utilities/pathName';
 
 /**
+ 
 Always convert imports to lazy imports
+
 **/
 
-// pages
-const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
-const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
-// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
+//--------------------  central configuration --------------------
+
+//#region
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
 );
@@ -35,7 +36,6 @@ const Weekend = lazy(() => import('./pages/centralconfiguration/Weekend'));
 const HolidaySetup = lazy(
   () => import('./pages/centralconfiguration/HolidaySetup')
 );
-
 const BranchSetup = lazy(
   () => import('./pages/centralconfiguration/BranchSetup')
 );
@@ -55,10 +55,6 @@ const CurrencyRate = lazy(
 const PolicySetup = lazy(
   () => import('./pages/centralconfiguration/PolicySetup')
 );
-const FiscalYearClosing = lazy(
-  () => import('./pages/centralconfiguration/FiscalYearClosing')
-);
-
 const GlCodeMapping = lazy(
   () => import('./pages/centralconfiguration/GlCodeMapping')
 );
@@ -68,8 +64,14 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
+const CFScoaMap = lazy(
+  () => import('./pages/centralconfiguration/CFScoaMap')
+);
+//#endregion
 
-// ota integration
+//--------------------  ota integration --------------------
+
+//#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
 const VoucherParticulars = lazy(
@@ -93,51 +95,63 @@ const VoucherParticularGLSubGLMapCreate = lazy(
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
+//#endregion
 
-// reports
+//--------------------  vouchers --------------------
+
+//#region
+const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
+const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
+// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
+//#endregion
+
+//--------------------  periodical process --------------------
+
+//#region
+const DayOpenClose = lazy(
+  () => import('./pages/periodicalprocess/DayOpenClose')
+);
+const FiscalYearClosing = lazy(
+  () => import('./pages/centralconfiguration/FiscalYearClosing')
+);
+//#endregion
+
+//--------------------  reports --------------------
+
+//#region
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
-
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
-
 const TransactionReports = lazy(
-  () => import('./pages/reports/TransactionReport/TransactionReports')
+  () => import('./pages/reports/TransactionReports')
 );
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
-
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerReportSummary')
 );
-
 const TrailBalanceReport = lazy(
   () => import('./pages/reports/TrailBalanceReport')
 );
-
 // reports preview
 const TrailBalanceReportPreview = lazy(
   () => import('./pages/reports/TrailBalanceReportPreview')
 );
-
 const FinancialReportPreview = lazy(
   () => import('./pages/reports/FinancialReportPreview')
 );
-
 const CashFlowReportPreview = lazy(
   () => import('./pages/reports/CashFlowReportPreview')
 );
-
 // const TransactionReportPreview = lazy(
 //   () => import('./pages/reports/TransactionReportPreview')
 // );
-
 const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
+//#endregion
 
-const DayOpenClose = lazy(
-  () => import('./pages/periodicalprocess/DayOpenClose')
-);
+//--------------------  cheque management --------------------
 
-//cheque management
+//#region
 const BankList = lazy(() => import('./pages/chequeManagement/BankList'));
 const BankBranchList = lazy(
   () => import('./pages/chequeManagement/BankBranchList')
@@ -152,11 +166,14 @@ const BankAccountModify = lazy(
   () => import('./pages/chequeManagement/BankAccountModify')
 );
 const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
-
 //#endregion
 
 const AccountingRoutes = [
-  // configurations
+  /**
+   * -------------------- central configurations --------------------
+   * **/
+
+  //#region
   {
     path: 'fiscal-year',
     element: <FiscalYearSetup />
@@ -198,29 +215,6 @@ const AccountingRoutes = [
     element: <PolicySetup />
   },
   {
-    path: 'fiscal-year-closing',
-    element: <FiscalYearClosing />
-  },
-  {
-    // CREATE
-    path: voucher_entry_route__path,
-    element: <VoucherEntry />
-  },
-  {
-    // EDIT
-    path: voucher_edit_route__path,
-    element: <VoucherEntry />
-  },
-  {
-    // LIST
-    path: voucher_list_route__path,
-    element: <VoucherEntryList />
-  },
-  {
-    path: 'voucher-review-and-posting',
-    element: <VoucherEntryList />
-  },
-  {
     path: 'branch-wise-gl-code-mapping',
     element: <GlCodeMapping />
   },
@@ -232,8 +226,17 @@ const AccountingRoutes = [
     path: 'user-branch',
     element: <UserBranch />
   },
+  {
+    path: 'cfs-coa-map',
+    element: <CFScoaMap />
+  },
+  //#endregion
 
-  // ota integration
+  /**
+   * -------------------- ota integration --------------------
+   * **/
+
+  //#region
   {
     path: OPERATION,
     element: <Operation />
@@ -270,16 +273,56 @@ const AccountingRoutes = [
     path: INTEGRATED_DATA_LIST,
     element: <IntegratedDataList />
   },
+  //#endregion
 
-  // reports
+  /**
+   * -------------------- vouchers --------------------
+   * **/
+
+  //#region
+  {
+    // CREATE
+    path: voucher_entry_route__path,
+    element: <VoucherEntry />
+  },
+  {
+    // EDIT
+    path: voucher_edit_route__path,
+    element: <VoucherEntry />
+  },
+  {
+    // LIST
+    path: voucher_list_route__path,
+    element: <VoucherEntryList />
+  },
+  //#endregion
+
+  //#endregion
+
+  /**
+   * -------------------- periodical process --------------------
+   * **/
+
+  //#region
+  {
+    path: 'day-open-close',
+    element: <DayOpenClose />
+  },
+  {
+    path: 'fiscal-year-closing',
+    element: <FiscalYearClosing />
+  },
+  //#endregion
+
+  /**
+   * -------------------- reports --------------------
+   * **/
+
+  //#region
   {
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
   },
-  // {
-  //   path: 'transaction-report',
-  //   element: <TransactionReport />
-  // },
   {
     path: 'transaction-report',
     element: <TransactionReports />
@@ -313,22 +356,17 @@ const AccountingRoutes = [
     path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
     element: <CashFlowReportPreview />
   },
-  // {
-  //   path: 'transaction-report/preview',
-  //   element: <TransactionReportPreview />
-  // },
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
   },
+  //#endregion
 
-  // periodical process
-  {
-    path: 'day-open-close',
-    element: <DayOpenClose />
-  },
+  /**
+   * -------------------- cheque management --------------------
+   * **/
 
-  //cheque management
+  //#region
   {
     path: CHEQUE_BANK_LIST,
     element: <BankList />
@@ -361,6 +399,7 @@ const AccountingRoutes = [
     path: CHEQUE_QUEUE,
     element: <ChequeQueue />
   }
+  //#endregion
 ];
 
 export default AccountingRoutes;

@@ -12,28 +12,34 @@ import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CashFlowValidationSchema from '../validation/cashFlow-validation-schema';
+import CommonInputFields from '../../common/CommonInputFields';
 
-export const CreateorUpdateCashFlow = ({
+export const CreateOrUpdateCashFlow = ({
   title,
   refetch,
   editItem,
-  closebtn
+  closeBtn,
+  fields = []
 }) => {
   const {
     register,
     handleSubmit,
     setValue,
     reset,
+    watch,
+    control,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CashFlowValidationSchema),
-    defaultValues: {
-      dataStatusFlag: true
-    },
+    // defaultValues: {
+    //   dataStatusFlag: true
+    // },
     values: {
-      description: editItem?.description,
-      cfsParOrder: editItem?.cfsParOrder,
-      dataStatusFlag: editItem?.dataStatusFlag,
+      caption: editItem?.caption,
+      level: editItem?.level,
+      parentId: editItem?.parentId,
+      order: editItem?.order,
+      isActive: editItem?.isActive,
       id: editItem?.id
     }
   });
@@ -49,12 +55,34 @@ export const CreateorUpdateCashFlow = ({
   //   refetch: dateGetRefetch,
   // } = useGET(validDate);
 
+  const item1 = [
+    {
+      id: 1,
+      caption: 'Changes in Working Capital',
+      level: 2,
+      parentId: 1,
+      order: 3,
+      isActive: true
+    }
+  ];
+
+  const parentList = [
+    {
+      id: 1,
+      caption: 'Changes in Working Capital',
+      level: 2,
+      parentId: 1,
+      order: 3,
+      isActive: true
+    }
+  ];
+
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);
     reset();
     refetch();
-    closebtn();
+    closeBtn();
   };
 
   //post  Cash Flow Parent Details
@@ -62,54 +90,71 @@ export const CreateorUpdateCashFlow = ({
   const { mutate, isLoading } = usePost(AddCashFlowParentDetails, onSuccess);
 
   //update weekend
-  const UpdateCashFlowParentDetails = API.UpdateCashFlowParentDetails;
-  const { mutate: ParentDetailUpdate, isLoading: Isloading } = usePut(
-    UpdateCashFlowParentDetails,
-    onSuccess
-  );
+  // const UpdateCashFlowParentDetails = API.UpdateCashFlowParentDetails;
+  // const { mutate: ParentDetailUpdate, isLoading: Isloading } = usePut(
+  //   UpdateCashFlowParentDetails,
+  //   onSuccess
+  // );
+
+  const level = watch('level');
 
   const onSubmit = (data) => {
-    if (title !== CRUD_ACTION_TYPE.UPDATE) {
-      mutate(data);
-    } else {
-      data.id = editItem?.id;
-      ParentDetailUpdate(data);
-    }
+    // console.log(Object.keys(data))
+    // console.log(level);
+    // console.log(data);
+
+    const formData = {
+      id: data?.id,
+      caption: data?.caption,
+      level: Number(data?.level),
+      parentId: Number(data?.parentId),
+      order: Number(data?.order),
+      isActive: Boolean(data?.isActive)
+    };
+
+    console.log(formData);
+
+    // if (title !== CRUD_ACTION_TYPE.UPDATE) {
+    //   mutate(data);
+    // } else {
+    //   data.id = editItem?.id;
+    //   ParentDetailUpdate(data);
+    // }
   };
 
-  const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE');
-    return !weekend.includes(abbreviatedDayName);
-  };
+  // const isWeekend = (date, weekend) => {
+  //   const abbreviatedDayName = format(date, 'EEE');
+  //   return !weekend.includes(abbreviatedDayName);
+  // };
 
   // const {
   //   data: transectiondate,
   //   isLoading: IsLoading,
   //   isError: IsError,
   // } = useGET(API.FinancialDateTransection);
-  const [addbtn, setAddBtn] = useState(false);
-  const handleAddBtn = () => {
-    setAddBtn(true);
-  };
-  const handleCloseBtn = () => {
-    setAddBtn(false);
-    // setEditData({})
-  };
+
+  // const [addbtn, setAddBtn] = useState(false);
+
+  // const handleAddBtn = () => {
+  //   setAddBtn(true);
+  // };
+
+  // const handleCloseBtn = () => {
+  //   setAddBtn(false);
+  //   // setEditData({})
+  // };
 
   // clear form action
   const fnClear = () => {
-    if (title === CRUD_ACTION_TYPE.UPDATE) {
-      setValue('description', editItem?.description);
-      setValue('cfsParOrder', editItem?.cfsParOrder);
-      setValue('dataStatusFlag', editItem?.dataStatusFlag);
-    } else {
-      reset();
-      setValue('dataStatusFlag', true);
-    }
+    reset();
   };
 
   // form texts
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
+  const getSelectedValue = (data) => {
+    console.log(data);
+  };
 
   return (
     <div className="card-body">
@@ -120,9 +165,27 @@ export const CreateorUpdateCashFlow = ({
           method="post"
           onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label
+            {/* <div className="col-6"> */}
+            {fields?.length > 0 &&
+              fields.map((field, index) => (
+                <div className="col-6" key={index}>
+                  <div className="form-group mb-3 row">
+                    <CommonInputFields
+                      label={field?.label}
+                      name={field?.name}
+                      placeholder={field?.placeholder}
+                      required={field?.isRequired}
+                      type={field?.type}
+                      {...(field?.type === 'dropdown' && {
+                        dataLabel: 'caption',
+                        dataValue: 'id',
+                        options: parentList ?? [],
+                        getSelectedValue: getSelectedValue
+                      })}
+                      control={control}
+                      errors={errors}
+                    />
+                    {/* <label
                   className="col-lg-4 col-form-label"
                   htmlFor="description">
                   Description
@@ -142,10 +205,12 @@ export const CreateorUpdateCashFlow = ({
                       {errors.description?.message}
                     </p>
                   )}
+                </div> */}
+                  </div>
                 </div>
-              </div>
+              ))}
 
-              <div className="form-group mb-3 row">
+            {/* <div className="form-group mb-3 row">
                 <label
                   className="col-lg-4 col-form-label"
                   htmlFor="cfsParOrder">
@@ -179,8 +244,8 @@ export const CreateorUpdateCashFlow = ({
                   />
                   <span> Active</span>
                 </div>
-              </div>
-            </div>
+              </div> */}
+            {/* </div> */}
 
             <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
               <button type="submit" className="btn btn-primary mt-2">
@@ -199,3 +264,4 @@ export const CreateorUpdateCashFlow = ({
     </div>
   );
 };
+
