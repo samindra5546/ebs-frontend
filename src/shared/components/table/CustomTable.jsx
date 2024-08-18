@@ -49,7 +49,7 @@ export const CustomTable = ({
   onSearch,
   isLoading = false,
   fieldArray,
-  primarySearch
+  isPrimarySearch
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
   const {
@@ -99,6 +99,7 @@ export const CustomTable = ({
             setFilter={setGlobalFilter}
             title={title}
             fieldArray={fieldArray}
+            isPrimarySearch={isPrimarySearch}
           />
 
           <section className="card-body py-2 ">
@@ -212,7 +213,8 @@ function TitleWithFilter({
   onSearch,
   filter,
   setFilter,
-  fieldArray
+  fieldArray,
+  isPrimarySearch
 }) {
   return (
     <section>
@@ -221,6 +223,7 @@ function TitleWithFilter({
           fieldArray={fieldArray}
           onSearchCallback={onSearch}
           title={title}
+          isPrimarySearch={isPrimarySearch}
         />
       ) : (
         <section>

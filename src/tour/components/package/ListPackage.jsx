@@ -202,6 +202,7 @@ const ListPackage = () => {
       <CustomTable
         serverPagination
         fieldArray={advanceSearchFields}
+        isPrimarySearch
         isLoading={isLoading}
         onSearch={onSubmit}
         columns={PackageListColumns}

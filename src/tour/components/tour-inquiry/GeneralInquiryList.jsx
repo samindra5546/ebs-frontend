@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -26,9 +26,7 @@ import {
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
-import { Modal } from 'react-bootstrap';
-import { IoIosCloseCircleOutline } from 'react-icons/io';
+import { InquiryStatuses } from './InquiryStatuses';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
@@ -408,7 +406,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
                 setModalData(row?.original.requirement);
               }}
             />
-          
           )}
         </div>
       )
@@ -425,7 +422,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       }
     },
     {
-      key: 'inquiry Status',
+      key: 'inquiryStatus',
       header: () => <span className="d-block text-center ">Status</span>,
       cell: ({ row }) => {
         return (
@@ -451,70 +448,56 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   const AdvanceSearchFields = [
     {
-      name: 'inquiryNumber',
-      options: inquiryNumbers,
-      label: "Inquiry ID",
-      type: 'search'
+      name: 'inquiryId',
+      label: 'Inquiry ID',
+      type: 'input'
     },
-  ]
+    {
+      name: 'inquiryLocation',
+      label: 'Inquiry Location',
+      type: 'input'
+    },
+    {
+      name: 'customerName',
+      label: 'Customer Name',
+      type: 'input'
+    },
+    {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'input'
+    },
+    {
+      name: 'status',
+      label: 'InquiryStatus',
+      options: InquiryStatuses,
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'startDate',
+      label: 'From Date',
+      type: 'date'
+    },
+    {
+      name: 'endDate',
+      label: 'To Date',
+      type: 'date'
+    }
+  ];
 
   return (
-    <Fragment>
-      <Modal
-        show={showModal}
-        size="lg"
-        data
-        onEscapeKeyDown={() => setShowModal(false)}>
-        <Modal.Header>
-          <Modal.Title>Requirement</Modal.Title>
-          <IoIosCloseCircleOutline
-            onClick={() => setShowModal(false)}
-            style={{
-              width: '32px',
-              height: '32px',
-              color: 'red',
-              cursor: 'pointer'
-            }}
-          />
-        </Modal.Header>
-        <Modal.Body
-          className="modal-body-scrollable "
-          style={{
-            maxHeight: 'calc(100vh - 200px)',
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            width: '100%',
-            whiteSpace: 'normal',
-            wordWrap: 'break-word'
-          }}>
-          <div className="border border-2 rounded-3 p-2">{modalData}</div>
-        </Modal.Body>
-      </Modal>
-      <CustomTable
-        isLoading={generalInquiriesLoading}
-        columns={generalInquiryColumn}
-        data={allGeneralInquiries?.data?.content}
-        title="General Inquiry List"
-        serverPagination
-      />
-
-      <AdvanceSearchComponentForInquiry
-        isModalOpen={isModalOpen}
-        setIsModalOpen={setIsModalOpen}
-        setSearchState={setSearchState}
-        isTour={false}
-        packageNames={null}
-        inquiryNumbers={inquiryNumbers}
-        inquiryLocations={locations}
-        customerNames={names}
-        contactNumbers={mobileNumbers}
-        control={control}
-        resetForm={resetForm}
-        handleSubmit={handleSubmit}
-        onSubmit={onSubmit}
-        errors={errors}
-      />
-    </Fragment>
+    <CustomTable
+      isLoading={generalInquiriesLoading}
+      columns={generalInquiryColumn}
+      fieldArray={AdvanceSearchFields}
+      onSearch={val => console.log(val)}
+      data={allGeneralInquiries?.data?.content}
+      title="General Inquiry List"
+      serverPagination
+    />
   );
 };
 
