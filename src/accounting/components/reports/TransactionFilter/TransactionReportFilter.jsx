@@ -210,14 +210,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
           <div className="col-xl-5">
             <label
               className="col-form-label fs-5"
-              htmlFor={`input-VoucherType`}>
+              htmlFor={`input-VoucherCategoryId`}>
               Voucher Type
             </label>
           </div>
           <div className="col-xl-7">
             <AccSelectInputController
               control={control}
-              name="VoucherType"
+              name="VoucherCategoryId"
               options={voucherTypesData}
             />
           </div>

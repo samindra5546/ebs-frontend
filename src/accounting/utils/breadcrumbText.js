@@ -6,9 +6,9 @@ export const BREADCRUMB_TEXT = {
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',
 
-    CASHFLOW_TXT: 'Cash Flow Statement',
-    CASHFLOW_LIST_TXT: 'Cash Flow Statement List',
-    CASHFLOW_CREATE_TXT: 'Cash Flow Statement / Create',
+    CASHFLOW_TXT: 'Cash Flow Caption',
+    CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
+    CASHFLOW_CREATE_TXT: 'Cash Flow Caption / Create',
 
     CHARTOA_TXT: 'Chart of Account',
 
@@ -71,7 +71,9 @@ export const BREADCRUMB_TEXT = {
     PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map',
 
     ALL_IN_ONE: 'All In One Map Directory',
-    ALL_IN_ONE_LIST: 'All Map List'
+    ALL_IN_ONE_LIST: 'All Map List',
+    
+    CFS_COA_MAP: 'CFS-COA Map'
   },
 
   // voucher
