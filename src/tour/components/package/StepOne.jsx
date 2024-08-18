@@ -154,24 +154,31 @@ const StepOne = ({
     return v.value === 'ALL' && selected?.length > 0;
   };
 
-  const onStatusChange = ({ value, handler }) => {
-    defaultConfirmation({ text: 'This will change the status' }).then(
-      (result) => {
-        if (result.isConfirmed) {
-          handler(!value);
-        }
-      }
-    );
-
-    handler(value);
-  };
   return (
     <div>
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
             <div className="form-group">
-              <CustomCheck
+              <CustomConfirmationCheck
+                control={control}
+                name="isHajjUmrahPackage"
+                label="Hajj/Umrah"
+                type="switch"
+                position="8/4"
+                inlineLabel
+                isSwitchSingleItem
+                disabled={isEditMode}
+                callback={({ value, handler }) => {
+                  handleIsHajjUmrahToggle(!value, handler);
+                }}
+                options={[
+                  { value: true, label: '' },
+                  { value: false, label: '' }
+                ]}
+                fieldName="Hajj/Umrah"
+              />
+              {/* <CustomCheck
                 control={control}
                 name="isHajjUmrahPackage"
                 label="Hajj/Umrah"
@@ -188,7 +195,7 @@ const StepOne = ({
                   { value: false, label: '' }
                 ]}
                 defaultValue={stepOneData?.isHajjUmrahPackage}
-              />
+              /> */}
             </div>
           </AppCardHeader>
 
@@ -635,4 +642,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-
