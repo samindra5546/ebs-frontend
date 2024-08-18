@@ -52,15 +52,13 @@ const LocationListComponent = () => {
       header: () => <span>Description</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
-    { key: 'latitude', header: () => <span>Latitude</span> },
-    { key: 'longitude', header: () => <span>Longitude</span> },
+
     {
       key: 'weather',
       header: () => <span>Weather Information</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
-    { key: 'localCurrency', header: () => <span>Local Currency</span> },
-    { key: 'localLanguage', header: () => <span>Local Language</span> },
+
     {
       key: 'isActive',
       header: () => <span>Status</span>,
