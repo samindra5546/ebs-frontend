@@ -10,14 +10,127 @@ import TableNoDataFound from '../../components/common/TableNoDataFound';
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
 
-const captionList = [
+const cashFlowCaptions = [
   {
-    name: 'Depreciation Expense',
-    id: 1
+    id: 1,
+    caption: 'Cash Flows from Operating Activities',
+    level: 1,
+    parentId: null,
+    order: 1,
+    isActive: true,
+    cashFlowCaptions: [
+      {
+        id: 7,
+        caption: 'Net Income',
+        level: 2,
+        parentId: 1,
+        order: 1,
+        isActive: true,
+        cashFlowCaptions: []
+      },
+      {
+        id: 8,
+        caption: 'Adjustments for Non-Cash Items',
+        level: 2,
+        parentId: 1,
+        order: 2,
+        isActive: true,
+        cashFlowCaptions: [
+          {
+            id: 14,
+            caption: 'Depreciation Expense',
+            level: 3,
+            parentId: 8,
+            order: 1,
+            isActive: true,
+            cashFlowCaptions: []
+          },
+          {
+            id: 15,
+            caption: 'Amortization Expense',
+            level: 3,
+            parentId: 8,
+            order: 2,
+            isActive: true,
+            cashFlowCaptions: [],
+            chartofAccounts: [
+              {
+                Id: 4,
+                AccountNo: '100111000000022',
+                AccName: 'Computer & Laptop'
+              }
+            ]
+          },
+          {
+            id: 16,
+            caption: '(Gain)/Loss on Sale of Assets',
+            level: 3,
+            parentId: 8,
+            order: 3,
+            isActive: true,
+            cashFlowCaptions: [],
+            chartofAccounts: [
+              {
+                Id: 4,
+                AccountNo: '100121000000011',
+                AccName: 'Trade Receivable'
+              },
+              {
+                Id: 10,
+                AccountNo: '100111000000059',
+                AccName: 'Lese Hold Assets'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 9,
+        caption: 'Changes in Working Capital',
+        level: 2,
+        parentId: 1,
+        order: 3,
+        isActive: true,
+        cashFlowCaptions: []
+      },
+      {
+        id: 10,
+        caption: 'Other Adjustments',
+        level: 2,
+        parentId: 1,
+        order: 4,
+        isActive: true,
+        cashFlowCaptions: []
+      },
+      {
+        id: 11,
+        caption: 'Net Cash Provided by Operating Activities',
+        level: 2,
+        parentId: 1,
+        order: 5,
+        isActive: true,
+        cashFlowCaptions: []
+      }
+    ]
   },
   {
-    name: 'Amortization Expense',
-    id: 2
+    id: 2,
+    caption: 'Cash Flows from Investing Activities',
+    level: 1,
+    parentId: null,
+    order: 2,
+    isActive: true,
+    cashFlowCaptions: [
+      {
+        id: 12,
+        caption: 'Net Cash Used in Investing Activities',
+        level: 2,
+        parentId: 2,
+        order: 1,
+        isActive: true,
+        cashFlowCaptions: []
+      }
+    ]
   }
 ];
 
@@ -200,15 +313,143 @@ const ServiceTable = ({
   return _dataRow;
 };
 
+const CashFlowTable = ({
+  cashFlowCaptions,
+  register,
+  errors,
+  control,
+  setValue,
+  isParentGl,
+  setShowModal
+}) => {
+  const renderTableRows = (items) => {
+    return items.map((item, index) => (
+      <React.Fragment key={item?.id}>
+        {item?.level === 1 && (
+          <tr>
+            <td className="p-3">
+              <strong>{item?.caption}</strong>
+            </td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        )}
+        {item?.level === 2 && (
+          <tr>
+            <td></td>
+            <td className="py-3">
+              <strong>{item?.caption}</strong>
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+        )}
+        {item?.level === 3 && (
+          <tr>
+            <td></td>
+            <td className="px-3"> {item?.caption}</td>
+            <td className="">
+              <div className="position-relative">
+                <CommonInputFields
+                  // errors={errors}
+                  type={'autocomplete'}
+                  placeholder={
+                    isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
+                  }
+                  name={`${index}.${item.id}.accParent`}
+                  control={control}
+                  asyncOptionsUrl={
+                    (isParentGl
+                      ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                      : API.GlCode) + `?isActive=true&glCode=`
+                  }
+                  getSelectedValue={(data) => {
+                    if (isParentGl) {
+                      setValue(`${index}.${item.id}.accName`, data?.accName);
+                      setValue(
+                        `${index}.${item.id}.chartOfParentAccountId`,
+                        data?.id
+                      );
+                      setValue(`${index}.${item.id}.supplierId`, 0);
+                      setValue(`${index}.${item.id}.isDefault`, true);
+                    } else {
+                      setValue(
+                        `${index}.${item.id}.chartOfAccountId`,
+                        data?.id
+                      );
+                      setValue(`${index}.${item.id}.accName`, data?.accName);
+                      setValue(
+                        `${index}.${item.id}.chartOfParentAccountId`,
+                        data?.chartOfParentAccountId
+                      );
+                      setValue(`${index}.${item.id}.supplierId`, 0);
+                      setValue(`${index}.${item.id}.isDefault`, true);
+                    }
+                  }}
+                  inputDisable={true}
+                  dataLabel={'accountNo'}
+                  dataValue={'accountNo'}
+                  style={{marginBottom : '-12px'}}
+                />
+                <Button
+                  className="position-absolute top-0 p-2"
+                  variant="outline-primary"
+                  style={{ right: 0 }}>
+                  <BiSearch
+                    size={25}
+                    onClick={() => {
+                      setShowModal(true);
+                      setCurParentGLCodeName(`${index}.${item.id}.accParent`);
+                    }}
+                  />
+                </Button>
+              </div>
+            </td>
+
+            <td className="px-3">
+              <CommonInputFields
+                // errors={errors}
+                type={'text'}
+                name={`${index}.${item.id}.accName`}
+                control={control}
+                placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
+                disabled
+                style={{marginBottom : '-12px'}}
+              />
+            </td>
+          </tr>
+        )}
+        {item?.cashFlowCaptions?.length > 0 &&
+          renderTableRows(item?.cashFlowCaptions)}
+      </React.Fragment>
+    ));
+  };
+
+  return (
+    // <table border="1" cellPadding="8" cellSpacing="0">
+    //   <thead>
+    //     <tr>
+    //       <th>Heading</th>
+    //       <th>Details</th>
+    //     </tr>
+    //   </thead>
+    //   <tbody>{renderTableRows(cashFlowCaptions)}</tbody>
+    // </table>
+
+    <>{renderTableRows(cashFlowCaptions)}</>
+  );
+};
+
 const CFScoaMap = () => {
   const tHeadStyle = {
-    position: 'sticky',
-    top: 40,
-    zIndex: 10,
-    isolation: 'isolate',
+    // position: 'sticky',
+    // top: 40,
+    // zIndex: 10,
+    // isolation: 'isolate',
     background: '#9568ff',
-    color: 'white',
-    borderRadius: '12px'
+    color: 'white'
+    // borderRadius: '12px'
   };
 
   const [showModal, setShowModal] = useState(false);
@@ -289,31 +530,23 @@ const CFScoaMap = () => {
                       //   style={tableContainerStyle}
                       className="position-relative">
                       <table
-                        className="table-hover table-responsive table-striped border-2 w-100"
+                        className="table table-responsive table-striped w-100"
                         // style={tableStyle}
                       >
-                        <thead style={tHeadStyle}>
+                        <thead style={tHeadStyle} className='text-center'>
                           <tr>
-                            <th className="table-primary p-2 text-white">
-                              Particular
-                            </th>
+                            <th className="p-2 text-white">Particular</th>
 
-                            <th className="table-primary p-2 text-white">
-                              Details
-                            </th>
-                            <th className="table-primary p-2 text-white">
-                              Sub Ledger Code
-                            </th>
-                            <th className="table-primary p-2 text-white">
-                              Sub Ledger Name
-                            </th>
+                            <th className="p-2 text-white">Details</th>
+                            <th className="p-2 text-white">Sub Ledger Code</th>
+                            <th className="p-2 text-white">Sub Ledger Name</th>
                           </tr>
                         </thead>
 
                         <tbody
                           // style={tBodyStyle}
                           valign="middle">
-                          <ServiceTable
+                          {/* <ServiceTable
                             // serviceData={
                             //   currentTab === B2B_APP
                             //     ? filterServiceData(serviceData?.data?.data)
@@ -329,6 +562,14 @@ const CFScoaMap = () => {
                             // isParentGl={currentTab === SUPPLIER_TAB_NAME}
                             // currentTab={currentTab}
                             // setSupplier={setSelectedSupplierID}
+                          /> */}
+                          <CashFlowTable
+                            cashFlowCaptions={cashFlowCaptions}
+                            register={register}
+                            errors={errors}
+                            control={control}
+                            setValue={setValue}
+                            setShowModal={setShowModal}
                           />
                         </tbody>
                       </table>
