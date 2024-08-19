@@ -57,15 +57,7 @@ export const PaymentHistoryTable = ({
       header: () => <span className="d-block text-center">Action</span>,
       cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
     })
-    // ...(previewMode
-    //   ? []
-    //   : [
-    //       columnHelper.accessor('id', {
-    //         header: () => <span className="d-block text-center">Action</span>,
-    //         cell: (row) =>
-    //           row.getValue() ? paymentHistoryActionFn(row) : <></>
-    //       })
-    //     ])
+   
   ];
 
   return (
