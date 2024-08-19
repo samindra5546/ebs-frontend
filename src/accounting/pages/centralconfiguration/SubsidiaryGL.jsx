@@ -46,12 +46,12 @@ function SubsidiaryGL() {
   const { data, isLoading: subLoading, isError, error, refetch } =
     // = useGET(API.GetChartOfAccountTree);
     useGET(API.GetChartOfAccount_subGL);
-    // useGET(API.GetAllChartofAccount);
+  // useGET(API.GetAllChartofAccount);
 
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);
   }, []);
-  
+
   const columns = useMemo(
     () => [
       {
@@ -78,6 +78,12 @@ function SubsidiaryGL() {
       {
         header: 'Currency',
         accessorKey: 'currencyCode',
+        enableColumnFilter: true,
+        filterFn: filterByColumn
+      },
+      {
+        header: 'Branch',
+        accessorKey: 'branchName',
         enableColumnFilter: true,
         filterFn: filterByColumn
       },
@@ -239,6 +245,7 @@ function SubsidiaryGL() {
                 columns={columns}
                 data={tableData}
                 showColumnFilters={searchlayout}
+                isTree={false}
               />
             </div>
           </div>

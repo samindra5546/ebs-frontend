@@ -35,7 +35,7 @@ const CurrencySetup = () => {
   const [edititem, setEdititem] = useState();
   const [title, setTitle] = useState();
 
-  //heding table
+  //table heading
   const headings = [
     { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
     { label: ' Currency Name', className: 'w-25', key: 'currencyName' },
@@ -112,6 +112,8 @@ const CurrencySetup = () => {
 
   // edit currency
   const handleEdit = (item) => {
+    setSearchLayout(false)
+
     if (item?.baseCurrYn === true) {
       setAddBtn(false);
       setEdititem(null);
