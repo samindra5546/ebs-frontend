@@ -1,14 +1,15 @@
 import React, { Fragment, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { Button } from 'react-bootstrap';
 import SearchModal from '../../components/common/SearchModal';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { Button } from 'react-bootstrap';
 
 const cashFlowCaptions = [
   {
@@ -134,185 +135,6 @@ const cashFlowCaptions = [
   }
 ];
 
-const ServiceTable = ({
-  serviceData,
-  register,
-  errors,
-  control,
-  setValue,
-  setShowModal,
-  setCurParentGLCodeName,
-  isParticularLoading,
-  isParentGl,
-  currentTab,
-  setSupplier
-}) => {
-  if (!serviceData || serviceData.length === 0)
-    return isParticularLoading ? (
-      <TableNoDataFound title="Loading ..." messageType="primary" colSpan={4} />
-    ) : (
-      <TableNoDataFound colSpan={4} />
-    );
-
-  const groupWiseServiceData = serviceData?.reduce((result, currentItem) => {
-    const {
-      voucherParticularName,
-      serviceName,
-      voucherParticularCode,
-      voucherParticularId
-    } = currentItem || {};
-
-    if (!result[serviceName]) {
-      result[serviceName] = [];
-    }
-
-    if (
-      result[serviceName]?.some(
-        (item) => item.voucherParticularName === voucherParticularName
-      )
-    ) {
-      return result;
-    }
-
-    result[serviceName].push({
-      ...currentItem,
-      displayName:
-        voucherParticularName +
-        '(' +
-        voucherParticularCode +
-        '-ID: ' +
-        voucherParticularId +
-        ')'
-    });
-
-    return result;
-  }, {});
-
-  const groupWiseServiceDataList = Object.keys(groupWiseServiceData ?? {});
-  const groupWiseServiceDataLength = groupWiseServiceDataList?.length ?? 0;
-
-  // render group-wise services
-  const _dataRow = groupWiseServiceDataList?.map((service, index) => {
-    const serviceName = service;
-
-    const _parentServiceList = groupWiseServiceData?.[service];
-    const _parentServiceListLength =
-      groupWiseServiceData?.[service]?.length ?? 0;
-
-    return (
-      <Fragment key={service}>
-        <tr key={service}>
-          <td
-            className="px-3 text-xl"
-            style={{ paddingTop: index === 0 ? '10px' : '0px' }}>
-            <h5>Service: {serviceName}</h5>
-          </td>
-        </tr>
-
-        {_parentServiceListLength > 0 &&
-          _parentServiceList?.map((item, i) => (
-            <tr key={i}>
-              <td className="px-3">
-                <input
-                  {...register(`${index}.${i}.voucherParticularId`)}
-                  type="hidden"
-                  value={item.id}
-                  //   value={item.voucherParticularId}
-                />
-                {item.name}
-                {/* {item.displayName} */}
-              </td>
-
-              <td className="px-3">
-                <div className="position-relative">
-                  <CommonInputFields
-                    errors={errors}
-                    type={'autocomplete'}
-                    placeholder={
-                      isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
-                    }
-                    name={`${index}.${i}.accParent`}
-                    control={control}
-                    asyncOptionsUrl={
-                      (isParentGl
-                        ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                        : API.GlCode) + `?isActive=true&glCode=`
-                    }
-                    getSelectedValue={(data) => {
-                      // console.log(data);
-
-                      if (isParentGl) {
-                        // setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
-                        setValue(`${index}.${i}.accName`, data?.accName);
-                        setValue(
-                          `${index}.${i}.chartOfParentAccountId`,
-                          data?.id
-                        );
-                        setValue(`${index}.${i}.supplierId`, 0);
-                        setValue(`${index}.${i}.isDefault`, true);
-                      } else {
-                        //   setValue(`${index}.${i}.accParent`, data?.accountNo);
-
-                        setValue(`${index}.${i}.chartOfAccountId`, data?.id);
-                        // setValue(`${index}.accountNo`, obj?.accountNo);
-                        // setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
-                        setValue(`${index}.${i}.accName`, data?.accName);
-                        setValue(
-                          `${index}.${i}.chartOfParentAccountId`,
-                          data?.chartOfParentAccountId
-                        );
-                        setValue(`${index}.${i}.supplierId`, 0);
-                        setValue(`${index}.${i}.isDefault`, true);
-                      }
-                    }}
-                    // onKeyPress={allowOnlyIntegerNumber}
-                    inputDisable={true}
-                    dataLabel={'accountNo'}
-                    dataValue={'accountNo'}
-                  />
-                  <Button
-                    className="position-absolute top-0 p-2"
-                    variant="outline-primary"
-                    style={{ right: 0 }}>
-                    <BiSearch
-                      size={25}
-                      onClick={() => {
-                        setShowModal(true);
-                        setCurParentGLCodeName(`${index}.${i}.accParent`);
-                      }}
-                    />
-                  </Button>
-                </div>
-              </td>
-
-              <td className="px-3">
-                <CommonInputFields
-                  errors={errors}
-                  type={'text'}
-                  name={`${index}.${i}.accName`}
-                  control={control}
-                  placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
-                  disabled
-                />
-              </td>
-            </tr>
-          ))}
-
-        {(index + 1 !== groupWiseServiceDataLength ||
-          groupWiseServiceDataLength < 1) && (
-          <tr>
-            <td colSpan={3} style={{ opacity: '0' }}>
-              .
-            </td>
-          </tr>
-        )}
-      </Fragment>
-    );
-  });
-
-  return _dataRow;
-};
-
 const CashFlowTable = ({
   cashFlowCaptions,
   register,
@@ -320,7 +142,8 @@ const CashFlowTable = ({
   control,
   setValue,
   isParentGl,
-  setShowModal
+  setShowModal,
+  setCurParentGLCodeName
 }) => {
   const renderTableRows = (items) => {
     return items.map((item, index) => (
@@ -335,6 +158,7 @@ const CashFlowTable = ({
             <td></td>
           </tr>
         )}
+
         {item?.level === 2 && (
           <tr>
             <td></td>
@@ -345,11 +169,51 @@ const CashFlowTable = ({
             <td></td>
           </tr>
         )}
+
         {item?.level === 3 && (
           <tr>
             <td></td>
-            <td className="px-3"> {item?.caption}</td>
-            <td className="">
+            <td>
+              <div className="d-flex align-items-center justify-content-end gap-2">
+                <span>{item?.caption}</span>
+
+                <Button
+                  type="button"
+                  style={{
+                    // justifyContent: 'center',
+                    // alignItems: 'center',
+                    // display: 'flex'
+                    // border: '1px solid red',
+                    padding: 0
+                  }}
+                  variant="none"
+                  // onClick={() => {
+                  //   // setTemplateId(null);
+                  //   append({
+                  //     serialNo: fields?.length + 1,
+                  //     accountNo: '',
+                  //     accName: '',
+                  //     drAmount: '',
+                  //     crAmount: '',
+                  //     accountParticular: '',
+                  //     chartofAccountId: 0
+                  //     // type: 'autocomplete'
+                  //   });
+                  // }}
+                >
+                  <MdAddCircle
+                    style={{
+                      // width: '25px',
+                      // height: '25px',
+                      fontSize: '25px',
+                      color: 'green'
+                    }}
+                  />
+                </Button>
+              </div>
+            </td>
+
+            <td className="px-3">
               <div className="position-relative">
                 <CommonInputFields
                   // errors={errors}
@@ -390,7 +254,7 @@ const CashFlowTable = ({
                   inputDisable={true}
                   dataLabel={'accountNo'}
                   dataValue={'accountNo'}
-                  style={{marginBottom : '-12px'}}
+                  style={{ marginBottom: '-12px' }}
                 />
                 <Button
                   className="position-absolute top-0 p-2"
@@ -407,7 +271,7 @@ const CashFlowTable = ({
               </div>
             </td>
 
-            <td className="px-3">
+            <td className="px-3 d-flex align-items-center justify-content-end gap-2">
               <CommonInputFields
                 // errors={errors}
                 type={'text'}
@@ -415,8 +279,29 @@ const CashFlowTable = ({
                 control={control}
                 placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
                 disabled
-                style={{marginBottom : '-12px'}}
+                style={{ marginBottom: '-12px' }}
               />
+
+              <Button
+                // onClick={() => remove(index)}
+                style={{
+                  // justifyContent: 'center',
+                  // alignItems: 'center',
+                  // display: 'flex'
+                  // border: '1px solid red',
+                  padding: 0
+                }}
+                variant="none"
+                // disabled={fields.length < 3}
+              >
+                <MdRemoveCircle
+                  style={{
+                    fontSize: '25px',
+                    // color: fields.length < 3 ? 'gray' : 'red'
+                    color: 'red'
+                  }}
+                />
+              </Button>
             </td>
           </tr>
         )}
@@ -464,11 +349,25 @@ const CFScoaMap = () => {
     handleSubmit,
     setValue,
     formState: { errors }
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      captionCoAMaps: [
+        {
+          captionId: 0,
+          chartOfAccountId: 0
+        }
+      ]
+    }
+  });
 
   const handleCloseModal = () => {
     setShowModal(false);
   };
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'captionCoAMaps'
+  });
 
   const getItemFromParentGlTable = (data) => {
     console.log(data);
@@ -533,7 +432,7 @@ const CFScoaMap = () => {
                         className="table table-responsive table-striped w-100"
                         // style={tableStyle}
                       >
-                        <thead style={tHeadStyle} className='text-center'>
+                        <thead style={tHeadStyle} className="text-center">
                           <tr>
                             <th className="p-2 text-white">Particular</th>
 
@@ -546,23 +445,6 @@ const CFScoaMap = () => {
                         <tbody
                           // style={tBodyStyle}
                           valign="middle">
-                          {/* <ServiceTable
-                            // serviceData={
-                            //   currentTab === B2B_APP
-                            //     ? filterServiceData(serviceData?.data?.data)
-                            //     : serviceData?.data?.data
-                            // }
-                            register={register}
-                            errors={errors}
-                            control={control}
-                            setValue={setValue}
-                            setShowModal={setShowModal}
-                            setCurParentGLCodeName={setCurParentGLCodeName}
-                            // isParticularLoading={ParticularLoading}
-                            // isParentGl={currentTab === SUPPLIER_TAB_NAME}
-                            // currentTab={currentTab}
-                            // setSupplier={setSelectedSupplierID}
-                          /> */}
                           <CashFlowTable
                             cashFlowCaptions={cashFlowCaptions}
                             register={register}
@@ -570,6 +452,7 @@ const CFScoaMap = () => {
                             control={control}
                             setValue={setValue}
                             setShowModal={setShowModal}
+                            setCurParentGLCodeName={setCurParentGLCodeName}
                           />
                         </tbody>
                       </table>
