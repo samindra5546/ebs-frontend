@@ -9,7 +9,7 @@ import { PaymentHistory } from './PaymentHistory';
 import { TourDetails } from './TourDetails';
 import TravelersInfo from './TravelersInfo';
 
-const BookingDetailsInvoiceCopy = ({ data }, ref) => {
+const TourInvoice = ({ data }, ref) => {
   return (
     <div
       className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
@@ -74,5 +74,4 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
   );
 };
 
-export default forwardRef(BookingDetailsInvoiceCopy);
-
+export default forwardRef(TourInvoice);

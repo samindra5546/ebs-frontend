@@ -15,18 +15,11 @@ const mailSchema = yup.object().shape({
   mailBody: yup.string().required('Body is required')
 });
 
-const MailConfiguration = ({
-  mailData,
-  showModal,
-  invoice,
-  onSubmit = () => {},
-  onClose = () => {}
-}) => {
+const MailConfiguration = ({ mailData, invoice, onSubmit = () => {} }) => {
   const {
     control,
     handleSubmit: handleEmailSubmit,
-    setValue,
-    formState
+    setValue
   } = useHookForm({
     defaultValues: {
       toMailAddress: [],
