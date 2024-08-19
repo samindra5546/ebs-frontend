@@ -618,6 +618,7 @@ const VisaBookingList = () => {
 
       <VisaBookingInvoiceModal
         notificationArea="VISA_BOOKING_STATUS_UPDATE"
+        rowId={rowId}
         bookingId={bookingId}
         setShow={setRowID}
         show={rowId}

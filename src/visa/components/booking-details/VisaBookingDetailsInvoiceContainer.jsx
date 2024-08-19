@@ -26,7 +26,7 @@ const VisaBookingInvoiceModal = ({
 
   const { data: mailData } = useGetQuery(
     ['mailData', bookingPackageID, rowId],
-    `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}&claimId=${show}`,
+    `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}&claimId=${rowId}`,
     {
       enabled: !!bookingPackageID
     }
