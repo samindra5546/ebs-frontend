@@ -5,7 +5,7 @@ import { VisaCustomerDetails } from './VisaCustomerDetails';
 import { VisaNotice } from './VisaNotice';
 import { VisaOrderDetails } from './VisaOrderDetails';
 import { VisaTermsAndConditions } from './VisaTermsAndConditions';
-const VisaBookingDetailsInvoice = ({ data }, ref) => {
+const VisaInvoice = ({ data }, ref) => {
   return (
     <div
       className="bg-white container booking-invoice-container pt-4 mb-5 invoice-font-normal text-break"
@@ -28,5 +28,4 @@ const VisaBookingDetailsInvoice = ({ data }, ref) => {
   );
 };
 
-export default forwardRef(VisaBookingDetailsInvoice);
-
+export default forwardRef(VisaInvoice);

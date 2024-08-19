@@ -241,9 +241,9 @@ const StepTwo = ({
               <div className="col-lg-6">
                 <div className="form-group mb-3">
                   <CustomInput
-                    label="Tour Description"
+                    label="Tour Highlights"
                     defaultValue={formData?.tourShortDescription}
-                    placeholder="Enter Tour Description"
+                    placeholder="Enter Tour Highlights"
                     control={control}
                     name="tourShortDescription"
                     isRequired
