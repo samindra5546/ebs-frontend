@@ -98,6 +98,11 @@ export const API = {
   GetAllCSFParentDetails: `${ApiPrefix}/CFSParentDetails/GetAll?`,
   GetOneCFSParentDetail: `${ApiPrefix}/CFSParentDetails/Get`,
   DeleteOneCFSParentDetail: `${ApiPrefix}/CFSParentDetails/Delete`,
+  
+  GetAllCaptions: `${ApiPrefix}/CashFlowCaptions/GetAll`,
+  AddCaptions: `${ApiPrefix}/CashFlowCaptions/Add`,
+  UpdateCaptions: `${ApiPrefix}/CashFlowCaptions/Update`,
+  GetCaptionParent: `${ApiPrefix}/CashFlowCaptions/DropdownForCashFlowCaptions`,
 
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,

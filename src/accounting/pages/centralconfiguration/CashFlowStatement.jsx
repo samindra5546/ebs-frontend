@@ -86,10 +86,11 @@ function CashFlowStatement() {
   // const [edititem, setEditItem] = useState(null)
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState('');
-  const [searchValues, setSearchValues] = useState({});
+  const [searchValues, setSearchValues] = useState({ isActive: true });
 
   //heading table
   const headings = [
+    { label: 'Code', className: 'w-25', key: 'code' },
     { label: 'Caption', className: 'w-25', key: 'caption' },
     { label: 'Level', className: 'w-25', key: 'level' },
     { label: 'Parent', className: 'w-25', key: 'parentCaption' },
@@ -144,25 +145,16 @@ function CashFlowStatement() {
   // check is searching or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get fetch all CSF Parent Details
+  // fetch all CSF
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GetAllCSFParentDetails +
-      `PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
+    API.GetAllCaptions +
+      `?PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
     { ...searchValues }
   );
 
-  // Edit Parent Details
-  // const fetchEditData = async (id) => {
-  //   const cfsParentDetailEndpoint = `${API.GetOneCFSParentDetail}/${id}`;
-  //   try {
-  //     const response = await accountingAxiosInstance.get(
-  //       cfsParentDetailEndpoint
-  //     );
-  //     setEditData(response?.data?.data);
-  //   } catch (error) {
-  //     throw new Error('Error fetching data from API');
-  //   }
-  // };
+  // Get Valid Caption Parent
+  const captionParent = API.GetCaptionParent;
+  const { data: parentData } = useGET(`${captionParent}`);
 
   const handleEdit = (item) => {
     // fetchEditData(item?.id);
@@ -220,6 +212,54 @@ function CashFlowStatement() {
     isSearching ? setPage(1) : setSearchPage(1);
   }, [isSearching, searchValues]);
 
+  const fields = [
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code',
+      isRequired: true
+    },
+    {
+      label: 'Caption',
+      name: 'caption',
+      type: 'text',
+      placeholder: 'Enter Caption',
+      isRequired: true
+    },
+    {
+      label: 'Level',
+      name: 'level',
+      type: 'number',
+      placeholder: 'Eg: 1 or 2 or 3',
+      isRequired: true
+    },
+    {
+      label: 'Parent',
+      name: 'parentId',
+      type: 'dropdown',
+      placeholder: 'Select one',
+      isRequired: false,
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: parentData?.data ?? []
+    },
+    {
+      label: 'Order',
+      name: 'order',
+      type: 'number',
+      placeholder: 'Eg: 1 or 2 or 3',
+      isRequired: true
+    },
+    {
+      label: 'Status',
+      name: 'isActive',
+      placeholder: 'Status',
+      type: 'status',
+      isRequired: true
+    }
+  ];
+
   return (
     <Fragment>
       <PageTitle
@@ -257,7 +297,9 @@ function CashFlowStatement() {
 
             {searchLayout && (
               <CommonFilterFields
-                fields={fields?.filter(({ isRequired, ...rest }) => ({ rest }))}
+                fields={fields
+                  .filter(({ name }) => name !== 'order' && name !== 'level')
+                  .map(({ isRequired, ...rest }) => ({ ...rest }))}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
                 searchValues={searchValues}
@@ -268,8 +310,8 @@ function CashFlowStatement() {
             <div className="card-body">
               <CommonTable
                 headings={headings}
-                data={viewList}
-                // data={data?.data}
+                // data={viewList}
+                data={data?.data}
                 isLoading={isLoading}
                 actionIcons={actionIcons}
                 page={isSearching ? searchPage : page}
@@ -287,42 +329,4 @@ function CashFlowStatement() {
 }
 
 export default CashFlowStatement;
-
-const fields = [
-  {
-    label: 'Caption',
-    name: 'caption',
-    type: 'text',
-    placeholder: 'Enter Caption',
-    isRequired: true
-  },
-  {
-    label: 'Level',
-    name: 'level',
-    type: 'number',
-    placeholder: 'Eg: 1 or 2 or 3',
-    isRequired: true
-  },
-  {
-    label: 'Parent',
-    name: 'parentId',
-    type: 'dropdown',
-    placeholder: 'Select one',
-    isRequired: false
-  },
-  {
-    label: 'Order',
-    name: 'order',
-    type: 'number',
-    placeholder: 'Eg: 1 or 2 or 3',
-    isRequired: true
-  },
-  {
-    label: 'Status',
-    name: 'isActive',
-    placeholder: 'Status',
-    type: 'status',
-    isRequired: true
-  }
-];
 
