@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from 'react';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
+import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
 import { VisaBookingPaymentClaimTable } from './payment-claim-table';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
 
@@ -67,25 +67,19 @@ const VisaBookingPaymentTabBody = ({
           setClaimData={setClaimData}
         />
       )}
-      {rowId ? (
-        <VisaBookingInvoiceModal
-          rowId={rowId}
-          notificationArea="VISA_BOOKING_PAYMENT"
+
+      {!!rowId && (
+        <MailInvoiceContainer
+          claimId={rowId}
           bookingId={paymentData?.claimGenerationBookingResponse?.id}
-          setShow={setRowID}
+          notificationArea="VISA_BOOKING_PAYMENT"
+          module="visa"
           show={rowId}
+          setShow={setRowID}
         />
-      ) : null}
-      {/* {false ? (
-                <BookingInvoiceModal
-                  bookingId={0}
-                  setShow={() => {}}
-                  show={false}
-                />
-              ) : null} */}
+      )}
     </Fragment>
   );
 };
 
 export default VisaBookingPaymentTabBody;
-

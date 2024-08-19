@@ -450,7 +450,8 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   return (
     <Fragment>
-      <CustomModal
+      <CustomModal 
+      
         showModal={showModal}
         onClose={() => setShowModal(false)}
         title="Requirements">

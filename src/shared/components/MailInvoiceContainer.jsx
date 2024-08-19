@@ -1,35 +1,41 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
-import MailConfiguration from '../../../shared/components/MailConfiguration';
+import TourInvoice from '../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import {
   exportPdfAndSaveAsync,
   exportPdfFile
-} from '../../../utilities/exportPdfUtils';
-import VisaBookingDetailsInvoice from '../booking/invoice/VisaBookingDetailsInvoice';
+} from '../../utilities/exportPdfUtils';
+import VisaInvoice from '../../visa/components/booking/invoice/VisaBookingDetailsInvoice';
+import { useGetQuery, usePostMutation } from '../api/Mutations';
+import MailConfiguration from './MailConfiguration';
 
-const VisaBookingInvoiceModal = ({
-  rowId = null,
-  notificationArea = 'TOUR_BOOKING',
+const MailInvoiceContainer = ({
+  claimId = null,
+  notificationArea,
   bookingId: bookingPackageID,
   show,
-  setShow
+  setShow,
+  module = 'tour'
 }) => {
   const invoiceRef = useRef();
 
-  const { data: bookingData } = useGetQuery(
+  const { data: tourBookingData, isLoading: tourLoading } = useGetQuery(
+    ['bookingData', bookingPackageID],
+    `/tourReports/bookingInvoice/${bookingPackageID}`,
+    { enabled: !!bookingPackageID && module === 'tour' }
+  );
+  const { data: visaBookingData, isLoading: visaLoading } = useGetQuery(
     ['bookingData', bookingPackageID],
     `/visaBooking/bookingInvoice/${bookingPackageID}`,
-    { enabled: !!bookingPackageID }
+    { enabled: !!bookingPackageID && module === 'visa' }
   );
 
-  const { data: mailData } = useGetQuery(
-    ['mailData', bookingPackageID, rowId],
-    `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}&claimId=${rowId}`,
-    {
-      enabled: !!bookingPackageID
-    }
+  const { data: mailData, isLoading: emailLoading } = useGetQuery(
+    ['mailData', bookingPackageID, claimId],
+    '/email/getEmailData',
+    { enabled: !!bookingPackageID },
+    { id: bookingPackageID, area: notificationArea, claimId: claimId }
   );
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -55,7 +61,7 @@ const VisaBookingInvoiceModal = ({
   };
   useEffect(() => {
     convertToFile(invoiceRef);
-  }, [invoiceRef.current, bookingData]);
+  }, [invoiceRef.current, module]);
 
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
@@ -64,9 +70,9 @@ const VisaBookingInvoiceModal = ({
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       handleClose();
-    }
+    },
+    isDisableToaster: false
   });
-
   return (
     <div>
       <Modal show={show} onHide={handleClose} centered size="xl">
@@ -119,28 +125,30 @@ const VisaBookingInvoiceModal = ({
             </div>
 
             <div>
-              {selectedComponent === 'emailConfig' && (
-                <>
-                  <MailConfiguration
-                    mailData={mailData}
-                    invoice={invoice}
-                    onSubmit={sendMailMutate}
-                  />
-                  {!!bookingData && (
-                    <div style={{ display: 'none' }}>
-                      <VisaBookingDetailsInvoice
-                        ref={invoiceRef}
-                        data={bookingData}
-                      />
-                    </div>
-                  )}
-                </>
-              )}
-              {selectedComponent === 'invoicePreview' && !!bookingData && (
-                <VisaBookingDetailsInvoice
-                  ref={invoiceRef}
-                  data={bookingData}
+              <div
+                className={
+                  selectedComponent === 'emailConfig' ? 'd-flex' : 'd-none'
+                }>
+                <MailConfiguration
+                  mailData={mailData}
+                  invoice={invoice}
+                  onSubmit={sendMailMutate}
                 />
+              </div>
+
+              {(!!tourBookingData || !!visaBookingData) && (
+                <div
+                  className={
+                    selectedComponent === 'invoicePreview' ? 'd-flex' : 'd-none'
+                  }>
+                  {module === 'tour' ? (
+                    <TourInvoice ref={invoiceRef} data={tourBookingData} />
+                  ) : module === 'visa' ? (
+                    <VisaInvoice ref={invoiceRef} data={visaBookingData} />
+                  ) : (
+                    <></>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -150,4 +158,4 @@ const VisaBookingInvoiceModal = ({
   );
 };
 
-export default VisaBookingInvoiceModal;
+export default MailInvoiceContainer;

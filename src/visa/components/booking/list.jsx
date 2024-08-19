@@ -9,6 +9,7 @@ import * as yup from 'yup';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import CustomModal from '../../../shared/components/CustomModal';
 import FormLabel from '../../../shared/components/FormLabel';
+import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
@@ -19,7 +20,6 @@ import {
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 import { VisaBookingListColumns } from './list-table';
 import { TableView } from './TableView';
 
@@ -608,7 +608,7 @@ const VisaBookingList = () => {
       />
 
       <CustomModal
-        title="Payment History"
+        title=""
         showModal={showPaymentHistoryTableModal}
         onClose={() => {
           setShowPaymentHistoryTableModal(false);
@@ -616,13 +616,15 @@ const VisaBookingList = () => {
         <TableView bookingId={bookingId} />
       </CustomModal>
 
-      <VisaBookingInvoiceModal
-        notificationArea="VISA_BOOKING_STATUS_UPDATE"
-        rowId={rowId}
-        bookingId={bookingId}
-        setShow={setRowID}
-        show={rowId}
-      />
+      {!!rowId && (
+        <MailInvoiceContainer
+          bookingId={bookingId}
+          notificationArea="VISA_BOOKING_STATUS_UPDATE"
+          module="visa"
+          show={rowId}
+          setShow={setRowID}
+        />
+      )}
     </Fragment>
   );
 };

@@ -1,8 +1,8 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
+import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
+import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { ClaimTable } from './claim-table.component';
 import { PaymentHistoryTable } from './payment-history-table.component';
 
@@ -91,16 +91,17 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
         tableData={fetchedData?.claimGenerationListDataResponse}
         setRowID={setRowID}
       />
-      {rowId ? (
-        <BookingInvoiceModal
-          rowId={rowId}
-          notificationArea="TOUR_BOOKING_PAYMENT"
+
+      {!!rowId && (
+        <MailInvoiceContainer
+          claimId={rowId}
           bookingId={bookingInfo?.id}
-          setShow={setRowID}
+          notificationArea="TOUR_BOOKING_PAYMENT"
+          module="tour"
           show={rowId}
+          setShow={setRowID}
         />
-      ) : null}
+      )}
     </Fragment>
   );
 };
-
