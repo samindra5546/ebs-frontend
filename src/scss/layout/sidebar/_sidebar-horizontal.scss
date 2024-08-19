@@ -68,7 +68,9 @@
         .header-info {
           display: none;
         }
-        display: none;
+        & {
+          display: none;
+        }
       }
       .header-profile2 {
         display: none;

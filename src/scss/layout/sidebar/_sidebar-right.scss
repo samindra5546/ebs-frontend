@@ -127,8 +127,11 @@
               border-left: none;
               border-top: none;
             }
-            background: var(--rgba-primary-1);
-            color: #000;
+
+            & {
+              background: var(--rgba-primary-1);
+              color: #000;
+            }
           }
         }
       }

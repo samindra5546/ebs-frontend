@@ -36,9 +36,9 @@ const ServiceTable = ({
 }) => {
   if (!serviceData || serviceData.length === 0)
     return isParticularLoading ? (
-      <TableNoDataFound title="Loading ..." messageType="primary" />
+      <TableNoDataFound title="Loading ..." messageType="primary" colSpan={4}/>
     ) : (
-      <TableNoDataFound />
+      <TableNoDataFound colSpan={4}/>
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
@@ -85,6 +85,7 @@ const ServiceTable = ({
     const _parentServiceList = groupWiseServiceData?.[service];
     const _parentServiceListLength =
       groupWiseServiceData?.[service]?.length ?? 0;
+      
     return (
       <Fragment key={service}>
         <tr key={service}>

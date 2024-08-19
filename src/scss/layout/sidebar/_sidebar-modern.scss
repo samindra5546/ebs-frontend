@@ -25,7 +25,9 @@
             small {
               text-align: center !important;
             }
-            display: none;
+            & {
+              display: none;
+            }
           }
         }
       }
