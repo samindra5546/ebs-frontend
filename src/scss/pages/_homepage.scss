@@ -104,7 +104,9 @@
     .search-coundry {
       display: none !important;
     }
-    box-shadow: none;
+    & {
+      box-shadow: none;
+    }
   }
 }
 
