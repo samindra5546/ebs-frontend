@@ -5,7 +5,11 @@ import { useUserContext } from '../../../context/UserProvider';
 const PermissionWrapper = ({ children, componentKey = '' }) => {
   const { getAuthorizedMenuByPath } = useUserContext();
   const { pathname } = useLocation();
-  const actionPath = pathname.split('/').find(Boolean);
+
+  const actionPath = useMemo(() => {
+    const parts = pathname.split('/');
+    return parts.find(Boolean) || '';
+  }, [pathname]);
 
   const authorizedMenu = useMemo(
     () => getAuthorizedMenuByPath(actionPath ?? ''),
