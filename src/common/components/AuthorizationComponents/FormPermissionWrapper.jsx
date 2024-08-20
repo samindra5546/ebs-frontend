@@ -16,18 +16,18 @@ const FormPermissionWrapper = ({
     return parts.find(Boolean) || '';
   }, [pathname]);
 
-  const componentKeys = useMemo(() => {
+  const actionComponents = useMemo(() => {
     const menu = getAuthorizedMenuByPath(actionPath);
-    return menu?.componentKeys || '';
+    return menu?.actionComponents || '';
   }, [actionPath, getAuthorizedMenuByPath]);
 
   const hasAddPermission = useMemo(() => {
-    return addComponentKey && componentKeys.includes(addComponentKey);
-  }, [componentKeys, addComponentKey]);
+    return addComponentKey && actionComponents.includes(addComponentKey);
+  }, [actionComponents, addComponentKey]);
 
   const hasUpdatePermission = useMemo(() => {
-    return updateComponentKey && componentKeys.includes(updateComponentKey);
-  }, [componentKeys, updateComponentKey]);
+    return updateComponentKey && actionComponents.includes(updateComponentKey);
+  }, [actionComponents, updateComponentKey]);
 
   const hasPermission = isUpdating ? hasUpdatePermission : hasAddPermission;
 

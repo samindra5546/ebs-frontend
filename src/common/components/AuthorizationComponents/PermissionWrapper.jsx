@@ -13,7 +13,7 @@ const PermissionWrapper = ({ children, componentKey = '' }) => {
   );
 
   const hasPermission = useMemo(
-    () => authorizedMenu?.componentKeys?.includes(componentKey) ?? false,
+    () => authorizedMenu?.actionComponents?.includes(componentKey) ?? false,
     [authorizedMenu, componentKey]
   );
 
