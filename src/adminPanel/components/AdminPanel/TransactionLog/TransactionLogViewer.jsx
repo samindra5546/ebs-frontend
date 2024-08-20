@@ -87,13 +87,10 @@ const prepareLogDataForCopy = (data) => {
 };
 
 const copyJsonOrXml = (parsedData, type, isFullXml = false) => {
-  if (type === 'json') {
+  if (type === 'json' || (type === 'xml' && isFullXml)) {
     return copyToClipboard(JSON.stringify(parsedData));
-  } else if (type === 'xml' && isFullXml) {
-    return copyToClipboard(JSON.stringify(parsedData));
-  } else {
-    return copyToClipboard(parsedData);
   }
+  return copyToClipboard(parsedData);
 };
 
 const TransactionLogViewer = ({
