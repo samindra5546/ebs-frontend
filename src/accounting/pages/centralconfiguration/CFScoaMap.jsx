@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import SearchModal from '../../components/common/SearchModal';
@@ -44,7 +44,29 @@ const cashFlowCaptions = [
             parentId: 8,
             order: 1,
             isActive: true,
-            cashFlowCaptions: []
+            cashFlowCaptions: [],
+            captionAndChartOfAccountMaps: [
+              {
+                id: 1,
+                cashFlowCaptionId: 14,
+                chartOfAccountId: 34,
+                chartOfAccount: {
+                  id: 34,
+                  accountNo: '1001110000004',
+                  accName: 'Workstation'
+                }
+              },
+              {
+                id: 2,
+                cashFlowCaptionId: 14,
+                chartOfAccountId: 258,
+                chartOfAccount: {
+                  id: 258,
+                  accountNo: '10011100022',
+                  accName: 'Test 55'
+                }
+              }
+            ]
           },
           {
             id: 15,
@@ -54,11 +76,27 @@ const cashFlowCaptions = [
             order: 2,
             isActive: true,
             cashFlowCaptions: [],
-            chartofAccounts: [
+            captionAndChartOfAccountMaps: [
               {
-                Id: 4,
-                AccountNo: '100111000000022',
-                AccName: 'Computer & Laptop'
+                id: 1,
+                cashFlowCaptionId: 15,
+                chartOfAccountId: 8888,
+
+                chartOfAccount: {
+                  id: 8888,
+                  accountNo: '100111000000023',
+                  accName: 'Electronics'
+                }
+              },
+              {
+                id: 2,
+                cashFlowCaptionId: 15,
+                chartOfAccountId: 479,
+                chartOfAccount: {
+                  id: 479,
+                  accountNo: '100111000000022',
+                  accName: 'Computer & Laptop'
+                }
               }
             ]
           },
@@ -69,19 +107,7 @@ const cashFlowCaptions = [
             parentId: 8,
             order: 3,
             isActive: true,
-            cashFlowCaptions: [],
-            chartofAccounts: [
-              {
-                Id: 4,
-                AccountNo: '100121000000011',
-                AccName: 'Trade Receivable'
-              },
-              {
-                Id: 10,
-                AccountNo: '100111000000059',
-                AccName: 'Lese Hold Assets'
-              }
-            ]
+            cashFlowCaptions: []
           }
         ]
       },
@@ -144,7 +170,11 @@ const CashFlowTable = ({
   isParentGl,
   setShowModal,
   setCurParentGLCodeName,
-  setCurCaption
+  setCurCaption,
+  getValues,
+  unregister,
+  deletedRows,
+  setDeletedRows
   // fields,
   // append,
   // remove
@@ -158,19 +188,63 @@ const CashFlowTable = ({
       ...prev,
       [rowIndex]: [
         ...(prev[rowIndex] || []),
-        { id: 0, cashFlowCaptionId: 0, chartofAccountId: 0 }
+        { id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }
       ]
     }));
   };
 
-  const removeField = (rowIndex, fieldIndex) => {
-    setRows((prev) => ({
-      ...prev,
-      [rowIndex]: prev[rowIndex].filter((_, i) => i !== fieldIndex)
-    }));
+  const removeFromForm = (rowIndex, objectIndex) => {
+    const values = getValues(`${rowIndex}`); // Get the array at the specified rowIndex
+
+    if (values && values[objectIndex]) {
+      // Unregister all fields for the specific object
+      const fieldsToUnregister = Object.keys(values[objectIndex]).map(
+        (fieldName) => `${rowIndex}.${objectIndex}.${fieldName}`
+      );
+
+      fieldsToUnregister.forEach((field) => {
+        unregister(field);
+      });
+
+      // Remove the object from the form data array
+      const updatedArray = values.filter((_, idx) => idx !== objectIndex);
+
+      // Update the form data array with the new state
+      setValue(`${rowIndex}`, updatedArray);
+
+      // Adjust the field names of the remaining items
+      updatedArray.forEach((item, idx) => {
+        Object.keys(item).forEach((fieldName) => {
+          setValue(`${rowIndex}.${idx}.${fieldName}`, item[fieldName]);
+        });
+      });
+    }
   };
 
-  const handleDeleteArr = (mapId, captionId, chartOfAccountId) => {};
+  const removeField = (rowIndex, fieldIndex) => {
+    // Remove the form data for the specific field
+    removeFromForm(rowIndex, fieldIndex);
+
+    // Update the UI state to reflect the removed item
+    setRows((prev) => {
+      const updatedRow = prev[rowIndex].filter((_, i) => i !== fieldIndex);
+      return {
+        ...prev,
+        [rowIndex]: updatedRow
+      };
+    });
+  };
+
+  const handleDeleteArr = (id, cashFlowCaptionId, chartOfAccountId) => {
+    setDeletedRows((prev) => [
+      ...prev,
+      ...[{ id, cashFlowCaptionId, chartOfAccountId }]
+    ]);
+  };
+
+  // useEffect(() => {
+  //   console.log(deletedRows);
+  // }, [deletedRows]);
 
   const renderTableRows = (items) => {
     return items.map((item, index) => (
@@ -222,45 +296,60 @@ const CashFlowTable = ({
             </td>
 
             <td colSpan={2}>
-              {item?.chartofAccounts?.length > 0 &&
-                item?.chartofAccounts?.map((coa, coaIndex) => (
-                  <div
-                    key={coaIndex}
-                    className="d-flex gap-3 mt-2 justify-content-evenly">
-                    <div>
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="val-AccountNo"
-                        name="val-AccountNo"
-                        autoComplete={'val-AccountNo'}
-                        disabled
-                        value={coa?.AccountNo}
-                      />
-                    </div>
-                    <div className="ps-3 d-flex align-items-center gap-4">
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="val-AccName"
-                        name="val-AccName"
-                        autoComplete={'val-AccName'}
-                        disabled
-                        value={coa?.AccName}
-                      />
-                      <Button
-                        onClick={() =>
-                          handleDeleteArr(item?.id, coa?.Id, coa?.Id)
-                        }
-                        style={{ padding: 0 }}
-                        variant="none">
-                        <MdRemoveCircle
-                          style={{ fontSize: '25px', color: 'red' }}
+              {item?.captionAndChartOfAccountMaps?.length > 0 &&
+                item?.captionAndChartOfAccountMaps
+                  ?.filter((mapItem) => {
+                    return !deletedRows?.some(
+                      (deletedItem) =>
+                        mapItem.id === deletedItem.id &&
+                        mapItem.cashFlowCaptionId ===
+                          deletedItem.cashFlowCaptionId &&
+                        mapItem.chartOfAccountId ===
+                          deletedItem.chartOfAccountId
+                    );
+                  })
+                  ?.map((map, mapIndex) => (
+                    <div
+                      key={mapIndex}
+                      className="d-flex gap-3 mt-2 justify-content-evenly">
+                      <div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-accountNo"
+                          name="val-accountNo"
+                          autoComplete={'val-accountNo'}
+                          disabled
+                          value={map?.chartOfAccount?.accountNo}
                         />
-                      </Button>
+                      </div>
+                      <div className="ps-3 d-flex align-items-center gap-4">
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-accName"
+                          name="val-accName"
+                          autoComplete={'val-accName'}
+                          disabled
+                          value={map?.chartOfAccount?.accName}
+                        />
+                        <Button
+                          onClick={() =>
+                            handleDeleteArr(
+                              map?.id,
+                              map?.cashFlowCaptionId,
+                              map?.chartOfAccountId
+                            )
+                          }
+                          style={{ padding: 0 }}
+                          variant="none">
+                          <MdRemoveCircle
+                            style={{ fontSize: '25px', color: 'red' }}
+                          />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
 
               {rows[index]?.map((_, fieldIndex) => (
                 <div
@@ -301,7 +390,7 @@ const CashFlowTable = ({
                             data?.accName
                           );
                           setValue(
-                            `${index}.${fieldIndex}.chartofAccountId`,
+                            `${index}.${fieldIndex}.chartOfAccountId`,
                             data?.id
                           );
                           setValue(
@@ -390,6 +479,7 @@ const CFScoaMap = () => {
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [curCaption, setCurCaption] = useState({});
+  const [deletedRows, setDeletedRows] = useState([]);
 
   const { CFS_COA_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -398,11 +488,13 @@ const CFScoaMap = () => {
     reset,
     control,
     handleSubmit,
-    setValue
+    setValue,
+    getValues,
+    unregister
     // formState: { errors }
   } = useForm({
     // defaultValues: {
-    //   captionCoAMaps: [{ id: 0, cashFlowCaptionId: 0, chartofAccountId: 0 }]
+    //   captionCoAMaps: [{ id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }]
     // }
   });
 
@@ -423,13 +515,37 @@ const CFScoaMap = () => {
     if (data?.accountNo) {
       setValue(`${rowIndex}.${fieldIndex}.accParent`, data?.accountNo);
       setValue(`${rowIndex}.${fieldIndex}.accName`, data?.accName);
-      setValue(`${rowIndex}.${fieldIndex}.chartofAccountId`, data?.id);
+      setValue(`${rowIndex}.${fieldIndex}.chartOfAccountId`, data?.id);
       setValue(`${rowIndex}.${fieldIndex}.cashFlowCaptionId`, item?.id);
     }
   };
 
+  const prepareDataToSubmit = (inputData) => {
+    const addedItems = [];
+
+    Object.keys(inputData).forEach((key) => {
+      inputData[key].forEach((item) => {
+        const { cashFlowCaptionId, chartOfAccountId } = item;
+
+        // Check if both cashFlowCaptionId and chartOfAccountId are valid
+        if (cashFlowCaptionId && chartOfAccountId) {
+          addedItems.push({
+            cashFlowCaptionId: cashFlowCaptionId,
+            chartOfAccountId: chartOfAccountId
+          });
+        }
+      });
+    });
+
+    return {
+      addedItems,
+      deletedItems: deletedRows?.length > 0 ? deletedRows : []
+    };
+  };
+
   function onSubmit(data) {
-    console.log(data);
+    console.log(prepareDataToSubmit(data));
+
     // const dataArray = Object.values(data).flat();
     // let toSubmit = filterAndTransformData(dataArray);
 
@@ -493,6 +609,10 @@ const CFScoaMap = () => {
                             setShowModal={setShowModal}
                             setCurParentGLCodeName={setCurParentGLCodeName}
                             setCurCaption={setCurCaption}
+                            getValues={getValues}
+                            unregister={unregister}
+                            deletedRows={deletedRows}
+                            setDeletedRows={setDeletedRows}
                             // fields={fields}
                             // append={append}
                             // remove={remove}
