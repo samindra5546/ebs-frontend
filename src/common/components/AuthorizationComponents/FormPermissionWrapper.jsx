@@ -8,26 +8,24 @@ const FormPermissionWrapper = ({
   updateComponentCode = '',
   isUpdating = false
 }) => {
+  if (!addComponentCode && !updateComponentCode) return children;
+
   const { getAuthorizedMenuByPath } = useUserContext();
   const { pathname } = useLocation();
+  const actionPath = pathname.split('/').find(Boolean) || '';
 
-  const actionPath = useMemo(() => {
-    const parts = pathname.split('/');
-    return parts.find(Boolean) || '';
-  }, [pathname]);
-
-  const componentCodes = useMemo(() => {
+  const menuComponentCodes = useMemo(() => {
     const menu = getAuthorizedMenuByPath(actionPath);
     return menu?.componentCodes || '';
   }, [actionPath, getAuthorizedMenuByPath]);
 
-  const hasAddPermission = useMemo(() => {
-    return addComponentCode && componentCodes.includes(addComponentCode);
-  }, [componentCodes, addComponentCode]);
+  if (!menuComponentCodes) return children;
 
-  const hasUpdatePermission = useMemo(() => {
-    return updateComponentCode && componentCodes.includes(updateComponentCode);
-  }, [componentCodes, updateComponentCode]);
+  const hasAddPermission =
+    !!addComponentCode && menuComponentCodes.includes(addComponentCode);
+
+  const hasUpdatePermission =
+    !!updateComponentCode && menuComponentCodes.includes(updateComponentCode);
 
   const hasPermission = isUpdating ? hasUpdatePermission : hasAddPermission;
 

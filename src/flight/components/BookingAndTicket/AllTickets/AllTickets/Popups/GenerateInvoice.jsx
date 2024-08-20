@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
+import PermissionWrapper from '../../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import CustomInvoice from '../../../Invoices/CustomInvoice';
 import ReIssueInvoice from '../../../Invoices/ReIssueInvoice';
 import RefundInvoice from '../../../Invoices/RefundInvoice';
@@ -53,9 +54,16 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
                     <option value="" hidden>
                       --- Select One ---
                     </option>
-                    <option value={1}>Re-issue</option>
-                    <option value={2}>Refund Invoice</option>
-                    <option value={3}>Custom Invoice</option>
+
+                    <PermissionWrapper componentCode="FltInv091">
+                      <option value={1}>Re-issue</option>
+                    </PermissionWrapper>
+                    <PermissionWrapper componentCode="FltInv092">
+                      <option value={2}>Refund Invoice</option>
+                    </PermissionWrapper>
+                    <PermissionWrapper componentCode="FltInv093">
+                      <option value={3}>Custom Invoice</option>
+                    </PermissionWrapper>
                   </select>
                 </div>
                 <div className="col-lg-4">

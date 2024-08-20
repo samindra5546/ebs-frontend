@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TicketActionModal from './TicketActions/TicketActionModal';
@@ -98,6 +99,7 @@ const TicketActions = ({ ticketData = {} }) => {
   const actionButtons = [
     {
       title: 'ISSUED',
+      componentCode: 'FltInv201',
       action: () =>
         navigate(
           `/${parentMenu}/invoice-registry/${bookingId}/mark-as-issued`,
@@ -111,6 +113,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REISSUED',
+      componentCode: 'FltInv202',
       action: () =>
         navigate(
           `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
@@ -125,6 +128,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REFUNDED',
+      componentCode: 'FltInv203',
       action: handleMarkRefunded,
       enabled:
         [
@@ -139,6 +143,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REFUNDED',
+      componentCode: 'FltInv204',
       action: () => setActionType('REFUNDED_MANUAL'),
       enabled:
         ['pending-manual-refund'].includes(parentMenu) &&
@@ -146,6 +151,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'CANCELLED',
+      componentCode: 'FltInv205',
       action: handleMarkCancelled,
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
@@ -157,6 +163,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REJECTED',
+      componentCode: 'FltInv206',
       action: handleRejected,
       enabled:
         ['reissue-requests', 'refund-requests'].includes(parentMenu) &&
@@ -168,13 +175,17 @@ const TicketActions = ({ ticketData = {} }) => {
   return (
     <div>
       <div className="d-flex justify-content-center gap-3 custom-button">
-        {activatedActionButtons?.map(({ title = '', action }, idx) => {
-          return (
-            <button className="btn" key={idx} onClick={action}>
-              MARK AS <b>{title}</b>
-            </button>
-          );
-        })}
+        {activatedActionButtons?.map(
+          ({ title = '', componentCode = '', action = console.log }) => {
+            return (
+              <PermissionWrapper key={title} componentCode={componentCode}>
+                <button className="btn" onClick={action}>
+                  MARK AS <b>{title}</b>
+                </button>
+              </PermissionWrapper>
+            );
+          }
+        )}
       </div>
 
       {!!actionType && (
