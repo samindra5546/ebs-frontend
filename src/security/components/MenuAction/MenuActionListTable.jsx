@@ -54,7 +54,7 @@ const MenuActionListTable = ({ menu = {} }) => {
       headerName: 'Menu Action API Path'
     },
     {
-      field: 'componentId',
+      field: 'componentCode',
       headerName: 'Menu Action Component'
     },
     {

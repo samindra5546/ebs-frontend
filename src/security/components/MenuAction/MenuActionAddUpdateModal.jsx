@@ -50,7 +50,7 @@ const MenuActionAddUpdateModal = ({
       required: true
     },
     {
-      name: 'componentId'
+      name: 'componentCode'
     }
   ];
 
@@ -121,7 +121,7 @@ const MenuActionAddUpdateModal = ({
       </Modal.Header>
       <Modal.Body className="py-3">
         {isUpdating && isLoadingMenuAction ? (
-          <CustomLoading />
+          <CustomLoading fullscreen={false} />
         ) : (
           <div className="form-validation">
             <form onSubmit={handleSubmit(handleFormSubmit)}>
@@ -143,13 +143,13 @@ const MenuActionAddUpdateModal = ({
                   <div className="col-xl-4">
                     <FormInputLabel
                       label={'Component Id'}
-                      inputName={'componentId'}
+                      inputName={'componentCode'}
                     />
                   </div>
                   <div className="col-xl-8">
                     <TextInputController
                       control={control}
-                      name={'componentId'}
+                      name={'componentCode'}
                     />
                   </div>
                 </div>
