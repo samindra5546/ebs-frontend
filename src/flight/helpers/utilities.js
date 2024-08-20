@@ -85,3 +85,15 @@ export const commaTime = (value) => {
     ?.map((d) => d.split(' ')[1]?.replace(':00', ''))
     ?.join(', ');
 };
+
+export function showSubmitButtonText({
+  createLoading = false,
+  updateLoading = false,
+  id
+}) {
+  if (createLoading || updateLoading) {
+    return 'Loading';
+  }
+
+  return id ? 'Update' : 'Add';
+}

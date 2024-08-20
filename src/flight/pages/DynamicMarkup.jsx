@@ -14,6 +14,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -312,7 +313,7 @@ const DynamicMarkup = () => {
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                    Dynamic Markup Name<span className="text-danger">&nbsp;*</span>
+                    Dynamic Markup Name
                   </label>
                 </div>
                 <Controller
@@ -358,8 +359,13 @@ const DynamicMarkup = () => {
                     type="submit"
                     className="btn btn-primary"
                     disabled={isMarkupSubmissionLoading || markupUpdateLoading}>
-                    {showBtnTxt(isMarkupSubmissionLoading, markupUpdateLoading, dynamicMarkupForUpdate?.id)}
+                    {showSubmitButtonText({
+                      createLoading: isMarkupSubmissionLoading,
+                      updateLoading: markupUpdateLoading,
+                      id: dynamicMarkupForUpdate?.id
+                    })}
                   </button>
+                  
                   {!!dynamicMarkupForUpdate?.id && (
                     <button
                       type="button"
@@ -411,12 +417,8 @@ const DynamicMarkup = () => {
   );
 };
 
-function showBtnTxt(isMarkupSubmissionLoading, markupUpdateLoading, id) {
-  if (isMarkupSubmissionLoading || markupUpdateLoading) {
-    return 'Loading';
-  }
-  
-  return id ? "update" : "Add";
-}
-
 export default DynamicMarkup;
+
+
+
+

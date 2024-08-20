@@ -14,6 +14,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -376,11 +377,11 @@ const DynamicSupplierCommision = () => {
                       isSupplierCommissionSubmissionLoading ||
                       supplierCommissionUpdateLoading
                     }>
-                    {showBtnTxt(
-                      isSupplierCommissionSubmissionLoading,
-                      supplierCommissionUpdateLoading,
-                      dynamicSupplierCommissionForUpdate?.id
-                    )}
+                    {showSubmitButtonText({
+                      createLoading: isSupplierCommissionSubmissionLoading,
+                      updateLoading: supplierCommissionUpdateLoading,
+                      id: dynamicSupplierCommissionForUpdate?.id
+                    })}
                   </button>
                   {!!dynamicSupplierCommissionForUpdate?.id && (
                     <button
@@ -431,14 +432,5 @@ const DynamicSupplierCommision = () => {
     </div>
   );
 };
-
-
-function showBtnTxt(isSupplierCommissionSubmissionLoading, supplierCommissionUpdateLoading, id) {
-  if (isSupplierCommissionSubmissionLoading || supplierCommissionUpdateLoading) {
-    return 'Loading';
-  }
-  
-  return id ? "update" : "Add";
-}
 
 export default DynamicSupplierCommision;
