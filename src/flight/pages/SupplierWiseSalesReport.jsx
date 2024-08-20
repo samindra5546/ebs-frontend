@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -185,8 +186,7 @@ const SupplierWiseSalesReport = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="fromDate">
-                          From Date
-                          <span className="text-danger ps-1">*</span>
+                          From Date<span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
                           <DatePickerController
@@ -203,8 +203,7 @@ const SupplierWiseSalesReport = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="toDate ">
-                          To Date
-                          <span className="text-danger ps-1">*</span>
+                          To Date<span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
                           <DatePickerController
@@ -425,7 +424,7 @@ const SupplierWiseSalesReport = () => {
                       )}
                       <tbody>
                         {allSuppliersReportsData?.data?.data?.map((data, i) => (
-                          <Fragment key={i}>
+                          <Fragment key={i + 1}>
                             <>
                               <tr
                                 onClick={() => handleClick(i)}
@@ -440,7 +439,7 @@ const SupplierWiseSalesReport = () => {
                                 <td>{formatNum(data?.totalSegment)}</td>
                               </tr>
                               {data?.detailsListByCode.map((details, idx) => (
-                                <Fragment key={idx}>
+                                <Fragment key={idx + 1}>
                                   <>
                                     <tr
                                       onClick={() => handleClick(i)}
@@ -476,46 +475,13 @@ const SupplierWiseSalesReport = () => {
                                     </tr>
                                     {details?.detailsListByRoute?.map(
                                       (d, id) => (
-                                        <Fragment key={id}>
-                                          <>
-                                            <tr
-                                              onClick={() => handleClick(i)}
-                                              className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
-                                              <td></td>
-                                              <td></td>
-                                              <td>{d.route}</td>
-                                              <td>
-                                                {d.salesAmount?.toLocaleString(
-                                                  'en-US',
-                                                  {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                  }
-                                                )}
-                                              </td>
-                                              <td>{d.salesContribution}%</td>
-                                              <td>
-                                                {d.numberOfTicket?.toLocaleString(
-                                                  'en-US',
-                                                  {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                  }
-                                                )}
-                                              </td>
-                                              <td>{d.sumOfTicketCount}%</td>
-                                              <td>
-                                                {d.totalSegment?.toLocaleString(
-                                                  'en-US',
-                                                  {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                  }
-                                                )}
-                                              </td>
-                                            </tr>
-                                          </>
-                                        </Fragment>
+                                        <ReportDetailsByRoute
+                                          key={id + 1}
+                                          index={i}
+                                          handleClick={handleClick}
+                                          clickedRowIndex={clickedRowIndex}
+                                          data={d}
+                                        />
                                       )
                                     )}
                                   </>
@@ -565,4 +531,49 @@ const SupplierWiseSalesReport = () => {
   );
 };
 
+function ReportDetailsByRoute({
+  index = 0,
+  handleClick = () => {},
+  clickedRowIndex = 0,
+  data = {}
+}) {
+  return (
+    <tr
+      onClick={() => handleClick(index)}
+      className={`${clickedRowIndex === index ? 'selected-row' : ''}`}>
+      <td></td>
+      <td></td>
+      <td>{data?.route}</td>
+      <td>
+        {data?.salesAmount?.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}
+      </td>
+      <td>{data?.salesContribution}%</td>
+      <td>
+        {data?.numberOfTicket?.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}
+      </td>
+      <td>{data?.sumOfTicketCount}%</td>
+      <td>
+        {data?.totalSegment?.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}
+      </td>
+    </tr>
+  );
+}
+
+ReportDetailsByRoute.propTypes = {
+  index: PropTypes.number,
+  handleClick: PropTypes.func,
+  clickedRowIndex: PropTypes.number,
+  data: PropTypes.object
+};
+
 export default SupplierWiseSalesReport;
+
