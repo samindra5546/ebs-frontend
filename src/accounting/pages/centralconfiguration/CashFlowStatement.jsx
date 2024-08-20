@@ -174,9 +174,9 @@ function CashFlowStatement() {
   };
 
   // delete Parent Details
-  const DeleteCFSParentDetail = API.DeleteOneCFSParentDetail;
-  const { mutate: DeleteDetail, isLoading: Loading } = useDelete(
-    DeleteCFSParentDetail,
+  const DeleteCaptionEndPoint = API.DeleteCaptions;
+  const { mutate: DeleteCaption, isLoading: Loading } = useDelete(
+    DeleteCaptionEndPoint,
     onSuccess
   );
 
@@ -186,7 +186,7 @@ function CashFlowStatement() {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          DeleteDetail(id);
+          DeleteCaption(id);
         }
       });
     }
