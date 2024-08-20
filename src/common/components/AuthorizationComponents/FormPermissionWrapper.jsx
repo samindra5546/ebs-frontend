@@ -4,8 +4,8 @@ import { useUserContext } from '../../../context/UserProvider';
 
 const FormPermissionWrapper = ({
   children,
-  addComponentKey = '',
-  updateComponentKey = '',
+  addComponentCode = '',
+  updateComponentCode = '',
   isUpdating = false
 }) => {
   const { getAuthorizedMenuByPath } = useUserContext();
@@ -22,12 +22,12 @@ const FormPermissionWrapper = ({
   }, [actionPath, getAuthorizedMenuByPath]);
 
   const hasAddPermission = useMemo(() => {
-    return addComponentKey && componentCodes.includes(addComponentKey);
-  }, [componentCodes, addComponentKey]);
+    return addComponentCode && componentCodes.includes(addComponentCode);
+  }, [componentCodes, addComponentCode]);
 
   const hasUpdatePermission = useMemo(() => {
-    return updateComponentKey && componentCodes.includes(updateComponentKey);
-  }, [componentCodes, updateComponentKey]);
+    return updateComponentCode && componentCodes.includes(updateComponentCode);
+  }, [componentCodes, updateComponentCode]);
 
   const hasPermission = isUpdating ? hasUpdatePermission : hasAddPermission;
 

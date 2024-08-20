@@ -106,7 +106,7 @@ const Organization = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentKey="AdmOrg002">
+            <PermissionWrapper componentCode="AdmOrg002">
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -115,7 +115,7 @@ const Organization = () => {
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentKey="AdmOrg003">
+            <PermissionWrapper componentCode="AdmOrg003">
               <button
                 onClick={() => handleDelete(row?.id)}
                 className="btn btn-danger shadow btn-xs sharp"
@@ -192,8 +192,8 @@ const Organization = () => {
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
 
       <FormPermissionWrapper
-        addComponentKey="AdmOrg001"
-        updateComponentKey="AdmOrg002"
+        addComponentCode="AdmOrg001"
+        updateComponentCode="AdmOrg002"
         isUpdating={!!organizationIdForUpdate}>
         <div className="card">
           <div className="card-header">
@@ -219,7 +219,7 @@ const Organization = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentKey="AdmOrg000">
+      <PermissionWrapper componentCode="AdmOrg000">
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
