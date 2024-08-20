@@ -1,6 +1,6 @@
 import React from 'react';
-import customerImg from '../../../../images/contacts/5.jpg';
 import { Table } from 'react-bootstrap';
+import customerImg from '../../../../images/contacts/5.jpg';
 import {
   dateFormatter,
   timeFormatter
@@ -11,7 +11,7 @@ const CRMCustomerProfileHeader = ({ data }) => {
     <div className="row ">
       <div className="col-lg-3 d-flex align-items-center justify-content-center">
         <img
-          src={data?.userImageUrl ?? customerImg}
+          src={data?.userImageUrl ? data?.userImageUrl : customerImg}
           alt=""
           height={'120'}
           width={'120'}
