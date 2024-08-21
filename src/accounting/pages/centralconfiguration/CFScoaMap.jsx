@@ -2,10 +2,10 @@ import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import SearchModal from '../../components/common/SearchModal';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import TableNoDataFound from '../../components/common/TableNoDataFound';
+// import TableNoDataFound from '../../components/common/TableNoDataFound';
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -19,8 +19,6 @@ import usePost from '../../hooks/use-post.hook';
 
 const CashFlowTable = ({
   cashFlowCaptions,
-  // register,
-  // errors,
   control,
   setValue,
   isParentGl,
@@ -32,19 +30,10 @@ const CashFlowTable = ({
   deletedRows,
   setDeletedRows,
   triggerClear
-  // fields,
-  // append,
-  // remove
 }) => {
-  const [rows, setRows] = useState({
-    // 0: [{ captionId: 0, chartOfAccountId: 0 }]
-  });
+  const [rows, setRows] = useState({});
 
   const appendField = (rowIndex, item) => {
-    // console.log(item);
-    // console.log(rowIndex);
-    //`${rowIndex}_${item?.id}`
-
     setRows((prev) => ({
       ...prev,
       [rowIndex]: {
@@ -56,10 +45,6 @@ const CashFlowTable = ({
       }
     }));
   };
-
-  // useEffect(() => {
-  //   console.log(rows);
-  // }, [rows]);
 
   const removeFromForm = (rowIndex, objectIndex) => {
     const values = getValues(`${rowIndex}`); // Get the array at the specified rowIndex
@@ -88,20 +73,6 @@ const CashFlowTable = ({
       });
     }
   };
-
-  // const removeField = (rowIndex, fieldIndex) => {
-  //   // Remove the form data for the specific field
-  //   removeFromForm(rowIndex, fieldIndex);
-
-  //   // Update the UI state to reflect the removed item
-  //   setRows((prev) => {
-  //     const updatedRow = prev[rowIndex]?.filter((_, i) => i !== fieldIndex);
-  //     return {
-  //       ...prev,
-  //       [rowIndex]: updatedRow
-  //     };
-  //   });
-  // };
 
   const removeField = (rowIndex, fieldIndex, itemId) => {
     // Remove the form data for the specific field
@@ -133,16 +104,15 @@ const CashFlowTable = ({
   };
 
   useEffect(() => {
-    // console.log(deletedRows);
     setRows({});
   }, [triggerClear]);
 
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
-      <React.Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+      <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
         {item?.level === 1 && (
           <tr>
-            <td className="p-3">
+            <td className="p-3 text-wrap">
               <strong>{item?.caption}</strong>
             </td>
             <td></td>
@@ -154,7 +124,7 @@ const CashFlowTable = ({
         {item?.level === 2 && (
           <tr>
             <td></td>
-            <td className="py-3">
+            <td className="py-3 text-wrap">
               <strong>{item?.caption}</strong>
             </td>
             <td></td>
@@ -241,96 +211,6 @@ const CashFlowTable = ({
                       </div>
                     </div>
                   ))}
-
-              {/* {rows[index]?.map((_, fieldIndex) => (
-                <div
-                  className="d-flex gap-3 mt-2 justify-content-evenly"
-                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
-                  <div className="position-relative">
-                    <CommonInputFields
-                      type={'autocomplete'}
-                      placeholder={
-                        isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
-                      }
-                      name={`${index}.${fieldIndex}.accParent`}
-                      control={control}
-                      asyncOptionsUrl={
-                        (isParentGl
-                          ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                          : API.GlCode) + `?isActive=true&glCode=`
-                      }
-                      getSelectedValue={(data) => {
-                        if (isParentGl) {
-                          //ignore this part
-                          setValue(
-                            `${index}.${fieldIndex}.accName`,
-                            data?.accName
-                          );
-                          setValue(
-                            `${index}.${fieldIndex}.chartOfParentAccountId`,
-                            data?.id
-                          );
-                        } else {
-                          // console.log(data);
-                          setValue(
-                            `${index}.${fieldIndex}.accParent`,
-                            data?.accountNo
-                          );
-                          setValue(
-                            `${index}.${fieldIndex}.accName`,
-                            data?.accName
-                          );
-                          setValue(
-                            `${index}.${fieldIndex}.chartOfAccountId`,
-                            data?.id
-                          );
-                          setValue(
-                            `${index}.${fieldIndex}.cashFlowCaptionId`,
-                            item?.id
-                          );
-                        }
-                      }}
-                      inputDisable={true}
-                      dataLabel={'accountNo'}
-                      dataValue={'accountNo'}
-                      style={{ marginBottom: '-12px' }}
-                    />
-                    <Button
-                      className="position-absolute top-0 p-2"
-                      variant="outline-primary"
-                      style={{ right: 0 }}
-                      onClick={() => {
-                        setShowModal(true);
-                        setCurCaption(item);
-                        setCurParentGLCodeName(
-                          `${index}.${fieldIndex}.accParent`
-                        );
-                      }}>
-                      <BiSearch size={25} />
-                    </Button>
-                  </div>
-
-                  <div className="ps-3 d-flex align-items-center gap-4">
-                    <CommonInputFields
-                      type={'text'}
-                      name={`${index}.${fieldIndex}.accName`}
-                      control={control}
-                      placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
-                      disabled
-                      style={{ marginBottom: '-12px' }}
-                    />
-
-                    <Button
-                      onClick={() => removeField(index, fieldIndex)}
-                      style={{ padding: 0 }}
-                      variant="none">
-                      <MdRemoveCircle
-                        style={{ fontSize: '25px', color: 'red' }}
-                      />
-                    </Button>
-                  </div>
-                </div>
-              ))} */}
 
               {rows[index]?.[item.id]?.map((_, fieldIndex) => (
                 <div
@@ -425,36 +305,14 @@ const CashFlowTable = ({
 
         {item?.cashFlowCaptions?.length > 0 &&
           renderTableRows(item?.cashFlowCaptions)}
-      </React.Fragment>
+      </Fragment>
     ));
   };
 
-  return (
-    // <table border="1" cellPadding="8" cellSpacing="0">
-    //   <thead>
-    //     <tr>
-    //       <th>Heading</th>
-    //       <th>Details</th>
-    //     </tr>
-    //   </thead>
-    //   <tbody>{renderTableRows(cashFlowCaptions)}</tbody>
-    // </table>
-
-    <>{renderTableRows(cashFlowCaptions)}</>
-  );
+  return <>{renderTableRows(cashFlowCaptions)}</>;
 };
 
 const CFScoaMap = () => {
-  const tHeadStyle = {
-    // position: 'sticky',
-    // top: 40,
-    // zIndex: 10,
-    // isolation: 'isolate',
-    background: '#9568ff',
-    color: 'white'
-    // borderRadius: '12px'
-  };
-
   const [showModal, setShowModal] = useState(false);
   const [clearBtnToggle, setClearBtnToggle] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
@@ -526,29 +384,6 @@ const CFScoaMap = () => {
     }
   };
 
-  // const prepareDataToSubmit = (inputData) => {
-  //   const addedItems = [];
-
-  //   Object.keys(inputData).forEach((key) => {
-  //     inputData[key].forEach((item) => {
-  //       const { cashFlowCaptionId, chartOfAccountId } = item;
-
-  //       // Check if both cashFlowCaptionId and chartOfAccountId are valid
-  //       if (cashFlowCaptionId && chartOfAccountId) {
-  //         addedItems.push({
-  //           cashFlowCaptionId: cashFlowCaptionId,
-  //           chartOfAccountId: chartOfAccountId
-  //         });
-  //       }
-  //     });
-  //   });
-
-  //   return {
-  //     addedItems,
-  //     deletedItems: deletedRows?.length > 0 ? deletedRows : []
-  //   };
-  // };
-
   const prepareDataToSubmit = (inputData) => {
     const addedItems = [];
 
@@ -614,18 +449,20 @@ const CFScoaMap = () => {
                     method="post"
                     onSubmit={handleSubmit(onSubmit)}>
                     <div
-                      //   style={tableContainerStyle}
-                      className="position-relative">
+                    // className="table-responsive "
+                    //   style={tableContainerStyle}
+                    // className="position-relative"
+                    >
                       <table
-                        className="table table-responsive table-striped w-100"
+                        className="table table-responsive table-striped"
                         // style={tableStyle}
                       >
-                        <thead style={tHeadStyle} className="text-center">
+                        <thead className="text-center thead-primary">
                           <tr>
                             <th className="p-2 text-white">Particular</th>
                             <th className="p-2 text-white">Details</th>
-                            <th className="p-2 text-white">Sub Ledger Code</th>
-                            <th className="p-2 text-white">Sub Ledger Name</th>
+                            <th className="p-2 text-white text-wrap">Sub Ledger Code</th>
+                            <th className="p-2 text-white text-wrap">Sub Ledger Name</th>
                           </tr>
                         </thead>
 
@@ -634,8 +471,6 @@ const CFScoaMap = () => {
                           valign="middle">
                           <CashFlowTable
                             cashFlowCaptions={data?.data}
-                            // register={register}
-                            // errors={errors}
                             control={control}
                             setValue={setValue}
                             setShowModal={setShowModal}
@@ -646,9 +481,6 @@ const CFScoaMap = () => {
                             deletedRows={deletedRows}
                             setDeletedRows={setDeletedRows}
                             triggerClear={clearBtnToggle}
-                            // fields={fields}
-                            // append={append}
-                            // remove={remove}
                           />
                         </tbody>
                       </table>
