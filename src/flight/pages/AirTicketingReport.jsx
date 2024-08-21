@@ -117,9 +117,7 @@ const AirTicketingReport = () => {
                         whiteSpace: 'nowrap',
                         fontWeight: 'bold'
                       }}>
-                      <td colSpan={2}></td>
-                      <td></td>
-                      <td colSpan={2}></td>
+                      <td colSpan={5}></td>
                       <td colSpan={2}>Booking Date &amp; Time</td>
                       <td colSpan={2}>Issue Date &amp; Time</td>
                       <td colSpan={2}>Cancel Date &amp; Time</td>
@@ -169,7 +167,7 @@ const AirTicketingReport = () => {
                       )}
                       <tbody>
                         {allData?.data?.data.map((data, i) => (
-                          <Fragment key={i}>
+                          <Fragment key={i + 1}>
                             <tr
                               onClick={() => handleClick(i)}
                               className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>

@@ -120,15 +120,13 @@ const ReissueReport = () => {
                         whiteSpace: 'nowrap',
                         fontWeight: 'bold'
                       }}>
-                      <td colSpan={2}></td>
-                      <td></td>
-                      <td colSpan={5}></td>
+                      <td colSpan={7}></td>
                       <td colSpan={2}>Booking Date &amp; Time</td>
                       <td colSpan={2}>Issue Date &amp; Time</td>
                       <td></td>
                       <td colSpan={2}>All Departures</td>
                       <td colSpan={2}>All Arrivals</td>
-                      <td colSpan={12}></td>
+                      <td colSpan={13}></td>
                       <td colSpan={2}>Booking Date & Time</td>
                       <td colSpan={2}>Issue Date & Time</td>
                       <td>Re-Issue Route</td>
@@ -205,7 +203,7 @@ const ReissueReport = () => {
                       )}
                       <tbody>
                         {allData?.data?.data?.map((data, i) => (
-                          <Fragment key={i}>
+                          <Fragment key={i + 1}>
                             <tr
                               onClick={() => handleClick(i)}
                               className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>

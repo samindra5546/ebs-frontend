@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
 import InvoiceRegistryActions from '../components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistryActions';
 import InvoiceRegistryGenerateAction from '../components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistryGenerateAction';
@@ -39,13 +41,14 @@ const InvoiceRegistry = () => {
         subMenus={['Invoice Registry']}
         isBack={true}
       />
-      <div className="col-lg-12">
-        <InvoiceRegistryActions
-          ticketData={ticketData}
-          ticketDataLoading={ticketDataLoading}
-          refetchTicketReportInfo={refetchTicketReportInfo}
-        />
+      <InvoiceRegistryActions
+        ticketData={ticketData}
+        ticketDataLoading={ticketDataLoading}
+        refetchTicketReportInfo={refetchTicketReportInfo}
+      />
 
+      <PermissionWrapper
+        componentCode={FlightComponentCode.ViewInvoiceRegistry}>
         <div className="card">
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
@@ -76,7 +79,7 @@ const InvoiceRegistry = () => {
             )}
           </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </>
   );
 };

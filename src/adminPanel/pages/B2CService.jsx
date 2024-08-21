@@ -103,11 +103,9 @@ const B2CService = () => {
   );
 
   function isRequiredActiveFeatureIcon(value, schema) {
-    {
-      return parseInt(value?.[0]) === 1
-        ? schema.required('Active Feature Image Icon is required')
-        : schema.notRequired();
-    }
+    return parseInt(value?.[0]) === 1
+      ? schema.required('Active Feature Image Icon is required')
+      : schema.notRequired();
   }
 
   const b2c_service_schema = yup
@@ -360,7 +358,7 @@ const B2CService = () => {
     {
       name: 'activeFeaturedIconImage',
       label: 'Active Featured Icon',
-      required: parseInt(selectedPlatformType) === 1 ? true : false,
+      required: parseInt(selectedPlatformType) === 1,
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`
