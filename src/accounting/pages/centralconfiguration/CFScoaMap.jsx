@@ -1,263 +1,591 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { Button } from 'react-bootstrap';
 import SearchModal from '../../components/common/SearchModal';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { Button } from 'react-bootstrap';
+import useGET from '../../hooks/use-get.hook';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
+import usePost from '../../hooks/use-post.hook';
 
-const captionList = [
-  {
-    name: 'Depreciation Expense',
-    id: 1
-  },
-  {
-    name: 'Amortization Expense',
-    id: 2
-  }
-];
-
-const ServiceTable = ({
-  serviceData,
-  register,
-  errors,
+const CashFlowTable = ({
+  cashFlowCaptions,
+  // register,
+  // errors,
   control,
   setValue,
+  isParentGl,
   setShowModal,
   setCurParentGLCodeName,
-  isParticularLoading,
-  isParentGl,
-  currentTab,
-  setSupplier
+  setCurCaption,
+  getValues,
+  unregister,
+  deletedRows,
+  setDeletedRows,
+  triggerClear
+  // fields,
+  // append,
+  // remove
 }) => {
-  if (!serviceData || serviceData.length === 0)
-    return isParticularLoading ? (
-      <TableNoDataFound title="Loading ..." messageType="primary" colSpan={4} />
-    ) : (
-      <TableNoDataFound colSpan={4} />
-    );
+  const [rows, setRows] = useState({
+    // 0: [{ captionId: 0, chartOfAccountId: 0 }]
+  });
 
-  const groupWiseServiceData = serviceData?.reduce((result, currentItem) => {
-    const {
-      voucherParticularName,
-      serviceName,
-      voucherParticularCode,
-      voucherParticularId
-    } = currentItem || {};
+  const appendField = (rowIndex, item) => {
+    // console.log(item);
+    // console.log(rowIndex);
+    //`${rowIndex}_${item?.id}`
 
-    if (!result[serviceName]) {
-      result[serviceName] = [];
+    setRows((prev) => ({
+      ...prev,
+      [rowIndex]: {
+        ...prev[rowIndex],
+        [item?.id]: [
+          ...(prev[rowIndex]?.[item?.id] || []),
+          { id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }
+        ]
+      }
+    }));
+  };
+
+  // useEffect(() => {
+  //   console.log(rows);
+  // }, [rows]);
+
+  const removeFromForm = (rowIndex, objectIndex) => {
+    const values = getValues(`${rowIndex}`); // Get the array at the specified rowIndex
+
+    if (values && values[objectIndex]) {
+      // Unregister all fields for the specific object
+      const fieldsToUnregister = Object.keys(values[objectIndex]).map(
+        (fieldName) => `${rowIndex}.${objectIndex}.${fieldName}`
+      );
+
+      fieldsToUnregister.forEach((field) => {
+        unregister(field);
+      });
+
+      // Remove the object from the form data array
+      const updatedArray = values.filter((_, idx) => idx !== objectIndex);
+
+      // Update the form data array with the new state
+      setValue(`${rowIndex}`, updatedArray);
+
+      // Adjust the field names of the remaining items
+      updatedArray.forEach((item, idx) => {
+        Object.keys(item).forEach((fieldName) => {
+          setValue(`${rowIndex}.${idx}.${fieldName}`, item[fieldName]);
+        });
+      });
     }
+  };
 
-    if (
-      result[serviceName]?.some(
-        (item) => item.voucherParticularName === voucherParticularName
-      )
-    ) {
-      return result;
-    }
+  // const removeField = (rowIndex, fieldIndex) => {
+  //   // Remove the form data for the specific field
+  //   removeFromForm(rowIndex, fieldIndex);
 
-    result[serviceName].push({
-      ...currentItem,
-      displayName:
-        voucherParticularName +
-        '(' +
-        voucherParticularCode +
-        '-ID: ' +
-        voucherParticularId +
-        ')'
+  //   // Update the UI state to reflect the removed item
+  //   setRows((prev) => {
+  //     const updatedRow = prev[rowIndex]?.filter((_, i) => i !== fieldIndex);
+  //     return {
+  //       ...prev,
+  //       [rowIndex]: updatedRow
+  //     };
+  //   });
+  // };
+
+  const removeField = (rowIndex, fieldIndex, itemId) => {
+    // Remove the form data for the specific field
+    removeFromForm(rowIndex, fieldIndex);
+
+    // Update the UI state to reflect the removed item
+    setRows((prev) => {
+      // Get the array corresponding to the specific itemId
+      const updatedRow = prev[rowIndex]?.[itemId]?.filter(
+        (_, i) => i !== fieldIndex
+      );
+
+      // Return the updated state
+      return {
+        ...prev,
+        [rowIndex]: {
+          ...prev[rowIndex],
+          [itemId]: updatedRow
+        }
+      };
     });
+  };
 
-    return result;
-  }, {});
+  const handleDeleteArr = (id, cashFlowCaptionId, chartOfAccountId) => {
+    setDeletedRows((prev) => [
+      ...prev,
+      ...[{ id, cashFlowCaptionId, chartOfAccountId }]
+    ]);
+  };
 
-  const groupWiseServiceDataList = Object.keys(groupWiseServiceData ?? {});
-  const groupWiseServiceDataLength = groupWiseServiceDataList?.length ?? 0;
+  useEffect(() => {
+    // console.log(deletedRows);
+    setRows({});
+  }, [triggerClear]);
 
-  // render group-wise services
-  const _dataRow = groupWiseServiceDataList?.map((service, index) => {
-    const serviceName = service;
+  const renderTableRows = (items) => {
+    return items?.map((item, index) => (
+      <React.Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+        {item?.level === 1 && (
+          <tr>
+            <td className="p-3">
+              <strong>{item?.caption}</strong>
+            </td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        )}
 
-    const _parentServiceList = groupWiseServiceData?.[service];
-    const _parentServiceListLength =
-      groupWiseServiceData?.[service]?.length ?? 0;
+        {item?.level === 2 && (
+          <tr>
+            <td></td>
+            <td className="py-3">
+              <strong>{item?.caption}</strong>
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+        )}
 
-    return (
-      <Fragment key={service}>
-        <tr key={service}>
-          <td
-            className="px-3 text-xl"
-            style={{ paddingTop: index === 0 ? '10px' : '0px' }}>
-            <h5>Service: {serviceName}</h5>
-          </td>
-        </tr>
+        {item?.level === 3 && (
+          <tr>
+            <td></td>
+            <td>
+              <div className="d-flex align-items-center justify-content-end gap-2">
+                <span>{item?.caption}</span>
 
-        {_parentServiceListLength > 0 &&
-          _parentServiceList?.map((item, i) => (
-            <tr key={i}>
-              <td className="px-3">
-                <input
-                  {...register(`${index}.${i}.voucherParticularId`)}
-                  type="hidden"
-                  value={item.id}
-                  //   value={item.voucherParticularId}
-                />
-                {item.name}
-                {/* {item.displayName} */}
-              </td>
-
-              <td className="px-3">
-                <div className="position-relative">
-                  <CommonInputFields
-                    errors={errors}
-                    type={'autocomplete'}
-                    placeholder={
-                      isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
-                    }
-                    name={`${index}.${i}.accParent`}
-                    control={control}
-                    asyncOptionsUrl={
-                      (isParentGl
-                        ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                        : API.GlCode) + `?isActive=true&glCode=`
-                    }
-                    getSelectedValue={(data) => {
-                      // console.log(data);
-
-                      if (isParentGl) {
-                        // setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
-                        setValue(`${index}.${i}.accName`, data?.accName);
-                        setValue(
-                          `${index}.${i}.chartOfParentAccountId`,
-                          data?.id
-                        );
-                        setValue(`${index}.${i}.supplierId`, 0);
-                        setValue(`${index}.${i}.isDefault`, true);
-                      } else {
-                        //   setValue(`${index}.${i}.accParent`, data?.accountNo);
-
-                        setValue(`${index}.${i}.chartOfAccountId`, data?.id);
-                        // setValue(`${index}.accountNo`, obj?.accountNo);
-                        // setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
-                        setValue(`${index}.${i}.accName`, data?.accName);
-                        setValue(
-                          `${index}.${i}.chartOfParentAccountId`,
-                          data?.chartOfParentAccountId
-                        );
-                        setValue(`${index}.${i}.supplierId`, 0);
-                        setValue(`${index}.${i}.isDefault`, true);
-                      }
+                <Button
+                  type="button"
+                  style={{
+                    padding: 0
+                  }}
+                  variant="none"
+                  onClick={() => appendField(index, item)}>
+                  <MdAddCircle
+                    style={{
+                      fontSize: '25px',
+                      color: 'green'
                     }}
-                    // onKeyPress={allowOnlyIntegerNumber}
-                    inputDisable={true}
-                    dataLabel={'accountNo'}
-                    dataValue={'accountNo'}
                   />
-                  <Button
-                    className="position-absolute top-0 p-2"
-                    variant="outline-primary"
-                    style={{ right: 0 }}>
-                    <BiSearch
-                      size={25}
+                </Button>
+              </div>
+            </td>
+
+            <td colSpan={2}>
+              {item?.captionAndChartOfAccountMaps?.length > 0 &&
+                item?.captionAndChartOfAccountMaps
+                  ?.filter((mapItem) => {
+                    return !deletedRows?.some(
+                      (deletedItem) =>
+                        mapItem.id === deletedItem.id &&
+                        mapItem.cashFlowCaptionId ===
+                          deletedItem.cashFlowCaptionId &&
+                        mapItem.chartOfAccountId ===
+                          deletedItem.chartOfAccountId
+                    );
+                  })
+                  ?.map((map, mapIndex) => (
+                    <div
+                      key={mapIndex + Math.random().toString(36).substr(2, 9)}
+                      className="d-flex gap-3 mt-2 justify-content-evenly">
+                      <div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-accountNo"
+                          name="val-accountNo"
+                          autoComplete={'val-accountNo'}
+                          disabled
+                          value={map?.chartOfAccount?.accountNo}
+                        />
+                      </div>
+                      <div className="ps-3 d-flex align-items-center gap-4">
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-accName"
+                          name="val-accName"
+                          autoComplete={'val-accName'}
+                          disabled
+                          value={map?.chartOfAccount?.accName}
+                        />
+                        <Button
+                          onClick={() =>
+                            handleDeleteArr(
+                              map?.id,
+                              map?.cashFlowCaptionId,
+                              map?.chartOfAccountId
+                            )
+                          }
+                          style={{ padding: 0 }}
+                          variant="none">
+                          <MdRemoveCircle
+                            style={{ fontSize: '25px', color: 'red' }}
+                          />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+
+              {/* {rows[index]?.map((_, fieldIndex) => (
+                <div
+                  className="d-flex gap-3 mt-2 justify-content-evenly"
+                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
+                  <div className="position-relative">
+                    <CommonInputFields
+                      type={'autocomplete'}
+                      placeholder={
+                        isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
+                      }
+                      name={`${index}.${fieldIndex}.accParent`}
+                      control={control}
+                      asyncOptionsUrl={
+                        (isParentGl
+                          ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                          : API.GlCode) + `?isActive=true&glCode=`
+                      }
+                      getSelectedValue={(data) => {
+                        if (isParentGl) {
+                          //ignore this part
+                          setValue(
+                            `${index}.${fieldIndex}.accName`,
+                            data?.accName
+                          );
+                          setValue(
+                            `${index}.${fieldIndex}.chartOfParentAccountId`,
+                            data?.id
+                          );
+                        } else {
+                          // console.log(data);
+                          setValue(
+                            `${index}.${fieldIndex}.accParent`,
+                            data?.accountNo
+                          );
+                          setValue(
+                            `${index}.${fieldIndex}.accName`,
+                            data?.accName
+                          );
+                          setValue(
+                            `${index}.${fieldIndex}.chartOfAccountId`,
+                            data?.id
+                          );
+                          setValue(
+                            `${index}.${fieldIndex}.cashFlowCaptionId`,
+                            item?.id
+                          );
+                        }
+                      }}
+                      inputDisable={true}
+                      dataLabel={'accountNo'}
+                      dataValue={'accountNo'}
+                      style={{ marginBottom: '-12px' }}
+                    />
+                    <Button
+                      className="position-absolute top-0 p-2"
+                      variant="outline-primary"
+                      style={{ right: 0 }}
                       onClick={() => {
                         setShowModal(true);
-                        setCurParentGLCodeName(`${index}.${i}.accParent`);
-                      }}
+                        setCurCaption(item);
+                        setCurParentGLCodeName(
+                          `${index}.${fieldIndex}.accParent`
+                        );
+                      }}>
+                      <BiSearch size={25} />
+                    </Button>
+                  </div>
+
+                  <div className="ps-3 d-flex align-items-center gap-4">
+                    <CommonInputFields
+                      type={'text'}
+                      name={`${index}.${fieldIndex}.accName`}
+                      control={control}
+                      placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
+                      disabled
+                      style={{ marginBottom: '-12px' }}
                     />
-                  </Button>
+
+                    <Button
+                      onClick={() => removeField(index, fieldIndex)}
+                      style={{ padding: 0 }}
+                      variant="none">
+                      <MdRemoveCircle
+                        style={{ fontSize: '25px', color: 'red' }}
+                      />
+                    </Button>
+                  </div>
                 </div>
-              </td>
+              ))} */}
 
-              <td className="px-3">
-                <CommonInputFields
-                  errors={errors}
-                  type={'text'}
-                  name={`${index}.${i}.accName`}
-                  control={control}
-                  placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
-                  disabled
-                />
-              </td>
-            </tr>
-          ))}
+              {rows[index]?.[item.id]?.map((_, fieldIndex) => (
+                <div
+                  className="d-flex gap-3 mt-2 justify-content-evenly"
+                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
+                  <div className="position-relative">
+                    <CommonInputFields
+                      type={'autocomplete'}
+                      placeholder={
+                        isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
+                      }
+                      name={`${index}.${item.id}.${fieldIndex}.accParent`}
+                      control={control}
+                      asyncOptionsUrl={
+                        (isParentGl
+                          ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                          : API.GlCode) + `?isActive=true&glCode=`
+                      }
+                      getSelectedValue={(data) => {
+                        if (isParentGl) {
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.accName`,
+                            data?.accName
+                          );
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
+                            data?.id
+                          );
+                        } else {
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.accParent`,
+                            data?.accountNo
+                          );
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.accName`,
+                            data?.accName
+                          );
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.chartOfAccountId`,
+                            data?.id
+                          );
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.cashFlowCaptionId`,
+                            item?.id
+                          );
+                        }
+                      }}
+                      inputDisable={true}
+                      dataLabel={'accountNo'}
+                      dataValue={'accountNo'}
+                      style={{ marginBottom: '-12px' }}
+                    />
+                    <Button
+                      className="position-absolute top-0 p-2"
+                      variant="outline-primary"
+                      style={{ right: 0 }}
+                      onClick={() => {
+                        setShowModal(true);
+                        setCurCaption(item);
+                        setCurParentGLCodeName(
+                          `${index}.${item.id}.${fieldIndex}.accParent`
+                        );
+                      }}>
+                      <BiSearch size={25} />
+                    </Button>
+                  </div>
 
-        {(index + 1 !== groupWiseServiceDataLength ||
-          groupWiseServiceDataLength < 1) && (
-          <tr>
-            <td colSpan={3} style={{ opacity: '0' }}>
-              .
+                  <div className="ps-3 d-flex align-items-center gap-4">
+                    <CommonInputFields
+                      type={'text'}
+                      name={`${index}.${item.id}.${fieldIndex}.accName`}
+                      control={control}
+                      placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
+                      disabled
+                      style={{ marginBottom: '-12px' }}
+                    />
+
+                    <Button
+                      onClick={() => removeField(index, fieldIndex, item?.id)}
+                      style={{ padding: 0 }}
+                      variant="none">
+                      <MdRemoveCircle
+                        style={{ fontSize: '25px', color: 'red' }}
+                      />
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </td>
           </tr>
         )}
-      </Fragment>
-    );
-  });
 
-  return _dataRow;
+        {item?.cashFlowCaptions?.length > 0 &&
+          renderTableRows(item?.cashFlowCaptions)}
+      </React.Fragment>
+    ));
+  };
+
+  return (
+    // <table border="1" cellPadding="8" cellSpacing="0">
+    //   <thead>
+    //     <tr>
+    //       <th>Heading</th>
+    //       <th>Details</th>
+    //     </tr>
+    //   </thead>
+    //   <tbody>{renderTableRows(cashFlowCaptions)}</tbody>
+    // </table>
+
+    <>{renderTableRows(cashFlowCaptions)}</>
+  );
 };
 
 const CFScoaMap = () => {
   const tHeadStyle = {
-    position: 'sticky',
-    top: 40,
-    zIndex: 10,
-    isolation: 'isolate',
+    // position: 'sticky',
+    // top: 40,
+    // zIndex: 10,
+    // isolation: 'isolate',
     background: '#9568ff',
-    color: 'white',
-    borderRadius: '12px'
+    color: 'white'
+    // borderRadius: '12px'
   };
 
   const [showModal, setShowModal] = useState(false);
+  const [clearBtnToggle, setClearBtnToggle] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
+  const [curCaption, setCurCaption] = useState({});
+  const [deletedRows, setDeletedRows] = useState([]);
 
   const { CFS_COA_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
+  // fetch all COA-CSF Mapped Data
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.GetMappedCOA_CFS
+  );
+
   const {
-    register,
+    // register,
     reset,
     control,
     handleSubmit,
     setValue,
-    formState: { errors }
-  } = useForm();
+    getValues,
+    unregister
+    // formState: { errors }
+  } = useForm({
+    // defaultValues: {
+    //   captionCoAMaps: [{ id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }]
+    // }
+  });
 
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
-  const getItemFromParentGlTable = (data) => {
-    console.log(data);
-    // const [rowIndex, fieldIndex] = curParentGLCodeName.split('.').map(Number);
+  //success response
+  const onSuccess = (message) => {
+    setDeletedRows([]);
+    setClearBtnToggle((prev) => !prev);
+    notifySuccess(message);
 
-    // if (data?.accountNo) {
-    //   setValue(`${rowIndex}.${fieldIndex}.accParent`, data?.accountNo);
-    //   setValue(`${rowIndex}.${fieldIndex}.accName`, data?.accName);
-    //   setValue(
-    //     `${rowIndex}.${fieldIndex}.chartOfParentAccountId`,
-    //     data?.chartOfParentAccountId || 0
-    //   );
-    //   setValue(
-    //     `${rowIndex}.${fieldIndex}.chartOfAccountId`,
-    //     data?.chartOfAccountId || 0
-    //   );
-    //   setValue(`${rowIndex}.${fieldIndex}.isDefault`, false);
-    // }
+    reset();
+    refetch();
+    // closeBtn();
   };
 
-  function onSubmit(data) {
-    console.log(data);
-    // const dataArray = Object.values(data).flat();
-    // let toSubmit = filterAndTransformData(dataArray);
+  //Add caption
+  const AddMap = API.AddMappedCOA_CFS;
+  const { mutate, isLoading: addInProgress } = usePost(AddMap, onSuccess);
 
-    // if (toSubmit.length === 0) {
-    //   notifyWarning('Can not submit empty data!');
-    //   return;
-    // } else mutate(toSubmit);
-  }
+  const getItemFromParentGlTable = (data, item) => {
+    // console.log(data);
+    // console.log(curParentGLCodeName);
+    const [rowIndex, itemId, fieldIndex] = curParentGLCodeName
+      .split('.')
+      .map(Number);
+
+    if (data?.accountNo) {
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.accParent`,
+        data?.accountNo
+      );
+      setValue(`${rowIndex}.${itemId}.${fieldIndex}.accName`, data?.accName);
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.chartOfAccountId`,
+        data?.id
+      );
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.cashFlowCaptionId`,
+        item?.id
+      );
+    }
+  };
+
+  // const prepareDataToSubmit = (inputData) => {
+  //   const addedItems = [];
+
+  //   Object.keys(inputData).forEach((key) => {
+  //     inputData[key].forEach((item) => {
+  //       const { cashFlowCaptionId, chartOfAccountId } = item;
+
+  //       // Check if both cashFlowCaptionId and chartOfAccountId are valid
+  //       if (cashFlowCaptionId && chartOfAccountId) {
+  //         addedItems.push({
+  //           cashFlowCaptionId: cashFlowCaptionId,
+  //           chartOfAccountId: chartOfAccountId
+  //         });
+  //       }
+  //     });
+  //   });
+
+  //   return {
+  //     addedItems,
+  //     deletedItems: deletedRows?.length > 0 ? deletedRows : []
+  //   };
+  // };
+
+  const prepareDataToSubmit = (inputData) => {
+    const addedItems = [];
+
+    Object.keys(inputData).forEach((key) => {
+      inputData[key]?.forEach((item) => {
+        if (item) {
+          const { cashFlowCaptionId, chartOfAccountId } = item[0];
+          if (cashFlowCaptionId && chartOfAccountId) {
+            addedItems.push({
+              cashFlowCaptionId,
+              chartOfAccountId
+            });
+          }
+        }
+      });
+    });
+
+    return {
+      addedItems,
+      deletedItems: deletedRows?.length > 0 ? deletedRows : []
+    };
+  };
+
+  const onSubmit = (data) => {
+    // console.log(data);
+    console.log(prepareDataToSubmit(data));
+
+    const formData = prepareDataToSubmit(data);
+
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('Can not submit empty data!');
+      return;
+    } else mutate(formData);
+  };
 
   return (
     <>
@@ -289,46 +617,38 @@ const CFScoaMap = () => {
                       //   style={tableContainerStyle}
                       className="position-relative">
                       <table
-                        className="table-hover table-responsive table-striped border-2 w-100"
+                        className="table table-responsive table-striped w-100"
                         // style={tableStyle}
                       >
-                        <thead style={tHeadStyle}>
+                        <thead style={tHeadStyle} className="text-center">
                           <tr>
-                            <th className="table-primary p-2 text-white">
-                              Particular
-                            </th>
-
-                            <th className="table-primary p-2 text-white">
-                              Details
-                            </th>
-                            <th className="table-primary p-2 text-white">
-                              Sub Ledger Code
-                            </th>
-                            <th className="table-primary p-2 text-white">
-                              Sub Ledger Name
-                            </th>
+                            <th className="p-2 text-white">Particular</th>
+                            <th className="p-2 text-white">Details</th>
+                            <th className="p-2 text-white">Sub Ledger Code</th>
+                            <th className="p-2 text-white">Sub Ledger Name</th>
                           </tr>
                         </thead>
 
                         <tbody
                           // style={tBodyStyle}
                           valign="middle">
-                          <ServiceTable
-                            // serviceData={
-                            //   currentTab === B2B_APP
-                            //     ? filterServiceData(serviceData?.data?.data)
-                            //     : serviceData?.data?.data
-                            // }
-                            register={register}
-                            errors={errors}
+                          <CashFlowTable
+                            cashFlowCaptions={data?.data}
+                            // register={register}
+                            // errors={errors}
                             control={control}
                             setValue={setValue}
                             setShowModal={setShowModal}
                             setCurParentGLCodeName={setCurParentGLCodeName}
-                            // isParticularLoading={ParticularLoading}
-                            // isParentGl={currentTab === SUPPLIER_TAB_NAME}
-                            // currentTab={currentTab}
-                            // setSupplier={setSelectedSupplierID}
+                            setCurCaption={setCurCaption}
+                            getValues={getValues}
+                            unregister={unregister}
+                            deletedRows={deletedRows}
+                            setDeletedRows={setDeletedRows}
+                            triggerClear={clearBtnToggle}
+                            // fields={fields}
+                            // append={append}
+                            // remove={remove}
                           />
                         </tbody>
                       </table>
@@ -346,7 +666,10 @@ const CFScoaMap = () => {
                       <button
                         type="button"
                         className="btn btn-danger mt-2"
-                        // onClick={resetFormHandler}
+                        onClick={() => {
+                          reset();
+                          setClearBtnToggle((prev) => !prev);
+                        }}
                         // disabled={isLoading}
                       >
                         Clear
@@ -360,7 +683,9 @@ const CFScoaMap = () => {
                     onClose={handleCloseModal}
                     size={'lg'}
                     criteria={'c'}
-                    getItemFromParentGlTable={getItemFromParentGlTable}
+                    getItemFromParentGlTable={(data) =>
+                      getItemFromParentGlTable(data, curCaption)
+                    }
                     status={true}
                   />
                 </div>
