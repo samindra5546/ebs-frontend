@@ -1,6 +1,7 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
 import { useParams } from 'react-router-dom';
+import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import {
   dateFormatter,
   timeFormatter
@@ -17,6 +18,30 @@ const TicketRefundedStatus = 10;
 
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
+const InvoiceType = {
+  TicketIssue: 1,
+  Reissue: 2,
+  Refund: 3,
+  Custom: 4
+};
+
+const generateInvActionComponentCode = (typeId, actionId) => {
+  if (!typeId && !actionId) return '';
+
+  switch (typeId) {
+    case InvoiceType.TicketIssue:
+      return `FltInv11${actionId}`;
+    case InvoiceType.Reissue:
+      return `FltInv12${actionId}`;
+    case InvoiceType.Refund:
+      return `FltInv13${actionId}`;
+    case InvoiceType.Custom:
+      return `FltInv14${actionId}`;
+    default:
+      return '';
+  }
+};
+
 const InvoiceRegistryTable = ({
   ticketData = {},
   allInvoicesLoading = false,
@@ -28,13 +53,6 @@ const InvoiceRegistryTable = ({
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
   const { parentMenu = '' } = useParams();
-
-  const invoiceTypeEnum = {
-    ticketIssue: 1,
-    reissue: 2,
-    refund: 3,
-    custom: 4
-  };
 
   const actionEnabled =
     [
@@ -135,48 +153,59 @@ const InvoiceRegistryTable = ({
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           {!!actionEnabled && (
-            <button
-              className="btn p-0"
-              title="Edit Invoice"
-              disabled={!row?.hasInvoiceEditable}
-              onClick={() => {
-                setInvoiceId(row.id);
-                setInvoiceTypeId(row?.invoiceTypeId);
-              }}>
-              <AiFillEdit className="cusotom-icon" />
-            </button>
+            <PermissionWrapper
+              componentCode={`${generateInvActionComponentCode(row?.invoiceTypeId, 1)}`}>
+              <button
+                className="btn p-0"
+                title="Edit Invoice"
+                disabled={!row?.hasInvoiceEditable}
+                onClick={() => {
+                  setInvoiceId(row.id);
+                  setInvoiceTypeId(row?.invoiceTypeId);
+                }}>
+                <AiFillEdit className="cusotom-icon" />
+              </button>
+            </PermissionWrapper>
           )}
 
-          <button
-            className="btn p-0"
-            title="Print Invoice"
-            onClick={() => {
-              setInvoiceForDownloadId(row?.id);
-              setInvoiceTypeId(row?.invoiceTypeId);
-            }}>
-            <AiFillPrinter className="cusotom-icon" />
-          </button>
-          <button
-            className="btn p-0"
-            title="Mail Invoice"
-            onClick={() => {
-              setInvoiceForEmailId(row?.id);
-              setInvoiceTypeId(row?.invoiceTypeId);
-            }}>
-            <AiFillMail className="cusotom-icon" />
-          </button>
+          <PermissionWrapper
+            componentCode={`${generateInvActionComponentCode(row?.invoiceTypeId, 2)}`}>
+            <button
+              className="btn p-0"
+              title="Print Invoice"
+              onClick={() => {
+                setInvoiceForDownloadId(row?.id);
+                setInvoiceTypeId(row?.invoiceTypeId);
+              }}>
+              <AiFillPrinter className="cusotom-icon" />
+            </button>
+          </PermissionWrapper>
+
+          <PermissionWrapper
+            componentCode={`${generateInvActionComponentCode(row?.invoiceTypeId, 3)}`}>
+            <button
+              className="btn p-0"
+              title="Mail Invoice"
+              onClick={() => {
+                setInvoiceForEmailId(row?.id);
+                setInvoiceTypeId(row?.invoiceTypeId);
+              }}>
+              <AiFillMail className="cusotom-icon" />
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
   ];
 
   return (
-    <Fragment>
+    <>
       <CustomTable
         columns={columns}
         data={allInvoices}
         tableLoading={allInvoicesLoading}
       />
+
       {/* Download Invoice Confirm Modal */}
       {!!invoiceForDownloadId && (
         <DownloadInvoice
@@ -198,7 +227,7 @@ const InvoiceRegistryTable = ({
 
       {/* invoice Edit */}
       {/* re-issued invoice */}
-      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.reissue && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && (
         <EditReIssuedInvoice
           open={!!invoiceId}
           modalClose={() => {
@@ -211,7 +240,7 @@ const InvoiceRegistryTable = ({
         />
       )}
       {/* re-fund invoice */}
-      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.refund && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && (
         <EditRefundedInvoice
           open={!!invoiceId}
           modalClose={() => {
@@ -224,7 +253,7 @@ const InvoiceRegistryTable = ({
         />
       )}
       {/* custom invoice */}
-      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.custom && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Custom && (
         <EditCustomInvoice
           open={!!invoiceId}
           modalClose={() => {
@@ -236,7 +265,7 @@ const InvoiceRegistryTable = ({
           refetchAllInvoices={refetchAllInvoices}
         />
       )}
-    </Fragment>
+    </>
   );
 };
 
