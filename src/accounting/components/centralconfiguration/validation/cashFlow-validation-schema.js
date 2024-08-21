@@ -1,6 +1,11 @@
 import * as yup from 'yup';
 const CashFlowValidationSchema = yup
   .object({
+    code: yup
+      .string()
+      .min(4, 'Code must be at least 4 characters')
+      .max(4, 'Code must be at most 4 characters')
+      .required('Code is required'),
     caption: yup.string().required('Caption is required'),
     level: yup.string().required('Level is required'),
     // parentId: yup.string().required('Parent is required'),
