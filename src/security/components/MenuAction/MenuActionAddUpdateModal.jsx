@@ -142,7 +142,7 @@ const MenuActionAddUpdateModal = ({
                 <div className="col form-group mb-3 row">
                   <div className="col-xl-4">
                     <FormInputLabel
-                      label={'Component Id'}
+                      label={'Component Code'}
                       inputName={'componentCode'}
                     />
                   </div>
