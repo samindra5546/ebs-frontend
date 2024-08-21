@@ -362,9 +362,10 @@ const CFScoaMap = () => {
 
   //success response
   const onSuccess = (message) => {
+    setDeletedRows([]);
     notifySuccess(message);
-    // reset();
-    // refetch();
+    reset();
+    refetch();
     // closeBtn();
   };
 
@@ -408,8 +409,10 @@ const CFScoaMap = () => {
     };
   };
 
-  function onSubmit(data) {
+  const onSubmit = (data) => {
     console.log(prepareDataToSubmit(data));
+    // const formData = prepareDataToSubmit(data);
+    // mutate(formData);
 
     // const dataArray = Object.values(data).flat();
     // let toSubmit = filterAndTransformData(dataArray);
@@ -418,7 +421,7 @@ const CFScoaMap = () => {
     //   notifyWarning('Can not submit empty data!');
     //   return;
     // } else mutate(toSubmit);
-  }
+  };
 
   return (
     <>
