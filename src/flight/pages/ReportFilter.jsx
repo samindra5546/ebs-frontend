@@ -1,4 +1,5 @@
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
@@ -14,11 +15,12 @@ const ReportFilter = ({
   reportDonwloadhandler,
   setApiUrl
 }) => {
+  const { setPage } = useUrlPagination();
+  
   if (!searchFields?.length) {
     return;
   }
 
-  const { setPage } = useUrlPagination();
 
   const filter_schema = yup.object().shape({
     fromDate: yup
@@ -127,6 +129,12 @@ const ReportFilter = ({
       </form>
     </div>
   );
+};
+
+ReportFilter.propTypes = {
+  searchFields: PropTypes.array,
+  reportDonwloadhandler: PropTypes.func,
+  setApiUrl: PropTypes.func
 };
 
 export default ReportFilter;
