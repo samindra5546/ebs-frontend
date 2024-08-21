@@ -10,156 +10,9 @@ import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { Button } from 'react-bootstrap';
-
-const cashFlowCaptions = [
-  {
-    id: 1,
-    caption: 'Cash Flows from Operating Activities',
-    level: 1,
-    parentId: null,
-    order: 1,
-    isActive: true,
-    cashFlowCaptions: [
-      {
-        id: 7,
-        caption: 'Net Income',
-        level: 2,
-        parentId: 1,
-        order: 1,
-        isActive: true,
-        cashFlowCaptions: []
-      },
-      {
-        id: 8,
-        caption: 'Adjustments for Non-Cash Items',
-        level: 2,
-        parentId: 1,
-        order: 2,
-        isActive: true,
-        cashFlowCaptions: [
-          {
-            id: 14,
-            caption: 'Depreciation Expense',
-            level: 3,
-            parentId: 8,
-            order: 1,
-            isActive: true,
-            cashFlowCaptions: [],
-            captionAndChartOfAccountMaps: [
-              {
-                id: 1,
-                cashFlowCaptionId: 14,
-                chartOfAccountId: 34,
-                chartOfAccount: {
-                  id: 34,
-                  accountNo: '1001110000004',
-                  accName: 'Workstation'
-                }
-              },
-              {
-                id: 2,
-                cashFlowCaptionId: 14,
-                chartOfAccountId: 258,
-                chartOfAccount: {
-                  id: 258,
-                  accountNo: '10011100022',
-                  accName: 'Test 55'
-                }
-              }
-            ]
-          },
-          {
-            id: 15,
-            caption: 'Amortization Expense',
-            level: 3,
-            parentId: 8,
-            order: 2,
-            isActive: true,
-            cashFlowCaptions: [],
-            captionAndChartOfAccountMaps: [
-              {
-                id: 1,
-                cashFlowCaptionId: 15,
-                chartOfAccountId: 8888,
-
-                chartOfAccount: {
-                  id: 8888,
-                  accountNo: '100111000000023',
-                  accName: 'Electronics'
-                }
-              },
-              {
-                id: 2,
-                cashFlowCaptionId: 15,
-                chartOfAccountId: 479,
-                chartOfAccount: {
-                  id: 479,
-                  accountNo: '100111000000022',
-                  accName: 'Computer & Laptop'
-                }
-              }
-            ]
-          },
-          {
-            id: 16,
-            caption: '(Gain)/Loss on Sale of Assets',
-            level: 3,
-            parentId: 8,
-            order: 3,
-            isActive: true,
-            cashFlowCaptions: []
-          }
-        ]
-      },
-      {
-        id: 9,
-        caption: 'Changes in Working Capital',
-        level: 2,
-        parentId: 1,
-        order: 3,
-        isActive: true,
-        cashFlowCaptions: []
-      },
-      {
-        id: 10,
-        caption: 'Other Adjustments',
-        level: 2,
-        parentId: 1,
-        order: 4,
-        isActive: true,
-        cashFlowCaptions: []
-      },
-      {
-        id: 11,
-        caption: 'Net Cash Provided by Operating Activities',
-        level: 2,
-        parentId: 1,
-        order: 5,
-        isActive: true,
-        cashFlowCaptions: []
-      }
-    ]
-  },
-  {
-    id: 2,
-    caption: 'Cash Flows from Investing Activities',
-    level: 1,
-    parentId: null,
-    order: 2,
-    isActive: true,
-    cashFlowCaptions: [
-      {
-        id: 12,
-        caption: 'Net Cash Used in Investing Activities',
-        level: 2,
-        parentId: 2,
-        order: 1,
-        isActive: true,
-        cashFlowCaptions: []
-      }
-    ]
-  }
-];
+import useGET from '../../hooks/use-get.hook';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import usePost from '../../hooks/use-post.hook';
 
 const CashFlowTable = ({
   cashFlowCaptions,
@@ -247,8 +100,8 @@ const CashFlowTable = ({
   // }, [deletedRows]);
 
   const renderTableRows = (items) => {
-    return items.map((item, index) => (
-      <React.Fragment key={item?.id}>
+    return items?.map((item, index) => (
+      <React.Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
         {item?.level === 1 && (
           <tr>
             <td className="p-3">
@@ -310,7 +163,7 @@ const CashFlowTable = ({
                   })
                   ?.map((map, mapIndex) => (
                     <div
-                      key={mapIndex}
+                      key={mapIndex + Math.random().toString(36).substr(2, 9)}
                       className="d-flex gap-3 mt-2 justify-content-evenly">
                       <div>
                         <input
@@ -354,7 +207,7 @@ const CashFlowTable = ({
               {rows[index]?.map((_, fieldIndex) => (
                 <div
                   className="d-flex gap-3 mt-2 justify-content-evenly"
-                  key={fieldIndex}>
+                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
                   <div className="position-relative">
                     <CommonInputFields
                       type={'autocomplete'}
@@ -483,6 +336,11 @@ const CFScoaMap = () => {
 
   const { CFS_COA_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
+  // fetch all COA-CSF Mapped Data
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.GetMappedCOA_CFS
+  );
+
   const {
     // register,
     reset,
@@ -502,10 +360,17 @@ const CFScoaMap = () => {
     setShowModal(false);
   };
 
-  // const { fields, append, remove } = useFieldArray({
-  //   control,
-  //   name: 'captionCoAMaps'
-  // });
+  //success response
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    // reset();
+    // refetch();
+    // closeBtn();
+  };
+
+  //Add caption
+  const AddMap = API.AddCaptions;
+  const { mutate, isLoading: addInProgress } = usePost(AddMap, onSuccess);
 
   const getItemFromParentGlTable = (data, item) => {
     // console.log(data);
@@ -601,7 +466,7 @@ const CFScoaMap = () => {
                           // style={tBodyStyle}
                           valign="middle">
                           <CashFlowTable
-                            cashFlowCaptions={cashFlowCaptions}
+                            cashFlowCaptions={data?.data}
                             // register={register}
                             // errors={errors}
                             control={control}

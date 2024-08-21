@@ -99,11 +99,16 @@ export const API = {
   GetOneCFSParentDetail: `${ApiPrefix}/CFSParentDetails/Get`,
   DeleteOneCFSParentDetail: `${ApiPrefix}/CFSParentDetails/Delete`,
 
+  //Cash Flow Statement
   GetAllCaptions: `${ApiPrefix}/CashFlowCaptions/GetAll`,
   AddCaptions: `${ApiPrefix}/CashFlowCaptions/Add`,
   UpdateCaptions: `${ApiPrefix}/CashFlowCaptions/Update`,
   DeleteCaptions: `${ApiPrefix}/CashFlowCaptions/Delete`,
   GetCaptionParent: `${ApiPrefix}/CashFlowCaptions/DropdownForCashFlowCaptions`,
+
+  //CFS-COA Map
+  AddMappedCOA_CFS: `${ApiPrefix}/CaptionAndChartOfAccountMap/Add`,
+  GetMappedCOA_CFS: `${ApiPrefix}/CaptionAndChartOfAccountMap/GetCashFlowCaptionsMappedData`,
 
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
