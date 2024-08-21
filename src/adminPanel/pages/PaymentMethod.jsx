@@ -4,11 +4,14 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -313,56 +316,65 @@ const PaymentMethod = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {paymentMethodId ? 'Update' : 'Create'} Payment Method
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setPaymentMethodId('');
-                    }}
-                    onUpdateReset={() => singleRefetch()}
-                    isUpdating={paymentMethodId}
-                    isLoading={
-                      paymentMethodCreationLoading || paymentMethodUpdateLoading
-                    }
-                  />
-                </form>
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={paymentMethodId}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {paymentMethodId ? 'Update' : 'Create'} Payment Method
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setPaymentMethodId('');
+                      }}
+                      onUpdateReset={() => singleRefetch()}
+                      isUpdating={paymentMethodId}
+                      isLoading={
+                        paymentMethodCreationLoading ||
+                        paymentMethodUpdateLoading
+                      }
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Payment Method List</h4>
-              {/* <TableSearchBar /> */}
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Payment Method List</h4>
+              </div>
+              <div className="card-body">
+                <PaymentMethodTable
+                  data={allPaymentMethods}
+                  dataLoading={allPaymentMethodLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  reset={reset}
+                  setId={setPaymentMethodId}
+                  id={paymentMethodId}
+                />
+              </div>
             </div>
-            <div className="card-body">
-              <PaymentMethodTable
-                data={allPaymentMethods}
-                dataLoading={allPaymentMethodLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                reset={reset}
-                setId={setPaymentMethodId}
-                id={paymentMethodId}
-              />
-            </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>
