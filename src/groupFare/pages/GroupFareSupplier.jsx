@@ -199,7 +199,7 @@ const GroupFareSupplier = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            {/* <PermissionWrapper componentKey="5103"> */}
+            {/* <PermissionWrapper componentCode="5103"> */}
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
@@ -278,8 +278,8 @@ const GroupFareSupplier = () => {
       <PageTitle activeMenu="Group Fare Supplier" motherMenu="Configuration" />
 
       {/* <FormPermissionWrapper
-        addComponentKey="5101"
-        updateComponentKey="5102"
+        addComponentCode="5101"
+        updateComponentCode="5102"
         isUpdating={!!supplierForUpdate?.id}> */}
       <div className="card">
         <div className="card-header">

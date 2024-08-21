@@ -33,16 +33,16 @@ const parseJsonData = (data) => {
   return parsedData;
 };
 
-const renderLogView = (data, logType) => {
-  switch (logType) {
-    case '.json':
+const renderLogView = (data, fileType) => {
+  switch (fileType) {
+    case 'json':
       try {
         return <JsonView data={data} />;
       } catch (_) {
         return data;
       }
 
-    case '.xml':
+    case 'xml':
       return <XMLViewer xml={data} collapsible />;
 
     default:
@@ -54,23 +54,43 @@ const renderLogView = (data, logType) => {
   }
 };
 
-const prepareLogData = ({ data = '', logType = '', uploadTime = null }) => {
-  switch (logType) {
-    case '.json':
-      try {
-        const parsedData = parseJsonData(data);
-        if (typeof parsedData['Data'] === 'string') {
-          parsedData['Data'] = parseJsonData(parsedData['Data']);
-        }
-        parsedData['ActualUploadTime'] = uploadTime;
-        return parsedData;
-      } catch (_) {
-        return data;
+const prepareLogData = ({ Data = '', FileType = '' }) => {
+  if (FileType === 'json') {
+    try {
+      const parsedData = parseJsonData(Data);
+      if (typeof parsedData['Data'] === 'string') {
+        parsedData['Data'] = parseJsonData(parsedData['Data']);
       }
-
-    default:
-      return data;
+      return parsedData;
+    } catch (_) {
+      return Data;
+    }
+  } else {
+    return Data;
   }
+};
+
+const prepareLogDataForCopy = (data) => {
+  if (data?.FileType === 'json') {
+    try {
+      const parsedData = parseJsonData(data);
+      if (typeof parsedData['Data'] === 'string') {
+        parsedData['Data'] = parseJsonData(parsedData['Data']);
+      }
+      return parsedData;
+    } catch (_) {
+      return data;
+    }
+  } else {
+    return data;
+  }
+};
+
+const copyJsonOrXml = (parsedData, type, isFullXml = false) => {
+  if (type === 'json' || (type === 'xml' && isFullXml)) {
+    return copyToClipboard(JSON.stringify(parsedData));
+  }
+  return copyToClipboard(parsedData);
 };
 
 const TransactionLogViewer = ({
@@ -87,23 +107,31 @@ const TransactionLogViewer = ({
         {logData?.length ? (
           logData?.map((log, idx) => {
             const parsedData = prepareLogData(log);
-            const logStatusCode = parsedData['StatusCode'];
+            const parsedDataForCopy = prepareLogDataForCopy(log);
             return (
               <Accordion.Item
                 eventKey={idx + 1}
-                key={log.logName}
-                className={`log-accordion-item ${getBgColorClass(log?.logName)}`}>
+                key={log.FileName}
+                className={`log-accordion-item ${getBgColorClass(log?.FileName)}`}>
                 <Accordion.Header>
-                  <p className="m-0">{log?.logName + log?.logType}</p>
+                  <p className="m-0">{log?.FileName + '.' + log?.FileType}</p>
                   <div className="d-flex">
-                    {!!logStatusCode && (
+                    {!!log?.TotalUploadTimeInMilliseconds && (
                       <p className="m-0 me-2">
-                        Status Code: <strong>{logStatusCode}</strong> -
+                        (<strong>{log?.TotalUploadTimeInMilliseconds}</strong>)
+                        -
+                      </p>
+                    )}
+                    {!!log?.StatusCode && (
+                      <p className="m-0 me-2">
+                        Status Code: <strong>{log?.StatusCode}</strong> -
                       </p>
                     )}
                     <p className="m-0">
-                      {!!log?.logTime &&
-                        moment(log?.logTime).format('DD MMM YYYY - hh:mm:ss A')}
+                      {!!log?.UploadTime &&
+                        moment(log?.UploadTime).format(
+                          'DD MMM YYYY - hh:mm:ss A'
+                        )}
                     </p>
                   </div>
                 </Accordion.Header>
@@ -113,14 +141,32 @@ const TransactionLogViewer = ({
                       <button
                         title="Click to copy"
                         onClick={() =>
-                          copyToClipboard(JSON.stringify(parsedData))
+                          copyJsonOrXml(parsedData, log?.FileType, false)
                         }
-                        className="btn btn-primary">
+                        className="btn btn-primary me-2">
                         <i className="fa-solid fa-copy me-2"></i> Copy Log
+                      </button>
+                      <button
+                        title="Click to copy"
+                        onClick={() =>
+                          log?.FileType === 'json'
+                            ? copyJsonOrXml(
+                                parsedDataForCopy,
+                                log?.FileType,
+                                false
+                              )
+                            : copyJsonOrXml(
+                                parsedDataForCopy,
+                                log?.FileType,
+                                true
+                              )
+                        }
+                        className="btn btn-primary me-2">
+                        <i className="fa-solid fa-copy me-2"></i> Copy full Log
                       </button>
                     </div>
                     {activeAccordionTabs.includes(idx + 1) && (
-                      <>{renderLogView(parsedData, log?.logType)}</>
+                      <>{renderLogView(parsedData, log?.FileType)}</>
                     )}
                   </div>
                 </Accordion.Body>
