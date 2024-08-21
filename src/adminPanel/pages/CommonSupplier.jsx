@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -8,6 +10,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -239,19 +242,23 @@ const CommonSupplier = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={row?.id === supplierForUpdate?.id}
-              onClick={() => setSupplierIdForUpdate(row?.id)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => handleSupplierDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={row?.id === supplierForUpdate?.id}
+                onClick={() => setSupplierIdForUpdate(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              <button
+                onClick={() => handleSupplierDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -317,54 +324,60 @@ const CommonSupplier = () => {
       <PageTitle activeMenu="Common Supplier" motherMenu="Configuration" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {supplierForUpdate?.id ? 'Update' : 'Create'} Common Supplier
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form onSubmit={handleSubmit(handleFormSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(supplierForUpdate)}
-                    isUpdating={!!supplierForUpdate?.id}
-                    isLoading={supplierCreateLoading || supplierUpdateLoading}
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}
+          isUpdating={!!supplierForUpdate?.id}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {supplierForUpdate?.id ? 'Update' : 'Create'} Common Supplier
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form onSubmit={handleSubmit(handleFormSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(supplierForUpdate)}
+                      isUpdating={!!supplierForUpdate?.id}
+                      isLoading={supplierCreateLoading || supplierUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
+        </FormPermissionWrapper>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Common Supplier List</h4>
-              <TableSearchBar placeholderText="Supplier Name" />
-            </div>
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Common Supplier List</h4>
+                <TableSearchBar placeholderText="Supplier Name" />
+              </div>
 
-            <div className="card-body">
-              <div className="table-container">
-                <CustomTable
-                  columns={tableColumns}
-                  data={allCommonSupplier?.data}
-                  tableLoading={allCommonSupplierLoading}
+              <div className="card-body">
+                <div className="table-container">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allCommonSupplier?.data}
+                    tableLoading={allCommonSupplierLoading}
+                  />
+                </div>
+
+                <TablePagination
+                  totalPages={allCommonSupplier?.totalPages}
+                  totalRecords={allCommonSupplier?.totalRecords}
                 />
               </div>
-
-              <TablePagination
-                totalPages={allCommonSupplier?.totalPages}
-                totalRecords={allCommonSupplier?.totalRecords}
-              />
             </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </div>
