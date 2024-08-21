@@ -73,7 +73,7 @@ const RefundedTickets = () => {
       renderCell: ({ value }) => {
         return value?.split(',')?.map((route, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + route} className="m-0">
               {route}
             </p>
           );
@@ -85,7 +85,7 @@ const RefundedTickets = () => {
       renderCell: ({ value }) => {
         return value?.split(',')?.map((date, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + date} className="m-0">
               {prettyDateTime(date, true)}
             </p>
           );
@@ -97,7 +97,7 @@ const RefundedTickets = () => {
       renderCell: ({ value }) => {
         return value?.split(',')?.map((r, i) => {
           return (
-            <p key={i} className="m-0">
+            <p key={i + r} className="m-0">
               {r}
             </p>
           );
@@ -151,11 +151,10 @@ const RefundedTickets = () => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View image
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View image<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
