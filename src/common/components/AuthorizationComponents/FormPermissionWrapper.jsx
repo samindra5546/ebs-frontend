@@ -4,30 +4,28 @@ import { useUserContext } from '../../../context/UserProvider';
 
 const FormPermissionWrapper = ({
   children,
-  addComponentKey = '',
-  updateComponentKey = '',
+  addComponentCode = '',
+  updateComponentCode = '',
   isUpdating = false
 }) => {
+  if (!addComponentCode && !updateComponentCode) return children;
+
   const { getAuthorizedMenuByPath } = useUserContext();
   const { pathname } = useLocation();
+  const actionPath = pathname.split('/').find(Boolean) || '';
 
-  const actionPath = useMemo(() => {
-    const parts = pathname.split('/');
-    return parts.find(Boolean) || '';
-  }, [pathname]);
-
-  const componentKeys = useMemo(() => {
+  const menuComponentCodes = useMemo(() => {
     const menu = getAuthorizedMenuByPath(actionPath);
-    return menu?.componentKeys || '';
+    return menu?.componentCodes || '';
   }, [actionPath, getAuthorizedMenuByPath]);
 
-  const hasAddPermission = useMemo(() => {
-    return addComponentKey && componentKeys.includes(addComponentKey);
-  }, [componentKeys, addComponentKey]);
+  if (!menuComponentCodes) return children;
 
-  const hasUpdatePermission = useMemo(() => {
-    return updateComponentKey && componentKeys.includes(updateComponentKey);
-  }, [componentKeys, updateComponentKey]);
+  const hasAddPermission =
+    !!addComponentCode && menuComponentCodes.includes(addComponentCode);
+
+  const hasUpdatePermission =
+    !!updateComponentCode && menuComponentCodes.includes(updateComponentCode);
 
   const hasPermission = isUpdating ? hasUpdatePermission : hasAddPermission;
 

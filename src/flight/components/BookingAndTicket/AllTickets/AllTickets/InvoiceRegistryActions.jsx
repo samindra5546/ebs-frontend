@@ -4,6 +4,8 @@ import { toFormData } from 'multipart-object';
 import React, { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
@@ -136,6 +138,7 @@ const InvoiceRegistryActions = ({
   const ticketActionsButtons = [
     {
       title: 'EDIT',
+      componentCode: FlightComponentCode.EditEticket,
       action: () => setETicketEditModal(true),
       enabled:
         ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
@@ -143,6 +146,7 @@ const InvoiceRegistryActions = ({
     },
     {
       title: 'DOWNLOAD',
+      componentCode: FlightComponentCode.DownloadEticket,
       action: () => setETicketDownloadPreview(true),
       enabled:
         ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
@@ -150,6 +154,7 @@ const InvoiceRegistryActions = ({
     },
     {
       title: 'MAIL',
+      componentCode: FlightComponentCode.MailEticket,
       action: () => setETicketEmailPreview(true),
       enabled:
         ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
@@ -157,6 +162,7 @@ const InvoiceRegistryActions = ({
     },
     {
       title: 'APPROVE',
+      componentCode: FlightComponentCode.ApproveEticket,
       action: () => handleTicketApprove(),
       enabled:
         ['ticket-moderation', 'escalated-tickets'].includes(parentMenu) &&
@@ -164,6 +170,7 @@ const InvoiceRegistryActions = ({
     },
     {
       title: 'ESCALATE',
+      componentCode: FlightComponentCode.EscalateEticket,
       action: () => handleTicketEscalate(),
       enabled:
         ['ticket-moderation'].includes(parentMenu) &&
@@ -171,6 +178,7 @@ const InvoiceRegistryActions = ({
     },
     {
       title: 'SPLIT',
+      componentCode: FlightComponentCode.SplitEticket,
       action: () => navigate(`split-ticket`),
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
@@ -195,11 +203,15 @@ const InvoiceRegistryActions = ({
           <div className="card py-3">
             <div className=" d-flex justify-content-evenly gap-2 custom-button">
               {activatedTicketActionButtons?.map(
-                ({ title = '', action = console.log }, idx) => {
+                ({ title = '', componentCode = '', action = console.log }) => {
                   return (
-                    <button key={idx} className="btn" onClick={action}>
-                      {title} E-TICKET
-                    </button>
+                    <PermissionWrapper
+                      key={title}
+                      componentCode={componentCode}>
+                      <button className="btn" onClick={action}>
+                        {title} E-TICKET
+                      </button>
+                    </PermissionWrapper>
                   );
                 }
               )}
