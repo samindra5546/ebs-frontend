@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AiFillEdit, AiFillMail, AiFillPrinter } from 'react-icons/ai';
 import { useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import {
   dateFormatter,
   timeFormatter
@@ -25,18 +26,44 @@ const InvoiceType = {
   Custom: 4
 };
 
-const generateInvActionComponentCode = (typeId, actionId) => {
-  if (!typeId && !actionId) return '';
-
+const getInvoicePrintComponentCode = (typeId) => {
   switch (typeId) {
     case InvoiceType.TicketIssue:
-      return `FltInv11${actionId}`;
+      return FlightComponentCode.IssueInvoicePrint;
     case InvoiceType.Reissue:
-      return `FltInv12${actionId}`;
+      return FlightComponentCode.ReIssueInvoicePrint;
     case InvoiceType.Refund:
-      return `FltInv13${actionId}`;
+      return FlightComponentCode.RefundInvoicePrint;
     case InvoiceType.Custom:
-      return `FltInv14${actionId}`;
+      return FlightComponentCode.CustomInvoicePrint;
+    default:
+      return '';
+  }
+};
+
+const getInvoiceMailComponentCode = (typeId) => {
+  switch (typeId) {
+    case InvoiceType.TicketIssue:
+      return FlightComponentCode.IssueInvoiceMail;
+    case InvoiceType.Reissue:
+      return FlightComponentCode.ReIssueInvoiceMail;
+    case InvoiceType.Refund:
+      return FlightComponentCode.RefundInvoiceMail;
+    case InvoiceType.Custom:
+      return FlightComponentCode.CustomInvoiceMail;
+    default:
+      return '';
+  }
+};
+
+const getInvoiceEditComponentCode = (typeId) => {
+  switch (typeId) {
+    case InvoiceType.Reissue:
+      return FlightComponentCode.ReIssueInvoiceEdit;
+    case InvoiceType.Refund:
+      return FlightComponentCode.RefundInvoiceEdit;
+    case InvoiceType.Custom:
+      return FlightComponentCode.CustomInvoiceEdit;
     default:
       return '';
   }
@@ -154,7 +181,7 @@ const InvoiceRegistryTable = ({
         <div className="d-flex gap-1 justify-content-center">
           {!!actionEnabled && (
             <PermissionWrapper
-              componentCode={`${generateInvActionComponentCode(row?.invoiceTypeId, 1)}`}>
+              componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
               <button
                 className="btn p-0"
                 title="Edit Invoice"
@@ -169,7 +196,7 @@ const InvoiceRegistryTable = ({
           )}
 
           <PermissionWrapper
-            componentCode={`${generateInvActionComponentCode(row?.invoiceTypeId, 2)}`}>
+            componentCode={getInvoicePrintComponentCode(row?.invoiceTypeId)}>
             <button
               className="btn p-0"
               title="Print Invoice"
@@ -182,7 +209,7 @@ const InvoiceRegistryTable = ({
           </PermissionWrapper>
 
           <PermissionWrapper
-            componentCode={`${generateInvActionComponentCode(row?.invoiceTypeId, 3)}`}>
+            componentCode={getInvoiceMailComponentCode(row?.invoiceTypeId)}>
             <button
               className="btn p-0"
               title="Mail Invoice"
