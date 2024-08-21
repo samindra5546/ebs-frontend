@@ -2,20 +2,21 @@ import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
 
-const PermissionWrapper = ({ children, componentKey = '' }) => {
+const PermissionWrapper = ({ children, componentCode = '' }) => {
+  if (!componentCode) return children;
+
   const { getAuthorizedMenuByPath } = useUserContext();
   const { pathname } = useLocation();
-  const actionPath = pathname.split('/').find(Boolean);
+  const actionPath = pathname.split('/').find(Boolean) || '';
 
-  const authorizedMenu = useMemo(
-    () => getAuthorizedMenuByPath(actionPath ?? ''),
-    [actionPath, getAuthorizedMenuByPath]
-  );
+  const menuComponentCodes = useMemo(() => {
+    const menu = getAuthorizedMenuByPath(actionPath);
+    return menu?.componentCodes || '';
+  }, [actionPath, getAuthorizedMenuByPath]);
 
-  const hasPermission = useMemo(
-    () => authorizedMenu?.componentKeys?.includes(componentKey) ?? false,
-    [authorizedMenu, componentKey]
-  );
+  if (!menuComponentCodes) return children;
+
+  const hasPermission = menuComponentCodes?.includes(componentCode) || false;
 
   return hasPermission ? children : null;
 };
