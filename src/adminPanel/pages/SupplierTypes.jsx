@@ -214,7 +214,7 @@ const SupplierTypes = () => {
         <FormPermissionWrapper
           addComponentCode={AdminComponentCode.Add}
           updateComponentCode={AdminComponentCode.Update}
-          isUpdating={supplierTypeId}>
+          isUpdating={!!supplierTypeId}>
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
