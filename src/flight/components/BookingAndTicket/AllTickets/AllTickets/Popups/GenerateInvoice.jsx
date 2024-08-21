@@ -3,6 +3,7 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import PermissionWrapper from '../../../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../../../constants/PermissionComponentCode';
 import CustomInvoice from '../../../Invoices/CustomInvoice';
 import ReIssueInvoice from '../../../Invoices/ReIssueInvoice';
 import RefundInvoice from '../../../Invoices/RefundInvoice';
@@ -55,13 +56,18 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
                       --- Select One ---
                     </option>
 
-                    <PermissionWrapper componentCode="FltInv091">
+                    <PermissionWrapper
+                      componentCode={
+                        FlightComponentCode.GenerateReIssueInvoice
+                      }>
                       <option value={1}>Re-issue</option>
                     </PermissionWrapper>
-                    <PermissionWrapper componentCode="FltInv092">
+                    <PermissionWrapper
+                      componentCode={FlightComponentCode.GenerateRefundInvoice}>
                       <option value={2}>Refund Invoice</option>
                     </PermissionWrapper>
-                    <PermissionWrapper componentCode="FltInv093">
+                    <PermissionWrapper
+                      componentCode={FlightComponentCode.GenerateCustomInvoice}>
                       <option value={3}>Custom Invoice</option>
                     </PermissionWrapper>
                   </select>

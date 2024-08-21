@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
-import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 
 export const TableView = ({ bookingId }) => {
   const [rowId, setRowId] = useState(null);
@@ -22,7 +22,7 @@ export const TableView = ({ bookingId }) => {
           paymentData={payments}
           setRowID={setRowId}
           isLoading={isLoading}
-          tableViewMode = {true}
+          tableViewMode={true}
           // setClaimData={setClaimData}
         />
       ) : (
@@ -31,15 +31,15 @@ export const TableView = ({ bookingId }) => {
         </p>
       )}
 
-      {rowId ? (
-        <VisaBookingInvoiceModal
-          rowId={rowId}
-          notificationArea="VISA_BOOKING_PAYMENT"
+      {!!rowId && (
+        <MailInvoiceContainer
           bookingId={bookingId}
-          setShow={setRowId}
+          notificationArea="VISA_BOOKING_PAYMENT"
+          module="visa"
           show={rowId}
+          setShow={setRowId}
         />
-      ) : null}
+      )}
     </>
   );
 };

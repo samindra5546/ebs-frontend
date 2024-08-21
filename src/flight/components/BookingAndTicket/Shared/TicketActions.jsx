@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TicketActionModal from './TicketActions/TicketActionModal';
@@ -99,7 +100,7 @@ const TicketActions = ({ ticketData = {} }) => {
   const actionButtons = [
     {
       title: 'ISSUED',
-      componentCode: 'FltInv201',
+      componentCode: FlightComponentCode.MarkAsIssued,
       action: () =>
         navigate(
           `/${parentMenu}/invoice-registry/${bookingId}/mark-as-issued`,
@@ -113,7 +114,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REISSUED',
-      componentCode: 'FltInv202',
+      componentCode: FlightComponentCode.MarkAsReIssued,
       action: () =>
         navigate(
           `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
@@ -128,7 +129,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REFUNDED',
-      componentCode: 'FltInv203',
+      componentCode: FlightComponentCode.MarkAsRefunded,
       action: handleMarkRefunded,
       enabled:
         [
@@ -143,7 +144,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REFUNDED',
-      componentCode: 'FltInv204',
+      componentCode: FlightComponentCode.MarkAsManualRefunded,
       action: () => setActionType('REFUNDED_MANUAL'),
       enabled:
         ['pending-manual-refund'].includes(parentMenu) &&
@@ -151,7 +152,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'CANCELLED',
-      componentCode: 'FltInv205',
+      componentCode: FlightComponentCode.MarkAsCancelled,
       action: handleMarkCancelled,
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
@@ -163,7 +164,7 @@ const TicketActions = ({ ticketData = {} }) => {
     },
     {
       title: 'REJECTED',
-      componentCode: 'FltInv206',
+      componentCode: FlightComponentCode.MarkAsRejected,
       action: handleRejected,
       enabled:
         ['reissue-requests', 'refund-requests'].includes(parentMenu) &&

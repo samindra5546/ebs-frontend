@@ -7,6 +7,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -106,7 +107,7 @@ const Organization = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode="AdmOrg002">
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -115,7 +116,7 @@ const Organization = () => {
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentCode="AdmOrg003">
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
               <button
                 onClick={() => handleDelete(row?.id)}
                 className="btn btn-danger shadow btn-xs sharp"
@@ -192,8 +193,8 @@ const Organization = () => {
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
 
       <FormPermissionWrapper
-        addComponentCode="AdmOrg001"
-        updateComponentCode="AdmOrg002"
+        addComponentCode={AdminComponentCode.Add}
+        updateComponentCode={AdminComponentCode.Update}
         isUpdating={!!organizationIdForUpdate}>
         <div className="card">
           <div className="card-header">
@@ -219,7 +220,7 @@ const Organization = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentCode="AdmOrg000">
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
