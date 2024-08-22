@@ -9,17 +9,30 @@ import { API } from '../../api/endpoints';
 import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import CommonTooltip from '../common/CommonTooltip';
+
+import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../pages/reports/vfs_fonts';
+
+pdfMake.fonts = {
+  poppins: {
+    normal: 'poppinsRegular',
+    bold: 'poppinsBold'
+  }
+};
+
+const displayAmount = (amount) => {
+  let finalValue = 0;
+  if (amount > 0) finalValue = `${amountFormatter(amount)}`;
+  else {
+    finalValue = `(${amountFormatter(Math.abs(amount))})`;
+  }
+  return finalValue;
+};
 
 const CashFlowTable = ({ cashFlowCaptions }) => {
-  const displayAmount = (amount) => {
-    let finalValue = 0;
-    if (amount > 0) finalValue = `${amountFormatter(amount)}`;
-    else {
-      finalValue = `(${amountFormatter(Math.abs(amount))})`;
-    }
-    return finalValue;
-  };
-
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
@@ -74,9 +87,6 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
 const CreateCashFlowReport = () => {
-  // const { userData } = useUserContext();
-  // const [isDisable, setIsDisable] = useState(false);
-
   // const { data: branchData } = useGET(API.Branchdropdownyear);
 
   const {
@@ -101,6 +111,177 @@ const CreateCashFlowReport = () => {
     // const previewUrl = `/${CASH_FLOW_REPORT_PREVIEW_PATH}?${searchParams.toString()}`;
     // const existingWindow = window.open(previewUrl, 'cashFlowReportPreview');
     // if (existingWindow) existingWindow.focus();
+  };
+
+  const pdfTableDataRows = (items = []) => {
+    if (!Array.isArray(items)) {
+      console.error('Expected an array for items');
+      return [];
+    }
+
+    const dataRow = items?.map(
+      ({ caption, level, amount, cashFlowCaptions }) => {
+        const currentRow = [
+          {
+            text: level === 1 && caption ? `${caption}` : '',
+            bold: level === 1 || level === 2 ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : '',
+            margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+          },
+          {
+            text: level === 2 && caption ? `${caption}` : '',
+            bold: level === 1 || level === 2 ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text: level === 3 && caption ? `${caption}` : '',
+            bold: level === 1 || level === 2 ? true : false,
+            alignment: '',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
+          {
+            text: displayAmount(amount),
+            bold: level === 1 || level === 2 ? true : false,
+            alignment: 'right',
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          }
+        ];
+
+        const subRows =
+          cashFlowCaptions?.length > 0
+            ? pdfTableDataRows(cashFlowCaptions)
+            : [];
+
+        return [currentRow, ...subRows];
+      }
+    );
+
+    // Flatten the array of arrays
+    return dataRow.flat();
+  };
+
+  const tableColumns = [
+    {
+      text: 'Particular',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Details',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false],
+      colSpan: 2
+    },
+    {
+      // text: 'Cr Amount',
+      // bold: true,
+      // alignment: 'center',
+      // color: '#fff',
+      // fillColor: '#9568ff',
+      // border: [false, false, false, false]
+    },
+    {
+      text: 'Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const tableBody = [tableColumns, ...pdfTableDataRows(sampleReportData, 0)];
+
+  var docDef = {
+    pageSize: 'A4',
+    info: {
+      title: 'Cash Flow Report',
+      author: 'Samindra Saha',
+      subject: '',
+      keywords: '',
+      creator: 'TechnoNext',
+      producer: 'TechnoNext'
+    },
+    // pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
+    styles: {
+      header: {
+        fontSize: 12,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 8,
+        table: {
+          widths: ['*', 85, 85],
+          body: [
+            [
+              {
+                text: 'Cash Flow Report',
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header'
+              },
+              {},
+              {}
+            ]
+            // [
+            //   {
+            //     text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+            //     colSpan: 3,
+            //     alignment: 'center'
+            //   },
+            //   {},
+            //   {}
+            // ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+      { text: '.', color: '#fff' },
+      {
+        fontSize: 8,
+        table: {
+          headerRows: 1,
+          widths: ['*', '*', '*', 75],
+          body: tableBody
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+        }
+      }
+    ],
+    defaultStyle: {
+      font: 'poppins'
+    }
+  };
+
+  const printPDFprint = (content) => {
+    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+    // .download(`${fileName + Date.now()}.pdf`);
+  };
+
+  const printPDF = (content, fileName) => {
+    pdfMake
+      .createPdf(content, undefined, undefined, vfs_fonts)
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   return (
@@ -156,8 +337,40 @@ const CreateCashFlowReport = () => {
       </div>
 
       <div className="mt-5">
+        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+          <CommonTooltip text={'Print'}>
+            <button
+              // onClick={() => console.log(tableBody)}
+              onClick={() => printPDFprint(docDef, 'Cash Flow Report')}
+              className={`btn btn-primary shadow sharp me-1`}
+              // disabled={isLoading || trialBalanceDataLoading}
+            >
+              <BsPrinter className="fs-3" />
+            </button>
+          </CommonTooltip>
+          <CommonTooltip text={'PDF'}>
+            <button
+              onClick={() => printPDF(docDef, 'Cash Flow Report')}
+              className={`btn btn-success shadow sharp me-1`}
+              // disabled={isLoading || trialBalanceDataLoading}
+            >
+              <BsFiletypePdf className="fs-3" />
+            </button>
+          </CommonTooltip>
+
+          {/* <CommonTooltip text={'Excel'}>
+            <button
+              onClick={handleExportExcel}
+              className={`btn btn-info shadow sharp me-1`}
+              disabled={isLoading || trialBalanceDataLoading}
+            >
+              <SiMicrosoftexcel className="fs-3" />
+            </button>
+          </CommonTooltip> */}
+        </div>
+
         <table
-          className="table table-responsive table-striped"
+          className="table table-responsive table-striped mt-5"
           // style={tableStyle}
         >
           <thead className="text-center thead-primary">
