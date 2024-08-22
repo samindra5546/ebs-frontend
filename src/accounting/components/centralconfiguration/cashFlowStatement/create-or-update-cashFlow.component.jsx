@@ -22,18 +22,19 @@ export const CreateOrUpdateCashFlow = ({
   fields = []
 }) => {
   const {
-    register,
+    // register,
     handleSubmit,
-    setValue,
+    // setValue,
     reset,
     watch,
     control,
+    setError,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CashFlowValidationSchema),
-    // defaultValues: {
-    //   dataStatusFlag: true
-    // },
+    defaultValues: {
+      isActive: true
+    },
     values: {
       caption: editItem?.caption,
       level: editItem?.level,
@@ -44,38 +45,15 @@ export const CreateOrUpdateCashFlow = ({
     }
   });
 
-  // Get Valid Transaction Date
-  // const validDate = API.GetValidTransactionDate;
-  // const {
-  //   data: dateData,
-  //   isSuccess: dataIsSuccess,
-  //   isLoading: dateIsLoading,
-  //   isError: dateIsError,
-  //   error: dateError,
-  //   refetch: dateGetRefetch,
-  // } = useGET(validDate);
+  const level = watch('level');
 
-  const item1 = [
-    {
-      id: 1,
-      caption: 'Changes in Working Capital',
-      level: 2,
-      parentId: 1,
-      order: 3,
-      isActive: true
-    }
-  ];
-
-  const parentList = [
-    {
-      id: 1,
-      caption: 'Changes in Working Capital',
-      level: 2,
-      parentId: 1,
-      order: 3,
-      isActive: true
-    }
-  ];
+  // Get Valid Caption Parent
+  const captionParent = API.GetCaptionParent;
+  const { data: parentData } = useGET(
+    `${captionParent}/${level}`,
+    null,
+    level > 1 ? true : false
+  );
 
   //success response
   const onSuccess = (message) => {
@@ -85,23 +63,25 @@ export const CreateOrUpdateCashFlow = ({
     closeBtn();
   };
 
-  //post  Cash Flow Parent Details
-  const AddCashFlowParentDetails = API.AddCashFlowParentDetails;
-  const { mutate, isLoading } = usePost(AddCashFlowParentDetails, onSuccess);
+  //Add caption
+  const AddCaption = API.AddCaptions;
+  const { mutate, isLoading } = usePost(AddCaption, onSuccess);
 
-  //update weekend
-  // const UpdateCashFlowParentDetails = API.UpdateCashFlowParentDetails;
-  // const { mutate: ParentDetailUpdate, isLoading: Isloading } = usePut(
-  //   UpdateCashFlowParentDetails,
-  //   onSuccess
-  // );
-
-  const level = watch('level');
+  //update caption
+  const UpdateCaption = API.UpdateCaptions;
+  const { mutate: CFS_Update, isLoading: updateInProgress } = usePut(
+    UpdateCaption,
+    onSuccess
+  );
 
   const onSubmit = (data) => {
-    // console.log(Object.keys(data))
-    // console.log(level);
-    // console.log(data);
+    if (Number(level) > 1 && !Number(data?.parentId)) {
+      setError('parentId', {
+        type: 'manual',
+        message: 'Parent is required'
+      });
+      return;
+    }
 
     const formData = {
       id: data?.id,
@@ -112,37 +92,22 @@ export const CreateOrUpdateCashFlow = ({
       isActive: Boolean(data?.isActive)
     };
 
-    console.log(formData);
+    let formSubmit = {};
 
-    // if (title !== CRUD_ACTION_TYPE.UPDATE) {
-    //   mutate(data);
-    // } else {
-    //   data.id = editItem?.id;
-    //   ParentDetailUpdate(data);
-    // }
+    if (Number(level) === 1 && title !== CRUD_ACTION_TYPE.UPDATE) {
+      const { id, parentId, ...filteredData } = formData;
+      formSubmit = filteredData;
+    } else if (Number(level) > 1 && title !== CRUD_ACTION_TYPE.UPDATE) {
+      const { id, ...filteredData } = formData;
+      formSubmit = filteredData;
+    } else formSubmit = formData;
+
+    if (title !== CRUD_ACTION_TYPE.UPDATE) {
+      mutate(formSubmit);
+    } else {
+      CFS_Update(formSubmit);
+    }
   };
-
-  // const isWeekend = (date, weekend) => {
-  //   const abbreviatedDayName = format(date, 'EEE');
-  //   return !weekend.includes(abbreviatedDayName);
-  // };
-
-  // const {
-  //   data: transectiondate,
-  //   isLoading: IsLoading,
-  //   isError: IsError,
-  // } = useGET(API.FinancialDateTransection);
-
-  // const [addbtn, setAddBtn] = useState(false);
-
-  // const handleAddBtn = () => {
-  //   setAddBtn(true);
-  // };
-
-  // const handleCloseBtn = () => {
-  //   setAddBtn(false);
-  //   // setEditData({})
-  // };
 
   // clear form action
   const fnClear = () => {
@@ -151,10 +116,6 @@ export const CreateOrUpdateCashFlow = ({
 
   // form texts
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
-
-  const getSelectedValue = (data) => {
-    console.log(data);
-  };
 
   return (
     <div className="card-body">
@@ -177,75 +138,17 @@ export const CreateOrUpdateCashFlow = ({
                       required={field?.isRequired}
                       type={field?.type}
                       {...(field?.type === 'dropdown' && {
-                        dataLabel: 'caption',
+                        dataLabel: 'name',
                         dataValue: 'id',
-                        options: parentList ?? [],
-                        getSelectedValue: getSelectedValue
+                        options: parentData?.data ?? []
+                        // getSelectedValue: getSelectedValue
                       })}
                       control={control}
                       errors={errors}
                     />
-                    {/* <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="description">
-                  Description
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="description"
-                    name="description"
-                    placeholder="Description"
-                    {...register('description')}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.description?.message}
-                    </p>
-                  )}
-                </div> */}
                   </div>
                 </div>
               ))}
-
-            {/* <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="cfsParOrder">
-                  Order
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <input
-                    type="number"
-                    className="form-control"
-                    placeholder="Order "
-                    {...register('cfsParOrder')}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.cfsParOrder?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="accStatus">
-                  Status
-                </label>
-                <div className="col-lg-6 d-flex align-items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="accStatus"
-                    name="accStatus"
-                    {...register('dataStatusFlag')}
-                  />
-                  <span> Active</span>
-                </div>
-              </div> */}
-            {/* </div> */}
 
             <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
               <button type="submit" className="btn btn-primary mt-2">

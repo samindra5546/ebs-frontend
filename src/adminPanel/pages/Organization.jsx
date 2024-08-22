@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -104,19 +107,23 @@ const Organization = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={organizationIdForUpdate?.id === row?.id}
-              onClick={() => setOrganizationIdForUpdate(row)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => handleDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={organizationIdForUpdate?.id === row?.id}
+                onClick={() => setOrganizationIdForUpdate(row)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -185,50 +192,59 @@ const Organization = () => {
     <div>
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {organizationIdForUpdate?.id ? 'Update' : 'Create'} Organization
-          </h4>
-        </div>
-        <div className="card-body">
-          <form
-            onSubmit={handleSubmit(handleFormSubmit)}
-            id="organization-form">
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
-            <SimpleFormActions
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(organizationForUpdate)}
-              isUpdating={!!organizationIdForUpdate?.id}
-              isLoading={organizationCreateLoading || organizationUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Organization List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Name" />
-            </div>
+      <FormPermissionWrapper
+        addComponentCode={AdminComponentCode.Add}
+        updateComponentCode={AdminComponentCode.Update}
+        isUpdating={!!organizationIdForUpdate}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {organizationIdForUpdate?.id ? 'Update' : 'Create'} Organization
+            </h4>
+          </div>
+          <div className="card-body">
+            <form
+              onSubmit={handleSubmit(handleFormSubmit)}
+              id="organization-form">
+              <SimpleFormBuilder control={control} formInputs={formInputs} />
+              <SimpleFormActions
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(organizationForUpdate)}
+                isUpdating={!!organizationIdForUpdate?.id}
+                isLoading={
+                  organizationCreateLoading || organizationUpdateLoading
+                }
+              />
+            </form>
           </div>
         </div>
+      </FormPermissionWrapper>
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allOrganization?.data}
-            tableLoading={allOrganizationSupplierLoading}
-          />
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Organization List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Name" />
+              </div>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allOrganization?.totalPages}
-            totalRecords={allOrganization?.totalRecords}
-          />
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allOrganization?.data}
+              tableLoading={allOrganizationSupplierLoading}
+            />
+
+            <TablePagination
+              totalPages={allOrganization?.totalPages}
+              totalRecords={allOrganization?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

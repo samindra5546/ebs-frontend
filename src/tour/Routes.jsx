@@ -6,17 +6,15 @@ const PackageTagList = lazy(() => import('./pages/PackageTagList'));
 const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
-const BookedPackageListComponent = lazy(() =>
-  import('./pages/BookedPackage')
-);
+const BookedPackageListComponent = lazy(() => import('./pages/BookedPackage'));
 const TourDashboard = lazy(() => import('./pages/TourDashboard'));
-const TourPackageInquirySetup = lazy(() =>
-  import('./pages/TourPackageInquirySetup')
+const TourPackageInquirySetup = lazy(
+  () => import('./pages/TourPackageInquirySetup')
 );
 const Package = lazy(() => import('./pages/Package'));
 const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
-const GeneralPolicy = lazy(() =>
-  import('./components/general-policy/GeneralPolicy')
+const GeneralPolicy = lazy(
+  () => import('./components/general-policy/GeneralPolicy')
 );
 const PackageCategory = lazy(() => import('./pages/PackageCategory'));
 const PackageTagSetup = lazy(() => import('./pages/PackageTagSetup'));
@@ -24,16 +22,10 @@ const RefundPolicySetup = lazy(() => import('./pages/RefundPolicySetup'));
 const PackageInquiry = lazy(() => import('./pages/PackageInquiry'));
 const Location = lazy(() => import('./pages/Location'));
 const InquiryResponse = lazy(() => import('./pages/InquiryResponse'));
-const GeneralInquirySetup = lazy(() =>
-  import('./pages/GeneralInquiriesSetup')
-);
+const GeneralInquirySetup = lazy(() => import('./pages/GeneralInquiriesSetup'));
 const PackageBooking = lazy(() => import('./pages/PackageBooking'));
 
 const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
-
-const BookingPackageInvoicePage = lazy(() =>
-  import('./pages/bookingPackageInvoicePage')
-);
 
 const TagIdentifier = lazy(() => import('./pages/TagIdentifier'));
 
@@ -61,10 +53,6 @@ const TourRoutes = [
   {
     path: 'booked-package',
     element: <BookedPackageListComponent />
-  },
-  {
-    path: 'booking-package-invoice',
-    element: <BookingPackageInvoicePage />
   },
   {
     path: 'general-policy',

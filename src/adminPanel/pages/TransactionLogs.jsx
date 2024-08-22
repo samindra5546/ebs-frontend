@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import logServerAPI from '../../flight/helpers/logServerAPI';
 import TransactionLogSearchForm from '../components/AdminPanel/TransactionLog/TransactionLogSearchForm';
@@ -8,16 +8,17 @@ import TransactionLogViewer from '../components/AdminPanel/TransactionLog/Transa
 const TransactionLogs = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeAccordionTabs, setActiveAccordionTabs] = useState([]);
+  const [data, setData] = useState([]);
 
   const {
-    data: transactionLogs = [],
+    data: transactionLogs = '',
     isLoading,
     isFetching,
     refetch: refetchTransactionLogs
   } = useQuery(
     ['transactionLogs', searchQuery],
     async () => {
-      const { data = [] } = await logServerAPI(`/api/log?${searchQuery}`);
+      const { data = '' } = await logServerAPI(`/api/log?${searchQuery}`);
       return data;
     },
     {
@@ -37,6 +38,13 @@ const TransactionLogs = () => {
       setSearchQuery(newSearchQuery);
     }
   };
+  useEffect(() => {
+    if (transactionLogs) {
+      setData(JSON.parse(transactionLogs));
+    } else {
+      setData([]);
+    }
+  }, [transactionLogs]);
 
   return (
     <div className="transaction-log-container">
@@ -54,18 +62,15 @@ const TransactionLogs = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            Transaction Logs{' '}
-            {!!transactionLogs?.length && `(${transactionLogs?.length})`}
+            Transaction Logs {!!data?.length && `(${data?.length})`}
           </h4>
 
-          {!!searchQuery && !!transactionLogs?.length && (
+          {!!searchQuery && !!data?.length && (
             <div className="d-flex justify-content-end gap-3">
               <button
                 className="btn btn-primary"
                 onClick={() => {
-                  setActiveAccordionTabs(
-                    transactionLogs?.map((_, idx) => idx + 1)
-                  );
+                  setActiveAccordionTabs(data?.map((_, idx) => idx + 1));
                 }}>
                 Expand All
               </button>
@@ -86,7 +91,7 @@ const TransactionLogs = () => {
                 <CustomLoading fullscreen={false} />
               ) : (
                 <TransactionLogViewer
-                  logData={transactionLogs}
+                  logData={data}
                   setActiveAccordionTabs={setActiveAccordionTabs}
                   activeAccordionTabs={activeAccordionTabs}
                 />
