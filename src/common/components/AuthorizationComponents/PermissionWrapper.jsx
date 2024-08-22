@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
 
 const PermissionWrapper = ({ children, componentCode = '' }) => {
-  console.log(componentCode);
   if (!componentCode) return children;
 
   const { getAuthorizedMenuByPath } = useUserContext();

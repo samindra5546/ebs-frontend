@@ -32,8 +32,8 @@ const PaymentReceived = () => {
     <>
       <PageTitle activeMenu="Payment Received" motherMenu="Payment" />
 
-      <div className="card">
-        <PermissionWrapper componentCode={AdminComponentCode.View}>
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
           <div className="card-header flex-wrap gap-2 justify-content-between">
             <h4 className="card-title">Payment Received</h4>
           </div>
@@ -46,31 +46,31 @@ const PaymentReceived = () => {
               customerInfoLoading={isLoading}
             />
           </div>
+        </div>
+        <PermissionWrapper componentCode={AdminComponentCode.Add}>
+          {isLoading ? (
+            <CustomLoading fullscreen={false} />
+          ) : (
+            Object.keys(paymentReceivedInfoData).length > 0 &&
+            query.length > 0 &&
+            bookingId.length > 0 &&
+            serviceId.length > 0 &&
+            paymentReceivedInfoData?.totalDueAmount > 0 && (
+              <PaymentReceivedDetails
+                serviceId={serviceId}
+                bookingOrRequestID={bookingId}
+                minPaymentDate={paymentReceivedInfoData?.bookingDate?.slice(
+                  0,
+                  19
+                )}
+                setServiceId={setServiceId}
+                setBookingId={setBookingId}
+                setQuery={setQuery}
+                refetch={paymentReceivedInfoRefetch}
+              />
+            )
+          )}
         </PermissionWrapper>
-      </div>
-      <PermissionWrapper componentCode={AdminComponentCode.Add}>
-        {isLoading ? (
-          <CustomLoading fullscreen={false} />
-        ) : (
-          Object.keys(paymentReceivedInfoData).length > 0 &&
-          query.length > 0 &&
-          bookingId.length > 0 &&
-          serviceId.length > 0 &&
-          paymentReceivedInfoData?.totalDueAmount > 0 && (
-            <PaymentReceivedDetails
-              serviceId={serviceId}
-              bookingOrRequestID={bookingId}
-              minPaymentDate={paymentReceivedInfoData?.bookingDate?.slice(
-                0,
-                19
-              )}
-              setServiceId={setServiceId}
-              setBookingId={setBookingId}
-              setQuery={setQuery}
-              refetch={paymentReceivedInfoRefetch}
-            />
-          )
-        )}
       </PermissionWrapper>
     </>
   );
