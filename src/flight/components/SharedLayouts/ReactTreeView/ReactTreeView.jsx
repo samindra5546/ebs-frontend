@@ -42,7 +42,7 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
         sortedHeight > 100 ? setPageY(clientY) : setPageY(clientY - 102);
         break;
       default:
-        setPageY(clientY);
+        setPageY(clientY - 105);
         break;
     }
 
