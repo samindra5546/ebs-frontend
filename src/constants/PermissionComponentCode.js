@@ -41,6 +41,12 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsManualRefunded = '1025';
   static MarkAsCancelled = '1026';
   static MarkAsRejected = '1027';
+
+  // top airlines
+  static TopAirlineReorder = "0005"
+  // charge management
+  // supplier
+  // dynamic markup
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {}
