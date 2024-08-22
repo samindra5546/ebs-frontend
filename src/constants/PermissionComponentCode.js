@@ -8,6 +8,7 @@ class CommonComponentCode {
 export class AdminComponentCode extends CommonComponentCode {
   static HeroBannerStatusUpdate = '0005';
   static DownloadReport = '0006';
+  static UserResetPassword = '0007'
 }
 export class FlightComponentCode extends CommonComponentCode {
   static ViewInvoiceRegistry = '1001';

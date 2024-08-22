@@ -4,6 +4,8 @@ import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import PasswordInputController from '../../../common/components/FormComponents/PasswordInputController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
@@ -11,6 +13,7 @@ import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleF
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import { useUserContext } from '../../../context/UserProvider';
 import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
@@ -267,27 +270,34 @@ const Users = () => {
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => setUserId(row?.id)}
-            title="User Update"
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={row?.id === userId}>
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            onClick={() => passwordResetHandler(row?.id, row?.userName)}
-            className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Password Reset">
-            <i className="fas fa-key"></i>
-          </button>
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            title="User Delete"
-            onClick={() => {
-              userDeleteHandler(row?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <button
+              onClick={() => setUserId(row?.id)}
+              title="User Update"
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={row?.id === userId}>
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.UserResetPassword}>
+            <button
+              onClick={() => passwordResetHandler(row?.id, row?.userName)}
+              className="btn btn-warning shadow btn-xs sharp me-1"
+              title="Password Reset">
+              <i className="fas fa-key"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              title="User Delete"
+              onClick={() => {
+                userDeleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -303,51 +313,57 @@ const Users = () => {
       <PageTitle activeMenu="User" motherMenu="User Management" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {userId ? 'Update' : 'Create'} User
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={filteredFormInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleUsers)}
-                    isUpdating={!!userId}
-                    isLoading={userLoading || userUpdateLoading}
-                  />
-                </form>
+        <FormPermissionWrapper addComponentCode={AdminComponentCode.Add}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {userId ? 'Update' : 'Create'} User
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={filteredFormInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleUsers)}
+                      isUpdating={!!userId}
+                      isLoading={userLoading || userUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Users List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <SimpleTableBuilder
-                columns={tableColumns}
-                data={allUsers?.data}
-                tableLoading={allUserLoading}
-              />
+        </FormPermissionWrapper>
+        <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Users List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <SimpleTableBuilder
+                  columns={tableColumns}
+                  data={allUsers?.data}
+                  tableLoading={allUserLoading}
+                />
 
-              <TablePagination
-                totalPages={allUsers?.totalPages}
-                totalRecords={allUsers?.totalRecords}
-              />
+                <TablePagination
+                  totalPages={allUsers?.totalPages}
+                  totalRecords={allUsers?.totalRecords}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );
