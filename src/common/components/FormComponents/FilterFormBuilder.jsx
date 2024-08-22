@@ -110,7 +110,7 @@ const FilterFormBuilder = ({
 
           <div className="form-group my-2">
             {submitActionButtons?.map(
-              ({ title, className, name, icon, permissionCode }) => (
+              ({ title, className, name, icon, permissionCode = '0001' }) => (
                 <PermissionWrapper componentCode={permissionCode} key={name}>
                   <button
                     type="submit"
