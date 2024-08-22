@@ -43,7 +43,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
             </td>
             <td></td>
             <td></td>
-            <td className="text-end">
+            <td>
               <strong>{displayAmount(item?.amount)}</strong>
             </td>
           </tr>
@@ -56,7 +56,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
               <strong>{item?.caption}</strong>
             </td>
             <td></td>
-            <td className="text-end">
+            <td>
               <strong>{displayAmount(item?.amount)}</strong>
             </td>
           </tr>
@@ -125,27 +125,29 @@ const CreateCashFlowReport = () => {
           {
             text: level === 1 && caption ? `${caption}` : '',
             bold: level === 1 || level === 2 ? true : false,
-            alignment: '',
-            fillColor: level === 0 ? '#e1e1e3' : '',
-            margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+            alignment: ''
+            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
+            // margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
             text: level === 2 && caption ? `${caption}` : '',
             bold: level === 1 || level === 2 ? true : false,
             alignment: '',
-            fillColor: level === 0 ? '#e1e1e3' : ''
+            border: [true, true, false, true]
+            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
           },
           {
             text: level === 3 && caption ? `${caption}` : '',
             bold: level === 1 || level === 2 ? true : false,
             alignment: '',
-            fillColor: level === 0 ? '#e1e1e3' : ''
+            border: [false, true, true, true]
+            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
           },
           {
             text: displayAmount(amount),
             bold: level === 1 || level === 2 ? true : false,
-            alignment: 'right',
-            fillColor: level === 0 ? '#e1e1e3' : ''
+            alignment: level === 1 || level === 2 ? 'left' : 'right'
+            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
           }
         ];
 
@@ -180,16 +182,9 @@ const CreateCashFlowReport = () => {
       border: [false, false, false, false],
       colSpan: 2
     },
+    {},
     {
-      // text: 'Cr Amount',
-      // bold: true,
-      // alignment: 'center',
-      // color: '#fff',
-      // fillColor: '#9568ff',
-      // border: [false, false, false, false]
-    },
-    {
-      text: 'Amount',
+      text: 'Balance',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -264,7 +259,10 @@ const CreateCashFlowReport = () => {
         },
         layout: {
           hLineColor: 'gray',
-          vLineColor: 'gray'
+          vLineColor: 'gray',
+          fillColor: function (rowIndex, node, columnIndex) {
+            return rowIndex % 2 === 0 ? '#e1e1e3' : null;
+          }
         }
       }
     ],
@@ -379,7 +377,7 @@ const CreateCashFlowReport = () => {
               <th className="p-2 text-white text-wrap" colSpan={2}>
                 Details
               </th>
-              <th className="p-2 text-white">Amount</th>
+              <th className="p-2 text-white">Balance</th>
             </tr>
           </thead>
 
