@@ -1,5 +1,5 @@
 import JoditEditor from 'jodit-react';
-import React from 'react';
+import React, { useMemo } from 'react';
 
 function CustomEditor({ value, onChange }) {
   return <RootRichtextEditor value={value} onChange={onChange} />;
@@ -20,52 +20,53 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'align',
     'font',
     'fontsize',
+    'lineHeight',
     'brush',
     'paragraph',
     'hr',
     'table',
     'link',
-    // 'image',
     'undo',
     'redo',
     'cut',
     'copy',
     'paste',
     'selectall',
-    'preview'
-    // 'source'
+    'preview',
+    'source'
+    // 'print'
   ];
 
-  const handleCleanup = (content) => {
-    const cleanedContent = content.replace(
-      /<p>(\s|&nbsp;)*<br>(\s|&nbsp;)*<\/p>/gi,
-      ''
-    );
+  const editorConfig = useMemo(
+    () => ({
+      minHeight: 250,
+      maxHeight: 400,
+      buttons: editorButtons,
+      buttonsXS: editorButtons,
+      buttonsSM: editorButtons,
+      buttonsMD: editorButtons,
+      toolbarButtonSize: 'middle',
+      toolbarSticky: true,
+      saveModeInStorage: true,
+      showTooltip: true,
+      showTooltipDelay: 100,
+      askBeforePasteHTML: false,
+      askBeforePasteFromWord: true
+    }),
+    []
+  );
 
-    return cleanedContent;
-  };
-
-  const editorConfig = {
-    minHeight: 250,
-    maxHeight: 400,
-    buttons: editorButtons,
-    buttonsXS: editorButtons,
-    buttonsSM: editorButtons,
-    buttonsMD: editorButtons,
-    toolbarButtonSize: 'middle',
-    toolbarSticky: true,
-    saveModeInStorage: true,
-    showTooltip: true,
-    showTooltipDelay: 100
-  };
   return (
     <JoditEditor
       value={value}
-      onBlur={(newValue) => {
-        const cleanedValue = handleCleanup(newValue);
-        onChange(cleanedValue);
-      }}
       config={editorConfig}
+      onBlur={(newContent) => {
+        if (newContent !== '<p><br></p>') {
+          onChange(newContent);
+        } else {
+          onChange('');
+        }
+      }}
     />
   );
 };
