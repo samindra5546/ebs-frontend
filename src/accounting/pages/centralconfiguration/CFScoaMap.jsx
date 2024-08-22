@@ -409,7 +409,7 @@ const CFScoaMap = () => {
 
   const onSubmit = (data) => {
     // console.log(data);
-    console.log(prepareDataToSubmit(data));
+    // console.log(prepareDataToSubmit(data));
 
     const formData = prepareDataToSubmit(data);
 
