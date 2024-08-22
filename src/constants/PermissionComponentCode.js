@@ -52,6 +52,7 @@ export class FlightComponentCode extends CommonComponentCode {
 
 export class GroupFareComponentCode extends CommonComponentCode {
   static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006'
 }
 
 export class MeetAndGreetComponentCode extends CommonComponentCode {}
