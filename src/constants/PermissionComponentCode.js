@@ -5,7 +5,9 @@ class CommonComponentCode {
   static Delete = '0004';
 }
 
-export class AdminComponentCode extends CommonComponentCode {}
+export class AdminComponentCode extends CommonComponentCode {
+  static HeroBannerStatusUpdate = '0005';
+}
 export class FlightComponentCode extends CommonComponentCode {
   static ViewInvoiceRegistry = '1001';
 
