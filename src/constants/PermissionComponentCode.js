@@ -50,7 +50,9 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsRejected = '1027';
 }
 
-export class GroupFareComponentCode extends CommonComponentCode {}
+export class GroupFareComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+}
 
 export class MeetAndGreetComponentCode extends CommonComponentCode {}
 
