@@ -5,7 +5,7 @@ function CustomEditor({ value, onChange }) {
   return <RootRichtextEditor value={value} onChange={onChange} />;
 }
 
-export const RootRichtextEditor = ({ value, onChange }) => {
+export const RootRichtextEditor = ({ value = '', onChange = () => {} }) => {
   const editorButtons = [
     'bold',
     'italic',
@@ -34,7 +34,6 @@ export const RootRichtextEditor = ({ value, onChange }) => {
     'selectall',
     'preview',
     'source'
-    // 'print'
   ];
 
   const editorConfig = useMemo(
