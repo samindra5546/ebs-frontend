@@ -1,6 +1,6 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller, useWatch } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import {
@@ -87,11 +87,6 @@ const InquirySetup = () => {
   } = useHookForm({
     schema: inquiryResponseSchema,
     defaultValues: initialValues
-  });
-
-  const inquiryIdWatch = useWatch({
-    control,
-    name: 'inquiry_list'
   });
 
   // get all Inquiry ID's list
@@ -195,14 +190,12 @@ const InquirySetup = () => {
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
-        .local()
         .format('YYYY-MM-DDTHH:mm:ss.SSS');
       data.nextReminderDate = formattedNextReminderDate;
     }
 
     const formattedResponseDate = moment
       .utc(new Date())
-      .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.responseDate = formattedResponseDate;
     const newObject = {
@@ -213,6 +206,17 @@ const InquirySetup = () => {
       !latestResponseRow
         ? inquiryResponseAdd(newObject)
         : responseUpdate(newObject);
+    }
+  };
+
+  const handleInquiryIdChange = (el) => {
+    setValue('inquiry_list', el);
+    setIsClosed(false);
+    setLatestResponseRow('');
+    if (el == null) {
+      setSelectedInquiryId(null);
+    } else {
+      setSelectedInquiryId(el.value);
     }
   };
 
@@ -258,14 +262,7 @@ const InquirySetup = () => {
                         name="inquiry_list"
                         options={allInquiryIdList ? allInquiryIdList : []}
                         label="Inquiry Id"
-                        onChange={(e) => {
-                          setValue('inquiry_list', e);
-                          setSelectedInquiryId(e.value);
-
-                          // setValue('tourInquiryId', e.value);
-                          setIsClosed(false);
-                          setLatestResponseRow('');
-                        }}
+                        onChange={handleInquiryIdChange}
                         isRequired
                         isLabelCenter
                         onSearch={handleInputChange}
@@ -276,7 +273,7 @@ const InquirySetup = () => {
               </div>
             </div>
           </div>
-          {!inquiryIdWatch ? (
+          {!selectedInquiryId ? (
             <div className="card alert alert-warning" role="alert">
               <p className="m-0">
                 Provide <strong>Inquiry ID</strong> to get response
@@ -629,20 +626,20 @@ const InquirySetup = () => {
                   </div>
                 )}
               </div>
-              <Fragment>
-                <div className="">
-                  <InquiryHistoryListComponent
-                    setLatestResponseRow={setLatestResponseRow}
-                    setValue={setValue}
-                    dataLoading={inquiryHistoryListLoading}
-                    data={inquiryHistoryListById}
-                    setSelectedInquiryHistory={setSelectedInquiryHistory}
-                  />
-                </div>
-              </Fragment>
             </>
           )}
         </form>
+        <Fragment>
+          <div className="">
+            <InquiryHistoryListComponent
+              setLatestResponseRow={setLatestResponseRow}
+              setValue={setValue}
+              dataLoading={inquiryHistoryListLoading}
+              data={inquiryHistoryListById}
+              setSelectedInquiryHistory={setSelectedInquiryHistory}
+            />
+          </div>
+        </Fragment>
       </Fragment>
     </>
   );
