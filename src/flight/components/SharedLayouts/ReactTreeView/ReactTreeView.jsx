@@ -1,6 +1,7 @@
 import Tree from 'rc-tree';
 import React, { useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 
 const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
   const [pageX, setPageX] = useState(0);
@@ -50,15 +51,21 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
               //
             }}>
             {contextActions?.map(
-              ({ title = '', action = () => null, hideCheck = () => null }) => {
+              ({
+                title = '',
+                action = () => null,
+                hideCheck = () => null,
+                permissionCode
+              }) => {
                 return (
-                  <Dropdown.Item
-                    as="li"
-                    key={title}
-                    onClick={() => action(menuNode)}
-                    className={`${hideCheck(menuNode) ? 'd-none' : ''}`}>
-                    {title}
-                  </Dropdown.Item>
+                  <PermissionWrapper componentCode={permissionCode} key={title}>
+                    <Dropdown.Item
+                      as="li"
+                      onClick={() => action(menuNode)}
+                      className={`${hideCheck(menuNode) ? 'd-none' : ''}`}>
+                      {title}
+                    </Dropdown.Item>
+                  </PermissionWrapper>
                 );
               }
             )}
