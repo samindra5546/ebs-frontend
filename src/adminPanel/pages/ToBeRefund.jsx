@@ -221,7 +221,7 @@ const ToBeRefund = () => {
       name: 'excel',
       icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
       className: 'btn btn-success px-3',
-      permissionCode: AdminComponentCode.ToBeRefundReport
+      permissionCode: AdminComponentCode.DownloadReport
     },
     {
       id: 3,
@@ -229,7 +229,7 @@ const ToBeRefund = () => {
       name: 'csv',
       icon: <MdFileDownload style={{ fontSize: '17px', marginTop: -3 }} />,
       className: 'btn btn-success px-3',
-      permissionCode: AdminComponentCode.ToBeRefundReport
+      permissionCode: AdminComponentCode.DownloadReport
     }
   ];
 
