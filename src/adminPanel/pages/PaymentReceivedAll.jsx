@@ -23,7 +23,7 @@ const PaymentReceivedAll = () => {
 
   //.........getting payment Date Option Data.........//
   const { data: { data: paymentDateOptionData = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetPaymentDateSelection'
+    '/api/PaymentReceive/DropdownForPaymentDateSelection'
   ]);
 
   //.........getting payment Received service Data.........//
