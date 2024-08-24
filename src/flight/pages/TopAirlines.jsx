@@ -209,7 +209,8 @@ const TopAirlines = () => {
       <div className="row">
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}
-          updateComponentCode={FlightComponentCode?.Update}>
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={updateTopAirlinesLoading}>
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
