@@ -34,7 +34,7 @@ const RefundDetails = () => {
   ]);
 
   const { data: { data: refundDateSelectionOptions = [] } = {} } = useQuery([
-    '/api/ManualRefund/GetRefundDateSelection'
+    '/api/ManualRefund/DropdownForRefundDateSelection'
   ]);
 
   const refundDetailsQuerySchema = yup.object().shape({
