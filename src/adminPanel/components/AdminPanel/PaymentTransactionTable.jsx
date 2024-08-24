@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
@@ -15,6 +15,8 @@ const PaymentTransactionTable = ({
   size,
   refetch
 }) => {
+  const [transactionIdForRetry, setTransactionIdForRetry] = useState(null);
+
   // Table Columns
   const columns = [
     {
@@ -122,6 +124,7 @@ const PaymentTransactionTable = ({
   // Mutation
   const { mutate: paymentTransactionMutate } = useAdminPanelUpdate({
     endpoint: `/api/Accounting/AccountingTransactionPostingRetry`,
+    idempotencyKey: transactionIdForRetry,
     onSuccess: () => {
       refetch();
       Swal.fire({
@@ -129,15 +132,21 @@ const PaymentTransactionTable = ({
         text: 'This transaction has been posted.',
         icon: 'success'
       });
+    },
+    onSettled: () => {
+      setTransactionIdForRetry(null);
     }
   });
 
   // Handler
   const paymentTransactionHandler = (transactionRequestId) => {
     if (transactionRequestId) {
+      setTransactionIdForRetry(transactionRequestId);
       tansactionConfirmation().then((result) => {
         if (result.isConfirmed) {
           paymentTransactionMutate({ transactionRequestId });
+        } else {
+          setTransactionIdForRetry(null);
         }
       });
     }
