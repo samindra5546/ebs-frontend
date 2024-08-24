@@ -68,15 +68,12 @@ const DefaultSupplierCommission = () => {
     }
   );
 
-  //supplier commission create validation schema
-  let supplierData = suppliers?.map((item = {}) => item?.id);
-
   //.........getting Type data.........//data?.discountType
   const { data: { data: comissionType = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
-  let typeData = comissionType?.map((item = {}) => `${item?.id}`);
+  const filteredComissionType = comissionType.filter((obj) => obj?.id !== 'F');
 
   const supplierSchema = yup
     .object()
@@ -84,12 +81,8 @@ const DefaultSupplierCommission = () => {
       supplierId: yup
         .number()
         .typeError('Please select supplier')
-        .oneOf(supplierData ?? [], 'Choose a supplier')
-        .required(),
-      commissionType: yup
-        .mixed()
-        .oneOf(typeData ?? [], 'Choose a type')
-        .required(),
+        .required('Please select supplier'),
+      commissionType: yup.string().required('Please select commission type'),
       commissionValue: yup
         .string()
         .trim()
@@ -210,7 +203,7 @@ const DefaultSupplierCommission = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: comissionType
+        options: filteredComissionType
       }
     },
     {
