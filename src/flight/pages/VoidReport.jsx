@@ -113,9 +113,7 @@ const VoidReport = () => {
                         whiteSpace: 'nowrap',
                         fontWeight: 'bold'
                       }}>
-                      <td colSpan={2}></td>
-                      <td></td>
-                      <td colSpan={4}></td>
+                      <td colSpan={7}></td>
                       <td colSpan={2}>Booking Date &amp; Date</td>
                       <td colSpan={2}>Issue Date &amp; Date</td>
                       <td></td>
@@ -179,7 +177,7 @@ const VoidReport = () => {
                       )}
                       <tbody>
                         {allData?.data?.data?.map((data, i) => (
-                          <Fragment key={i}>
+                          <Fragment key={i + 1}>
                             <tr
                               onClick={() => handleClick(i)}
                               className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>

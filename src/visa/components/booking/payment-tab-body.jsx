@@ -1,43 +1,16 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
+import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
 import { VisaBookingPaymentClaimTable } from './payment-claim-table';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
-import { CustomInput } from '../../../shared/hook-form-components';
 
 const VisaBookingPaymentTabBody = ({
   paymentData,
-  country,
   isPaymentsLoading,
   claimPayment,
   claimData,
   setClaimData
 }) => {
-  const [defaultState, setDefaultState] = useState({
-    visaBookingId: paymentData?.claimGenerationBookingResponse?.id,
-    inquiryNumber: paymentData?.claimGenerationBookingResponse?.inquiryNumber,
-    country
-  });
-  const visaBookingPaymentSchema = yup.object().shape({
-    inquiryNumber: yup.string().trim().required('Request ID is required'),
-    country: yup.string().required('Country is required')
-  });
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    getValues,
-    reset,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(visaBookingPaymentSchema),
-    defaultValues: defaultState
-  });
-
   const [rowId, setRowID] = useState(false);
 
   return (
@@ -47,28 +20,6 @@ const VisaBookingPaymentTabBody = ({
 
         <div className="card-body">
           <div className="form-validation">
-            <div className="row">
-              <div className="col-lg-6">
-                <CustomInput
-                  control={control}
-                  name="inquiryNumber"
-                  label="Request ID"
-                  placeholder="Request ID"
-                  conditions={{ disabled: true, readOnly: true }}
-                  isRequired
-                />
-              </div>
-              <div className="col-lg-6">
-                <CustomInput
-                  control={control}
-                  name="country"
-                  label="Country Name"
-                  placeholder="Country Name"
-                  conditions={{ disabled: true, readOnly: true }}
-                  isRequired
-                />
-              </div>
-            </div>
             <VisaBookingPaymentClaimTable
               tableData={paymentData?.claimGenerationBookingResponse || []}
               claimData={claimData}
@@ -116,25 +67,19 @@ const VisaBookingPaymentTabBody = ({
           setClaimData={setClaimData}
         />
       )}
-      {rowId ? (
-        <VisaBookingInvoiceModal
-          rowId={rowId}
-          notificationArea="VISA_BOOKING_PAYMENT"
+
+      {!!rowId && (
+        <MailInvoiceContainer
+          claimId={rowId}
           bookingId={paymentData?.claimGenerationBookingResponse?.id}
-          setShow={setRowID}
+          notificationArea="VISA_BOOKING_PAYMENT"
+          module="visa"
           show={rowId}
+          setShow={setRowID}
         />
-      ) : null}
-      {/* {false ? (
-                <BookingInvoiceModal
-                  bookingId={0}
-                  setShow={() => {}}
-                  show={false}
-                />
-              ) : null} */}
+      )}
     </Fragment>
   );
 };
 
 export default VisaBookingPaymentTabBody;
-

@@ -4,7 +4,6 @@ import React, { useMemo } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
@@ -79,41 +78,32 @@ const MenuActionModal = ({
     }
   });
 
+  const handleMutationSuccess = () => {
+    queryClient.refetchQueries([
+      `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
+    ]);
+    handleClose();
+  };
+
   // add menu mutation
   const { mutate: addMenuMutation, isLoading: addMenuLoading } =
     useSecurityCreate({
       endpoint: '/api/Menu/Add',
-      onSuccess: () => {
-        queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
-        ]);
-        handleClose();
-      }
+      onSuccess: handleMutationSuccess
     });
 
   // update menu mutation
   const { mutate: updateMenuMutation, isLoading: updateMenuLoading } =
     useSecurityUpdate({
       endpoint: '/api/Menu/Update',
-      onSuccess: () => {
-        queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
-        ]);
-        handleClose();
-      }
+      onSuccess: handleMutationSuccess
     });
 
   // menu delete mutation
   const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
     useSecurityDelete({
       endpoint: '/api/Menu/Delete',
-      onSuccess: ({ data }) => {
-        notifySuccess(data?.message);
-        queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
-        ]);
-        handleClose();
-      }
+      onSuccess: handleMutationSuccess
     });
 
   const handleFormSubmit = (data) => {
