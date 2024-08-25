@@ -38,12 +38,12 @@ const CurrencySetup = () => {
   //table heading
   const headings = [
     { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
-    { label: ' Currency Name', className: 'w-25', key: 'currencyName' },
-    { label: '  Symbol', className: 'w-25', key: 'currencySymbol' },
-    { label: ' Unit', className: 'w-25', key: 'currencyUnitName' },
-    { label: ' SubUnit', className: 'w-25', key: 'currencySubUnitName' },
+    { label: 'Currency Name', className: 'w-25', key: 'currencyName' },
+    { label: 'Symbol', className: 'w-25', key: 'currencySymbol' },
+    { label: 'Unit', className: 'w-25', key: 'currencyUnitName' },
+    { label: 'SubUnit', className: 'w-25', key: 'currencySubUnitName' },
     {
-      label: 'Base CUR',
+      label: 'Base Currency',
       className: 'text-center ',
       key: 'baseCurrYn',
       render: (value) => {
@@ -112,7 +112,7 @@ const CurrencySetup = () => {
 
   // edit currency
   const handleEdit = (item) => {
-    setSearchLayout(false)
+    setSearchLayout(false);
 
     if (item?.baseCurrYn === true) {
       setAddBtn(false);
@@ -130,7 +130,7 @@ const CurrencySetup = () => {
     CurrencydeleteapiEndpoint,
     onSuccess
   );
-  
+
   // delete currency
   const handleDelete = (item) => {
     if (item?.baseCurrYn === true) {
@@ -179,8 +179,8 @@ const CurrencySetup = () => {
       placeholder: 'Enter Currency name'
     },
     {
-      label: 'Base CUR',
-      name: 'BaseCUR',
+      label: 'Base Currency',
+      name: 'baseCurrency',
       type: 'dropdown',
       placeholder: 'All',
       required: true,

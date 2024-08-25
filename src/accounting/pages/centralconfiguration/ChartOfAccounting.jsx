@@ -20,10 +20,10 @@ function ChartOfAccounting() {
 
   const {
     data,
-    isLoading: ChartDataLoading,
-    isError,
-    error,
-    refetch
+    isLoading: ChartDataLoading
+    // isError,
+    // error,
+    // refetch
   } = useGET(API.GetChartOfAccountTree);
 
   const handleExport = () => {
@@ -138,6 +138,7 @@ function ChartOfAccounting() {
                   columns={columns}
                   data={tableData}
                   showColumnFilters={searchlayout}
+                  isLoading={ChartDataLoading}
                 />
               </Suspense>
             </div>
@@ -149,3 +150,4 @@ function ChartOfAccounting() {
 }
 
 export default ChartOfAccounting;
+
