@@ -54,7 +54,7 @@ export class GroupFareComponentCode extends CommonComponentCode {
   static SendInquiryEmail = '0005';
   static InquiryDeclined = '0006';
   static SearchInquiryInfo = '0007';
-  static EmailSend = '0008';
+  static InquiryResponseEmailSend = '0008';
   static InquiryInfoUpdate = '0009';
   static BookingCancel = '0010';
   static SearchBookingInfo = '0011';
@@ -67,7 +67,7 @@ export class MeetAndGreetComponentCode extends CommonComponentCode {
   static SendInquiryEmail = '0005';
   static InquiryDeclined = '0006';
   static SearchInquiryInfo = '0007';
-  static EmailSend = '0008';
+  static InquiryResponseEmailSend = '0008';
   static InquiryInfoUpdate = '0009';
   static BookingCancel = '0010';
   static SearchBookingInfo = '0011';

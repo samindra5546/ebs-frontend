@@ -437,7 +437,8 @@ const GroupFareInquiryRequestResponse = () => {
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentCode={GroupFareComponentCode.EmailSend}>
+            <PermissionWrapper
+              componentCode={GroupFareComponentCode.InquiryResponseEmailSend}>
               <button
                 className="btn btn-warning shadow btn-xs sharp"
                 title="Send Email"
