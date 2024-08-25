@@ -8,6 +8,7 @@ import {
 import React, { memo, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
@@ -70,9 +71,10 @@ function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
 function CustomTreeTable({
   columns,
   data,
-  enableGlobalFilter = true,
+  // enableGlobalFilter = true,
   showColumnFilters = false,
-  isTree = true
+  isTree = true,
+  isLoading
 }) {
   // use states
   const [globalFilter, setGlobalFilter] = useState('');
@@ -337,40 +339,44 @@ function CustomTreeTable({
           ))}
         </thead>
 
-        <tbody>
-          {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
-            table.getRowModel().rows.map((row) => {
-              return (
-                <tr key={row.id}>
-                  {row.getVisibleCells().map((cell) => {
-                    return (
-                      <td key={cell.id}>
-                        <span
-                          className="d-inline-block"
-                          style={fnSelectedRowStyle({
-                            cellValue: cell.getValue(cell.column.id)
-                          })}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })
-          ) : (
-            <tr className="text-center">
-              <td
-                colSpan={columns?.length ?? '6'}
-                className="text-center text-danger">
-                Sorry! No Data Found.
-              </td>
-            </tr>
-          )}
-        </tbody>
+        {isLoading ? (
+          <TableLoaderSkeleton rowCount={10} />
+        ) : (
+          <tbody>
+            {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
+              table.getRowModel().rows.map((row) => {
+                return (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map((cell) => {
+                      return (
+                        <td key={cell.id}>
+                          <span
+                            className="d-inline-block"
+                            style={fnSelectedRowStyle({
+                              cellValue: cell.getValue(cell.column.id)
+                            })}>
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })
+            ) : (
+              <tr className="text-center">
+                <td
+                  colSpan={columns?.length ?? '6'}
+                  className="text-center text-danger">
+                  Sorry! No Data Found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        )}
       </Table>
       {/* <div className="h-2" />
       <div className="flex items-center gap-2">
