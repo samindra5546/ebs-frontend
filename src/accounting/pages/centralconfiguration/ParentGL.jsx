@@ -126,7 +126,7 @@ function ParentGL() {
     ],
     []
   );
-  
+
   const tableData = useMemo(() => data?.data, [data?.data]);
 
   const onSuccess = (message) => {
@@ -224,6 +224,7 @@ function ParentGL() {
                 columns={columns}
                 data={tableData}
                 showColumnFilters={searchlayout}
+                isLoading={ParentLoading}
               />
             </div>
           </div>

@@ -246,6 +246,7 @@ function SubsidiaryGL() {
                 data={tableData}
                 showColumnFilters={searchlayout}
                 isTree={false}
+                isLoading={subLoading}
               />
             </div>
           </div>
