@@ -127,7 +127,7 @@ const AirTicketingReport = () => {
                       <td colSpan={2}>All Arrivals</td>
                       <td colSpan={4}></td>
                       <td colSpan={2}>Supplier Commission</td>
-                      <td colSpan={2}>Dynamic Markup</td>
+                      <td colSpan={2}>Markup</td>
                       <td colSpan={5}></td>
                     </tr>
                     <tr>
