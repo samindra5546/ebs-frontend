@@ -58,6 +58,10 @@ export class GroupFareComponentCode extends CommonComponentCode {
   static GFInquiryInfoUpdate = '0009';
   static GFResponseUpdate = '0010';
   static GFBookingCancel = '0011';
+  static GFSearchBookingInfo = '0012';
+  static GFUpdateBookingInfo = '0013';
+  static GFPaymentClaimAdd = '0014';
+  static GFPaymentClaimAddEmail = '0015';
 }
 
 export class MeetAndGreetComponentCode extends CommonComponentCode {}
