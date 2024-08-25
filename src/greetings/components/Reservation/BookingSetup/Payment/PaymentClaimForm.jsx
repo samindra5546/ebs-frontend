@@ -5,6 +5,8 @@ import TextInputController from '../../../../../common/components/FormComponents
 import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useGreetingsCreate from '../../../../hooks/useGreetingsCreate';
+import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { MeetAndGreetComponentCode } from '../../../../../constants/PermissionComponentCode';
 
 const BOOKING_CANCELED_STATUS = 3;
 
@@ -60,7 +62,7 @@ const PaymentClaimForm = ({
         {bookingInfoLoading ? (
           <CustomLoading fullscreen={false} />
         ) : (
-          <>
+          <div>
             <form onSubmit={handleSubmit(onFormSubmit)}>
               <Table
                 responsive
@@ -87,39 +89,47 @@ const PaymentClaimForm = ({
                     <td>{bookingInfo?.totalPaidAmount}</td>
                     <td>{bookingInfo?.totalDueAmount}</td>
                     <td>
-                      <TextInputController
-                        control={control}
-                        name="claimAmount"
-                        type="number"
-                      />
+                      <PermissionWrapper
+                        componentCode={
+                          MeetAndGreetComponentCode.PaymentClaimAdd
+                        }>
+                        <TextInputController
+                          control={control}
+                          name="claimAmount"
+                          type="number"
+                        />
+                      </PermissionWrapper>
                     </td>
                   </tr>
                 </tbody>
               </Table>
-              <div className="d-flex justify-content-end">
-                <div className="d-flex gap-3">
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    disabled={
-                      claimCreateMutationLoading ||
-                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
-                    }>
-                    Save
-                  </button>
-                  <button
-                    className="btn btn-danger"
-                    type="button"
-                    disabled={
-                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
-                    }
-                    onClick={() => reset()}>
-                    Reset
-                  </button>
+              <PermissionWrapper
+                componentCode={MeetAndGreetComponentCode.PaymentClaimAdd}>
+                <div className="d-flex justify-content-end">
+                  <div className="d-flex gap-3">
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      disabled={
+                        claimCreateMutationLoading ||
+                        bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                      }>
+                      Save
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      type="button"
+                      disabled={
+                        bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                      }
+                      onClick={() => reset()}>
+                      Reset
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </PermissionWrapper>
             </form>
-          </>
+          </div>
         )}
       </div>
     </div>
