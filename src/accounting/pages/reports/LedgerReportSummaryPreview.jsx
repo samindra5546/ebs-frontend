@@ -452,8 +452,17 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   };
 
   const getFirstAndLastDayOfMonth = (year, month) => {
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
+    let firstDay = new Date(year, month, 1);
+    let lastDay = new Date(year, month + 1, 0);
+
+    const fromDate = queryParams?.fromDate
+      ? new Date(queryParams.fromDate)
+      : null;
+    const toDate = queryParams?.toDate ? new Date(queryParams.toDate) : null;
+
+    if (fromDate && firstDay < fromDate) firstDay = fromDate;
+    if (toDate && lastDay > toDate) lastDay = toDate;
+
     return { firstDay, lastDay };
   };
 

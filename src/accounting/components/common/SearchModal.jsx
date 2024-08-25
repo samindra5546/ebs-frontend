@@ -104,7 +104,7 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   showHeadOffice,
-  category,
+  // category,
   status,
   hasScrollAnimation = true
 }) => {
@@ -122,11 +122,11 @@ const SearchModal = ({
     setValue
   } = useForm({});
 
-  useEffect(() => {
-    if (category) {
-      setValue('categoryId', category ? category : null);
-    }
-  }, [category]);
+  // useEffect(() => {
+  //   if (category) {
+  //     setValue('categoryId', category ? category : null);
+  //   }
+  // }, [category]);
 
   const {
     data: searchData,
@@ -146,9 +146,11 @@ const SearchModal = ({
   );
 
   const _handleSubmit = (formData) => {
-    const { accountType, accountName, categoryId, accountNo } = formData;
+    // const { accountType, accountName, categoryId, accountNo } = formData;
+    const { accountType, accountName, accountNo } = formData;
 
-    if (accountType || accountName || categoryId || accountNo) {
+    // if (accountType || accountName || categoryId || accountNo) {
+    if (accountType || accountName || accountNo) {
       setSearch(true);
       setSearchPage(1);
       setPage(1);
@@ -158,10 +160,13 @@ const SearchModal = ({
       setPage(1);
     }
 
+    // const queryParams =
+    //   `&accountType=${formData?.accountType || ''}&categoryId=${
+    //     formData.categoryId || ''
+    //   }
+
     const queryParams =
-      `&accountType=${formData?.accountType || ''}&categoryId=${
-        formData.categoryId || ''
-      }
+      `&accountType=${formData?.accountType || ''}
     &accountNo=${formData?.accountNo || ''}
     &accountName=${formData?.accountName?.trim() || ''}
     ` + `&isActive=${status ? status : formData.status}`;
@@ -244,7 +249,7 @@ const SearchModal = ({
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
                         dataLabel={'name'}
                         dataValue={'id'}
-                        disabled={category ? true : false}
+                        // disabled={category ? true : false}
                       />
                     </div>
                   </div>
@@ -296,7 +301,7 @@ const SearchModal = ({
                   </div>
 
                   {/* account category field */}
-                  {criteria === 'c' && (
+                  {/* {criteria === 'c' && (
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-4 col-form-label"
@@ -314,7 +319,7 @@ const SearchModal = ({
                         />
                       </div>
                     </div>
-                  )}
+                  )} */}
 
                   {/* account status field */}
                   <div className="form-group mb-3 row">
