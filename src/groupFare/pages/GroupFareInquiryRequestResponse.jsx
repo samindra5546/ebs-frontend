@@ -14,7 +14,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
-import { AdminComponentCode } from '../../constants/PermissionComponentCode';
+import { GroupFareComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
@@ -419,7 +419,7 @@ const GroupFareInquiryRequestResponse = () => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
-              componentCode={AdminComponentCode.GFInquiryInfoUpdate}>
+              componentCode={GroupFareComponentCode.GFInquiryInfoUpdate}>
               <button
                 className="btn btn-info shadow btn-xs sharp me-1"
                 title="Edit"
@@ -437,7 +437,8 @@ const GroupFareInquiryRequestResponse = () => {
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentCode={AdminComponentCode.GFEmailSend}>
+            <PermissionWrapper
+              componentCode={GroupFareComponentCode.GFEmailSend}>
               <button
                 className="btn btn-warning shadow btn-xs sharp"
                 title="Send Email"
@@ -491,7 +492,8 @@ const GroupFareInquiryRequestResponse = () => {
         activeMenu="Inquiry List"
         motherMenu="Inquiry & Bookings"
       />
-      <PermissionWrapper componentCode={AdminComponentCode.GFSearchInquiryInfo}>
+      <PermissionWrapper
+        componentCode={GroupFareComponentCode.GFSearchInquiryInfo}>
         <InquiryRequestSearch
           bookingCodeQuery={inquiryRequestDetails?.requestCode}
           bookingDate={inquiryRequestDetails?.requestDate}
@@ -540,7 +542,7 @@ const GroupFareInquiryRequestResponse = () => {
                         />
                         <PermissionWrapper
                           componentCode={
-                            AdminComponentCode.GFInquiryInfoUpdate
+                            GroupFareComponentCode.GFInquiryInfoUpdate
                           }>
                           <SimpleFormActions
                             isSingleColumn
