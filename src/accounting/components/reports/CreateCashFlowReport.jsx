@@ -43,7 +43,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
             </td>
             <td></td>
             <td></td>
-            <td>
+            <td className="px-3">
               <strong>{displayAmount(item?.balance)}</strong>
             </td>
           </tr>
@@ -56,7 +56,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
               <strong>{item?.caption}</strong>
             </td>
             <td></td>
-            <td>
+            <td className="px-3">
               <strong>{displayAmount(item?.balance)}</strong>
             </td>
           </tr>
@@ -70,7 +70,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
               <span>{item?.caption}</span>
             </td>
 
-            <td className="text-end">{displayAmount(item?.balance)}</td>
+            <td className="text-end px-3">{displayAmount(item?.balance)}</td>
           </tr>
         )}
 
@@ -90,8 +90,6 @@ const CreateCashFlowReport = () => {
   const [queryParams, setQueryParams] = useState({});
   const { data } = useGET(API.GetCashFlowReport, queryParams);
 
-  const reportData = data?.data;
-
   const {
     // register,
     handleSubmit,
@@ -99,16 +97,24 @@ const CreateCashFlowReport = () => {
     // setFocus,
     reset,
     // clearErrors,
-    control,
-    formState: { errors }
+    control
+    // formState: { errors }
   } = useForm({
+    resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
       branchId: 2
     }
   });
 
   const _handleSubmit = (data) => {
-    console.log(formatDate(data?.toDate));
+    const formData = {
+      ...data,
+      toDate: formatDate(data?.toDate)
+    };
+
+    setQueryParams(formData);
+
+    console.log(formData);
   };
 
   const pdfTableDataRows = (items = []) => {
@@ -280,10 +286,6 @@ const CreateCashFlowReport = () => {
       .download(`${fileName + Date.now()}.pdf`);
   };
 
-  useEffect(() => {
-    console.log(reportData);
-  }, [reportData]);
-
   return (
     <div className="card-body">
       <div className="form-validation ">
@@ -303,11 +305,6 @@ const CreateCashFlowReport = () => {
                     name={'toDate'}
                     dateOnly
                     canEdit
-                    // min={
-                    //   field.name === 'toDate'
-                    //     ? new Date(fromDate)
-                    //     : ''
-                    // }
                   />
                 </div>
               </div>
@@ -379,9 +376,7 @@ const CreateCashFlowReport = () => {
               <th className="p-2 text-white text-wrap" colSpan={2}>
                 Details
               </th>
-              <th className="p-2 text-white" style={{ minWidth: '8rem' }}>
-                Balance
-              </th>
+              <th className="p-2 text-white w-25">Balance</th>
             </tr>
           </thead>
 
@@ -397,120 +392,4 @@ const CreateCashFlowReport = () => {
 };
 
 export default CreateCashFlowReport;
-
-const sampleReportData = [
-  {
-    id: 1,
-    caption: 'Cash Flows from Operating Activities',
-    level: 1,
-    parentId: null,
-    order: 1,
-    isActive: true,
-    amount: 1000,
-    cashFlowCaptions: [
-      {
-        id: 7,
-        caption: 'Net Income',
-        level: 2,
-        parentId: 1,
-        order: 1,
-        isActive: true,
-        amount: 100,
-        cashFlowCaptions: []
-      },
-      {
-        id: 8,
-        caption: 'Adjustments for Non-Cash Items',
-        level: 2,
-        parentId: 1,
-        order: 2,
-        isActive: true,
-        amount: 600,
-        cashFlowCaptions: [
-          {
-            id: 14,
-            caption: 'Depreciation Expense',
-            level: 3,
-            parentId: 8,
-            order: 1,
-            isActive: true,
-            amount: 100,
-            cashFlowCaptions: []
-          },
-          {
-            id: 15,
-            caption: 'Amortization Expense',
-            level: 3,
-            parentId: 8,
-            order: 2,
-            isActive: true,
-            amount: 200,
-            cashFlowCaptions: []
-          },
-          {
-            id: 16,
-            caption: '(Gain)/Loss on Sale of Assets',
-            level: 3,
-            parentId: 8,
-            order: 3,
-            isActive: true,
-            amount: 300,
-            cashFlowCaptions: []
-          }
-        ]
-      },
-      {
-        id: 9,
-        caption: 'Changes in Working Capital',
-        level: 2,
-        parentId: 1,
-        order: 3,
-        isActive: true,
-        amount: 100,
-        cashFlowCaptions: []
-      },
-      {
-        id: 10,
-        caption: 'Other Adjustments',
-        level: 2,
-        parentId: 1,
-        order: 4,
-        isActive: true,
-        amount: 100,
-        cashFlowCaptions: []
-      },
-      {
-        id: 11,
-        caption: 'Net Cash Provided by Operating Activities',
-        level: 2,
-        parentId: 1,
-        order: 5,
-        isActive: true,
-        amount: 100,
-        cashFlowCaptions: []
-      }
-    ]
-  },
-  {
-    id: 2,
-    caption: 'Cash Flows from Investing Activities',
-    level: 1,
-    parentId: null,
-    order: 2,
-    isActive: true,
-    amount: 4000,
-    cashFlowCaptions: [
-      {
-        id: 12,
-        caption: 'Net Cash Used in Investing Activities',
-        level: 2,
-        parentId: 2,
-        order: 1,
-        isActive: true,
-        amount: 4000,
-        cashFlowCaptions: []
-      }
-    ]
-  }
-];
 
