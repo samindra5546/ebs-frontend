@@ -12,6 +12,10 @@ export class AdminComponentCode extends CommonComponentCode {
   static B2CUserResetPassword = '0008';
   static B2CUserUpdateStatus = '0009';
   static B2CUserHistory = '0010';
+  static GFSearchInquiryInfo = '0011';
+  static GFEmailSend = '0012';
+  static GFInquiryInfoUpdate = '0013';
+  static GFResponseUpdate = '0014';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static ViewInvoiceRegistry = '1001';
