@@ -75,7 +75,11 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
         selectedKeys={[menuNode?.key]}
       />
 
-      <Modal show={show} onHide={handleClose} animation={false}>
+      <Modal
+        show={show}
+        onHide={handleClose}
+        animation={false}
+        backdropClassName="opacity-10">
         {!!contextActions?.length && (
           <Dropdown
             show={!!menuNode?.key}

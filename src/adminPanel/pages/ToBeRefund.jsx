@@ -38,7 +38,7 @@ const ToBeRefund = () => {
   ]);
 
   const { data: { data: paymentDateSelectionOptions = [] } = {} } = useQuery([
-    '/api/PaymentReceive/DropdownForPaymentDateSelection'
+    '/api/ManualRefund/DropdownForPaymentDateSelection'
   ]);
 
   //download exel/CSV file handler
