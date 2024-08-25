@@ -33,6 +33,7 @@ import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
+  
   const {
     data,
     isLoading: lastLoading,
@@ -73,6 +74,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const handleCloseModal = () => {
     setShowModal(false);
   };
+
   useEffect(() => {
     setValue('accNo', data?.data);
   }, [data]);
@@ -282,9 +284,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                   accParent: '',
                   accParentId: '',
                   accTypeId: '',
-                  accCurrCode: '',
-                  cfsparentId: '',
-                  accountCategoryId: ''
+                  accCurrCode: ''
+                  // cfsparentId: '',
+                  // accountCategoryId: ''
                 })
               }>
               {CLEAR}
@@ -337,16 +339,16 @@ const fields = [
     disabled: true,
     required: true
   },
-  {
-    label: 'Account Category',
-    name: 'accountCategoryId',
-    type: 'dropdown',
-    placeholder: 'Account Category',
-    required: false,
-    asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: 'name',
-    dataValue: 'id'
-  },
+  // {
+  //   label: 'Account Category',
+  //   name: 'accountCategoryId',
+  //   type: 'dropdown',
+  //   placeholder: 'Account Category',
+  //   required: false,
+  //   asyncOptionsUrl: API.DropdownForAccount,
+  //   dataLabel: 'name',
+  //   dataValue: 'id'
+  // },
   {
     label: 'Subsidiary Ledger',
     name: 'accName',
@@ -355,16 +357,16 @@ const fields = [
     required: true
   },
 
-  {
-    label: 'Cash Flow Caption',
-    name: 'cfsparentId',
-    type: 'dropdown',
-    placeholder: 'Select Cash Flow',
-    required: true,
-    asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
-    dataLabel: 'name',
-    dataValue: 'id'
-  },
+  // {
+  //   label: 'Cash Flow Caption',
+  //   name: 'cfsparentId',
+  //   type: 'dropdown',
+  //   placeholder: 'Select Cash Flow',
+  //   required: true,
+  //   asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
+  //   dataLabel: 'name',
+  //   dataValue: 'id'
+  // },
   {
     label: 'Branch Consolidation',
     name: 'branchConsolidation',
