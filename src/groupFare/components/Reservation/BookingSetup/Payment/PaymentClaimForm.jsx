@@ -90,9 +90,7 @@ const PaymentClaimForm = ({
                     <td>{bookingInfo?.totalDueAmount}</td>
                     <td>
                       <PermissionWrapper
-                        componentCode={
-                          GroupFareComponentCode.GFPaymentClaimAdd
-                        }>
+                        componentCode={GroupFareComponentCode.PaymentClaimAdd}>
                         <TextInputController
                           control={control}
                           name="claimAmount"
@@ -104,7 +102,7 @@ const PaymentClaimForm = ({
                 </tbody>
               </Table>
               <PermissionWrapper
-                componentCode={GroupFareComponentCode.GFPaymentClaimAdd}>
+                componentCode={GroupFareComponentCode.PaymentClaimAdd}>
                 <div className="d-flex justify-content-end">
                   <div className="d-flex gap-3">
                     <button

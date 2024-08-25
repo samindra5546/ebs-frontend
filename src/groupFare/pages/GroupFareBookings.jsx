@@ -210,7 +210,7 @@ const GroupFareBookings = () => {
               <i className="fas fa-edit"></i>
             </button>
             <PermissionWrapper
-              componentCode={GroupFareComponentCode.GFBookingCancel}>
+              componentCode={GroupFareComponentCode.BookingCancel}>
               <button
                 className="btn btn-danger shadow btn-xs sharp"
                 title="Cancel"

@@ -53,18 +53,28 @@ export class FlightComponentCode extends CommonComponentCode {
 export class GroupFareComponentCode extends CommonComponentCode {
   static SendInquiryEmail = '0005';
   static InquiryDeclined = '0006';
-  static GFSearchInquiryInfo = '0007';
-  static GFEmailSend = '0008';
-  static GFInquiryInfoUpdate = '0009';
-  static GFResponseUpdate = '0010';
-  static GFBookingCancel = '0011';
-  static GFSearchBookingInfo = '0012';
-  static GFUpdateBookingInfo = '0013';
-  static GFPaymentClaimAdd = '0014';
-  static GFPaymentClaimAddEmail = '0015';
+  static SearchInquiryInfo = '0007';
+  static EmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
 }
 
-export class MeetAndGreetComponentCode extends CommonComponentCode {}
+export class MeetAndGreetComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static EmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
 
 export class CrmComponentCode extends CommonComponentCode {}
 

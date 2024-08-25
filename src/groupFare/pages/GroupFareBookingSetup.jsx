@@ -46,7 +46,7 @@ const GroupFareBookingSetup = () => {
         motherMenu={'Inquiry & Bookings'}
       />
       <PermissionWrapper
-        componentCode={GroupFareComponentCode.GFSearchBookingInfo}>
+        componentCode={GroupFareComponentCode.SearchBookingInfo}>
         <BookingRequestSearch
           bookingCodeQuery={bookingInfo?.requestCode}
           bookingDate={bookingInfo?.requestDate}

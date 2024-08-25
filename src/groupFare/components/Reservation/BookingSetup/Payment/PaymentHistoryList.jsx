@@ -59,7 +59,7 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
           index === 0 && (
             <div className="d-flex gap-1 justify-content-center">
               <PermissionWrapper
-                componentCode={GroupFareComponentCode.GFPaymentClaimAddEmail}>
+                componentCode={GroupFareComponentCode.PaymentClaimAddEmail}>
                 <button
                   className="btn btn-warning shadow btn-xs sharp"
                   title="Send Email"

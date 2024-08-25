@@ -419,7 +419,7 @@ const GroupFareInquiryRequestResponse = () => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
-              componentCode={GroupFareComponentCode.GFInquiryInfoUpdate}>
+              componentCode={GroupFareComponentCode.InquiryInfoUpdate}>
               <button
                 className="btn btn-info shadow btn-xs sharp me-1"
                 title="Edit"
@@ -437,8 +437,7 @@ const GroupFareInquiryRequestResponse = () => {
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper
-              componentCode={GroupFareComponentCode.GFEmailSend}>
+            <PermissionWrapper componentCode={GroupFareComponentCode.EmailSend}>
               <button
                 className="btn btn-warning shadow btn-xs sharp"
                 title="Send Email"
@@ -493,7 +492,7 @@ const GroupFareInquiryRequestResponse = () => {
         motherMenu="Inquiry & Bookings"
       />
       <PermissionWrapper
-        componentCode={GroupFareComponentCode.GFSearchInquiryInfo}>
+        componentCode={GroupFareComponentCode.SearchInquiryInfo}>
         <InquiryRequestSearch
           bookingCodeQuery={inquiryRequestDetails?.requestCode}
           bookingDate={inquiryRequestDetails?.requestDate}
@@ -542,7 +541,7 @@ const GroupFareInquiryRequestResponse = () => {
                         />
                         <PermissionWrapper
                           componentCode={
-                            GroupFareComponentCode.GFInquiryInfoUpdate
+                            GroupFareComponentCode.InquiryInfoUpdate
                           }>
                           <SimpleFormActions
                             isSingleColumn
