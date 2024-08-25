@@ -9,12 +9,6 @@ import CommonModal from '../../components/common/CommonModal';
 import CustomTreeTable from '../../components/common/CustomTreeTable';
 import TreeTableActions from '../../components/common/TreeTableActions';
 
-//notification
-
-//axios instance
-
-//delete
-
 //API endpoint
 import { API } from '../../api/endpoints';
 
@@ -33,7 +27,7 @@ const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
 
 function SubsidiaryGL() {
-  // All Use State .......
+  const [includeHeadOffice, setIncludeHeadOffice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState(false);
@@ -41,6 +35,10 @@ function SubsidiaryGL() {
   const [size, setSize] = useState(10);
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
+
+  const handleHeadOffice = () => {
+    setIncludeHeadOffice((prev) => !prev);
+  };
 
   // Get All Parent GL data
   const { data, isLoading: subLoading, isError, error, refetch } =
@@ -52,75 +50,93 @@ function SubsidiaryGL() {
     return searchValueInColumn(row?.original, _columnId, filterValue);
   }, []);
 
-  const columns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      {
-        header: 'GL Name',
-        accessorKey: 'accName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'GL Code',
-        accessorKey: 'accountNo',
-        filterFn: filterByColumn
-      },
-      {
-        header: 'GL Type',
-        accessorKey: 'accTypeName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Currency',
-        accessorKey: 'currencyCode',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Branch',
-        accessorKey: 'branchName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Parent GL Code',
-        accessorKey: 'accParent',
-        filterFn: filterByColumn
-      },
-      {
-        accessorKey: 'accStatus',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        header: 'Status',
-        cell: (info) => {
-          let value = info.getValue();
-          if (value) {
-            return '🟢 Active';
-          } else {
-            return '🔴 In Active';
-          }
+  const commonColumns = [
+    {
+      header: '',
+      accessorKey: 'accNameNav'
+    },
+    {
+      header: 'GL Name',
+      accessorKey: 'accName',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+    {
+      header: 'GL Code',
+      accessorKey: 'accountNo',
+      filterFn: filterByColumn
+    },
+    {
+      header: 'GL Type',
+      accessorKey: 'accTypeName',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+    {
+      header: 'Currency',
+      accessorKey: 'currencyCode',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+
+    {
+      header: 'Parent GL Code',
+      accessorKey: 'accParent',
+      filterFn: filterByColumn
+    },
+    {
+      accessorKey: 'accStatus',
+      enableColumnFilter: true,
+      filterFn: filterByColumn,
+      header: 'Status',
+      cell: (info) => {
+        let value = info.getValue();
+        if (value) {
+          return '🟢 Active';
+        } else {
+          return '🔴 In Active';
         }
-      },
-      {
-        header: 'Action',
-        cell: ({ row }) => (
-          <TreeTableActions
-            // showAction={row?.original?.isParent === 'C'}
-            disabled={!row?.original?.accParent}
-            actionIcons={actionIcons}
-            data={row?.original}
-          />
-        )
       }
-    ],
-    []
-  );
-  const tableData = useMemo(() => data?.data, [data?.data]);
+    },
+    {
+      header: 'Action',
+      cell: ({ row }) => (
+        <TreeTableActions
+          // showAction={row?.original?.isParent === 'C'}
+          disabled={!row?.original?.accParent}
+          actionIcons={actionIcons}
+          data={row?.original}
+        />
+      )
+    }
+  ];
+
+  const headOfficeColumn = {
+    header: 'Branch',
+    accessorKey: 'branchName',
+    enableColumnFilter: true,
+    filterFn: filterByColumn
+  };
+
+  const columns = useMemo(() => {
+    let columnsToReturn = [...commonColumns];
+    if (includeHeadOffice) {
+      columnsToReturn.splice(5, 0, headOfficeColumn);
+    }
+    return columnsToReturn;
+  }, [includeHeadOffice]);
+
+  const apiListData = data?.data ?? [];
+  const tableData = useMemo(() => {
+    let dataToReturn = [...apiListData];
+    if (!includeHeadOffice) {
+      dataToReturn = dataToReturn.filter(
+        (item) => item?.branchCode.toString() !== '000'
+      );
+    }
+    return dataToReturn;
+  }, [includeHeadOffice]);
+
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
@@ -160,10 +176,12 @@ function SubsidiaryGL() {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setEditData(null);
   };
+
   const handleCloseModal = () => {
     setEditData();
     setShowModal(false);
@@ -241,6 +259,25 @@ function SubsidiaryGL() {
             )}
 
             <div className="card-body">
+              <div
+                className="d-flex pe-3 align-items-center justify-content-end"
+                // style={{ border: '1px solid red' }}
+              >
+                <input
+                  type="checkbox"
+                  className="form-check-input"
+                  id="val-includeHeadOffice"
+                  name="val-includeHeadOffice"
+                  checked={includeHeadOffice}
+                  onChange={handleHeadOffice}
+                />
+                <label
+                  className="col-form-label ps-3"
+                  htmlFor="val-includeHeadOffice">
+                  Include Head Office
+                </label>
+              </div>
+
               <CustomTreeTable
                 columns={columns}
                 data={tableData}
