@@ -35,10 +35,10 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       allowAutoTransaction: editData?.allowAutoTransaction,
       accLevel: editData?.accLevel,
       accParentName: editData?.accParentName,
-      cfsparentId: editData?.cfsparentId,
+      // cfsparentId: editData?.cfsparentId,
       accCurrCode: editData?.accCurrCode,
-      accTypeId: editData?.accTypeId,
-      accountCategoryId: editData?.accountCategoryId
+      accTypeId: editData?.accTypeId
+      // accountCategoryId: editData?.accountCategoryId
     }
   });
 
@@ -59,19 +59,22 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const _handleSubmit = (data) => {
     mutate(data);
   };
+
   const getSelectedValueParentGlName = (obj) => {
     setValue('chartOfParentAccountId', obj?.id);
     setValue('accParentName', obj?.accName);
     obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
-  const getSelectedValueAccountId = (obj) => {
-    setValue('accountCategoryId', obj?.id);
-  };
+
+  // const getSelectedValueAccountId = (obj) => {
+  //   setValue('accountCategoryId', obj?.id);
+  // };
 
   const getItemFromParentGlTable = (obj) => {
-    console.log(obj);
+    // console.log(obj);
     setValue('accParent', obj?.accountNo);
   };
+
   return (
     <CommonFormLayout closebtn={onClose} title={'Update Subsidiary Ledger'}>
       <div className="card-body">
@@ -96,9 +99,9 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
                           }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
                         getSelectedValue: getSelectedValueParentGlName
                       })}
-                      {...(field?.name === 'accountCategoryId' && {
-                        getSelectedValue: getSelectedValueAccountId
-                      })}
+                      // {...(field?.name === 'accountCategoryId' && {
+                      //   getSelectedValue: getSelectedValueAccountId
+                      // })}
                     />
                     {field?.name === 'accParent' && (
                       <Button
@@ -181,27 +184,26 @@ const fields = [
     disabled: false,
     required: true
   },
-  {
-    label: 'Account Category',
-    name: 'accountCategoryId',
-    type: 'dropdown',
-    placeholder: 'Account Category',
-    required: false,
-    asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: 'name',
-    dataValue: 'id'
-  },
-  {
-    label: 'Cash Flow Caption',
-    name: 'cfsparentId',
-    type: 'dropdown',
-    placeholder: 'Select Cash Flow',
-    required: true,
-    asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
-    dataLabel: 'name',
-    dataValue: 'id'
-  },
-
+  // {
+  //   label: 'Account Category',
+  //   name: 'accountCategoryId',
+  //   type: 'dropdown',
+  //   placeholder: 'Account Category',
+  //   required: false,
+  //   asyncOptionsUrl: API.DropdownForAccount,
+  //   dataLabel: 'name',
+  //   dataValue: 'id'
+  // },
+  // {
+  //   label: 'Cash Flow Caption',
+  //   name: 'cfsparentId',
+  //   type: 'dropdown',
+  //   placeholder: 'Select Cash Flow',
+  //   required: true,
+  //   asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
+  //   dataLabel: 'name',
+  //   dataValue: 'id'
+  // },
   {
     label: 'Currency',
     name: 'accCurrCode',
@@ -212,7 +214,6 @@ const fields = [
     placeholder: 'Currency',
     disabled: true
   },
-
   {
     label: 'Account Type',
     name: 'accTypeId',
@@ -224,7 +225,6 @@ const fields = [
     dataValue: 'id',
     disabled: true
   },
-
   {
     label: 'GL Level',
     name: 'accLevel',
@@ -233,21 +233,18 @@ const fields = [
     placeholder: 'GL level',
     required: false
   },
-
   {
     label: 'Manual Transaction',
     name: 'allowManualTransaction',
     placeholder: 'Check Status',
     type: 'booleanRadio'
   },
-
   {
     label: 'Status',
     name: 'accStatus',
     placeholder: 'Check Status',
     type: 'status'
   },
-
   {
     label: 'Auto Transaction',
     name: 'allowAutoTransaction',
