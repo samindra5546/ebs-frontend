@@ -285,7 +285,6 @@ const ChargeManagement = () => {
       <PermissionWrapper componentCode={FlightComponentCode?.View}>
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}
-          isUpdating={chargeManagementAddUpdateLoading}
           updateComponentCode={FlightComponentCode?.Update}>
           <div className="row">
             <div className="col-lg-12">
