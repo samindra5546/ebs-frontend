@@ -44,7 +44,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
             <td></td>
             <td></td>
             <td>
-              <strong>{displayAmount(item?.amount)}</strong>
+              <strong>{displayAmount(item?.balance)}</strong>
             </td>
           </tr>
         )}
@@ -57,7 +57,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
             </td>
             <td></td>
             <td>
-              <strong>{displayAmount(item?.amount)}</strong>
+              <strong>{displayAmount(item?.balance)}</strong>
             </td>
           </tr>
         )}
@@ -70,7 +70,7 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
               <span>{item?.caption}</span>
             </td>
 
-            <td className="text-end">{displayAmount(item?.amount)}</td>
+            <td className="text-end">{displayAmount(item?.balance)}</td>
           </tr>
         )}
 
@@ -87,30 +87,28 @@ const CashFlowTable = ({ cashFlowCaptions }) => {
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
 const CreateCashFlowReport = () => {
-  // const { data: branchData } = useGET(API.Branchdropdownyear);
+  const [queryParams, setQueryParams] = useState({});
+  const { data } = useGET(API.GetCashFlowReport, queryParams);
+
+  const reportData = data?.data;
 
   const {
-    register,
+    // register,
     handleSubmit,
-    setValue,
-    setFocus,
+    // setValue,
+    // setFocus,
     reset,
-    clearErrors,
+    // clearErrors,
     control,
     formState: { errors }
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      branchId: 2
+    }
+  });
 
   const _handleSubmit = (data) => {
     console.log(formatDate(data?.toDate));
-    // const searchParams = new URLSearchParams({
-    //   ...data,
-    //   fromDate: dateFormatter(data?.fromDate),
-    //   toDate: dateFormatter(data?.toDate)
-    // });
-
-    // const previewUrl = `/${CASH_FLOW_REPORT_PREVIEW_PATH}?${searchParams.toString()}`;
-    // const existingWindow = window.open(previewUrl, 'cashFlowReportPreview');
-    // if (existingWindow) existingWindow.focus();
   };
 
   const pdfTableDataRows = (items = []) => {
@@ -120,7 +118,7 @@ const CreateCashFlowReport = () => {
     }
 
     const dataRow = items?.map(
-      ({ caption, level, amount, cashFlowCaptions }) => {
+      ({ caption, level, balance, cashFlowCaptions }) => {
         const currentRow = [
           {
             text: level === 1 && caption ? `${caption}` : '',
@@ -144,7 +142,7 @@ const CreateCashFlowReport = () => {
             // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
           },
           {
-            text: displayAmount(amount),
+            text: displayAmount(balance),
             bold: level === 1 || level === 2 ? true : false,
             alignment: level === 1 || level === 2 ? 'left' : 'right'
             // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
@@ -193,7 +191,7 @@ const CreateCashFlowReport = () => {
     }
   ];
 
-  const tableBody = [tableColumns, ...pdfTableDataRows(sampleReportData, 0)];
+  const tableBody = [tableColumns, ...pdfTableDataRows(data?.data, 0)];
 
   var docDef = {
     pageSize: 'A4',
@@ -281,6 +279,10 @@ const CreateCashFlowReport = () => {
       .createPdf(content, undefined, undefined, vfs_fonts)
       .download(`${fileName + Date.now()}.pdf`);
   };
+
+  useEffect(() => {
+    console.log(reportData);
+  }, [reportData]);
 
   return (
     <div className="card-body">
@@ -377,17 +379,16 @@ const CreateCashFlowReport = () => {
               <th className="p-2 text-white text-wrap" colSpan={2}>
                 Details
               </th>
-              <th className="p-2 text-white">Balance</th>
+              <th className="p-2 text-white" style={{ minWidth: '8rem' }}>
+                Balance
+              </th>
             </tr>
           </thead>
 
           <tbody
             // style={tBodyStyle}
             valign="middle">
-            <CashFlowTable
-              cashFlowCaptions={sampleReportData}
-              control={control}
-            />
+            <CashFlowTable cashFlowCaptions={data?.data} control={control} />
           </tbody>
         </table>
       </div>
