@@ -189,6 +189,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                   type={field?.type}
                                   name={field?.name}
                                   control={control}
+                                  errors={errors}
                                   placeholder={'Select Account To Autofill'}
                                 />
                               )}
