@@ -79,12 +79,12 @@ const CurrencySetup = () => {
   ];
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const currencyexport = API.CurrencyExport;
+  const currencyExport = API.CurrencyExport;
 
   // All Functionality
   const handleExport = () => {
     const fileName = 'Currency';
-    downloadExcel(currencyexport, searchValues, fileName);
+    downloadExcel(currencyExport, searchValues, fileName);
   };
 
   const handleAddBtn = () => {
@@ -265,7 +265,6 @@ const CurrencySetup = () => {
               />
             )}
 
-            {/* Searching Component  ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
