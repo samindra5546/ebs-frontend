@@ -30,16 +30,20 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const CurrencySetup = () => {
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState();
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [edititem, setEdititem] = useState();
+  const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
 
-  const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
-    useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
 
   //table heading
   const headings = [
@@ -86,13 +90,13 @@ const CurrencySetup = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    setEdititem('');
+    setEditItem('');
   };
 
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
-    setEdititem('');
+    setEditItem('');
   };
 
   const handleCloseForm = () => {
@@ -123,18 +127,18 @@ const CurrencySetup = () => {
 
     if (item?.baseCurrYn === true) {
       setAddBtn(false);
-      setEdititem(null);
+      setEditItem(null);
     } else {
       setAddBtn(true);
-      setEdititem(item);
+      setEditItem(item);
       setTitle(CRUD_ACTION_TYPE.UPDATE);
     }
   };
 
   //delete api call
-  const CurrencydeleteapiEndpoint = API.getDeleteCurrency;
+  const CurrencyDeleteApiEndpoint = API.getDeleteCurrency;
   const { mutate, isLoading: Loading } = useDelete(
-    CurrencydeleteapiEndpoint,
+    CurrencyDeleteApiEndpoint,
     onSuccess
   );
 
@@ -239,29 +243,30 @@ const CurrencySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? CURRENCY_CREATE_TXT : CURRENCY_LIST_TXT}
+              title={addBtn ? CURRENCY_CREATE_TXT : CURRENCY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
+              searchlayout={searchLayout}
               disabledFilter={!hasViewPermission}
-              addbtn={addbtn}
+              addbtn={addBtn}
               disabledAdd={!hasAddPermission}
               handleExport={handleExport}
               enableExport={hasDownloadPermission}
               excelIsLoading={excelLoading}
             />
-            {addbtn && hasAddPermission && (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateorUpdateCurrency
                 closebtn={handleCloseForm}
-                edititem={edititem}
+                edititem={editItem}
                 title={title}
                 refetch={refetch}
               />
             )}
 
             {/* Searching Component  ......................*/}
-            {searchlayout && hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}

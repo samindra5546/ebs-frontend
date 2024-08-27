@@ -147,48 +147,46 @@ const BranchSetup = () => {
       />
 
       <div className="row">
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="card">
-              <CommonCardHeader
-                title={BRANCH_LIST_TXT}
-                setSearchLayout={setSearchLayout}
-                searchlayout={searchLayout}
-                // addbtn={addbtn}
-                disabledAdd={true}
-                handleExport={handleExport}
-                disableAdd={true}
-                excelIsLoading={excelLoading}
-                disabledFilter={!hasViewPermission}
-                enableExport={hasDownloadPermission}
-              />
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={BRANCH_LIST_TXT}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              // addbtn={addbtn}
+              disabledAdd={true}
+              handleExport={handleExport}
+              disableAdd={true}
+              excelIsLoading={excelLoading}
+              disabledFilter={!hasViewPermission}
+              enableExport={hasDownloadPermission}
+            />
 
-              {/* Searching Component  ......................*/}
-              {searchLayout && hasViewPermission && (
-                <CommonFilterFields
-                  fields={searchFields}
-                  getSearchFieldsValue={setSearchValues}
+            {/* Searching Component  ......................*/}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={allBranches?.data}
+                  isLoading={isLoading}
+                  // actionIcons={false}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
                   refetch={refetch}
                 />
+              ) : (
+                <UnauthorizedError />
               )}
-
-              <div className="card-body">
-                {hasViewPermission ? (
-                  <CommonTable
-                    headings={headings}
-                    data={allBranches?.data}
-                    isLoading={isLoading}
-                    // actionIcons={false}
-                    page={page}
-                    setPage={setPage}
-                    size={size}
-                    setSize={setSize}
-                    refetch={refetch}
-                  />
-                ) : (
-                  <UnauthorizedError />
-                )}
-              </div>
             </div>
           </div>
         </div>
