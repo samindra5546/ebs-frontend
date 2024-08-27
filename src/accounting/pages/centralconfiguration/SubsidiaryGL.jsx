@@ -22,17 +22,27 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
 
 function SubsidiaryGL() {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const [includeHeadOffice, setIncludeHeadOffice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
+  // const [page, setPage] = useState(1);
+  // const [size, setSize] = useState(10);
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
 
@@ -41,10 +51,17 @@ function SubsidiaryGL() {
   };
 
   // Get All Parent GL data
-  const { data, isLoading: subLoading, isError, error, refetch } =
-    // = useGET(API.GetChartOfAccountTree);
-    useGET(API.GetChartOfAccount_subGL);
-  // useGET(API.GetAllChartofAccount);
+  const {
+    data,
+    isLoading: subLoading,
+    // isError,
+    // error,
+    refetch
+  } = useGET(
+    API.GetChartOfAccount_subGL,
+    null,
+    hasViewPermission ? true : false
+  );
 
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);
@@ -127,6 +144,7 @@ function SubsidiaryGL() {
   }, [includeHeadOffice]);
 
   const apiListData = data?.data ?? [];
+
   const tableData = useMemo(() => {
     let dataToReturn = [...apiListData];
     if (!includeHeadOffice) {
@@ -135,7 +153,7 @@ function SubsidiaryGL() {
       );
     }
     return dataToReturn;
-  }, [includeHeadOffice]);
+  }, [includeHeadOffice, apiListData]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -143,7 +161,7 @@ function SubsidiaryGL() {
   };
 
   // delete api call
-  const { mutate: deleteChartofAccount, isLoading: Loading } = useDelete(
+  const { mutate: deleteChartOfAccount, isLoading: Loading } = useDelete(
     API.DeleteChartofAccount,
     onSuccess
   );
@@ -196,7 +214,7 @@ function SubsidiaryGL() {
     if (item?.id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteChartofAccount(item?.id);
+          deleteChartOfAccount(item?.id);
         }
       });
     }
@@ -217,13 +235,15 @@ function SubsidiaryGL() {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -239,52 +259,59 @@ function SubsidiaryGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? SUBGL_CREATE_TXT : SUBGL_LIST_TXT}
-              addbtn={addbtn}
+              title={addBtn ? SUBGL_CREATE_TXT : SUBGL_LIST_TXT}
+              addbtn={addBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
+              searchlayout={searchLayout}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
-              enableExport
               handleExport={handleExport}
               excelIsLoading={isLoading}
+              disabledAdd={!hasAddPermission}
+              disabledFilter={!hasViewPermission}
+              enableExport={hasDownloadPermission}
             />
-            {addbtn === true ? (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateSubsidiaryGL
                 closebtn={handleCloseBtn}
                 refetch={refetch}
               />
-            ) : (
-              ''
             )}
 
             <div className="card-body">
-              <div
-                className="d-flex pe-3 align-items-center justify-content-end"
-                // style={{ border: '1px solid red' }}
-              >
-                <input
-                  type="checkbox"
-                  className="form-check-input"
-                  id="val-includeHeadOffice"
-                  name="val-includeHeadOffice"
-                  checked={includeHeadOffice}
-                  onChange={handleHeadOffice}
-                />
-                <label
-                  className="col-form-label ps-3"
-                  htmlFor="val-includeHeadOffice">
-                  Include Head Office
-                </label>
-              </div>
-
-              <CustomTreeTable
-                columns={columns}
-                data={tableData}
-                showColumnFilters={searchlayout}
-                isTree={false}
-                isLoading={subLoading}
-              />
+              {hasViewPermission ? (
+                <>
+                  {' '}
+                  <div
+                    className="d-flex pe-3 align-items-center justify-content-end"
+                    // style={{ border: '1px solid red' }}
+                  >
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      id="val-includeHeadOffice"
+                      name="val-includeHeadOffice"
+                      checked={includeHeadOffice}
+                      onChange={handleHeadOffice}
+                    />
+                    <label
+                      className="col-form-label ps-3"
+                      htmlFor="val-includeHeadOffice">
+                      Include Head Office
+                    </label>
+                  </div>
+                  <CustomTreeTable
+                    columns={columns}
+                    data={tableData}
+                    showColumnFilters={searchLayout}
+                    isTree={false}
+                    isLoading={subLoading}
+                  />
+                </>
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>
