@@ -13,7 +13,7 @@ import CommonTable from '../../components/common/CommonTable';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
-import CurrencyList from '../../utils/CurrencyList.json';
+// import CurrencyList from '../../utils/CurrencyList.json';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
