@@ -225,25 +225,27 @@ const EditETicket = ({
                   });
                 })}
             </div>
-            <div className="form-group my-3 ">
-              <div className="ms-auto d-flex gap-2 px-1">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={updatePassengerInfoLoading}>
-                  {updatePassengerInfoLoading ? 'Updating...' : 'Update'}
-                </button>
+            {passengerInfo.length > 0 && (
+              <div className="form-group my-3 ">
+                <div className="ms-auto d-flex gap-2 px-1">
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={updatePassengerInfoLoading}>
+                    {updatePassengerInfoLoading ? 'Updating...' : 'Update'}
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    reset();
-                  }}
-                  className="btn btn-danger">
-                  Reset
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      reset();
+                    }}
+                    className="btn btn-danger">
+                    Reset
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </form>
         )}
       </Modal.Body>
