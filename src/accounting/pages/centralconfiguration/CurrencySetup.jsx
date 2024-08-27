@@ -4,7 +4,7 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
-import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
+// import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import { CreateorUpdateCurrency } from '../../components/centralconfiguration';
@@ -18,6 +18,9 @@ import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const {
   CONFIG_TITLE_TXT,
@@ -34,6 +37,9 @@ const CurrencySetup = () => {
   const [size, setSize] = useState(20);
   const [edititem, setEdititem] = useState();
   const [title, setTitle] = useState();
+
+  const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
+    useAccessPermission();
 
   //table heading
   const headings = [
@@ -96,11 +102,12 @@ const CurrencySetup = () => {
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get fetch all weekend
+  // Get fetch all
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallCurrency +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission ? true : false
   );
 
   const onSuccess = (message) => {
@@ -155,13 +162,15 @@ const CurrencySetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -235,13 +244,14 @@ const CurrencySetup = () => {
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
-              showfilter
+              disabledFilter={!hasViewPermission}
               addbtn={addbtn}
+              disabledAdd={!hasAddPermission}
               handleExport={handleExport}
-              enableExport
+              enableExport={hasDownloadPermission}
               excelIsLoading={excelLoading}
             />
-            {addbtn && (
+            {addbtn && hasAddPermission && (
               <CreateorUpdateCurrency
                 closebtn={handleCloseForm}
                 edititem={edititem}
@@ -251,7 +261,7 @@ const CurrencySetup = () => {
             )}
 
             {/* Searching Component  ......................*/}
-            {searchlayout && (
+            {searchlayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -261,17 +271,21 @@ const CurrencySetup = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

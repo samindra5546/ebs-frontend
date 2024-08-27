@@ -55,6 +55,8 @@ export class VisaComponentCode extends CommonComponentCode {}
 
 export class HotelComponentCode extends CommonComponentCode {}
 
-export class AccountingComponentCode extends CommonComponentCode {}
+export class AccountingComponentCode extends CommonComponentCode {
+  static Download = '0005';
+}
 
 export class RequisitionComponentCode extends CommonComponentCode {}
