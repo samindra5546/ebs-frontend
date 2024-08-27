@@ -1,12 +1,20 @@
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const FlightLogHistoryTimeline = ({
   modalShow = false,
-  setModalShow = () => {},
-  flightLogs = []
+  setModalShow = () => {}
 }) => {
+  const { bookingId = '' } = useParams();
+
+  const {
+    data: { data: flightLogs = [] } = {},
+    isLoading: isFlightLogsLoading
+  } = useQuery([`/api/Booking/GetBookingFlightLogs/${bookingId}`]);
   return (
     <Modal
       show={modalShow}
@@ -24,7 +32,9 @@ const FlightLogHistoryTimeline = ({
       </Modal.Header>
 
       <Modal.Body className="flight-log-timeline">
-        <div>
+        {isFlightLogsLoading ? (
+          <CustomLoading fullscreen={false} />
+        ) : (
           <ul className="timeline">
             {flightLogs?.map((log) => (
               <li key={log.id + log.bookingId}>
@@ -35,7 +45,7 @@ const FlightLogHistoryTimeline = ({
               </li>
             ))}
           </ul>
-        </div>
+        )}
       </Modal.Body>
     </Modal>
   );
