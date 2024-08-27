@@ -6,24 +6,27 @@ import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableL
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
-    <CommonTooltip text={action?.tooltip}>
-      <button
-        key={index}
-        onClick={() => {
-          action?.handler(item);
-          hasScrollAnimation ? scrollToTopOnAction() : '';
-        }}
-        className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
-        style={{
-          backgroundColor: action?.bgColor
-        }} // Set the background color
-        disabled={action?.disableHandler && action?.disableHandler(item)}>
-        {action?.icon}
-      </button>
-    </CommonTooltip>
+    <PermissionWrapper componentCode={action?.componentCode}>
+      <CommonTooltip text={action?.tooltip}>
+        <button
+          key={index}
+          onClick={() => {
+            action?.handler(item);
+            hasScrollAnimation ? scrollToTopOnAction() : '';
+          }}
+          className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
+          style={{
+            backgroundColor: action?.bgColor
+          }} // Set the background color
+          disabled={action?.disableHandler && action?.disableHandler(item)}>
+          {action?.icon}
+        </button>
+      </CommonTooltip>
+    </PermissionWrapper>
   );
 }
 

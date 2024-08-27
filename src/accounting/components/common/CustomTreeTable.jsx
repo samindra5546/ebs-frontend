@@ -48,24 +48,24 @@ function Filter({ column, setExpandedAllRow }) {
 }
 
 // checkbox component
-function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
-  const ref = React.useRef(null);
+// function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
+//   const ref = React.useRef(null);
 
-  React.useEffect(() => {
-    if (typeof indeterminate === 'boolean') {
-      ref.current.indeterminate = !rest.checked && indeterminate;
-    }
-  }, [ref, indeterminate]);
+//   React.useEffect(() => {
+//     if (typeof indeterminate === 'boolean') {
+//       ref.current.indeterminate = !rest.checked && indeterminate;
+//     }
+//   }, [ref, indeterminate]);
 
-  return (
-    <input
-      type="checkbox"
-      ref={ref}
-      className={className + ' cursor-pointer'}
-      {...rest}
-    />
-  );
-}
+//   return (
+//     <input
+//       type="checkbox"
+//       ref={ref}
+//       className={className + ' cursor-pointer'}
+//       {...rest}
+//     />
+//   );
+// }
 
 // tree table component
 function CustomTreeTable({

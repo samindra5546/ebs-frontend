@@ -5,10 +5,17 @@ import CommonFormLayout from '../../common/CommonFormLayout';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import { SearchLoader } from '../../../assets';
+import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../../hooks/useAccessPermission';
 
 const RetainedList = ({ tableData, show, setShow }) => {
+  const hasRetainedGlPermission = useAccessPermission(
+    AccountingComponentCode.RetainedGL
+  );
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+
   const onClose = () => {
     setShow(false);
   };
@@ -17,7 +24,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
     API.GetAllRetaindedGL +
       `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
     null,
-    tableData?.id ? true : false
+    tableData?.id && hasRetainedGlPermission ? true : false
   );
 
   const headings = [
