@@ -43,16 +43,17 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="font-w600">
-                      <small>Adult</small>
+                    <small>Adult</small>
                   </p>
                   <p className="lh-sm mt-2">
-                    <small className='fw-bold text-dark'>
+                    <small className="fw-bold text-dark">
                       Carry-on • 7 Kilograms
                     </small>
                   </p>
                   <p className="lh-sm mt-2">
-                    <small className='fw-bold text-dark'>
-                      Check-in • {flightData?.checkInBaggageForAdult || "0 Kilogram"}
+                    <small className="fw-bold text-dark">
+                      Check-in •{' '}
+                      {flightData?.checkInBaggageForAdult || '0 Kilogram'}
                     </small>
                   </p>
                 </div>
@@ -60,16 +61,17 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                      <small>Child</small>
+                    <small>Child</small>
                   </p>
                   <p className="lh-sm mt-2 text-border">
-                    <small className='fw-bold text-dark'>
+                    <small className="fw-bold text-dark">
                       Carry-on • 7 Kilograms
                     </small>
                   </p>
                   <p className="lh-sm mt-2">
-                    <small className='fw-bold text-dark'>
-                      Check-in • {flightData?.checkInBaggageForChild || "0 Kilogram"}
+                    <small className="fw-bold text-dark">
+                      Check-in •{' '}
+                      {flightData?.checkInBaggageForChild || '0 Kilogram'}
                     </small>
                   </p>
                 </div>
@@ -77,28 +79,21 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
               <td>
                 <div className="w-100">
                   <p className="fw-bold">
-                      <small>Infant</small>
+                    <small>Infant</small>
                   </p>
                   <p className="lh-sm mt-2 text-secondary">
-                    <small className='fw-bold text-dark'>
+                    <small className="fw-bold text-dark">
                       Carry-on • 7 Kilograms
                     </small>
                   </p>
                   <p className="lh-sm mt-2">
-                    <small className='fw-bold text-dark'>
-                      Check-in • {flightData?.checkInBaggageForInfant || "0 Kilogram"}
+                    <small className="fw-bold text-dark">
+                      Check-in •{' '}
+                      {flightData?.checkInBaggageForInfant || '0 Kilogram'}
                     </small>
                   </p>
                 </div>
               </td>
-              {/* <td className="w-5">
-                <div className="d-flex justify-content-center align-items-center">
-                  <RiInformationLine
-                    className="fs-4"
-                    color={warningColorCode}
-                  />
-                </div>
-              </td> */}
             </tr>
           );
         })}
