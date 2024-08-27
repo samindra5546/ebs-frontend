@@ -7,6 +7,13 @@ class CommonComponentCode {
 
 export class AdminComponentCode extends CommonComponentCode {}
 export class FlightComponentCode extends CommonComponentCode {
+  // admin
+  // top airlines
+  static TopAirlineReorder = "0005";
+  // insurance request
+  static InsuranceRequestDropdown = "0006";
+
+  // operations
   static ViewInvoiceRegistry = '1001';
 
   static EditEticket = '1002';
@@ -42,11 +49,7 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsCancelled = '1026';
   static MarkAsRejected = '1027';
 
-  // top airlines
-  static TopAirlineReorder = "0005"
-  // charge management
-  // supplier
-  // dynamic markup
+  // reports
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {}
