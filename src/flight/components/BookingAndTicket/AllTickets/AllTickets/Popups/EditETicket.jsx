@@ -20,13 +20,6 @@ const EditETicket = ({
 }) => {
   const quertClient = useQueryClient();
 
-  const {
-    data: { data: passengerInfo = [] } = {},
-    isLoading: passengerInfoLoading
-  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`], {
-    cacheTime: 0
-  });
-
   const passengerInfoValidationScheme = yup.object().shape({
     passengerInfo: yup.array().of(
       yup.object().shape({
@@ -61,10 +54,21 @@ const EditETicket = ({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(passengerInfoValidationScheme)
+  });
+
+  const {
+    data: { data: passengerInfo = [] } = {},
+    isLoading: passengerInfoLoading
+  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`], {
+    cacheTime: 0,
+    onSuccess: ({ data }) => {
+      setValue('passengerInfo', data);
+    }
   });
 
   const {
