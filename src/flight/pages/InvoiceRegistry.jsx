@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
+import FlightLogHistory from '../components/BookingAndTicket/AllTickets/AllTickets/FlightLogHistory';
 import InvoiceRegistryActions from '../components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistryActions';
 import InvoiceRegistryGenerateAction from '../components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistryGenerateAction';
 import InvoiceRegistryTable from '../components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistryTable';
@@ -52,10 +53,13 @@ const InvoiceRegistry = () => {
         <div className="card">
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
-            <InvoiceRegistryGenerateAction
-              ticketData={ticketData}
-              refetchAllInvoices={refetchAllInvoices}
-            />
+            <div className="d-flex justify-content-center align-items-center gap-3">
+              <FlightLogHistory />
+              <InvoiceRegistryGenerateAction
+                ticketData={ticketData}
+                refetchAllInvoices={refetchAllInvoices}
+              />
+            </div>
           </div>
           <div className="card-body">
             <div className="mb-4">
