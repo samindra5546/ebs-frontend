@@ -125,7 +125,10 @@ const AirTicketingReport = () => {
                       <td colSpan={2}>Refund Date &amp; Time</td>
                       <td colSpan={2}>All Departures</td>
                       <td colSpan={2}>All Arrivals</td>
-                      <td colSpan={9}></td>
+                      <td colSpan={4}></td>
+                      <td colSpan={2}>Supplier Commission</td>
+                      <td colSpan={2}>Markup</td>
+                      <td colSpan={5}></td>
                     </tr>
                     <tr>
                       <th>SL</th>
@@ -151,6 +154,10 @@ const AirTicketingReport = () => {
                       <th>Category</th>
                       <th>Supplier PNR</th>
                       <th>Airline PNR</th>
+                      <th>Percentage</th>
+                      <th>Amount</th>
+                      <th>Percentage</th>
+                      <th>Amount</th>
                       <th>Carrier</th>
                       <th>Public Base Fare</th>
                       <th>Tax</th>
@@ -204,6 +211,12 @@ const AirTicketingReport = () => {
                               <td>{data?.category}</td>
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>
+
+                              <td>{data?.supplierCommissionValue}</td>
+                              <td>{data?.totalSupplierCommissionAmount}</td>
+                              <td>{data?.markupValue}</td>
+                              <td>{data?.totalMarkupAmount}</td>
+
                               <td>{data?.carrier}</td>
                               <td>{formatNum(data?.baseFare)}</td>
                               <td>{formatNum(data?.tax)}</td>
