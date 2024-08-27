@@ -1,5 +1,6 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
+import { getPassengerType } from '../../../../../helpers/utilities';
 
 const OrderForTicketIssue = ({
   orderDetailsInfo = {},
@@ -38,7 +39,8 @@ const OrderForTicketIssue = ({
               <td></td>
               <td className="">
                 <h6 className="font-w600 m-0">
-                  {item?.passengerType} x {item?.count} Traveler
+                  {getPassengerType(item?.passengerType)} x {item?.count}{' '}
+                  Traveler
                 </h6>
                 <p>
                   Base Fare ({item?.count} X{' '}
@@ -132,7 +134,7 @@ const OrderForTicketIssue = ({
               <p className="font-w600 colored-cell pe-4">
                 {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
               </p>
-              {!!totalSavingAmount && (
+              {totalSavingAmount && (
                 <p className="text-success pe-4">
                   {totalSavingAmount?.toLocaleString('en-IN')}
                 </p>
