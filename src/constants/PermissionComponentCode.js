@@ -7,11 +7,15 @@ class CommonComponentCode {
 
 export class AdminComponentCode extends CommonComponentCode {}
 export class FlightComponentCode extends CommonComponentCode {
+  static SendEmail = "0005";
+  static DownloadFile = "0006";
   // admin
-  // top airlines
-  static TopAirlineReorder = "0005";
-  // insurance request
-  static InsuranceRequestDropdown = "0006";
+  static TopAirlineReorder = "0007";
+  static InsuranceRequestDropdown = "0007";
+  static CodInqueryResponseList = "0007";
+  static CodInqueryDeclined = "0008";
+  static CodInqueryAssign = "0009"
+  static CodInqueryID = "0009"
 
   // operations
   static ViewInvoiceRegistry = '1001';
