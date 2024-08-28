@@ -10,6 +10,7 @@ const groupFareQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
+      cacheTime: 0,
       refetchOnMount: true,
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
