@@ -3,6 +3,7 @@ import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -12,7 +13,8 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
-  setApiUrl
+  setApiUrl,
+  downloadPermissionCode = ''
 }) => {
   if (!searchFields?.length) {
     return;
@@ -110,13 +112,18 @@ const ReportFilter = ({
           <button type="submit" name="view" className="btn btn-primary px-3">
             <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
           </button>
-          <button type="submit" name="excel" className="btn btn-success px-3">
-            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
-          </button>
-          <button type="submit" name="csv" className="btn btn-success px-3">
-            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-            CSV
-          </button>
+
+          <PermissionWrapper componentCode={downloadPermissionCode}>
+            <button type="submit" name="excel" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
+              Excel
+            </button>
+
+            <button type="submit" name="csv" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              CSV
+            </button>
+          </PermissionWrapper>
           <button
             type="button"
             onClick={onFormReset}
