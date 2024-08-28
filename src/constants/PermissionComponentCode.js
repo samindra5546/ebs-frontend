@@ -52,15 +52,27 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsManualRefunded = '1025';
   static MarkAsCancelled = '1026';
   static MarkAsRejected = '1027';
-
-  // reports
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {}
 
 export class MeetAndGreetComponentCode extends CommonComponentCode {}
 
-export class CrmComponentCode extends CommonComponentCode {}
+export class CrmComponentCode extends CommonComponentCode {
+  static SendEmail = "0005";
+  static DownloadFile = "0006";
+  
+  static ArchiveSupport = "0007";
+  static SupportTicketTo = "0008";
+  
+  static HoldOn = "0007";
+  static HandOver = "0008";
+  static Resoved = "0009";
+  static Archived = "0010";
+
+  static AllSupportTo = "0011";
+  static ChangeStatus = "0012";
+}
 
 export class TourComponentCode extends CommonComponentCode {}
 

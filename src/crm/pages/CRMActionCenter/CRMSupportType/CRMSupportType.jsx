@@ -7,7 +7,7 @@ import SimpleFormActions from '../../../../common/components/FormComponents/Simp
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../../../common/hooks/useValidatedForm';
-import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -101,7 +101,7 @@ const CRMSupportType = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <PermissionWrapper componentCode={CrmComponentCode?.Update}>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -111,7 +111,7 @@ const CRMSupportType = () => {
               </button>
             </PermissionWrapper>
 
-            <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+            <PermissionWrapper componentCode={CrmComponentCode?.Delete}>
               <button
                 onClick={() => handleSupportTypeDelete(row?.id)}
                 className="btn btn-danger shadow btn-xs sharp"
@@ -187,8 +187,8 @@ const CRMSupportType = () => {
       <PageTitle activeMenu="Support Type" motherMenu="Action Center" />
 
       <FormPermissionWrapper
-        addComponentCode={FlightComponentCode?.Add}
-        updateComponentCode={FlightComponentCode?.Update}
+        addComponentCode={CrmComponentCode?.Add}
+        updateComponentCode={CrmComponentCode?.Update}
         isUpdating={!!supportTypeForUpdate?.id}>
         <div className="card">
           <div className="card-header">
@@ -216,7 +216,7 @@ const CRMSupportType = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
