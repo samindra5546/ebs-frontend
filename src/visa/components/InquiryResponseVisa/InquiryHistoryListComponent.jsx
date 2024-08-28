@@ -102,7 +102,10 @@ const InquiryHistoryListComponent = ({
       accessorFn: (row) => `${dateFormatter(row?.nextReminderDate)}`,
       cell: ({ row }) => (
         <div className="d-flex gap-2 align-items-center">
-          <i className="text-secondary fa-solid fa-calendar"></i>
+          {row.original.nextReminderDate && (
+            <i className="text-secondary fa-solid fa-calendar"></i>
+          )}
+
           <span>{dateFormatter(row.original.nextReminderDate)}</span>
         </div>
       )
