@@ -8,7 +8,7 @@ import {
 import React, { memo, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
-import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {

@@ -6,10 +6,7 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import IntegratedDataView from './IntegratedDataHelpers/IntegratedDataView';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
-import AccTableLoaderSkeleton from '../../components/common/AccTableComponents/AccTableLoaderSkeleton';
-
-//test import
-// import { sampleData, sampleData2, sampleData3 } from './testData';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 
 const IntegratedDataList = () => {
   const {
@@ -39,7 +36,7 @@ const IntegratedDataList = () => {
             <div className="card-body">
               {isLoading ? (
                 <table className="table">
-                  <AccTableLoaderSkeleton />
+                  <TableLoaderSkeleton />
                 </table>
               ) : data?.data?.length > 0 ? (
                 <IntegratedDataView data={data?.data ?? []} refetch={refetch} />
