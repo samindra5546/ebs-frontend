@@ -29,7 +29,7 @@ const Operation = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
