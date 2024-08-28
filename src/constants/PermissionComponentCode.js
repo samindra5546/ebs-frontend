@@ -58,7 +58,14 @@ export class HotelComponentCode extends CommonComponentCode {}
 export class AccountingComponentCode extends CommonComponentCode {
   static Add_Update = '0006';
   static Download = '0005';
+
+  //CC->fiscal year
   static RetainedGL = '1000';
+
+  //PP->fiscal year closing
+  static GetPrePostingTransaction = '1100';
+  static PrePostingForYearClosing = '2100';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {}
+
