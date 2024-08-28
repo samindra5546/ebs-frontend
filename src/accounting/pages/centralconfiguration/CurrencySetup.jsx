@@ -111,7 +111,7 @@ const CurrencySetup = () => {
     API.getallCurrency +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   const onSuccess = (message) => {

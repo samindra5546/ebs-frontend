@@ -21,7 +21,18 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+
 const Operation = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const operationAddSchema = yup
     .object({
       operationName: yup.string().trim().required('Operation name is required'),
@@ -205,13 +216,15 @@ const Operation = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -222,7 +235,8 @@ const Operation = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.OPERATION_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -239,9 +253,12 @@ const Operation = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              // enableExport={hasDownloadPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -336,7 +353,7 @@ const Operation = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -346,17 +363,21 @@ const Operation = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

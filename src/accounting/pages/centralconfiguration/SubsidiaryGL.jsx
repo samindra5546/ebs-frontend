@@ -57,11 +57,7 @@ function SubsidiaryGL() {
     // isError,
     // error,
     refetch
-  } = useGET(
-    API.GetChartOfAccount_subGL,
-    null,
-    hasViewPermission ? true : false
-  );
+  } = useGET(API.GetChartOfAccount_subGL, null, hasViewPermission);
 
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);

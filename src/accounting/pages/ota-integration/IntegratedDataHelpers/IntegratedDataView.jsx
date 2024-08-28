@@ -5,6 +5,24 @@ import React, {
   useImperativeHandle,
   useEffect
 } from 'react';
+
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
+import { Button } from 'react-bootstrap';
+import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import useDelete from '../../../hooks/use-delete';
+import { useForm } from 'react-hook-form';
+import usePut from '../../../hooks/use-put.hook';
+import usePost from '../../../hooks/use-post.hook';
+
+import {
+  UpdateOperationForm,
+  UpdateVoucherTypeForm,
+  UpdateVoucherTypeParticularForm,
+  UpdateCOAParticularForm
+} from './UpdateFormComponents';
+
 import {
   ServicesColumn,
   OperationsColumn,
@@ -27,21 +45,6 @@ import {
   voucherTypeParticularCreateEndpoint,
   COA_ParticularCreateEndpoint
 } from './IntegratedDataConfig';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
-import { Button } from 'react-bootstrap';
-import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-import useDelete from '../../../hooks/use-delete';
-import { useForm } from 'react-hook-form';
-import usePut from '../../../hooks/use-put.hook';
-import {
-  UpdateOperationForm,
-  UpdateVoucherTypeForm,
-  UpdateVoucherTypeParticularForm,
-  UpdateCOAParticularForm
-} from './UpdateFormComponents';
-import usePost from '../../../hooks/use-post.hook';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -383,10 +386,7 @@ const TreeNode = forwardRef(
                   // flexDirection: 'column'
                 }
               }>
-              {/* <strong> */}
-              {/* {level === 4 ? '' : expanded ? '[-] ' : '[+] '} */}
               {level === 4 ? 'Final' : `Level : ${level + 1}`}
-              {/* </strong>{' '} */}
             </Button>
             {/* )} */}
             <strong className="mx-3 text-center">{levelDecider(level)}</strong>

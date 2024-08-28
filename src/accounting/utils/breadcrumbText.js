@@ -104,12 +104,12 @@ export const BREADCRUMB_TEXT = {
   },
 
   // periodical process
-  pprocess: {
-    PPROCESS_TITLE_TXT: 'Periodical Process',
+  process: {
+    PROCESS_TITLE_TXT: 'Periodical Process',
 
-    DAYOC_TXT: 'Day Open Close',
-    DAYOC_LIST_TXT: 'Day Open Close List',
-    DAYOC_CREATE_TXT: 'Day Open Close / Create',
+    DAY_OC_TXT: 'Day Open Close',
+    DAY_OC_LIST_TXT: 'Day Open Close List',
+    DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
     FISCAL_TXT: 'Fiscal Year Close'
   },

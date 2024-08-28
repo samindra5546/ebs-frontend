@@ -12,8 +12,8 @@ import { useForm } from 'react-hook-form';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import CommonTooltip from '../../components/common/CommonTooltip';
+// import CommonInputFields from '../../components/common/CommonInputFields';
+// import CommonTooltip from '../../components/common/CommonTooltip';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -24,8 +24,18 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const VoucherParticulars = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const voucherParticularAddSchema = yup
     .object({
       code: yup.string().trim().required('Code is required'),
@@ -230,13 +240,15 @@ const VoucherParticulars = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -247,7 +259,8 @@ const VoucherParticulars = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.VOUCHER_PARTICULAR_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -266,13 +279,12 @@ const VoucherParticulars = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport
-              // excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -421,7 +433,7 @@ const VoucherParticulars = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -431,17 +443,21 @@ const VoucherParticulars = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>
