@@ -112,7 +112,6 @@ const InquiryHistoryListComponent = ({
     }),
     columnHelper.accessor('inquiryStatus', {
       header: () => <span>Status</span>,
-      accessorFn: (row) => `${dateFormatter(row?.nextReminderDate)}`,
       cell: ({ row }) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
