@@ -111,7 +111,7 @@ function CashFlowStatement() {
     API.GetAllCaptions +
       `?PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
     { ...searchValues },
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   // Get Valid Caption Parent

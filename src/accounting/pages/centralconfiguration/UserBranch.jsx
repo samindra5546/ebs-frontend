@@ -93,7 +93,7 @@ const UserBranch = () => {
     API.USER_BRANCH_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   // Get all branch dropdown list

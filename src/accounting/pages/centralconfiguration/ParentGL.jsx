@@ -42,11 +42,7 @@ function ParentGL() {
     data,
     isLoading: ParentLoading,
     refetch
-  } = useGET(
-    API.GetChartOfParentAccountTree,
-    null,
-    hasViewPermission ? true : false
-  );
+  } = useGET(API.GetChartOfParentAccountTree, null, hasViewPermission);
 
   const handleExport = () => {
     const transformProperties = (obj) => {

@@ -86,7 +86,7 @@ const PolicySetup = () => {
     API.getallbarnchwisePolicy +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
-    hasViewPermission ? true : false
+    hasViewPermission
   );
   const handleAddBtn = () => {
     setAddBtn(true);

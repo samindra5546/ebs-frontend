@@ -107,7 +107,7 @@ const FiscalYearSetup = () => {
       FromDate: formatDate(searchValues?.FromDate),
       ToDate: formatDate(searchValues?.ToDate)
     },
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   // All Functionality
@@ -271,7 +271,7 @@ const FiscalYearSetup = () => {
               enableExport={hasDownloadPermission}
             />
 
-            {addBtn&& (hasAddPermission || hasUpdatePermission)  && (
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateorUpdateFiscal
                 id={isUpdateMode}
                 data={fiscalData}
@@ -280,7 +280,7 @@ const FiscalYearSetup = () => {
               />
             )}
 
-            {searchLayout&& hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
@@ -290,18 +290,22 @@ const FiscalYearSetup = () => {
             )}
 
             <div className="card-body">
-              {hasViewPermission ? <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                action
-              /> :  <UnauthorizedError />}
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  action
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

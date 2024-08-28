@@ -135,7 +135,7 @@ const BranchSetup = () => {
     {
       ...searchValues
     },
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   return (
