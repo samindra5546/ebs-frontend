@@ -372,7 +372,7 @@ const VoucherTypeParticularMap = () => {
               )}
             </div>
 
-            {isUpdating && (
+            {isUpdating && hasUpdatePermission && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
