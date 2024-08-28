@@ -72,6 +72,16 @@ export class CrmComponentCode extends CommonComponentCode {
 
   static AllSupportTo = "0011";
   static ChangeStatus = "0012";
+
+  static UploadLead = "0007";
+
+  static CustomerDetails = "0007";
+  static FlightBookingInfo = "0008";
+  static FlightBookingList = "0009";
+  static GroupFareBookingInfo = "0010";
+  static GroupFareBookingList = "0011";
+  static MeetGreetBookingInfo = "0012";
+  static MeetGreetBookingLilst = "0013";
 }
 
 export class TourComponentCode extends CommonComponentCode {}

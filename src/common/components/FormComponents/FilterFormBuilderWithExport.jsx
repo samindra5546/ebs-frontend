@@ -5,6 +5,7 @@ import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilderWithExport = ({
@@ -17,7 +18,8 @@ const FilterFormBuilderWithExport = ({
   validationSchema = null,
   disableExcelExport = false,
   disableCSVExport = false,
-  reportDonwloadhandler
+  reportDonwloadhandler,
+  fileDownloadCode = ''
 }) => {
   if (!searchFields?.length) {
     return;
@@ -118,27 +120,29 @@ const FilterFormBuilderWithExport = ({
               {filterButtonText}
             </button>
 
-            {!disableExcelExport && (
-              <button
-                disabled={disableButtons}
-                type="submit"
-                name="excel"
-                className="btn btn-success px-3">
-                <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
-                Excel
-              </button>
-            )}
+            <PermissionWrapper componentCode={fileDownloadCode}>
+              {!disableExcelExport && (
+                <button
+                  disabled={disableButtons}
+                  type="submit"
+                  name="excel"
+                  className="btn btn-success px-3">
+                  <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
+                  Excel
+                </button>
+              )}
 
-            {!disableCSVExport && (
-              <button
-                disabled={disableButtons}
-                type="submit"
-                name="csv"
-                className="btn btn-success px-3">
-                <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-                CSV
-              </button>
-            )}
+              {!disableCSVExport && (
+                <button
+                  disabled={disableButtons}
+                  type="submit"
+                  name="csv"
+                  className="btn btn-success px-3">
+                  <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+                  CSV
+                </button>
+              )}
+            </PermissionWrapper>
 
             <button
               type="button"
