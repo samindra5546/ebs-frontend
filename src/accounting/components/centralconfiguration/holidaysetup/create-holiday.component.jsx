@@ -19,8 +19,8 @@ import Select from 'react-select';
 import { MdRemoveCircle } from 'react-icons/md';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import CommonDataLoader from '../../common/CommonDataLoader';
-import { SearchLoader } from '../../../assets';
+// import CommonDataLoader from '../../common/CommonDataLoader';
+// import { SearchLoader } from '../../../assets';
 import CommonInputFields from '../../common/CommonInputFields';
 import formatDate from '../../../utils/formatDate';
 import Loading from '../../common/Loading';
@@ -29,7 +29,7 @@ import AccDatePickerController from '../../common/AccDatePickerController';
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(''); // for fiscal year Id
-  const [validationErrors, setValidationErrors] = useState([]);
+  // const [validationErrors, setValidationErrors] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [date, setDate] = useState();
 
@@ -84,7 +84,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     }
   };
 
-  // Call Holiday Data UseEffcet Hook...
   useEffect(() => {
     // Fetch the existing holiday data from the API when the component mounts or id changes (for updating)
     if (fiscalYearId) {

@@ -5,14 +5,8 @@ import CommonFormLayout from '../../common/CommonFormLayout';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import { SearchLoader } from '../../../assets';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
-import useAccessPermission from '../../../hooks/useAccessPermission';
 
 const RetainedList = ({ tableData, show, setShow }) => {
-  const hasRetainedGlPermission = useAccessPermission(
-    AccountingComponentCode.RetainedGL
-  );
-
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
 
@@ -20,11 +14,11 @@ const RetainedList = ({ tableData, show, setShow }) => {
     setShow(false);
   };
 
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading } = useGET(
     API.GetAllRetaindedGL +
       `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
     null,
-    tableData?.id && hasRetainedGlPermission ? true : false
+    tableData?.id ? true : false
   );
 
   const headings = [
@@ -37,7 +31,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
     },
     { label: 'GL Code', className: 'w-25', key: 'chartOfAccountNo' },
     {
-      label: 'Retained EarningAmmount',
+      label: 'Retained Earning Amount',
       className: 'w-25',
       key: 'retainedEarningAmount'
     },
