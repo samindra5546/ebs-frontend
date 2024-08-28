@@ -2,7 +2,6 @@
 import React, { Fragment, useRef } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
-import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import useGET from '../../../hooks/use-get.hook';
@@ -10,6 +9,7 @@ import useGET from '../../../hooks/use-get.hook';
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 import amountFormatter from '../../../utils/other-text';
+import TableNoDataFound from '../../common/TableNoDataFound';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
@@ -185,7 +185,9 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
 
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
     useGET(
-      `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`, null, !!id
+      `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+      null,
+      !!id
     );
 
   let {
@@ -340,7 +342,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
               </thead>
               <tbody>
                 {transactionDetails?.length === 0 ? (
-                  <AccTableEmptyMessage />
+                  <TableNoDataFound colSpan={5}/>
                 ) : (
                   transactionDetails?.map((item = {}, index) => {
                     return (

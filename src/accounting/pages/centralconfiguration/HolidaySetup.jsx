@@ -66,7 +66,7 @@ const HolidaySetup = () => {
       StartDate: formatDate(searchValues.StartDate),
       EndDate: formatDate(searchValues.EndDate)
     },
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   // Delete Holiday Year Function

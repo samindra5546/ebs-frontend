@@ -8,7 +8,7 @@ import {
 import React, { memo, useMemo, useState, Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
-import TableLoaderSkeleton from '../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import TableLoaderSkeleton from '../../shared/components/table/TableLoaderSkeleton';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 
 function CActionButton({ action, index, item }) {
@@ -372,7 +372,9 @@ const ReportCustomTreeTable = ({
                   })}
                   {summaryText && (
                     <tr className="text-center">
-                      <td colSpan={summaryTextColSpan} className="fw-bold text-end">
+                      <td
+                        colSpan={summaryTextColSpan}
+                        className="fw-bold text-end">
                         {summaryText}
                       </td>
                       {colSpan === 6 ? (

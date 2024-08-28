@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
-import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';

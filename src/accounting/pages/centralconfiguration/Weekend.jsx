@@ -96,7 +96,7 @@ const Weekend = () => {
   } = useGET(
     API.getallWeekend + `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   //heading

@@ -131,7 +131,7 @@ const CurrencyRate = () => {
       ...searchValues,
       RateForDate: formatDatewithMonth(searchValues?.RateForDate)
     },
-    hasViewPermission ? true : false
+    hasViewPermission
   );
 
   return (

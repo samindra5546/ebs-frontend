@@ -42,8 +42,7 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
-  BREADCRUMB_TEXT.report;
+const { LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
