@@ -43,7 +43,7 @@ const PaymentSummaryReport = lazy(
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-const Overview = lazy(() => import('./pages/Overview.jsx'));
+const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
