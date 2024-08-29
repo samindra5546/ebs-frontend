@@ -102,7 +102,8 @@ const CreateCashFlowReport = () => {
   } = useForm({
     resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
-      branchId: 2
+      branchId: 2,
+      toDate: new Date()
     }
   });
 
@@ -228,7 +229,8 @@ const CreateCashFlowReport = () => {
                 text: 'Cash Flow Report',
                 colSpan: 3,
                 alignment: 'center',
-                style: 'header'
+                style: 'header',
+                border: [false, false, false, false]
               },
               {},
               {}
@@ -243,17 +245,17 @@ const CreateCashFlowReport = () => {
             //   {}
             // ]
           ]
-        },
-        layout: {
-          hLineColor: function (i, node) {
-            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          },
-          vLineColor: function (i, node) {
-            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          }
         }
+        // layout: {
+        //   hLineColor: function (i, node) {
+        //     return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+        //   },
+        //   vLineColor: function (i, node) {
+        //     return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+        //   }
+        // }
       },
-      { text: '.', color: '#fff' },
+      // { text: '.', color: '#fff' },
       {
         fontSize: 8,
         table: {
