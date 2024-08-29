@@ -6,8 +6,8 @@ import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const FlightLogHistoryTimeline = ({
-  modalShow = false,
-  setModalShow = () => {}
+  open = false,
+  handleClose = console.log
 }) => {
   const { bookingId = '' } = useParams();
 
@@ -17,10 +17,8 @@ const FlightLogHistoryTimeline = ({
   } = useQuery([`/api/Booking/GetBookingFlightLogs/${bookingId}`]);
   return (
     <Modal
-      show={modalShow}
-      onHide={() => {
-        setModalShow(false);
-      }}
+      show={open}
+      onHide={handleClose}
       size="xl"
       backdrop="static"
       aria-labelledby="contained-modal-title-vcenter"
