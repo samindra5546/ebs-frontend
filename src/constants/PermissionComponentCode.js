@@ -65,6 +65,9 @@ export class AccountingComponentCode extends CommonComponentCode {
   //PP->fiscal year closing
   static GetPrePostingTransaction = '1100';
   static PrePostingForYearClosing = '2100';
+
+  //Cheque Management
+  static Action = '3100';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {}
