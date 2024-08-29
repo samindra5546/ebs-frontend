@@ -8,7 +8,7 @@ import {
 import React, { memo, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
-import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
@@ -48,24 +48,24 @@ function Filter({ column, setExpandedAllRow }) {
 }
 
 // checkbox component
-function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
-  const ref = React.useRef(null);
+// function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
+//   const ref = React.useRef(null);
 
-  React.useEffect(() => {
-    if (typeof indeterminate === 'boolean') {
-      ref.current.indeterminate = !rest.checked && indeterminate;
-    }
-  }, [ref, indeterminate]);
+//   React.useEffect(() => {
+//     if (typeof indeterminate === 'boolean') {
+//       ref.current.indeterminate = !rest.checked && indeterminate;
+//     }
+//   }, [ref, indeterminate]);
 
-  return (
-    <input
-      type="checkbox"
-      ref={ref}
-      className={className + ' cursor-pointer'}
-      {...rest}
-    />
-  );
-}
+//   return (
+//     <input
+//       type="checkbox"
+//       ref={ref}
+//       className={className + ' cursor-pointer'}
+//       {...rest}
+//     />
+//   );
+// }
 
 // tree table component
 function CustomTreeTable({

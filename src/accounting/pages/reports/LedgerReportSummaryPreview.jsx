@@ -277,8 +277,9 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       );
       return {
         monthName: monthName || '',
-        drAmount: totalDrAmount,
-        crAmount: totalCrAmount,
+        drAmount: totalDrAmount > 0 ? amountFormatter(totalDrAmount) : 0,
+        crAmount:
+          totalCrAmount < 0 ? amountFormatter(Math.abs(totalCrAmount)) : 0,
         runningBalance: amount || '',
         transactionType
       };
