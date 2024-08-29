@@ -59,12 +59,20 @@ export class AccountingComponentCode extends CommonComponentCode {
   static Add_Update = '0006';
   static Download = '0005';
 
-  //CC->fiscal year
+  //CC-> fiscal year
   static RetainedGL = '1000';
 
-  //PP->fiscal year closing
+  //PP-> fiscal year closing
   static GetPrePostingTransaction = '1100';
   static PrePostingForYearClosing = '2100';
+
+  //Cheque Management-> cheque queue
+  static Action = '3100';
+
+  //voucher-> voucher entry list
+  static VoucherPosting = '2200';
+  static ExportAllTransactions = '5100';
+  static ExportPostedTransactions = '5200';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {}
