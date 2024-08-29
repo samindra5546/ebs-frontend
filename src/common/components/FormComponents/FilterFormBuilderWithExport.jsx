@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
+import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
@@ -18,8 +19,7 @@ const FilterFormBuilderWithExport = ({
   validationSchema = null,
   disableExcelExport = false,
   disableCSVExport = false,
-  reportDonwloadhandler,
-  fileDownloadCode = ''
+  reportDonwloadhandler
 }) => {
   if (!searchFields?.length) {
     return;
@@ -120,7 +120,7 @@ const FilterFormBuilderWithExport = ({
               {filterButtonText}
             </button>
 
-            <PermissionWrapper componentCode={fileDownloadCode}>
+            <PermissionWrapper componentCode={CrmComponentCode?.DownloadFile}>
               {!disableExcelExport && (
                 <button
                   disabled={disableButtons}

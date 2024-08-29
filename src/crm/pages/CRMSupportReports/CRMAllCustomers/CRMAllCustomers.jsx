@@ -82,7 +82,6 @@ const CRMAllCustomers = () => {
               setQueryFilters={setQueryFilters}
               reportDonwloadhandler={reportDonwloadhandler}
               disableButtons={isLoading}
-              fileDownloadCode={CrmComponentCode?.DownloadFile}
             />
           </div>
 

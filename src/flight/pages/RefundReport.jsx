@@ -104,7 +104,6 @@ const RefundReport = () => {
                   reportDonwloadhandler={reportDonwloadhandler}
                   apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
-                  downloadPermissionCode={FlightComponentCode?.DownloadFile}
                 />
               </div>
               {/* new filter end  */}

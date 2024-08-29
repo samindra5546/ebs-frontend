@@ -8,13 +8,13 @@ import FormInputLabel from '../../common/components/FormComponents/FormInputLabe
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
-  setApiUrl,
-  downloadPermissionCode = ''
+  setApiUrl
 }) => {
   if (!searchFields?.length) {
     return;
@@ -113,7 +113,7 @@ const ReportFilter = ({
             <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
           </button>
 
-          <PermissionWrapper componentCode={downloadPermissionCode}>
+          <PermissionWrapper componentCode={FlightComponentCode?.DownloadFile}>
             <button type="submit" name="excel" className="btn btn-success px-3">
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
               Excel

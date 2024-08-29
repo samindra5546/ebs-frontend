@@ -106,7 +106,6 @@ const CRMContactInquiry = () => {
               reportDonwloadhandler={reportDonwloadhandler}
               disableButtons={isLoading}
               defaultValues={defaultValues}
-              fileDownloadCode={CrmComponentCode?.DownloadFile}
             />
           </div>
 

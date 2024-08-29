@@ -108,7 +108,6 @@ const ReissueReport = () => {
                   reportDonwloadhandler={reportDonwloadhandler}
                   apiUrl={apiUrl}
                   setApiUrl={setApiUrl}
-                  downloadPermissionCode={FlightComponentCode?.DownloadFile}
                 />
               </div>
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}

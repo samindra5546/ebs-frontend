@@ -87,7 +87,6 @@ const CRMAllTravelers = () => {
               setQueryFilters={setQueryFilters}
               reportDonwloadhandler={reportDonwloadhandler}
               disableButtons={isLoading}
-              fileDownloadCode={CrmComponentCode?.DownloadFile}
             />
           </div>
 
