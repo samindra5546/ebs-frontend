@@ -78,7 +78,7 @@ function CreateVoucherEntry({
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
 
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?getAll=true`) ?? {};
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
   // const temp = allGL?.map((item) => ({ ...item }));
 
   //  console.log(allGL)
@@ -1914,6 +1914,7 @@ function CreateVoucherEntry({
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
           hasScrollAnimation={false}
+          allowedTransaction="M"
         />
       </div>
     </div>

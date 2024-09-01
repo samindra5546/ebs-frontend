@@ -9,7 +9,7 @@ import useGET from '../../hooks/use-get.hook';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { API } from '../../api/endpoints';
-import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+// import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -176,8 +176,9 @@ const ServiceTable = ({
                     control={control}
                     asyncOptionsUrl={
                       (isParentGl
-                        ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                        : API.GlCode) + `?isActive=true&glCode=`
+                        ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?`
+                        : `${API.GlCode}?allowedTransaction=A&`) +
+                      `isActive=true&glCode=`
                     }
                     getSelectedValue={(data) => {
                       // console.log(data);
@@ -655,6 +656,9 @@ const VoucherParticularGLSubGLMapCreate = () => {
                     criteria={currentTab === SUPPLIER_TAB_NAME ? 'p' : 'c'}
                     getItemFromParentGlTable={getItemFromParentGlTable}
                     status={true}
+                    {...(currentTab !== SUPPLIER_TAB_NAME && {
+                      allowedTransaction: 'A'
+                    })}
                   />
                 </div>
               </div>
