@@ -516,17 +516,6 @@ export const UpdateCOAParticularForm = ({
           </div>
         </div>
 
-        <SearchModal
-          show={showModal}
-          onClose={handleCloseModal}
-          size={'lg'}
-          criteria={activeCategory}
-          getItemFromParentGlTable={getItemFromModalTable}
-          status={true}
-          hasScrollAnimation={false}
-          {...(activeCategory === 'c' && { allowedTransaction: 'A' })}
-        />
-
         <div className="d-flex justify-content-end">
           <button
             type="submit"
@@ -536,6 +525,17 @@ export const UpdateCOAParticularForm = ({
           </button>
         </div>
       </form>
+
+      <SearchModal
+        show={showModal}
+        onClose={handleCloseModal}
+        size={'lg'}
+        criteria={activeCategory}
+        getItemFromParentGlTable={getItemFromModalTable}
+        status={true}
+        hasScrollAnimation={false}
+        {...(activeCategory === 'c' && { allowedTransaction: 'A' })}
+      />
     </div>
   );
 };
