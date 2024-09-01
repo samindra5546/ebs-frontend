@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilderWithExport from '../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { CrmComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import CRMContactInquiryTable from '../components/CRMContactInquiryTable';
 import { crmDownloadExcelCsvFileGet } from '../utilities/helper/crmDownloadExelCsvFile';
@@ -90,34 +92,36 @@ const CRMContactInquiry = () => {
     <>
       <PageTitle activeMenu="Contact Inquiry" motherMenu="Support Reports" />
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Contact Inquiry</h4>
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Contact Inquiry</h4>
+            </div>
+
+            <FilterFormBuilderWithExport
+              show
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+              reportDonwloadhandler={reportDonwloadhandler}
+              disableButtons={isLoading}
+              defaultValues={defaultValues}
+            />
           </div>
 
-          <FilterFormBuilderWithExport
-            show
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-            reportDonwloadhandler={reportDonwloadhandler}
-            disableButtons={isLoading}
-            defaultValues={defaultValues}
-          />
+          <div className="card-body table-container">
+            <CRMContactInquiryTable
+              data={allContactInquiryData}
+              dataLoading={allContactInquiryLoading}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetchallContactInquiry}
+            />
+          </div>
         </div>
-
-        <div className="card-body table-container">
-          <CRMContactInquiryTable
-            data={allContactInquiryData}
-            dataLoading={allContactInquiryLoading}
-            page={page}
-            setPage={setPage}
-            size={size}
-            setSize={setSize}
-            refetch={refetchallContactInquiry}
-          />
-        </div>
-      </div>
+      </PermissionWrapper>
     </>
   );
 };

@@ -1,6 +1,8 @@
 import React from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
@@ -153,11 +155,14 @@ const EscalatedTicketsTable = ({
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
-        <Link
-          to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
-          title="View Details">
-          <AiFillEye className="text-primary fs-3" />
-        </Link>
+        <PermissionWrapper
+          componentCode={FlightComponentCode?.ViewInvoiceRegistry}>
+          <Link
+            to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
+            title="View Details">
+            <AiFillEye className="text-primary fs-3" />
+          </Link>
+        </PermissionWrapper>
       )
     }
   ];

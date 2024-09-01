@@ -3,12 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import { validateNumber } from '../../utilities/validationUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -413,107 +416,116 @@ const Coupon = () => {
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div ref={inputFormRef} />
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {couponId ? 'Update' : 'Create'} Coupon
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!couponId}>
+          <div className="col-lg-12">
+            <div ref={inputFormRef} />
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {couponId ? 'Update' : 'Create'} Coupon
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
 
-                  <div className="row">
-                    <div>
-                      <hr />
-                    </div>
-                    <div>
-                      <PaymentFormTable
-                        control={control}
-                        watch={watch}
-                        paymentMethodTypeData={paymentMethodOptions}
-                        paymentMethodBankBinInfo={paymentMethodBankInfo}
-                      />
-                      {!!errors?.couponPaymentMethods?.root && (
-                        <p className="text-danger mb-4 mx-2">
-                          {errors?.couponPaymentMethods?.root?.message}
-                        </p>
-                      )}
-                    </div>
+                    <div className="row">
+                      <div>
+                        <hr />
+                      </div>
+                      <div>
+                        <PaymentFormTable
+                          control={control}
+                          watch={watch}
+                          paymentMethodTypeData={paymentMethodOptions}
+                          paymentMethodBankBinInfo={paymentMethodBankInfo}
+                        />
+                        {!!errors?.couponPaymentMethods?.root && (
+                          <p className="text-danger mb-4 mx-2">
+                            {errors?.couponPaymentMethods?.root?.message}
+                          </p>
+                        )}
+                      </div>
 
-                    <div className="col-xl-12">
-                      <div className="form-group ps-2  gap-2">
-                        <div className="ms-auto d-flex gap-1">
-                          {!couponId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={couponCreateLoading}>
-                              {couponCreateLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={updateCouponLoading}>
-                              {updateCouponLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
+                      <div className="col-xl-12">
+                        <div className="form-group ps-2  gap-2">
+                          <div className="ms-auto d-flex gap-1">
+                            {!couponId ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={couponCreateLoading}>
+                                {couponCreateLoading ? `Saving...` : 'Save'}
+                              </button>
+                            ) : (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={updateCouponLoading}>
+                                {updateCouponLoading ? 'Updating...' : 'Update'}
+                              </button>
+                            )}
 
-                          {couponId && (
+                            {couponId && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFormValues(couponForUpdate);
+                                }}
+                                className="btn btn-info">
+                                Reset
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(couponForUpdate);
+                                reset(defaultValues);
+                                setCouponId(null);
                               }}
-                              className="btn btn-info">
-                              Reset
+                              className="btn btn-danger">
+                              {couponId ? 'Cancel' : 'Reset'}
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset(defaultValues);
-                              setCouponId(null);
-                            }}
-                            className="btn btn-danger">
-                            {couponId ? 'Cancel' : 'Reset'}
-                          </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </FormPermissionWrapper>
 
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Coupons List</h4>
-              <TableSearchBar placeholderText="Enter Coupon Code" />
-            </div>
-            <div className="card-body">
-              <CouponTable
-                data={allCouponsData}
-                dataLoading={allCouponsLoading}
-                page={page}
-                size={size}
-                refetch={refetch}
-                couponId={couponId}
-                setCouponId={setCouponId}
-              />
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Coupons List</h4>
+                <TableSearchBar placeholderText="Enter Coupon Code" />
+              </div>
+              <div className="card-body">
+                <CouponTable
+                  data={allCouponsData}
+                  dataLoading={allCouponsLoading}
+                  page={page}
+                  size={size}
+                  refetch={refetch}
+                  couponId={couponId}
+                  setCouponId={setCouponId}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

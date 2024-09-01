@@ -14,6 +14,17 @@ export class AdminComponentCode extends CommonComponentCode {
   static B2CUserHistory = '0010';
 }
 export class FlightComponentCode extends CommonComponentCode {
+  static SendEmail = "0005";
+  static DownloadFile = "0006";
+  // admin
+  static TopAirlineReorder = "0007";
+  static InsuranceRequestDropdown = "0007";
+  static CodInqueryResponseList = "0007";
+  static CodInqueryDeclined = "0008";
+  static CodInqueryAssign = "0009"
+  static CodInqueryID = "0009"
+
+  // operations
   static ViewInvoiceRegistry = '1001';
 
   static EditEticket = '1002';
@@ -76,7 +87,31 @@ export class MeetAndGreetComponentCode extends CommonComponentCode {
   static PaymentClaimAddEmail = '0014';
 }
 
-export class CrmComponentCode extends CommonComponentCode {}
+export class CrmComponentCode extends CommonComponentCode {
+  static SendEmail = "0005";
+  static DownloadFile = "0006";
+  
+  static ArchiveSupport = "0007";
+  static SupportTicketTo = "0008";
+  
+  static HoldOn = "0007";
+  static HandOver = "0008";
+  static Resoved = "0009";
+  static Archived = "0010";
+
+  static AllSupportTo = "0011";
+  static ChangeStatus = "0012";
+
+  static UploadLead = "0007";
+
+  static CustomerDetails = "0007";
+  static FlightBookingInfo = "0008";
+  static FlightBookingList = "0009";
+  static GroupFareBookingInfo = "0010";
+  static GroupFareBookingList = "0011";
+  static MeetGreetBookingInfo = "0012";
+  static MeetGreetBookingLilst = "0013";
+}
 
 export class TourComponentCode extends CommonComponentCode {}
 
