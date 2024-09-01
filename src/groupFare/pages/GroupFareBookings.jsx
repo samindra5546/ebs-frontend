@@ -2,11 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { GroupFareComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -207,16 +209,19 @@ const GroupFareBookings = () => {
               onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
             </button>
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Cancel"
-              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
-              onClick={() => {
-                handleBookingCancel(row?.id);
-                setBookingId(row?.id);
-              }}>
-              <i className="fas fa-times"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={GroupFareComponentCode.BookingCancel}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Cancel"
+                disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
+                onClick={() => {
+                  handleBookingCancel(row?.id);
+                  setBookingId(row?.id);
+                }}>
+                <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -265,63 +270,65 @@ const GroupFareBookings = () => {
     <div>
       <PageTitle activeMenu="Booking List" motherMenu="Inquiry & Bookings" />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-block">
-              <div className="d-flex justify-content-between">
-                <h4 className="card-title">Group Fare Booking List</h4>
-                <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholderText="Enter Request ID" />
-                  <button
-                    className={`action-btn-rounded ${
-                      show ? 'bg-danger' : 'bg-primary'
-                    }`}
-                    onClick={toggleFilterMenu}>
-                    <i
-                      className={`fa ${
-                        show ? 'fa-times' : 'fa-filter'
-                      } text-white fs-5 d-block`}
-                    />
-                  </button>
+      <PermissionWrapper componentCode={GroupFareComponentCode.View}>
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-block">
+                <div className="d-flex justify-content-between">
+                  <h4 className="card-title">Group Fare Booking List</h4>
+                  <div className="d-flex gap-2 align-items-center">
+                    <TableSearchBar placeholderText="Enter Request ID" />
+                    <button
+                      className={`action-btn-rounded ${
+                        show ? 'bg-danger' : 'bg-primary'
+                      }`}
+                      onClick={toggleFilterMenu}>
+                      <i
+                        className={`fa ${
+                          show ? 'fa-times' : 'fa-filter'
+                        } text-white fs-5 d-block`}
+                      />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <FilterFormBuilder
-                show={show}
-                searchFields={searchFields}
-                setQueryFilters={setQueryFilters}
-              />
-            </div>
-
-            <div className="card-body">
-              <div className="table-container">
-                <CustomTable
-                  columns={tableColumns}
-                  data={allBookings?.data ?? []}
-                  tableLoading={allBookingsLoading}
+                <FilterFormBuilder
+                  show={show}
+                  searchFields={searchFields}
+                  setQueryFilters={setQueryFilters}
                 />
               </div>
 
-              <TablePagination
-                totalPages={allBookings?.totalPages}
-                totalRecords={allBookings?.totalRecords}
+              <div className="card-body">
+                <div className="table-container">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allBookings?.data ?? []}
+                    tableLoading={allBookingsLoading}
+                  />
+                </div>
+
+                <TablePagination
+                  totalPages={allBookings?.totalPages}
+                  totalRecords={allBookings?.totalRecords}
+                />
+              </div>
+
+              <SendCancelBookingEmail
+                bookingId={bookingId}
+                modalOpen={modalOpen}
+                isCancelBooking={isCancelBooking}
+                handleClose={() => {
+                  setBookingId(null);
+                  setModalOpen(false);
+                }}
+                setIsCancelBooking={setIsCancelBooking}
               />
             </div>
-
-            <SendCancelBookingEmail
-              bookingId={bookingId}
-              modalOpen={modalOpen}
-              isCancelBooking={isCancelBooking}
-              handleClose={() => {
-                setBookingId(null);
-                setModalOpen(false);
-              }}
-              setIsCancelBooking={setIsCancelBooking}
-            />
           </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

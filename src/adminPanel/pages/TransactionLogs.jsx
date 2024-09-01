@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import logServerAPI from '../../flight/helpers/logServerAPI';
 import TransactionLogSearchForm from '../components/AdminPanel/TransactionLog/TransactionLogSearchForm';
@@ -47,67 +49,69 @@ const TransactionLogs = () => {
   }, [transactionLogs]);
 
   return (
-    <div className="transaction-log-container">
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Search Transaction Log</h4>
+    <PermissionWrapper componentCode={AdminComponentCode.View}>
+      <div className="transaction-log-container">
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Search Transaction Log</h4>
+          </div>
+          <div className="card-body">
+            <TransactionLogSearchForm
+              setSearchQuery={handleSearchSubmit}
+              isLoading={!!searchQuery && isFetching}
+            />
+          </div>
         </div>
-        <div className="card-body">
-          <TransactionLogSearchForm
-            setSearchQuery={handleSearchSubmit}
-            isLoading={!!searchQuery && isFetching}
-          />
-        </div>
-      </div>
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            Transaction Logs {!!data?.length && `(${data?.length})`}
-          </h4>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              Transaction Logs {!!data?.length && `(${data?.length})`}
+            </h4>
 
-          {!!searchQuery && !!data?.length && (
-            <div className="d-flex justify-content-end gap-3">
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  setActiveAccordionTabs(data?.map((_, idx) => idx + 1));
-                }}>
-                Expand All
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  setActiveAccordionTabs([]);
-                }}>
-                Collapse All
-              </button>
-            </div>
-          )}
-        </div>
-        <div className="card-body">
-          {searchQuery ? (
-            <div>
-              {isLoading ? (
-                <CustomLoading fullscreen={false} />
-              ) : (
-                <TransactionLogViewer
-                  logData={data}
-                  setActiveAccordionTabs={setActiveAccordionTabs}
-                  activeAccordionTabs={activeAccordionTabs}
-                />
-              )}
-            </div>
-          ) : (
-            <div className="alert alert-info" role="alert">
-              <p className="m-0 fs-5">
-                Search with Unique Transaction ID and Log Type to view the
-                transaction log.
-              </p>
-            </div>
-          )}
+            {!!searchQuery && !!data?.length && (
+              <div className="d-flex justify-content-end gap-3">
+                <button
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setActiveAccordionTabs(data?.map((_, idx) => idx + 1));
+                  }}>
+                  Expand All
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setActiveAccordionTabs([]);
+                  }}>
+                  Collapse All
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="card-body">
+            {searchQuery ? (
+              <div>
+                {isLoading ? (
+                  <CustomLoading fullscreen={false} />
+                ) : (
+                  <TransactionLogViewer
+                    logData={data}
+                    setActiveAccordionTabs={setActiveAccordionTabs}
+                    activeAccordionTabs={activeAccordionTabs}
+                  />
+                )}
+              </div>
+            ) : (
+              <div className="alert alert-info" role="alert">
+                <p className="m-0 fs-5">
+                  Search with Unique Transaction ID and Log Type to view the
+                  transaction log.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </PermissionWrapper>
   );
 };
 

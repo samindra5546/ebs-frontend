@@ -109,9 +109,11 @@ const ReportFilter = ({
           )}
         </div>
         <div className="form-group me-2 d-flex gap-2">
-          <button type="submit" name="view" className="btn btn-primary px-3">
-            <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.View}>
+            <button type="submit" name="view" className="btn btn-primary px-3">
+              <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
+            </button>
+          </PermissionWrapper>
 
           <PermissionWrapper componentCode={FlightComponentCode?.DownloadFile}>
             <button type="submit" name="excel" className="btn btn-success px-3">

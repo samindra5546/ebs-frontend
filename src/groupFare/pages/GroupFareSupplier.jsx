@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
@@ -10,6 +12,7 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { GroupFareComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -200,20 +203,24 @@ const GroupFareSupplier = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             {/* <PermissionWrapper componentCode="5103"> */}
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={supplierIdForUpdate === row?.id}
-              onClick={() => setSupplierIdForUpdate(row?.id)}>
-              <i className="fas fa-edit"></i>
-            </button>
+            <PermissionWrapper componentCode={GroupFareComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={supplierIdForUpdate === row?.id}
+                onClick={() => setSupplierIdForUpdate(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
             {/* </PermissionWrapper> */}
-            <button
-              onClick={() => handleSupplierDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={GroupFareComponentCode.Delete}>
+              <button
+                onClick={() => handleSupplierDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -277,75 +284,77 @@ const GroupFareSupplier = () => {
     <div>
       <PageTitle activeMenu="Group Fare Supplier" motherMenu="Configuration" />
 
-      {/* <FormPermissionWrapper
-        addComponentCode="5101"
-        updateComponentCode="5102"
-        isUpdating={!!supplierForUpdate?.id}> */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {!supplierForUpdate?.id ? 'Create' : 'Update'} Group Fare Supplier
-          </h4>
+      <FormPermissionWrapper
+        addComponentCode={GroupFareComponentCode.Add}
+        updateComponentCode={GroupFareComponentCode.Update}
+        isUpdating={!!supplierForUpdate?.id}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {!supplierForUpdate?.id ? 'Create' : 'Update'} Group Fare Supplier
+            </h4>
+          </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(supplierForUpdate)}
+                isUpdating={!!supplierForUpdate?.id}
+                isLoading={supplierCreateLoading || supplierUpdateLoading}
+              />
+            </form>
+          </div>
         </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder
-              isSingleColumn
-              control={control}
-              formInputs={formInputs}
-            />
-            <SimpleFormActions
-              isSingleColumn
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(supplierForUpdate)}
-              isUpdating={!!supplierForUpdate?.id}
-              isLoading={supplierCreateLoading || supplierUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
-      {/* </FormPermissionWrapper> */}
+      </FormPermissionWrapper>
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Group Fare Supplier List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Supplier Name" />
-              <button
-                className={`action-btn-rounded ${
-                  show ? 'bg-danger' : 'bg-primary'
-                }`}
-                onClick={toggleFilterMenu}>
-                <i
-                  className={`fa ${
-                    show ? 'fa-times' : 'fa-filter'
-                  } text-white fs-5 d-block`}
-                />
-              </button>
+      <PermissionWrapper componentCode={GroupFareComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Group Fare Supplier List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Supplier Name" />
+                <button
+                  className={`action-btn-rounded ${
+                    show ? 'bg-danger' : 'bg-primary'
+                  }`}
+                  onClick={toggleFilterMenu}>
+                  <i
+                    className={`fa ${
+                      show ? 'fa-times' : 'fa-filter'
+                    } text-white fs-5 d-block`}
+                  />
+                </button>
+              </div>
             </div>
+
+            <FilterFormBuilder
+              show={show}
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+            />
           </div>
 
-          <FilterFormBuilder
-            show={show}
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-          />
-        </div>
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allGroupFareSupplier?.data}
+              tableLoading={allGroupFareSupplierLoading}
+            />
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allGroupFareSupplier?.data}
-            tableLoading={allGroupFareSupplierLoading}
-          />
-
-          <TablePagination
-            totalPages={allGroupFareSupplier?.totalPages}
-            totalRecords={allGroupFareSupplier?.totalRecords}
-          />
+            <TablePagination
+              totalPages={allGroupFareSupplier?.totalPages}
+              totalRecords={allGroupFareSupplier?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

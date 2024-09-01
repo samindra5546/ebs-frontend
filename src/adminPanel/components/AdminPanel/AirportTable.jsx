@@ -1,4 +1,6 @@
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 
@@ -80,24 +82,28 @@ const AirportTable = ({
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => updateHandler(row?.id)}
-            disabled={id === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          {/* {deleteLoading && airportId === row?.id ? (
-            <Loader />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
+              onClick={() => updateHandler(row?.id)}
+              disabled={id === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {/* {deleteLoading && airportId === row?.id ? (
+            <Loader />
+            ) : (
+              <button
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
                 airportDeleteHandler(row?.id);
                 setAirportId(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
-            </button>
-          )} */}
+                }}>
+                <i className="fa fa-trash"></i>
+                </button>
+                )} */}
+          </PermissionWrapper>
         </div>
       )
     }
