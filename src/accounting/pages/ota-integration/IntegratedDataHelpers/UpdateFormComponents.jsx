@@ -463,7 +463,9 @@ export const UpdateCOAParticularForm = ({
                   onUseMemo={false}
                   dataLabel={'accountNo'}
                   dataValue={'accountNo'}
-                  asyncOptionsUrl={API.GlCode + `?isActive=true&glCode=`}
+                  asyncOptionsUrl={
+                    API.GlCode + `?allowedTransaction=A&isActive=true&glCode=`
+                  }
                   getSelectedValue={getSelectedValueSubGL}
                 />
 
@@ -514,16 +516,6 @@ export const UpdateCOAParticularForm = ({
           </div>
         </div>
 
-        <SearchModal
-          show={showModal}
-          onClose={handleCloseModal}
-          size={'lg'}
-          criteria={activeCategory}
-          getItemFromParentGlTable={getItemFromModalTable}
-          status={true}
-          hasScrollAnimation={false}
-        />
-
         <div className="d-flex justify-content-end">
           <button
             type="submit"
@@ -533,6 +525,17 @@ export const UpdateCOAParticularForm = ({
           </button>
         </div>
       </form>
+
+      <SearchModal
+        show={showModal}
+        onClose={handleCloseModal}
+        size={'lg'}
+        criteria={activeCategory}
+        getItemFromParentGlTable={getItemFromModalTable}
+        status={true}
+        hasScrollAnimation={false}
+        {...(activeCategory === 'c' && { allowedTransaction: 'A' })}
+      />
     </div>
   );
 };
