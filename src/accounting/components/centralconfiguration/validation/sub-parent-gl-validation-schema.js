@@ -11,8 +11,8 @@ const SubParentGlValidationSchema = yup
       .string()
       .required('GL code is required')
       .matches(/^[0-9]*$/, 'only number allowed')
-      .max(3, 'Enter exact 3 numbers')
-      .min(3, 'Enter exact 3 numbers'),
+      .max(6, 'Enter maximum 6 numbers')
+      .min(3, 'Enter minimum 3 numbers'),
     accName: yup.string().trim().required('Subsidiary Ledger is required'),
     branchConsolidation: yup.string().trim().required('GL type is required'),
     // cfsparentId: yup
