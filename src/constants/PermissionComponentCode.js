@@ -5,7 +5,14 @@ class CommonComponentCode {
   static Delete = '0004';
 }
 
-export class AdminComponentCode extends CommonComponentCode {}
+export class AdminComponentCode extends CommonComponentCode {
+  static HeroBannerStatusUpdate = '0005';
+  static DownloadReport = '0006';
+  static UserResetPassword = '0007';
+  static B2CUserResetPassword = '0008';
+  static B2CUserUpdateStatus = '0009';
+  static B2CUserHistory = '0010';
+}
 export class FlightComponentCode extends CommonComponentCode {
   static ViewInvoiceRegistry = '1001';
 
@@ -43,9 +50,31 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsRejected = '1027';
 }
 
-export class GroupFareComponentCode extends CommonComponentCode {}
+export class GroupFareComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static InquiryResponseEmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
 
-export class MeetAndGreetComponentCode extends CommonComponentCode {}
+export class MeetAndGreetComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static InquiryResponseEmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
 
 export class CrmComponentCode extends CommonComponentCode {}
 

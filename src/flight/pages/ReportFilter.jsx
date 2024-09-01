@@ -3,10 +3,12 @@ import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
@@ -107,16 +109,21 @@ const ReportFilter = ({
           )}
         </div>
         <div className="form-group me-2 d-flex gap-2">
-          <button type="submit" name="view" className="btn btn-primary px-3">
-            <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
-          </button>
-          <button type="submit" name="excel" className="btn btn-success px-3">
-            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
-          </button>
-          <button type="submit" name="csv" className="btn btn-success px-3">
-            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-            CSV
-          </button>
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <button type="submit" name="view" className="btn btn-primary px-3">
+              <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.DownloadReport}>
+            <button type="submit" name="excel" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
+              Excel
+            </button>
+            <button type="submit" name="csv" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              CSV
+            </button>
+          </PermissionWrapper>
           <button
             type="button"
             onClick={onFormReset}
