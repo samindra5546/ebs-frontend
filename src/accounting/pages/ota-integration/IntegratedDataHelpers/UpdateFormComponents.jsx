@@ -463,7 +463,9 @@ export const UpdateCOAParticularForm = ({
                   onUseMemo={false}
                   dataLabel={'accountNo'}
                   dataValue={'accountNo'}
-                  asyncOptionsUrl={API.GlCode + `?isActive=true&glCode=`}
+                  asyncOptionsUrl={
+                    API.GlCode + `?allowedTransaction=A&isActive=true&glCode=`
+                  }
                   getSelectedValue={getSelectedValueSubGL}
                 />
 
@@ -522,6 +524,7 @@ export const UpdateCOAParticularForm = ({
           getItemFromParentGlTable={getItemFromModalTable}
           status={true}
           hasScrollAnimation={false}
+          {...(activeCategory === 'c' && { allowedTransaction: 'A' })}
         />
 
         <div className="d-flex justify-content-end">

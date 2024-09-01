@@ -106,7 +106,8 @@ const SearchModal = ({
   showHeadOffice,
   // category,
   status,
-  hasScrollAnimation = true
+  hasScrollAnimation = true,
+  allowedTransaction = ''
 }) => {
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
@@ -140,6 +141,7 @@ const SearchModal = ({
       &pageNumber=${search ? searchPage : page}
       &pageSize=${pagesize}
       &showHeadOffice=${showHeadOffice ?? false}` +
+      `${allowedTransaction ? `&allowedTransaction=${allowedTransaction}` : ''}` +
       `${params ? params : ''}`,
     {},
     show
