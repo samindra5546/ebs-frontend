@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -11,6 +12,7 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
+import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -26,6 +28,12 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const CommonSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const CommonSupplierImageHeight =
+    ImageConfiguration?.CommonSupplierImageUrlHeight;
+  const CommonSupplierImageWidth =
+    ImageConfiguration?.CommonSupplierImageUrlWidth;
 
   //#region Common Supplier Form
   const { data: { data: allSupplierTypes = [] } = {} } = useQuery([
@@ -73,7 +81,19 @@ const CommonSupplier = () => {
     remarks: yup
       .string()
       .max(500, 'Addresss can not be more than 500 characters'),
-    isActive: yup.boolean().required('Status is required')
+    isActive: yup.boolean().required('Status is required'),
+    logo: yup.lazy((value) => {
+      if (typeof value === 'object') {
+        return yup
+          .mixed()
+          .test('fileSize', 'Maximum file size 2MB', (value) => {
+            return value?.size <= 2 * 1024 * 1024;
+          })
+          .required('Logo is required');
+      } else {
+        return yup.string().required('Logo is required');
+      }
+    })
   });
 
   const { control, setValue, setFocus, handleSubmit, reset } =
@@ -136,6 +156,17 @@ const CommonSupplier = () => {
     {
       name: 'remarks',
       controller: TextAreaInputController
+    },
+    {
+      name: 'logo',
+      controller: ImageInputController,
+      required: true,
+      inputProps: {
+        recommendation: `(Recommended size: Width: ${CommonSupplierImageWidth}px X Height: ${CommonSupplierImageHeight}px)`,
+        width: CommonSupplierImageWidth,
+        height: CommonSupplierImageHeight,
+        aspectRatio: 4 / 2
+      }
     }
   ];
 

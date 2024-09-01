@@ -27,6 +27,8 @@
     "HolidayPackageImageWidth": "650",
     "HolidayPackageImageHeight": "200",
     "PromotionalBannerImageUrlWidth": "1024",
-    "PromotionalBannerImageUrlHeight": "1024"
+    "PromotionalBannerImageUrlHeight": "1024",
+    "CommonSupplierImageUrlHeight": "200",
+    "CommonSupplierImageUrlWidth": "200"
   }
 }
