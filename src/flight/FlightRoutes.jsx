@@ -61,6 +61,7 @@ const BookingRestrictions = lazy(
 );
 const DefaultMarkup = lazy(() => import('./pages/DefaultMarkup.jsx'));
 const TopAirlines = lazy(() => import('./pages/TopAirlines.jsx'));
+const TravelInsurance = lazy(() => import('./pages/TravelInsurance.jsx'));
 const Supplier = lazy(() => import('./pages/Supplier.jsx'));
 const DefaultSupplierCommission = lazy(
   () => import('./pages/DefaultSupplierCommission.jsx')
@@ -124,6 +125,10 @@ const FlightRoutes = [
   {
     path: 'top-airlines',
     element: <TopAirlines />
+  },
+  {
+    path: 'travel-insurance',
+    element: <TravelInsurance />
   },
   {
     path: 'currency',
