@@ -46,55 +46,58 @@ const CommonSupplier = () => {
 
   const suppliersTypeData = allSupplierTypes?.map((item = {}) => item?.id);
 
-  const supplier_schema = yup.object().shape({
-    name: yup
-      .string()
-      .trim()
-      .required('Supplier name is required')
-      .max(200, 'Supplier name can not be more than 200 characters'),
-    supplierCode: yup
-      .string()
-      .required('Supplier code is required')
-      .max(50, 'Supplier code can not be more than 50 characters'),
-    supplierTypeId: yup
-      .number('Common Supplier is required')
-      .required('Common Supplier is required')
-      .transform((p, o) => (o === '' ? null : p))
-      .oneOf(suppliersTypeData ?? [], 'Choose a Supplier type'),
-    countryId: yup.string().trim().required('Country is required'),
-    contactPerson: yup
-      .string()
-      .max(200, 'Contact person name can not be more than 200 characters'),
-    phone: yup
-      .string()
-      .max(200, 'Phone number can not be more than 200 characters'),
-    email: validateEmail().max(
-      200,
-      'Email can not be more than 200 characters'
-    ),
-    address: yup
-      .string()
-      .max(500, 'Addresss can not be more than 500 characters'),
-    serviceReceived: yup
-      .string()
-      .max(500, 'Service Received can not be more than 500 characters'),
-    remarks: yup
-      .string()
-      .max(500, 'Addresss can not be more than 500 characters'),
-    isActive: yup.boolean().required('Status is required'),
-    logo: yup.lazy((value) => {
-      if (typeof value === 'object') {
-        return yup
-          .mixed()
-          .test('fileSize', 'Maximum file size 2MB', (value) => {
-            return value?.size <= 2 * 1024 * 1024;
-          })
-          .required('Logo is required');
-      } else {
-        return yup.string().required('Logo is required');
-      }
+  const supplier_schema = yup
+    .object()
+    .shape({
+      name: yup
+        .string()
+        .trim()
+        .required('Supplier name is required')
+        .max(200, 'Supplier name can not be more than 200 characters'),
+      supplierCode: yup
+        .string()
+        .required('Supplier code is required')
+        .max(50, 'Supplier code can not be more than 50 characters'),
+      supplierTypeId: yup
+        .number('Common Supplier is required')
+        .required('Common Supplier is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .oneOf(suppliersTypeData ?? [], 'Choose a Supplier type'),
+      countryId: yup.string().trim().required('Country is required'),
+      contactPerson: yup
+        .string()
+        .max(200, 'Contact person name can not be more than 200 characters'),
+      phone: yup
+        .string()
+        .max(200, 'Phone number can not be more than 200 characters'),
+      email: validateEmail().max(
+        200,
+        'Email can not be more than 200 characters'
+      ),
+      address: yup
+        .string()
+        .max(500, 'Addresss can not be more than 500 characters'),
+      serviceReceived: yup
+        .string()
+        .max(500, 'Service Received can not be more than 500 characters'),
+      remarks: yup
+        .string()
+        .max(500, 'Addresss can not be more than 500 characters'),
+      isActive: yup.boolean().required('Status is required'),
+      logoUrl: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .required('Logo is required');
+        } else {
+          return yup.string().required('Logo is required');
+        }
+      })
     })
-  });
+    .notRequired();
 
   const { control, setValue, setFocus, handleSubmit, reset } =
     useValidatedForm(supplier_schema);
@@ -158,7 +161,7 @@ const CommonSupplier = () => {
       controller: TextAreaInputController
     },
     {
-      name: 'logo',
+      name: 'logoUrl',
       controller: ImageInputController,
       required: true,
       inputProps: {
@@ -238,6 +241,12 @@ const CommonSupplier = () => {
       headerName: 'Phone Number'
     },
     {
+      field: 'logoUrl',
+      headerName: 'Logo',
+      renderCell: ({ value }) =>
+        value ? <img height={50} src={value} alt={value} /> : 'N/A'
+    },
+    {
       field: 'email',
       headerName: 'Email Address'
     },
@@ -310,6 +319,7 @@ const CommonSupplier = () => {
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
     useAdminPanelUpdate({
       endpoint: '/api/CommonSupplier/Update',
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         setSupplierIdForUpdate(null);
