@@ -310,6 +310,7 @@ const CommonSupplier = () => {
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
     useAdminPanelCreate({
       endpoint: '/api/CommonSupplier/Add',
+      isMultiPart: true,
       onSuccess: () => {
         allCommonSupplierRefetch();
         reset();
