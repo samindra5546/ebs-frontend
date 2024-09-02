@@ -1,4 +1,5 @@
 import { startOfToday } from 'date-fns';
+import moment from 'moment';
 import React from 'react';
 import { CardTitle } from 'react-bootstrap';
 import { DateRangePicker } from 'rsuite';
@@ -8,14 +9,29 @@ import GMVTarget from '../components/Overview/GMVTarget';
 import GMVWiseRatio from '../components/Overview/GMVWiseRatio';
 import RouteWiseSummary from '../components/Overview/RouteWiseSummary';
 import TransactionWiseSummary from '../components/Overview/TransactionWiseSummary';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 const Overview = () => {
+  const handleDateChange = (date) => {
+    const fromDate = moment(date[0])?.format('YYYY-MM-DD');
+    const toDate = moment(date[0])?.format('YYYY-MM-DD');
+    dashboardMutate({ fromDate, toDate });
+  };
+
+  const { mutate: dashboardMutate, isLoading: dashboardMutateLoading } =
+    useAdminPanelCreate({
+      endpoint: 'api/Dashboard/GetDashboardData',
+      onSuccess: () => {}
+    });
+
   return (
     <div id="overview-page">
       <div className="overview-section-card">
         <div className="mb-3 d-flex align-items-center justify-content-between">
           <CardTitle>Dashboard</CardTitle>
           <DateRangePicker
+            onChange={(e) => handleDateChange(e)}
+            placement="leftStart"
             ranges={[
               {
                 label: 'Today',
