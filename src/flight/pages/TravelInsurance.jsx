@@ -25,7 +25,7 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const TravelInsurance = () => {
   const inputFormRef = useRef(null);
-  const [travelInsuranceId, setTravelInsuranceId] = useState('');
+  const [travelInsuranceId, setTravelInsuranceId] = useState(null);
   const { ImageConfiguration = {} } = useConfigurationContext();
   const { page, size, searchParam } = useUrlPagination();
 
@@ -40,12 +40,12 @@ const TravelInsurance = () => {
     isLoading: travelInsuranceLoading,
     refetch
   } = useQuery([
-    `/api/TravelInsurance/GetAll?page=${page}&size=${size}&${searchParam}`
+    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&${searchParam}`
   ]);
 
-  //getting airlines
-  const { data: { data: airlinesData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirlines'
+  //getting suppliers
+  const { data: { data: allSuppliers = [] } = {} } = useQuery([
+    'api/TravelInsurance/DropdownForSuppliers'
   ]);
 
   //POST Add travel insurance
@@ -67,7 +67,7 @@ const TravelInsurance = () => {
     endpoint: '/api/TravelInsurance/Update',
     isMultiPart: true,
     onSuccess: () => {
-      setTravelInsuranceId('');
+      setTravelInsuranceId(null);
       refetch();
       reset();
     }
@@ -88,7 +88,7 @@ const TravelInsurance = () => {
         setFormValues(data);
       },
       onError: (response) => {
-        setTravelInsuranceId('');
+        setTravelInsuranceId(null);
         handleOnErrorValidationMessage(response);
       }
     }
@@ -108,7 +108,7 @@ const TravelInsurance = () => {
         .typeError('Fligth Type is required')
         .required('Fligth Type is required'),
       amount: yup.string().trim().required('Amount is required'),
-      image: yup.lazy((value) => {
+      imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
             .mixed()
@@ -137,7 +137,7 @@ const TravelInsurance = () => {
         .typeError('Fligth Type is required')
         .required('Fligth Type is required'),
       amount: yup.string().trim().required('Amount is required'),
-      image: yup.lazy((value) => {
+      imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
             .mixed()
@@ -159,14 +159,14 @@ const TravelInsurance = () => {
       travelInsuranceId ? travelInsurance_update_schema : travelInsurance_schema
     ),
     defaultValues: {
-      image: undefined
+      imageUrl: undefined
     }
   });
 
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      image: typeof data.image === 'object' ? data.image : null
+      imageUrl: typeof data.imageUrl === 'object' ? data.imageUrl : null
     };
 
     if (travelInsuranceId) {
@@ -177,11 +177,12 @@ const TravelInsurance = () => {
     }
   };
 
-  const setFormValues = (airline) => {
+  const setFormValues = (data) => {
     reset();
-    setValue('airlineId', airline?.airlineId);
-    setValue('isActive', airline?.isActive);
-    setValue('image', airline?.imageUrl);
+
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
 
     setFocus('airlineId');
     window.scrollTo({
@@ -215,7 +216,7 @@ const TravelInsurance = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airlinesData
+        options: allSuppliers
       }
     },
     {
@@ -224,7 +225,10 @@ const TravelInsurance = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airlinesData
+        options: [
+          { id: 1, name: 'Domestic' },
+          { id: 2, name: 'International' }
+        ]
       }
     },
     {
@@ -235,7 +239,7 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'image',
+      name: 'imageUrl',
       label: 'Image',
       required: true,
       controller: ImageInputController,
@@ -273,12 +277,13 @@ const TravelInsurance = () => {
       field: 'commonSupplierName'
     },
     {
-      field: 'flightType'
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
     },
     {
-      field: 'image',
+      field: 'imageUrl',
       renderCell: ({ value }) =>
-        value ? <img src={value} alt={value} /> : null
+        value ? <img height={50} src={value} alt={value} /> : null
     },
     {
       field: 'amount'
@@ -300,7 +305,7 @@ const TravelInsurance = () => {
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
                 disabled={travelInsuranceId === row?.id}
-                onClick={() => setTravelInsuranceId(row)}>
+                onClick={() => setTravelInsuranceId(row?.id)}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
@@ -374,13 +379,13 @@ const TravelInsurance = () => {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={tableColumns}
-                  data={travelInsuranceData?.data}
+                  data={travelInsuranceData?.data?.data}
                   tableLoading={travelInsuranceLoading}
                 />
 
                 <TablePagination
-                  totalPages={travelInsuranceData?.totalPages}
-                  totalRecords={travelInsuranceData?.totalRecords}
+                  totalPages={travelInsuranceData?.data?.totalPages}
+                  totalRecords={travelInsuranceData?.data?.totalRecords}
                 />
               </div>
             </div>
