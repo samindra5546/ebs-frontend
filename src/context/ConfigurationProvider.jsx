@@ -39,7 +39,9 @@ const ConfigurationProvider = ({ children }) => {
         PromotionalBannerImageUrlWidth: '1024',
         PromotionalBannerImageUrlHeight: '1024',
         TravelInsuranceImageUrlWidth: '250',
-        TravelInsuranceImageUrlHeight: '100'
+        TravelInsuranceImageUrlHeight: '100',
+        CommonSupplierImageUrlHeight: '200',
+        CommonSupplierImageUrlWidth: '200'
       }
     }
   } = useQuery(
