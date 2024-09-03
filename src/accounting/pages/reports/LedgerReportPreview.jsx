@@ -137,7 +137,7 @@ const LedgerReportPreview = ({ params }) => {
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'Value Date',
+      label: 'Clearing Date',
       className: 'w-auto',
       key: 'valueDate',
       render: (value) => dateFormatter(value)
@@ -200,7 +200,7 @@ const LedgerReportPreview = ({ params }) => {
       );
       return {
         'TXN Date': dateFormatter(obj?.transactionDate),
-        'Value Date': dateFormatter(obj?.valueDate),
+        'Clearing Date': dateFormatter(obj?.valueDate),
         'TXN No.': obj?.transNo,
         'Account No.': obj?.accountNo,
         'Account Name': obj?.accName,
@@ -232,7 +232,7 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Value Date',
+      text: 'Clearing Date',
       bold: true,
       alignment: 'center',
       color: '#fff',

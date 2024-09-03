@@ -853,10 +853,10 @@ function CreateVoucherEntry({
           required: true
         },
         {
-          label: 'Value Date',
+          label: 'Clearing Date',
           name: 'clearingDate',
           type: 'date',
-          placeholder: 'Enter Value Date',
+          placeholder: 'Enter Clearing Date',
           required: true
         }
       ]

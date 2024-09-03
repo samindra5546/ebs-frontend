@@ -307,7 +307,7 @@ function CreateVoucherReviewPost({
                 alignment: 'left'
               },
               {
-                text: `Value Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
+                text: `Clearing Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
                 alignment: 'right'
               }
             ]
@@ -448,7 +448,7 @@ function CreateVoucherReviewPost({
                   TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="flex-grow-1">
-                  Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                  Clearing Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
                 <Badge bg="secondary" className="flex-grow-1">
                   Voucher Type - {voucherInfo?.voucherCategory}
