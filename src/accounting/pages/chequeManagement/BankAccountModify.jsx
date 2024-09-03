@@ -281,6 +281,7 @@ const BankAccountModify = () => {
                             id="val-bankAccountName"
                             name="val-bankAccountName"
                             placeholder="Enter Account Name"
+                            maxLength={35}
                             {...register('bankAccountName')}
                           />
                           {errors && (
