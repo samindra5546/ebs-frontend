@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
-import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
-import CRMUnassignedRequestsTable from '../../../components/CRMUnassignedRequests/CRMUnassignedRequestsTable';
 import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
+import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
+import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
+import CRMUnassignedRequestsTable from '../../../components/CRMUnassignedRequests/CRMUnassignedRequestsTable';
 
 const CRMUnassignedRequests = () => {
   // URL Pagination data
@@ -37,6 +39,8 @@ const CRMUnassignedRequests = () => {
   return (
     <>
       <PageTitle activeMenu="Unassigned Requests" motherMenu="Action Center" />
+
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Unassigned Requests List</h4>
@@ -67,6 +71,7 @@ const CRMUnassignedRequests = () => {
           />
         </div>
       </div>
+      </PermissionWrapper>
     </>
   );
 };
