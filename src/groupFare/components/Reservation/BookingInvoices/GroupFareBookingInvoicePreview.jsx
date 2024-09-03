@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/FlightDetailsForGroupFare';
-import NoticeForTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
+import NoticeForGroupFareTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
 import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
@@ -120,7 +120,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       </div>
 
       {/* Notice For Travellers */}
-      <NoticeForTravellers />
+      <NoticeForGroupFareTravellers />
     </div>
   );
 };
