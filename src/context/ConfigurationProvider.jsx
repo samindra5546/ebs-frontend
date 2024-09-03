@@ -38,6 +38,8 @@ const ConfigurationProvider = ({ children }) => {
         mobileBannerImageHeight: '200',
         PromotionalBannerImageUrlWidth: '1024',
         PromotionalBannerImageUrlHeight: '1024',
+        TravelInsuranceImageUrlWidth: '250',
+        TravelInsuranceImageUrlHeight: '100',
         CommonSupplierImageUrlHeight: '200',
         CommonSupplierImageUrlWidth: '200'
       }
