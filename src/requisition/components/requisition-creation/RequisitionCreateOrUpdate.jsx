@@ -223,7 +223,8 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: parseInt(data?.id),
+          id: parseInt(requisitionId),
+          // id: parseInt(data?.id),
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType: requisitionType,
