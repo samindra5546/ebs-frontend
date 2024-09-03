@@ -228,6 +228,7 @@ const BankAccountModify = () => {
                             placeholder="Enter Account Number"
                             {...register('bankAccountNo')}
                             onChange={handleBankInfo}
+                            maxLength={30}
                           />
                           {errors && (
                             <p className="text-danger my-3">
