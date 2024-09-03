@@ -81,5 +81,13 @@ export class AccountingComponentCode extends CommonComponentCode {
   static ExportPostedTransactions = '5200';
 }
 
-export class RequisitionComponentCode extends CommonComponentCode {}
+export class RequisitionComponentCode extends CommonComponentCode {
+  // Requisition-> dashboard
+  static Approve = '3200';
+  static ViewRequisition = '1200';
+
+  // approve /send back/ reject
+  static UpdateStatus = '3300';
+  static SendForApproval = '3400';
+}
 

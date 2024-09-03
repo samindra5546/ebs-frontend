@@ -1,27 +1,20 @@
 import React, { useState } from 'react';
-// import PageTitle from '../../flight/components/SharedLayouts';
 import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
-import CommonModal from '../../accounting/components/common/CommonModal';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
-// import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
-// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../api/endPoint';
-import useExcelDownload from '../hooks/use-download-excel';
 import useIsSearching from '../hooks/useIsSearching';
 import useDelete from '../hooks/use-delete';
-import usePost from '../hooks/use-post.hook';
 import useGET from '../hooks/use-get.hook';
-import usePut from '../hooks/use-put.hook';
 
-import styles from './common.module.css';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
@@ -32,13 +25,10 @@ const CategoryManagementInfo = () => {
   const { CATEGORY_LIST, MOTHER_MENU, CATEGORY_INFO } =
     BREADCRUMB_TEXT.categoryManagement;
 
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const [editData, setEditData] = useState();
+  // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  // const [editData, setEditData] = useState();
 
-  const [isAdd, setIsAdd] = useState(false);
-  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -82,32 +72,23 @@ const CategoryManagementInfo = () => {
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
       result = response?.data?.data;
-    } catch (error) {}
+    } catch (error) {
+      notifyError('Something went wrong!');
+      return;
+    }
+
     const newData = {
       ...data,
       ...result
     };
-    data = newData;
 
-    navigate(`update`, { state: { data, mode: 'update' } });
+    navigate(`update`, { state: { data: newData, mode: 'update' } });
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
     navigate(`create`, {
       state: { data: {}, mode: 'create' }
     });
-  };
-
-  const modalClose = () => {
-    setIsAdd(false);
-    setIsUpdating(false);
-    setEditableItem({});
-  };
-
-  const handleExport = () => {
-    const fileName = 'Category';
-    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
   const searchFields = [
@@ -127,7 +108,6 @@ const CategoryManagementInfo = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    modalClose();
     refetch();
     fnClear();
   };
@@ -186,15 +166,11 @@ const CategoryManagementInfo = () => {
             <CommonCardHeader
               title={CATEGORY_LIST}
               handleAdd={handleAddBtn}
-              handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // addbtn={addbtn}
-              handleExport={handleExport}
-              // enableExport
-              excelIsLoading={excelLoading}
               refetch={refetch}
             />
+
             {/*...................... Filter Component  ......................*/}
             {searchLayout && (
               <CommonFilterFields

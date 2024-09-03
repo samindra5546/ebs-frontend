@@ -164,7 +164,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       );
       return {
         // 'TXN Date': dateFormatter(obj?.transactionDate),
-        // 'Value Date': dateFormatter(obj?.valueDate),
+        // 'Clearing Date': dateFormatter(obj?.valueDate),
         // 'TXN No.': obj?.transNo,
         // 'Account No.': obj?.accountNo,
         Particular: obj?.monthName,
@@ -194,7 +194,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
     //   border: [false, false, false, false]
     // },
     // {
-    //   text: 'Value Date',
+    //   text: 'Clearing Date',
     //   bold: true,
     //   alignment: 'center',
     //   color: '#fff',
