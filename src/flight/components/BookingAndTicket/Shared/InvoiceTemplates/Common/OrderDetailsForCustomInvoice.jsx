@@ -26,7 +26,9 @@ const OrderDetailsForCustomInvoice = ({
             <td className="font-w600">Other Charge</td>
             <td></td>
             <td className="font-w600">{remarks}</td>
-            <td className="font-w600 text-end pe-5">{otherCharge?.toLocaleString('en-IN') ?? 0}</td>
+            <td className="font-w600 text-end pe-5">
+              {otherCharge?.toLocaleString('en-IN') ?? 0}
+            </td>
           </tr>
 
           <tr>
@@ -43,8 +45,12 @@ const OrderDetailsForCustomInvoice = ({
             <td>
               <p className="font-w600">Form of Payment</p>
             </td>
-            <td className={`font-w600 ${!isPaid ? 'paid-invoice-icon' : ''}`}>{paymentMode}</td>
-            <td className="font-w600 colored-cell pe-4">Total Amount</td>
+            <td className={`font-w600 ${isPaid ? 'paid-invoice-icon' : ''}`}>
+              {paymentMode}
+            </td>
+            <td className="font-w600 pe-0 ps-0">
+              <p className='colored-cell ps-2'>Total Amount</p>
+            </td>
 
             <td className="text-end ps-0 pe-4">
               <p className="font-w600 colored-cell pe-4">
@@ -58,4 +64,3 @@ const OrderDetailsForCustomInvoice = ({
   );
 };
 export default OrderDetailsForCustomInvoice;
-

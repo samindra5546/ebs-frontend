@@ -7,8 +7,6 @@ import OrderDetailsForCustomInvoice from '../../../BookingAndTicket/Shared/Invoi
 import SectionHeader from '../../../BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
 
 const CustomInvoice = ({ ticketData = {} }) => {
-  console.log('td: ', ticketData);
-  
   return (
     <div className="ticket-invoice-template-container">
       <div className="row">
