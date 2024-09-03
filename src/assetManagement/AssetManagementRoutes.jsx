@@ -75,10 +75,10 @@ const AssetManagementRoutes = [
     path: 'asset-unitofmeasurement/update',
     element: <UnitOfMeasurementCreateOrModify />
   },
-  {
-    path: 'asset-configuration',
-    element: <UnitOfMeasurementList />
-  }
+  // {
+  //   path: 'asset-configuration',
+  //   element: <UnitOfMeasurementList />
+  // }
 ];
 
 export default AssetManagementRoutes;

@@ -28,9 +28,7 @@ const CategoryManagementInfo = () => {
   // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   // const [editData, setEditData] = useState();
 
-  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -76,6 +74,7 @@ const CategoryManagementInfo = () => {
       result = response?.data?.data;
     } catch (error) {
       notifyError('Something went wrong!');
+      return;
     }
 
     const newData = {
@@ -83,20 +82,13 @@ const CategoryManagementInfo = () => {
       ...result
     };
 
-    console.log(newData);
-
-    // navigate(`update`, { state: { data: newData, mode: 'update' } });
+    navigate(`update`, { state: { data: newData, mode: 'update' } });
   };
 
   const handleAddBtn = () => {
     navigate(`create`, {
       state: { data: {}, mode: 'create' }
     });
-  };
-
-  const modalClose = () => {
-    setIsUpdating(false);
-    setEditableItem({});
   };
 
   const searchFields = [
@@ -116,7 +108,6 @@ const CategoryManagementInfo = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    modalClose();
     refetch();
     fnClear();
   };
@@ -179,6 +170,7 @@ const CategoryManagementInfo = () => {
               searchlayout={searchLayout}
               refetch={refetch}
             />
+
             {/*...................... Filter Component  ......................*/}
             {searchLayout && (
               <CommonFilterFields
