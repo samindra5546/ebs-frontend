@@ -55,9 +55,9 @@ const Overview = () => {
                 value: [startOfToday(), new Date()]
               },
               {
-                label: 'Last 7 days',
+                label: 'Last 7 days', 
                 value: [
-                  new Date(new Date().setDate(new Date().getDate() - 7)),
+                  new Date(new Date().setDate(new Date().getDate() - 6)),
                   new Date()
                 ]
               },

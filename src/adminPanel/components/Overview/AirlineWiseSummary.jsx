@@ -47,7 +47,7 @@ const AirlineWiseSummary = ({ data, isLoading }) => {
               <th>Airlines</th>
               <th className="text-end">Tickets</th>
               <th className="text-end">GMV</th>
-              <th className={data.length > 0 ? 'text-end' : 'text-center'}>
+              <th className={data?.length > 0 ? 'text-end' : 'text-center'}>
                 Received
               </th>
             </tr>

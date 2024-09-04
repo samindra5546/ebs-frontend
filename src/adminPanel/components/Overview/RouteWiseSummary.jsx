@@ -49,7 +49,7 @@ const RouteWiseSummary = ({ data, isLoading }) => {
               <th>Route</th>
               <th className="text-end">GMV</th>
               <th className="text-end">Received</th>
-              <th className={data.length > 0 ? 'text-end' : 'text-center'}>
+              <th className={data?.length > 0 ? 'text-end' : 'text-center'}>
                 Tickets
               </th>
             </tr>
