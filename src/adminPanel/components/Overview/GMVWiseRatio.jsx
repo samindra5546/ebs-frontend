@@ -68,10 +68,10 @@ const GMVWiseRatio = ({ data }) => {
             <text
               x={cx}
               y={cy}
-              fill="gray"
+              fill="black"
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize={20}>
+              fontSize={15}>
               {formatNum(data?.total)}
             </text>
           </PieChart>
