@@ -1,5 +1,7 @@
 import React from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
+import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
@@ -127,19 +129,24 @@ const CouponTable = ({
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              onClick={() => setCouponIdFromParent(row?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              disabled={couponIdFromParent === row?.id}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                deleteHandler(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+              <button
+                onClick={() => setCouponIdFromParent(row?.id)}
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                disabled={couponIdFromParent === row?.id}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  deleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }

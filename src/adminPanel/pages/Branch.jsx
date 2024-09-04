@@ -5,12 +5,15 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -459,20 +462,24 @@ const Branch = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Edit"
-            disabled={branchId === row?.id || row?.branchCode === '000'}
-            onClick={() => setBranchId(row?.id)}>
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className="btn btn-danger shadow btn-xs sharp me-1"
-            title="Delete"
-            disabled={branchDeleteLoading || row?.branchCode === '000'}
-            onClick={() => deleteHandler(row?.id)}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Edit"
+              disabled={branchId === row?.id || row?.branchCode === '000'}
+              onClick={() => setBranchId(row?.id)}>
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp me-1"
+              title="Delete"
+              disabled={branchDeleteLoading || row?.branchCode === '000'}
+              onClick={() => deleteHandler(row?.id)}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -496,49 +503,58 @@ const Branch = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {branchId ? 'Update' : 'Create'} Branch
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleBranch)}
-                    isUpdating={branchId}
-                    isLoading={branchLoading || branchUpdateLoading}
-                  />
-                </form>
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={branchId}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {branchId ? 'Update' : 'Create'} Branch
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleBranch)}
+                      isUpdating={branchId}
+                      isLoading={branchLoading || branchUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Branches List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allBranch?.data}
-                tableLoading={allBranchLoading}
-              />
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Branches List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allBranch?.data}
+                  tableLoading={allBranchLoading}
+                />
 
-              <TablePagination
-                totalPages={allBranch?.totalPages}
-                totalRecords={allBranch?.totalRecords}
-              />
+                <TablePagination
+                  totalPages={allBranch?.totalPages}
+                  totalRecords={allBranch?.totalRecords}
+                />
+              </div>
             </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

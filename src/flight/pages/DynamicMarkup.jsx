@@ -3,7 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../components/Common/TripDetailsInputs';
@@ -299,117 +302,128 @@ const DynamicMarkup = () => {
   return (
     <div>
       <PageTitle motherMenu="Dynamic Selection" activeMenu="Markup" />
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Add Dynamic Markup</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <div className="form-validation">
-              {/* Name */}
-              <div className="form-group mb-3 row">
-                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                    Dynamic Markup Name
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-                <Controller
-                  control={control}
-                  name="name"
-                  defaultValue={''}
-                  render={({ field, fieldState: { error } }) => (
-                    <div className="col-lg-8">
-                      <input
-                        className="form-control"
-                        id="val-name"
-                        name="val-name"
-                        placeholder="Enter Dynamic Markup Name"
-                        {...field}
-                      />
-                      {error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </div>
-                  )}
-                />
-              </div>
 
-              <TripDetailsInputs
-                control={control}
-                toggleActiveField={toggleActiveField}
-                isFieldActive={isFieldActive}
-              />
-
-              <hr />
-              <DynamicMarkupInputExtras control={control} />
-
-              <TripDetailsRemarksStatus
-                control={control}
-                watch={watch}
-                updateHanderData={dynamicMarkupForUpdate}
-              />
-
-              {/* actions */}
-              <div className="form-group mb-3 row gap-2">
-                <div className="col-lg-10 ms-auto d-flex gap-1">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={isMarkupSubmissionLoading || markupUpdateLoading}>
-                    {isMarkupSubmissionLoading || markupUpdateLoading
-                      ? 'Loading...'
-                      : dynamicMarkupForUpdate?.id
-                        ? 'Update'
-                        : 'Add'}
-                  </button>
-                  {!!dynamicMarkupForUpdate?.id && (
-                    <button
-                      type="button"
-                      className="btn btn-info"
-                      onClick={() =>
-                        handleReset(markupForUpdateId ? false : true)
-                      }>
-                      Reset
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => handleReset(true)}>
-                    {dynamicMarkupForUpdate?.id ? 'Cancel' : 'Reset'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-      <div className="col-lg-12">
+      <FormPermissionWrapper
+        addComponentCode={FlightComponentCode?.Add}
+        updateComponentCode={FlightComponentCode?.Update}
+        isUpdating={!!dynamicMarkupForUpdate?.id}>
         <div className="card">
-          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-            <h4 className="card-title">Dynamic Markup List</h4>
-            <TableSearchBar />
+          <div className="card-header">
+            <h4 className="card-title">Add Dynamic Markup</h4>
           </div>
           <div className="card-body">
-            <DynamicMarkupTable
-              data={allDynamicMarkups}
-              dataLoading={isAllDynamicMarkupsLoading}
-              page={page}
-              setPage={setPage}
-              size={size}
-              setSize={setSize}
-              updateHandler={(id) => {
-                setMarkupForUpdateId(id);
-                reset();
-              }}
-              refetch={refetchAllDynamicMarkups}
-              markupForUpdateId={markupForUpdateId}
-              handleDuplicate={handleDuplicate}
-            />
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <div className="form-validation">
+                {/* Name */}
+                <div className="form-group mb-3 row">
+                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                    <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                      Dynamic Markup Name
+                      <span className="text-danger">&nbsp;*</span>
+                    </label>
+                  </div>
+                  <Controller
+                    control={control}
+                    name="name"
+                    defaultValue={''}
+                    render={({ field, fieldState: { error } }) => (
+                      <div className="col-lg-8">
+                        <input
+                          className="form-control"
+                          id="val-name"
+                          name="val-name"
+                          placeholder="Enter Dynamic Markup Name"
+                          {...field}
+                        />
+                        {error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </div>
+                    )}
+                  />
+                </div>
+
+                <TripDetailsInputs
+                  control={control}
+                  toggleActiveField={toggleActiveField}
+                  isFieldActive={isFieldActive}
+                />
+
+                <hr />
+                <DynamicMarkupInputExtras control={control} />
+
+                <TripDetailsRemarksStatus
+                  control={control}
+                  watch={watch}
+                  updateHanderData={dynamicMarkupForUpdate}
+                />
+
+                {/* actions */}
+                <div className="form-group mb-3 row gap-2">
+                  <div className="col-lg-10 ms-auto d-flex gap-1">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={
+                        isMarkupSubmissionLoading || markupUpdateLoading
+                      }>
+                      {isMarkupSubmissionLoading || markupUpdateLoading
+                        ? 'Loading...'
+                        : dynamicMarkupForUpdate?.id
+                          ? 'Update'
+                          : 'Add'}
+                    </button>
+                    {!!dynamicMarkupForUpdate?.id && (
+                      <button
+                        type="button"
+                        className="btn btn-info"
+                        onClick={() =>
+                          handleReset(markupForUpdateId ? false : true)
+                        }>
+                        Reset
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => handleReset(true)}>
+                      {dynamicMarkupForUpdate?.id ? 'Cancel' : 'Reset'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
+      </FormPermissionWrapper>
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <h4 className="card-title">Dynamic Markup List</h4>
+              <TableSearchBar />
+            </div>
+            <div className="card-body">
+              <DynamicMarkupTable
+                data={allDynamicMarkups}
+                dataLoading={isAllDynamicMarkupsLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                updateHandler={(id) => {
+                  setMarkupForUpdateId(id);
+                  reset();
+                }}
+                refetch={refetchAllDynamicMarkups}
+                markupForUpdateId={markupForUpdateId}
+                handleDuplicate={handleDuplicate}
+              />
+            </div>
+          </div>
+        </div>
+      </PermissionWrapper>
     </div>
   );
 };

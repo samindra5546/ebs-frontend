@@ -69,10 +69,10 @@ const CRMAllTravelersTable = ({ data, dataLoading, page, size }) => {
       }
     },
     {
-      field: 'customer',
+      field: 'isCustomer',
       headerName: <>Customer?</>,
       renderCell: ({ value }) => {
-        return value ? <>{value}</> : 'N/A';
+        return value ? 'Yes' : 'No';
       }
     },
     {
