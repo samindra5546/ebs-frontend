@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMAllTravelersTable from '../../../components/CRMAllTravelers/CRMAllTravelersTable';
 import { crmDownloadExcelCsvFileGet } from '../../../utilities/helper/crmDownloadExelCsvFile';
@@ -72,33 +74,35 @@ const CRMAllTravelers = () => {
     <>
       <PageTitle activeMenu="All Travelers" motherMenu="Support Reports" />
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">All Travelers List</h4>
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">All Travelers List</h4>
+            </div>
+
+            <FilterFormBuilderWithExport
+              show
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+              reportDonwloadhandler={reportDonwloadhandler}
+              disableButtons={isLoading}
+            />
           </div>
 
-          <FilterFormBuilderWithExport
-            show
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-            reportDonwloadhandler={reportDonwloadhandler}
-            disableButtons={isLoading}
-          />
+          <div className="card-body table-container">
+            <CRMAllTravelersTable
+              data={allTravelersData}
+              dataLoading={allTravelersLoading}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetchallTravelers}
+            />
+          </div>
         </div>
-
-        <div className="card-body table-container">
-          <CRMAllTravelersTable
-            data={allTravelersData}
-            dataLoading={allTravelersLoading}
-            page={page}
-            setPage={setPage}
-            size={size}
-            setSize={setSize}
-            refetch={refetchallTravelers}
-          />
-        </div>
-      </div>
+      </PermissionWrapper>
     </>
   );
 };

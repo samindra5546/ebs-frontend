@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../../../common/hooks/useValidatedForm';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -98,19 +101,24 @@ const CRMSupportType = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={supportTypeIdForUpdate === row?.id}
-              onClick={() => setSupportTypeIdForUpdate(row?.id)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => handleSupportTypeDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={CrmComponentCode?.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={supportTypeIdForUpdate === row?.id}
+                onClick={() => setSupportTypeIdForUpdate(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper componentCode={CrmComponentCode?.Delete}>
+              <button
+                onClick={() => handleSupportTypeDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -178,53 +186,61 @@ const CRMSupportType = () => {
     <div>
       <PageTitle activeMenu="Support Type" motherMenu="Action Center" />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {supportTypeForUpdate?.id ? 'Update' : 'Add'} Support Type
-          </h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder
-              isSingleColumn
-              control={control}
-              formInputs={formInputs}
-            />
-            <SimpleFormActions
-              isSingleColumn
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(supportTypeForUpdate)}
-              isUpdating={!!supportTypeForUpdate?.id}
-              isLoading={supportTypeCreateLoading || supportTypeUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
+      <FormPermissionWrapper
+        addComponentCode={CrmComponentCode?.Add}
+        updateComponentCode={CrmComponentCode?.Update}
+        isUpdating={!!supportTypeForUpdate?.id}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {supportTypeForUpdate?.id ? 'Update' : 'Add'} Support Type
+            </h4>
+          </div>
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Support Type List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Support Type Name" />
-            </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(supportTypeForUpdate)}
+                isUpdating={!!supportTypeForUpdate?.id}
+                isLoading={supportTypeCreateLoading || supportTypeUpdateLoading}
+              />
+            </form>
           </div>
         </div>
+      </FormPermissionWrapper>
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allSupportType?.data}
-            tableLoading={allSupportTypeLoading}
-          />
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Support Type List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Support Type Name" />
+              </div>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allSupportType?.totalPages}
-            totalRecords={allSupportType?.totalRecords}
-          />
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allSupportType?.data}
+              tableLoading={allSupportTypeLoading}
+            />
+
+            <TablePagination
+              totalPages={allSupportType?.totalPages}
+              totalRecords={allSupportType?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

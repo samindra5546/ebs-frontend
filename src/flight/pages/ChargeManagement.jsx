@@ -3,9 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import useFlightCreate from '../hooks/useFlightCreate';
@@ -282,30 +285,41 @@ const ChargeManagement = () => {
     <Fragment>
       <PageTitle activeMenu="Charge Management" motherMenu="Configuration" />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">Charge Management</h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={() => setFormValues(chargeManagementData)}
-                    onUpdateReset={() => setFormValues(chargeManagementData)}
-                    isLoading={chargeManagementAddUpdateLoading}
-                  />
-                </form>
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}>
+          <div className="row">
+            <div className="col-lg-12">
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Charge Management</h4>
+                </div>
+                <div className="card-body">
+                  <div className="form-validation">
+                    <form
+                      className="form-valide"
+                      onSubmit={handleSubmit(onSubmit)}>
+                      <SimpleFormBuilder
+                        control={control}
+                        formInputs={formInputs}
+                      />
+                      
+                      <SimpleFormActions
+                        onFormReset={() => setFormValues(chargeManagementData)}
+                        onUpdateReset={() =>
+                          setFormValues(chargeManagementData)
+                        }
+                        isLoading={chargeManagementAddUpdateLoading}
+                      />
+                    </form>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </FormPermissionWrapper>
+      </PermissionWrapper>
     </Fragment>
   );
 };

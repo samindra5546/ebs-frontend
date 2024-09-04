@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import InsuranceRequestTable from '../components/Flight/InsuranceRequestTable';
@@ -35,6 +37,8 @@ const InsuranceRequest = () => {
   return (
     <>
       <PageTitle activeMenu="Insurance Request" motherMenu="Payment" />
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Insurance Request List</h4>
@@ -76,6 +80,7 @@ const InsuranceRequest = () => {
           />
         </div>
       </div>
+      </PermissionWrapper>
     </>
   );
 };

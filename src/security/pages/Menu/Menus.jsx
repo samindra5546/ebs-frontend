@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { toast } from 'react-toastify';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import ReactTreeView from '../../../flight/components/SharedLayouts/ReactTreeView/ReactTreeView';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
@@ -79,7 +81,8 @@ const Menus = () => {
       action: (node) => {
         node['action'] = 'add';
         setMenuActionType(node);
-      }
+      },
+      permissionCode: AdminComponentCode.Add
     },
     {
       title: 'Edit',
@@ -87,7 +90,8 @@ const Menus = () => {
       action: (node) => {
         node['action'] = 'edit';
         setMenuActionType(node);
-      }
+      },
+      permissionCode: AdminComponentCode.Update
     },
     {
       title: 'Delete',
@@ -95,7 +99,8 @@ const Menus = () => {
       action: (node) => {
         node['action'] = 'delete';
         setMenuActionType(node);
-      }
+      },
+      permissionCode: AdminComponentCode.Delete
     }
   ];
 
@@ -168,23 +173,25 @@ const Menus = () => {
         </div>
 
         {!!subModuleId && (
-          <div className="col-lg-12">
-            <div className="row">
-              <div className="col-xl-12">
-                <div className="card">
-                  <div className="card-header">
-                    <h4 className="card-title">Menu Tree View</h4>
-                  </div>
-                  <div className="card-body p-4">
-                    <ReactTreeView
-                      treeData={treeData}
-                      contextActions={contextActions}
-                    />
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="col-lg-12">
+              <div className="row">
+                <div className="col-xl-12">
+                  <div className="card">
+                    <div className="card-header">
+                      <h4 className="card-title">Menu Tree View</h4>
+                    </div>
+                    <div className="card-body p-4">
+                      <ReactTreeView
+                        treeData={treeData}
+                        contextActions={contextActions}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </PermissionWrapper>
         )}
       </div>
 

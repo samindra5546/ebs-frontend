@@ -1,5 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import {
@@ -79,14 +81,16 @@ const CRMCustomerTable = ({ data, dataLoading, page, size }) => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() =>
-              navigate(`/crm-all-customers/crm-customer-profile/${row.id}`)
-            }
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="View Profile">
-            <i className="fas fa-eye"></i>
-          </button>
+          <PermissionWrapper componentCode={CrmComponentCode?.CustomerDetails}>
+            <button
+              onClick={() =>
+                navigate(`/crm-all-customers/crm-customer-profile/${row.id}`)
+              }
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="View Profile">
+              <i className="fas fa-eye"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }

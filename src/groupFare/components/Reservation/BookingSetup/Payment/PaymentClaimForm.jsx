@@ -1,8 +1,10 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import * as yup from 'yup';
+import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
+import { GroupFareComponentCode } from '../../../../../constants/PermissionComponentCode';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
 
@@ -60,7 +62,7 @@ const PaymentClaimForm = ({
         {bookingInfoLoading ? (
           <CustomLoading fullscreen={false} />
         ) : (
-          <>
+          <div>
             <form onSubmit={handleSubmit(onFormSubmit)}>
               <Table
                 responsive
@@ -87,39 +89,45 @@ const PaymentClaimForm = ({
                     <td>{bookingInfo?.totalPaidAmount}</td>
                     <td>{bookingInfo?.totalDueAmount}</td>
                     <td>
-                      <TextInputController
-                        control={control}
-                        name="claimAmount"
-                        type="number"
-                      />
+                      <PermissionWrapper
+                        componentCode={GroupFareComponentCode.PaymentClaimAdd}>
+                        <TextInputController
+                          control={control}
+                          name="claimAmount"
+                          type="number"
+                        />
+                      </PermissionWrapper>
                     </td>
                   </tr>
                 </tbody>
               </Table>
-              <div className="d-flex justify-content-end">
-                <div className="d-flex gap-3">
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    disabled={
-                      claimCreateMutationLoading ||
-                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
-                    }>
-                    Save
-                  </button>
-                  <button
-                    className="btn btn-danger"
-                    type="button"
-                    disabled={
-                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
-                    }
-                    onClick={() => reset()}>
-                    Reset
-                  </button>
+              <PermissionWrapper
+                componentCode={GroupFareComponentCode.PaymentClaimAdd}>
+                <div className="d-flex justify-content-end">
+                  <div className="d-flex gap-3">
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      disabled={
+                        claimCreateMutationLoading ||
+                        bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                      }>
+                      Save
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      type="button"
+                      disabled={
+                        bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                      }
+                      onClick={() => reset()}>
+                      Reset
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </PermissionWrapper>
             </form>
-          </>
+          </div>
         )}
       </div>
     </div>
