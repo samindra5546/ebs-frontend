@@ -209,6 +209,17 @@
     }
   }
 
+  &.compact-table {
+    tr {
+      td {
+        padding: 0.2rem 0 !important;
+      }
+      th {
+        padding: 0.2rem 0 !important;
+      }
+    }
+  }
+
   thead th {
     border-bottom: 0.0625rem solid $border-color;
     text-transform: capitalize;
