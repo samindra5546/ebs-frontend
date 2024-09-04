@@ -31,7 +31,7 @@ export const transactionFilterData = {
   dataFilter: [
     {
       id: 'vd',
-      name: 'Value Date'
+      name: 'Clearing Date'
     },
     {
       id: 'td',

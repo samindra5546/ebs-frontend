@@ -25,8 +25,14 @@ import requisitionAPI from '../helpers/requisitionAPI';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
 
 import styles from './common.module.css';
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
 
 const Configuration = () => {
+  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
+    useAccessPermission();
+
   const { REQUISITION_TITLE__TXT, REQUISITION_CONFIG } = BREADCRUMB_TEXT;
   const { userData } = useUserContext();
 
@@ -95,7 +101,8 @@ const Configuration = () => {
     apiEndpoint:
       API.GET_ALL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    queryParams: searchValues
+    queryParams: searchValues,
+    isEnable: hasViewPermission
   });
 
   // Get all user dropdown list
@@ -208,16 +215,18 @@ const Configuration = () => {
 
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -264,10 +273,12 @@ const Configuration = () => {
               searchlayout={searchLayout}
               addbtn={isAdd}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
 
             {/*...................... Modal for Create Form ......................*/}
-            {isAdd && (
+            {isAdd && hasAddPermission && (
               <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -386,7 +397,7 @@ const Configuration = () => {
             )}
 
             {/*...................... Modal for Update Form ......................*/}
-            {isUpdating && (
+            {isUpdating && hasViewPermission && (
               <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -516,7 +527,7 @@ const Configuration = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -526,18 +537,22 @@ const Configuration = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                isActionSticky
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  isActionSticky
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

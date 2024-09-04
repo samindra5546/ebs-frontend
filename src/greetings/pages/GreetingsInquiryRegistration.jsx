@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
@@ -8,6 +10,7 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { MeetAndGreetComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { validateDate, validateEmail } from '../../utilities/validationUtils';
@@ -160,59 +163,69 @@ const GreetingsInquiryRegistration = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">Inquiry Registration</h4>
-
-              {!!inquiryForUpdate?.id && (
-                <button
-                  className="btn btn-primary"
-                  onClick={() => setShowEmailModal(true)}>
-                  Send Email
-                </button>
-              )}
+              <PermissionWrapper
+                componentCode={MeetAndGreetComponentCode.SendInquiryEmail}>
+                {!!inquiryForUpdate?.id && (
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => setShowEmailModal(true)}>
+                    Send Email
+                  </button>
+                )}
+              </PermissionWrapper>
             </div>
-            <div className="card-body">
-              <div className={`row ${inquiryForUpdate?.id ? '' : 'd-none'}`}>
-                <div className="col-xl-6 form-group mb-3 row">
-                  <div className="col-lg-4">
-                    <FormInputLabel
-                      required
-                      inputName="requestCode"
-                      label="Request ID"
-                    />
+            <FormPermissionWrapper
+              addComponentCode={MeetAndGreetComponentCode.Add}
+              updateComponentCode={MeetAndGreetComponentCode.Update}
+              isUpdating={!!inquiryForUpdate?.id}>
+              <div className="card-body">
+                <div className={`row ${inquiryForUpdate?.id ? '' : 'd-none'}`}>
+                  <div className="col-xl-6 form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormInputLabel
+                        required
+                        inputName="requestCode"
+                        label="Request ID"
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <div readOnly className="form-control m-0 pt-0">
+                        {inquiryForUpdate?.requestCode}
+                      </div>
+                    </div>
                   </div>
-                  <div className="col-lg-6">
-                    <div readOnly className="form-control m-0 pt-0">
-                      {inquiryForUpdate?.requestCode}
+
+                  <div className="col-xl-6 form-group mb-3 row">
+                    <div className="col-lg-4">
+                      <FormInputLabel
+                        required
+                        inputName="requestDate"
+                        label="Request Date"
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <p readOnly className="form-control m-0 pt-0">
+                        {prettyDateTime(inquiryForUpdate?.requestDate)}
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="col-xl-6 form-group mb-3 row">
-                  <div className="col-lg-4">
-                    <FormInputLabel
-                      required
-                      inputName="requestDate"
-                      label="Request Date"
-                    />
-                  </div>
-                  <div className="col-lg-6">
-                    <p readOnly className="form-control m-0 pt-0">
-                      {prettyDateTime(inquiryForUpdate?.requestDate)}
-                    </p>
-                  </div>
-                </div>
+                <form onSubmit={handleSubmit(handleFormSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(inquiryForUpdate)}
+                    isUpdating={!!inquiryForUpdate?.id}
+                    isLoading={inquiryCreateLoading || inquiryUpdateLoading}
+                  />
+                </form>
               </div>
-
-              <form onSubmit={handleSubmit(handleFormSubmit)}>
-                <SimpleFormBuilder control={control} formInputs={formInputs} />
-
-                <SimpleFormActions
-                  onFormReset={handleFormReset}
-                  onUpdateReset={() => setFormValues(inquiryForUpdate)}
-                  isUpdating={!!inquiryForUpdate?.id}
-                  isLoading={inquiryCreateLoading || inquiryUpdateLoading}
-                />
-              </form>
-            </div>
+            </FormPermissionWrapper>
           </div>
         </div>
       </div>

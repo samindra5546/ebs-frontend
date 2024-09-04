@@ -43,7 +43,7 @@ const TransactionReportsTable = ({
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Value Date',
+        header: 'Clearing Date',
         accessorKey: 'clearingDate',
         cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true

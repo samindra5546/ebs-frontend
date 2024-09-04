@@ -26,6 +26,8 @@ import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator'
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import useGET from '../../hooks/useGet';
 import AccDatePickerController from '../../../accounting/components/common/AccDatePickerController';
+import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
+import { RequisitionComponentCode } from '../../../constants/PermissionComponentCode';
 
 const headings = [
   {
@@ -53,6 +55,12 @@ export default function RequisitionCreateOrUpdate({
   approversList,
   notifyByList
 }) {
+  const {
+    hasAddPermission,
+    hasPermission: hasSendForApprovalPermission,
+    hasUpdatePermission
+  } = useAccessPermission(RequisitionComponentCode.SendForApproval);
+
   const [isEditing] = useState(requisitionId ? true : false);
   const [deletedIds, setDeletedIds] = useState(['']);
 
@@ -223,7 +231,8 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: parseInt(data?.id),
+          id: parseInt(requisitionId),
+          // id: parseInt(data?.id),
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType: requisitionType,
@@ -362,14 +371,14 @@ export default function RequisitionCreateOrUpdate({
 
             formData.append('requisitionId', requisitionData?.id);
 
-            const createAttachemntResponse = await requisitionAPI.post(
+            const createAttachmentResponse = await requisitionAPI.post(
               API.CREATE_REQUISITION_ATTACHMENT__URL,
               formData
             );
 
             notifySuccess(
               'Attachment: ',
-              createAttachemntResponse?.data?.message
+              createAttachmentResponse?.data?.message
             );
             handleReset();
 
@@ -418,6 +427,7 @@ export default function RequisitionCreateOrUpdate({
   useEffect(() => {
     setValue('watchRequisitionDetails');
   }, []);
+
   function getTotalAmount() {
     const totalAmount = watchRequisitionDetails?.reduce(
       (amount, requisitionList) => {
@@ -702,48 +712,6 @@ export default function RequisitionCreateOrUpdate({
                           type={'dropdown'}
                           name={`requisitionDetails.${index}.unit`}
                           errors={errors}
-                          // options={[
-                          //   {
-                          //     id: 1,
-                          //     name: 'Pcs'
-                          //   },
-                          //   {
-                          //     id: 2,
-                          //     name: 'Box'
-                          //   },
-                          //   {
-                          //     id: 3,
-                          //     name: 'Doz'
-                          //   },
-                          //   {
-                          //     id: 4,
-                          //     name: 'Ctn'
-                          //   },
-                          //   {
-                          //     id: 5,
-                          //     name: 'Kg'
-                          //   },
-                          //   // {
-                          //   //   id: 6,
-                          //   //   name: 'G'
-                          //   // },
-                          //   {
-                          //     id: 7,
-                          //     name: 'L'
-                          //   },
-                          //   // {
-                          //   //   id: 8,
-                          //   //   name: 'Ml'
-                          //   // },
-                          //   {
-                          //     id: 9,
-                          //     name: 'M'
-                          //   },
-                          //   {
-                          //     id: 10,
-                          //     name: 'Ft'
-                          //   }
-                          // ]}
                           options={requisitionDropdownUnit?.data}
                           dataLabel="name"
                           dataValue="name"
@@ -936,21 +904,25 @@ export default function RequisitionCreateOrUpdate({
                 {'Clear'}
               </button>
 
-              <button
-                type="submit"
-                className="btn btn-primary mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(false)}>
-                {isEditing ? 'Update' : 'Save'}
-              </button>
+              {(hasAddPermission || hasUpdatePermission) && (
+                <button
+                  type="submit"
+                  className="btn btn-primary mt-2"
+                  disabled={isCreateLoading}
+                  onClick={() => setIsSendForApproval(false)}>
+                  {isEditing ? 'Update' : 'Save'}
+                </button>
+              )}
 
-              <button
-                type="submit"
-                className="btn btn-primary mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(true)}>
-                {'Send For Approval'}
-              </button>
+              {hasSendForApprovalPermission && (
+                <button
+                  type="submit"
+                  className="btn btn-primary mt-2"
+                  disabled={isCreateLoading}
+                  onClick={() => setIsSendForApproval(true)}>
+                  {'Send For Approval'}
+                </button>
+              )}
             </div>
           </div>
         </form>

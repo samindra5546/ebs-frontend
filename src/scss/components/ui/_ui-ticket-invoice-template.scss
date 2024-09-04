@@ -242,9 +242,9 @@
           &::before {
             content: '';
             position: absolute;
-            top: -40px;
+            bottom: 10px;
             right: 0px;
-            height: 6rem;
+            height: 4.375rem;
             width: 8rem;
             background-image: url('@images/report/order_paid_icon.png');
             background-size: 100%;

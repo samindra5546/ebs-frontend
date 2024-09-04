@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { deleteConfirmation } from '../../helpers/swalConfirmations';
 import useFlightDelete from '../../hooks/useFlightDelete';
@@ -106,24 +108,28 @@ const SpecialCouponTable = ({
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => setId(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={row?.id === couponId}>
-            <i className="fas fa-edit"></i>
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              onClick={() => setId(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={row?.id === couponId}>
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
 
           {couponDeleteLoading && id === row?.id ? (
             <Loader />
           ) : (
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                setCouponId(row?.id);
-                couponDeleteHandler(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  setCouponId(row?.id);
+                  couponDeleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           )}
         </div>
       )

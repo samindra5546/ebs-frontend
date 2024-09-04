@@ -8,7 +8,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../utilities/helperUtils';
+import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 
 const PaymentSummaryReport = () => {
@@ -78,23 +78,33 @@ const PaymentSummaryReport = () => {
     },
     {
       field: 'netinvoiceamount',
-      headerName: 'Total Service Amount'
+      headerName: 'Total Service Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totalpaidamount',
-      headerName: 'Total Paid'
+      headerName: 'Total Paid',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totaldueamount',
-      headerName: 'Total Due'
+      headerName: 'Total Due',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totalsuppliercost',
-      headerName: 'Supplier Payment'
+      headerName: 'Supplier Payment',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'grossmargin',
-      headerName: 'Gross Margin'
+      headerName: 'Gross Margin',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'paymentstatus',

@@ -28,7 +28,7 @@ import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
-import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+// import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import requisitionAPI from '../helpers/requisitionAPI';
 import {
   notifyError,
@@ -37,6 +37,11 @@ import {
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import amountFormatter from '../../accounting/utils/other-text';
 import formatDate from '../../accounting/utils/formatDate';
+
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
+import { RequisitionComponentCode } from '../../constants/PermissionComponentCode';
+
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -54,10 +59,12 @@ const STATUS_CODE = {
   SendForApproval: 5,
   // PartiallyApproved: 6,
   Drafted: 6,
-  PartiallyRjected: 7
+  PartiallyRejected: 7
 };
 
 function RequisitionDashboard() {
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
   const { userData } = useUserContext();
   const { id: userId, email: userEmail } = userData ?? {};
 
@@ -91,6 +98,7 @@ function RequisitionDashboard() {
   const modalClose = () => {
     setApproversListModal(false);
   };
+
   const deleteDraftedInfo = async (id) => {
     try {
       const resp = await requisitionAPI.delete(
@@ -101,6 +109,7 @@ function RequisitionDashboard() {
       notifyError(error?.response?.data?.message);
     }
   };
+
   const handleDelete = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
@@ -110,6 +119,7 @@ function RequisitionDashboard() {
       });
     }
   };
+
   // data fetching
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
@@ -138,18 +148,20 @@ function RequisitionDashboard() {
 
   const {
     data: allRequisitionData,
-    isLoading: loadingRequisionData,
+    isLoading: loadingRequisitionData,
     refetch
   } = useGET({
     apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
       isSearching || searchStatus?.statusCode ? searchPage : pageNo
     }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
-    queryParams: searchValues
+    queryParams: searchValues,
+    isEnable: hasViewPermission
   });
 
   // -- status count
   const { data: dashboardStatusCount } = useGET({
-    apiEndpoint: API.GET_DASHBOARD_STATUS_COUNT
+    apiEndpoint: API.GET_DASHBOARD_STATUS_COUNT,
+    isEnable: hasViewPermission
   });
 
   // -- requisition dropdown
@@ -357,7 +369,8 @@ function RequisitionDashboard() {
         }
 
         return false;
-      }
+      },
+      componentCode: RequisitionComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
@@ -367,7 +380,8 @@ function RequisitionDashboard() {
       isShow: (item) => {
         const show = item?.statusName == 'Drafted' ? true : false;
         return show;
-      }
+      },
+      componentCode: RequisitionComponentCode.Delete
     },
     {
       icon: <MdApproval color="white" size={16} />, // approved icon
@@ -394,14 +408,16 @@ function RequisitionDashboard() {
         }
 
         return false;
-      }
+      },
+      componentCode: RequisitionComponentCode.Approve
     },
     {
       icon: <BsEyeFill size={16} />,
       handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
       bgColor: 'btn-info',
       tooltip: 'View',
-      isShow: () => true
+      isShow: () => true,
+      componentCode: RequisitionComponentCode.ViewRequisition
     },
     {
       icon: <BsFiletypePdf size={16} />,
@@ -439,7 +455,8 @@ function RequisitionDashboard() {
       },
       bgColor: 'btn-success',
       tooltip: 'PDF',
-      isShow: () => true
+      isShow: () => true,
+      componentCode: RequisitionComponentCode.ViewRequisition
     },
     {
       icon: <BsPrinter size={16} />,
@@ -477,7 +494,8 @@ function RequisitionDashboard() {
       },
       bgColor: 'btn-primary',
       tooltip: 'Print',
-      isShow: () => true
+      isShow: () => true,
+      componentCode: RequisitionComponentCode.ViewRequisition
     }
   ];
   // end filtering & table-action
@@ -586,19 +604,11 @@ function RequisitionDashboard() {
               handleClose={handleCloseSearchLayout}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              showfilter
               addbtn={addBtn}
+              disabledFilter={!hasViewPermission}
             />
 
-            {/* dashboard quick info */}
-            {!searchLayout && (
-              <DashboardQuickInfo
-                statusData={dashboardStatusCount?.data}
-                onClick={handleDashboardItemClick}
-              />
-            )}
-
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
@@ -608,20 +618,33 @@ function RequisitionDashboard() {
               />
             )}
 
-            <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={allRequisitionData?.data}
-                isLoading={loadingRequisionData}
-                actionIcons={actionIcons}
-                page={isSearching ? searchPage : pageNo}
-                setPage={isSearching ? setSearchPage : setPageNo}
-                size={pageSize}
-                setSize={setPageSize}
-                isActionSticky={true}
-                checkPermission={true}
-              />
-            </div>
+            {/* dashboard quick info */}
+            {hasViewPermission ? (
+              <>
+                {!searchLayout && (
+                  <DashboardQuickInfo
+                    statusData={dashboardStatusCount?.data}
+                    onClick={handleDashboardItemClick}
+                  />
+                )}
+                <div className="card-body">
+                  <CommonTable
+                    headings={headings}
+                    data={allRequisitionData?.data}
+                    isLoading={loadingRequisitionData}
+                    actionIcons={actionIcons}
+                    page={isSearching ? searchPage : pageNo}
+                    setPage={isSearching ? setSearchPage : setPageNo}
+                    size={pageSize}
+                    setSize={setPageSize}
+                    isActionSticky={true}
+                    checkPermission={true}
+                  />
+                </div>
+              </>
+            ) : (
+              <UnauthorizedError />
+            )}
 
             <CommonModal show={approversListModal} size={'lg'}>
               <div>

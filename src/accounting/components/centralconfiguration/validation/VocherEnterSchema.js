@@ -40,7 +40,7 @@ const VoucherEnterSchema = yup
       .date()
       .nullable()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Value Date is required'),
+      .required('Clearing Date is required'),
     transactionDetailsGlobals: yup.array().of(transactionSchema),
     genParticular: yup.string().required('Narration is required')
 
