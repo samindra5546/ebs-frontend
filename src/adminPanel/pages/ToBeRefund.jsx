@@ -14,6 +14,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/SimpleTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
+import { formatNum } from '../../utilities/helperUtils';
 import { adminDownloadExelCsvFilePost } from '../helpers/adminDownloadExelCsvFile';
 
 const ToBeRefund = () => {
@@ -172,15 +173,21 @@ const ToBeRefund = () => {
     },
     {
       field: 'totalserviceamount',
-      headerName: 'Total Service Amount'
+      headerName: 'Total Service Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totalpaidamount',
-      headerName: 'Total Paid Amount'
+      headerName: 'Total Paid Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'totaldueamount',
-      headerName: 'Total Due Amount'
+      headerName: 'Total Due Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'actions',
