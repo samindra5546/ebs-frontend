@@ -4,7 +4,10 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { convertToTitleCase } from '../../visa/visa-utils/helperUtils';
@@ -127,8 +130,7 @@ export default function PushNotificationPermission() {
             <div className="col-xl-3">
               <div className="form-group mb-3 row">
                 <label className="col-form-label" htmlFor="val-roleId">
-                  Role
-                  <span className="text-danger">&nbsp;*</span>
+                  Role<span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
                   <Select
@@ -151,40 +153,44 @@ export default function PushNotificationPermission() {
       </div>
 
       {/* table data */}
-      <div className="card">
-        <div className="card-header d-block">
-          <h4 className="card-title">Push Notification Permission List</h4>
-        </div>
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <h4 className="card-title">Push Notification Permission List</h4>
+          </div>
 
-        <div
-          className={`${pushNotificationPermissionList?.length ? 'py-2' : 'py-4'} card-body`}>
-          {!!pushNotificationTypeId &&
-          !!roleId &&
-          pushNotificationPermissinListLoading ? (
-            <CustomLoading />
-          ) : pushNotificationPermissionList &&
-            pushNotificationPermissionList?.length ? (
-            <form onSubmit={handleSubmit(handleOnSubmit)}>
-              <PushNotificationPermissionListForm control={control} />
-
-              <div className="mt-3 text-center">
-                <SimpleFormActions
-                  isSingleColumn
-                  isLoading={mutatePushNotificationPermissionLoading}
-                  disableActions={!isDirty}
-                  onFormReset={handleReset}
-                />
+          <div
+            className={`${pushNotificationPermissionList?.length ? 'py-2' : 'py-4'} card-body`}>
+            {!!pushNotificationTypeId &&
+            !!roleId &&
+            pushNotificationPermissinListLoading ? (
+              <CustomLoading />
+            ) : pushNotificationPermissionList &&
+              pushNotificationPermissionList?.length ? (
+              <form onSubmit={handleSubmit(handleOnSubmit)}>
+                <PushNotificationPermissionListForm control={control} />
+                <FormPermissionWrapper
+                  addComponentCode={AdminComponentCode.Add}>
+                  <div className="mt-3 text-center">
+                    <SimpleFormActions
+                      isSingleColumn
+                      isLoading={mutatePushNotificationPermissionLoading}
+                      disableActions={!isDirty}
+                      onFormReset={handleReset}
+                    />
+                  </div>
+                </FormPermissionWrapper>
+              </form>
+            ) : (
+              <div className="alert alert-warning mb-0" role="alert">
+                <p className="m-0 fs-5">
+                  No Push Notification Permission Available.
+                </p>
               </div>
-            </form>
-          ) : (
-            <div className="alert alert-warning mb-0" role="alert">
-              <p className="m-0 fs-5">
-                No Push Notification Permission Available.
-              </p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 }

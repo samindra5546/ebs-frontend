@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
 import { crmDownloadExcelCsvFileGet } from './../../../utilities/helper/crmDownloadExelCsvFile';
@@ -67,33 +69,35 @@ const CRMAllCustomers = () => {
     <>
       <PageTitle activeMenu="All Customers" motherMenu="Support Reports" />
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">All Customers List</h4>
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">All Customers List</h4>
+            </div>
+
+            <FilterFormBuilderWithExport
+              show
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+              reportDonwloadhandler={reportDonwloadhandler}
+              disableButtons={isLoading}
+            />
           </div>
 
-          <FilterFormBuilderWithExport
-            show
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-            reportDonwloadhandler={reportDonwloadhandler}
-            disableButtons={isLoading}
-          />
+          <div className="card-body">
+            <CRMCustomerTable
+              data={allCustomersData}
+              dataLoading={allCustomersLoading}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetchallCustomers}
+            />
+          </div>
         </div>
-
-        <div className="card-body">
-          <CRMCustomerTable
-            data={allCustomersData}
-            dataLoading={allCustomersLoading}
-            page={page}
-            setPage={setPage}
-            size={size}
-            setSize={setSize}
-            refetch={refetchallCustomers}
-          />
-        </div>
-      </div>
+      </PermissionWrapper>
     </>
   );
 };

@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMAllLeadsTable from '../../../components/CRMAllLeads/CRMAllLeadsTable';
 import { crmDownloadExcelCsvFileGet } from '../../../utilities/helper/crmDownloadExelCsvFile';
@@ -70,45 +72,52 @@ const CRMAllLeads = () => {
     <>
       <PageTitle activeMenu="All Leads" motherMenu="Support Reports" />
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">All Leads List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <button
-                className="btn btn-info"
-                onClick={() => navigate('/crm-all-leads/create')}>
-                + Create
-              </button>
-              <button
-                className="btn btn-warning"
-                onClick={() => navigate('/crm-all-leads/upload')}>
-                Upload
-              </button>
+      <PermissionWrapper componentCode={CrmComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">All Leads List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <PermissionWrapper componentCode={CrmComponentCode?.Add}>
+                  <button
+                    className="btn btn-info"
+                    onClick={() => navigate('/crm-all-leads/create')}>
+                    + Create
+                  </button>
+                </PermissionWrapper>
+
+                <PermissionWrapper componentCode={CrmComponentCode?.UploadLead}>
+                  <button
+                    className="btn btn-warning"
+                    onClick={() => navigate('/crm-all-leads/upload')}>
+                    Upload
+                  </button>
+                </PermissionWrapper>
+              </div>
             </div>
+
+            <FilterFormBuilderWithExport
+              show
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+              reportDonwloadhandler={reportDonwloadhandler}
+              disableButtons={isLoading}
+            />
           </div>
 
-          <FilterFormBuilderWithExport
-            show
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-            reportDonwloadhandler={reportDonwloadhandler}
-            disableButtons={isLoading}
-          />
+          <div className="card-body table-container">
+            <CRMAllLeadsTable
+              data={allLeadsData}
+              dataLoading={allLeadsLoading}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetchallLeads}
+            />
+          </div>
         </div>
-
-        <div className="card-body table-container">
-          <CRMAllLeadsTable
-            data={allLeadsData}
-            dataLoading={allLeadsLoading}
-            page={page}
-            setPage={setPage}
-            size={size}
-            setSize={setSize}
-            refetch={refetchallLeads}
-          />
-        </div>
-      </div>
+      </PermissionWrapper>
     </>
   );
 };
