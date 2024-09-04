@@ -4,40 +4,30 @@ import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
-import CommonModal from '../../accounting/components/common/CommonModal';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
-// import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
-// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../api/endPoint';
-import { API as AccountingAPI } from '../../accounting/api/endpoints';
-import useExcelDownload from '../hooks/use-download-excel';
 import useIsSearching from '../hooks/useIsSearching';
 import useDelete from '../hooks/use-delete';
-import usePost from '../hooks/use-post.hook';
 import useGET from '../hooks/use-get.hook';
-import usePut from '../hooks/use-put.hook';
 
-import styles from './common.module.css';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import accountingAxiosInstance from '../../accounting/utils/accountingAxiosInstance';
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
 
 const UnitOfMeasurementInfo = () => {
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
   const { UNIT_OF_MEASUREMENT_LIST, MOTHER_MENU, UNIT_OF_MEASUREMENT_INFO } =
     BREADCRUMB_TEXT.unitOfMeasurement;
 
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-
-  const [isAdd, setIsAdd] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -77,20 +67,9 @@ const UnitOfMeasurementInfo = () => {
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
     navigate(`create`, {
       state: { data: {}, mode: 'create' }
     });
-  };
-
-  const modalClose = () => {
-    setIsAdd(false);
-    setIsUpdating(false);
-  };
-
-  const handleExport = () => {
-    const fileName = 'Category';
-    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
   const searchFields = [
@@ -110,9 +89,7 @@ const UnitOfMeasurementInfo = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    modalClose();
     refetch();
-    fnClear();
   };
 
   //Delete Unit Of Measurement
@@ -139,13 +116,15 @@ const UnitOfMeasurementInfo = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -156,7 +135,8 @@ const UnitOfMeasurementInfo = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.UNIT_OF_MEASUREMENT_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -172,17 +152,15 @@ const UnitOfMeasurementInfo = () => {
             <CommonCardHeader
               title={UNIT_OF_MEASUREMENT_LIST}
               handleAdd={handleAddBtn}
-              handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // addbtn={addbtn}
-              handleExport={handleExport}
-              // enableExport
-              excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
+
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -192,17 +170,21 @@ const UnitOfMeasurementInfo = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

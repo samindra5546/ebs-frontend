@@ -20,8 +20,13 @@ import { useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import accountingAxiosInstance from '../../accounting/utils/accountingAxiosInstance';
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
 
 const CategoryManagementInfo = () => {
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
   const { CATEGORY_LIST, MOTHER_MENU, CATEGORY_INFO } =
     BREADCRUMB_TEXT.categoryManagement;
 
@@ -109,7 +114,6 @@ const CategoryManagementInfo = () => {
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
-    fnClear();
   };
 
   //Delete Category
@@ -136,13 +140,15 @@ const CategoryManagementInfo = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -153,7 +159,8 @@ const CategoryManagementInfo = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.CATEGORY_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -169,10 +176,12 @@ const CategoryManagementInfo = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -182,17 +191,21 @@ const CategoryManagementInfo = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

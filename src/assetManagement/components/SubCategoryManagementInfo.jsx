@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-// import PageTitle from '../../flight/components/SharedLayouts';
 import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
@@ -7,10 +6,11 @@ import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
-// import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
-// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../api/endPoint';
@@ -20,26 +20,23 @@ import useIsSearching from '../hooks/useIsSearching';
 import useDelete from '../hooks/use-delete';
 import usePost from '../hooks/use-post.hook';
 import useGET from '../hooks/use-get.hook';
-import usePut from '../hooks/use-put.hook';
 
-import styles from './common.module.css';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import accountingAxiosInstance from '../../accounting/utils/accountingAxiosInstance';
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
 
 const SubCategoryManagementInfo = () => {
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
   const { SUB_CATEGORY_LIST, MOTHER_MENU, SUB_CATEGORY_INFO } =
     BREADCRUMB_TEXT.subCategoryManagement;
 
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const [editData, setEditData] = useState();
-
-  const [isAdd, setIsAdd] = useState(false);
-  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -86,35 +83,26 @@ const SubCategoryManagementInfo = () => {
         subsidiaryGlIdEndpoint
       );
       result = response?.data?.data;
-    } catch (error) {}
+    } catch (error) {
+      notifyError('Something went wrong!');
+      return;
+    }
     const accountNo = result.accountNo;
     const accName = result.accName;
+
     const newData = {
       ...data,
       accountNo,
       accName
     };
-    data = newData;
 
-    navigate(`update`, { state: { data, mode: 'update' } });
+    navigate(`update`, { state: { data: newData, mode: 'update' } });
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
     navigate(`create`, {
       state: { data: {}, mode: 'create' }
     });
-  };
-
-  const modalClose = () => {
-    setIsAdd(false);
-    setIsUpdating(false);
-    setEditableItem({});
-  };
-
-  const handleExport = () => {
-    const fileName = 'Category';
-    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
   const searchFields = [
@@ -133,10 +121,7 @@ const SubCategoryManagementInfo = () => {
   ];
 
   const onSuccess = (message) => {
-    notifySuccess(message);
-    modalClose();
     refetch();
-    fnClear();
   };
 
   //Delete Sub Category
@@ -163,13 +148,15 @@ const SubCategoryManagementInfo = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -180,7 +167,8 @@ const SubCategoryManagementInfo = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.SUB_CATEGORY_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -193,17 +181,15 @@ const SubCategoryManagementInfo = () => {
             <CommonCardHeader
               title={SUB_CATEGORY_LIST}
               handleAdd={handleAddBtn}
-              handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // addbtn={addbtn}
-              handleExport={handleExport}
-              // enableExport
-              excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
+
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -213,17 +199,21 @@ const SubCategoryManagementInfo = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>
