@@ -47,7 +47,7 @@ const TransactionWiseSummary = ({ data, isLoading }) => {
               <th>Bank Name</th>
               <th className="text-end">GMV</th>
               <th className="text-end">Received</th>
-              <th className="text-end">Tickets</th>
+              <th className={!data ? 'text-end' : 'text-center'}>Tickets</th>
             </tr>
           </thead>
           {tableContent}
