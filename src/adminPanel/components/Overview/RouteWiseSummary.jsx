@@ -28,9 +28,9 @@ const RouteWiseSummary = ({ data, isLoading }) => {
                 <div key={i + 1}>{d}</div>
               ))}
             </td>
-            <td>{formatNum(field.gmv)}</td>
-            <td>{formatNum(field.received)}</td>
-            <td>{formatNum(field.tickets)}</td>
+            <td className="text-end">{formatNum(field.gmv)}</td>
+            <td className="text-end">{formatNum(field.received)}</td>
+            <td className="text-end">{formatNum(field.tickets)}</td>
           </tr>
         ))}
       </tbody>
@@ -47,9 +47,9 @@ const RouteWiseSummary = ({ data, isLoading }) => {
           <thead>
             <tr>
               <th>Route</th>
-              <th>GMV</th>
-              <th>Received</th>
-              <th>Tickets</th>
+              <th className="text-end">GMV</th>
+              <th className="text-end">Received</th>
+              <th className="text-end">Tickets</th>
             </tr>
           </thead>
           {tableContent}
