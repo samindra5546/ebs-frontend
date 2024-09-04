@@ -8,8 +8,6 @@ const OrderDetailsForCustomInvoice = ({
   paymentMode = '',
   isPaid = false
 }) => {
-  console.log('invoice data: ', {amount, otherCharge, paymentMode, isPaid, remarks});
-  
   return (
     <div className="break-avoid invoice-table-container table-first-cell-dashed-border order-details-container">
       <Table>
