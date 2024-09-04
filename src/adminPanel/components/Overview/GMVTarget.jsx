@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card } from 'react-bootstrap';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 
 const RADIAN = Math.PI / 185;
@@ -10,9 +9,9 @@ const data = [
   { name: 'D', value: 40, color: '#e2b989' }
 ];
 const cx = 200;
-const cy = 240;
-const iR = 100;
-const oR = 150;
+const cy = 150;
+const iR = 70;
+const oR = 130;
 const needleValue = 40;
 
 const needle = (value, data, cx, cy, iR, oR, color) => {
@@ -21,8 +20,8 @@ const needle = (value, data, cx, cy, iR, oR, color) => {
     total += v.value;
   });
 
-  const ang = 180.0 * (1 - value / total);
-  const lengthFactor = 0.75;
+  const ang = 300 * (1 - value / total);
+  const lengthFactor = 0.65; // needl's height/length
   const length = ((oR - iR) / 2 + iR) * lengthFactor;
   const sin = Math.sin(-RADIAN * ang);
   const cos = Math.cos(-RADIAN * ang);
@@ -53,7 +52,7 @@ const needle = (value, data, cx, cy, iR, oR, color) => {
       x2={x1}
       y2={y1}
       stroke={'none'}
-      strokeWidth="2"
+      strokeWidth="0"
     />,
     <path
       key="needle"
@@ -123,43 +122,40 @@ const renderCustomLabel = ({
 
 const GMVTarget = () => {
   return (
-    <Card>
-      <Card.Title className="fs-4 mt-2">GMV Target</Card.Title>
-      <Card.Body>
-        <PieChart width={400} height={500}>
-          <Pie
-            dataKey="value"
-            startAngle={250}
-            endAngle={-70}
-            data={data}
-            cx={cx}
-            cy={cy}
-            label={renderCustomLabel}
-            labelLine={false}
-            innerRadius={iR}
-            outerRadius={oR}
-            fill="#8884d8"
-            stroke="none">
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index + 1}`} fill={entry.color} />
-            ))}
-          </Pie>
-          {needle(needleValue, data, cx, cy, iR, oR, '#a0a0a0')}
-          <Tooltip />
-          <text
-            x={cx}
-            y={cy}
-            fill="gray"
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize={20}>
-            {2000}
-          </text>
-        </PieChart>
-      </Card.Body>
-    </Card>
+    <div>
+      <h2 className="fs-4 mt-2">GMV Target</h2>
+      <PieChart width={400} height={320}>
+        <Pie
+          dataKey="value"
+          startAngle={250}
+          endAngle={-70}
+          data={data}
+          cx={cx}
+          cy={cy}
+          label={renderCustomLabel}
+          labelLine={false}
+          innerRadius={iR}
+          outerRadius={oR}
+          fill="#8884d8"
+          stroke="none">
+          {data.map((entry, index) => (
+            <Cell key={`cell-${index + 1}`} fill={entry.color} />
+          ))}
+        </Pie>
+        {needle(needleValue, data, cx, cy, iR, oR, '#a0a0a0')}
+        <Tooltip />
+        <text
+          x={cx}
+          y={cy}
+          fill="gray"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={20}>
+          {2000}
+        </text>
+      </PieChart>
+    </div>
   );
 };
 
 export default GMVTarget;
-

@@ -1,69 +1,82 @@
-import React from 'react';
-import { Card } from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
 import { GoDotFill } from 'react-icons/go';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
+import { formatNum } from '../../../utilities/helperUtils';
 
-const data = [
-  { name: 'A', value: 64, color: '#71bfc2' },
-  { name: 'B', value: 36, color: '#d182db' }
-];
+const color = [{ code: '#71bfc2' }, { code: '#d182db' }];
+
 const cx = 160;
-const cy = 240;
-const iR = 70;
-const oR = 120;
+const cy = 150;
+const iR = 80;
+const oR = 130;
+const BookingWiseRatio = ({ data }) => {
+  const [result, setResult] = useState([]);
 
-const BookingWiseRatio = () => {
+  useEffect(() => {
+    if (data && typeof data === 'object') {
+      const result = Object.keys(data)
+        .filter((key) => key !== 'total')
+        .map((key) => {
+          return {
+            name: key.charAt(0).toUpperCase() + key.slice(1),
+            value: data[key]
+          };
+        });
+      setResult(result);
+    }
+  }, [data]);
+
+  if (!data) {
+    return null;
+  }
+
   return (
-    <Card>
-      <Card.Title className="fs-4 mt-2">
-        Booking Wise Ratio Cell Till Date
-      </Card.Title>
-      <Card.Body>
-        <div className="d-flex align-items-center">
-          <div>
-            <span className="d-flex align-items-center">
-              <GoDotFill className="text-success fs-3" />
-              Domestic 36%
-            </span>
-            <span className="d-flex align-items-center">
-              <GoDotFill className="text-danger fs-3" />
-              International 64%
-            </span>
-          </div>
-          <div>
-            <PieChart width={300} height={450}>
-              <Pie
-                dataKey="value"
-                startAngle={360}
-                endAngle={0}
-                data={data}
-                cx={cx}
-                cy={cy}
-                paddingAngle={2}
-                labelLine={false}
-                innerRadius={iR}
-                outerRadius={oR}
-                fill="#8884d8"
-                stroke="none">
-                {data.map((entry, index) => (
-                  <Cell key={`cell-${index + 1}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip />
-              <text
-                x={cx}
-                y={cy}
-                fill="gray"
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize={20}>
-                {100}
-              </text>
-            </PieChart>
-          </div>
+    <div>
+      <h2 className="fs-4 mt-2">Booking Wise Ratio Cell Till Date</h2>
+      <div className="d-flex align-items-center">
+        <div>
+          <span className="d-flex align-items-center">
+            <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
+            Domestic {data?.domestic}%
+          </span>
+          <span className="d-flex align-items-center">
+            <GoDotFill className="fs-3" style={{ color: '#d182db' }} />
+            International {data?.international}%
+          </span>
         </div>
-      </Card.Body>
-    </Card>
+        <div>
+          <PieChart width={300} height={320}>
+            <Pie
+              dataKey="value"
+              startAngle={360}
+              endAngle={0}
+              data={result}
+              cx={cx}
+              cy={cy}
+              paddingAngle={2}
+              labelLine={false}
+              innerRadius={iR}
+              outerRadius={oR}
+              fill="#8884d8"
+              stroke="none">
+              {color.map((entry, index) => (
+                <Cell key={`cell-${index + 1}`} fill={entry.code} />
+              ))}
+            </Pie>
+            <Tooltip />
+            <text
+              x={cx}
+              y={cy}
+              fill="gray"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={20}>
+              {formatNum(data?.total)}
+            </text>
+          </PieChart>
+        </div>
+      </div>
+    </div>
   );
 };
 

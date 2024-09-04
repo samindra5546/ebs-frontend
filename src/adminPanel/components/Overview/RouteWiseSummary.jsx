@@ -1,86 +1,49 @@
-import React from 'react';
-import { Card, ProgressBar, Table } from 'react-bootstrap';
-import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import ReactPaginationFrontEnd from '../../../flight/components/SharedLayouts/ReactPaginationFrontEnd';
+import TableEmptyMessage from '../../../flight/components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
+import { formatNum } from '../../../utilities/helperUtils';
 
-const RouteWiseSummary = () => {
-  const data = [
-    {
-      id: 1,
-      route: 'DAC-BKK,BKK-DAC',
-      gmv: 42342,
-      received: 434,
-      tickets: 6
-    },
-    {
-      id: 2,
-      route: 'DAC-DXB',
-      gmv: 4234,
-      received: 4234234,
-      tickets: 9
-    },
-    {
-      id: 3,
-      route: 'DAC-CGP,CGP-DAC',
-      gmv: 3245434,
-      received: 234,
-      tickets: 3
-    },
-    {
-      id: 4,
-      route: 'DAC-CNN',
-      gmv: 324534,
-      received: 434,
-      tickets: 6
-    },
-    {
-      id: 5,
-      route: 'DAC-DEL',
-      gmv: 3434345,
-      received: 34,
-      tickets: 3
-    },
-    {
-      id: 6,
-      route: 'DAC-ZYL',
-      gmv: 46563,
-      received: 5455,
-      tickets: 54
-    },
-    {
-      id: 7,
-      route: 'DAC-JSR',
-      gmv: 54656,
-      received: 45,
-      tickets: 77
-    },
-    {
-      id: 8,
-      route: 'DAC-ZYL,ZYL-JED',
-      gmv: 324534,
-      received: 355656,
-      tickets: 3
-    },
-    {
-      id: 9,
-      route: 'DAC-SIN',
-      gmv: 545433,
-      received: 565,
-      tickets: 3
-    },
-    {
-      id: 10,
-      route: 'DAC-HNK',
-      gmv: 656665,
-      received: 623777,
-      tickets: 1
-    }
-  ];
+const RouteWiseSummary = ({ data, isLoading }) => {
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 10;
+
+  const currentData = data?.slice(
+    currentPage * itemsPerPage,
+    (currentPage + 1) * itemsPerPage
+  );
+
+  let tableContent;
+
+  if (isLoading) {
+    tableContent = <TableLoaderSkeleton />;
+  } else if (data?.length > 0) {
+    tableContent = (
+      <tbody>
+        {currentData?.map((field, i) => (
+          <tr key={i + 1} className="p-5 m-5">
+            <td>
+              {field.route.split(',').map((d, i) => (
+                <div key={i + 1}>{d}</div>
+              ))}
+            </td>
+            <td>{formatNum(field.gmv)}</td>
+            <td>{formatNum(field.received)}</td>
+            <td>{formatNum(field.tickets)}</td>
+          </tr>
+        ))}
+      </tbody>
+    );
+  } else {
+    tableContent = <TableEmptyMessage />;
+  }
 
   return (
-    <Card>
-      <Card.Title className="fw-bold fs-4 mt-2">Route Wise Summary</Card.Title>
-      <Card.Body id="transactions-summary-table">
-        <Table>
+    <div className="route-wise-summary-container d-flex flex-column justify-content-between h-100">
+      <div className="content flex-grow-1">
+        <h2 className="fs-4">Route Wise Summary</h2>
+        <Table className="table compact-table">
           <thead>
             <tr>
               <th>Route</th>
@@ -89,41 +52,17 @@ const RouteWiseSummary = () => {
               <th>Tickets</th>
             </tr>
           </thead>
-          <tbody>
-            {data.map((field, i) => {
-              return (
-                <tr key={i + 1}>
-                  <td>{field.route}</td>
-                  <td>{field.gmv}</td>
-                  <td>{field.received}</td>
-                  <td>
-                    <div className="d-flex align-items-center justify-content-center gap-2">
-                      <span>{field?.tickets}</span>
-                      <ProgressBar
-                        now={field?.tickets}
-                        className="flex-grow-1"
-                      />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
+          {tableContent}
         </Table>
+      </div>
 
-        <div className="d-flex justify-content-end my-3">
-          <div>
-            <ReactPagination
-              currentPage={1}
-              setCurrentPage={console.log}
-              totalPages={1}
-            />
-          </div>
-        </div>
-      </Card.Body>
-    </Card>
+      <ReactPaginationFrontEnd
+        data={data}
+        itemsPerPage={itemsPerPage}
+        setCurrentPage={setCurrentPage}
+      />
+    </div>
   );
 };
 
 export default RouteWiseSummary;
-

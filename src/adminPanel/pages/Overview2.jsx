@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { startOfToday } from 'date-fns';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import { CardTitle } from 'react-bootstrap';
 import { DateRangePicker } from 'rsuite';
 import AirlineWiseSummary from '../components/Overview/AirlineWiseSummary';
@@ -9,20 +10,31 @@ import GMVTarget from '../components/Overview/GMVTarget';
 import GMVWiseRatio from '../components/Overview/GMVWiseRatio';
 import RouteWiseSummary from '../components/Overview/RouteWiseSummary';
 import TransactionWiseSummary from '../components/Overview/TransactionWiseSummary';
-import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import adminPanelAPI from '../helpers/adminPanelAPI';
 
 const Overview = () => {
+  const [data, setData] = useState({});
+  const [payload, setPayload] = useState({
+    fromDate: moment().startOf('month').format('YYYY-MM-DD'),
+    toDate: moment().format('YYYY-MM-DD')
+  });
+
   const handleDateChange = (date) => {
     const fromDate = moment(date[0])?.format('YYYY-MM-DD');
-    const toDate = moment(date[0])?.format('YYYY-MM-DD');
-    dashboardMutate({ fromDate, toDate });
+    const toDate = moment(date[1])?.format('YYYY-MM-DD');
+    setPayload({ fromDate, toDate });
   };
 
-  const { mutate: dashboardMutate, isLoading: dashboardMutateLoading } =
-    useAdminPanelCreate({
-      endpoint: 'api/Dashboard/GetDashboardData',
-      onSuccess: () => {}
-    });
+  const { isLoading } = useQuery(
+    ['dashboardData', payload],
+    () => adminPanelAPI.post('api/Dashboard/GetDashboardData', payload),
+    {
+      enabled: !!payload,
+      onSuccess: (data) => {
+        setData(data?.data?.data);
+      }
+    }
+  );
 
   return (
     <div id="overview-page">
@@ -31,6 +43,11 @@ const Overview = () => {
           <CardTitle>Dashboard</CardTitle>
           <DateRangePicker
             onChange={(e) => handleDateChange(e)}
+            defaultValue={[
+              new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+              new Date()
+            ]}
+            cleanable={false}
             placement="leftStart"
             ranges={[
               {
@@ -55,24 +72,48 @@ const Overview = () => {
           />
         </div>
         <hr />
-        <div className="row">
-          <div className="col-md-4 pb-4">
-            <RouteWiseSummary />
+        <div className="row list no-padding">
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <RouteWiseSummary
+                data={data?.routeWiseSummaryDtos}
+                isLoading={isLoading}
+              />
+            </div>
           </div>
-          <div className="col-md-4 pb-4">
-            <TransactionWiseSummary />
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <TransactionWiseSummary
+                data={data?.paymentMethodWiseSummaryDtos}
+                isLoading={isLoading}
+              />
+            </div>
           </div>
-          <div className="col-md-4 pb-4">
-            <AirlineWiseSummary />
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <AirlineWiseSummary
+                data={data?.airlineWiseSummaryDtos}
+                isLoading={isLoading}
+              />
+            </div>
           </div>
-          <div className="col-md-4 pb-4">
-            <GMVTarget />
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <GMVTarget data={data} isLoading={isLoading} />
+            </div>
           </div>
-          <div className="col-md-4 pb-4">
-            <GMVWiseRatio />
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <GMVWiseRatio data={data?.gmvWiseRatios} isLoading={isLoading} />
+            </div>
           </div>
-          <div className="col-md-4 pb-4">
-            <BookingWiseRatio />
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <BookingWiseRatio
+                data={data?.bookingWiseRatios}
+                isLoading={isLoading}
+              />
+            </div>
           </div>
         </div>
       </div>
