@@ -125,20 +125,18 @@ const OrderForTicketIssue = ({
                 You pay (for {travellerCount}{' '}
                 {travellerCount > 1 ? 'travelers' : 'traveller'})
               </p>
-              {!!totalSavingAmount && (
-                <p className="text-success ps-1">You Save</p>
-              )}
+              <p className="text-success ps-1">You Save</p>
             </td>
 
             <td className="text-end ps-0 pe-4">
               <p className="font-w600 colored-cell pe-4">
                 {orderDetailsInfo?.grandTotal?.toLocaleString('en-IN')}
               </p>
-              {totalSavingAmount && (
-                <p className="text-success pe-4">
-                  {totalSavingAmount?.toLocaleString('en-IN')}
-                </p>
-              )}
+              <p className="text-success pe-4">
+                {totalSavingAmount
+                  ? totalSavingAmount?.toLocaleString('en-IN')
+                  : '0'}
+              </p>
             </td>
           </tr>
         </tbody>
