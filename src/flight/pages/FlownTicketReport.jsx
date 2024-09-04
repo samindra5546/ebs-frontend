@@ -218,17 +218,33 @@ const FlownTicketReport = () => {
                                 <td>{data?.supplier}</td>
                                 <td>{data?.airLinePNR}</td>
                                 <td>{data?.supplierPNR}</td>
-                                <td>{formatNum(data?.base)}</td>
-                                <td>{formatNum(data?.tax)}</td>
-                                <td>{formatNum(data?.grossFare)}</td>
-                                <td>{formatNum(data?.addOns)}</td>
-                                <td>{formatNum(data?.convenienceCharge)}</td>
-                                <td>{formatNum(data?.dynamicDiscount)}</td>
-                                <td>{formatNum(data?.couponDiscount)}</td>
-                                <td>
+                                <td className="text-end">
+                                  {formatNum(data?.base)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.tax)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.grossFare)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.addOns)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.convenienceCharge)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.dynamicDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.couponDiscount)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(data?.specialCouponDiscount)}
                                 </td>
-                                <td>{formatNum(data?.netFare)}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.netFare)}
+                                </td>
                                 <td>{data?.ticketStatus}</td>
                               </tr>
                             </Fragment>

@@ -195,7 +195,7 @@ const TicketIssueReport = () => {
                         )}
                         <tbody>
                           {allData?.data?.data?.map((data, i) => (
-                            <Fragment key={i}>
+                            <Fragment key={i + 1}>
                               <tr
                                 onClick={() => handleClick(i)}
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
@@ -263,7 +263,7 @@ const TicketIssueReport = () => {
                               </tr>
                               {data.paxInfoList.map((pax, index) => (
                                 <tr
-                                  key={index}
+                                  key={index + 1}
                                   onClick={() => handleClick(i)}
                                   className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                   {index === 0 ? (
@@ -311,10 +311,12 @@ const TicketIssueReport = () => {
                                         {data?.rbd}
                                       </td>
                                       <td>{pax.ticketStatus}</td>
-                                      <td>
+                                      <td className="text-end">
                                         {formatNum(pax.subTotalPerTicket)}
                                       </td>
-                                      <td rowSpan={paxLength[i] + 1}>
+                                      <td
+                                        rowSpan={paxLength[i] + 1}
+                                        className="text-end">
                                         {formatNum(data.subTotalPNR)}
                                       </td>
                                     </>
@@ -326,8 +328,8 @@ const TicketIssueReport = () => {
                                       <td>{pax.paxEmail}</td>
                                       <td>{pax.paxType}</td>
                                       <td>{pax.paxPassport}</td>
-                                      <td>{formatNum(pax.ticketStatus)}</td>
-                                      <td>
+                                      <td>{pax.ticketStatus}</td>
+                                      <td className="text-end">
                                         {formatNum(pax.subTotalPerTicket)}
                                       </td>
                                     </>

@@ -227,28 +227,50 @@ const VoidReport = () => {
                                 <td>{data?.supplier}</td>
                                 <td>{data?.airLinePNR}</td>
                                 <td>{data?.supplierPNR}</td>
-                                <td>{formatNum(data?.publicBaseFare)}</td>
-                                <td>{formatNum(data?.tax)}</td>
-                                <td>{formatNum(data?.publicGrossFare)}</td>
-                                <td>{formatNum(data?.addOns)}</td>
-                                <td>{formatNum(data?.convenienceCharge)}</td>
-                                <td>{formatNum(data?.dynamicDiscount)}</td>
-                                <td>{formatNum(data?.couponDiscount)}</td>
-                                <td>
+                                <td className="text-end">
+                                  {formatNum(data?.publicBaseFare)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.tax)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.publicGrossFare)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.addOns)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.convenienceCharge)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.dynamicDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.couponDiscount)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(data?.specialCouponDiscount)}
                                 </td>
-                                <td>{formatNum(data?.publicNetFare)}</td>
-                                <td>{formatNum(data?.refundPrice)}</td>
-                                <td>{formatNum(data?.publicRefundPenalty)}</td>
-                                <td>
+                                <td className="text-end">
+                                  {formatNum(data?.publicNetFare)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.refundPrice)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.publicRefundPenalty)}
+                                </td>
+                                <td className="text-end">
                                   {formatNum(
                                     data?.firstTripServiceChargeforRefund
                                   )}
                                 </td>
-                                <td>
+                                <td className="text-end">
                                   {formatNum(data?.otherChargesforRefund)}
                                 </td>
-                                <td>{formatNum(data?.totalRefundValue)}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.totalRefundValue)}
+                                </td>
                                 <td>
                                   {convertToTitleCase(data?.ticketStatus)}
                                 </td>
