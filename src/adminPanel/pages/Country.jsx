@@ -3,9 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -160,41 +163,47 @@ const Country = () => {
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {countryId ? 'Update' : 'Create'} Country
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                {/* input form section */}
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}>
-                  <SimpleFormBuilder
-                    formInputs={inputFields}
-                    control={control}
-                    isSingleColumn
-                  />
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={countryId}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {countryId ? 'Update' : 'Create'} Country
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  {/* input form section */}
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(formSubmitHandler)}>
+                    <SimpleFormBuilder
+                      formInputs={inputFields}
+                      control={control}
+                      isSingleColumn
+                    />
 
-                  <SimpleFormActions
-                    saveText={'Save'}
-                    isLoading={addCountryLoading || updateCountryLoading}
-                    onFormReset={() => {
-                      reset();
-                      setCountryId('');
-                    }}
-                    onUpdateReset={() => singleRefetch()}
-                    isUpdating={!!countryId}
-                    isSingleColumn
-                  />
-                </form>
+                    <SimpleFormActions
+                      saveText={'Save'}
+                      isLoading={addCountryLoading || updateCountryLoading}
+                      onFormReset={() => {
+                        reset();
+                        setCountryId('');
+                      }}
+                      onUpdateReset={() => singleRefetch()}
+                      isUpdating={!!countryId}
+                      isSingleColumn
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Country List</h4>
@@ -217,6 +226,7 @@ const Country = () => {
               />
             </div>
           </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

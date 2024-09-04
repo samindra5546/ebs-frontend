@@ -15,7 +15,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
     () => (
       <div className="ticket-invoice-template-container" ref={ref}>
         <div className="row">
-          <div className="col-6 d-flex flex-column justify-content-between align-items-start">
+          <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
               <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
             </div>
@@ -43,15 +43,22 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
               www.firsttrip.com
             </a>
 
-            <div className="airline-pnr-container d-flex align-items-end">
-              <h6 className="fw-normal mb-1">PNR</h6>
+            <div className="airline-pnr-container d-flex-col align-items-end">
               <Barcode
+                textAlign="right"
                 value={ticketData?.pnr ?? 'N/A'}
-                height={35}
-                width={1}
-                marginRight={-1}
+                height={40}
+                width={1.5}
                 fontOptions="bold"
+                fontSize={26}
+                marginRight={-1}
+                displayValue={false}
               />
+
+              <div className="d-flex justify-content-end align-items-center gap-2">
+                <h6 className="fw-normal mb-1">PNR</h6>
+                <h3 className="text-black">{ticketData?.pnr ?? 'N/A'}</h3>
+              </div>
             </div>
             <h3 className="font-w600 text-accent">Flights</h3>
           </div>

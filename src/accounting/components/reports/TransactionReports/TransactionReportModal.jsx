@@ -103,7 +103,7 @@ function transactionDetailsPDF({
             // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
               `Transaction No: ${transactionNo}`,
-              `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`
+              `Txn Date: ${dateFormatter(transDate)} | Clearing Date: ${dateFormatter(clearingDate)}`
             ]
           ]
         }
@@ -313,7 +313,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                   <td className="p-2  text-end">
                     <span className="fw-bolder">TXN Date :</span>
                     {' ' + dateFormatter(transDate)} &emsp;
-                    <span className="fw-bolder">Value Date :</span>
+                    <span className="fw-bolder">Clearing Date :</span>
                     {' ' + dateFormatter(clearingDate)}
                   </td>
                 </tr>

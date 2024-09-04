@@ -378,7 +378,7 @@ const fields = [
     required: true,
     options: [
       { label: 'Consolidate', value: 'consolidate' },
-      { label: 'Branch wise', value: 'branch' }
+      { label: 'Only Head Office', value: 'branch' }
     ],
     dataLabel: 'label',
     dataValue: 'value'

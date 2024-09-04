@@ -1,5 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
@@ -54,14 +56,16 @@ const CRMAllLeadsTable = ({ data, dataLoading, page, size }) => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Update"
-            onClick={() => {
-              navigate(`/crm-all-leads/update?leadsId=${row.id}`);
-            }}>
-            <i className="fa-solid fa-edit"></i>
-          </button>
+          <PermissionWrapper componentCode={CrmComponentCode?.Update}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Update"
+              onClick={() => {
+                navigate(`/crm-all-leads/update?leadsId=${row.id}`);
+              }}>
+              <i className="fa-solid fa-edit"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }

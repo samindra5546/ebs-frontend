@@ -1,11 +1,43 @@
 import React, { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/FlightDetailsForGroupFare';
-import NoticeForTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
+import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
 import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
+
+const noticeData = [
+  {
+    id: 1,
+    title: 'Booking Conditions',
+    contents: [
+      'Group fare bookings require a minimum number of passengers as specified by the airline. Terms and conditions for group fare bookings may vary by carrier.'
+    ]
+  },
+  {
+    id: 2,
+    title: 'Payment Terms',
+    contents: [
+      "A deposit is required at the time of booking, with the balance due as per the airline's group fare policy. Payments must be made within the specified timelines to avoid booking cancellations."
+    ]
+  },
+  {
+    id: 3,
+    title: 'Changes and Cancellations',
+    contents: [
+      'Group fare bookings require a minimum number of passengers as specified by the airline. Terms and conditions for group fare bookings may vary by carrier.'
+    ]
+  },
+  {
+    id: 4,
+    title: 'Booking Conditions',
+    contents: [
+      'Changes to group fare bookings are subject to availability and may incur additional charges. Cancellation policies vary by airline and may involve penalties.',
+      'Any service or carriage provided is subject to the terms and conditions specified by FirstTrip and the respective service providers. Any deviation from these terms and conditions releases FirstTrip from liability.'
+    ]
+  }
+];
 
 const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
   const {
@@ -120,9 +152,13 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       </div>
 
       {/* Notice For Travellers */}
-      <NoticeForTravellers />
+      <NoticeForGroupFareNGreetTravellers noticeData={noticeData} />
     </div>
   );
 };
 
 export default forwardRef(GroupFareBookingInvoicePreview);
+
+
+
+

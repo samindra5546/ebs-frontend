@@ -25,6 +25,8 @@ import formatDate from '../../../accounting/utils/formatDate';
 import { useUserContext } from '../../../context/UserProvider';
 import useGET from '../../hooks/useGet';
 import amountFormatter from '../../../accounting/utils/other-text';
+import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
+import { RequisitionComponentCode } from '../../../constants/PermissionComponentCode';
 
 const headings = [
   {
@@ -53,6 +55,10 @@ export default function RequisitionApprovalCreate({
   approversList,
   notifyToList
 }) {
+  const { hasPermission: hasStatusUpdatePermission } = useAccessPermission(
+    RequisitionComponentCode.UpdateStatus
+  );
+
   const createUpdateCardHeaderRef = useRef(null);
   const { userData } = useUserContext();
   const { id: userId } = userData ?? '';
@@ -503,48 +509,6 @@ export default function RequisitionApprovalCreate({
                             type={'dropdown'}
                             name={`requisitionDetails.${index}.unit`}
                             errors={errors}
-                            // options={[
-                            //   {
-                            //     id: 1,
-                            //     name: 'Pcs'
-                            //   },
-                            //   {
-                            //     id: 2,
-                            //     name: 'Box'
-                            //   },
-                            //   {
-                            //     id: 3,
-                            //     name: 'Doz'
-                            //   },
-                            //   {
-                            //     id: 4,
-                            //     name: 'Ctn'
-                            //   },
-                            //   {
-                            //     id: 5,
-                            //     name: 'Kg'
-                            //   },
-                            //   // {
-                            //   //   id: 6,
-                            //   //   name: 'G'
-                            //   // },
-                            //   {
-                            //     id: 7,
-                            //     name: 'L'
-                            //   },
-                            //   // {
-                            //   //   id: 8,
-                            //   //   name: 'Ml'
-                            //   // },
-                            //   {
-                            //     id: 9,
-                            //     name: 'M'
-                            //   },
-                            //   {
-                            //     id: 10,
-                            //     name: 'Ft'
-                            //   }
-                            // ]}
                             options={requisitionDropdownUnit?.data}
                             dataLabel="name"
                             dataValue="name"
@@ -709,31 +673,33 @@ export default function RequisitionApprovalCreate({
             </div>
             {/* ----- end approver remarks ----- */}
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button
-                type="submit"
-                className="btn btn-danger mt-2"
-                disabled={isCreateLoading || isAccessibleForStatus()}
-                onClick={() => setApprovalStatus(status_code?.rejected)}>
-                {'Reject'}
-              </button>
+            {hasStatusUpdatePermission && (
+              <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+                <button
+                  type="submit"
+                  className="btn btn-danger mt-2"
+                  disabled={isCreateLoading || isAccessibleForStatus()}
+                  onClick={() => setApprovalStatus(status_code?.rejected)}>
+                  {'Reject'}
+                </button>
 
-              <button
-                type="submit"
-                className="btn btn-secondary mt-2"
-                disabled={isCreateLoading || isAccessibleForStatus()}
-                onClick={() => setApprovalStatus(status_code?.sendBack)}>
-                {'Send Back'}
-              </button>
+                <button
+                  type="submit"
+                  className="btn btn-secondary mt-2"
+                  disabled={isCreateLoading || isAccessibleForStatus()}
+                  onClick={() => setApprovalStatus(status_code?.sendBack)}>
+                  {'Send Back'}
+                </button>
 
-              <button
-                type="submit"
-                className="btn btn-primary mt-2"
-                disabled={isCreateLoading || isAccessibleForStatus()}
-                onClick={() => setApprovalStatus(status_code?.approved)}>
-                {'Approve'}
-              </button>
-            </div>
+                <button
+                  type="submit"
+                  className="btn btn-primary mt-2"
+                  disabled={isCreateLoading || isAccessibleForStatus()}
+                  onClick={() => setApprovalStatus(status_code?.approved)}>
+                  {'Approve'}
+                </button>
+              </div>
+            )}
           </div>
         </form>
       </div>
