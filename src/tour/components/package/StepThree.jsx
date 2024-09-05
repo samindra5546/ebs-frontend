@@ -54,7 +54,7 @@ const StepThree = ({
         endTime: yup.string().optional().nullable(),
         description: yup
           .string()
-          .max(500, 'Itinerary description must be at most 500 characters')
+          .max(5000, 'Itinerary description must be at most 5000 characters')
           .optional()
           .nullable(),
         itineraryContents: yup
@@ -242,3 +242,4 @@ const StepThree = ({
 };
 
 export default StepThree;
+
