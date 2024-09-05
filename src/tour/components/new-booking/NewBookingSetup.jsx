@@ -9,16 +9,12 @@ import {
 } from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import {
-  BOOKED_PACKAGES_LIST,
-  PACKAGE_BOOKING
-} from '../../constants/constants';
+import { BOOKED_PACKAGES_LIST } from '../../constants/constants';
 import { maxTwoDigitsAfterDecimal } from '../../tour-utils/helperUtils';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
-import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import {
@@ -27,20 +23,19 @@ import {
   getTravelerArray,
   packageBookingFormDefaultValues,
   resetTourPackageFormFields,
-  setPackageBookingForm,
   setTourPackageFormSection
 } from '../package-booking/package-booking-form-state';
 
+import FormLabel from '../../../shared/components/FormLabel';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import { handleTotalPackageCostPriceChange } from '../package-booking/bookingPaymentCalculationFunctions';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 import { TourSmallInput } from '../package-booking/tour-small-input.component';
-import FormLabel from '../../../shared/components/FormLabel';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
-export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
+export const NewBookingSetup = ({ setSelectedPackage }) => {
   const finalPriceWarningMessageRef = useRef(null);
   const grossMarginWarningMessageRef = useRef(null);
 
@@ -59,8 +54,7 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
     trigger
   } = useHookForm({
     schema: getPackageBookingFormSchema(),
-    defaultValues: packageBookingFormDefaultValues,
-    context: { bookingNumber: fetchedFormData?.bookingNumber }
+    defaultValues: packageBookingFormDefaultValues
   });
 
   const nonInputVariablesInitial = {
@@ -88,7 +82,8 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
     inquiryLocation,
     travelerInformation,
     bookingDate,
-    journeyDate
+    journeyDate,
+    isHajjUmrah
   ] = useWatch({
     control,
     name: [
@@ -96,7 +91,8 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
       'inquiryLocation',
       'travelerInformation',
       'bookingDate',
-      'journeyDate'
+      'journeyDate',
+      'isHajjUmrah'
     ]
   });
 
@@ -131,12 +127,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
           value: location.id
         }));
 
-        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
-          dropdownData?.push({
-            label: fetchedFormData?.inquiryLocation,
-            value: fetchedFormData?.inquiryLocation
-          });
-        }
         if (customLocation) {
           dropdownData?.push(customLocation);
         }
@@ -146,8 +136,10 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
     }
   );
 
-  const { data: dataGeneralPolicy, isSuccess: isGeneralPolicyFetchSuccess } =
-    useGetQuery(['general_policy'], `/generalPolicies`);
+  const { data: dataGeneralPolicy } = useGetQuery(
+    ['general_policy'],
+    `/generalPolicies`
+  );
 
   useEffect(() => {
     if (dataGeneralPolicy?.defaultMarkup >= 0) {
@@ -167,50 +159,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
       );
     }
   }, [dataGeneralPolicy?.defaultMarkup]);
-
-  // This initially sets data to the form based on the inquiry/booking response
-  useEffect(() => {
-    if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
-      setPackageBookingForm(fetchedFormData, setValue, locations);
-
-      isGeneralPolicyFetchSuccess &&
-        calculatePayment({
-          source: 'api',
-          data: {
-            currentMarkup: fetchedFormData?.currentMarkup,
-            discount: fetchedFormData?.discount,
-            packageCostPrice: fetchedFormData?.packageTotalCostPrice,
-            defaultMarkup: dataGeneralPolicy?.defaultMarkup
-          }
-        });
-
-      setNonInputVariables((prev) => ({
-        ...prev,
-        isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
-        noOfTravelers: fetchedFormData?.noOftravelers || 1,
-        noOfAdults: fetchedFormData?.noOfAdults || 1,
-        noOfChilds: fetchedFormData?.noOfChilds || 0,
-        noOfInfants: fetchedFormData?.noOfInfants || 0
-      }));
-
-      const ageArray = [];
-      for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
-        ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
-      }
-      appendChildAge(ageArray);
-
-      // New requirement: Keep the traveler information panel open when there is traveler data
-      !travelerAddPanelOpenStatus &&
-        Array.isArray(fetchedFormData?.travellerInformation) &&
-        fetchedFormData.travellerInformation.length > 0 &&
-        setTravelerInfoPanelOpenStatus(true);
-    }
-  }, [
-    fetchedFormData?.id,
-    fetchedFormData?.tourInquiryId,
-    locations,
-    isGeneralPolicyFetchSuccess
-  ]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -275,10 +223,8 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
       packageSalesPrice: data?.totalPackageSalesPrice,
       isDiscountInPercentage: parseInt(getValues('discountType')) !== 1,
       isPackageDefaultMarkupInPercentage:
-        fetchedFormData?.isPackageDefaultMarkupInPercentage,
-      IsPackageCurrentMarkUpInPercentage:
-        fetchedFormData?.isPackageCurrentMarkUpInPercentage,
-      // isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
+        dataGeneralPolicy?.isDefaultMarkupInPercentage,
+      IsPackageCurrentMarkUpInPercentage: null,
       isCurrentMarkUpBookingInPercentage:
         parseInt(getValues('currentMarkupType')) !== 1,
       discount: data?.discount,
@@ -354,6 +300,13 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
             // parseFloat(data?.perPersonCost?.toFixed(2))
           );
 
+        data?.perPersonCost &&
+          setValue(
+            'packageSalesPriceWeb',
+            maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
+            // parseFloat(data?.perPersonCost?.toFixed(2))
+          );
+
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
@@ -365,7 +318,7 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
   // this uses client-side react-select component search
   const [customPackage, setCustomPackage] = useState(null);
   const { data: packageDropdown } = useGetQuery(
-    ['tour-packages', fetchedFormData],
+    ['tour-packages', isHajjUmrah],
     '/tourPackages/package-code/active-all',
     {
       select: (data) => {
@@ -375,14 +328,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
           packageName: tourPackage?.packageName,
           packageId: tourPackage?.id
         }));
-        // Appends new tourPackage data (if it doesn't already exist in the list)
-        if (!fetchedFormData?.tourPackageId && fetchedFormData?.packageCode) {
-          dropdownData?.push({
-            label: fetchedFormData?.packageCode,
-            value: fetchedFormData?.packageCode,
-            packageName: fetchedFormData?.packageCode
-          });
-        }
 
         if (customPackage?.value) {
           dropdownData?.push(customPackage);
@@ -393,10 +338,7 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
       enabled: true
     },
     {
-      // isHajjUmrah=false for general inquiries
-      // isHajjUmrah=true for tour-package inquiries
-      // isHajjUmrah=null for no-inquiry bookings
-      isHajjUmrah: fetchedFormData ? fetchedFormData?.inquiryType !== 1 : null
+      isHajjUmrah: !!isHajjUmrah
     }
   );
 
@@ -506,8 +448,8 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
     nonInputVariables?.noOfInfants
   ]);
 
-  const refillHandlerForUpdateMode = () => {
-    setPackageBookingForm(fetchedFormData, setValue);
+  const handleReset = () => {
+    // TODO - handle reset
   };
 
   useEffect(() => {
@@ -524,35 +466,8 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
 
   const handleTravelerAdd = () => {
     if (travelerInformation?.length < nonInputVariables?.noOfTravelers) {
-      if ('travellerInformation' in fetchedFormData) {
-        const travelerToAdd =
-          fetchedFormData?.travellerInformation?.[travelerInformation?.length];
-
-        if (travelerToAdd) {
-          const travelerProcessed = {
-            name: travelerToAdd?.name,
-            mobileNumber: travelerToAdd?.mobileNumber,
-            emailAddress: travelerToAdd?.email,
-            nidCardNumber: travelerToAdd?.identityInformation,
-            age: travelerToAdd?.age,
-            gender: travelerToAdd?.gender?.value
-          };
-
-          appendTraveler(travelerProcessed, { shouldFocus: false });
-        } else {
-          appendTraveler({}, { shouldFocus: false });
-        }
-      } else {
-        appendTraveler({}, { shouldFocus: false });
-      }
+      appendTraveler({}, { shouldFocus: false });
     }
-  };
-
-  const shouldPackagePropertyFieldBeImmutable = () => {
-    return (
-      fetchedFormData?.inquiryType === 2 ||
-      (fetchedFormData?.inquiryType === 1 && fetchedFormData?.bookingNumber)
-    );
   };
 
   /**
@@ -607,9 +522,9 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
   }, [bookingDate, journeyDate]);
 
   const handleHajjUmrahChange = ({ type, prevState, value, handler }) => {
-    // setValue('tourPackageId', null);
-    // setValue('tourCode', null);
-    // resetTourPackageFormFields(resetField);
+    setValue('tourPackageId', null);
+    setValue('tourCode', null);
+    resetTourPackageFormFields(resetField);
     handler(!value);
   };
 
@@ -715,84 +630,66 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-xl-6">
-                  {fetchedFormData?.packageCode ? (
-                    <AppTourReadonlyInput
-                      data={tourCode}
-                      label="Tour Code"
-                      isRequired
-                      dimmed
-                    />
-                  ) : (
-                    <SearchableCreatableSelect
-                      onChange={(e) => {
-                        setSelectedPackage && setSelectedPackage(e);
-                        if (!e) {
-                          setValue('tourPackageId', null); // manually clear it
-                          resetTourPackageFormFields(resetField);
-                        } else {
-                          if (e?.__isNew__) {
-                            // on custom select/create
-                            Object.assign(e, {
-                              packageId: null,
-                              packageName: e?.value,
-                              label: e?.value
-                            });
-
-                            // set the custom package in the dropdown
-                            setValue('tourPackageId', e?.packageId);
-                            setValue('tourCode', e?.value);
-
-                            // clear the rest of the tour package related fields
-
-                            resetTourPackageFormFields(resetField);
-
-                            // this adds custom package to the package dropdown
-                            setCustomPackage(e);
-                          } else {
-                            // on regular select (non-custom)
-                            setValue('tourPackageId', e?.packageId);
-                            setPackageFetchId(e?.packageId);
-
-                            // setting selected package in the parent (setup) component
-                            // for payment component use
-                            setSelectedPackage({
-                              id: e?.packageId,
-                              code: e?.value,
-                              name: e?.packageName
-                            });
-                          }
-                        }
-                      }}
-                      fieldName="tourCode"
-                      label="Tour Code"
-                      items={packageDropdown}
-                      isRequired
-                      control={control}
-                    />
-                  )}
-
-                  {fetchedFormData?.locationId ? (
-                    <AppTourReadonlyInput
-                      data={inquiryLocation}
-                      label="Tour Location"
-                      isRequired
-                      dimmed
-                    />
-                  ) : (
-                    <SearchableCreatableSelect
-                      onChange={(e) => {
+                  <SearchableCreatableSelect
+                    onChange={(e) => {
+                      setSelectedPackage && setSelectedPackage(e);
+                      if (!e) {
+                        setValue('tourPackageId', null); // manually clear it
+                        resetTourPackageFormFields(resetField);
+                      } else {
                         if (e?.__isNew__) {
-                          setCustomLocation(e);
+                          // on custom select/create
+                          Object.assign(e, {
+                            packageId: null,
+                            packageName: e?.value,
+                            label: e?.value
+                          });
+
+                          // set the custom package in the dropdown
+                          setValue('tourPackageId', e?.packageId);
+                          setValue('tourCode', e?.value);
+
+                          // clear the rest of the tour package related fields
+
+                          resetTourPackageFormFields(resetField);
+
+                          // this adds custom package to the package dropdown
+                          setCustomPackage(e);
+                        } else {
+                          // on regular select (non-custom)
+                          setValue('tourPackageId', e?.packageId);
+                          setPackageFetchId(e?.packageId);
+
+                          // setting selected package in the parent (setup) component
+                          // for payment component use
+                          setSelectedPackage({
+                            id: e?.packageId,
+                            code: e?.value,
+                            name: e?.packageName
+                          });
                         }
-                        setValue('inquiryLocation', e?.label);
-                      }}
-                      fieldName="tourLocation"
-                      label="Tour Location"
-                      items={locations}
-                      isRequired
-                      control={control}
-                    />
-                  )}
+                      }
+                    }}
+                    fieldName="tourCode"
+                    label="Tour Code"
+                    items={packageDropdown}
+                    isRequired
+                    control={control}
+                  />
+
+                  <SearchableCreatableSelect
+                    onChange={(e) => {
+                      if (e?.__isNew__) {
+                        setCustomLocation(e);
+                      }
+                      setValue('inquiryLocation', e?.label);
+                    }}
+                    fieldName="tourLocation"
+                    label="Tour Location"
+                    items={locations}
+                    isRequired
+                    control={control}
+                  />
 
                   <AppSelectControlled
                     items={travelModes}
@@ -809,7 +706,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
                     label="Package For"
                     placeholder="Select audience"
                     isRequired
-                    disabled={shouldPackagePropertyFieldBeImmutable()}
                     control={control}
                   />
                   {!nonInputVariables?.isPackageActivityBased ? (
@@ -849,7 +745,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
                     label="Tour Name"
                     placeholder="Enter tour name"
                     isRequired
-                    disabled={shouldPackagePropertyFieldBeImmutable()}
                     register={register}
                     errors={errors}
                   />
@@ -860,7 +755,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
                     label="Tour Direction"
                     placeholder="Select tour direction"
                     isRequired
-                    disabled={shouldPackagePropertyFieldBeImmutable()}
                     control={control}
                   />
 
@@ -873,9 +767,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
                         isRequired
                         name="journeyDate"
                         label="Journey Date"
-                        // {...(fetchedFormData?.bookingNumber
-                        //   ? {}
-                        //   : { min: dateFormatter(new Date()) })}
                         hideLabel
                         control={control}
                       />
@@ -896,7 +787,6 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
                     label="Package Mode"
                     placeholder="Select package mode"
                     isRequired
-                    disabled={shouldPackagePropertyFieldBeImmutable()}
                     control={control}
                   />
 
@@ -1686,7 +1576,7 @@ export const NewBookingSetup = ({ setSelectedPackage, fetchedFormData }) => {
                     <div className="form-group mb-3 row gap-2">
                       <CustomSubmit
                         isLoading={tourPostLoading}
-                        onReset={refillHandlerForUpdateMode}
+                        onReset={handleReset}
                         onUpdate={() => navigate(BOOKED_PACKAGES_LIST)}
                       />
                     </div>
@@ -1708,3 +1598,4 @@ export default NewBookingSetup;
  * @param {(Number | String)} number - a value, can be in Number or String data type
  * @returns {Boolean} - true for a number, false for a non-number
  */
+

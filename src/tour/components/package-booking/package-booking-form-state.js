@@ -19,9 +19,9 @@ export const packageBookingFormDefaultValues = {
   tourLocation: null,
   inquiryLocation: null,
   tourDirection: null,
-  travelMode: null,
-  packageFor: null,
-  packageMode: null,
+  travelMode: '',
+  packageFor: '',
+  packageMode: '',
   noOfNights: null,
   noOfDays: null,
   activityDuration: null,
@@ -185,7 +185,10 @@ export function getPackageBookingFormSchema() {
         .string()
         .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
         .required('Package mode is required'),
-      packageFor: yup.number().required('Package for is required'),
+      packageFor: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .required('Package for is required'),
       noOfNights: yup
         .number()
         .min(1, 'Minimum number of nights is 1')
@@ -595,3 +598,4 @@ export function setPackageBookingForm(
     );
   }
 }
+
