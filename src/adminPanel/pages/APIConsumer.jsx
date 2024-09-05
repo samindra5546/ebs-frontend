@@ -14,7 +14,10 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import copyToClipboard from '../../flight/helpers/copyToClipboard';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import {
+  defaultConfirmation,
+  deleteConfirmation
+} from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -244,8 +247,15 @@ const APIConsumer = () => {
     handleFormReset();
   };
 
-  const handleApiConsumerKeyUpdate = (id) => {
+  const handleApiConsumerKeyUpdate = async (id) => {
     if (!id) return;
+
+    const { isConfirmed } = await defaultConfirmation(
+      'Are you sure to refresh API Key',
+      'Yes',
+      'No'
+    );
+    if (!isConfirmed) return;
     updateApiKey(id);
   };
 
