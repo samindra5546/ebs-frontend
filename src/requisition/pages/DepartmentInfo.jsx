@@ -38,7 +38,8 @@ const DepartmentInfo = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasUpdatePermission
+    hasUpdatePermission,
+    hasDownloadPermission
   } = useAccessPermission();
 
   const { REQUISITION_DEPARTMENT, REQUISITION_TITLE__TXT } = BREADCRUMB_TEXT;
@@ -75,8 +76,8 @@ const DepartmentInfo = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Department';
-    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
+    const fileName = 'Departments';
+    downloadExcel(API.DEPARTMENT_DOWNLOAD, searchValues, fileName);
   };
 
   const searchFields = [
@@ -255,7 +256,7 @@ const DepartmentInfo = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              // enableExport={hasDownloadPermission}
+              enableExport={hasDownloadPermission}
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
@@ -323,7 +324,7 @@ const DepartmentInfo = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout&& hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
