@@ -160,8 +160,8 @@ const Coupon = () => {
       .test(
         'defaultRequired',
         'At least one method should match the Default Payment Method',
-        (value = [], schema) => {
-          return value.some(
+        (value, schema) => {
+          return value?.some(
             (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
           );
         }
@@ -376,6 +376,21 @@ const Coupon = () => {
   const setFormValues = (data) => {
     reset(defaultValues);
 
+    const mapCouponBankBinInfos = (bin, paymentMethodBankInfo) => {
+      return paymentMethodBankInfo.find(
+        (item) => item.id === bin?.bankBinInfoId
+      );
+    };
+
+    const mapCouponPaymentMethods = (method, paymentMethodBankInfo) => {
+      return {
+        paymentMethodId: method?.paymentMethodId || '',
+        couponBankBinInfos: method?.couponBankBinInfos?.map((bin) =>
+          mapCouponBankBinInfos(bin, paymentMethodBankInfo)
+        )
+      };
+    };
+
     const payload = {
       validFrom: data?.validFrom,
       validTo: data?.validTo,
@@ -390,16 +405,9 @@ const Coupon = () => {
       resourcePath: data?.resourcePath,
       externalLink: data?.externalLink,
       isActive: data?.isActive,
-      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
-        return {
-          paymentMethodId: method?.paymentMethodId || '',
-          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
-            return paymentMethodBankInfo.find(
-              (item) => item.id === bin?.bankBinInfoId
-            );
-          })
-        };
-      })
+      couponPaymentMethods: data?.couponPaymentMethods?.map((method) =>
+        mapCouponPaymentMethods(method, paymentMethodBankInfo)
+      )
     };
 
     reset(payload);
@@ -414,7 +422,6 @@ const Coupon = () => {
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
-
       <div className="row">
         <FormPermissionWrapper
           addComponentCode={FlightComponentCode?.Add}

@@ -17,6 +17,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -332,8 +333,7 @@ const DynamicDiscount = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Discount Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Discount Name<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -362,8 +362,7 @@ const DynamicDiscount = () => {
                     <label
                       htmlFor="val-discountCode"
                       className="mb-1 ms-4 ps-1">
-                      Discount Code
-                      <span className="text-danger">&nbsp;*</span>
+                      Discount Code<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -390,8 +389,7 @@ const DynamicDiscount = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-description" className="mb-1 ms-4 ps-1">
-                      Description
-                      <span className="text-danger">&nbsp;*</span>
+                      Description<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <div className="col-lg-8">
@@ -443,18 +441,18 @@ const DynamicDiscount = () => {
                       disabled={
                         isDiscountSubmissionLoading || discountUpdateLoading
                       }>
-                      {isDiscountSubmissionLoading || discountUpdateLoading
-                        ? 'Loading...'
-                        : dynamicDiscountForUpdate?.id
-                          ? 'Update'
-                          : 'Add'}
+                      {showSubmitButtonText({
+                        id: dynamicDiscountForUpdate?.id,
+                        updateLoading: discountUpdateLoading,
+                        createLoading: isDiscountSubmissionLoading
+                      })}
                     </button>
                     {!!dynamicDiscountForUpdate?.id && (
                       <button
                         type="button"
                         className="btn btn-info"
                         onClick={() =>
-                          handleReset(discountForUpdateId ? false : true)
+                          handleReset(!discountForUpdateId)
                         }>
                         Reset
                       </button>
@@ -505,3 +503,4 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
+

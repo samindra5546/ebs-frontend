@@ -97,3 +97,7 @@ export function showSubmitButtonText({
 
   return id ? 'Update' : 'Add';
 }
+
+// common regular expressions
+export const twoDigitAfterDecimalPointRegExp = /^\d+(?:\.\d{1,2})?$/;
+export const min1Max16TwoDigitAfterDecimalPointRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;

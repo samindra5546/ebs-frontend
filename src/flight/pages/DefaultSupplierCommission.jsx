@@ -17,6 +17,7 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { min1Max16TwoDigitAfterDecimalPointRegExp, twoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
@@ -98,10 +99,10 @@ const DefaultSupplierCommission = () => {
           (value, context) => {
             // Check the condition based on commissionType
             if (context.parent.commissionType === 'P') {
-              return (
+              return !!(
                 parseInt(value) > 0 &&
                 parseInt(value) < 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
+                twoDigitAfterDecimalPointRegExp?.exec(value)
               );
             }
             return true;
@@ -113,7 +114,7 @@ const DefaultSupplierCommission = () => {
           (value, context) => {
             // Check the condition based on commissionType
             if (context.parent.commissionType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value);
             }
             return true;
           }
@@ -347,3 +348,4 @@ const DefaultSupplierCommission = () => {
 };
 
 export default DefaultSupplierCommission;
+
