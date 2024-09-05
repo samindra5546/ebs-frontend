@@ -575,6 +575,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                         name="bookingDate"
                         label="Booking Date"
                         hideLabel
+                        readOnly
                         control={control}
                       />
                     </div>
@@ -1579,4 +1580,3 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 };
 
 export default NewBookingSetup;
-
