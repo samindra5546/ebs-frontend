@@ -17,7 +17,12 @@ const GMVWiseRatio = ({ data }) => {
   useEffect(() => {
     if (data && typeof data === 'object') {
       const result = Object.keys(data)
-        .filter((key) => key !== 'total')
+        .filter(
+          (key) =>
+            key !== 'total' &&
+            key !== 'domesticNetAmount' &&
+            key !== 'internationalNetAmount'
+        )
         .map((key) => {
           return {
             name: key.charAt(0).toUpperCase() + key.slice(1),
@@ -27,6 +32,28 @@ const GMVWiseRatio = ({ data }) => {
       setResult(result);
     }
   }, [data]);
+
+  const CustomTooltip = ({
+    active,
+    payload,
+    domesticNetAmount,
+    internationalNetAmount
+  }) => {
+    if (active && data && typeof data === 'object') {
+      const { name } = payload[0].payload;
+      const netAmount =
+        name === 'Domestic' ? domesticNetAmount : internationalNetAmount;
+      const type = name === 'Domestic' ? 'Domestic' : 'International';
+
+      return (
+        <div className="custom-tooltip">
+          <p>{`${type}: ${formatNum(netAmount)}`}</p>
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <div>
@@ -62,7 +89,14 @@ const GMVWiseRatio = ({ data }) => {
                   <Cell key={`cell-${index + 1}`} fill={entry.code} />
                 ))}
               </Pie>
-              <Tooltip />
+              <Tooltip
+                content={
+                  <CustomTooltip
+                    domesticNetAmount={data?.domesticNetAmount}
+                    internationalNetAmount={data?.internationalNetAmount}
+                  />
+                }
+              />
               <text
                 x={cx}
                 y={cy}
