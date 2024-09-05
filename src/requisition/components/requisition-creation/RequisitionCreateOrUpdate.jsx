@@ -168,7 +168,7 @@ export default function RequisitionCreateOrUpdate({
       isEditing && _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
         : {
-            _requisitionData,
+            ..._requisitionData,
             requisitionDetails: [
               {
                 itemDescription: '',

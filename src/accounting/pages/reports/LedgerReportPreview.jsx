@@ -199,8 +199,12 @@ const LedgerReportPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate),
-        'Clearing Date': dateFormatter(obj?.valueDate),
+        'TXN Date': dateFormatter(obj?.transactionDate)
+          ? dateFormatter(obj?.transactionDate)
+          : '',
+        'Clearing Date': dateFormatter(obj?.valueDate)
+          ? dateFormatter(obj?.valueDate)
+          : '',
         'TXN No.': obj?.transNo,
         'Account No.': obj?.accountNo,
         'Account Name': obj?.accName,
@@ -219,6 +223,7 @@ const LedgerReportPreview = ({ params }) => {
         '': transactionType
       };
     };
+
     exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
   };
 
