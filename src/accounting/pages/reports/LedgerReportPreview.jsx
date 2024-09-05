@@ -210,21 +210,38 @@ const LedgerReportPreview = ({ params }) => {
         'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
-            ? obj?.transactionAmount
+            ? amountFormatter(obj?.transactionAmount)
             : // ? amountFormatter(obj?.transactionAmount)
               0,
         'Cr. Amount':
           obj?.transactionAmount < 0
-            ? Math.abs(obj?.transactionAmount)
+            ? amountFormatter(Math.abs(obj?.transactionAmount))
             : // ? amountFormatter(Math.abs(obj?.transactionAmount))
               0,
-        Balance: obj?.runningBalance,
+        Balance: amountFormatter(obj?.runningBalance),
         // Balance: amount,
         '': transactionType
       };
     };
 
-    exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
+    const grandTotal = {
+      'TXN Date': '',
+      'Clearing Date': '',
+      'TXN No.': '',
+      'Account No.': '',
+      'Account Name': 'Total',
+      'Dr. Amount': amountFormatter(Math.abs(totalDr)),
+      'Cr. Amount': amountFormatter(Math.abs(totalCr))
+    };
+
+    exportToExcel(
+      dataArr,
+      'Ledger Report',
+      setIsLoading,
+      transformProperties,
+      true,
+      grandTotal
+    );
   };
 
   const tableColumns = [

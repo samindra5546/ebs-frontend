@@ -567,8 +567,12 @@ const BookedPackageListComponent = () => {
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center justify-content-center">
-                  <i className="fa-regular fa-calendar text-secondary"></i>
-                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                  {row?.original?.dateOfInquiry && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                    </>
+                  )}
                 </div>
               </OverlayTrigger>
             </div>
@@ -581,8 +585,12 @@ const BookedPackageListComponent = () => {
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center justify-content-center">
-                  <i className="text-secondary fa-solid fa-calendar"></i>
-                  <span>{dateFormatter(row.original.bookingDate)}</span>
+                  {row?.original.bookingDate && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+                      <span>{dateFormatter(row.original.bookingDate)}</span>
+                    </>
+                  )}
                 </div>
               </OverlayTrigger>
             </div>

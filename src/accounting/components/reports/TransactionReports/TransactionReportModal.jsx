@@ -144,7 +144,7 @@ function transactionDetailsPDF({
               `Posting User: ${postingBy ?? 'N/A'}`
             ],
             [
-              '',
+              `Print Date: ${dateFormatter(new Date())}`,
               `Entry Date : ${dateFormatter(entryDate)}`,
               `Posting Date : ${dateFormatter(postedDate)}`
             ]
