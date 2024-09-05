@@ -72,7 +72,7 @@ export const PackageListColumns = [
   }),
   columnHelper.accessor('category', {
     header: () => <span>Category</span>,
-    cell: (p) => <div style={{ whiteSpace: 'pre-line' }}>{p.getValue()}</div>
+    cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
   }),
   columnHelper.accessor('packageMode', {
     header: () => <span>Package Mode</span>
@@ -87,7 +87,8 @@ export const PackageListColumns = [
   }),
   columnHelper.accessor('salesChannel', {
     header: () => <span>Sales Channel</span>,
-    accessorFn: salesChannelColumn
+    accessorFn: salesChannelColumn,
+    cell: (p) => <div className='d-flex justify-content-center'>{p.getValue()}</div>
   }),
 
   columnHelper.accessor('isActive', {

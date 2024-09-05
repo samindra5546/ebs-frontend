@@ -12,8 +12,10 @@ import {
 } from './../../../shared/api/Mutations';
 import PageTitle from './../../../shared/components/Pagetitle';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-
+import {
+  CustomInput,
+  CustomSubmit
+} from '../../../shared/hook-form-components';
 export const VisaInquirySetup = () => {
   const inputFormRef = useRef(null);
   const inquiryNumberSearchRef = useRef(null);
