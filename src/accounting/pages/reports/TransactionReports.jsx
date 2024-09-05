@@ -117,9 +117,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               [
                 { text: 'Account No', style: 'header' },
                 { text: 'Account Name', style: 'header' },
-                { text: 'Dr.(Tk)', style: 'header' },
-                { text: 'Cr.(Tk)', style: 'header' },
-                { text: 'Particulars', style: 'header' }
+                { text: 'Dr. Amount(Tk)', style: 'header' },
+                { text: 'Cr. Amount(Tk)', style: 'header' },
+                { text: 'Remarks/Note', style: 'header' }
               ],
               ...tableBody,
               [
@@ -142,7 +142,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
             body: [
               [
                 {
-                  text: `General Particulars: ${master?.genParticular ?? 'N/A'}`,
+                  text: `Narration: ${master?.genParticular ?? 'N/A'}`,
                   colSpan: 3
                 },
                 {},
@@ -223,8 +223,8 @@ const TransactionReports = () => {
 
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.totalRecords);
-  }, [isSuccess])
-  
+  }, [isSuccess]);
+
   // const {
   //   isLoading: transactionReportsLoading,
   //   data: transactionReportsData = {}
