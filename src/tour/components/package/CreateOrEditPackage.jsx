@@ -398,6 +398,7 @@ const CreateOrEditPackage = () => {
           step={step}
           setStep={setStep}
           COLOR_CODE={COLOR_CODE}
+          isEditMode={state?.packageId}
         />
       </div>
       <div className="jodit-react-container">
@@ -417,12 +418,18 @@ const CreateOrEditPackage = () => {
 
 export default CreateOrEditPackage;
 
-const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
+const StepCountComponent = ({
+  stepData,
+  step,
+  setStep,
+  COLOR_CODE,
+  isEditMode = false
+}) => {
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        const isActive = item.id <= step;
+        const isActive = item.id <= step || isEditMode;
         return (
           <div
             key={index}
@@ -467,3 +474,4 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
     </div>
   );
 };
+
