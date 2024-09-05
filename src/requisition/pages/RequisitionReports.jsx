@@ -77,12 +77,12 @@ const RequisitionReports = () => {
     });
 
   //get all approvers
-  const { data: approversData } = useGET({
+  const { data: approversData, isLoading: approversLoading } = useGET({
     apiEndpoint: API.GET_APPROVER_USERS
   });
 
   //get all notify to
-  const { data: notifyToData } = useGET({
+  const { data: notifyToData, isLoading: notifiersLoading } = useGET({
     apiEndpoint: API.GET_NOTIFY_TO_USERS
   });
 
@@ -227,6 +227,8 @@ const RequisitionReports = () => {
                 size={size}
                 setSize={setSize}
                 allApprovers={allApprovers}
+                approversLoading={approversLoading}
+                notifiersLoading={notifiersLoading}
                 allNotifyTo={allNotifyTo}
               />
               {/* // ) : (

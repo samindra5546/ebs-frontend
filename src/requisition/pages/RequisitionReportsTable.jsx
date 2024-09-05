@@ -212,12 +212,6 @@ const RequisitionReportsTable = ({
           );
         });
 
-        console.log({
-          ...item,
-          notifyTo: convertToString(_selectedNotifyList),
-          approvedBy: convertToString(selectedApprovedByList)
-        });
-
         setRequisition({
           ...item,
           notifyTo: convertToString(_selectedNotifyList),
