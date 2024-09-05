@@ -78,9 +78,17 @@ export default function RequisitionApprovalCreate({
 
   const navigate = useNavigate();
 
-  const selectedNotifyList = requisitionData?.notifyTo?.split(',');
+  // const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = notifyToList?.filter((user) => {
-    if (selectedNotifyList?.includes(user?.email)) {
+    // if (selectedNotifyList?.includes(user?.email)) {
+    //   return user;
+    // }
+
+    if (
+      requisitionData?.requisitionNotifiers?.some(
+        (ap) => ap?.approverUserId === user?.id
+      )
+    ) {
       return user;
     }
   });

@@ -9,6 +9,19 @@ const htmlToText = (html) => {
   return doc.body.textContent || '';
 };
 
+export const convertToString = (data) => {
+  const concatenatedLabels = data?.reduce(
+    (accumulator, currentValue, index) => {
+      if (index !== 0) {
+        accumulator += ',\n ';
+      }
+      return accumulator + currentValue?.label;
+    },
+    ''
+  );
+  return concatenatedLabels;
+};
+
 const getTotalAmount = (dataArr) =>
   dataArr?.requisitionDetails?.reduce((total, item) => {
     const amount = parseFloat(item.amount);

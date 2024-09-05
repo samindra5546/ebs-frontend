@@ -175,12 +175,20 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
         '': transactionType
       };
     };
+
+    const grandTotal = {
+      Particular: 'Total',
+      'Dr. Amount': amountFormatter(totalDr),
+      'Cr. Amount': amountFormatter(totalCr)
+    };
+
     exportToExcel(
       dataArr,
       'Ledger Report',
       setIsLoading,
       transformProperties,
-      true
+      true,
+      grandTotal
     );
   };
 
