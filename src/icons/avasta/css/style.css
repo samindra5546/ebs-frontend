@@ -566,3 +566,9 @@ Generated using nucleoapp.com
   padding: 10px !important;
   overflow: hidden;
 }
+
+.custom-tooltip {
+  background-color: #fff;
+  padding: 15px 5px 0 5px;
+  border: 1px solid gray;
+}

@@ -401,7 +401,7 @@ const RouteWiseSalesReport = () => {
                         )}
                         <tbody>
                           {allRoutesReportsData?.data?.data?.map((data, i) => (
-                            <Fragment key={i+1}>
+                            <Fragment key={i + 1}>
                               <>
                                 <tr
                                   onClick={() => handleClick(i)}
@@ -412,13 +412,13 @@ const RouteWiseSalesReport = () => {
                                     {formatNum(data?.salesAmount)}
                                   </td>
                                   <td className="text-end">
-                                    {data?.salesContribution?.toFixed(2)}%
+                                    {formatNum(data?.salesContribution)}%
                                   </td>
                                   <td className="text-end">
                                     {formatNum(data?.numberOfTicket)}
                                   </td>
                                   <td className="text-end">
-                                    {data?.sumOfTicketCount?.toFixed(2)}%
+                                    {formatNum(data?.sumOfTicketCount)}%
                                   </td>
                                   <td className="text-end">
                                     {formatNum(data?.totalSegment)}
@@ -435,13 +435,13 @@ const RouteWiseSalesReport = () => {
                                       {formatNum(details.salesAmount)}
                                     </td>
                                     <td className="text-end">
-                                      {details.salesContribution?.toFixed(2)}%
+                                      {formatNum(details.salesContribution)}%
                                     </td>
                                     <td className="text-end">
                                       {formatNum(details.numberOfTicket)}
                                     </td>
                                     <td className="text-end">
-                                      {details.sumOfTicketCount?.toFixed(2)}%
+                                      {formatNum(details.sumOfTicketCount)}%
                                     </td>
                                     <td className="text-end">
                                       {formatNum(details.totalSegment)}
@@ -468,7 +468,9 @@ const RouteWiseSalesReport = () => {
                               <td className="text-end">
                                 {Math.round(totalSumOfTicketCount)}%
                               </td>
-                              <td className='text-end'>{formatNum(grandTotalSegment)}</td>
+                              <td className="text-end">
+                                {formatNum(grandTotalSegment)}
+                              </td>
                             </tr>
                           )}
                         </tbody>

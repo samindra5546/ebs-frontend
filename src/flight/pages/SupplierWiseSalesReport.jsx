@@ -450,13 +450,13 @@ const SupplierWiseSalesReport = () => {
                                       {formatNum(data?.salesAmount)}
                                     </td>
                                     <td className="text-end">
-                                      {data?.salesContribution?.toFixed(2)}%
+                                      {formatNum(data?.salesContribution)}%
                                     </td>
                                     <td className="text-end">
                                       {formatNum(data?.numberOfTicket)}
                                     </td>
                                     <td className="text-end">
-                                      {data?.sumOfTicketCount?.toFixed(2)}%
+                                      {formatNum(data?.sumOfTicketCount)}%
                                     </td>
                                     <td className="text-end">
                                       {formatNum(data?.totalSegment)}
@@ -475,34 +475,22 @@ const SupplierWiseSalesReport = () => {
                                             {formatNum(details.salesAmount)}
                                           </td>
                                           <td className="text-end">
-                                            {details.salesContribution?.toFixed(
-                                              2
+                                            {formatNum(
+                                              details.salesContribution
                                             )}
                                             %
                                           </td>
                                           <td className="text-end">
-                                            {details.numberOfTicket?.toLocaleString(
-                                              'en-US',
-                                              {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                              }
-                                            )}
+                                            {formatNum(details.numberOfTicket)}
                                           </td>
                                           <td className="text-end">
-                                            {details.sumOfTicketCount?.toFixed(
-                                              2
+                                            {formatNum(
+                                              details.sumOfTicketCount
                                             )}
                                             %
                                           </td>
                                           <td className="text-end">
-                                            {details.totalSegment?.toLocaleString(
-                                              'en-US',
-                                              {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                              }
-                                            )}
+                                            {formatNum(details.totalSegment)}
                                           </td>
                                         </tr>
                                         {details?.detailsListByRoute?.map(
@@ -515,37 +503,19 @@ const SupplierWiseSalesReport = () => {
                                                 <td></td>
                                                 <td>{d.route}</td>
                                                 <td className="text-end">
-                                                  {d.salesAmount?.toLocaleString(
-                                                    'en-US',
-                                                    {
-                                                      minimumFractionDigits: 2,
-                                                      maximumFractionDigits: 2
-                                                    }
-                                                  )}
+                                                  {formatNum(d.salesAmount)}
                                                 </td>
                                                 <td className="text-end">
                                                   {d.salesContribution}%
                                                 </td>
                                                 <td className="text-end">
-                                                  {d.numberOfTicket?.toLocaleString(
-                                                    'en-US',
-                                                    {
-                                                      minimumFractionDigits: 2,
-                                                      maximumFractionDigits: 2
-                                                    }
-                                                  )}
+                                                  {formatNum(d.numberOfTicket)}
                                                 </td>
                                                 <td className="text-end">
                                                   {d.sumOfTicketCount}%
                                                 </td>
                                                 <td className="text-end">
-                                                  {d.totalSegment?.toLocaleString(
-                                                    'en-US',
-                                                    {
-                                                      minimumFractionDigits: 2,
-                                                      maximumFractionDigits: 2
-                                                    }
-                                                  )}
+                                                  {formatNum(d.totalSegment)}
                                                 </td>
                                               </tr>
                                             </Fragment>
@@ -565,28 +535,19 @@ const SupplierWiseSalesReport = () => {
                               </td>
                               <td></td>
                               <td className="text-end">
-                                {totalSalesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                                {formatNum(totalSalesAmount)}
                               </td>
                               <td className="text-end">
                                 {Math.round(totalSalesContribution)}%
                               </td>
                               <td className="text-end">
-                                {totalNumberOfTicket?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                                {formatNum(totalNumberOfTicket)}
                               </td>
                               <td className="text-end">
                                 {Math.round(totalSumOfTicketCount)}%
                               </td>
                               <td className="text-end">
-                                {grandTotalSegment?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                                {formatNum(grandTotalSegment)}
                               </td>
                             </tr>
                           )}
