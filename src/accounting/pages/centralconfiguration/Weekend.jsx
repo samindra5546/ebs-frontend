@@ -19,6 +19,9 @@ import useIsSearching from '../../hooks/useIsSearching';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const dayList = ['Fri', 'Sat', 'Sun', 'Mon', 'Tus', 'Wed', 'Ths'];
 
@@ -38,9 +41,15 @@ const { CONFIG_TITLE_TXT, WEEKEND_TXT, WEEKEND_LIST_TXT, WEEKEND_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
 
 const Weekend = () => {
-  // All Use State .......
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -52,25 +61,24 @@ const Weekend = () => {
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
-    setEdititem();
+    setEditItem();
   };
 
-  // Get fetch dropdownyear
   const { data, isLoading, isError, error, refetch } = useGET(
     API.fiscaldropdownyear + '?isActive=true',
     null,
-    addbtn
+    addBtn
   );
 
   localStorage.setItem('bgcolor', 'red');
 
-  const [edititem, setEdititem] = useState();
+  const [editItem, setEditItem] = useState();
 
   const fetchApiData = async (id) => {
     const WeekendByIdEndpoint = `${API.getByIdeWeekend}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(WeekendByIdEndpoint);
-      setEdititem(response?.data?.data);
+      setEditItem(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');
     }
@@ -81,14 +89,14 @@ const Weekend = () => {
 
   // Get fetch all weekend
   const {
-    data: datas,
-    isLoading: Isloading,
-    isError: Iserror,
+    data: allWeekends,
+    isLoading: IsLoading,
     error: Error,
-    refetch: Rfetech
+    refetch: Refetch
   } = useGET(
     API.getallWeekend + `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   //heading
@@ -112,7 +120,7 @@ const Weekend = () => {
   const onSuccess = (message) => {
     notifySuccess(message);
     // reset();
-    Rfetech();
+    Refetch();
     // closebtn()
   };
 
@@ -124,9 +132,9 @@ const Weekend = () => {
   };
 
   //delete api call
-  const weekenddeleteapiEndpoint = API.getupDeleteWeekend;
+  const weekendDeleteApiEndpoint = API.getupDeleteWeekend;
   const { mutate, isLoading: Loading } = useDelete(
-    weekenddeleteapiEndpoint,
+    weekendDeleteApiEndpoint,
     onSuccess
   );
 
@@ -146,13 +154,15 @@ const Weekend = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -168,32 +178,32 @@ const Weekend = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? WEEKEND_CREATE_TXT : WEEKEND_LIST_TXT}
+              title={addBtn ? WEEKEND_CREATE_TXT : WEEKEND_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
+              searchlayout={searchLayout}
               // setEditId={setEditId}
-              addbtn={addbtn}
-              enableExport
+              addbtn={addBtn}
               excelIsLoading={excelLoading}
               handleExport={handleExport}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
             />
 
-            {addbtn && (
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateorUpdateWeekend
                 handleEdit={handleEdit}
                 closebtn={handleCloseForm}
                 data={data}
-                Rfetech={Rfetech}
-                edititem={edititem}
+                Rfetech={Refetch}
+                edititem={editItem}
                 title={title}
               />
             )}
 
-            {/* Searching Component  ......................*/}
-            {searchlayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -203,17 +213,21 @@ const Weekend = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={datas?.data}
-                isLoading={Isloading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={Rfetech}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={allWeekends?.data}
+                  isLoading={IsLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={Refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -12,6 +13,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
@@ -376,27 +378,33 @@ const CodInquiryRequestResponse = () => {
       renderCell: ({ index, row }) => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={
-                row?.id === responseForUpdate?.id ||
-                inquiryRequestDetails?.inquiryStatus ===
-                  INQUIRY_CLOSED_STATUS ||
-                inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
-              }
-              onClick={() => {
-                setResponseForUpdate(row);
-                setInquiryResponseFormValues(row);
-              }}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email"
-              onClick={() => setIdForEmail(row?.id)}>
-              <i className="fas fa-envelope"></i>
-            </button>
+            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+              <button
+                className="btn btn-info shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={
+                  row?.id === responseForUpdate?.id ||
+                  inquiryRequestDetails?.inquiryStatus ===
+                    INQUIRY_CLOSED_STATUS ||
+                  inquiryRequestDetails?.inquiryStatus ===
+                    INQUIRY_DECLINED_STATUS
+                }
+                onClick={() => {
+                  setResponseForUpdate(row);
+                  setInquiryResponseFormValues(row);
+                }}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper componentCode={FlightComponentCode?.SendEmail}>
+              <button
+                className="btn btn-warning shadow btn-xs sharp"
+                title="Send Email"
+                onClick={() => setIdForEmail(row?.id)}>
+                <i className="fas fa-envelope"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         ) : (
           ''
@@ -445,11 +453,13 @@ const CodInquiryRequestResponse = () => {
         motherMenu="Cash on Delivery"
       />
 
-      <InquiryRequestSearch
-        bookingCodeQuery={inquiryRequestDetails?.requestCode}
-        bookingDate={inquiryRequestDetails?.requestDate}
-        handleBookingCodeChange={handleRequestCodeChange}
-      />
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <InquiryRequestSearch
+          bookingCodeQuery={inquiryRequestDetails?.requestCode}
+          bookingDate={inquiryRequestDetails?.requestDate}
+          handleBookingCodeChange={handleRequestCodeChange}
+        />
+      </PermissionWrapper>
 
       {!requestIdQuery && !requestCodeQuery ? (
         <div className="card alert alert-warning" role="alert">
@@ -471,77 +481,84 @@ const CodInquiryRequestResponse = () => {
             </div>
           ) : (
             <>
-              <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Package Inquiry Info</h4>
-                </div>
-                <div className="card-body">
-                  {inquiryRequestDetailsLoading ? (
-                    <CustomLoading fullscreen={false} />
-                  ) : (
-                    <form onSubmit={handleSubmit(handleFormSubmit)}>
-                      <SimpleFormBuilder
-                        isSingleColumn
-                        control={control}
-                        formInputs={formInputs}
-                        disableInputs={
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS ||
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_DECLINED_STATUS
-                        }
-                      />
+              <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+                <div className="card">
+                  <div className="card-header">
+                    <h4 className="card-title">Package Inquiry Info</h4>
+                  </div>
+                  <div className="card-body">
+                    {inquiryRequestDetailsLoading ? (
+                      <CustomLoading fullscreen={false} />
+                    ) : (
+                      <form onSubmit={handleSubmit(handleFormSubmit)}>
+                        <SimpleFormBuilder
+                          isSingleColumn
+                          control={control}
+                          formInputs={formInputs}
+                          disableInputs={
+                            inquiryRequestDetails?.inquiryStatus ===
+                              INQUIRY_CLOSED_STATUS ||
+                            inquiryRequestDetails?.inquiryStatus ===
+                              INQUIRY_DECLINED_STATUS
+                          }
+                        />
 
-                      <SimpleFormActions
-                        isSingleColumn
-                        saveText="Save Response"
-                        onFormReset={handleFormReset}
-                        onUpdateReset={() =>
-                          setInquiryResponseFormValues(responseForUpdate)
-                        }
-                        isUpdating={responseForUpdate?.id}
-                        isLoading={inquiryResponseMutationLoading}
-                        disableActions={
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS ||
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_DECLINED_STATUS
-                        }
-                      />
-                    </form>
-                  )}
+                        <SimpleFormActions
+                          isSingleColumn
+                          saveText="Save Response"
+                          onFormReset={handleFormReset}
+                          onUpdateReset={() =>
+                            setInquiryResponseFormValues(responseForUpdate)
+                          }
+                          isUpdating={responseForUpdate?.id}
+                          isLoading={inquiryResponseMutationLoading}
+                          disableActions={
+                            inquiryRequestDetails?.inquiryStatus ===
+                              INQUIRY_CLOSED_STATUS ||
+                            inquiryRequestDetails?.inquiryStatus ===
+                              INQUIRY_DECLINED_STATUS
+                          }
+                        />
+                      </form>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </PermissionWrapper>
 
-              <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Inquiry History List</h4>
-                </div>
-                <div className="card-body">
-                  <CustomTable
-                    columns={tableColumns}
-                    data={allInquiryRequestResponseHistory?.data}
-                    tableLoading={allInquiryRequestResponseHistoryLoading}
-                  />
+              <PermissionWrapper componentCode={FlightComponentCode?.View}>
+                <div className="card">
+                  <div className="card-header">
+                    <h4 className="card-title">Inquiry History List</h4>
+                  </div>
+                  <div className="card-body">
+                    <CustomTable
+                      columns={tableColumns}
+                      data={allInquiryRequestResponseHistory?.data}
+                      tableLoading={allInquiryRequestResponseHistoryLoading}
+                    />
 
-                  <TablePagination
-                    totalPages={allInquiryRequestResponseHistory?.totalPages}
-                    totalRecords={
-                      allInquiryRequestResponseHistory?.totalRecords
-                    }
-                  />
+                    <TablePagination
+                      totalPages={allInquiryRequestResponseHistory?.totalPages}
+                      totalRecords={
+                        allInquiryRequestResponseHistory?.totalRecords
+                      }
+                    />
+                  </div>
                 </div>
-              </div>
+              </PermissionWrapper>
             </>
           )}
         </div>
       )}
+
       {!!idForEmail && (
-        <SendInquiryResponseEmail
-          open={true}
-          handleClose={() => setIdForEmail(false)}
-          inquiryResponseId={idForEmail}
-        />
+        <PermissionWrapper componentCode={FlightComponentCode?.SendEmail}>
+          <SendInquiryResponseEmail
+            open={true}
+            handleClose={() => setIdForEmail(false)}
+            inquiryResponseId={idForEmail}
+          />
+        </PermissionWrapper>
       )}
     </div>
   );

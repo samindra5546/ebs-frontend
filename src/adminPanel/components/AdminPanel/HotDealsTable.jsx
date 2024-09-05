@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -69,8 +71,7 @@ const HotDealsTable = ({
       headerName: 'Description',
       renderCell: ({ value }) => {
         return value
-          ? value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, ' ').slice(0, 15) +
-              '...'
+          ? value?.replace(/<[^>]*>|&[a-z0-9#]+;/gi, ' ').slice(0, 15) + '...'
           : 'N/A';
       }
     },
@@ -103,8 +104,7 @@ const HotDealsTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to link<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>Not Available</span>
@@ -120,8 +120,7 @@ const HotDealsTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to link<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>Not Available</span>
@@ -162,25 +161,28 @@ const HotDealsTable = ({
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => setId(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={row?.id === id}>
-            <i className="fas fa-edit"></i>
-          </button>
-
-          {deleteLoading && hotDealsId === row?.id ? (
-            <Loader />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                setHotDealsId(row?.id);
-                deleteHandler(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
+              onClick={() => setId(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={row?.id === id}>
+              <i className="fas fa-edit"></i>
             </button>
-          )}
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {deleteLoading && hotDealsId === row?.id ? (
+              <Loader />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  setHotDealsId(row?.id);
+                  deleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </PermissionWrapper>
         </div>
       )
     }

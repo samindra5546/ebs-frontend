@@ -5,6 +5,24 @@ import React, {
   useImperativeHandle,
   useEffect
 } from 'react';
+
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
+import { Button } from 'react-bootstrap';
+import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import useDelete from '../../../hooks/use-delete';
+import { useForm } from 'react-hook-form';
+import usePut from '../../../hooks/use-put.hook';
+import usePost from '../../../hooks/use-post.hook';
+
+import {
+  UpdateOperationForm,
+  UpdateVoucherTypeForm,
+  UpdateVoucherTypeParticularForm,
+  UpdateCOAParticularForm
+} from './UpdateFormComponents';
+
 import {
   ServicesColumn,
   OperationsColumn,
@@ -27,21 +45,8 @@ import {
   voucherTypeParticularCreateEndpoint,
   COA_ParticularCreateEndpoint
 } from './IntegratedDataConfig';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
-import { Button } from 'react-bootstrap';
-import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-import useDelete from '../../../hooks/use-delete';
-import { useForm } from 'react-hook-form';
-import usePut from '../../../hooks/use-put.hook';
-import {
-  UpdateOperationForm,
-  UpdateVoucherTypeForm,
-  UpdateVoucherTypeParticularForm,
-  UpdateCOAParticularForm
-} from './UpdateFormComponents';
-import usePost from '../../../hooks/use-post.hook';
+import useAccessPermission from '../../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);
@@ -66,10 +71,23 @@ const TreeNode = forwardRef(
       canModify = true,
       onExpand,
       refetch,
-      addBtn = null
+      addBtn = null,
+      hasAddPermission = false,
+      hasModifyPermission = false
     },
     ref
   ) => {
+    const { hasPermission: hasOperationPermission } = useAccessPermission(
+      AccountingComponentCode.CRUD_Operation
+    );
+    const { hasPermission: hasVoucherTypePermission } = useAccessPermission(
+      AccountingComponentCode.CRUD_VoucherType
+    );
+    const { hasPermission: hasVoucherTypeParticularPermission } =
+      useAccessPermission(AccountingComponentCode.CRUD_VoucherType_Particular);
+    const { hasPermission: hasChartOfAccountParticularPermission } =
+      useAccessPermission(AccountingComponentCode.CRUD_COA_Particular);
+
     const [expanded, setExpanded] = useState(false);
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [showUpdateForm, setShowUpdateForm] = useState(false);
@@ -383,15 +401,12 @@ const TreeNode = forwardRef(
                   // flexDirection: 'column'
                 }
               }>
-              {/* <strong> */}
-              {/* {level === 4 ? '' : expanded ? '[-] ' : '[+] '} */}
               {level === 4 ? 'Final' : `Level : ${level + 1}`}
-              {/* </strong>{' '} */}
             </Button>
             {/* )} */}
             <strong className="mx-3 text-center">{levelDecider(level)}</strong>
 
-            {canModify && (
+            {canModify && hasModifyPermission && (
               <div
                 style={{
                   display: 'flex',
@@ -455,7 +470,7 @@ const TreeNode = forwardRef(
                 </div>
               ))}
 
-            {addBtn && (
+            {addBtn && hasAddPermission && (
               <div className="d-flex justify-content-end">
                 <CommonTooltip text={addBtn}>
                   <button
@@ -588,6 +603,8 @@ const TreeNode = forwardRef(
                 refetch={refetch}
                 ref={(el) => (childNodeRefs.current[index] = el)}
                 addBtn={'VCHR_Type'}
+                hasAddPermission={hasVoucherTypePermission}
+                hasModifyPermission={hasOperationPermission}
               />
             ))}
             {node.voucherTypes?.map((voucher, index) => (
@@ -601,6 +618,8 @@ const TreeNode = forwardRef(
                 refetch={refetch}
                 ref={(el) => (childNodeRefs.current[index] = el)}
                 addBtn={'VCHR_Typ_Prtclr'}
+                hasAddPermission={hasVoucherTypeParticularPermission}
+                hasModifyPermission={hasVoucherTypePermission}
               />
             ))}
             {node.voucherTypeAndParticularMaps?.map((voucherMap, index) => (
@@ -614,6 +633,8 @@ const TreeNode = forwardRef(
                 refetch={refetch}
                 ref={(el) => (childNodeRefs.current[index] = el)}
                 addBtn={'COA_Prtclr'}
+                hasAddPermission={hasChartOfAccountParticularPermission}
+                hasModifyPermission={hasVoucherTypeParticularPermission}
               />
             ))}
             {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
@@ -627,6 +648,7 @@ const TreeNode = forwardRef(
                   onExpand={onExpand}
                   refetch={refetch}
                   ref={(el) => (childNodeRefs.current[index] = el)}
+                  hasModifyPermission={hasChartOfAccountParticularPermission}
                 />
               )
             )}
@@ -639,6 +661,9 @@ const TreeNode = forwardRef(
 
 const IntegratedDataView = ({ data, refetch }) => {
   const containerRef = useRef(null);
+  const { hasPermission: hasOperationPermission } = useAccessPermission(
+    AccountingComponentCode.CRUD_Operation
+  );
 
   const handleNodeExpand = (nodeRef) => {
     if (nodeRef && nodeRef.scrollIntoView) {
@@ -657,6 +682,7 @@ const IntegratedDataView = ({ data, refetch }) => {
           onExpand={handleNodeExpand}
           refetch={refetch}
           addBtn={'Operation'}
+          hasAddPermission={hasOperationPermission}
         />
       ))}
     </div>

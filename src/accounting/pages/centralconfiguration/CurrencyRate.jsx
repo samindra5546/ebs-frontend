@@ -13,13 +13,15 @@ import CommonTable from '../../components/common/CommonTable';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
-import CurrencyList from '../../utils/CurrencyList.json';
+// import CurrencyList from '../../utils/CurrencyList.json';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
-const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
-  name: name,
-  code: code
-}));
+// const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
+//   name: name,
+//   code: code
+// }));
 
 const searchFields = [
   {
@@ -59,15 +61,21 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [edititem, setEdititem] = useState();
+  const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
   const [searchValues, setSearchValues] = useState({});
 
-  //heding table
   const headings = [
     { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
     { label: 'Currency Name', className: 'w-25', key: 'currencyName' },
@@ -91,13 +99,11 @@ const CurrencyRate = () => {
   ];
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const currencyexport = API.CurrencyRateExport;
-
-  // All Functionality
+  const currencyExport = API.CurrencyRateExport;
 
   const handleExport = () => {
     const fileName = 'CurrencyRateData';
-    downloadExcel(currencyexport, searchValues, fileName);
+    downloadExcel(currencyExport, searchValues, fileName);
   };
 
   const handleAddBtn = () => {
@@ -106,7 +112,7 @@ const CurrencyRate = () => {
 
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setEdititem('');
+    setEditItem('');
     setTitle('');
   };
 
@@ -124,8 +130,10 @@ const CurrencyRate = () => {
     {
       ...searchValues,
       RateForDate: formatDatewithMonth(searchValues?.RateForDate)
-    }
+    },
+    hasViewPermission
   );
+
   return (
     <Fragment>
       <PageTitle
@@ -138,28 +146,29 @@ const CurrencyRate = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? CURRENCY_RATE_CREATE_TXT : CURRENCY_RATE_LIST_TXT}
+              title={addBtn ? CURRENCY_RATE_CREATE_TXT : CURRENCY_RATE_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
-              addbtn={addbtn}
+              searchlayout={searchLayout}
+              addbtn={addBtn}
               handleExport={handleExport}
-              enableExport
               excelIsLoading={excelLoading}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
             />
-            {addbtn && (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateorUpdateCurrencyRate
                 closebtn={handleCloseForm}
-                edititem={edititem}
+                edititem={editItem}
                 title={title}
                 refetch={refetch}
               />
             )}
 
-            {/* Searching Component  ......................*/}
-            {searchlayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -168,17 +177,20 @@ const CurrencyRate = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                // actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

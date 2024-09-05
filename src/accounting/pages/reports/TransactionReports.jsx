@@ -86,7 +86,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               // ],
               [
                 `Transaction No: ${master?.transactionNo}`,
-                `Txn Date: ${dateFormatter(master?.transDate)} | Value Date: ${dateFormatter(master?.clearingDate)}`
+                `Txn Date: ${dateFormatter(master?.transDate)} | Clearing Date: ${dateFormatter(master?.clearingDate)}`
               ]
             ]
           }

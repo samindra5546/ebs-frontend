@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TopAirlinesTable from '../components/Flight/TopAirlines/TopAirlinesTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -202,54 +205,65 @@ const TopAirlines = () => {
   return (
     <div>
       <PageTitle activeMenu="Top Airlines" motherMenu="Configuration" />
+
       <div className="row">
-        <div className="col-lg-12">
-          <div ref={inputFormRef} />
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {topAirlineId ? 'Update' : 'Create'} Top Airlines
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleTopAirline)}
-                    isUpdating={!!topAirlineId}
-                    isLoading={
-                      addTopAirlinesLoading || updateTopAirlinesLoading
-                    }
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!topAirlineId}>
+          <div className="col-lg-12">
+            <div ref={inputFormRef} />
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {topAirlineId ? 'Update' : 'Create'} Top Airlines
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleTopAirline)}
+                      isUpdating={!!topAirlineId}
+                      isLoading={
+                        addTopAirlinesLoading || updateTopAirlinesLoading
+                      }
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Top Airlines List</h4>
-            </div>
-            <div className="card-body">
-              <TopAirlinesTable
-                topAirlinesData={topAirlinesData.data}
-                topAirlineUpdateHandler={topAirlineUpdateHandler}
-                topAirlinesLoading={topAirlinesLoading}
-                refetch={refetch}
-                clearErrors={clearErrors}
-                topAirlineId={topAirlineId}
-                reset={reset}
-                setTopAirlineId={setTopAirlineId}
-              />
+        </FormPermissionWrapper>
+
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Top Airlines List</h4>
+              </div>
+              <div className="card-body">
+                <TopAirlinesTable
+                  topAirlinesData={topAirlinesData.data}
+                  topAirlineUpdateHandler={topAirlineUpdateHandler}
+                  topAirlinesLoading={topAirlinesLoading}
+                  refetch={refetch}
+                  clearErrors={clearErrors}
+                  topAirlineId={topAirlineId}
+                  reset={reset}
+                  setTopAirlineId={setTopAirlineId}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </div>
   );

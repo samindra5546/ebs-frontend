@@ -33,7 +33,7 @@ import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
-  
+
   const {
     data,
     isLoading: lastLoading,
@@ -148,16 +148,19 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     if (
       !accParentWatch ||
       !accNoWatch ||
-      accNoWatch.length !== 3 ||
-      accParentWatch.length !== 5
+      accParentWatch.length !== 5 ||
+      accNoWatch.length < 3 ||
+      accNoWatch.length > 6
     ) {
       setValue('accountNo', '');
       setValue('actualAccountNo', '');
       return;
     }
+
     const res = await accountingAxiosInstance.get(
       API.GetActualSubGLCode + '000' + accParentWatch + accNoWatch
     );
+
     if (res?.data) {
       setValue('accountNo', '000' + accParentWatch + accNoWatch);
       setValue('actualAccountNo', res?.data);
@@ -206,7 +209,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                             type="number"
                             onKeyPress={allowOnlyIntegerNumber}
                             onChange={(e) => {
-                              if (e.target.value.length > 3) {
+                              if (e.target.value.length > 6) {
                                 e.preventDefault();
                                 return;
                               }
@@ -375,7 +378,7 @@ const fields = [
     required: true,
     options: [
       { label: 'Consolidate', value: 'consolidate' },
-      { label: 'Branch wise', value: 'branch' }
+      { label: 'Only Head Office', value: 'branch' }
     ],
     dataLabel: 'label',
     dataValue: 'value'

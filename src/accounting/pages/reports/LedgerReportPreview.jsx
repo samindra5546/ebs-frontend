@@ -42,8 +42,7 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
-  BREADCRUMB_TEXT.report;
+const { LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -138,7 +137,7 @@ const LedgerReportPreview = ({ params }) => {
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'Value Date',
+      label: 'Clearing Date',
       className: 'w-auto',
       key: 'valueDate',
       render: (value) => dateFormatter(value)
@@ -200,8 +199,12 @@ const LedgerReportPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate),
-        'Value Date': dateFormatter(obj?.valueDate),
+        'TXN Date': dateFormatter(obj?.transactionDate)
+          ? dateFormatter(obj?.transactionDate)
+          : '',
+        'Clearing Date': dateFormatter(obj?.valueDate)
+          ? dateFormatter(obj?.valueDate)
+          : '',
         'TXN No.': obj?.transNo,
         'Account No.': obj?.accountNo,
         'Account Name': obj?.accName,
@@ -220,6 +223,7 @@ const LedgerReportPreview = ({ params }) => {
         '': transactionType
       };
     };
+
     exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
   };
 
@@ -233,7 +237,7 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Value Date',
+      text: 'Clearing Date',
       bold: true,
       alignment: 'center',
       color: '#fff',

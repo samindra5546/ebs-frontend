@@ -78,7 +78,7 @@ function CreateVoucherEntry({
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
 
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?getAll=true`) ?? {};
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
   // const temp = allGL?.map((item) => ({ ...item }));
 
   //  console.log(allGL)
@@ -99,7 +99,7 @@ function CreateVoucherEntry({
       passDate: formatDate(data?.passDate),
       expireDate: formatDate(data?.expireDate),
       transactionNo: trNo,
-      chequeAmount: data?.totalAmount?.totalCrAmount
+      chequeAmount: parseFloat(data?.totalAmount?.totalCrAmount) || 0
     };
 
     try {
@@ -110,17 +110,19 @@ function CreateVoucherEntry({
         party,
         chequeNo,
         passDate,
-        expireDate
+        expireDate,
+        chequeType
       } = payload;
 
       if (
-        bankId &&
-        bankBranchId &&
-        banKAccountId &&
-        party &&
-        chequeNo &&
-        passDate &&
-        expireDate
+        (bankId &&
+          bankBranchId &&
+          banKAccountId &&
+          party &&
+          chequeNo &&
+          passDate &&
+          expireDate,
+        chequeType)
       ) {
         await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       } else {
@@ -851,10 +853,10 @@ function CreateVoucherEntry({
           required: true
         },
         {
-          label: 'Value Date',
+          label: 'Clearing Date',
           name: 'clearingDate',
           type: 'date',
-          placeholder: 'Enter Value Date',
+          placeholder: 'Enter Clearing Date',
           required: true
         }
       ]
@@ -988,15 +990,15 @@ function CreateVoucherEntry({
           label: 'Party',
           name: 'party',
           type: 'text',
-          placeholder: 'Enter Party Name'
-          // required: true
+          placeholder: 'Enter Party Name',
+          required: true
         },
         {
           label: 'Cheque Number',
           name: 'chequeNo',
           type: 'text',
-          placeholder: 'Enter Cheque Number'
-          // required: true
+          placeholder: 'Enter Cheque Number',
+          required: true
         },
         {
           label: 'Cheque Type',
@@ -1008,7 +1010,8 @@ function CreateVoucherEntry({
             { label: 'Payment', value: 2 }
           ],
           dataLabel: 'label',
-          dataValue: 'value'
+          dataValue: 'value',
+          required: true
         },
         {
           label: 'Cheque Pass Date',
@@ -1691,6 +1694,11 @@ function CreateVoucherEntry({
                     </AccordionHeader>
                     <AccordionBody>
                       <Row key={item?.name} className="mt-3">
+                        <p className="text-center text-danger mb-5">
+                          <strong>Warning:</strong> If you don't fill up the
+                          required(*) fields your cheque information will not be
+                          saved, but voucher will be submitted
+                        </p>
                         {item?.fields?.map((field) => (
                           <Fragment key={field?.name}>
                             {field?.name === 'bankId' ||
@@ -1699,7 +1707,7 @@ function CreateVoucherEntry({
                               <Col lg={6} md={12} xs={12} className="mb-3">
                                 <div className="row">
                                   <div className="col-12 col-lg-4 col-xl-4">
-                                    <Label label={field?.label} />
+                                    <Label label={field?.label} required />
                                   </div>
 
                                   <div className="col-12 col-lg-8 col-xl-8">
@@ -1906,6 +1914,7 @@ function CreateVoucherEntry({
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
           hasScrollAnimation={false}
+          allowedTransaction="M"
         />
       </div>
     </div>

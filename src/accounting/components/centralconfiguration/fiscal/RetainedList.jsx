@@ -9,11 +9,12 @@ import { SearchLoader } from '../../../assets';
 const RetainedList = ({ tableData, show, setShow }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+
   const onClose = () => {
     setShow(false);
   };
 
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading } = useGET(
     API.GetAllRetaindedGL +
       `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
     null,
@@ -30,7 +31,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
     },
     { label: 'GL Code', className: 'w-25', key: 'chartOfAccountNo' },
     {
-      label: 'Retained EarningAmmount',
+      label: 'Retained Earning Amount',
       className: 'w-25',
       key: 'retainedEarningAmount'
     },

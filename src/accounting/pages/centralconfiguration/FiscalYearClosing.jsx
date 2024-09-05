@@ -16,6 +16,9 @@ import { ErrorResponseHandler } from './../../utils/error-handler';
 import { INVALID_TRANSACTION_NUMBER_TEXT } from './../../utils/other-text';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import Swal from 'sweetalert2';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 // api endpoints
 const {
@@ -28,9 +31,14 @@ const {
   GetAllTransaction
 } = API;
 
-const { PPROCESS_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.pprocess;
+const { PROCESS_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.process;
 
 function FiscalYearClosing() {
+  const {
+    hasViewPermission,
+    hasPermission: hasPermissionPrePostingForYearClosing
+  } = useAccessPermission(AccountingComponentCode.PrePostingForYearClosing);
+
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
   const [voucherInfo, setVoucherInfo] = useState({
     transNo: '',
@@ -39,7 +47,7 @@ function FiscalYearClosing() {
     prePostingTransactionId: '',
     voucherCategory: ''
   });
-  const [searchValues, setSearchValues] = useState({});
+  // const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [voucherDetails, setVoucherDetails] = useState([]);
@@ -66,7 +74,8 @@ function FiscalYearClosing() {
   const { data, isLoading, refetch } = useGET(
     GetAllTransaction +
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`,
-    searchValues
+    null,
+    hasViewPermission
   );
 
   // to get voucher info posting data
@@ -201,7 +210,7 @@ function FiscalYearClosing() {
       render: (value) => formatDatewithMonth(value)
     },
     {
-      label: 'Value Date',
+      label: 'Clearing Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
@@ -219,7 +228,8 @@ function FiscalYearClosing() {
       icon: <BsEye color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-primary',
-      tooltip: 'view'
+      tooltip: 'view',
+      componentCode: AccountingComponentCode.GetPrePostingTransaction
     }
   ];
 
@@ -278,17 +288,17 @@ function FiscalYearClosing() {
   }, [fiscaldata]);
 
   useEffect(() => {
-    if (fiscalYearId > 0) {
+    if (fiscalYearId > 0 && hasViewPermission) {
       getFiscalYearData(fiscalYearId);
     }
-  }, [fiscalYearId]);
+  }, [fiscalYearId, hasViewPermission]);
 
   return (
     <Fragment>
-      <PageTitle activeMenu={FISCAL_TXT} motherMenu={PPROCESS_TITLE_TXT} />
+      <PageTitle activeMenu={FISCAL_TXT} motherMenu={PROCESS_TITLE_TXT} />
 
       <div className="row">
-        <div className="ool-lg-12">
+        <div className="col-lg-12">
           <div className="card">
             <div className="card-header" style={{ borderRadius: '0.625rem' }}>
               <h4 className="card-title">{FISCAL_TXT}</h4>
@@ -355,14 +365,16 @@ function FiscalYearClosing() {
                 </div>
 
                 {/* year closing button */}
-                <div className="col-12 text-center mt-3">
-                  <button
-                    disabled={disableFiscalYearBtn}
-                    className="btn btn-secondary"
-                    onClick={handleYearClose}>
-                    Calculate Year Closing Balance
-                  </button>
-                </div>
+                {hasPermissionPrePostingForYearClosing && (
+                  <div className="col-12 text-center mt-3">
+                    <button
+                      disabled={disableFiscalYearBtn}
+                      className="btn btn-secondary"
+                      onClick={handleYearClose}>
+                      Calculate Year Closing Balance
+                    </button>
+                  </div>
+                )}
 
                 <div className="col-12 mt-5 border" />
 
@@ -392,19 +404,25 @@ function FiscalYearClosing() {
                 )}
 
                 <div className="col-12 mt-5">
-                  <h4>Year Closing Transactions: </h4>
+                  {hasViewPermission ? (
+                    <>
+                      <h4>Year Closing Transactions: </h4>
 
-                  <CommonTable
-                    headings={headings}
-                    data={data?.data}
-                    isLoading={isLoading}
-                    actionIcons={actionIcons}
-                    page={page}
-                    setPage={setPage}
-                    size={size}
-                    setSize={setSize}
-                    refetch={refetch}
-                  />
+                      <CommonTable
+                        headings={headings}
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                      />
+                    </>
+                  ) : (
+                    <UnauthorizedError />
+                  )}
                 </div>
               </div>
             </div>

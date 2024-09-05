@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import assetManagementAxiosInstance from '../Utils/assetManagementAxiosInstance';
+import errorMessageHandler from '../../accounting/hooks/errorMessageHandler';
 
 const useGET = (apiEndpoint, queryParams, condition) => {
   // Define a unique query key based on the endpoint and query parameters
@@ -15,6 +16,11 @@ const useGET = (apiEndpoint, queryParams, condition) => {
       return response.data;
     } catch (error) {
       // console.log('===////////>', error);
+
+      if (error?.response?.status === 403) {
+        errorMessageHandler(error);
+      }
+
       throw new Error('Error fetching data from API');
     }
   };

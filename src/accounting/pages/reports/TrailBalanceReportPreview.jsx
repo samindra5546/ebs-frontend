@@ -455,7 +455,8 @@ const TrailBalanceReportPreview = ({ params }) => {
     [
       { text: `Grand Total`, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
+        text: ``,
+        // text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
         alignment: 'right',
         bold: true
       },
@@ -470,7 +471,8 @@ const TrailBalanceReportPreview = ({ params }) => {
         bold: true
       },
       {
-        text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
+        text: ``,
+        // text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
         alignment: 'right',
         bold: true
       }
@@ -692,8 +694,10 @@ const TrailBalanceReportPreview = ({ params }) => {
           summaryText: 'Grand Total',
           columns: detailColumns,
           data: detailTableData,
-          gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
-          gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
+          gtClosingBalance: '',
+          gtOpeningBalance: '',
+          // gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
+          // gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
           gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
           gtDrAmount: amountFormatter(Math.abs(gtDrAmount)),
           summaryTextColSpan: accType === 'c' ? 1 : 2

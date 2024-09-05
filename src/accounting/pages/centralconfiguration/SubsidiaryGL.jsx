@@ -9,12 +9,6 @@ import CommonModal from '../../components/common/CommonModal';
 import CustomTreeTable from '../../components/common/CustomTreeTable';
 import TreeTableActions from '../../components/common/TreeTableActions';
 
-//notification
-
-//axios instance
-
-//delete
-
 //API endpoint
 import { API } from '../../api/endpoints';
 
@@ -28,106 +22,142 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
 
 function SubsidiaryGL() {
-  // All Use State .......
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
+  const [includeHeadOffice, setIncludeHeadOffice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
+  // const [page, setPage] = useState(1);
+  // const [size, setSize] = useState(10);
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
 
+  const handleHeadOffice = () => {
+    setIncludeHeadOffice((prev) => !prev);
+  };
+
   // Get All Parent GL data
-  const { data, isLoading: subLoading, isError, error, refetch } =
-    // = useGET(API.GetChartOfAccountTree);
-    useGET(API.GetChartOfAccount_subGL);
-  // useGET(API.GetAllChartofAccount);
+  const {
+    data,
+    isLoading: subLoading,
+    // isError,
+    // error,
+    refetch
+  } = useGET(API.GetChartOfAccount_subGL, null, hasViewPermission);
 
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);
   }, []);
 
-  const columns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      {
-        header: 'GL Name',
-        accessorKey: 'accName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'GL Code',
-        accessorKey: 'accountNo',
-        filterFn: filterByColumn
-      },
-      {
-        header: 'GL Type',
-        accessorKey: 'accTypeName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Currency',
-        accessorKey: 'currencyCode',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Branch',
-        accessorKey: 'branchName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Parent GL Code',
-        accessorKey: 'accParent',
-        filterFn: filterByColumn
-      },
-      {
-        accessorKey: 'accStatus',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        header: 'Status',
-        cell: (info) => {
-          let value = info.getValue();
-          if (value) {
-            return '🟢 Active';
-          } else {
-            return '🔴 In Active';
-          }
+  const commonColumns = [
+    {
+      header: '',
+      accessorKey: 'accNameNav'
+    },
+    {
+      header: 'GL Name',
+      accessorKey: 'accName',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+    {
+      header: 'GL Code',
+      accessorKey: 'accountNo',
+      filterFn: filterByColumn
+    },
+    {
+      header: 'GL Type',
+      accessorKey: 'accTypeName',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+    {
+      header: 'Currency',
+      accessorKey: 'currencyCode',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+
+    {
+      header: 'Parent GL Code',
+      accessorKey: 'accParent',
+      filterFn: filterByColumn
+    },
+    {
+      accessorKey: 'accStatus',
+      enableColumnFilter: true,
+      filterFn: filterByColumn,
+      header: 'Status',
+      cell: (info) => {
+        let value = info.getValue();
+        if (value) {
+          return '🟢 Active';
+        } else {
+          return '🔴 In Active';
         }
-      },
-      {
-        header: 'Action',
-        cell: ({ row }) => (
-          <TreeTableActions
-            // showAction={row?.original?.isParent === 'C'}
-            disabled={!row?.original?.accParent}
-            actionIcons={actionIcons}
-            data={row?.original}
-          />
-        )
       }
-    ],
-    []
-  );
-  const tableData = useMemo(() => data?.data, [data?.data]);
+    },
+    {
+      header: 'Action',
+      cell: ({ row }) => (
+        <TreeTableActions
+          // showAction={row?.original?.isParent === 'C'}
+          disabled={!row?.original?.accParent}
+          actionIcons={actionIcons}
+          data={row?.original}
+        />
+      )
+    }
+  ];
+
+  const headOfficeColumn = {
+    header: 'Branch',
+    accessorKey: 'branchName',
+    enableColumnFilter: true,
+    filterFn: filterByColumn
+  };
+
+  const columns = useMemo(() => {
+    let columnsToReturn = [...commonColumns];
+    if (includeHeadOffice) {
+      columnsToReturn.splice(5, 0, headOfficeColumn);
+    }
+    return columnsToReturn;
+  }, [includeHeadOffice]);
+
+  const apiListData = data?.data ?? [];
+
+  const tableData = useMemo(() => {
+    let dataToReturn = [...apiListData];
+    if (!includeHeadOffice) {
+      dataToReturn = dataToReturn.filter(
+        (item) => item?.branchCode.toString() !== '000'
+      );
+    }
+    return dataToReturn;
+  }, [includeHeadOffice, apiListData]);
+
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
   };
 
   // delete api call
-  const { mutate: deleteChartofAccount, isLoading: Loading } = useDelete(
+  const { mutate: deleteChartOfAccount, isLoading: Loading } = useDelete(
     API.DeleteChartofAccount,
     onSuccess
   );
@@ -160,10 +190,12 @@ function SubsidiaryGL() {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setEditData(null);
   };
+
   const handleCloseModal = () => {
     setEditData();
     setShowModal(false);
@@ -178,7 +210,7 @@ function SubsidiaryGL() {
     if (item?.id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteChartofAccount(item?.id);
+          deleteChartOfAccount(item?.id);
         }
       });
     }
@@ -199,13 +231,15 @@ function SubsidiaryGL() {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -221,33 +255,59 @@ function SubsidiaryGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? SUBGL_CREATE_TXT : SUBGL_LIST_TXT}
-              addbtn={addbtn}
+              title={addBtn ? SUBGL_CREATE_TXT : SUBGL_LIST_TXT}
+              addbtn={addBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
+              searchlayout={searchLayout}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
-              enableExport
               handleExport={handleExport}
               excelIsLoading={isLoading}
+              disabledAdd={!hasAddPermission}
+              disabledFilter={!hasViewPermission}
+              enableExport={hasDownloadPermission}
             />
-            {addbtn === true ? (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateSubsidiaryGL
                 closebtn={handleCloseBtn}
                 refetch={refetch}
               />
-            ) : (
-              ''
             )}
 
             <div className="card-body">
-              <CustomTreeTable
-                columns={columns}
-                data={tableData}
-                showColumnFilters={searchlayout}
-                isTree={false}
-                isLoading={subLoading}
-              />
+              {hasViewPermission ? (
+                <>
+                  {' '}
+                  <div
+                    className="d-flex pe-3 align-items-center justify-content-end"
+                    // style={{ border: '1px solid red' }}
+                  >
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      id="val-includeHeadOffice"
+                      name="val-includeHeadOffice"
+                      checked={includeHeadOffice}
+                      onChange={handleHeadOffice}
+                    />
+                    <label
+                      className="col-form-label ps-3"
+                      htmlFor="val-includeHeadOffice">
+                      Include Head Office
+                    </label>
+                  </div>
+                  <CustomTreeTable
+                    columns={columns}
+                    data={tableData}
+                    showColumnFilters={searchLayout}
+                    isTree={false}
+                    isLoading={subLoading}
+                  />
+                </>
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import requisitionAPI from '../helpers/requisitionAPI';
+import errorMessageHandler from '../../accounting/hooks/errorMessageHandler';
 
 const useGET = ({ apiEndpoint, queryParams, isEnable }) => {
   // Define a unique query key based on the endpoint and query parameters
@@ -14,6 +15,10 @@ const useGET = ({ apiEndpoint, queryParams, isEnable }) => {
       });
       return response.data;
     } catch (error) {
+      if (error?.response?.status === 403) {
+        errorMessageHandler(error);
+      }
+
       throw new Error('Error fetching data from API');
     }
   };

@@ -46,7 +46,10 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    if (!obj) return;
+    if (!obj) {
+      setValue('accountName', '');
+      return;
+    }
     setValue('accountName', obj?.accName);
     setValue('accTypeId', obj?.accTypeId);
     setValue('chartOfAccountId', obj?.id);
@@ -189,6 +192,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                   type={field?.type}
                                   name={field?.name}
                                   control={control}
+                                  errors={errors}
                                   placeholder={'Select Account To Autofill'}
                                 />
                               )}

@@ -2,28 +2,35 @@ import { lazy } from '@loadable/component';
 import React from 'react';
 
 const CategoryList = lazy(
-  () => import('./pages/CategoryManagement/CategoryList')
+  () => import('./pages/AssetConfiguration/CategoryList')
 );
-
 const CategoryCreateOrModify = lazy(
   () => import('./components/CategoryCreateOrModify')
+);
+
+const SubCategoryList = lazy(
+  () => import('./pages/AssetConfiguration/SubCategoryList')
 );
 const SubCategoryCreateOrModify = lazy(
   () => import('./components/SubCategoryCreateOrModify')
 );
-const SubCategoryList = lazy(
-  () => import('./pages/SubCategoryManagement/SubCategoryList')
-);
-const SupplierList = lazy(() => import('./pages/Supplier/SupplierList'));
-const UnitOfMeasurementList = lazy(
-  () => import('./pages/UnitOfMeasurement/UnitOfMeasurementList')
-);
 
+const SupplierList = lazy(
+  () => import('./pages/AssetConfiguration/SupplierList')
+);
 const SupplierCreateOrModify = lazy(
   () => import('./components/SupplierCreateOrModify')
 );
+
+const UnitOfMeasurementList = lazy(
+  () => import('./pages/AssetConfiguration/UnitOfMeasurementList')
+);
 const UnitOfMeasurementCreateOrModify = lazy(
   () => import('./components/UnitOfMeasurementCreateOrModify')
+);
+
+const AssetManagementList = lazy(
+  () => import('./pages/AssetConfiguration/AssetManagementList')
 );
 
 const AssetManagementRoutes = [
@@ -77,7 +84,7 @@ const AssetManagementRoutes = [
   },
   {
     path: 'asset-configuration',
-    element: <UnitOfMeasurementList />
+    element: <AssetManagementList />
   }
 ];
 
