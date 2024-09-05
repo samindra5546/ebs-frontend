@@ -84,10 +84,18 @@ export default function RequisitionCreateOrUpdate({
 
   const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
 
-  const selectedNotifyList = requisitionData?.notifyTo?.split(',');
+  // const selectedNotifyList = requisitionData?.notifyTo?.split(',');
 
   const _selectedNotifyList = notifyByList?.filter((user) => {
-    if (selectedNotifyList?.includes(user?.email)) {
+    // if (selectedNotifyList?.includes(user?.email)) {
+    //   return user;
+    // }
+
+    if (
+      requisitionData?.requisitionNotifiers?.some(
+        (ap) => ap?.approverUserId === user?.id
+      )
+    ) {
       return user;
     }
   });
@@ -199,13 +207,17 @@ export default function RequisitionCreateOrUpdate({
 
   // submit form
   async function onSubmit(data) {
-    const notifyTo = data?.notifyTo
-      ?.map((user) => {
-        return `${user?.email}`;
-      })
-      ?.join();
+    const _notifyTo = data?.notifyTo?.map((n) => ({
+      approverUserId: n.id,
+      notifyEmail: n.email
+    }));
 
-    // approved by => single integer value
+    // const notifyTo = data?.notifyTo
+    //   ?.map((user) => {
+    //     return `${user?.email}`;
+    //   })
+    //   ?.join();
+
     const _approvedBy = data?.approvedBy?.map((a) => ({
       approverId: a.id,
       approverMail: a.email,
@@ -241,7 +253,8 @@ export default function RequisitionCreateOrUpdate({
           requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
           remarks: data?.remarks,
-          notifyTo: notifyTo,
+          requisitionNotifiers: _notifyTo,
+          // notifyTo: notifyTo,
           requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
           ...(_requisitionDetails
@@ -324,7 +337,8 @@ export default function RequisitionCreateOrUpdate({
           requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
           remarks: data?.remarks,
-          notifyTo: notifyTo,
+          // notifyTo: notifyTo,
+          requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
           ...(_requisitionDetails
