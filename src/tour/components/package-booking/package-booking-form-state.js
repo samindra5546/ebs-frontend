@@ -32,7 +32,7 @@ export const packageBookingFormDefaultValues = {
   remarks: '',
   refundPolicyId: '',
   childPolicies: '',
-  otherPolicy: null,
+  otherPolicy: '',
   packageCostPrice: null,
   packagePriceAfterDefaultMarkup: null,
   currentMarkup: null,
@@ -50,7 +50,8 @@ export const packageBookingFormDefaultValues = {
       gender: null,
       age: null
     }
-  ]
+  ],
+  childAges: []
 };
 
 export function getPackageBookingFormSchema() {
@@ -286,7 +287,10 @@ export function getPackageBookingFormSchema() {
       travelerInformation: travelerSchema,
       childAges: yup.array().of(
         yup.object().shape({
-          age: yup.number().required('Child age is required')
+          age: yup
+            .number()
+            .transform((val, orig) => (orig == '' ? undefined : val))
+            .required('Child age is required')
         })
       ),
 

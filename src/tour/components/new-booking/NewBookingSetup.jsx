@@ -51,12 +51,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     unregister,
     resetField,
     formState: { errors },
-    trigger
+    trigger,
+    reset
   } = useHookForm({
     schema: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
-
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 1,
@@ -77,24 +77,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     }
   }, [nonInputVariables?.isPackageActivityBased]);
 
-  const [
-    tourCode,
-    inquiryLocation,
-    travelerInformation,
-    bookingDate,
-    journeyDate,
-    isHajjUmrah
-  ] = useWatch({
-    control,
-    name: [
-      'tourCode',
-      'inquiryLocation',
-      'travelerInformation',
-      'bookingDate',
-      'journeyDate',
-      'isHajjUmrah'
-    ]
-  });
+  const [travelerInformation, bookingDate, journeyDate, isHajjUmrah] = useWatch(
+    {
+      control,
+      name: ['travelerInformation', 'bookingDate', 'journeyDate', 'isHajjUmrah']
+    }
+  );
 
   const [otherPolicy, setOtherPolicy] = useState(null);
 
@@ -136,29 +124,34 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
     }
   );
 
-  const { data: dataGeneralPolicy } = useGetQuery(
-    ['general_policy'],
-    `/generalPolicies`
-  );
-
-  useEffect(() => {
-    if (dataGeneralPolicy?.defaultMarkup >= 0) {
+  function handleDefaultMarkup(generalPolicy) {
+    if (generalPolicy?.defaultMarkup >= 0) {
       setValue(
         'defaultMarkup',
         parseFloat(
-          maxTwoDigitsAfterDecimal({ number: dataGeneralPolicy?.defaultMarkup })
+          maxTwoDigitsAfterDecimal({
+            number: generalPolicy?.defaultMarkup
+          })
         )
       );
 
       setValue(
         'defaultMarkupType',
-        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
-          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+        generalPolicy?.isDefaultMarkupInPercentage === true ||
+          generalPolicy?.isDefaultMarkupInPercentage === null
           ? 2
           : 1
       );
     }
-  }, [dataGeneralPolicy?.defaultMarkup]);
+  }
+
+  const { data: dataGeneralPolicy } = useGetQuery(
+    ['general_policy'],
+    `/generalPolicies`,
+    {
+      onSuccess: (result) => handleDefaultMarkup(result)
+    }
+  );
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -297,14 +290,12 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
           setValue(
             'perPersonCostPrice',
             maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
-            // parseFloat(data?.perPersonCost?.toFixed(2))
           );
 
         data?.perPersonCost &&
           setValue(
             'packageSalesPriceWeb',
             maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
-            // parseFloat(data?.perPersonCost?.toFixed(2))
           );
 
         setNonInputVariables((prev) => ({
@@ -449,7 +440,9 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
   ]);
 
   const handleReset = () => {
-    // TODO - handle reset
+    reset();
+    setNonInputVariables(nonInputVariablesInitial);
+    handleDefaultMarkup(dataGeneralPolicy);
   };
 
   useEffect(() => {
@@ -916,7 +909,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
                                     if (buttonType === 'add') {
                                       appendChildAge(
-                                        { age: null },
+                                        { age: '' },
                                         {
                                           shouldFocus: false
                                         }
@@ -1130,9 +1123,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                   />
                 </div>
                 <div className="col-xl-6">
-                  {/* <div className="form-group mb-3 row"> */}
-
-                  {/* <div className="col-lg-6"> */}
                   <AppSelectControlled
                     control={control}
                     label="Child Policy"
@@ -1140,9 +1130,6 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     placeholder="Select Item"
                     items={childPolicyDropdown}
                   />
-
-                  {/* </div> */}
-                  {/* </div> */}
                 </div>
               </div>
               <div className="row">
@@ -1592,10 +1579,4 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 };
 
 export default NewBookingSetup;
-
-/**
- * This function checks if a supplied value is truly a number or not
- * @param {(Number | String)} number - a value, can be in Number or String data type
- * @returns {Boolean} - true for a number, false for a non-number
- */
 
