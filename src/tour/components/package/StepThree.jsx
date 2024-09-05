@@ -50,7 +50,7 @@ const StepThree = ({
           .number()
           .typeError('Element required')
           .required('Element required'),
-        startTime: yup.string().required('Start Time required'),
+        startTime: yup.string().optional().nullable(),
         endTime: yup.string().optional().nullable(),
         description: yup
           .string()
@@ -242,4 +242,3 @@ const StepThree = ({
 };
 
 export default StepThree;
-
