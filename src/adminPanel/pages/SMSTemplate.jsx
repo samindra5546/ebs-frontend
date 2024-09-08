@@ -202,7 +202,8 @@ const SMSTemplate = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-notificationAreaId">
-                          Notification Area <span className="text-danger">&nbsp;*</span>
+                          Notification Area{' '}
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <ReactSelectInputController
@@ -258,13 +259,13 @@ const SMSTemplate = () => {
                             {notificationOptionData?.length > 0 ? (
                               notificationOptionData?.map(
                                 ({ name = '', id = '' }) => (
-                                  <span
+                                  <button
                                     key={id}
-                                    className="text-primary m-1 inline-block"
-                                    role="button"
-                                    onClick={() => handleCopy(name)}>
+                                    className="text-primary m-1 inline-block bg-transparent"
+                                    onClick={() => handleCopy(name)}
+                                    type="button">
                                     {name},
-                                  </span>
+                                  </button>
                                 )
                               )
                             ) : (
