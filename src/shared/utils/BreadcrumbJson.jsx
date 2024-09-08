@@ -88,7 +88,11 @@ export const BREADCRUMB_TEXT = {
     },
     PACKAGE_BOOKING: {
       path: '/package-booking',
-      name: 'Tour Package / Package Booking'
+      name: 'Package / Existing Package Booking'
+    },
+    NEW_PACKAGE_BOOKING: {
+      path: '/new-booking',
+      name: 'Package / New Package Booking'
     }
   },
   visaBreadcrumbs: {

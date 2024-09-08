@@ -15,11 +15,14 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import styles from './itemDescription.module.css';
 import amountFormatter from '../../../accounting/utils/other-text';
+import getDefinition, {
+  convertToString
+} from '../../helpers/pdfDocumentDefinition';
 
 //pdfMake
 import * as pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../helpers/vfs_fonts';
-import getDefinition from '../../helpers/pdfDocumentDefinition';
+
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -57,9 +60,18 @@ function RequisitionView({
 
   const [isEditing] = useState(requisitionId ? true : false);
 
-  const selectedNotifyList = requisitionData?.notifyTo?.split(',');
+  // const selectedNotifyList = requisitionData?.notifyTo?.split(',');
+
   const _selectedNotifyList = notifyToList?.filter((user) => {
-    if (selectedNotifyList?.includes(user?.email)) {
+    // if (selectedNotifyList?.includes(user?.email)) {
+    //   return user;
+    // }
+
+    if (
+      requisitionData?.requisitionNotifiers?.some(
+        (ap) => ap?.notifierId === user?.id
+      )
+    ) {
       return user;
     }
   });
@@ -79,19 +91,6 @@ function RequisitionView({
       return item;
     }
   );
-
-  const convertToString = (data) => {
-    const concatenatedLabels = data?.reduce(
-      (accumulator, currentValue, index) => {
-        if (index !== 0) {
-          accumulator += ',\n ';
-        }
-        return accumulator + currentValue?.label;
-      },
-      ''
-    );
-    return concatenatedLabels;
-  };
 
   const _requisitionData = {
     ...requisitionData,

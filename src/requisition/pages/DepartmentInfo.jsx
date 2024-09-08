@@ -22,10 +22,8 @@ import {
   notifySuccess
 } from '../../flight/components/SharedLayouts/Toaster';
 import { API } from '../api/endpoints';
-import useExcelDownload from '../../accounting/hooks/use-download-excel';
+import useExcelDownload from '../hooks/useExcelDownload';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
-import usePut from '../../accounting/hooks/use-put.hook';
-import useDelete from '../../accounting/hooks/use-delete';
 import usePost from '../hooks/usePost';
 import useGET from '../hooks/useGet';
 import departmentInfoSchema from '../../accounting/components/centralconfiguration/validation/departmentInfoSchema';
@@ -38,7 +36,8 @@ const DepartmentInfo = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasUpdatePermission
+    hasUpdatePermission,
+    hasDownloadPermission
   } = useAccessPermission();
 
   const { REQUISITION_DEPARTMENT, REQUISITION_TITLE__TXT } = BREADCRUMB_TEXT;
@@ -75,8 +74,8 @@ const DepartmentInfo = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Department';
-    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
+    const fileName = 'Departments';
+    downloadExcel(API.DEPARTMENT_DOWNLOAD, searchValues, fileName);
   };
 
   const searchFields = [
@@ -255,7 +254,7 @@ const DepartmentInfo = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              // enableExport={hasDownloadPermission}
+              enableExport={hasDownloadPermission}
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
@@ -323,7 +322,7 @@ const DepartmentInfo = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout&& hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
