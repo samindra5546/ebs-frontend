@@ -18,7 +18,6 @@ const SMSTemplate = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [smsTemplateUpdate, setSMSTemplateUpdate] = useState('');
-  // const [notificationAreaId, setNotificationAreaId] = useState('');
   const [smsId, setSmsId] = useState('');
 
   //getting sms template data
@@ -203,8 +202,7 @@ const SMSTemplate = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-notificationAreaId">
-                          Notification Area
-                          <span className="text-danger">&nbsp;*</span>
+                          Notification Area <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <ReactSelectInputController
@@ -219,8 +217,7 @@ const SMSTemplate = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-receiverId">
-                          Receiver
-                          <span className="text-danger">&nbsp;*</span>
+                          Receiver <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -252,8 +249,7 @@ const SMSTemplate = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-message">
-                          Message
-                          <span className="text-danger">&nbsp;*</span>
+                          Message <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <div className="pb-3">
