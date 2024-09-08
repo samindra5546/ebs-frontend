@@ -9,9 +9,8 @@ import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 
 const PaymentExpireTimeLimit = () => {
-  
   // schema
-  
+
   const paymentExpireTimeLimitSchema = yup
     .number()
     .typeError('Payment Expire Time Limit is required')
@@ -39,21 +38,7 @@ const PaymentExpireTimeLimit = () => {
       greetingExpireTimeLimit: paymentExpireTimeLimitSchema,
       insurancePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       tourPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
-      visaPaymentExpireTimeLimit: yup
-        .string()
-        .test(
-          'min0Maximum720Max2Decimal',
-          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
-          (value) => {
-            if (value) {
-              return value.match(
-                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
-              );
-            }
-            return true;
-          }
-        )
-        .required('This is Required')
+      visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema
     })
     .required();
 
