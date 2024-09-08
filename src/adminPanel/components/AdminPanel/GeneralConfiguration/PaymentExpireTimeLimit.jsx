@@ -13,19 +13,28 @@ const PaymentExpireTimeLimit = () => {
 
   const paymentExpireTimeLimitSchema = yup
     .number()
-    .typeError('Payment Expire Time Limit is required')
-    .min(1, 'Enter a number between 1 and 720, with up to 2 decimal places')
-    .max(720, 'Enter a number between 1 and 720, with up to 2 decimal places')
+    .typeError('This field is Required')
+    .min(
+      0.01,
+      'Enter a number greater than 0 and up to 720, with up to 2 decimal places'
+    )
+    .max(
+      720,
+      'Enter a number between 0.01 and 720, with up to 2 decimal places'
+    )
     .test(
       'valid-range',
-      'Enter a number between 1 and 720, with up to 2 decimal places',
+      'Enter a number between 0.01 and 720, with up to 2 decimal places',
       (value) => {
         if (value === undefined || value === null) return false;
         const numericValue = parseFloat(value);
+        // Regex to ensure there are up to two decimal places
         const isValidDecimalPlaces = /^-?\d+(\.\d{1,2})?$/.test(
           value.toString()
         );
-        return isValidDecimalPlaces && numericValue >= 1 && numericValue <= 720;
+        return (
+          isValidDecimalPlaces && numericValue >= 0.01 && numericValue <= 720
+        );
       }
     );
 
