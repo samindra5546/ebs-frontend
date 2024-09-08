@@ -321,8 +321,7 @@ const DynamicMarkup = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Dynamic Markup Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Dynamic Markup Name<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -370,19 +369,17 @@ const DynamicMarkup = () => {
                       disabled={
                         isMarkupSubmissionLoading || markupUpdateLoading
                       }>
-                      {isMarkupSubmissionLoading || markupUpdateLoading
-                        ? 'Loading...'
-                        : dynamicMarkupForUpdate?.id
-                          ? 'Update'
-                          : 'Add'}
+                      {showSubmitButtonText({
+                        id: dynamicMarkupForUpdate?.id,
+                        createLoading: isMarkupSubmissionLoading,
+                        updateLoading: markupUpdateLoading
+                      })}
                     </button>
                     {!!dynamicMarkupForUpdate?.id && (
                       <button
                         type="button"
                         className="btn btn-info"
-                        onClick={() =>
-                          handleReset(markupForUpdateId ? false : true)
-                        }>
+                        onClick={() => handleReset(!markupForUpdateId)}>
                         Reset
                       </button>
                     )}
@@ -432,7 +429,3 @@ const DynamicMarkup = () => {
 };
 
 export default DynamicMarkup;
-
-
-
-

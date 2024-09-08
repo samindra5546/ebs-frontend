@@ -90,7 +90,7 @@ const SpecialCoupon = () => {
         .string()
         .trim()
         .required('Maximum use limit is required')
-        .matches(/^(?!0)[1-9][0-9]{0,8}$/, 'Must be min 1 digit, max 9 digits')
+        .matches(/^(?!0)[1-9]\d{0,8}$/, 'Must be min 1 digit, max 9 digits')
     })
     .required();
 

@@ -335,8 +335,7 @@ const DynamicSupplierCommision = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Commission Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Commission Name<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -387,21 +386,18 @@ const DynamicSupplierCommision = () => {
                         isSupplierCommissionSubmissionLoading ||
                         supplierCommissionUpdateLoading
                       }>
-                      {isSupplierCommissionSubmissionLoading ||
-                      supplierCommissionUpdateLoading
-                        ? 'Loading...'
-                        : dynamicSupplierCommissionForUpdate?.id
-                          ? 'Update'
-                          : 'Add'}
+                      {showSubmitButtonText({
+                        id: dynamicSupplierCommissionForUpdate?.id,
+                        createLoading: isSupplierCommissionSubmissionLoading,
+                        updateLoading: supplierCommissionUpdateLoading
+                      })}
                     </button>
                     {!!dynamicSupplierCommissionForUpdate?.id && (
                       <button
                         type="button"
                         className="btn btn-info"
                         onClick={() =>
-                          handleReset(
-                            supplierCommissionForUpdateId ? false : true
-                          )
+                          handleReset(!supplierCommissionForUpdateId)
                         }>
                         Reset
                       </button>
