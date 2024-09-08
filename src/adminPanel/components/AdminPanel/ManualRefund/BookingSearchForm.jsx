@@ -22,7 +22,7 @@ const BookingSearchForm = ({
   });
 
   const { control, handleSubmit, reset } = useValidatedForm(schema, {
-    ServiceId: serviceIdFromUrl,
+    ServiceId: parseInt(serviceIdFromUrl),
     BookingOrRequestID: requestIdFromUrl
   });
   const { data: { data: serviceData = [] } = {} } = useQuery([

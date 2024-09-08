@@ -25,9 +25,9 @@ const AirlineWiseSummary = ({ data, isLoading }) => {
           return (
             <tr key={i + 1}>
               <td>{field.airlinesCode}</td>
-              <td>{formatNum(field.tickets)}</td>
-              <td>{formatNum(field.gmv)}</td>
-              <td>{formatNum(field.received)}</td>
+              <td className="text-end">{formatNum(field.tickets)}</td>
+              <td className="text-end">{formatNum(field.gmv)}</td>
+              <td className="text-end">{formatNum(field.received)}</td>
             </tr>
           );
         })}
@@ -45,9 +45,11 @@ const AirlineWiseSummary = ({ data, isLoading }) => {
           <thead>
             <tr>
               <th>Airlines</th>
-              <th>Tickets</th>
-              <th>GMV</th>
-              <th>Received</th>
+              <th className="text-end">Tickets</th>
+              <th className="text-end">GMV</th>
+              <th className={data?.length > 0 ? 'text-end' : 'text-center'}>
+                Received
+              </th>
             </tr>
           </thead>
           {tableContent}

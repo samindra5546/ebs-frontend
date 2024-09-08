@@ -6,7 +6,7 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { convertToTitleCase, formatNum } from '../../../../utilities/helperUtils';
 
 const PaymentReceivedAllTable = ({
   data,
@@ -78,7 +78,12 @@ const PaymentReceivedAllTable = ({
       }
     },
     { field: 'paymentmethodname', headerName: 'Payment Mode' },
-    { field: 'paymentamount', headerName: 'Payment Amount' },
+    {
+      field: 'paymentamount',
+      headerName: 'Payment Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
+    },
     { field: 'paymentreference', headerName: 'Payment Reference' },
     { field: 'remarks', headerName: 'Remarks' },
     {

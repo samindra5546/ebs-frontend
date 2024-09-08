@@ -216,15 +216,29 @@ const AirTicketingReport = () => {
                                 <td>{data?.supplierPNR}</td>
                                 <td>{data?.airLinePNR}</td>
 
-                                <td>{data?.supplierCommissionValue}</td>
-                                <td>{data?.totalSupplierCommissionAmount}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.supplierCommissionValue)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(
+                                    data?.totalSupplierCommissionAmount
+                                  )}
+                                </td>
                                 <td>{data?.markupValue}</td>
-                                <td>{data?.totalMarkupAmount}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.totalMarkupAmount)}
+                                </td>
 
                                 <td>{data?.carrier}</td>
-                                <td>{formatNum(data?.baseFare)}</td>
-                                <td>{formatNum(data?.tax)}</td>
-                                <td>{formatNum(data?.grossFare)}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.baseFare)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.tax)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.grossFare)}
+                                </td>
                                 <td>{data?.ticketStatus}</td>
                               </tr>
                             </Fragment>

@@ -426,11 +426,11 @@ const AirlineWiseSalesReport = () => {
                       <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
                         <th>Carrier</th>
                         <th>Route</th>
-                        <th>Sales</th>
-                        <th>Sales Contribution</th>
-                        <th>Number of Ticket</th>
-                        <th>Sum of Ticket Count</th>
-                        <th>Total Segment</th>
+                        <th className="text-end">Sales</th>
+                        <th className="text-end">Sales Contribution</th>
+                        <th className="text-end">Number of Ticket</th>
+                        <th className="text-end">Sum of Ticket Count</th>
+                        <th className="text-end">Total Segment</th>
                       </tr>
                     </thead>
                     {allAirlinesReportsDataLoading ? (
@@ -450,11 +450,21 @@ const AirlineWiseSalesReport = () => {
                                     className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
                                     <td>{data?.airlinesCode}</td>
                                     <td></td>
-                                    <td>{formatNum(data?.salesAmount)}</td>
-                                    <td>{data?.salesContribution}%</td>
-                                    <td>{data?.numberOfTicket}</td>
-                                    <td>{data?.sumOfTicketCount}%</td>
-                                    <td>{data?.totalSegment}</td>
+                                    <td className="text-end">
+                                      {formatNum(data?.salesAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {data?.salesContribution}%
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.numberOfTicket)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.sumOfTicketCount)}%
+                                    </td>
+                                    <td className="text-end">
+                                      {data?.totalSegment}
+                                    </td>
                                   </tr>
                                   {data?.detailsList.map((details) => (
                                     <tr
@@ -463,13 +473,21 @@ const AirlineWiseSalesReport = () => {
                                       className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                       <td></td>
                                       <td>{details.route}</td>
-                                      <td>{formatNum(details.salesAmount)}</td>
-                                      <td>{details.salesContribution}%</td>
-                                      <td>
+                                      <td className="text-end">
+                                        {formatNum(details.salesAmount)}
+                                      </td>
+                                      <td className="text-end">
+                                        {formatNum(details.salesContribution)}%
+                                      </td>
+                                      <td className="text-end">
                                         {formatNum(details.numberOfTicket)}
                                       </td>
-                                      <td>{details.sumOfTicketCount}%</td>
-                                      <td>{formatNum(details.totalSegment)}</td>
+                                      <td className="text-end">
+                                        {formatNum(details.sumOfTicketCount)}%
+                                      </td>
+                                      <td className="text-end">
+                                        {formatNum(details.totalSegment)}
+                                      </td>
                                     </tr>
                                   ))}
                                 </>
@@ -481,11 +499,21 @@ const AirlineWiseSalesReport = () => {
                               <td colSpan={2} className="text-end">
                                 Grand Total:
                               </td>
-                              <td>{formatNum(totalSalesAmount)}</td>
-                              <td>{Math.round(totalSalesContribution)}%</td>
-                              <td>{formatNum(totalNumberOfTicket)}</td>
-                              <td>{Math.round(totalSumOfTicketCount)}%</td>
-                              <td>{formatNum(grandTotalSegment)}</td>
+                              <td className="text-end">
+                                {formatNum(totalSalesAmount)}
+                              </td>
+                              <td className="text-end">
+                                {Math.round(totalSalesContribution)}%
+                              </td>
+                              <td className="text-end">
+                                {formatNum(totalNumberOfTicket)}
+                              </td>
+                              <td className="text-end">
+                                {Math.round(totalSumOfTicketCount)}%
+                              </td>
+                              <td className="text-end">
+                                {formatNum(grandTotalSegment)}
+                              </td>
                             </tr>
                           )}
                         </tbody>

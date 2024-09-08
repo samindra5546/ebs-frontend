@@ -353,11 +353,11 @@ export default function RBDWiseSalesReport() {
                         <th>Cabin Class</th>
                         <th>RBD</th>
                         <th>Route</th>
-                        <th>Sales</th>
-                        <th>Sales Contribution</th>
-                        <th>Number of Ticket</th>
-                        <th>Sum of Ticket Count</th>
-                        <th>Total Segment</th>
+                        <th className="text-end">Sales</th>
+                        <th className="text-end">Sales Contribution</th>
+                        <th className="text-end">Number of Ticket</th>
+                        <th className="text-end">Sum of Ticket Count</th>
+                        <th className="text-end">Total Segment</th>
                       </tr>
                     </thead>
                     {allRBDReportsDataLoading ? (
@@ -378,13 +378,21 @@ export default function RBDWiseSalesReport() {
                                   <td></td>
                                   <td></td>
                                   <td></td>
-                                  <td>{formatNum(data?.salesAmount)}</td>
-                                  <td>
-                                    {data?.salesContribution?.toFixed(2)}%
+                                  <td className="text-end">
+                                    {formatNum(data?.salesAmount)}
                                   </td>
-                                  <td>{formatNum(data?.numberOfTicket)}</td>
-                                  <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                                  <td>{formatNum(data?.totalSegment)}</td>
+                                  <td className="text-end">
+                                    {formatNum(data?.salesContribution)}%
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.numberOfTicket)}
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.sumOfTicketCount)}%
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.totalSegment)}
+                                  </td>
                                 </tr>
                                 {data?.detailsListByCabinClass.map(
                                   (details, idx) => (
@@ -396,42 +404,21 @@ export default function RBDWiseSalesReport() {
                                         <td>{details.cabinClass}</td>
                                         <td></td>
                                         <td></td>
-                                        <td>
-                                          {details.salesAmount?.toLocaleString(
-                                            'en-US',
-                                            {
-                                              minimumFractionDigits: 2,
-                                              maximumFractionDigits: 2
-                                            }
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.salesAmount)}
                                         </td>
-                                        <td>
-                                          {details.salesContribution?.toFixed(
-                                            2
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.salesContribution)}
                                           %
                                         </td>
-                                        <td>
-                                          {details.numberOfTicket?.toLocaleString(
-                                            'en-US',
-                                            {
-                                              minimumFractionDigits: 2,
-                                              maximumFractionDigits: 2
-                                            }
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.numberOfTicket)}
                                         </td>
-                                        <td>
-                                          {details.sumOfTicketCount?.toFixed(2)}
-                                          %
+                                        <td className="text-end">
+                                          {formatNum(details.sumOfTicketCount)}%
                                         </td>
-                                        <td>
-                                          {details.totalSegment?.toLocaleString(
-                                            'en-US',
-                                            {
-                                              minimumFractionDigits: 2,
-                                              maximumFractionDigits: 2
-                                            }
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.totalSegment)}
                                         </td>
                                       </tr>
                                       {details?.detailsListByRBD?.map(
@@ -465,25 +452,20 @@ export default function RBDWiseSalesReport() {
                                 Total Result:
                               </td>
                               <td></td>
-                              <td>
-                                {totalSalesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                              <td className="text-end">
+                                {formatNum(totalSalesAmount)}
                               </td>
-                              <td>{Math.round(totalSalesContribution)}%</td>
-                              <td>
-                                {totalNumberOfTicket?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                              <td className="text-end">
+                                {Math.round(totalSalesContribution)}%
                               </td>
-                              <td>{Math.round(totalSumOfTicketCount)}%</td>
-                              <td>
-                                {grandTotalSegment?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                              <td className="text-end">
+                                {formatNum(totalNumberOfTicket)}
+                              </td>
+                              <td className="text-end">
+                                {Math.round(totalSumOfTicketCount)}%
+                              </td>
+                              <td className="text-end">
+                                {formatNum(grandTotalSegment)}
                               </td>
                             </tr>
                           )}
@@ -515,25 +497,16 @@ function CarrierCellWrapper({
       <td></td>
       <td>{data?.rbd}</td>
       <td></td>
-      <td>
-        {data?.salesAmount?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
+      <td className='text-end'>
+        {formatNum(data?.salesAmount)}
       </td>
-      <td>{data?.salesContribution}%</td>
-      <td>
-        {data?.numberOfTicket?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
+      <td className='text-end'>{data?.salesContribution}%</td>
+      <td className='text-end'>
+        {formatNum(data?.numberOfTicket)}
       </td>
-      <td>{data?.sumOfTicketCount}%</td>
-      <td>
-        {data?.totalSegment?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
+      <td className='text-end'>{data?.sumOfTicketCount}%</td>
+      <td className='text-end'>
+        {formatNum(data?.totalSegment)}
       </td>
     </tr>
   );
@@ -554,25 +527,16 @@ function DetailsListByRouteWrapper({
       <td></td>
       <td></td>
       <td>{route.route}</td>
-      <td>
-        {route.salesAmount?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
+      <td className='text-end'>
+        {formatNum(route.salesAmount)}
       </td>
-      <td>{route.salesContribution}%</td>
-      <td>
-        {route.numberOfTicket?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
+      <td className='text-end'>{route.salesContribution}%</td>
+      <td className='text-end'>
+        {formatNum(route.numberOfTicket)}
       </td>
-      <td>{route.sumOfTicketCount}%</td>
-      <td>
-        {route.totalSegment?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
+      <td className='text-end'>{route.sumOfTicketCount}%</td>
+      <td className='text-end'>
+        {formatNum(route.totalSegment)}
       </td>
     </tr>
   ));

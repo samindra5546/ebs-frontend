@@ -423,10 +423,10 @@ const SupplierWiseSalesReport = () => {
                         <th>Carrier</th>
                         <th>Route</th>
                         <th>Sales</th>
-                        <th>Sales Contribution</th>
-                        <th>Number of Ticket</th>
-                        <th>Sum of Ticket Count</th>
-                        <th>Total Segment</th>
+                        <th className="text-end">Sales Contribution</th>
+                        <th className="text-end">Number of Ticket</th>
+                        <th className="text-end">Sum of Ticket Count</th>
+                        <th className="text-end">Total Segment</th>
                       </tr>
                     </thead>
                     {allSuppliersReportsDataLoading ? (
@@ -447,15 +447,21 @@ const SupplierWiseSalesReport = () => {
                                     <td>{data?.supplierName}</td>
                                     <td></td>
                                     <td></td>
-                                    <td>{formatNum(data?.salesAmount)}</td>
-                                    <td>
-                                      {data?.salesContribution?.toFixed(2)}%
+                                    <td className="text-end">
+                                      {formatNum(data?.salesAmount)}
                                     </td>
-                                    <td>{formatNum(data?.numberOfTicket)}</td>
-                                    <td>
-                                      {data?.sumOfTicketCount?.toFixed(2)}%
+                                    <td className="text-end">
+                                      {formatNum(data?.salesContribution)}%
                                     </td>
-                                    <td>{formatNum(data?.totalSegment)}</td>
+                                    <td className="text-end">
+                                      {formatNum(data?.numberOfTicket)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.sumOfTicketCount)}%
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(data?.totalSegment)}
+                                    </td>
                                   </tr>
                                   {data?.detailsListByCode.map(
                                     (details, idx) => (
@@ -466,38 +472,26 @@ const SupplierWiseSalesReport = () => {
                                           <td></td>
                                           <td>{details.airlinesCode}</td>
                                           <td></td>
-                                          <td>
+                                          <td className="text-end">
                                             {formatNum(details.salesAmount)}
                                           </td>
-                                          <td>
-                                            {details.salesContribution?.toFixed(
-                                              2
+                                          <td className="text-end">
+                                            {formatNum(
+                                              details.salesContribution
                                             )}
                                             %
                                           </td>
-                                          <td>
-                                            {details.numberOfTicket?.toLocaleString(
-                                              'en-US',
-                                              {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                              }
-                                            )}
+                                          <td className="text-end">
+                                            {formatNum(details.numberOfTicket)}
                                           </td>
-                                          <td>
-                                            {details.sumOfTicketCount?.toFixed(
-                                              2
+                                          <td className="text-end">
+                                            {formatNum(
+                                              details.sumOfTicketCount
                                             )}
                                             %
                                           </td>
-                                          <td>
-                                            {details.totalSegment?.toLocaleString(
-                                              'en-US',
-                                              {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                              }
-                                            )}
+                                          <td className="text-end">
+                                            {formatNum(details.totalSegment)}
                                           </td>
                                         </tr>
                                         {details?.detailsListByRoute?.map(
@@ -524,25 +518,20 @@ const SupplierWiseSalesReport = () => {
                                 Total Result:
                               </td>
                               <td></td>
-                              <td>
-                                {totalSalesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                              <td className="text-end">
+                                {formatNum(totalSalesAmount)}
                               </td>
-                              <td>{Math.round(totalSalesContribution)}%</td>
-                              <td>
-                                {totalNumberOfTicket?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                              <td className="text-end">
+                                {Math.round(totalSalesContribution)}%
                               </td>
-                              <td>{Math.round(totalSumOfTicketCount)}%</td>
-                              <td>
-                                {grandTotalSegment?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                              <td className="text-end">
+                                {formatNum(totalNumberOfTicket)}
+                              </td>
+                              <td className="text-end">
+                                {Math.round(totalSumOfTicketCount)}%
+                              </td>
+                              <td className="text-end">
+                                {formatNum(grandTotalSegment)}
                               </td>
                             </tr>
                           )}
@@ -573,26 +562,11 @@ function ReportDetailsByRoute({
       <td></td>
       <td></td>
       <td>{data?.route}</td>
-      <td>
-        {data?.salesAmount?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
-      </td>
-      <td>{data?.salesContribution}%</td>
-      <td>
-        {data?.numberOfTicket?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
-      </td>
-      <td>{data?.sumOfTicketCount}%</td>
-      <td>
-        {data?.totalSegment?.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
-      </td>
+      <td className="text-end">{formatNum(data?.salesAmount)}</td>
+      <td className="text-end">{data?.salesContribution}%</td>
+      <td className="text-end">{formatNum(data?.numberOfTicket)}</td>
+      <td className="text-end">{data?.sumOfTicketCount}%</td>
+      <td className="text-end">{formatNum(data?.totalSegment)}</td>
     </tr>
   );
 }
@@ -605,3 +579,4 @@ ReportDetailsByRoute.propTypes = {
 };
 
 export default SupplierWiseSalesReport;
+
