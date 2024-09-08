@@ -93,7 +93,7 @@ export default function RequisitionCreateOrUpdate({
 
     if (
       requisitionData?.requisitionNotifiers?.some(
-        (ap) => ap?.approverUserId === user?.id
+        (ap) => ap?.notifierId === user?.id
       )
     ) {
       return user;
@@ -208,8 +208,8 @@ export default function RequisitionCreateOrUpdate({
   // submit form
   async function onSubmit(data) {
     const _notifyTo = data?.notifyTo?.map((n) => ({
-      approverUserId: n.id,
-      notifyEmail: n.email
+      notifierId: n.id,
+      notifierEmail: n.email
     }));
 
     // const notifyTo = data?.notifyTo
@@ -226,7 +226,7 @@ export default function RequisitionCreateOrUpdate({
 
     const requisitionType = parseInt(data?.requisitionType);
 
-    const priority = parseInt(data?.priority);
+    const priority = parseInt(data?.priority) || 0;
 
     const totalAmount = getTotalAmount();
 

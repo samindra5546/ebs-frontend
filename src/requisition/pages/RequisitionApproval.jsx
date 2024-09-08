@@ -118,7 +118,7 @@ function RequisitionApproval() {
       options: requisitionPriorityData?.data,
       dataLabel: 'name',
       dataValue: 'id',
-      required: true,
+      // required: true,
       disabled: true
     },
     // RequiredDate

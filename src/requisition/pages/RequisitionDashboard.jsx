@@ -430,7 +430,7 @@ function RequisitionDashboard() {
             // }
             if (
               item?.requisitionNotifiers?.some(
-                (ap) => ap?.approverUserId === user?.id
+                (ap) => ap?.notifierId === user?.id
               )
             ) {
               return user;
@@ -476,7 +476,7 @@ function RequisitionDashboard() {
             // }
             if (
               item?.requisitionNotifiers?.some(
-                (ap) => ap?.approverUserId === user?.id
+                (ap) => ap?.notifierId === user?.id
               )
             ) {
               return user;

@@ -131,7 +131,7 @@ function RequisitionCreation() {
       options: requisitionPriorityData?.data,
       dataLabel: 'name',
       dataValue: 'id',
-      required: true
+      // required: true
     },
     // RequiredDate
     {
