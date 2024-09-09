@@ -155,7 +155,8 @@ function RequisitionDashboard() {
       isSearching || searchStatus?.statusCode ? searchPage : pageNo
     }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues,
-    isEnable: hasViewPermission
+    isEnable: hasViewPermission,
+    noCache: true
   });
 
   // -- status count
