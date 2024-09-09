@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
@@ -81,6 +82,19 @@ const SupplierUpdateModal = ({
       </Modal.Body>
     </Modal>
   );
+};
+
+SupplierUpdateModal.propTypes = {
+  show: PropTypes.bool,
+  handleClose: PropTypes.func,
+  handleFormReset: PropTypes.func,
+  updateLoading: PropTypes.bool,
+  refetch: PropTypes.func,
+  handleSubmit: PropTypes.func,
+  onSubmit: PropTypes.func,
+  control: PropTypes.object,
+  filterFromInputs: PropTypes.array,
+  dataLoading: PropTypes.bool
 };
 
 export default SupplierUpdateModal;

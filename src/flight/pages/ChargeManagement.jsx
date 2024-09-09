@@ -19,6 +19,9 @@ const ChargeManagement = () => {
     '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
+  const decimalNumberRegExp = /^\d+(?:\.\d{1,2})?$/;
+  const decimalNumberRequiredRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
+
   let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
 
   // schema
@@ -41,10 +44,10 @@ const ChargeManagement = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.platformFeesType === 'P') {
-              return (
+              return !!(
                 parseFloat(value) > 0 &&
                 parseFloat(value) <= 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
+                decimalNumberRegExp?.exec(value)
               );
             }
             return true;
@@ -56,7 +59,7 @@ const ChargeManagement = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.platformFeesType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!(decimalNumberRequiredRegExp?.exec(value));
             }
             return true;
           }
@@ -70,7 +73,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!(decimalNumberRequiredRegExp?.exec(value));
             }
             return true;
           }
@@ -85,7 +88,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!(decimalNumberRequiredRegExp?.exec(value));
             }
             return true;
           }
@@ -100,7 +103,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!(decimalNumberRequiredRegExp?.exec(value));
             }
             return true;
           }
@@ -115,7 +118,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!(decimalNumberRequiredRegExp?.exec(value));
             }
             return true;
           }
@@ -138,10 +141,10 @@ const ChargeManagement = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.aitFeesType === 'P') {
-              return (
+              return !!(
                 parseFloat(value) > 0 &&
                 parseFloat(value) <= 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
+                decimalNumberRegExp?.exec(value)
               );
             }
             return true;
@@ -153,7 +156,7 @@ const ChargeManagement = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.aitFeesType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!(decimalNumberRequiredRegExp?.exec(value));
             }
             return true;
           }

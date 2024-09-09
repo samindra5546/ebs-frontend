@@ -85,3 +85,19 @@ export const commaTime = (value) => {
     ?.map((d) => d.split(' ')[1]?.replace(':00', ''))
     ?.join(', ');
 };
+
+export function showSubmitButtonText({
+  createLoading = false,
+  updateLoading = false,
+  id
+}) {
+  if (createLoading || updateLoading) {
+    return 'Loading';
+  }
+
+  return id ? 'Update' : 'Add';
+}
+
+// common regular expressions
+export const twoDigitAfterDecimalPointRegExp = /^\d+(?:\.\d{1,2})?$/;
+export const min1Max16TwoDigitAfterDecimalPointRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
