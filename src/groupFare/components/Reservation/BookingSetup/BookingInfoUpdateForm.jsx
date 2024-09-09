@@ -132,11 +132,10 @@ const BookingInfoUpdateForm = ({
             Number(parent?.totalSupplierCost || 0);
 
           if (Number(value || 0) > profit) {
-            createError({
+            return createError({
               path: 'totalDiscount',
               message: `Discount must be less than or equal to ${profit?.toString()}`
             });
-            return false;
           } else {
             return true;
           }
