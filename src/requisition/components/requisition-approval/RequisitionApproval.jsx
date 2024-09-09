@@ -86,7 +86,7 @@ export default function RequisitionApprovalCreate({
 
     if (
       requisitionData?.requisitionNotifiers?.some(
-        (ap) => ap?.approverUserId === user?.id
+        (ap) => ap?.notifierId === user?.id
       )
     ) {
       return user;
