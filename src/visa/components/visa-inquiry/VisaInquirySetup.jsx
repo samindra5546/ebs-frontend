@@ -223,6 +223,7 @@ export const VisaInquirySetup = () => {
   );
 
   const setFormValues = (data) => {
+    clearErrors();
     setValue('customerName', data.customerName);
     setValue('customerEmail', data.customerEmail);
     setValue('customerMobile', data.customerMobile);
@@ -526,10 +527,8 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-1 row">
-                      <div
-                        className="col-lg-4 col-form-label"
-                        htmlFor="customerName">
-                        <FormLabel xl title="Customer Name" />
+                      <div className="col-lg-4 col-form-label">
+                        <FormLabel id="customerName" xl title="Customer Name" />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -544,10 +543,12 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-1 row">
-                      <div
-                        className="col-lg-4 col-form-label"
-                        htmlFor="customerMobile">
-                        <FormLabel xl title="Mobile Number" />
+                      <div className="col-lg-4 col-form-label">
+                        <FormLabel
+                          id="customerMobile"
+                          xl
+                          title="Mobile Number"
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -562,10 +563,13 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-1 row">
-                      <div
-                        className="col-lg-4 col-form-label"
-                        htmlFor="customerEmail">
-                        <FormLabel required xl title="Email Address" />
+                      <div className="col-lg-4 col-form-label">
+                        <FormLabel
+                          id="customerEmail"
+                          required
+                          xl
+                          title="Email Address"
+                        />
                       </div>
 
                       <div className="col-lg-8">
@@ -581,10 +585,13 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-1 row">
-                      <div
-                        className="col-lg-4 col-form-label"
-                        htmlFor="visaCountry">
-                        <FormLabel required xl title="Destination Country" />
+                      <div className="col-lg-4 col-form-label">
+                        <FormLabel
+                          id="visaCountry"
+                          required
+                          xl
+                          title="Destination Country"
+                        />
                       </div>
 
                       <div className="col-lg-8">
@@ -607,10 +614,13 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-1 row">
-                      <div
-                        className="col-lg-4 col-form-label"
-                        htmlFor="visaService">
-                        <FormLabel required xl title="Visa Service" />
+                      <div className="col-lg-4 col-form-label">
+                        <FormLabel
+                          id="visaService"
+                          required
+                          xl
+                          title="Visa Service"
+                        />
                       </div>
 
                       <div className="col-lg-8">
@@ -633,8 +643,13 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-3 row">
-                      <div className="col-lg-4" htmlFor="visaType">
-                        <FormLabel required xl title="  Visa Type" />
+                      <div className="col-lg-4">
+                        <FormLabel
+                          id="visaType"
+                          required
+                          xl
+                          title="  Visa Type"
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -649,8 +664,13 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-3 row">
-                      <div className="col-lg-4" htmlFor="journeyDate">
-                        <FormLabel required xl title="Preferred Journey Date" />
+                      <div className="col-lg-4">
+                        <FormLabel
+                          id="journeyDate"
+                          required
+                          xl
+                          title="Preferred Journey Date"
+                        />
                       </div>
                       <div className="col-lg-8">
                         <div className="position-relative">
@@ -667,8 +687,13 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-3 row">
-                      <div className="col-lg-4" htmlFor="noOfTravellers">
-                        <FormLabel required xl title="Number of Travelers" />
+                      <div className="col-lg-4">
+                        <FormLabel
+                          id="noOfTravellers"
+                          required
+                          xl
+                          title="Number of Travelers"
+                        />
                       </div>
                       <div className="col-lg-8">
                         <CustomInput
@@ -685,7 +710,7 @@ export const VisaInquirySetup = () => {
 
                     <div className=" mb-3 row">
                       <div className="col-lg-4">
-                        <FormLabel xl title="Remarks" />
+                        <FormLabel id="inquiryMessage" xl title="Remarks" />
                       </div>
 
                       <div className="col-lg-8">
