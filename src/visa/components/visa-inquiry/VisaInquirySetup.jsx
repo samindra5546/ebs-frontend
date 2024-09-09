@@ -509,10 +509,8 @@ export const VisaInquirySetup = () => {
                     </div>
 
                     <div className="form-group mb-1 row">
-                      <div
-                        className="col-lg-4 col-form-label"
-                        htmlFor="requestDate">
-                        <FormLabel xl title="Request Date" />
+                      <div className="col-lg-4 col-form-label">
+                        <FormLabel id="requestDate" xl title="Request Date" />
                       </div>
                       <div className="col-lg-8">
                         <CustomDatePicker
