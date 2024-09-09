@@ -13,6 +13,17 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 
+const packageStatus = [
+  {
+    label: 'Active',
+    value: true
+  },
+  {
+    label: 'Inactive',
+    value: false
+  }
+];
+
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
   const [search, setSearch] = useState(false);
@@ -25,7 +36,8 @@ const ListPackage = () => {
     packageMode: '',
     tourMode: '',
     categoryId: '',
-    salesChannel: ''
+    salesChannel: '',
+    activeStatus: ''
   };
   const { control, handleSubmit, reset, getValues, resetField } = useHookForm({
     defaultValues,
@@ -37,7 +49,8 @@ const ListPackage = () => {
       packageMode: yup.string().notRequired(),
       tourMode: yup.string().notRequired(),
       categoryId: yup.string().notRequired(),
-      salesChannel: yup.string().notRequired()
+      salesChannel: yup.string().notRequired(),
+      activeStatus: yup.string().notRequired()
     })
   });
 
@@ -263,6 +276,16 @@ function FilterInputs({ control, reset, onSubmit }) {
             options={salesChannelDropdown}
             label="Sales Channel"
             inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="activeStatus"
+            options={packageStatus}
+            label="Status"
+            inlineLabel={false}
+            isClearable
           />
         </div>
         <div className="form-group mb-3 row gap-2">
