@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
@@ -81,6 +82,13 @@ const SupplierUpdateModal = ({
       </Modal.Body>
     </Modal>
   );
+};
+
+SupplierUpdateModal.propTypes = {
+  data: PropTypes.object,
+  clickedRowIndex: PropTypes.number,
+  index: PropTypes.number,
+  handleClick: PropTypes.func
 };
 
 export default SupplierUpdateModal;
