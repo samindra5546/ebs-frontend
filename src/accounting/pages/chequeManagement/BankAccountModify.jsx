@@ -8,7 +8,8 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
 import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAccountAddSchema';
 
 //CRUD HOOKS
@@ -154,7 +155,7 @@ const BankAccountModify = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <ReactSelectInputController
+                          <AccReactSelectInputController
                             control={control}
                             name={'bankId'}
                             options={
@@ -248,7 +249,7 @@ const BankAccountModify = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <ReactSelectInputController
+                          <AccReactSelectInputController
                             control={control}
                             name={'bankBranchId'}
                             options={

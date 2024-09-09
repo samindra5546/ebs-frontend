@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
@@ -18,27 +18,27 @@ const sizeOfFile = (bytes) => {
   );
 };
 
-function ItemContainer({ children, onDrop, onChange, value, item }) {
-  return (
-    <div className={`position-relative h-100 ${styles['item-container']}`}>
-      {children}
+// function ItemContainer({ children, onDrop, onChange, value, item }) {
+//   return (
+//     <div className={`position-relative h-100 ${styles['item-container']}`}>
+//       {children}
 
-      <button
-        type="button"
-        className={`bg-white ${styles['remove-item-btn']}`}
-        onClick={() => {
-          const _files = value?.filter((file) => file?.path !== item?.path);
-          onDrop(_files, onChange);
-        }}>
-        <i
-          type={'button'}
-          className={`material-icons ${styles['material-icons--ad']}`}>
-          close
-        </i>
-      </button>
-    </div>
-  );
-}
+//       <button
+//         type="button"
+//         className={`bg-white ${styles['remove-item-btn']}`}
+//         onClick={() => {
+//           const _files = value?.filter((file) => file?.path !== item?.path);
+//           onDrop(_files, onChange);
+//         }}>
+//         <i
+//           type={'button'}
+//           className={`material-icons ${styles['material-icons--ad']}`}>
+//           close
+//         </i>
+//       </button>
+//     </div>
+//   );
+// }
 
 const CustomAttachment = ({
   control,
@@ -49,12 +49,27 @@ const CustomAttachment = ({
   multiple,
   disableClearAddBtn = false
 }) => {
+  const [duplicateError, setDuplicateError] = useState('');
+
   let prevFiles;
 
-  function onDrop(files, onChange) {
+  function onDrop(files, onChange, value) {
     if (files?.length === 0) {
       onChange(null);
+      setDuplicateError('');
       return;
+    }
+
+    // Check for duplicates
+    const duplicateFiles = files.filter((file) =>
+      value?.some((existingFile) => existingFile.name === file.name)
+    );
+
+    if (duplicateFiles.length > 0) {
+      setDuplicateError('You have already selected: ' + duplicateFiles[0].name);
+      return;
+    } else {
+      setDuplicateError(''); // Clear the error if no duplicates
     }
 
     if (prevFiles) {
@@ -88,7 +103,7 @@ const CustomAttachment = ({
         <Fragment>
           <Dropzone
             disabled={disableClearAddBtn}
-            onDrop={(files) => onDrop(files, onChange)}
+            onDrop={(files) => onDrop(files, onChange, value)}
             noClick
             accept={{
               'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
@@ -209,6 +224,11 @@ const CustomAttachment = ({
             )}
           </Dropzone>
 
+          {/* Duplicate file error message */}
+          {duplicateError && (
+            <p className="text-danger mt-2">{duplicateError}</p>
+          )}
+
           <div className="mt-3">
             {!!value &&
               typeof value !== 'string' &&
@@ -240,6 +260,7 @@ const CustomAttachment = ({
                 </div>
               ))}
           </div>
+
           {!!errors && (
             <p className="text-danger m-0">{errors[registerName]?.message}</p>
           )}
