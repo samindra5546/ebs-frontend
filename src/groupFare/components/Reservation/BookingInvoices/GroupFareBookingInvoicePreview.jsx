@@ -110,6 +110,11 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
             <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
           </div>
           <table className="mt-3">
+            <thead>
+              <tr>
+                <th></th>
+              </tr>
+            </thead>
             <tbody>
               <tr>
                 <td className="font-w600">Booking ID</td>
@@ -158,7 +163,3 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
 };
 
 export default forwardRef(GroupFareBookingInvoicePreview);
-
-
-
-
