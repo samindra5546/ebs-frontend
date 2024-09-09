@@ -52,7 +52,7 @@ function RequisitionApproval() {
     apiEndpoint: API.GET_NOTIFY_TO_USERS
   });
 
-  const { data: requisitionData } = useGET({
+  const { data: requisitionData, isLoading: requisitionLoading } = useGET({
     apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`
     // isEnable: requisitionId ? true : false
   });
@@ -206,6 +206,7 @@ function RequisitionApproval() {
               approversList={approverUsers}
               notifyToList={notifyUsers}
               setRequisitionId={setRequisitionId}
+              isDataLoading = {requisitionLoading}
             />
           </div>
         </div>
