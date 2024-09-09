@@ -190,7 +190,7 @@ const BookingInfoUpdateForm = ({
         .test({
           name: 'is-duplicate-cabin-class',
           message: 'No duplicate cabin class is allowed',
-          test: (schema, value = []) => {
+          test: (value, schema) => {
             const seen = new Set();
             for (let i = 0; i < value.length; i++) {
               const cabinClassId = value[i].cabinClassId || 0;
