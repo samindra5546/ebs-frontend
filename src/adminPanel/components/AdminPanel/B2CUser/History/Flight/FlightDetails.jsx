@@ -6,7 +6,6 @@ const FlightDetails = ({ flights = [] }) => {
       <table className="table table-borderless table-information">
         <tbody className="">
           <tr className="title">
-            {/* {!!currentTicket && <th></th>} */}
             <th>Departure</th>
             <th>Arrival</th>
             <th>Flight Number</th>
@@ -15,12 +14,7 @@ const FlightDetails = ({ flights = [] }) => {
           </tr>
           {flights?.map((flight, idx) => {
             return (
-              <tr className="data" key={idx}>
-                {/* {!!currentTicket && (
-                    <td>
-                      <input type="checkbox" name="" id="" />
-                    </td>
-                  )} */}
+              <tr className="data" key={idx + 1}>
                 <td>
                   {flight?.originAirportCode} ({flight?.originCity},
                   {flight?.originCountry}) <br /> {flight?.originAirportName}{' '}

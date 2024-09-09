@@ -7,14 +7,6 @@ import VisaBookingDetailsInvoice from '../../../../../../visa/components/booking
 import { useVisaQuery } from '../../../../../../visa/visa-api/visaQueryClient';
 
 export const B2CUserHistoryVisa = ({ show, handleClose, bookingId }) => {
-  // const { data: previewData, isLoading: previewLoading } = useVisaQuery(
-  //   ['previewData'],
-  //   `/visaBooking/preview/${bookingId}`,
-  //   {
-  //     enabled: !!bookingId
-  //   },
-  //   {}
-  // );
 
   const invoiceRef = useRef();
 
