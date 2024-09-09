@@ -60,7 +60,7 @@ const PaymentTransactionTable = ({
             </button>
           </div>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -78,7 +78,7 @@ const PaymentTransactionTable = ({
             </button>
           </div>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },

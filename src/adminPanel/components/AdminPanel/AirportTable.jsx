@@ -4,41 +4,8 @@ import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 
-const AirportTable = ({
-  data,
-  dataLoading,
-  updateHandler,
-  // refetch,
-  // reset,
-  id
-}) => {
+const AirportTable = ({ data, dataLoading, updateHandler, id }) => {
   const { page, size } = useUrlPagination();
-  // const [airportId, setAirportId] = useState('');
-
-  // // Delete mutation
-  // const { mutate: deleteMutate, isLoading: deleteLoading } =
-  //   useAdminPanelDelete({
-  //     endpoint: '/api/Airport/Delete',
-  //     onSuccess: () => {
-  //       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-
-  //       setAirportId('');
-  //       refetch();
-  //       reset();
-  //     }
-  //   });
-
-  // const airportDeleteHandler = (id) => {
-  //   // setOpen(true);
-  //   if (id) {
-  //     deleteConfirmation().then((result) => {
-  //       if (result.isConfirmed) {
-  //         setAirportId(id);
-  //         deleteMutate(id);
-  //       }
-  //     });
-  //   }
-  // };
 
   const columns = [
     {
@@ -90,20 +57,8 @@ const AirportTable = ({
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            {/* {deleteLoading && airportId === row?.id ? (
-            <Loader />
-            ) : (
-              <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                airportDeleteHandler(row?.id);
-                setAirportId(row?.id);
-                }}>
-                <i className="fa fa-trash"></i>
-                </button>
-                )} */}
-          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.Delete}></PermissionWrapper>
         </div>
       )
     }

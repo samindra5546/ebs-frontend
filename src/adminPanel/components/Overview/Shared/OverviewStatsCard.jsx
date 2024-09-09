@@ -39,7 +39,7 @@ const OverviewStatsCard = ({
             {new Array(3).fill(null).map((_, index) => {
               return (
                 <Card.Text
-                  key={`placeholder-${index}`}
+                  key={`placeholder-${index + 1}`}
                   className="d-flex justify-content-between align-items-stretch mt-2">
                   <span className="text-capitalize placeholder"></span>
                   <span className="h5 m-0 placeholder"></span>
@@ -54,7 +54,7 @@ const OverviewStatsCard = ({
 
               return (
                 <Card.Text
-                  key={index}
+                  key={index + 1}
                   className="d-flex justify-content-between align-items-stretch mt-1">
                   <span className="text-capitalize">
                     {convertToTitleCase(key)}

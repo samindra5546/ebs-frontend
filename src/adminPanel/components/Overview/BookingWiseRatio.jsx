@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { GoDotFill } from 'react-icons/go';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import NoDataImage from '../../../../src/images/background/empty.svg';
+import CustomLoader from '../../../flight/components/SharedLayouts/CustomLoader';
 import { formatNum } from '../../../utilities/helperUtils';
+import CustomTooltip from './CustomTooltip';
 
 const color = [{ code: '#71bfc2' }, { code: '#d182db' }];
 
@@ -10,7 +12,7 @@ const cx = 160;
 const cy = 150;
 const iR = 80;
 const oR = 130;
-const BookingWiseRatio = ({ data }) => {
+const BookingWiseRatio = ({ data, isLoading }) => {
   const [result, setResult] = useState([]);
 
   useEffect(() => {
@@ -36,27 +38,7 @@ const BookingWiseRatio = ({ data }) => {
     return null;
   }
 
-  const CustomTooltip = ({
-    active,
-    payload,
-    domesticToalTickets,
-    internationTotalTickets
-  }) => {
-    if (active && data && typeof data === 'object') {
-      const { name } = payload[0].payload;
-      const netAmount =
-        name === 'Domestic' ? domesticToalTickets : internationTotalTickets;
-      const type = name === 'Domestic' ? 'Domestic' : 'International';
-
-      return (
-        <div className="custom-tooltip">
-          <p>{`${type}: ${formatNum(netAmount)}`}</p>
-        </div>
-      );
-    }
-
-    return null;
-  };
+  if (isLoading) return <CustomLoader />;
 
   return (
     <div>
@@ -95,8 +77,8 @@ const BookingWiseRatio = ({ data }) => {
               <Tooltip
                 content={
                   <CustomTooltip
-                    domesticToalTickets={data?.domesticToalTickets}
-                    internationTotalTickets={data?.internationTotalTickets}
+                    domestic={data?.domesticToalTickets}
+                    international={data?.internationTotalTickets}
                   />
                 }
               />

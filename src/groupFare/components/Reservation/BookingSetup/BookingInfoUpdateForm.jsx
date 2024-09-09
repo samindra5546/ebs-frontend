@@ -114,10 +114,8 @@ const BookingInfoUpdateForm = ({
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
+          function (value, context) {
+            const totalSupplierCost = context.parent.totalSupplierCost;
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
         ),
@@ -134,10 +132,11 @@ const BookingInfoUpdateForm = ({
             Number(parent?.totalSupplierCost || 0);
 
           if (Number(value || 0) > profit) {
-            return createError({
+            createError({
               path: 'totalDiscount',
               message: `Discount must be less than or equal to ${profit?.toString()}`
             });
+            return false;
           } else {
             return true;
           }
@@ -191,7 +190,7 @@ const BookingInfoUpdateForm = ({
         .test({
           name: 'is-duplicate-cabin-class',
           message: 'No duplicate cabin class is allowed',
-          test: (value = [], schema) => {
+          test: (schema, value = []) => {
             const seen = new Set();
             for (let i = 0; i < value.length; i++) {
               const cabinClassId = value[i].cabinClassId || 0;

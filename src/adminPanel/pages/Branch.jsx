@@ -384,11 +384,10 @@ const Branch = () => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to facebook
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to facebook<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -402,11 +401,10 @@ const Branch = () => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to instagram
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to instagram<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -420,11 +418,10 @@ const Branch = () => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to youTube
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to youTube<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -435,7 +432,7 @@ const Branch = () => {
         return value ? (
           <p className="m-0">{value.slice(0, 10) + '...'}</p>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },

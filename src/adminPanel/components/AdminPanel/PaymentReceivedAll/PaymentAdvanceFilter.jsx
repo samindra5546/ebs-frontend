@@ -81,7 +81,7 @@ const PaymentAdvanceFilter = ({
 
   useEffect(() => {
     if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.map(([key, value]) => {
+      Object.entries(defaultValues)?.forEach(([key, value]) => {
         setValue(key, value);
       });
     }

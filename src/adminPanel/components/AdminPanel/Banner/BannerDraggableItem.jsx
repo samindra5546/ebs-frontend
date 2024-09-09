@@ -67,8 +67,7 @@ const BannerDraggableItem = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to link <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>N/A</span>
@@ -81,8 +80,7 @@ const BannerDraggableItem = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to link <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>N/A</span>
