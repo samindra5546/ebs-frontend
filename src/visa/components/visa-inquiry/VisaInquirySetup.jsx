@@ -337,9 +337,12 @@ export const VisaInquirySetup = () => {
       setSelectedVisaService([]);
       setValue('visaType', dashedPlaceholder);
     } else {
+      setValue('visaServiceId', null);
+      setValue('visaCountry', null);
       setSelectedCountry(null);
       setValue('visaType', dashedPlaceholder);
       setSelectedVisaService([]);
+      setVisaServices([]);
       setError('visaCountry', {
         type: 'required',
         message: 'Visa country is required'
