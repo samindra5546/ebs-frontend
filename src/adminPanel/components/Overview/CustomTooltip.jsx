@@ -9,7 +9,7 @@ const CustomTooltip = ({ active, payload, domestic, international }) => {
 
     return (
       <div className="custom-tooltip">
-        <p>{`${type}: ${formatNum(netAmount)}`}</p>
+        <p>{`${type}: ${formatNum(netAmount).split('.')[0]}`}</p>
       </div>
     );
   }

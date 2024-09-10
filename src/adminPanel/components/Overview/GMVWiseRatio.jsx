@@ -8,10 +8,10 @@ import CustomTooltip from './CustomTooltip';
 
 const color = [{ code: '#71bfc2' }, { code: '#d182db' }];
 
-const cx = 160;
+const cx = 105;
 const cy = 150;
-const iR = 80;
-const oR = 130;
+const iR = 70;
+const oR = 110;
 
 const GMVWiseRatio = ({ data, isLoading }) => {
   const [result, setResult] = useState([]);
@@ -41,7 +41,7 @@ const GMVWiseRatio = ({ data, isLoading }) => {
     <div>
       <h2 className="fs-4 mt-2">GMV Wise Ratio Cell Till Date</h2>
       {data?.total ? (
-        <div className="d-flex align-items-center">
+        <div className="d-flex align-items-center justify-content-between">
           <div>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
@@ -53,7 +53,7 @@ const GMVWiseRatio = ({ data, isLoading }) => {
             </span>
           </div>
           <div>
-            <PieChart width={300} height={320}>
+            <PieChart width={225} height={320}>
               <Pie
                 dataKey="value"
                 startAngle={360}
@@ -86,7 +86,7 @@ const GMVWiseRatio = ({ data, isLoading }) => {
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={15}>
-                {formatNum(data?.total)}
+                {formatNum(data?.total).split('.')[0]}
               </text>
             </PieChart>
           </div>
