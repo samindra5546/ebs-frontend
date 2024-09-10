@@ -132,11 +132,10 @@ const BookingInfoUpdateForm = ({
             Number(parent?.totalSupplierCost || 0);
 
           if (Number(value || 0) > profit) {
-            createError({
+            return createError({
               path: 'totalDiscount',
               message: `Discount must be less than or equal to ${profit?.toString()}`
             });
-            return false;
           } else {
             return true;
           }
@@ -190,7 +189,7 @@ const BookingInfoUpdateForm = ({
         .test({
           name: 'is-duplicate-cabin-class',
           message: 'No duplicate cabin class is allowed',
-          test: (schema, value = []) => {
+          test: (value, schema) => {
             const seen = new Set();
             for (let i = 0; i < value.length; i++) {
               const cabinClassId = value[i].cabinClassId || 0;
