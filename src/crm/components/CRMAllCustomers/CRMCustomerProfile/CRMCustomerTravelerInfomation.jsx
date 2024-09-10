@@ -49,9 +49,9 @@ const CRMCustomerTravelerInfomation = ({ data = [] }) => {
         </thead>
         {data.length > 0 ? (
           <tbody>
-            {data.map((item = {}, index) => {
+            {data.map((item, index) => {
               return (
-                <tr key={index}>
+                <tr key={index + 1}>
                   <td>{item?.firstName ?? 'N/A'}</td>
                   <td>{item?.lastName ?? 'N/A'}</td>
                   <td>{dateFormatter(item?.dateOfBirth)}</td>
@@ -72,8 +72,7 @@ const CRMCustomerTravelerInfomation = ({ data = [] }) => {
                         target="_blank"
                         className="d-flex gap-2 align-items-center"
                         rel="noreferrer">
-                        View Image
-                        <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                        View Image<i className="fa-solid fa-arrow-up-right-from-square"></i>
                       </a>
                     ) : (
                       'N/A'
