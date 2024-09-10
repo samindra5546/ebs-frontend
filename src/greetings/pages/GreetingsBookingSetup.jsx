@@ -38,6 +38,60 @@ const GreetingsBookingSetup = () => {
     }
   );
 
+  const renderElement = () => {
+    if (!bookingIdQuery && !bookingCodeQuery) {
+      return (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      );
+    }
+
+    if (bookingInfoLoading) {
+      return (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      );
+    }
+
+    if (!bookingInfo?.requestCode) {
+      return (
+        <div className="card alert alert-danger" role="alert">
+          <p className="m-0">
+            Booking with provided <strong>Request ID</strong> is not found
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <Tabs
+        defaultActiveKey={0}
+        id="uncontrolled-tab-example"
+        className="custom-tab border-0 ps-2">
+        <Tab title={'Booking'} eventKey={0}>
+          <BookingInfoUpdateForm
+            bookingInfo={bookingInfo}
+            bookingInfoRefetch={bookingInfoRefetch}
+          />
+        </Tab>
+
+        <Tab
+          title={'Payment Registry & History'}
+          eventKey={1}
+          disabled={!bookingInfo?.bookingStatus}>
+          <BookingPaymentRegistry
+            bookingInfo={bookingInfo}
+            bookingInfoRefetch={bookingInfoRefetch}
+          />
+        </Tab>
+      </Tabs>
+    );
+  };
+
   return (
     <div>
       <PageTitle
@@ -52,50 +106,7 @@ const GreetingsBookingSetup = () => {
           bookingDate={bookingInfo?.requestDate}
           handleBookingCodeChange={handleBookingCodeChange}
         />
-
-        {!bookingIdQuery && !bookingCodeQuery ? (
-          <div className="card alert alert-warning" role="alert">
-            <p className="m-0">
-              Provide <strong>Request ID</strong> to get booking info
-            </p>
-          </div>
-        ) : bookingInfoLoading ? (
-          <div className="card alert alert-warning" role="alert">
-            <CustomLoading fullscreen={false} />
-          </div>
-        ) : (
-          <div>
-            {!bookingInfo?.requestCode ? (
-              <div className="card alert alert-danger" role="alert">
-                <p className="m-0">
-                  Booking with provided <strong>Request ID</strong> is not found
-                </p>
-              </div>
-            ) : (
-              <Tabs
-                defaultActiveKey={0}
-                id="uncontrolled-tab-example"
-                className="custom-tab border-0 ps-2">
-                <Tab title={'Booking'} eventKey={0}>
-                  <BookingInfoUpdateForm
-                    bookingInfo={bookingInfo}
-                    bookingInfoRefetch={bookingInfoRefetch}
-                  />
-                </Tab>
-
-                <Tab
-                  title={'Payment Registry & History'}
-                  eventKey={1}
-                  disabled={!bookingInfo?.bookingStatus}>
-                  <BookingPaymentRegistry
-                    bookingInfo={bookingInfo}
-                    bookingInfoRefetch={bookingInfoRefetch}
-                  />
-                </Tab>
-              </Tabs>
-            )}
-          </div>
-        )}
+        {renderElement()}
       </PermissionWrapper>
     </div>
   );
