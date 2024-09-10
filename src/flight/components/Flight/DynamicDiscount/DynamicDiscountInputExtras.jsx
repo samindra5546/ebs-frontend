@@ -8,8 +8,7 @@ const DynamicDiscountInputExtras = ({ control }) => {
         {/* Discount type input */}
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-discountRate">
-            Discount Rate (%)
-            <span className="text-danger">&nbsp;*</span>
+            Discount Rate (%)<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
@@ -46,8 +45,7 @@ const DynamicDiscountInputExtras = ({ control }) => {
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-maximumDiscountAmount">
-            Max Discount Amount
-            <span className="text-danger">&nbsp;*</span>
+            Max Discount Amount<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller

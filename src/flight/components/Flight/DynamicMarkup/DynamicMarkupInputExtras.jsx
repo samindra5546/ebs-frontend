@@ -12,8 +12,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
         {/* Discount type input */}
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-markupType">
-            Markup Type
-            <span className="text-danger">&nbsp;*</span>
+            Markup Type<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
@@ -52,8 +51,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
         {/* Discount amount input */}
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-markupValue">
-            Markup Value
-            <span className="text-danger">&nbsp;*</span>
+            Markup Value<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
