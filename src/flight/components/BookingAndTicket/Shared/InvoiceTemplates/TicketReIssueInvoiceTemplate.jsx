@@ -20,6 +20,12 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
               <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
             </div>
             <table className="mt-3">
+              <thead className='d-none'>
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+
               <tbody>
                 <tr>
                   <td className="font-w600">Booking ID</td>
@@ -109,14 +115,6 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         {!!ticketData?.itineraries?.length && (
           <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
-
-        {/* Document Details */}
-        {/* {ticketData?.documentDetail && (
-          <div className="break-avoid">
-            <SectionHeader headerText="Document Details" />
-            <DocumentDetails flightList={ticketData?.documentDetail} />
-          </div>
-        )} */}
 
         {/* Order Details */}
         <div className="break-avoid">

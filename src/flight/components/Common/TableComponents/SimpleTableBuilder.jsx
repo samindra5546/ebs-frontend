@@ -75,9 +75,8 @@ const SimpleTableBuilder = ({
         </tr>
       </thead>
 
-      {tableLoading ? (
-        <TableLoaderSkeleton rowCount={tableLoadingRows} />
-      ) : isValidColumns && isValidData ? (
+      {tableLoading && <TableLoaderSkeleton rowCount={tableLoadingRows} />}
+      {isValidColumns && isValidData ? (
         <MemorizedTableBody columns={columns} data={data} />
       ) : (
         <TableEmptyMessage />
@@ -119,7 +118,7 @@ const TableBody = ({ data, columns }) => {
     <tbody>
       {data.map((item, idx) => (
         <tr
-          key={`table-body-row-${idx}`}
+          key={`table-body-row-${idx + 1}`}
           className={clickedRowIndex === idx ? 'selected-row' : ''}>
           {columns.map(
             ({ field = '', bodyClasses = '', renderCell } = {}, colIndex) => (

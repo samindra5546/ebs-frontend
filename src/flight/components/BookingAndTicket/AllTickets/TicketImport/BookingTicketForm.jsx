@@ -46,15 +46,19 @@ const BookingTicketForm = ({
           type="submit"
           className="btn btn-primary"
           disabled={formSubmissionLoading}>
-          {formSubmissionLoading
-            ? 'Saving..'
-            : isReissue
-              ? 'Mark Re-Issued'
-              : 'Mark Issued'}
+          {showSubmitBtnTxt(formSubmissionLoading, isReissue)}
         </button>
       </div>
     </>
   );
 };
+
+function showSubmitBtnTxt(formSubmissionLoading, isReissue) {
+  if (formSubmissionLoading) {
+    return 'Saving..';
+  }
+
+  return isReissue ? 'Mark Re-Issued' : 'Mark Issued';
+}
 
 export default BookingTicketForm;
