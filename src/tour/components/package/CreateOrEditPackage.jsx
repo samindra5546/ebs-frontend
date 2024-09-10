@@ -185,8 +185,12 @@ const CreateOrEditPackage = () => {
           ? _data?.tourPackageItinerary?.map((item) => {
               return {
                 ...item,
-                startTime: moment(item?.startTime, 'h:mm A').format('HH:mm'),
-                endTime: moment(item?.endTime, 'h:mm A').format('HH:mm'),
+                startTime: item?.startTime
+                  ? moment(item?.startTime, 'h:mm A').format('HH:mm')
+                  : '',
+                endTime: item?.endTime
+                  ? moment(item?.endTime, 'h:mm A').format('HH:mm')
+                  : '',
                 itineraryElementId: item?.itineraryElement?.id,
                 itineraryContents: item?.itineraryContents?.map((item) => ({
                   ...item,
