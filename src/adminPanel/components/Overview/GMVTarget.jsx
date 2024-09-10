@@ -8,10 +8,10 @@ const data = [
   { name: 'C', value: 30, color: '#7a7af1' },
   { name: 'D', value: 40, color: '#e2b989' }
 ];
-const cx = 200;
+const cx = 180;
 const cy = 150;
 const iR = 70;
-const oR = 130;
+const oR = 110;
 const needleValue = 40;
 
 const needle = (value, data, cx, cy, iR, oR, color) => {
@@ -21,7 +21,7 @@ const needle = (value, data, cx, cy, iR, oR, color) => {
   });
 
   const ang = 300 * (1 - value / total);
-  const lengthFactor = 0.65; // needl's height/length
+  const lengthFactor = 0.71; // needl's height/length
   const length = ((oR - iR) / 2 + iR) * lengthFactor;
   const sin = Math.sin(-RADIAN * ang);
   const cos = Math.cos(-RADIAN * ang);
