@@ -282,8 +282,12 @@ const StepFour = ({
       });
       return {
         ...item,
-        startTime: moment(item?.startTime, 'HH:mm').format('h:mm A'),
-        endTime: moment(item?.endTime, 'HH:mm').format('h:mm A'),
+        startTime: item?.startTime
+          ? moment(item?.startTime, 'HH:mm').format('h:mm A')
+          : '',
+        endTime: item?.endTime
+          ? moment(item?.endTime, 'HH:mm').format('h:mm A')
+          : '',
         itineraryContents: _content
       };
     });
@@ -757,8 +761,6 @@ const StepFour = ({
             isSubmitOnly
             submitClassName="px-5"
           />
-
-        
         </div>
       </form>
     </>
