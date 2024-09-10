@@ -226,7 +226,7 @@ function RequisitionCreation() {
               notifyByList={allNotifyTo}
               setRequisitionId={setRequisitionId}
               setEditReqId={setEditReqId}
-              isDataLoading={requisitionLoading}
+              isDataLoading={requisitionId ? requisitionLoading : false}
             />
           </div>
         </div>
