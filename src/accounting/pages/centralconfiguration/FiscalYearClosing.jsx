@@ -152,7 +152,10 @@ function FiscalYearClosing() {
       if (_transactionId > 0) {
         fetchPrePostingTransaction(_transactionId);
       } else {
-        toast.error('Invalid transaction number found!');
+        toast.info(
+          `Financial Year: ${prePostingYearClosingResponse?.data?.data?.name} is closed without Transaction`
+        );
+        fiscalYearRefetch();
       }
     } catch (error) {
       toast.error(ErrorResponseHandler(error));
