@@ -22,7 +22,6 @@ export function NavMenuToggle() {
 
 const NavHeader = () => {
   const [toggle, setToggle] = useState(false);
-  // const { navigationHader, openMenuToggle, background } = useContext(ThemeContext);
   return (
     <div
       className="nav-header"
@@ -38,16 +37,13 @@ const NavHeader = () => {
           alt=""
           style={{ transitionDuration: '0.8s' }}
         />
-        {/* <img src={logotext1} className="brand-title" alt="" />
-        <img src={logoColor} className="logo-color" alt="" />
-        <img src={logoColorText} className="brand-title color-title" alt="" /> */}
       </Link>
 
-      <div
-        className="nav-control"
+      <button
+        className="nav-control bg-transparent"
+        type="button"
         onClick={() => {
           setToggle(!toggle);
-          //openMenuToggle();
           NavMenuToggle();
         }}>
         <div className={`hamburger ${toggle ? 'is-active' : ''}`}>
@@ -71,7 +67,7 @@ const NavHeader = () => {
             <rect y="22" width="4" height="4" rx="2" fill="#2A353A" />
           </svg>
         </div>
-      </div>
+      </button>
     </div>
   );
 };

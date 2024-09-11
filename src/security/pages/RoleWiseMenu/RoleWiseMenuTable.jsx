@@ -42,18 +42,6 @@ const RoleWiseMenuTable = ({
             <th scope="col" className="text-center">
               Has Permission
             </th>
-            {/* <th scope="col" className="text-center">
-              View
-            </th>
-            <th scope="col" className="text-center">
-              Add
-            </th>
-            <th scope="col" className="text-center">
-              Edit
-            </th>
-            <th scope="col" className="text-center">
-              Delete
-            </th> */}
           </tr>
         </thead>
 
@@ -61,81 +49,26 @@ const RoleWiseMenuTable = ({
           {!menus?.length ? (
             <TableEmptyMessage />
           ) : (
-            menus?.map(
-              (
-                {
-                  menuName,
-                  menuId,
-                  isView
-                  // isAdd,
-                  //  isUpdate,
-                  //  isDelete,
-                },
-                idx
-              ) => (
-                <tr key={idx}>
-                  <th className="text-center">{idx + 1}</th>
-                  <td>{menuName}</td>
-                  <td className="text-center" style={{ width: '10%' }}>
-                    <input
-                      id="isView"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isView}
-                      onChange={(e) =>
-                        menuDispatch({
-                          type: 'VIEW',
-                          payload: { status: e.target.checked, menuId }
-                        })
-                      }
-                    />
-                  </td>
-                  {/* <td className="text-center">
-                    <input
-                      id="isAdd"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isAdd}
-                      onChange={(e) =>
-                        menuDispatch({
-                          type: "ADD",
-                          payload: { status: e.target.checked, menuId },
-                        })
-                      }
-                    />
-                  </td>
-
-                  <td className="text-center">
-                    <input
-                      id="isUpdate"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isUpdate}
-                      onChange={(e) =>
-                        menuDispatch({
-                          type: "UPDATE",
-                          payload: { status: e.target.checked, menuId },
-                        })
-                      }
-                    />
-                  </td>
-                  <td className="text-center">
-                    <input
-                      id="isDelete"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isDelete}
-                      onChange={(e) =>
-                        menuDispatch({
-                          type: "DELETE",
-                          payload: { status: e.target.checked, menuId },
-                        })
-                      }
-                    />
-                  </td> */}
-                </tr>
-              )
-            )
+            menus?.map(({ menuName, menuId, isView }, idx) => (
+              <tr key={idx + 1}>
+                <th className="text-center">{idx + 1}</th>
+                <td>{menuName}</td>
+                <td className="text-center" style={{ width: '10%' }}>
+                  <input
+                    id="isView"
+                    className="form-check-input"
+                    type="checkbox"
+                    checked={isView}
+                    onChange={(e) =>
+                      menuDispatch({
+                        type: 'VIEW',
+                        payload: { status: e.target.checked, menuId }
+                      })
+                    }
+                  />
+                </td>
+              </tr>
+            ))
           )}
         </tbody>
       </Table>

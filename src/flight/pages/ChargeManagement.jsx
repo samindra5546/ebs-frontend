@@ -28,22 +28,22 @@ const ChargeManagement = () => {
   const charge_management_schema = yup
     .object()
     .shape({
-      platformFeesType: yup
+      convenienceFeesType: yup
         .mixed()
         .oneOf(feesTypeData ?? [], 'Fee Type is required')
         .required(),
-      platformFees: yup
+      convenienceFees: yup
         .string()
         .trim()
         .test('isValue', 'Value type is not selected', (value, context) => {
-          return !!context.parent.platformFeesType;
+          return !!context.parent.convenienceFeesType;
         })
         .test(
           'greaterThanZero',
           'Min 1 digit, Max input value 100, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.platformFeesType === 'P') {
+            if (context.parent.convenienceFeesType === 'P') {
               return !!(
                 parseFloat(value) > 0 &&
                 parseFloat(value) <= 100 &&
@@ -58,8 +58,8 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.platformFeesType === 'F') {
-              return !!(decimalNumberRequiredRegExp?.exec(value));
+            if (context.parent.convenienceFeesType === 'F') {
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
@@ -73,7 +73,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return !!(decimalNumberRequiredRegExp?.exec(value));
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
@@ -88,7 +88,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return !!(decimalNumberRequiredRegExp?.exec(value));
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
@@ -103,7 +103,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return !!(decimalNumberRequiredRegExp?.exec(value));
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
@@ -118,7 +118,7 @@ const ChargeManagement = () => {
           'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value) => {
             if (value) {
-              return !!(decimalNumberRequiredRegExp?.exec(value));
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
@@ -156,7 +156,7 @@ const ChargeManagement = () => {
           (value, context) => {
             // Check the condition based on type
             if (context.parent.aitFeesType === 'F') {
-              return !!(decimalNumberRequiredRegExp?.exec(value));
+              return !!decimalNumberRequiredRegExp?.exec(value);
             }
             return true;
           }
@@ -190,8 +190,8 @@ const ChargeManagement = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('platformFeesType', `${data.platformFeesType}`);
-    setValue('platformFees', data.platformFees);
+    setValue('convenienceFeesType', `${data.convenienceFeesType}`);
+    setValue('convenienceFees', data.convenienceFees);
     setValue('reissuePenalty', `${data.reissuePenalty}`);
     setValue('reissueServiceCharge', `${data.reissueServiceCharge}`);
     setValue('refundPenalty', `${data.refundPenalty}`);
@@ -214,8 +214,8 @@ const ChargeManagement = () => {
 
   const formInputs = [
     {
-      name: 'platformFeesType',
-      label: 'Platform Fee Type',
+      name: 'convenienceFeesType',
+      label: 'Convenience Fee Type',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -231,8 +231,8 @@ const ChargeManagement = () => {
       }
     },
     {
-      name: 'platformFees',
-      label: 'Platform Fee',
+      name: 'convenienceFees',
+      label: 'Convenience Fee',
       required: true,
       inputProps: {
         type: 'number'
@@ -304,7 +304,7 @@ const ChargeManagement = () => {
                         control={control}
                         formInputs={formInputs}
                       />
-                      
+
                       <SimpleFormActions
                         onFormReset={() => setFormValues(chargeManagementData)}
                         onUpdateReset={() =>

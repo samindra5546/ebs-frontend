@@ -21,10 +21,6 @@ const FilterFormBuilderWithExport = ({
   disableCSVExport = false,
   reportDonwloadhandler
 }) => {
-  if (!searchFields?.length) {
-    return;
-  }
-
   const { control, handleSubmit, reset, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
@@ -61,7 +57,7 @@ const FilterFormBuilderWithExport = ({
 
   useEffect(() => {
     if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.map(([key, value]) => {
+      Object.entries(defaultValues)?.forEach(([key, value]) => {
         setValue(key, value);
       });
     }
@@ -70,6 +66,10 @@ const FilterFormBuilderWithExport = ({
   useEffect(() => {
     !show && onFormReset();
   }, [show]);
+
+  if (!searchFields?.length) {
+    return;
+  }
 
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>
