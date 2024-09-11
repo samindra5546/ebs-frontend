@@ -35,7 +35,7 @@ const CampaignTable = ({
         ) : (
           <tbody>
             {new Array(10).fill(null).map((campaign, i) => (
-              <tr key={i}>
+              <tr key={i + 1}>
                 <td className="text-center">{(page - 1) * size + (i + 1)}</td>
                 <td>Image</td>
                 <td>Name</td>

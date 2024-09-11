@@ -53,8 +53,8 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForPlatformTypes`],
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
       }
     }
   );
@@ -63,8 +63,8 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForB2CServiceCode`],
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
       }
     }
   );

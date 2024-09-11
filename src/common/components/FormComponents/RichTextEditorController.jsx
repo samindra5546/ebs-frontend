@@ -34,7 +34,7 @@ const RichTextEditorController = ({
             key={name}
             ref={editor}
             config={{
-              minHeight: minHeight ? minHeight : 350,
+              minHeight: minHeight ?? 350,
               uploader: {
                 insertImageAsBase64URI: true
               },

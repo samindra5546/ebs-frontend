@@ -26,6 +26,52 @@ const getBgColorClass = (logName) => {
   }
 };
 
+const handleAccordionClick = (idx, setActiveAccordionTabs) => {
+  setActiveAccordionTabs((prev = []) => {
+    const tabIndex = idx + 1;
+    return prev.includes(tabIndex)
+      ? prev.filter((el) => el !== tabIndex)
+      : prev.concat(tabIndex);
+  });
+};
+
+const AccordionHeader = ({ log, idx, setActiveAccordionTabs }) => (
+  <Accordion.Header
+    onClick={() => handleAccordionClick(idx, setActiveAccordionTabs)}>
+    <p className="m-0 fw-normal">
+      <span className="me-3">
+        Table: <strong>{log?.tableName}</strong>
+      </span>
+      <span className="me-3">
+        Primary Key: <strong>{log?.tablePrimarykey}</strong>
+      </span>
+      <span className="me-3">
+        Action: <strong>{log?.auditAction}</strong>
+      </span>
+      <span className="me-3">
+        Audit User: <strong>{log?.userName}</strong>
+      </span>
+    </p>
+    <p className="m-0">{prettyDateTime(log?.auditDate)}</p>
+  </Accordion.Header>
+);
+
+const AccordionBody = ({ log }) => (
+  <Accordion.Body>
+    <div className="log-accordion-body">
+      <div className="log-copy-container">
+        <button
+          title="Click to copy"
+          onClick={() => copyToClipboard(log?.auditData)}
+          className="btn btn-primary">
+          <i className="fa-solid fa-copy me-2"></i> Copy Log
+        </button>
+      </div>
+      <JsonView data={getParsedData(log?.auditData)} />
+    </div>
+  </Accordion.Body>
+);
+
 const DatabaseAuditLogViewer = ({
   logData = {},
   activeAccordionTabs,
@@ -38,52 +84,19 @@ const DatabaseAuditLogViewer = ({
         activeKey={activeAccordionTabs}
         alwaysOpen>
         {logData?.data?.length ? (
-          logData?.data?.map((log, idx) => {
-            return (
-              <Accordion.Item
-                eventKey={idx + 1}
-                key={log.id}
-                className={`log-accordion-item ${getBgColorClass(log?.auditAction)}`}>
-                <Accordion.Header
-                  onClick={() =>
-                    setActiveAccordionTabs((prev = []) =>
-                      prev.includes(idx + 1)
-                        ? prev.filter((el) => el !== idx + 1)
-                        : prev.concat(idx + 1)
-                    )
-                  }>
-                  <p className="m-0 fw-normal">
-                    <span className="me-3">
-                      Table: <strong>{log?.tableName}</strong>
-                    </span>
-                    <span className="me-3">
-                      Primary Key: <strong>{log?.tablePrimarykey}</strong>
-                    </span>
-                    <span className="me-3">
-                      Action: <strong>{log?.auditAction}</strong>
-                    </span>
-                    <span className="me-3">
-                      Audit User: <strong>{log?.userName}</strong>
-                    </span>
-                  </p>
-                  <p className="m-0">{prettyDateTime(log?.auditDate)}</p>
-                </Accordion.Header>
-                <Accordion.Body>
-                  <div className="log-accordion-body">
-                    <div className="log-copy-container">
-                      <button
-                        title="Click to copy"
-                        onClick={() => copyToClipboard(log?.auditData)}
-                        className="btn btn-primary">
-                        <i className="fa-solid fa-copy me-2"></i> Copy Log
-                      </button>
-                    </div>
-                    <JsonView data={getParsedData(log?.auditData)} />
-                  </div>
-                </Accordion.Body>
-              </Accordion.Item>
-            );
-          })
+          logData?.data?.map((log, idx) => (
+            <Accordion.Item
+              eventKey={idx + 1}
+              key={log.id}
+              className={`log-accordion-item ${getBgColorClass(log?.auditAction)}`}>
+              <AccordionHeader
+                log={log}
+                idx={idx}
+                setActiveAccordionTabs={setActiveAccordionTabs}
+              />
+              <AccordionBody log={log} />
+            </Accordion.Item>
+          ))
         ) : (
           <div className="alert alert-warning" role="alert">
             <p className="m-0 fs-5">No logs found.</p>

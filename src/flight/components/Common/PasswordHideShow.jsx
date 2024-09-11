@@ -5,15 +5,15 @@ const PasswordHideShow = ({ value, state, setState }) => {
   return (
     <>
       {Boolean(value) && (
-        <div
-          className="show-hide-password p-2"
-          onClick={() => setState(!state)}>
-          {state ? (
-            <AiFillEye className="fs-3 text-primary" />
-          ) : (
-            <AiFillEyeInvisible className="fs-3 text-primary" />
-          )}
-        </div>
+        <button className="show-hide-password p-2" type="button" onClick={() => setState(!state)}>
+          <div>
+            {state ? (
+              <AiFillEye className="fs-3 text-primary" />
+            ) : (
+              <AiFillEyeInvisible className="fs-3 text-primary" />
+            )}
+          </div>
+        </button>
       )}
     </>
   );

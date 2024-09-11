@@ -16,7 +16,7 @@ export const crmDownloadExcelCsvFile = async ({
 
     let file_name = fileName + '.' + (type === 'excel' ? 'xlsx' : 'csv');
 
-    var file = new File([response?.data], file_name, {
+    let file = new File([response?.data], file_name, {
       type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);
@@ -43,7 +43,7 @@ export const crmDownloadExcelCsvFileGet = async ({
 
     let file_name = fileName + '.' + (type === 'excel' ? 'xlsx' : 'csv');
 
-    var file = new File([response?.data], file_name, {
+    let file = new File([response?.data], file_name, {
       type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);

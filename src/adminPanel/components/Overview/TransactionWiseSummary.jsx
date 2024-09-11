@@ -40,7 +40,7 @@ const TransactionWiseSummary = ({ data, isLoading }) => {
   return (
     <div className="route-wise-summary-container d-flex flex-column justify-content-between h-100">
       <div className="content flex-grow-1">
-        <h2 className="text-uppercase fs-4">Transaction Wise Summary</h2>
+        <h2 className="fs-4">Transaction Wise Summary</h2>
         <Table className="table compact-table">
           <thead>
             <tr>

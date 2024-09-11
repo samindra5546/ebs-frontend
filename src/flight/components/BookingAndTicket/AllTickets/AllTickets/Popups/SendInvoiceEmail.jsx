@@ -93,14 +93,12 @@ const SendInvoiceEmail = ({
           <Nav as="ul" className="nav-tabs">
             <Nav.Item as="li">
               <Nav.Link eventKey={''}>
-                <i className="material-icons">mail</i>
-                Email Configuration
+                <i className="material-icons">mail</i>Email Configuration
               </Nav.Link>
             </Nav.Item>
             <Nav.Item as="li">
               <Nav.Link eventKey={'ticket'}>
-                <i className="material-icons">confirmation_number</i>
-                Invoice Preview
+                <i className="material-icons">confirmation_number</i>Invoice Preview
               </Nav.Link>
             </Nav.Item>
           </Nav>
