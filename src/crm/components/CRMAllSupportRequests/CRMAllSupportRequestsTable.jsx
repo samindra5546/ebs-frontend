@@ -27,6 +27,23 @@ const CRMAllSupportRequestsTable = ({
   const [supportId, setSupportId] = useState('');
   const [userId, setUserId] = useState('');
 
+  function conditionalIconClassNameRendering(status) {
+    switch (status) {
+      case 'Unassigned':
+        return 'text-warning';
+      case 'InProgress':
+        return 'text-info';
+      case 'OnHold':
+        return 'text-primary';
+      case 'Resolved':
+        return 'text-success';
+      case 'Archived':
+        return 'text-danger';
+      default:
+        return '';
+    }
+  }
+
   // Table Columns
   const columns = [
     {
@@ -106,11 +123,10 @@ const CRMAllSupportRequestsTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View attachment
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <div>N/A</div>
         );
       }
     },
@@ -124,19 +140,7 @@ const CRMAllSupportRequestsTable = ({
         return (
           <div className="d-flex align-items-center">
             <i
-              className={`fa fa-circle ${
-                row?.status === 'Unassigned'
-                  ? 'text-warning'
-                  : row?.status === 'InProgress'
-                    ? 'text-info'
-                    : row?.status === 'OnHold'
-                      ? 'text-primary'
-                      : row?.status === 'Resolved'
-                        ? 'text-success'
-                        : row?.status === 'Archived'
-                          ? 'text-danger'
-                          : ''
-              } me-1`}
+              className={`fa fa-circle ${conditionalIconClassNameRendering(row?.status)} me-1`}
             />
             {convertToTitleCase(row?.status)}
           </div>

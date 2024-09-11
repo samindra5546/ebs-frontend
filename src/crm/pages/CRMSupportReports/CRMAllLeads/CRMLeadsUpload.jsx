@@ -32,7 +32,6 @@ const CRMLeadsUpload = () => {
 
   const onSubmit = (data) => {
     if (data.file.length > 0) {
-      // uploadLeadsMutate({ file: data?.file[0] });
       crmExcelResponseExporter({
         apiEndoint: '/api/Lead/UploadLeads',
         fileName: 'leadsUploadErrors',
