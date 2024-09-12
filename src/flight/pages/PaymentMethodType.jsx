@@ -118,7 +118,6 @@ const PaymentMethodType = () => {
       },
       onError: (error) => {
         console.log(error);
-        // toast.error("Unexpected Error");
       }
     }
   );
@@ -149,8 +148,7 @@ const PaymentMethodType = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-paymentMethodtype">
-                          Payment Method Type
-                          <span className="text-danger ps-1">*</span>
+                          Payment Method Type<span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

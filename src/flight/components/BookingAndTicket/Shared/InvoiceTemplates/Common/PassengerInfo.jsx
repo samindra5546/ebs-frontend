@@ -17,12 +17,11 @@ const PassengerInfo = ({ passengerList = [] }) => {
           </tr>
         </thead>
         <tbody>
-          {console.log(passengerList)}
           {passengerList.map((passenger, index) => {
             return (
               <tr key={index + 1}>
                 <td>{passenger?.name || 'N/A'}</td>
-                <td>{getPassengerType(passenger?.passengerType)  || 'N/A'}</td>
+                <td>{getPassengerType(passenger?.passengerType) || 'N/A'}</td>
                 <td>{passenger?.status || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>

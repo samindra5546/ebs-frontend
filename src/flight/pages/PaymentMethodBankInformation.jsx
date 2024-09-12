@@ -164,8 +164,7 @@ const PaymentMethodBankInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Name<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -189,8 +188,7 @@ const PaymentMethodBankInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method-id">
-                          Payment method
-                          <span className="text-danger">&nbsp;*</span>
+                          Payment method<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -221,8 +219,7 @@ const PaymentMethodBankInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-priority">
-                          Priority
-                          <span className="text-danger">&nbsp;*</span>
+                          Priority<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

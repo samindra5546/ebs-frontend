@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -19,7 +20,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
-const RBDWiseSalesReport = () => {
+export default function RBDWiseSalesReport() {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
   const handleClick = (idx) => {
@@ -423,66 +424,18 @@ const RBDWiseSalesReport = () => {
                                       {details?.detailsListByRBD?.map(
                                         (d, id) => (
                                           <Fragment key={id + 1}>
-                                            <tr
-                                              onClick={() => handleClick(i)}
-                                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                              <td></td>
-                                              <td></td>
-                                              <td>{d.rbd}</td>
-                                              <td></td>
-                                              <td className="text-end">
-                                                {formatNum(d.salesAmount)}
-                                              </td>
-                                              <td className="text-end">
-                                                {d.salesContribution}%
-                                              </td>
-                                              <td className="text-end">
-                                                {formatNum(d.numberOfTicket)}
-                                              </td>
-                                              <td className="text-end">
-                                                {d.sumOfTicketCount}%
-                                              </td>
-                                              <td className="text-end">
-                                                {formatNum(d.totalSegment)}
-                                              </td>
-                                            </tr>
-                                            {d.detailsListByRoute?.map(
-                                              (route, idx) => (
-                                                <Fragment key={idx + 1}>
-                                                  <tr
-                                                    onClick={() =>
-                                                      handleClick(i)
-                                                    }
-                                                    className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td>{route.route}</td>
-                                                    <td className="text-end">
-                                                      {formatNum(
-                                                        route.salesAmount
-                                                      )}
-                                                    </td>
-                                                    <td className="text-end">
-                                                      {route.salesContribution}%
-                                                    </td>
-                                                    <td className="text-end">
-                                                      {formatNum(
-                                                        route.numberOfTicket
-                                                      )}
-                                                    </td>
-                                                    <td className="text-end">
-                                                      {route.sumOfTicketCount}%
-                                                    </td>
-                                                    <td className="text-end">
-                                                      {formatNum(
-                                                        route.totalSegment
-                                                      )}
-                                                    </td>
-                                                  </tr>
-                                                </Fragment>
-                                              )
-                                            )}
+                                            <CarrierCellWrapper
+                                              handleClick={handleClick}
+                                              data={d}
+                                              index={i}
+                                              clickedRowIndex={clickedRowIndex}
+                                            />
+                                            <DetailsListByRouteWrapper
+                                              data={d}
+                                              index={i}
+                                              clickedRowIndex={clickedRowIndex}
+                                              handleClick={handleClick}
+                                            />
                                           </Fragment>
                                         )
                                       )}
@@ -528,6 +481,77 @@ const RBDWiseSalesReport = () => {
       </PermissionWrapper>
     </div>
   );
+}
+
+function CarrierCellWrapper({
+  data = {},
+  clickedRowIndex = 0,
+  index = 0,
+  handleClick = () => {}
+}) {
+  return (
+    <tr
+      onClick={() => handleClick(index)}
+      className={`${clickedRowIndex === index ? 'selected-row' : ''} `}>
+      <td></td>
+      <td></td>
+      <td>{data?.rbd}</td>
+      <td></td>
+      <td className='text-end'>
+        {formatNum(data?.salesAmount)}
+      </td>
+      <td className='text-end'>{data?.salesContribution}%</td>
+      <td className='text-end'>
+        {formatNum(data?.numberOfTicket)}
+      </td>
+      <td className='text-end'>{data?.sumOfTicketCount}%</td>
+      <td className='text-end'>
+        {formatNum(data?.totalSegment)}
+      </td>
+    </tr>
+  );
+}
+
+function DetailsListByRouteWrapper({
+  data = {},
+  index = 0,
+  clickedRowIndex = 0,
+  handleClick = () => {}
+}) {
+  return data?.detailsListByRoute?.map((route, idx) => (
+    <tr
+      key={idx + 1}
+      onClick={() => handleClick(index)}
+      className={`${clickedRowIndex === index ? 'selected-row' : ''} `}>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>{route.route}</td>
+      <td className='text-end'>
+        {formatNum(route.salesAmount)}
+      </td>
+      <td className='text-end'>{route.salesContribution}%</td>
+      <td className='text-end'>
+        {formatNum(route.numberOfTicket)}
+      </td>
+      <td className='text-end'>{route.sumOfTicketCount}%</td>
+      <td className='text-end'>
+        {formatNum(route.totalSegment)}
+      </td>
+    </tr>
+  ));
+}
+
+CarrierCellWrapper.propTypes = {
+  data: PropTypes.object,
+  clickedRowIndex: PropTypes.number,
+  index: PropTypes.number,
+  handleClick: PropTypes.func
 };
 
-export default RBDWiseSalesReport;
+DetailsListByRouteWrapper.propTypes = {
+  data: PropTypes.object,
+  clickedRowIndex: PropTypes.number,
+  index: PropTypes.number,
+  handleClick: PropTypes.func
+}

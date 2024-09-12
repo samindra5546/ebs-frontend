@@ -110,11 +110,11 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
               <div className="sit-info row justify-content-center align-items-center w-100 mx-0">
                 {bookingClassDetails?.map((bcd, index) => (
                   <div key={index + new Date()} className="row">
-                    <div key={index} className="col-6 text-end">
+                    <div key={index + 1} className="col-6 text-end">
                       <p>{bcd?.cabinClassName || ''}</p>
                     </div>
 
-                    <div key={index} className="col-6">
+                    <div key={index + 1} className="col-6">
                       <p>{bcd?.numberOfTickets || 0} PAX</p>
                     </div>
                   </div>

@@ -69,10 +69,8 @@ const BookingInfoUpdateForm = ({
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
+          function (value, context) {
+            const totalSupplierCost = context.parent.totalSupplierCost;
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
         ),

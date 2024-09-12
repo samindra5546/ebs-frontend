@@ -21,6 +21,12 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
           </div>
           <div className="col-5 ticket-id-container">
             <table className="table table-sm table-borderless">
+              <thead className="d-none">
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+
               <tbody>
                 <tr>
                   <td colSpan={2}>
@@ -83,7 +89,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
               {ticketData?.eTicketPassengerInfoReport?.map(
                 (passenger, idx, arr) => {
                   return (
-                    <tr key={idx}>
+                    <tr key={idx + 1}>
                       <td
                         className={`border-right-dashed ${
                           idx === arr?.length - 1
@@ -120,7 +126,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
 
         {ticketData?.eTicketFlightDetailsReport?.map((flight, idx) => {
           return (
-            <div key={idx} className="mt-3 ticket-card-container break-avoid">
+            <div key={idx + 1} className="mt-3 ticket-card-container break-avoid">
               <table className="custom-ticket-table table table-sm table-borderless">
                 <thead>
                   <tr className="table-auxilary-header">

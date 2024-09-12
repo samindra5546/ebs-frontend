@@ -1,7 +1,7 @@
 import FileSaver from 'file-saver';
-import crmAPI from '../crmAPI';
-import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
+import crmAPI from '../crmAPI';
 
 export const crmExcelExporter = async ({ apiEndoint, fileName }) => {
   try {
@@ -14,7 +14,7 @@ export const crmExcelExporter = async ({ apiEndoint, fileName }) => {
     );
     // file saving
     let file_name = fileName + '.' + 'xlsx';
-    var file = new File([response?.data], file_name, {
+    let file = new File([response?.data], file_name, {
       type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);

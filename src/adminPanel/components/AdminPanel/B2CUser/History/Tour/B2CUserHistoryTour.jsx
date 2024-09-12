@@ -11,14 +11,6 @@ export const B2CUserHistoryTour = ({
   bookingId,
   currentTabId
 }) => {
-  // const { data: previewData, isLoading: previewLoading } = useTourQuery(
-  //   ['previewData'],
-  //   `/tourBookings/preview/${bookingId}`,
-  //   {
-  //     enabled: !!bookingId
-  //   },
-  //   {}
-  // );
 
   const invoiceRef = useRef();
 

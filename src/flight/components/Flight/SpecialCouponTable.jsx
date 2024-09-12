@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -150,6 +151,17 @@ const SpecialCouponTable = ({
       />
     </div>
   );
+};
+
+SpecialCouponTable.propTypes = {
+  data: PropTypes.object,
+  dataLoading: PropTypes.bool,
+  page: PropTypes.number,
+  size: PropTypes.number,
+  refetch: PropTypes.func,
+  reset: PropTypes.func,
+  id: PropTypes.number,
+  setId: PropTypes.func,
 };
 
 export default SpecialCouponTable;

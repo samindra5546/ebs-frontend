@@ -63,7 +63,7 @@ const TicketModerationTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((route, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + 1} className="m-0">
               {route}
             </p>
           );
@@ -75,7 +75,7 @@ const TicketModerationTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((date, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + 1} className="m-0">
               {prettyDateTime(date, true)}
             </p>
           );
@@ -88,7 +88,7 @@ const TicketModerationTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((p, i) => {
           return (
-            <p key={i} className="m-0">
+            <p key={i + 1} className="m-0">
               {p}
             </p>
           );

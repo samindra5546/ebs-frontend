@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -495,30 +496,13 @@ const SupplierWiseSalesReport = () => {
                                         </tr>
                                         {details?.detailsListByRoute?.map(
                                           (d, id) => (
-                                            <Fragment key={id + 1}>
-                                              <tr
-                                                onClick={() => handleClick(i)}
-                                                className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
-                                                <td></td>
-                                                <td></td>
-                                                <td>{d.route}</td>
-                                                <td className="text-end">
-                                                  {formatNum(d.salesAmount)}
-                                                </td>
-                                                <td className="text-end">
-                                                  {d.salesContribution}%
-                                                </td>
-                                                <td className="text-end">
-                                                  {formatNum(d.numberOfTicket)}
-                                                </td>
-                                                <td className="text-end">
-                                                  {d.sumOfTicketCount}%
-                                                </td>
-                                                <td className="text-end">
-                                                  {formatNum(d.totalSegment)}
-                                                </td>
-                                              </tr>
-                                            </Fragment>
+                                            <ReportDetailsByRoute
+                                              key={id + 1}
+                                              index={i}
+                                              handleClick={handleClick}
+                                              clickedRowIndex={clickedRowIndex}
+                                              data={d}
+                                            />
                                           )
                                         )}
                                       </Fragment>
@@ -565,4 +549,34 @@ const SupplierWiseSalesReport = () => {
   );
 };
 
+function ReportDetailsByRoute({
+  index = 0,
+  handleClick = () => {},
+  clickedRowIndex = 0,
+  data = {}
+}) {
+  return (
+    <tr
+      onClick={() => handleClick(index)}
+      className={`${clickedRowIndex === index ? 'selected-row' : ''}`}>
+      <td></td>
+      <td></td>
+      <td>{data?.route}</td>
+      <td className="text-end">{formatNum(data?.salesAmount)}</td>
+      <td className="text-end">{data?.salesContribution}%</td>
+      <td className="text-end">{formatNum(data?.numberOfTicket)}</td>
+      <td className="text-end">{data?.sumOfTicketCount}%</td>
+      <td className="text-end">{formatNum(data?.totalSegment)}</td>
+    </tr>
+  );
+}
+
+ReportDetailsByRoute.propTypes = {
+  index: PropTypes.number,
+  handleClick: PropTypes.func,
+  clickedRowIndex: PropTypes.number,
+  data: PropTypes.object
+};
+
 export default SupplierWiseSalesReport;
+

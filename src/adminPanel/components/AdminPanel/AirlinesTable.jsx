@@ -34,7 +34,6 @@ const AirlinesTable = ({
     });
 
   const airlineDeleteHandler = (id) => {
-    // setOpen(true);
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
