@@ -295,7 +295,7 @@ const CreateOrEditPackage = () => {
     return formData?.[step]?.[key];
   };
 
-  const stepForms = [
+  const stepForms = (props = {}) => [
     <StepOne
       key={0}
       nextStep={nextStep}
@@ -305,6 +305,7 @@ const CreateOrEditPackage = () => {
       tags={dataPackageTagList}
       days={dataTourDayList}
       isEditMode={!!packageId}
+      {...props}
     />,
     <StepTwo
       key={1}
@@ -315,6 +316,7 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      {...props}
     />,
     <StepThree
       key={2}
@@ -325,6 +327,7 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      {...props}
     />,
     <StepFour
       key={3}
@@ -338,12 +341,13 @@ const CreateOrEditPackage = () => {
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
       childPolicyData={dataChildPolicy}
+      {...props}
     />,
     <Final key={4} formData={formData} prevStep={prevStep} />
   ];
 
-  const StepFormComponent = () => {
-    return stepForms[step - 1];
+  const StepFormComponent = (props) => {
+    return stepForms(props)[step - 1];
   };
 
   useEffect(() => {
@@ -396,15 +400,6 @@ const CreateOrEditPackage = () => {
 
       <div ref={inputFormRef} />
 
-      <div className="d-flex justify-content-end mb-5 gap-3">
-        <StepCountComponent
-          stepData={stepData}
-          step={step}
-          setStep={setStep}
-          COLOR_CODE={COLOR_CODE}
-          isEditMode={state?.packageId}
-        />
-      </div>
       <div className="jodit-react-container">
         {isLoading && !!packageId ? (
           <div
@@ -413,7 +408,22 @@ const CreateOrEditPackage = () => {
             <Loader />
           </div>
         ) : (
-          <StepFormComponent />
+          <>
+            <StepFormComponent
+              render={({ isValid, triggerSubmit }) => (
+                <div className="d-flex justify-content-end mb-5 gap-3">
+                  <StepCountComponent
+                    stepData={stepData}
+                    step={step}
+                    setStep={setStep}
+                    COLOR_CODE={COLOR_CODE}
+                    isEnable={!!state?.packageId && isValid}
+                    triggerSubmit={triggerSubmit}
+                  />
+                </div>
+              )}
+            />
+          </>
         )}
       </div>
     </Fragment>
@@ -427,18 +437,24 @@ const StepCountComponent = ({
   step,
   setStep,
   COLOR_CODE,
-  isEditMode = false
+  isEnable = false,
+  triggerSubmit
 }) => {
+  const handleStepChange = (id) => {
+    if (id === step) return;
+    triggerSubmit();
+    setStep(id - 1);
+  };
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        const isActive = item.id <= step || isEditMode;
+        const isActive = item.id <= step || isEnable;
         return (
           <div
             key={index}
             style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && setStep(item?.id)}>
+            onClick={() => isActive && handleStepChange(item?.id)}>
             <span
               key={index}
               style={{

@@ -1,6 +1,6 @@
-import React, { Fragment, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useFormState } from 'react-hook-form';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
@@ -11,6 +11,7 @@ import {
 } from '../../../shared/utils/validation';
 import { configs } from '../../tour-configs/config';
 import ItineraryItem from './ItineraryItem';
+import { stepThreeSchema } from './packageSchema';
 
 const StepThree = ({
   nextStep,
@@ -19,7 +20,8 @@ const StepThree = ({
   setFormData,
   getFormStateValue,
   runtimeBackup,
-  setRuntimeBackup
+  setRuntimeBackup,
+  render
 }) => {
   const [isItineraryShown, setIsItineraryShown] = useState(
     formData?.isItineraryShown || !!runtimeBackup.stepThree
@@ -35,108 +37,17 @@ const StepThree = ({
     []
   );
 
-  const itinerarySchema = yup.object().shape({
-    itineraries: yup.array().of(
-      yup.object().shape({
-        itineraryDay: yup.number().required('Select Day required'),
-        itineraryTitle: yup
-          .string()
-          .max(
-            configs.MAX_INPUT_TEXT,
-            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
-          )
-          .required('Itinerary title required'),
-        itineraryElementId: yup
-          .number()
-          .typeError('Element required')
-          .required('Element required'),
-        startTime: yup.string().optional().nullable(),
-        endTime: yup.string().optional().nullable(),
-        description: yup
-          .string()
-          .max(5000, 'Itinerary description must be at most 5000 characters')
-          .optional()
-          .nullable(),
-        itineraryContents: yup
-          .array()
-          .of(
-            yup.object().shape({
-              file: yup
-                .mixed()
-                .test('is-valid-type', 'Not valid image type', (value) => {
-                  if (typeof value === 'string') return true;
-                  return isValidFileType(
-                    value && value.name.toLowerCase(),
-                    'image'
-                  );
-                })
-                .test(
-                  'is-valid-size',
-                  `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-                  (value) => {
-                    if (typeof value === 'string') return true;
-                    return value && value.size <= MAX_IMAGE_SIZE;
-                  }
-                )
-                .test(
-                  'imageDimensions',
-                  'Image dimensions must be at least 240x88 px',
-                  async (file) => {
-                    if (!file) return true; // If no file is provided, don't perform the validation.
-                    if (typeof file === 'string') return true;
-                    const img = new Image();
-                    img.src = URL.createObjectURL(file);
-                    return new Promise((resolve) => {
-                      img.onload = () => {
-                        if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
-
-                        // Define your criteria for width and height here.
-                        const minWidth = 240;
-                        const minHeight = 88;
-
-                        resolve(
-                          img.width >= minWidth && img.height >= minHeight
-                        );
-                      };
-                    });
-                  }
-                )
-                .required('Image required'),
-              position: yup
-                .number()
-                .required('Image Position required')
-                .transform((val, org) => (org === '' ? undefined : val)),
-              isActive: yup
-                .boolean()
-                .transform((val, orig) => (!orig ? true : val))
-                .optional()
-            })
-          )
-          .test(
-            'unique-cover-position',
-            '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
-            (value) => {
-              const coverCount = value.filter(
-                (item) => item.position === 2
-              ).length;
-              return coverCount === 1;
-            }
-          )
-      })
-    )
-  });
-
   const {
     register,
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isValid },
     control,
     reset,
     getValues
   } = useHookForm({
-    schema: isItineraryShown ? itinerarySchema : yup.object(),
+    schema: isItineraryShown ? stepThreeSchema : yup.object(),
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
 
@@ -171,73 +82,80 @@ const StepThree = ({
   };
 
   return (
-    <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
-      <div className="card">
-        <AppCardHeader
-          className={!isItineraryShown ? 'border-bottom-0' : ''}
-          title="Itinerary">
-          <div className="form-check form-switch">
-            <input
-              style={{ marginLeft: '-20px' }}
-              className="form-check-input"
-              type="checkbox"
-              role="switch"
-              checked={isItineraryShown}
-              onChange={checkboxHandler}
-            />
-          </div>
-        </AppCardHeader>
-
-        {isItineraryShown ? (
-          <div className="card-body">
-            {fields.length > 0 &&
-              fields.map((item, index) => (
-                <Fragment key={item.id}>
-                  <ItineraryItem
-                    key={item.id}
-                    control={control}
-                    register={register}
-                    setValue={setValue}
-                    totalDays={totalDays}
-                    watch={watch}
-                    itineraryElements={itineraryElements}
-                    fieldsLength={fields?.length}
-                    index={index}
-                    remove={remove}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.itineraries?.[index]?.itineraryContents?.message}
-                    </p>
-                  )}
-                </Fragment>
-              ))}
-
-            <div className="d-flex justify-content-end">
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={() => append({ itineraryContents: [{}] })}>
-                Add Itinerary
-              </button>
+    <>
+      {render &&
+        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
+      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
+        <div className="card">
+          <AppCardHeader
+            className={!isItineraryShown ? 'border-bottom-0' : ''}
+            title="Itinerary">
+            <div className="form-check form-switch">
+              <input
+                style={{ marginLeft: '-20px' }}
+                className="form-check-input"
+                type="checkbox"
+                role="switch"
+                checked={isItineraryShown}
+                onChange={checkboxHandler}
+              />
             </div>
-          </div>
-        ) : null}
-      </div>
+          </AppCardHeader>
 
-      <div className="d-flex gap-3 float-end">
-        <Button
-          variant="outline-secondary"
-          onClick={handlePrevious}
-          className="px-5">
-          Previous
-        </Button>
+          {isItineraryShown ? (
+            <div className="card-body">
+              {fields.length > 0 &&
+                fields.map((item, index) => (
+                  <Fragment key={item.id}>
+                    <ItineraryItem
+                      key={item.id}
+                      control={control}
+                      register={register}
+                      setValue={setValue}
+                      totalDays={totalDays}
+                      watch={watch}
+                      itineraryElements={itineraryElements}
+                      fieldsLength={fields?.length}
+                      index={index}
+                      remove={remove}
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {
+                          errors.itineraries?.[index]?.itineraryContents
+                            ?.message
+                        }
+                      </p>
+                    )}
+                  </Fragment>
+                ))}
 
-        <Button variant="secondary" type="submit" className="px-5">
-          Continue
-        </Button>
-      </div>
-    </form>
+              <div className="d-flex justify-content-end">
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  onClick={() => append({ itineraryContents: [{}] })}>
+                  Add Itinerary
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="d-flex gap-3 float-end">
+          <Button
+            variant="outline-secondary"
+            onClick={handlePrevious}
+            className="px-5">
+            Previous
+          </Button>
+
+          <Button variant="secondary" type="submit" className="px-5">
+            Continue
+          </Button>
+        </div>
+      </form>
+    </>
   );
 };
 

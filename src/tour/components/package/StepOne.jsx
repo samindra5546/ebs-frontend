@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -13,7 +13,7 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import { defaultConfirmation } from '../../../shared/utils/swal';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
-import { packageStepOneSchema } from './packageSchema';
+import { stepOneSchema } from './packageSchema';
 
 const StepOne = ({
   nextStep,
@@ -22,7 +22,8 @@ const StepOne = ({
   categories,
   tags,
   days,
-  isEditMode
+  isEditMode,
+  render
 }) => {
   const stepOneData = formData?.stepOne;
 
@@ -32,10 +33,10 @@ const StepOne = ({
     setValue,
     watch,
     control,
-    formState: { errors },
+    formState: { errors, isValid },
     trigger
   } = useHookForm({
-    schema: packageStepOneSchema,
+    schema: stepOneSchema,
     defaultValues: stepOneData
   });
 
@@ -105,9 +106,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? dataPackageModeList?.filter(
+        ? (dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? []
+          ) ?? [])
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -156,6 +157,8 @@ const StepOne = ({
 
   return (
     <div>
+      {render &&
+        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
@@ -624,3 +627,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+
