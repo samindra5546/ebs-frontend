@@ -294,14 +294,6 @@ export const LocationSetup = () => {
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
                     content?.id
                   );
-                  setValue(
-                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-                    content?.position
-                  );
-                  // setValue(
-                  //   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
-                  //   content?.videoLink
-                  // );
                 } catch (error) {
                   // toast.error('Image Loading Failed');
                 }
@@ -346,13 +338,7 @@ export const LocationSetup = () => {
         poiName: '',
         description: '',
         isActive: true,
-        pointsOfInterestContents: [
-          {
-            file: null,
-            position: ''
-            // videoLink: ''
-          }
-        ]
+        pointsOfInterestContents: []
       });
     }
   };
@@ -627,11 +613,10 @@ export const LocationSetup = () => {
                 navigate('/location-list');
               }}
             />
-
-            
           </div>
         </div>
       </form>
     </>
   );
 };
+
