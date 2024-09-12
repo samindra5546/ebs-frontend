@@ -34,13 +34,6 @@ const pointOfInterestSchema = yup.object({
           `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
           (value) => value && value.size <= MAX_IMAGE_SIZE
         ),
-
-      // videoLink: yup.string().nullable(),
-      position: yup.string().when('file', {
-        is: (file) => file && file instanceof File,
-        then: () => yup.string().required('Position is required'),
-        otherwise: () => yup.string().notRequired()
-      })
     })
   )
 });
