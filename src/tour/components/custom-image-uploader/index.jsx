@@ -342,7 +342,7 @@ const CustomImageUploader = ({
                 {isMultiUpload &&
                 Array.isArray(nestedKey ? value?.[nestedKey] : value) ? (
                   <>
-                    <div className="rt-scrollbar border rounded py-2 px-4">
+                    <div className="rt-scrollbar overflow-x-auto border rounded py-2 px-4">
                       <div
                         className="d-flex align-items-center gap-3"
                         style={{ ...imageViewStyles }}>
@@ -544,7 +544,6 @@ const ImageItem = ({
   isMultiUpload,
   hideDelete = false // hideDelete is introduced to hide the delete button where it it not needed (Example: for rejected files)
 }) => {
-  console.log(file);
   return (
     <div
       key={file?.path}
