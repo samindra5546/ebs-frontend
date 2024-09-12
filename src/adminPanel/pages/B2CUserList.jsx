@@ -81,7 +81,7 @@ export default function B2CUserList() {
             View image<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },

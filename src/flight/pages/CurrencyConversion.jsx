@@ -162,8 +162,7 @@ const CurrencyConversion = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-from-currency">
-                          From Currency
-                          <span className="text-danger">&nbsp;*</span>
+                          From Currency<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -190,8 +189,7 @@ const CurrencyConversion = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-to-currency">
-                          To Currency
-                          <span className="text-danger">&nbsp;*</span>
+                          To Currency<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -218,8 +216,7 @@ const CurrencyConversion = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-rate">
-                          Rate
-                          <span className="text-danger">&nbsp;*</span>
+                          Rate<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

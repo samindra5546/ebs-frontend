@@ -86,6 +86,11 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
             <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
           </div>
           <table className="mt-3">
+            <thead>
+              <tr>
+                <th></th>
+              </tr>
+            </thead>
             <tbody>
               <tr>
                 <td className="font-w600">Booking ID</td>
@@ -102,7 +107,7 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
         </div>
 
         <div className="col-6 d-flex flex-column justify-content-between align-items-end">
-          <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
+          <a href="https://www.firsttrip.com" target="_blank" rel="noreferrer">
             www.firsttrip.com
           </a>
           <h3 className="font-w600 text-accent">Meet and Greet</h3>
@@ -128,5 +133,3 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
 };
 
 export default forwardRef(GreetingsBookingInvoicePreview);
-
-

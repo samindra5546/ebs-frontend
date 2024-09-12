@@ -129,8 +129,7 @@ const CRMLeadsCreateForm = () => {
                     <label
                       className="col-lg-12 col-form-label"
                       htmlFor="val-firstName">
-                      First Name
-                      <span className="text-danger">&nbsp;*</span>
+                      First Name<span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <input
@@ -155,8 +154,7 @@ const CRMLeadsCreateForm = () => {
                     <label
                       className="col-lg-12 col-form-label"
                       htmlFor="val-dateOfBirth">
-                      Date of Birth
-                      <span className="text-danger">&nbsp;*</span>
+                      Date of Birth<span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <DatePickerController
@@ -174,8 +172,7 @@ const CRMLeadsCreateForm = () => {
                     <label
                       className="col-lg-12 col-form-label"
                       htmlFor="val-phone">
-                      Phone Number
-                      <span className="text-danger">&nbsp;*</span>
+                      Phone Number<span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <PhoneNumberInputController
@@ -195,8 +192,7 @@ const CRMLeadsCreateForm = () => {
                     <label
                       className="col-lg-12 col-form-label"
                       htmlFor="val-lastName">
-                      Last Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Last Name<span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <input
@@ -221,8 +217,7 @@ const CRMLeadsCreateForm = () => {
                     <label
                       className="col-lg-12 col-form-label"
                       htmlFor="val-gender">
-                      Gender
-                      <span className="text-danger">&nbsp;*</span>
+                      Gender<span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <select
@@ -233,10 +228,10 @@ const CRMLeadsCreateForm = () => {
                         <option value={''} hidden>
                           Select One
                         </option>
-                        {genderData?.map((item = {}, index) => {
+                        {genderData?.map((item, index) => {
                           return (
-                            <option value={item.id} key={index}>
-                              {item.name}
+                            <option value={item?.id} key={index + 1}>
+                              {item?.name}
                             </option>
                           );
                         })}
@@ -255,8 +250,7 @@ const CRMLeadsCreateForm = () => {
                     <label
                       className="col-lg-12 col-form-label"
                       htmlFor="val-email">
-                      Email
-                      <span className="text-danger">&nbsp;*</span>
+                      Email<span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <input
@@ -324,8 +318,7 @@ const CRMLeadsCreateForm = () => {
                   <label
                     className="col-lg-12 col-form-label"
                     htmlFor="val-ServiceInterest">
-                    Service Interest
-                    <span className="text-danger">&nbsp;*</span>
+                    Service Interest<span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-12">
                     <input

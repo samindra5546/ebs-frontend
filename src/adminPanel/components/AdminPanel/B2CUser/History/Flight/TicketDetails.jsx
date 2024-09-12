@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import FlightSegmentDetails from '../../../../../../flight/components/BookingAndTicket/Shared/FlightSegmentDetails';
 import FareDetails from './FareDetails';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
@@ -23,7 +22,7 @@ const TicketDetails = ({ ticket = {} }) => {
       <TicketDetailsHeader text="Fare Details" />
       <FareDetails ticket={ticket} />
       <br />
-      <Fragment>
+      <div>
         <TicketDetailsHeader text="Invoice Details" />
 
         <div className="previous-invoice-registry-table-container">
@@ -32,7 +31,7 @@ const TicketDetails = ({ ticket = {} }) => {
             bookingId={ticket?.bookingId}
           />
         </div>
-      </Fragment>
+      </div>
     </div>
   );
 };

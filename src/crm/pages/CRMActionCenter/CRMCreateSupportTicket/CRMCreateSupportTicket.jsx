@@ -200,8 +200,7 @@ const CRMCreateSupportTicket = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="val-customerEmail">
-                            Customer Email
-                            <span className="text-danger">&nbsp;*</span>
+                            Customer Email<span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-12">
                             <input
@@ -227,8 +226,7 @@ const CRMCreateSupportTicket = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="serviceId">
-                            Select Service
-                            <span className="text-danger">&nbsp;*</span>
+                            Select Service<span className="text-danger">&nbsp;*</span>
                           </label>
 
                           <div className="col-lg-12">
@@ -284,8 +282,7 @@ const CRMCreateSupportTicket = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="val-customerPhone">
-                            Customer Phone Number
-                            <span className="text-danger">&nbsp;*</span>
+                            Customer Phone Number<span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-12">
                             <PhoneNumberInputController
@@ -302,8 +299,7 @@ const CRMCreateSupportTicket = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="supportTypeId">
-                            Select Support Type
-                            <span className="text-danger">&nbsp;*</span>
+                            Select Support Type<span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-12">
                             <select
@@ -335,8 +331,7 @@ const CRMCreateSupportTicket = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-description">
-                          Description
-                          <span className="text-danger">&nbsp;*</span>
+                          Description<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
                           <textarea

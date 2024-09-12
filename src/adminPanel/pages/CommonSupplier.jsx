@@ -66,23 +66,28 @@ const CommonSupplier = () => {
       countryId: yup.string().trim().required('Country is required'),
       contactPerson: yup
         .string()
-        .max(200, 'Contact person name can not be more than 200 characters'),
+        .max(200, 'Contact person name can not be more than 200 characters')
+        .notRequired(),
       phone: yup
         .string()
-        .max(200, 'Phone number can not be more than 200 characters'),
+        .max(200, 'Phone number can not be more than 200 characters')
+        .notRequired(),
       email: validateEmail().max(
         200,
         'Email can not be more than 200 characters'
       ),
       address: yup
         .string()
-        .max(500, 'Addresss can not be more than 500 characters'),
+        .max(500, 'Addresss can not be more than 500 characters')
+        .notRequired(),
       serviceReceived: yup
         .string()
-        .max(500, 'Service Received can not be more than 500 characters'),
+        .max(500, 'Service Received can not be more than 500 characters')
+        .notRequired(),
       remarks: yup
         .string()
-        .max(500, 'Addresss can not be more than 500 characters'),
+        .max(500, 'Addresss can not be more than 500 characters')
+        .notRequired(),
       isActive: yup.boolean().required('Status is required'),
       logoUrl: yup.lazy((value) => {
         if (typeof value === 'object') {

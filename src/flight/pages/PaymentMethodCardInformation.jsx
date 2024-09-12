@@ -180,13 +180,11 @@ const PaymentMethodCardInformation = () => {
     setValue('brandType', `${data?.brandType}`);
     setValue('cardType', `${data?.cardType}`);
     setValue('bin', data?.bin);
-    // setValue("isDefault", data?.isDefault);
     setValue('isActive', data?.isActive);
   };
 
   const selectForUpdateHandler = (data) => {
     clearErrors();
-    // setPaymentMethodCardInfoUpdate(data);
     setFormData(data);
 
     setFocus('name');
@@ -225,8 +223,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Name<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -250,8 +247,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method-id">
-                          Payment Bank
-                          <span className="text-danger">&nbsp;*</span>
+                          Payment Bank<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -283,8 +279,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel">
-                          Channel
-                          <span className="text-danger">&nbsp;*</span>
+                          Channel<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -307,8 +302,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-cardChannel">
-                          Card Channel
-                          <span className="text-danger">&nbsp;*</span>
+                          Card Channel<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -333,8 +327,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-brand-type-id">
-                          Brand Type
-                          <span className="text-danger">&nbsp;*</span>
+                          Brand Type<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -363,8 +356,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-card-type-id">
-                          Card Type
-                          <span className="text-danger">&nbsp;*</span>
+                          Card Type<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -394,8 +386,7 @@ const PaymentMethodCardInformation = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-bin">
-                          BIN
-                          <span className="text-danger">&nbsp;*</span>
+                          BIN<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

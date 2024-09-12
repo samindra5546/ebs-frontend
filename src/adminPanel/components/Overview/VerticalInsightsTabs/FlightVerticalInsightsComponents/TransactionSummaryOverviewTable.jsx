@@ -38,7 +38,7 @@ const TransactionSummaryOverviewTable = () => {
               const randomProgress = Math.floor((randomNumber / 10000) * 100); // Calculate progress based on random number
 
               return (
-                <tr key={index}>
+                <tr key={index + 1}>
                   <td>{field}</td>
                   <td>
                     <div className="d-flex align-items-center justify-content-center gap-2">

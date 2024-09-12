@@ -331,7 +331,6 @@ const GroupFareInquiryRequestResponse = () => {
     if (inquiryStatus === `${INQUIRY_CLOSED_STATUS}`) {
       setValue('inquiryResponseDto.nextReminderDate', null);
       clearErrors('inquiryResponseDto.nextReminderDate');
-      return;
     }
   }, [inquiryStatus]);
 
@@ -448,7 +447,7 @@ const GroupFareInquiryRequestResponse = () => {
             </PermissionWrapper>
           </div>
         ) : (
-          ''
+          <div></div>
         );
       }
     }
@@ -468,8 +467,8 @@ const GroupFareInquiryRequestResponse = () => {
     isLoading: inquiryResponseMutationLoading
   } = useGroupFareUpdate({
     endpoint: '/api/Inquiry/UpdateGroupFareBookingAndResponseData',
-    onSuccess: async () => {
-      await refetchInquiryRequestDetails();
+    onSuccess: () => {
+      refetchInquiryRequestDetails();
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
     }
@@ -482,7 +481,100 @@ const GroupFareInquiryRequestResponse = () => {
     inquiryResponseMutation(data);
   };
 
-  //#endregion
+  const render = () => {
+    if (!bookingIdQuery && !bookingCodeQuery) {
+      return (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      );
+    }
+
+    if (inquiryRequestDetailsLoading) {
+      return (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      );
+    }
+
+    if (!inquiryRequestDetails?.requestCode) {
+      return (
+        <div className="card alert alert-danger" role="alert">
+          <p className="m-0">
+            Booking with provided <strong>Request ID</strong> is not found
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Package Inquiry Info</h4>
+          </div>
+          <div className="card-body">
+            {inquiryRequestDetailsLoading ? (
+              <CustomLoading fullscreen={false} />
+            ) : (
+              <form onSubmit={handleSubmit(handleFormSubmit)}>
+                <SimpleFormBuilder
+                  isSingleColumn
+                  control={control}
+                  formInputs={formInputs}
+                  disableInputs={
+                    inquiryRequestDetails?.inquiryStatus ===
+                      INQUIRY_CLOSED_STATUS ||
+                    inquiryRequestDetails?.inquiryStatus ===
+                      INQUIRY_DECLINED_STATUS
+                  }
+                />
+                <PermissionWrapper
+                  componentCode={GroupFareComponentCode.InquiryInfoUpdate}>
+                  <SimpleFormActions
+                    isSingleColumn
+                    saveText="Save Response"
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() =>
+                      setInquiryResponseFormValues(inquiryResponse)
+                    }
+                    isUpdating={inquiryResponseId}
+                    isLoading={inquiryResponseMutationLoading}
+                    disableActions={
+                      inquiryRequestDetails?.inquiryStatus ===
+                        INQUIRY_CLOSED_STATUS ||
+                      inquiryRequestDetails?.inquiryStatus ===
+                        INQUIRY_DECLINED_STATUS
+                    }
+                  />
+                </PermissionWrapper>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Inquiry History List</h4>
+          </div>
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allInquiryRequestResponseHistory?.data}
+              tableLoading={allInquiryRequestResponseHistoryLoading}
+            />
+            <TablePagination
+              totalPages={allInquiryRequestResponseHistory?.totalPages}
+              totalRecords={allInquiryRequestResponseHistory?.totalRecords}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -500,95 +592,7 @@ const GroupFareInquiryRequestResponse = () => {
           handleBookingCodeChange={handleBookingCodeChange}
         />
 
-        {!bookingIdQuery && !bookingCodeQuery ? (
-          <div className="card alert alert-warning" role="alert">
-            <p className="m-0">
-              Provide <strong>Request ID</strong> to get booking info
-            </p>
-          </div>
-        ) : inquiryRequestDetailsLoading ? (
-          <div className="card alert alert-warning" role="alert">
-            <CustomLoading fullscreen={false} />
-          </div>
-        ) : (
-          <div>
-            {!inquiryRequestDetails?.requestCode ? (
-              <div className="card alert alert-danger" role="alert">
-                <p className="m-0">
-                  Booking with provided <strong>Request ID</strong> is not found
-                </p>
-              </div>
-            ) : (
-              <div>
-                <div className="card">
-                  <div className="card-header">
-                    <h4 className="card-title">Package Inquiry Info</h4>
-                  </div>
-                  <div className="card-body">
-                    {inquiryRequestDetailsLoading ? (
-                      <CustomLoading fullscreen={false} />
-                    ) : (
-                      <form onSubmit={handleSubmit(handleFormSubmit)}>
-                        <SimpleFormBuilder
-                          isSingleColumn
-                          control={control}
-                          formInputs={formInputs}
-                          disableInputs={
-                            inquiryRequestDetails?.inquiryStatus ===
-                              INQUIRY_CLOSED_STATUS ||
-                            inquiryRequestDetails?.inquiryStatus ===
-                              INQUIRY_DECLINED_STATUS
-                          }
-                        />
-                        <PermissionWrapper
-                          componentCode={
-                            GroupFareComponentCode.InquiryInfoUpdate
-                          }>
-                          <SimpleFormActions
-                            isSingleColumn
-                            saveText="Save Response"
-                            onFormReset={handleFormReset}
-                            onUpdateReset={() =>
-                              setInquiryResponseFormValues(inquiryResponse)
-                            }
-                            isUpdating={inquiryResponseId}
-                            isLoading={inquiryResponseMutationLoading}
-                            disableActions={
-                              inquiryRequestDetails?.inquiryStatus ===
-                                INQUIRY_CLOSED_STATUS ||
-                              inquiryRequestDetails?.inquiryStatus ===
-                                INQUIRY_DECLINED_STATUS
-                            }
-                          />
-                        </PermissionWrapper>
-                      </form>
-                    )}
-                  </div>
-                </div>
-                <div className="card">
-                  <div className="card-header">
-                    <h4 className="card-title">Inquiry History List</h4>
-                  </div>
-                  <div className="card-body">
-                    <CustomTable
-                      columns={tableColumns}
-                      data={allInquiryRequestResponseHistory?.data}
-                      tableLoading={allInquiryRequestResponseHistoryLoading}
-                    />
-
-                    <TablePagination
-                      totalPages={allInquiryRequestResponseHistory?.totalPages}
-                      totalRecords={
-                        allInquiryRequestResponseHistory?.totalRecords
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
+        {render()}
         {!!idForEmail && (
           <SendInquiryResponseEmail
             open={true}

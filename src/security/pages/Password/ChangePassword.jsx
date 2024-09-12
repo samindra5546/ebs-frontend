@@ -81,8 +81,7 @@ const ChangePassword = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-oldPassword">
-                      Old Password
-                      <span className="text-danger">&nbsp;*</span>
+                      Old Password <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <div className="d-flex align-items-center gap-2 position-relative">
@@ -114,8 +113,7 @@ const ChangePassword = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-newPassword">
-                      New Password
-                      <span className="text-danger">&nbsp;*</span>
+                      New Password <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <div className="d-flex align-items-center gap-2 position-relative">
@@ -148,8 +146,7 @@ const ChangePassword = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-confirmPassword">
-                      Confirm Password
-                      <span className="text-danger">&nbsp;*</span>
+                      Confirm Password <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <div className="d-flex align-items-center gap-2 position-relative">

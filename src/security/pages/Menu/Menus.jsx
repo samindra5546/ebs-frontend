@@ -41,9 +41,7 @@ const Menus = () => {
       {
         cacheTime: 0,
         onSuccess: (res = []) => {
-          if (res.isSuccess) {
-            // setAllModules(res);
-          } else {
+          if (!res.isSuccess) {
             toast.error(res.message);
           }
         },
@@ -130,8 +128,7 @@ const Menus = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="input-moduleId">
-                      Module Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Module Name <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <ReactSelectInput
@@ -150,7 +147,7 @@ const Menus = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="input-subModuleId">
-                      Submodule Name
+                      Submodule Name{' '}
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">

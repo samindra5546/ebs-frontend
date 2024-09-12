@@ -45,8 +45,7 @@ const MenuActionPage = () => {
                 <label
                   className="col-lg-4 col-form-label"
                   htmlFor="input-moduleId">
-                  Module Name
-                  <span className="text-danger">&nbsp;*</span>
+                  Module Name <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-6">
                   <ReactSelectInput
@@ -65,8 +64,7 @@ const MenuActionPage = () => {
                 <label
                   className="col-lg-4 col-form-label"
                   htmlFor="input-subModuleId">
-                  Submodule Name
-                  <span className="text-danger">&nbsp;*</span>
+                  Submodule Name <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-6">
                   <ReactSelectInput

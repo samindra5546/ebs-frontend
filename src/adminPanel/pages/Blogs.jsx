@@ -71,7 +71,7 @@ const Blogs = () => {
         name: 'plainContentCheck',
         message: 'Content body is required',
         test: (value = '') => {
-          return !!value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, '')?.length;
+          return !!value?.replace(/<[^>]*>|&[\w#]+;/gi, '')?.length;
         }
       }),
       webBannerImage: yup.lazy((value) => {

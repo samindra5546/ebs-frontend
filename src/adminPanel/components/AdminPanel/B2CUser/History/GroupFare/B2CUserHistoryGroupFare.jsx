@@ -208,19 +208,17 @@ export default function B2CUserHistoryGroupFare({
                     </div>
                   </td>
                 </tr>
-                {bookingInfo?.bookingClassDetails?.map((booking) => (
-                  <>
-                    <tr>
-                      <td className="d-flex justify-content-between">
-                        <span>Class Name</span> :
-                      </td>
-                      <td>{booking?.cabinClassName}</td>
-                      <td className="d-flex justify-content-between">
-                        <span>Number Of Tickets</span> :
-                      </td>
-                      <td>{booking?.numberOfTickets}</td>
-                    </tr>
-                  </>
+                {bookingInfo?.bookingClassDetails?.map((booking, i) => (
+                  <tr key={i + 1}>
+                    <td className="d-flex justify-content-between">
+                      <span>Class Name</span> :
+                    </td>
+                    <td>{booking?.cabinClassName}</td>
+                    <td className="d-flex justify-content-between">
+                      <span>Number Of Tickets</span> :
+                    </td>
+                    <td>{booking?.numberOfTickets}</td>
+                  </tr>
                 ))}
                 <tr>
                   <td colSpan={4}>

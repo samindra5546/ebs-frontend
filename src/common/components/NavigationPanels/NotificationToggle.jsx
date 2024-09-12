@@ -130,7 +130,9 @@ const NotificationToggle = () => {
         <small>{pnDto?.message}</small>
       </div>,
       {
-        onClick: () => handleNotificationOnClickAsync(pnDto)
+        onClick: () => {
+          void handleNotificationOnClickAsync(pnDto);
+        }
       }
     );
   };
@@ -175,7 +177,7 @@ const NotificationToggle = () => {
                   rel="noreferrer"
                   className="text-accent">
                   follow this instructions
-                </a>
+                </a>{' '}
                 .
               </small>
             )}
