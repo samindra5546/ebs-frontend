@@ -51,6 +51,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       return;
     }
     setValue('accountName', obj?.accName);
+    clearErrors('accountName');
     setValue('accTypeId', obj?.accTypeId);
     setValue('chartOfAccountId', obj?.id);
   };

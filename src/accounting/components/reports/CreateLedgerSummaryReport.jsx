@@ -146,6 +146,7 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
       return;
     }
     setValue('accountName', obj?.accName);
+    clearErrors('accountName');
     setValue('accTypeId', obj?.accTypeId);
     // setValue('accountNumber', obj?.accountNo);
     setValue('chartOfAccountId', obj?.id);
