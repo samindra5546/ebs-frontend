@@ -233,14 +233,7 @@ textarea.form-control {
 .show-pass {
   border-radius: 0 0.5rem 0.5rem 0 !important;
 }
-.form-file {
-  .form-control {
-    margin: 0;
-    border-radius: 0;
-    border: 0;
-    height: auto;
-  }
-}
+
 .input-group {
   .input-group-text + .form-file {
     border-radius: 0 0.5rem 0.5rem 0;
