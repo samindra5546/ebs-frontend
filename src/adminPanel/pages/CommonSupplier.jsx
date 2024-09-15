@@ -115,7 +115,7 @@ const CommonSupplier = () => {
     })
     .notRequired();
 
-  const { control, setValue, setFocus, handleSubmit, reset, getValues } =
+  const { control, setValue, setFocus, handleSubmit, reset } =
     useValidatedForm(supplier_schema);
 
   const formInputs = [
