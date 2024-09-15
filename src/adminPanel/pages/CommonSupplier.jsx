@@ -167,6 +167,7 @@ const CommonSupplier = () => {
     },
     {
       name: 'logoUrl',
+      label: 'Logo',
       controller: ImageInputController,
       required: true,
       inputProps: {

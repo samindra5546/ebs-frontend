@@ -282,6 +282,7 @@ const TravelInsurance = () => {
     },
     {
       field: 'imageUrl',
+      headerName: 'Image',
       renderCell: ({ value }) =>
         value ? <img height={50} src={value} alt={value} /> : null
     },
