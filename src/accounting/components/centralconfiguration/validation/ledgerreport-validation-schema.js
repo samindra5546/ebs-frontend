@@ -2,9 +2,11 @@ import * as yup from 'yup';
 const LedgerReportSchema = yup
   .object({
     accountName: yup.string().required('Account Name is Required'),
-    accountNumber: yup.string().required('Account Number is Required'),
-    // .min(9, 'Please enter correct Account Number')
-    // .max(9, 'Please enter correct Account Number'),
+    accountNumber: yup
+      .string()
+      .required('Account Number is Required')
+      .min(9, 'Please enter correct Account Number')
+      .max(9, 'Please enter correct Account Number'),
     fromDate: yup.date().required('Form Date is Required'),
     // .nullable()
     // .default(undefined)
