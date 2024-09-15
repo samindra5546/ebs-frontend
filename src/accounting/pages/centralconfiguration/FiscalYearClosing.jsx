@@ -71,7 +71,7 @@ function FiscalYearClosing() {
   // get all transactions data [table data]
   const { data, isLoading, refetch } = useGET(
     GetAllTransaction +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`,
+    `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`,
     null,
     hasViewPermission
   );
@@ -172,7 +172,6 @@ function FiscalYearClosing() {
       }
     } catch (error) {
       Swal.fire({
-        // title: 'Successful',
         text: ErrorResponseHandler(error),
         icon: 'error'
       });
@@ -396,13 +395,13 @@ function FiscalYearClosing() {
                   <Fragment>
                     <div
                       className="col-12 mt-4"
-                      // style={{ border: '1px solid red' }}
+                    // style={{ border: '1px solid red' }}
                     >
                       <CreateVoucherReviewPost
                         // closebtn={handleCloseForm}
                         voucherInfo={voucherInfo}
                         voucherDetails={voucherDetails}
-                        // tabKey={'postedTab'}
+                      // tabKey={'postedTab'}
                       />
                     </div>
 
