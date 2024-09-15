@@ -177,7 +177,9 @@ export const API = {
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
   GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
-  POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
+  // POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
+  CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
+  CONF_YEAR_CLOSE: `${ApiPrefix}/Transaction/ConfirmYearClose`,
 
   // ota integration
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
