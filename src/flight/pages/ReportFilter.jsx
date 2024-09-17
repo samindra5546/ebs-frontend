@@ -18,17 +18,12 @@ const ReportFilter = ({
   setApiUrl
 }) => {
   const { setPage } = useUrlPagination();
-  
-  if (!searchFields?.length) {
-    return;
-  }
-
 
   const filter_schema = yup.object().shape({
     fromDate: yup
       .string()
       .required('From date is required')
-      .test('minToday', 'From date can not greter than today', (value) =>
+      .test('minToday', 'From date can not greater than today', (value) =>
         value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     toDate: yup
@@ -80,6 +75,11 @@ const ReportFilter = ({
     reset({ ...defaultValues });
     setApiUrl('');
   };
+
+
+  if (!searchFields?.length) {
+    return;
+  }
 
   return (
     <div>

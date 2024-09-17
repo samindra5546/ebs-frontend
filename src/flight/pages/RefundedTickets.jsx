@@ -153,7 +153,7 @@ const RefundedTickets = () => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View image<i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View Attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>N/A</span>

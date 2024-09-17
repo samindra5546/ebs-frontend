@@ -42,7 +42,7 @@ const InvoiceRegistryActions = ({
   } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
 
   const refetchInvoiceRegistry = async () => {
-    await refetchTicketReportInfo();
+    refetchTicketReportInfo();
     await refetchEmailReciverInfo();
     await queryClient.invalidateQueries([
       `/api/AllTicket/GetInvoiceRegistry/${bookingId}`
