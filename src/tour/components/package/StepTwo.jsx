@@ -63,7 +63,7 @@ const StepTwo = ({
     const isValid = await trigger();
 
     if (!isValid) {
-      toast.warn('Please fixed error to move previous step');
+      toast.warn('Please fix error to move to previous step');
       return;
     }
 
