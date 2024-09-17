@@ -1,16 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomEditor,
   CustomInput
 } from '../../../shared/hook-form-components';
-import { configs } from '../../tour-configs/config';
 import { stepTwoSchema } from './packageSchema';
+import { toast } from 'react-toastify';
+import useTourPackage from '../../hooks/useTourPackage';
 
 const StepTwo = ({
   nextStep,
@@ -19,12 +19,21 @@ const StepTwo = ({
   setFormData,
   runtimeBackup,
   setRuntimeBackup,
+  packageId,
+  handleFormSubmission,
   render
 }) => {
+  const { isLoading, updateStateAndSubmit } = useTourPackage({
+    packageId,
+    handleFormSubmission
+  });
+
+  const [isUpdateCall, setIsUpdateCall] = useState(false);
   const {
     handleSubmit,
     getValues,
     formState: { errors, isValid },
+    trigger,
     control
   } = useForm({
     mode: 'all',
@@ -32,23 +41,44 @@ const StepTwo = ({
     defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
   });
 
-  const onSubmit = (data) => {
-    setFormData((prev) => ({ ...prev, stepTwo: data }));
+  const onSubmit = async (data) => {
+    setFormData((prev) => {
+      const updatedData = { ...prev, stepTwo: data };
 
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
+      if (isUpdateCall) {
+        updateStateAndSubmit({ data: updatedData });
+      } else {
+        setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
+      }
 
-    nextStep();
+      return updatedData;
+    });
+
+    if (!isUpdateCall) {
+      nextStep();
+    }
   };
 
-  const handlePrevious = () => {
+  const handlePrevious = async (step) => {
+    const isValid = await trigger();
+
+    if (!isValid) {
+      toast.warn('Please fixed error to move previous step');
+      return;
+    }
+
     setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
-    prevStep();
+    prevStep(step);
   };
 
   return (
     <>
       {render &&
-        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
+        render({
+          isValid,
+          triggerSubmit: () => handleSubmit(onSubmit)(),
+          triggerPrevious: handlePrevious
+        })}
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader title="Package Details" />
@@ -307,14 +337,29 @@ const StepTwo = ({
 
         <div className="d-flex gap-3 float-end">
           <Button
+            type="button"
             variant="outline-secondary"
             onClick={handlePrevious}
-            className="px-5">
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
+            <i className="fa-solid fa-angle-left"></i>
             Previous
           </Button>
-
-          <Button variant="secondary" type="submit" className="px-5">
+          {!!packageId && (
+            <Button
+              type="submit"
+              variant="primary"
+              className="px-5"
+              disabled={isLoading}
+              onClick={() => setIsUpdateCall(true)}>
+              Update
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="outline-secondary"
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue
+            <i className="fa-solid fa-angle-right"></i>
           </Button>
         </div>
       </form>

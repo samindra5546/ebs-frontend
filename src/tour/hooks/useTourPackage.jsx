@@ -23,7 +23,12 @@ const useTourPackage = ({ packageId = null, handleFormSubmission }) => {
   });
 
   const updateStateAndSubmit = ({ data }) => {
-    const { stepOne, stepTwo, stepThree, stepFour } = data;
+    const {
+      stepOne = {},
+      stepTwo = {},
+      stepThree = {},
+      stepFour = {}
+    } = data || {};
 
     const reqFormData = new FormData();
 

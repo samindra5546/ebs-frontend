@@ -1,17 +1,14 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useFieldArray, useFormState } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import {
-  MAX_IMAGE_SIZE,
-  isValidFileType
-} from '../../../shared/utils/validation';
-import { configs } from '../../tour-configs/config';
 import ItineraryItem from './ItineraryItem';
 import { stepThreeSchema } from './packageSchema';
+import { toast } from 'react-toastify';
+import useTourPackage from '../../hooks/useTourPackage';
 
 const StepThree = ({
   nextStep,
@@ -21,8 +18,17 @@ const StepThree = ({
   getFormStateValue,
   runtimeBackup,
   setRuntimeBackup,
+  packageId,
+  handleFormSubmission,
   render
 }) => {
+  const { isLoading, updateStateAndSubmit } = useTourPackage({
+    packageId,
+    handleFormSubmission
+  });
+
+  const [isUpdateCall, setIsUpdateCall] = useState(false);
+
   const [isItineraryShown, setIsItineraryShown] = useState(
     formData?.isItineraryShown || !!runtimeBackup.stepThree
   );
@@ -45,6 +51,7 @@ const StepThree = ({
     formState: { errors, isValid },
     control,
     reset,
+    trigger,
     getValues
   } = useHookForm({
     schema: isItineraryShown ? stepThreeSchema : yup.object(),
@@ -61,30 +68,52 @@ const StepThree = ({
     name: 'itineraries'
   });
 
-  const onSubmit = (data) => {
-    setFormData((prev) => ({
-      ...prev,
-      stepThree: { ...data, isItineraryShown }
-    }));
-    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
+  const onSubmit = async (data) => {
+    setFormData((prev) => {
+      const updatedData = {
+        ...prev,
+        stepThree: { ...data, isItineraryShown }
+      };
 
-    nextStep();
+      if (isUpdateCall) {
+        updateStateAndSubmit({ data: updatedData });
+      } else {
+        setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
+      }
+
+      return updatedData;
+    });
+
+    if (!isUpdateCall) {
+      nextStep();
+    }
   };
 
-  const handlePrevious = () => {
+  const handlePrevious = async (step) => {
+    const isValid = await trigger();
+
+    if (!isValid) {
+      toast.warn('Please fixed error to move previous step');
+      return;
+    }
+
     if (isItineraryShown) {
       setRuntimeBackup((prevState) => ({
         ...prevState,
         stepThree: getValues()
       }));
     }
-    prevStep();
+    prevStep(step);
   };
 
   return (
     <>
       {render &&
-        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
+        render({
+          isValid,
+          triggerSubmit: () => handleSubmit(onSubmit)(),
+          triggerPrevious: handlePrevious
+        })}
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader
@@ -144,14 +173,29 @@ const StepThree = ({
 
         <div className="d-flex gap-3 float-end">
           <Button
+            type="button"
             variant="outline-secondary"
             onClick={handlePrevious}
-            className="px-5">
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
+            <i className="fa-solid fa-angle-left"></i>
             Previous
           </Button>
-
-          <Button variant="secondary" type="submit" className="px-5">
+          {!!packageId && (
+            <Button
+              type="submit"
+              variant="primary"
+              className="px-5"
+              disabled={isLoading}
+              onClick={() => setIsUpdateCall(true)}>
+              Update
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="outline-secondary"
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue
+            <i className="fa-solid fa-angle-right"></i>
           </Button>
         </div>
       </form>

@@ -286,8 +286,8 @@ const CreateOrEditPackage = () => {
     // scrollToForm();
   };
 
-  const prevStep = () => {
-    setStep((current) => current - 1);
+  const prevStep = (step) => {
+    setStep((current) => (typeof step === 'number' ? step : current - 1));
     // scrollToForm();
   };
 
@@ -304,7 +304,8 @@ const CreateOrEditPackage = () => {
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      isEditMode={!!packageId}
+      packageId={packageId}
+      handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepTwo
@@ -316,6 +317,8 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      packageId={packageId}
+      handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepThree
@@ -327,6 +330,8 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      packageId={packageId}
+      handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepFour
@@ -410,7 +415,7 @@ const CreateOrEditPackage = () => {
         ) : (
           <>
             <StepFormComponent
-              render={({ isValid, triggerSubmit }) => (
+              render={({ isValid, triggerSubmit, triggerPrevious }) => (
                 <div className="d-flex justify-content-end mb-5 gap-3">
                   <StepCountComponent
                     stepData={stepData}
@@ -418,6 +423,7 @@ const CreateOrEditPackage = () => {
                     setStep={setStep}
                     COLOR_CODE={COLOR_CODE}
                     isEnable={!!state?.packageId && isValid}
+                    triggerPrevious={triggerPrevious}
                     triggerSubmit={triggerSubmit}
                   />
                 </div>
@@ -438,18 +444,23 @@ const StepCountComponent = ({
   setStep,
   COLOR_CODE,
   isEnable = false,
+  triggerPrevious,
   triggerSubmit
 }) => {
   const handleStepChange = (id) => {
     if (id === step) return;
-    triggerSubmit();
-    setStep(id - 1);
+    if (id < step) {
+      triggerPrevious(id);
+    } else if (id > step) {
+      triggerSubmit();
+      setStep(id - 1);
+    }
   };
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        const isActive = item.id <= step || isEnable;
+        const isActive = item.id === step || isEnable;
         return (
           <div
             key={index}
@@ -460,8 +471,14 @@ const StepCountComponent = ({
               style={{
                 width: '20px',
                 aspectRatio: 1,
-                backgroundColor: item.id <= step ? COLOR_CODE : 'white',
-                color: item.id <= step ? 'white' : 'gray',
+                backgroundColor:
+                  (item.id <= step && isEnable) || item.id === step
+                    ? COLOR_CODE
+                    : 'white',
+                color:
+                  (item.id <= step && isEnable) || item.id === step
+                    ? 'white'
+                    : 'gray',
                 borderRadius: '50%',
                 padding: '8px 14px',
                 fontWeight: 'bold'

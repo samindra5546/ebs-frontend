@@ -1,15 +1,11 @@
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
-import * as yup from 'yup';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutFormData
-} from '../../../shared/api/Mutations';
+import { toast } from 'react-toastify';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import {
   CustomAmountInput,
   CustomEditor,
@@ -17,10 +13,8 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { configs } from '../../tour-configs/config';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import { calculateTourPackage, stepFourSchema } from './packageSchema';
 import useTourPackage from '../../hooks/useTourPackage';
+import { calculateTourPackage, stepFourSchema } from './packageSchema';
 
 const StepFour = ({
   prevStep,
@@ -65,7 +59,6 @@ const StepFour = ({
     getValues,
     control,
     trigger,
-    watch,
     formState: { errors, isValid }
   } = useHookForm({
     schema: stepFourSchema({
@@ -104,10 +97,17 @@ const StepFour = ({
     ]
   });
 
-  const handlePrevious = () => {
+  const handlePrevious = async (step) => {
+    const isValid = await trigger();
+
+    if (!isValid) {
+      toast.warn('Please fixed error to move previous step');
+      return;
+    }
+
     const data = getValues();
     setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
-    prevStep();
+    prevStep(step);
   };
 
   const checkRefundPolicy = () => {
@@ -174,7 +174,11 @@ const StepFour = ({
   return (
     <>
       {render &&
-        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
+        render({
+          isValid,
+          triggerSubmit: () => handleSubmit(onSubmit)(),
+          triggerPrevious: handlePrevious
+        })}
       <form
         className="form-valide"
         onSubmit={handleSubmit(onSubmit)}
@@ -439,10 +443,11 @@ const StepFour = ({
 
         <div className="d-flex justify-content-end align-items-center gap-2">
           <Button
+            type="button"
             variant="outline-secondary"
-            className="px-5"
             onClick={handlePrevious}
-            disabled={isLoading}>
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
+            <i className="fa-solid fa-angle-left"></i>
             Previous
           </Button>
 
