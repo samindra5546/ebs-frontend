@@ -64,7 +64,6 @@
         &.mm-active {
           & > a {
             color: $white !important;
-            /* background:var(--rgba-primary-1); */
             &::after {
               border-top: 0.3125rem solid #fff;
               border-left: 0.3125rem solid #fff;
