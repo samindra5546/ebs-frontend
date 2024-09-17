@@ -2,15 +2,14 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
@@ -347,8 +346,7 @@ const CreateOrEditPackage = () => {
       setRuntimeBackup={setRuntimeBackup}
       childPolicyData={dataChildPolicy}
       {...props}
-    />,
-    <Final key={4} formData={formData} prevStep={prevStep} />
+    />
   ];
 
   const StepFormComponent = (props) => {
