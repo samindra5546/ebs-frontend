@@ -50,6 +50,8 @@ import { numberFormat } from '../utils/numberFormat';
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
  * @param {boolean}  [props.isNumberLeftAlign=false] - Whether numbers should be left-aligned in the input field.
  * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ * @param {boolean}  [props.isClearable=false] - Whether the select allows clear selected value.
+
  *
  * - The separator value for justifying content.
  *
@@ -92,6 +94,7 @@ const CustomInput = ({
   isFormattedValue = false,
   inlineLabel = true,
   isNumberLeftAlign = false,
+  isClearable = false,
   separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
@@ -128,30 +131,40 @@ const CustomInput = ({
           render={({ field, fieldState: { error } }) => (
             <Fragment>
               {!isMultiline ? (
-                <input
-                  {...field}
-                  id={name}
-                  onChange={
-                    onChange
-                      ? (e) => onChange(e, field.onChange)
-                      : field.onChange
-                  }
-                  value={
-                    isFormattedValue
-                      ? numberFormat(field.value)
-                      : field.value ?? ''
-                  }
-                  type={type}
-                  placeholder={placeholder}
-                  className={`form-control ${
-                    error?.message && 'border-danger'
-                  } ${
-                    type === 'number' && !isNumberLeftAlign
-                      ? 'text-end'
-                      : 'text-start'
-                  }`}
-                  {...conditions}
-                />
+                <div className="position-relative w-100">
+                  {isClearable && field?.value && (
+                    <div
+                      className="position-absolute bg-white top-50 end-0 translate-middle me-4 border-end d-flex justify-content-center align-items-center"
+                      style={{ width: 25, height: '95%', cursor: 'pointer' }}
+                      onClick={() => field.onChange('')}>
+                      <i className="material-icons fs-5">close</i>
+                    </div>
+                  )}
+                  <input
+                    {...field}
+                    id={name}
+                    onChange={
+                      onChange
+                        ? (e) => onChange(e, field.onChange)
+                        : field.onChange
+                    }
+                    value={
+                      isFormattedValue
+                        ? numberFormat(field.value)
+                        : field.value ?? ''
+                    }
+                    type={type}
+                    placeholder={placeholder}
+                    className={`form-control ${
+                      error?.message && 'border-danger'
+                    } ${
+                      type === 'number' && !isNumberLeftAlign
+                        ? 'text-end'
+                        : 'text-start'
+                    }`}
+                    {...conditions}
+                  />
+                </div>
               ) : (
                 <textarea
                   {...field}
