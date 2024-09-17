@@ -13,7 +13,8 @@ const AccDatePickerController = ({
   disabledOkBtn = true,
   onDateSelect = () => {},
   canEdit = false,
-  weekEnds = '' //Pass prop like this 'Fri,Sat,Wed',
+  weekEnds = '', //Pass prop like this 'Fri,Sat,Wed',
+  holidays = ''
 }) => {
   return (
     <Controller
@@ -154,6 +155,40 @@ const handleDateDisable = (min, max, date, weekEnds) => {
       return true;
     }
   }
+
+  // if (weekEnds) {
+  //   const isDayDisabled = weekEnds
+  //     .split(',')
+  //     .map((day) => {
+  //       const weekendDate = new Date(day.trim());
+  //       weekendDate.setHours(0, 0, 0, 0);
+  //       return weekendDate.getDay();
+  //       // return weekendDate.getTime();
+  //     })
+  //     .includes(selectedDate.getDay());
+  //   // .includes(selectedDate.getTime());
+
+  //   if (isDayDisabled) {
+  //     return true;
+  //   }
+  // }
+
+  // if (holidays) {
+  //   const isDayDisabled = holidays
+  //     .split(',')
+  //     .map((day) => {
+  //       const holidayDate = new Date(day.trim());
+  //       holidayDate.setHours(0, 0, 0, 0);
+  //       return holidayDate.getDay();
+  //       // return holidayDate.getTime();
+  //     })
+  //     .includes(selectedDate.getDay());
+  //   // .includes(selectedDate.getTime());
+
+  //   if (isDayDisabled) {
+  //     return true;
+  //   }
+  // }
 
   // Check if the selected date is outside the min/max range
   let minDate, maxDate;
