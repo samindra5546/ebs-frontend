@@ -8,13 +8,11 @@ const defaultAcceptedFileTypes = [{ 'image/*': [] }, { 'image/svg': ['.svg'] }];
 const CustomFileUploader = ({
   control,
   name,
-  isDisabled = false,
-  isLoading = false,
-  isMultiUpload = true,
+  disabled = false,
+  multiple = true,
   btnText = 'Browse',
   isRequired = false,
   maxSizeInMb,
-  canUpload,
   maxFiles,
   acceptedFileTypes = defaultAcceptedFileTypes
 }) => {
@@ -24,7 +22,7 @@ const CustomFileUploader = ({
   }, {});
 
   const handleDelete = (name, files, handler) => {
-    if (isMultiUpload) {
+    if (multiple) {
       handler(files.filter((file) => file.name !== name));
     } else {
       handler(null);
@@ -55,11 +53,10 @@ const CustomFileUploader = ({
       name={name}
       render={({ field: { onChange, value }, fieldState: { error } }) => {
         const [rejectedPhotos, setRejectedPhotos] = useState([]);
-        const [rejectedFiles, setRejectedFiles] = useState([]);
 
         const onDrop = useCallback(
           (acceptedFiles) => {
-            if (isMultiUpload) {
+            if (multiple) {
               const current = value || [];
               if (current.length + acceptedFiles.length > maxFiles) {
                 alert(`You can only upload a maximum of ${maxFiles} files.`);
@@ -78,19 +75,21 @@ const CustomFileUploader = ({
               }
             }
           },
-          [onChange, value, isMultiUpload, maxFiles]
+          [onChange, value, multiple, maxFiles]
         );
 
         const { getRootProps, getInputProps, fileRejections } = useDropzone({
           noDrag: true,
-          multiple: isMultiUpload,
-          disabled: isLoading || isDisabled,
-          noClick: isLoading || isDisabled,
+          multiple: multiple,
+          disabled: disabled,
+          noClick: disabled,
           accept: acceptFiles,
           onDrop,
           ...(maxSizeInMb ? { maxSize: maxSizeInMb * 1024 * 1024 } : {}),
           ...(maxFiles ? { maxFiles } : {})
         });
+
+        console.log('fileRejections', fileRejections);
 
         useEffect(() => {
           // for image files
@@ -128,14 +127,6 @@ const CustomFileUploader = ({
                 return { ...file, errors };
               })
           );
-
-          // for non-image files
-          setRejectedFiles(
-            fileRejections?.filter((file) =>
-              // filters files that do have invalid-type error in them, meaning they are not image files
-              file.errors.find((error) => error.code === 'file-invalid-type')
-            )
-          );
         }, [fileRejections]);
 
         return (
@@ -144,23 +135,20 @@ const CustomFileUploader = ({
               <ImageInput
                 value={value}
                 isRequired={isRequired}
-                isMultiUpload={isMultiUpload}
-                isLoading={isLoading}
-                isDisabled={isDisabled || canUpload <= 0}
+                multiple={multiple}
+                disabled={disabled}
                 getRootProps={getRootProps}
                 getInputProps={getInputProps}
                 btnText={btnText}
               />
             </div>
 
-            <div className="row justify-content-end">
-              <div className="col-lg-12">
-                {value &&
-                isMultiUpload &&
-                Array.isArray(value) &&
-                !!value.length ? (
-                  <>
-                    <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
+            {value && (
+              <div className="row justify-content-end">
+                <div className="col-lg-12">
+                  <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
+                    {/* Multiple  */}
+                    {multiple && Array.isArray(value) && !!value.length && (
                       <div className="d-flex align-items-center gap-3">
                         {value.map((file, index) => (
                           <div key={index}>
@@ -170,92 +158,84 @@ const CustomFileUploader = ({
                               onChange={onChange}
                               index={index}
                               value={value}
-                              isMultiUpload={isMultiUpload}
+                              multiple={multiple}
                               handleDragStart={handleDragStart}
                               handleDrop={handleDrop}
                             />
                           </div>
                         ))}
                       </div>
-                    </div>
-
-                    {rejectedPhotos.length > 0 && (
-                      <>
-                        <h3 className="text-danger mt-4">Rejected Photos</h3>
-                        <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
-                          <div className="d-flex align-items-center gap-3">
-                            {rejectedPhotos.map((file, index) => (
-                              <div key={index}>
-                                <MemoImageItem
-                                  file={file.file}
-                                  isMultiUpload={isMultiUpload}
-                                />
-                                {file.errors?.map((error) => (
-                                  <p
-                                    key={error.code}
-                                    style={{
-                                      width: '150px',
-                                      fontSize: '0.8rem'
-                                    }}
-                                    className="text-danger m-0">
-                                    {error?.message}
-                                  </p>
-                                ))}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </>
                     )}
 
-                    {rejectedFiles.length > 0 && (
-                      <>
-                        <h3 className="text-danger mt-4">Rejected Files</h3>
-                        <div className="border rounded py-2 px-4">
-                          {rejectedFiles.map((file, index) => (
-                            <div
-                              className={'fw-bold d-flex align-items-center'}
-                              key={index}>
-                              <p
-                                className="mb-0"
-                                style={{ minWidth: '1.5rem' }}>
-                                {index + 1}.
-                              </p>
-                              {file?.file?.name}
+                    {/* Single  */}
+                    {!multiple && (
+                      <MemoImageItem
+                        file={value}
+                        handleDelete={handleDelete}
+                        onChange={onChange}
+                        index={0}
+                        value={value}
+                        multiple={false}
+                        handleDragStart={handleDragStart}
+                        handleDrop={handleDrop}
+                      />
+                    )}
+                  </div>
+
+                  {rejectedPhotos && !!rejectedPhotos.length && (
+                    <div className="mt-3">
+                      <h3 className="text-danger h4">Rejected Photos</h3>
+
+                      <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-2 overflow-auto">
+                        <div className="d-flex align-items-center gap-3">
+                          {rejectedPhotos.map((rejectedPhoto, index) => (
+                            <div key={index}>
+                              <RejectedImageItem
+                                file={rejectedPhoto.file}
+                                handleDelete={() => {
+                                  setRejectedPhotos(
+                                    rejectedPhotos.filter(
+                                      (photo) =>
+                                        photo.file.name !==
+                                        rejectedPhoto.file.name
+                                    )
+                                  );
+                                }}
+                              />
+                              {rejectedPhoto.errors?.map((error) => (
+                                <p
+                                  key={error.code}
+                                  style={{
+                                    width: '150px',
+                                    fontSize: '0.8rem'
+                                  }}
+                                  className="text-danger m-0">
+                                  {error?.message}
+                                </p>
+                              ))}
                             </div>
                           ))}
-                          <p
-                            className="mb-0 text-danger"
-                            style={{ fontSize: '0.8rem' }}>
-                            Accepted file formats are jpeg, png, webp, and svg.
-                          </p>
                         </div>
-                      </>
-                    )}
-                  </>
-                ) : !isMultiUpload && value ? (
-                  <MemoImageItem
-                    file={value}
-                    value={value}
-                    handleDelete={handleDelete}
-                    onChange={onChange}
-                    isMultiUpload={isMultiUpload}
-                  />
-                ) : null}
+                      </div>
+                    </div>
+                  )}
 
-                {fileRejections.find((file) =>
-                  file.errors.find((error) => error.code === 'too-many-files')
-                ) && (
-                  <p className="text-danger m-0 mt-3 ps-1">
-                    <i className="fa-solid fa-circle-info"></i> Can not use
-                    total {value?.length + fileRejections.length} images. Limit
-                    is {maxFiles}.
-                  </p>
-                )}
+                  {fileRejections.find((file) =>
+                    file.errors.find((error) => error.code === 'too-many-files')
+                  ) && (
+                    <p className="text-danger m-0 mt-3 ps-1">
+                      <i className="fa-solid fa-circle-info"></i> Can not use
+                      total {value?.length + fileRejections.length} images.
+                      Limit is {maxFiles}.
+                    </p>
+                  )}
 
-                {!!error && <p className="text-danger m-0">{error?.message}</p>}
+                  {!!error && (
+                    <p className="text-danger m-0">{error?.message}</p>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </Fragment>
         );
       }}
@@ -265,9 +245,8 @@ const CustomFileUploader = ({
 
 const ImageInput = ({
   value,
-  isMultiUpload,
-  isDisabled,
-  isLoading,
+  multiple,
+  disabled,
   getRootProps,
   getInputProps,
   btnText
@@ -282,16 +261,16 @@ const ImageInput = ({
         }}>
         <span>
           {value
-            ? isMultiUpload
+            ? multiple
               ? 'Chosen files'
               : value.path || value
             : 'Choose a file'}
         </span>
         <div
-          {...(!isDisabled || !isLoading ? getRootProps() : {})}
-          className={`position-absolute px-3 ${!isDisabled && !isLoading ? 'bg-secondary text-white' : 'bg-light text-muted'}`}
+          {...(!disabled ? getRootProps() : {})}
+          className={`position-absolute px-3 ${!disabled ? 'bg-secondary text-white' : 'bg-light text-muted'}`}
           style={{ top: 0, right: 0, bottom: 0 }}>
-          {(!isDisabled || !isLoading) && <input {...getInputProps()} />}
+          {!disabled && <input {...getInputProps()} />}
           {btnText}
         </div>
       </div>
@@ -307,11 +286,11 @@ const ImageItem = ({
   onChange,
   index = 0,
   value = null,
-  isMultiUpload
+  multiple
 }) => {
   return (
     <div
-      draggable={isMultiUpload}
+      draggable={multiple}
       onDragStart={handleDragStart && handleDragStart(index)}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop && handleDrop(index, value, onChange)}
@@ -339,15 +318,40 @@ const ImageItem = ({
 };
 const MemoImageItem = memo(ImageItem);
 
+const RejectedImageItem = ({ file, handleDelete }) => {
+  return (
+    <div
+      className="position-relative border"
+      style={{ height: '150px', width: '150px' }}>
+      <img
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        src={typeof file === 'string' ? file : URL.createObjectURL(file)}
+        alt="uploaded preview"
+      />
+      <div
+        className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
+        role="button"
+        onClick={handleDelete}
+        style={{
+          width: '1.7rem',
+          height: '1.7rem',
+          top: '-0.7rem',
+          right: '-0.7rem'
+        }}>
+        <i className="fa-solid fa-x"></i>
+      </div>
+    </div>
+  );
+};
+
 CustomFileUploader.propTypes = {
   control: PropTypes.object.isRequired,
   name: PropTypes.string.isRequired,
-  isDisabled: PropTypes.bool,
-  isLoading: PropTypes.bool,
-  isMultiUpload: PropTypes.bool,
+  disabled: PropTypes.bool,
+  multiple: PropTypes.bool,
   btnText: PropTypes.string,
   // TODO: Need to work for this
-  isRequired: PropTypes.bool,
+  required: PropTypes.bool,
   maxFiles: PropTypes.number,
   maxSizeInMb: PropTypes.number
 };
