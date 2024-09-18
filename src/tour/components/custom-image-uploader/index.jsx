@@ -3,6 +3,8 @@ import { Fragment, memo, useCallback, useEffect, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
+const defaultAcceptedFileTypes = [{ 'image/*': [] }, { 'image/svg': ['.svg'] }];
+
 const CustomImageUploader = ({
   control,
   name,
@@ -13,13 +15,17 @@ const CustomImageUploader = ({
   isRequired = false,
   maxSizeInMb,
   canUpload,
-  maxFiles
+  maxFiles,
+  acceptedFileTypes = defaultAcceptedFileTypes
 }) => {
-  // const acceptedFileTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+  // Merge array of objects into a single object
+  const acceptFiles = acceptedFileTypes.reduce((acc, curr) => {
+    return { ...acc, ...curr };
+  }, {});
 
-  const handleDelete = (index, files, handler) => {
+  const handleDelete = (name, files, handler) => {
     if (isMultiUpload) {
-      handler(files?.filter((_, idx) => index !== idx));
+      handler(files.filter((file) => file.name !== name));
     } else {
       handler(null);
     }
@@ -48,6 +54,9 @@ const CustomImageUploader = ({
       control={control}
       name={name}
       render={({ field: { onChange, value }, fieldState: { error } }) => {
+        const [rejectedPhotos, setRejectedPhotos] = useState([]);
+        const [rejectedFiles, setRejectedFiles] = useState([]);
+
         const onDrop = useCallback(
           (acceptedFiles) => {
             if (isMultiUpload) {
@@ -77,19 +86,11 @@ const CustomImageUploader = ({
           multiple: isMultiUpload,
           disabled: isLoading || isDisabled,
           noClick: isLoading || isDisabled,
-          accept: {
-            'image/jpeg': [],
-            'image/png': [],
-            'image/webp': [],
-            'image/svg': ['.svg']
-          },
+          accept: acceptFiles,
           onDrop,
           ...(maxSizeInMb ? { maxSize: maxSizeInMb * 1024 * 1024 } : {}),
           ...(maxFiles ? { maxFiles } : {})
         });
-
-        const [rejectedPhotos, setRejectedPhotos] = useState([]);
-        const [rejectedFiles, setRejectedFiles] = useState([]);
 
         useEffect(() => {
           // for image files
@@ -139,8 +140,7 @@ const CustomImageUploader = ({
 
         return (
           <Fragment>
-            <div
-              className={`row gap-lg-0 gap-3 justify-content-center align-items-center`}>
+            <div className="row gap-lg-0 gap-3 justify-content-center align-items-center">
               <ImageInput
                 value={value}
                 isRequired={isRequired}
@@ -154,13 +154,13 @@ const CustomImageUploader = ({
             </div>
 
             <div className="row justify-content-end">
-              <div className={'col-lg-12'}>
+              <div className="col-lg-12">
                 {value &&
                 isMultiUpload &&
                 Array.isArray(value) &&
                 !!value.length ? (
                   <>
-                    <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3">
+                    <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
                       <div className="d-flex align-items-center gap-3">
                         {value.map((file, index) => (
                           <div key={index}>
@@ -182,13 +182,12 @@ const CustomImageUploader = ({
                     {rejectedPhotos.length > 0 && (
                       <>
                         <h3 className="text-danger mt-4">Rejected Photos</h3>
-                        <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3">
+                        <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
                           <div className="d-flex align-items-center gap-3">
                             {rejectedPhotos.map((file, index) => (
                               <div key={index}>
                                 <MemoImageItem
                                   file={file.file}
-                                  hideDelete
                                   isMultiUpload={isMultiUpload}
                                 />
                                 {file.errors?.map((error) => (
@@ -326,7 +325,7 @@ const ImageItem = ({
       <div
         className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
         role="button"
-        onClick={() => handleDelete(index, value, onChange)}
+        onClick={() => handleDelete(file.name, value, onChange)}
         style={{
           width: '1.7rem',
           height: '1.7rem',
