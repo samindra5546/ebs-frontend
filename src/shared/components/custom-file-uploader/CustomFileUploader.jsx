@@ -5,7 +5,7 @@ import { Controller } from 'react-hook-form';
 
 const defaultAcceptedFileTypes = [{ 'image/*': [] }, { 'image/svg': ['.svg'] }];
 
-const CustomImageUploader = ({
+const CustomFileUploader = ({
   control,
   name,
   isDisabled = false,
@@ -339,7 +339,7 @@ const ImageItem = ({
 };
 const MemoImageItem = memo(ImageItem);
 
-CustomImageUploader.propTypes = {
+CustomFileUploader.propTypes = {
   control: PropTypes.object.isRequired,
   name: PropTypes.string.isRequired,
   isDisabled: PropTypes.bool,
@@ -352,5 +352,5 @@ CustomImageUploader.propTypes = {
   maxSizeInMb: PropTypes.number
 };
 
-export default CustomImageUploader;
+export default CustomFileUploader;
 
