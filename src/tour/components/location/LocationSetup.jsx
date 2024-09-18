@@ -338,7 +338,7 @@ export const LocationSetup = () => {
         poiName: '',
         description: '',
         isActive: true,
-        pointsOfInterestContents: []
+        pointsOfInterestContents: null
       });
     }
   };

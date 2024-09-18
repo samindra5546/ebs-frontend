@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import CustomImageUploader from '../custom-image-uploader';
+import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
+import { POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB } from '../location/LocationSchema';
 
 function PointsOfInterest({
   setAddPoi,
@@ -61,7 +62,7 @@ function PointsOfInterest({
               poiName: '',
               description: '',
               isActive: true,
-              pointsOfInterestContents: []
+              pointsOfInterestContents: null
             });
           }}>
           + Add Points of Interest
@@ -81,6 +82,11 @@ function SinglePointOfInterest({
   getValues
 }) {
   const [poiStatus, setPoiStatus] = useState(true);
+
+  console.log(
+    `pointsOfInterests.${index}.pointsOfInterestContents`,
+    getValues(`pointsOfInterests.${index}.pointsOfInterestContents`)
+  );
 
   return (
     <div className="container px-5" style={{ position: 'relative' }}>
@@ -195,23 +201,17 @@ function SinglePointOfInterest({
               </div>
             </div>
 
-            <div className="col-xl-12">
-              <div className="form-group row">
-                <AppCardHeader
-                  className="mb-2"
-                  title="Upload Image"
-                  isRequired
-                />
+            <div>
+              <AppCardHeader className="mb-3" title="Upload Image" isRequired />
 
-                <CustomImageUploader
-                  control={control}
-                  register={register}
-                  name={`pointsOfInterests.${index}.pointsOfInterestContents`}
-                  hideLabel
-                  isMultiUpload
-                  btnText="Browse Images"
-                />
-              </div>
+              <CustomFileUploader
+                control={control}
+                register={register}
+                name={`pointsOfInterests.${index}.pointsOfInterestContents`}
+                multiple={true}
+                btnText="Browse Images"
+                maxSizeInMb={POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB}
+              />
             </div>
           </div>
         </div>
