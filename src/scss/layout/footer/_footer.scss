@@ -22,16 +22,4 @@
   margin-right: 7.375rem;
   margin-left: auto;
   z-index: 1;
-  // @include respond("laptop") {
-  //   width: calc(100% - 26.225rem);
-  // }
-  // @include custommq($max: 63.938rem) {
-  //   width: calc(100% - 15.725rem);
-  // }
-  // // @include respond('tab-port'){
-  // // width: calc(100% - 16.125rem);
-  // // }
-  // @include respond("phone-land") {
-  //   width: 100%;
-  // }
 }

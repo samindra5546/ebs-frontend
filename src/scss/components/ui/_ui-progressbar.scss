@@ -34,12 +34,10 @@
   height: 8px;
   background-color: #f6f6f6;
   overflow: hidden;
-  // box-shadow: inset 0px 0px 5px 0px rgba(0, 0, 0, 0.13);
   @at-root [data-theme-version='dark'] & {
     background-color: $d-bg;
   }
   &-bar {
-    // outline: 1px solid #fff;
     border-radius: $radius;
   }
 }

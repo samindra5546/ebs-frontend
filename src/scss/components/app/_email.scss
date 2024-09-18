@@ -531,7 +531,7 @@ input#checkAll.form-check-input:checked {
         }
         .checkmark {
           font-weight: 900;
-          font-family: 'font awesome 5 free';
+          font-family: 'font awesome 5 free', sans-serif;
           &:before {
             content: '\f005';
             font-size: 1.25rem;

@@ -6,7 +6,7 @@
   background: $white;
   padding: 0.3125rem;
   border-radius: 0.3125rem;
-  font-family: 'Roboto' !important;
+  font-family: 'Roboto', sans-serif !important;
   color: var(--primary);
   border: 0.0625rem solid var(--rgba-primary-3);
 }
@@ -19,11 +19,5 @@
       flex-direction: row;
       margin-top: 2.1875rem;
     }
-
-    // li {
-    //     @include custommq($min: 75rem, $max: 90rem) {
-    //         flex: 1;
-    //     }
-    // }
   }
 }
