@@ -1,7 +1,6 @@
 import { isValidFileType } from '../../tour-utils/validation';
 import * as yup from 'yup';
-//location create schema
-const MAX_IMAGE_SIZE = 2097152;
+export const POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB = 2;
 
 // const locationContentSchema = yup.object().shape({
 //   file: yup
@@ -31,12 +30,13 @@ const pointOfInterestSchema = yup.object({
         )
         .test(
           'is-valid-size',
-          `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-          (value) => value && value.size <= MAX_IMAGE_SIZE
+          `Max allowed size is ${POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB} MB`,
+          (value) => value && value.size <= (POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
         ),
     })
   )
 });
+
 const locationSetupSchema = yup
   .object({
     locationName: yup
