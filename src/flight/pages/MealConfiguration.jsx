@@ -152,6 +152,7 @@ const MealConfiguration = () => {
     setMealConfigId(null);
     reset();
   };
+  
   const handleDelete = async (id) => {
     if (!id) return;
 
@@ -161,6 +162,7 @@ const MealConfiguration = () => {
     deleteMutation(id);
     handleFormReset();
   };
+
   const inputFields = [
     {
       name: 'name',
