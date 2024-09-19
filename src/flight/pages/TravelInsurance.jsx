@@ -326,7 +326,7 @@ const TravelInsurance = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Travel Insurance" motherMenu="Configuration" />
+      <PageTitle activeMenu="Travel Insurance" motherMenu="Add Ons" />
 
       <div className="row">
         <FormPermissionWrapper
