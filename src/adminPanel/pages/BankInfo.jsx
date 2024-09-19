@@ -300,6 +300,11 @@ const BankInfo = () => {
         )
     },
     {
+      field: 'isPaymentGatewayIntegrated',
+      headerName: 'Payment Gateway Integrated',
+      renderCell: ({ value }) => (value ? 'Yes' : 'No')
+    },
+    {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
