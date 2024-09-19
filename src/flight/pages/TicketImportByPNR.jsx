@@ -282,7 +282,6 @@ const TicketImportByPNR = () => {
       data['bookingId'] = ticketInfo?.bookingId;
       data['id'] = ticketInfo?.bookingId;
       ticketIssueMutation(data);
-      // console.log(data);
     }
   };
 

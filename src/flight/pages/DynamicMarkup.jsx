@@ -17,12 +17,15 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
+const greaterThanZeroRegExp = /^\d+(?:\.\d{1,2})?$/;
+const TwoDigitAndMax16NumRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
 
 const dynamicMarkupSchema = yup.object().shape({
   name: yup
@@ -121,10 +124,10 @@ const dynamicMarkupSchema = yup.object().shape({
       (value, context) => {
         // Check the condition based on type
         if (context.parent.markupType === 'P') {
-          return (
+          return !!(
             parseInt(value) > 0 &&
             parseInt(value) < 100 &&
-            value.match(/^\d+(?:\.\d{1,2})?$/)
+            greaterThanZeroRegExp?.exec(value)
           );
         }
         return true;
@@ -136,7 +139,7 @@ const dynamicMarkupSchema = yup.object().shape({
       (value, context) => {
         // Check the condition based on type
         if (context.parent.markupType === 'F') {
-          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+          return !!TwoDigitAndMax16NumRegExp?.exec(value)
         }
         return true;
       }
@@ -164,7 +167,7 @@ const DynamicMarkup = () => {
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName]
+      [fieldName]: value || !activeFields[fieldName]
     }));
   };
 
@@ -318,8 +321,7 @@ const DynamicMarkup = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Dynamic Markup Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Dynamic Markup Name<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -367,19 +369,17 @@ const DynamicMarkup = () => {
                       disabled={
                         isMarkupSubmissionLoading || markupUpdateLoading
                       }>
-                      {isMarkupSubmissionLoading || markupUpdateLoading
-                        ? 'Loading...'
-                        : dynamicMarkupForUpdate?.id
-                          ? 'Update'
-                          : 'Add'}
+                      {showSubmitButtonText({
+                        id: dynamicMarkupForUpdate?.id,
+                        createLoading: isMarkupSubmissionLoading,
+                        updateLoading: markupUpdateLoading
+                      })}
                     </button>
                     {!!dynamicMarkupForUpdate?.id && (
                       <button
                         type="button"
                         className="btn btn-info"
-                        onClick={() =>
-                          handleReset(markupForUpdateId ? false : true)
-                        }>
+                        onClick={() => handleReset(!markupForUpdateId)}>
                         Reset
                       </button>
                     )}

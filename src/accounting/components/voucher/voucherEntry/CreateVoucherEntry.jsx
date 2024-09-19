@@ -1813,6 +1813,11 @@ function CreateVoucherEntry({
                                   ? transectiondate?.data?.weekends
                                   : ''
                               }
+                              holidays={
+                                !transectiondate?.data?.holidayTransAllowed
+                                  ? transectiondate?.data?.holidays
+                                  : ''
+                              }
                               min={fnMinValueDate(transectiondate?.data)}
                               max={fnMaxValueDate()}
                               {...(field?.name === 'transDate'

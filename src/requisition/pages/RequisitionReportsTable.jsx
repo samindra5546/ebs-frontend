@@ -149,7 +149,7 @@ const RequisitionReportsTable = ({
 
   //         if (
   //           requisition?.requisitionNotifiers?.some(
-  //             (ap) => ap?.approverUserId === user?.id
+  //             (ap) => ap?.notifierId === user?.id
   //           )
   //         ) {
   //           return user;
@@ -202,7 +202,7 @@ const RequisitionReportsTable = ({
       handler: (item) => {
         const _selectedNotifyList = allNotifyTo?.filter((user) => {
           return item?.requisitionNotifiers?.some(
-            (ap) => ap?.approverUserId === user?.id
+            (ap) => ap?.notifierId === user?.id
           );
         });
 

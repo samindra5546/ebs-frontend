@@ -94,17 +94,15 @@ const HeroBannerTable = ({
       headerName: 'Banner Image',
       renderCell: ({ row }) => {
         return row.imageUrl ? (
-          <>
-            <img
-              src={row.imageUrl ?? 'https://via.placeholder.com/1920x456'}
-              alt=""
-              className="rounded d-block table-image-view"
-              width={'100px'}
-              height={'40px'}
-            />
-          </>
+          <img
+            src={row.imageUrl ?? 'https://via.placeholder.com/1920x456'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -113,17 +111,15 @@ const HeroBannerTable = ({
       headerName: 'Home Ads Image',
       renderCell: ({ row }) => {
         return row?.homeAdsUrl ? (
-          <>
-            <img
-              src={row?.homeAdsUrl ?? 'https://via.placeholder.com/1920x456'}
-              alt=""
-              className="rounded d-block table-image-view"
-              width={'100px'}
-              height={'40px'}
-            />
-          </>
+          <img
+            src={row?.homeAdsUrl ?? 'https://via.placeholder.com/1920x456'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },

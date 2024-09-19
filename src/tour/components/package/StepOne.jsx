@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -13,7 +13,9 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import { defaultConfirmation } from '../../../shared/utils/swal';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
-import { packageStepOneSchema } from './packageSchema';
+import { stepOneSchema } from './packageSchema';
+import { Button } from 'react-bootstrap';
+import useTourPackage from '../../hooks/useTourPackage';
 
 const StepOne = ({
   nextStep,
@@ -22,9 +24,18 @@ const StepOne = ({
   categories,
   tags,
   days,
-  isEditMode
+  packageId,
+  handleFormSubmission,
+  render
 }) => {
   const stepOneData = formData?.stepOne;
+
+  const { isLoading, updateStateAndSubmit } = useTourPackage({
+    packageId,
+    handleFormSubmission
+  });
+
+  const [isUpdateCall, setIsUpdateCall] = useState(false);
 
   const {
     register,
@@ -32,10 +43,10 @@ const StepOne = ({
     setValue,
     watch,
     control,
-    formState: { errors },
+    formState: { errors, isValid },
     trigger
   } = useHookForm({
-    schema: packageStepOneSchema,
+    schema: stepOneSchema,
     defaultValues: stepOneData
   });
 
@@ -93,10 +104,19 @@ const StepOne = ({
     `/locations/locationDropdown`
   );
 
-  const onSubmit = (data) => {
-    setFormData((prev) => ({ ...prev, stepOne: data }));
+  const onSubmit = async (data) => {
+    setFormData((prev) => {
+      const updatedData = { ...prev, stepOne: data };
 
-    nextStep();
+      if (isUpdateCall) {
+        updateStateAndSubmit({ data: updatedData });
+      }
+      return updatedData;
+    });
+
+    if (!isUpdateCall) {
+      nextStep();
+    }
   };
 
   const handleIsHajjUmrahToggle = (e, handler) => {
@@ -105,9 +125,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? dataPackageModeList?.filter(
+        ? (dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? []
+          ) ?? [])
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -156,6 +176,8 @@ const StepOne = ({
 
   return (
     <div>
+      {render &&
+        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
@@ -168,7 +190,7 @@ const StepOne = ({
                 position="8/4"
                 inlineLabel
                 isSwitchSingleItem
-                disabled={isEditMode}
+                disabled={!!packageId}
                 callback={({ value, handler }) => {
                   handleIsHajjUmrahToggle(!value, handler);
                 }}
@@ -270,7 +292,7 @@ const StepOne = ({
                   name="packageCategory"
                   label="Package Category"
                   options={categories?.filter((i) => {
-                    if (isEditMode) {
+                    if (packageId) {
                       return i.hajjUmrah === isHajjUmrahPackage;
                     } else {
                       return i.hajjUmrah === isHajjUmrahPackage && i.active;
@@ -288,7 +310,7 @@ const StepOne = ({
                   name="packageTag"
                   label="Package Tag"
                   options={tags?.filter((i) => {
-                    if (isEditMode) {
+                    if (packageId) {
                       return i.hajjUmrah === isHajjUmrahPackage;
                     } else {
                       return i.hajjUmrah === isHajjUmrahPackage && i.active;
@@ -614,9 +636,23 @@ const StepOne = ({
         </>
 
         <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
-          <button type="submit" className="btn btn-secondary float-end px-5">
+          {!!packageId && (
+            <Button
+              type="submit"
+              variant="primary"
+              className="px-5"
+              disabled={isLoading}
+              onClick={() => setIsUpdateCall(true)}>
+              Update
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="outline-secondary"
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue
-          </button>
+            <i className="fa-solid fa-angle-right"></i>
+          </Button>
         </div>
       </form>
     </div>
@@ -624,3 +660,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

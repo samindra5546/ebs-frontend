@@ -11,16 +11,25 @@ import {
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
 const LocationListComponent = () => {
+  const { page, size, setPagination } = useUrlPagination();
+  
   const { data, isLoading, refetch } = useGetQuery(
-    ['location-list'],
-    `/locations`
+    ['location-list', page, size],
+    `locations`,
+    {
+      onSuccess: (res) => {
+        const { content, ...rest } = res;
+        setPagination({ ...rest });
+      }
+    },
+    { page, size }
   );
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
-    
 
     return (
       <>
@@ -83,8 +92,9 @@ const LocationListComponent = () => {
       <CustomTable
         isLoading={isLoading}
         columns={tourLocationColumn}
-        data={data}
+        data={data?.content}
         title="Location List"
+        serverPagination
       />
     </Fragment>
   );

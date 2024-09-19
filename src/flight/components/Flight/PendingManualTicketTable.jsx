@@ -69,7 +69,7 @@ const PendingManualTicketTable = ({
       renderCell: ({ value }) => {
         return value?.split(',')?.map((p, i) => {
           return (
-            <p key={i} className="m-0">
+            <p key={i + 1} className="m-0">
               {p}
             </p>
           );

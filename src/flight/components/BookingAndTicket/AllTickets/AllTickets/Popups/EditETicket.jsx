@@ -211,7 +211,7 @@ const EditETicket = ({
               responsive={false}
             />
             <div>
-              {errors?.passengerInfo?.length &&
+              {!!errors?.passengerInfo?.length &&
                 errors?.passengerInfo?.map((err, idx) => {
                   return Object.values(err).map((e, i) => {
                     return (

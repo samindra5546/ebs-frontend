@@ -42,7 +42,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
             </button>
           </div>
         ) : (
-          'N/A'
+          <div>N/A</div>
         );
       }
     },
@@ -60,7 +60,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size }) => {
             </button>
           </div>
         ) : (
-          'N/A'
+          <div>N/A</div>
         );
       }
     },

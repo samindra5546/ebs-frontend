@@ -22,15 +22,10 @@ const FilterFormBuilder = ({
     }
   ]
 }) => {
-  if (!searchFields?.length) {
-    return;
-  }
-
+  const { setPage } = useUrlPagination();
   const { control, handleSubmit, reset, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
-
-  const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
@@ -61,7 +56,7 @@ const FilterFormBuilder = ({
 
   useEffect(() => {
     if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.map(([key, value]) => {
+      Object.entries(defaultValues)?.forEach(([key, value]) => {
         setValue(key, value);
       });
     }
@@ -70,6 +65,10 @@ const FilterFormBuilder = ({
   useEffect(() => {
     !show && onFormReset();
   }, [show]);
+
+  if (!searchFields?.length) {
+    return;
+  }
 
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>

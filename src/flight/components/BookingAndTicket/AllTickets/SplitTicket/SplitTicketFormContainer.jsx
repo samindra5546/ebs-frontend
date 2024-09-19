@@ -55,8 +55,7 @@ const SplitTicketFormContainer = ({
         <div className="row">
           <div className="col-lg-3 form-group">
             <label className="col-form-label" htmlFor="input-name">
-              Supplier PNR:
-              <span className="text-danger ps-1">*</span>
+              Supplier PNR:<span className="text-danger ps-1">*</span>
             </label>
             <TextInputController
               name={`splitTicket.${ticketIndex}.supplierPnr`}
@@ -67,8 +66,7 @@ const SplitTicketFormContainer = ({
 
           <div className="col-lg-3 form-group">
             <label className="col-form-label" htmlFor="input-name">
-              Airline PNR:
-              <span className="text-danger ps-1">*</span>
+              Airline PNR:<span className="text-danger ps-1">*</span>
             </label>
             <TextInputController
               name={`splitTicket.${ticketIndex}.airlinePnr`}
@@ -79,8 +77,7 @@ const SplitTicketFormContainer = ({
 
           <div className="col-lg-3 form-group">
             <label className="col-form-label" htmlFor="input-name">
-              Next Action:
-              <span className="text-danger ps-1">*</span>
+              Next Action:<span className="text-danger ps-1">*</span>
             </label>
             <SelectInputController
               control={control}
@@ -95,8 +92,7 @@ const SplitTicketFormContainer = ({
               !invoiceIdRequired ? 'd-none' : ''
             }`}>
             <label className="col-form-label" htmlFor="input-name">
-              Invoice ID:
-              <span className="text-danger ps-1">*</span>
+              Invoice ID:<span className="text-danger ps-1">*</span>
             </label>
             <ReactSelectInputController
               isMulti

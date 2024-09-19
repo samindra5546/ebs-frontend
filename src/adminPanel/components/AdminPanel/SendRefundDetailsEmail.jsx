@@ -78,6 +78,34 @@ const SendRefundDetailsEmail = ({
     setIsMailSending(false);
   };
 
+  const getModalBodyContent = () => {
+    if (emailConfigsLoading) {
+      return <CustomLoading />;
+    }
+
+    if (emailConfigs?.subject) {
+      return (
+        <form className="form-valide" onSubmit={handleSubmit(handleEmailSend)}>
+          <EmailConfigurations
+            reset={reset}
+            control={control}
+            isLoading={isMailSending}
+          />
+        </form>
+      );
+    }
+
+    return (
+      <div className="text-center mt-5">
+        <h4>
+          <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+          {emailError?.response?.data?.message ??
+            'Email template not found, Please set the template.'}
+        </h4>
+      </div>
+    );
+  };
+
   return (
     <Modal
       show={open}
@@ -90,27 +118,7 @@ const SendRefundDetailsEmail = ({
         <h4 className="m-0 p-0">Refund Details email</h4>
       </Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
-        {emailConfigsLoading ? (
-          <CustomLoading />
-        ) : emailConfigs?.subject ? (
-          <form
-            className="form-valide"
-            onSubmit={handleSubmit(handleEmailSend)}>
-            <EmailConfigurations
-              reset={reset}
-              control={control}
-              isLoading={isMailSending}
-            />
-          </form>
-        ) : (
-          <div className="text-center mt-5">
-            <h4>
-              <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
-              {emailError?.response?.data?.message ??
-                'Email template not found, Please set the template.'}
-            </h4>
-          </div>
-        )}
+        {getModalBodyContent()}
       </Modal.Body>
     </Modal>
   );

@@ -59,8 +59,8 @@ const Company = () => {
 
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );

@@ -491,7 +491,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
     top: 40,
     zIndex: 10,
     isolation: 'isolate',
-    background: '#9568ff',
+    background: 'var(--primary)',
     color: 'white',
     borderRadius: '12px'
   };

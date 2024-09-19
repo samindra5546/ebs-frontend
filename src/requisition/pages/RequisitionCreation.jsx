@@ -63,7 +63,7 @@ function RequisitionCreation() {
     apiEndpoint: API.GET_NOTIFY_TO_USERS
   });
 
-  const { data: requisitionData } = useGET({
+  const { data: requisitionData, isLoading: requisitionLoading } = useGET({
     apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
     isEnable: requisitionId ? true : false
   });
@@ -130,8 +130,8 @@ function RequisitionCreation() {
       placeholder: 'Select Priority',
       options: requisitionPriorityData?.data,
       dataLabel: 'name',
-      dataValue: 'id',
-      required: true
+      dataValue: 'id'
+      // required: true
     },
     // RequiredDate
     {
@@ -226,6 +226,7 @@ function RequisitionCreation() {
               notifyByList={allNotifyTo}
               setRequisitionId={setRequisitionId}
               setEditReqId={setEditReqId}
+              isDataLoading={requisitionId ? requisitionLoading : false}
             />
           </div>
         </div>

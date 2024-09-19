@@ -112,8 +112,7 @@ const EditReIssuedInvoice = ({
   };
 
   return (
-    <>
-      <Modal
+    <Modal
         show={open}
         onHide={modalClose}
         aria-labelledby="invoice-edit"
@@ -135,6 +134,12 @@ const EditReIssuedInvoice = ({
               className="table-responsive"
               onSubmit={handleSubmit(handleFormSubmit)}>
               <table className="table table-information table-borderless">
+                <thead className='d-none'>
+                  <tr>
+                    <th></th>
+                  </tr>
+                </thead>
+                
                 <tbody className="title">
                   <tr className="text-center">
                     <td>Item</td>
@@ -304,7 +309,6 @@ const EditReIssuedInvoice = ({
           </Modal.Body>
         )}
       </Modal>
-    </>
   );
 };
 

@@ -13,7 +13,8 @@ const AccDatePickerController = ({
   disabledOkBtn = true,
   onDateSelect = () => {},
   canEdit = false,
-  weekEnds = '' //Pass prop like this 'Fri,Sat,Wed',
+  weekEnds = '', //Pass prop like this 'Fri,Sat,Wed',
+  holidays = ''
 }) => {
   return (
     <Controller
@@ -35,7 +36,7 @@ const AccDatePickerController = ({
               classPrefix="custom-date-picker"
               format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
               shouldDisableDate={(date) =>
-                handleDateDisable(min, max, date, weekEnds)
+                handleDateDisable(min, max, date, weekEnds, holidays)
               }
               // shouldDisableHour={(hour, date) =>
               //   handleHourDisable(min, max, hour, date)
@@ -129,7 +130,7 @@ const parseDefaultInputValue = (fieldValue) => {
 //   return false;
 // };
 
-const handleDateDisable = (min, max, date, weekEnds) => {
+const handleDateDisable = (min, max, date, weekEnds, holidays) => {
   const dayNameToIndex = {
     Sun: 0,
     Mon: 1,
@@ -144,11 +145,45 @@ const handleDateDisable = (min, max, date, weekEnds) => {
   selectedDate.setHours(0, 0, 0, 0); // Normalize the time portion to avoid issues with time
 
   // Check if the selected date is in the disabled weekdays
+  // if (weekEnds) {
+  //   const isDayDisabled = weekEnds
+  //     .split(',')
+  //     .map((day) => dayNameToIndex[day.trim()])
+  //     .includes(selectedDate.getDay());
+
+  //   if (isDayDisabled) {
+  //     return true;
+  //   }
+  // }
+
+  if (holidays) {
+    const isDayDisabled = holidays
+      .split(',')
+      .map((day) => {
+        const holidayDate = new Date(day.trim());
+        holidayDate.setHours(0, 0, 0, 0);
+        // return holidayDate.getDay();
+        return holidayDate.getTime();
+      })
+      // .includes(selectedDate.getDay());
+      .includes(selectedDate.getTime());
+
+    if (isDayDisabled) {
+      return true;
+    }
+  }
+
   if (weekEnds) {
     const isDayDisabled = weekEnds
       .split(',')
-      .map((day) => dayNameToIndex[day.trim()])
-      .includes(selectedDate.getDay());
+      .map((day) => {
+        const weekendDate = new Date(day.trim());
+        weekendDate.setHours(0, 0, 0, 0);
+        // return weekendDate.getDay();
+        return weekendDate.getTime();
+      })
+      // .includes(selectedDate.getDay());
+      .includes(selectedDate.getTime());
 
     if (isDayDisabled) {
       return true;

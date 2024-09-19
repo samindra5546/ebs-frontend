@@ -88,6 +88,32 @@ export default function PushNotificationPermission() {
     reset({ permissionList: pushNotificationPermissionList });
   }
 
+  const renderFormContent = () => {
+    if (pushNotificationPermissionList?.length) {
+      return (
+        <form onSubmit={handleSubmit(handleOnSubmit)}>
+          <PushNotificationPermissionListForm control={control} />
+          <FormPermissionWrapper addComponentCode={AdminComponentCode.Add}>
+            <div className="mt-3 text-center">
+              <SimpleFormActions
+                isSingleColumn
+                isLoading={mutatePushNotificationPermissionLoading}
+                disableActions={!isDirty}
+                onFormReset={handleReset}
+              />
+            </div>
+          </FormPermissionWrapper>
+        </form>
+      );
+    }
+
+    return (
+      <div className="alert alert-warning mb-0" role="alert">
+        <p className="m-0 fs-5">No Push Notification Permission Available.</p>
+      </div>
+    );
+  };
+
   return (
     <div>
       <PageTitle
@@ -107,8 +133,7 @@ export default function PushNotificationPermission() {
                 <label
                   className="col-form-label"
                   htmlFor="push-notification-type-input">
-                  Push Notification Type
-                  <span className="text-danger">&nbsp;*</span>
+                  Push Notification Type<span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
                   <Select
@@ -165,28 +190,8 @@ export default function PushNotificationPermission() {
             !!roleId &&
             pushNotificationPermissinListLoading ? (
               <CustomLoading />
-            ) : pushNotificationPermissionList &&
-              pushNotificationPermissionList?.length ? (
-              <form onSubmit={handleSubmit(handleOnSubmit)}>
-                <PushNotificationPermissionListForm control={control} />
-                <FormPermissionWrapper
-                  addComponentCode={AdminComponentCode.Add}>
-                  <div className="mt-3 text-center">
-                    <SimpleFormActions
-                      isSingleColumn
-                      isLoading={mutatePushNotificationPermissionLoading}
-                      disableActions={!isDirty}
-                      onFormReset={handleReset}
-                    />
-                  </div>
-                </FormPermissionWrapper>
-              </form>
             ) : (
-              <div className="alert alert-warning mb-0" role="alert">
-                <p className="m-0 fs-5">
-                  No Push Notification Permission Available.
-                </p>
-              </div>
+              renderFormContent()
             )}
           </div>
         </div>

@@ -4,6 +4,10 @@ export const dateFormatter = (date) => {
   return !!date && moment(date).format('DD MMM, YYYY');
 };
 
+export const dateFormatterUTC = (date) => {
+  return !!date && moment.utc(date).format('DD MMM, YYYY');
+};
+
 export const timeFormatter = (date) => {
   return !!date && moment(date?.slice(0, 19)).format('HH:mm');
 };

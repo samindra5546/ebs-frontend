@@ -22,7 +22,7 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           {ticket?.eTicketHistoryFareDetails?.map((fare, index) => {
             return (
-              <tr className="" key={index}>
+              <tr className="" key={index + 1}>
                 <td>{index + 1}</td>
                 <td>{getPassengerType(fare?.type, segregateChildType)}</td>
                 <td>{fare?.count}</td>

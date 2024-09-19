@@ -19,8 +19,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                   <label
                     className="col-lg-3 col-form-label"
                     htmlFor="val-receiverId">
-                    To
-                    <span className="text-danger">&nbsp;*</span>
+                    To<span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-6">
                     <CreatableSelect
@@ -77,8 +76,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
               return (
                 <div className="form-group mb-3 row">
                   <label className="col-lg-3 col-form-label" htmlFor="val-name">
-                    Subject
-                    <span className="text-danger">&nbsp;*</span>
+                    Subject<span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-6">
                     <input
@@ -108,8 +106,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
               return (
                 <div className="form-group mb-3 row">
                   <label className="col-lg-3 col-form-label" htmlFor="val-body">
-                    Body
-                    <span className="text-danger">&nbsp;*</span>
+                    Body<span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-8">
                     <AppMarkDownEditor value={value} onChange={onChange} />

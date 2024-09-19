@@ -17,7 +17,7 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
       bookingId: item?.bookingId,
       finalStatus: item.finalStatus,
       finalStatusName: item?.finalStatusName,
-      isLeaf: item.bookingHistoryChild.length > 0 ? false : true
+      isLeaf: item.bookingHistoryChild.length <= 0
     };
 
     if (item.bookingHistoryChild.length > 0) {

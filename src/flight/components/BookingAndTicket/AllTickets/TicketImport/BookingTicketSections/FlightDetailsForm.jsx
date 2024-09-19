@@ -62,12 +62,13 @@ const FlightDetailsForm = ({ control = {} }) => {
   ]);
 
   const journeyType = useWatch({ control, name: 'tripTypeId' });
-  const journeyTypeOptions =
-    parseInt(journeyType) === 1
-      ? ONE_WAY_TRIP_OPTIONS
-      : parseInt(journeyType) === 2
-        ? ROUND_TRIP_OPTIONS
-        : FLIGHT_GROUPS;
+  const journeyTypeOptions = () => {
+    if (parseInt(journeyType) === 1) {
+      return ONE_WAY_TRIP_OPTIONS;
+    }
+
+    return parseInt(journeyType) === 2 ? ROUND_TRIP_OPTIONS : FLIGHT_GROUPS;
+  };
 
   const formInputs = [
     {
@@ -139,7 +140,7 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'journeyGroup',
       controller: ReactSelectInputController,
       props: {
-        options: journeyTypeOptions
+        options: journeyTypeOptions()
       }
     },
     {
