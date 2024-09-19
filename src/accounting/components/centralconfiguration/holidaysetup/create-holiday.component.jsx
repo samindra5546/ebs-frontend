@@ -169,7 +169,6 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
   );
 
   useEffect(() => {
-    console.log('working');
     fields.forEach((_, index) => {
       const startDate = startDates[index];
       const endDate = endDates[index];
@@ -177,6 +176,9 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
       if (startDate && endDate) {
         const start = new Date(startDate);
         const end = new Date(endDate);
+
+        start.setHours(0, 0, 0, 0);
+        end.setHours(0, 0, 0, 0);
 
         // Calculate the difference in days, ensuring at least 1 day is shown
         const noOfDays = Math.max(differenceInDays(end, start) + 1, 0);
