@@ -83,6 +83,7 @@ const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
+const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 //#endregion
 
 const FlightRoutes = [
@@ -285,6 +286,10 @@ const FlightRoutes = [
   {
     path: 'insurance-request',
     element: <InsuranceRequest />
+  },
+  {
+    path: 'emi-configuration',
+    element: <EmiConfigurationPage />
   }
 ];
 
