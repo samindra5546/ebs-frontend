@@ -5,6 +5,8 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
 import { POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB } from '../location/LocationSchema';
 
+const POI_ACCEPTED_FILE_TYPE = { 'image/*': [], 'image/svg': ['.svg'] };
+
 function PointsOfInterest({
   setAddPoi,
   register,
@@ -208,9 +210,11 @@ function SinglePointOfInterest({
                 control={control}
                 register={register}
                 name={`pointsOfInterests.${index}.pointsOfInterestContents`}
-                multiple={true}
+                isMultiple={true}
                 btnText="Browse Images"
                 maxSizeInMb={POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB}
+                acceptedFileTypes={POI_ACCEPTED_FILE_TYPE}
+                maxFiles={4}
               />
             </div>
           </div>
