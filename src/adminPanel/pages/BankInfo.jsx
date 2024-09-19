@@ -6,7 +6,6 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
-import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -18,25 +17,22 @@ import SimpleTableBuilder from '../../flight/components/Common/TableComponents/S
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const BankInfo = () => {
   const inputFormRef = useRef(null);
   const [bankInfoId, setBankInfoId] = useState('');
-  const { page, size } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
   const { ImageConfiguration = {} } = useConfigurationContext();
 
-  const HeroBannerImageUrlWidthForWeb =
-    ImageConfiguration?.HeroBannerImageUrlWidthForWeb;
-  const HeroBannerImageUrlHeightForWeb =
-    ImageConfiguration?.HeroBannerImageUrlHeightForWeb;
+  const BankInfoEmiImageUrlHeight =
+    ImageConfiguration?.BankInfoEmiImageUrlHeight;
+  const BankInfoEmiImageUrlWidth = ImageConfiguration?.BankInfoEmiImageUrlWidth;
 
   // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
@@ -45,10 +41,12 @@ const BankInfo = () => {
 
   //getting all data
   const {
-    data: bankInfoData = {},
+    data: { data: bankInfoData = {} } = {},
     isLoading: bankInfoDataLoading,
     refetch
-  } = useQuery(['/api/BankInfo/GetAll']);
+  } = useQuery([
+    `/api/BankInfo/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+  ]);
 
   //getting single bank info data
   const { refetch: singleRefetch } = useQuery(
@@ -88,14 +86,6 @@ const BankInfo = () => {
       }
     });
 
-  const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/BankInfo/Delete',
-    onSuccess: () => {
-      refetch();
-      clearErrors();
-    }
-  });
-
   //bank info create schema
   const bankInfoAddSchema = yup
     .object()
@@ -103,8 +93,8 @@ const BankInfo = () => {
       name: yup
         .string()
         .trim()
-        .required('Bank Info Name is required')
-        .max(200, 'Bank Info Name should less than 200 characters'),
+        .required('Bank Name is required')
+        .max(200, 'Bank Name should less than 200 characters'),
       phone: yup
         .string()
         .trim()
@@ -115,7 +105,7 @@ const BankInfo = () => {
         .url('This must be a valid url')
         .required('This field is required'),
       countryId: validateNumber().required('Choose a country'),
-      EMILogo: yup
+      emiLogo: yup
         .mixed()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
           return value?.size <= 2 * 1024 * 1024;
@@ -141,8 +131,8 @@ const BankInfo = () => {
       name: yup
         .string()
         .trim()
-        .required('Bank Info Name is required')
-        .max(200, 'Bank Info Name should less than 200 characters'),
+        .required('Bank Name is required')
+        .max(200, 'Bank Name should less than 200 characters'),
       phone: yup
         .string()
         .trim()
@@ -153,7 +143,7 @@ const BankInfo = () => {
         .url('This must be a valid url')
         .required('This field is required'),
       countryId: validateNumber().required('Choose a country'),
-      EMILogo: yup.lazy((value) => {
+      emiLogo: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
             .mixed()
@@ -170,7 +160,9 @@ const BankInfo = () => {
                 return true;
               }
             )
-            .required('Image is required');
+            .required('EMI Logo is required');
+        } else if (typeof value === 'string' && !value) {
+          return yup.string().required('EMI Logo is required');
         } else {
           return yup.string().notRequired();
         }
@@ -179,18 +171,15 @@ const BankInfo = () => {
     .required();
 
   // hook form
-  const { handleSubmit, setValue, clearErrors, setFocus, control, reset } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        bankInfoId ? bankInfoUpdateSchema : bankInfoAddSchema
-      )
-    });
+  const { handleSubmit, setValue, setFocus, control, reset } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(bankInfoId ? bankInfoUpdateSchema : bankInfoAddSchema)
+  });
 
   const handleFormSubmit = (data) => {
     const payload = {
       ...data,
-      EMILogo: typeof data.EMILogo === 'object' ? data.EMILogo : null
+      emiLogo: typeof data.emiLogo === 'object' ? data.emiLogo : null
     };
 
     if (!bankInfoId) {
@@ -220,7 +209,9 @@ const BankInfo = () => {
     {
       name: 'phone',
       required: true,
-      controller: PhoneNumberInputController
+      inputProps: {
+        type: 'tel'
+      }
     },
     {
       name: 'url',
@@ -236,12 +227,12 @@ const BankInfo = () => {
       }
     },
     {
-      name: 'EMILogo',
+      name: 'emiLogo',
       label: 'EMI Image',
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        recommendation: `(Recommended size: Width: ${BankInfoEmiImageUrlHeight}px X Height: ${BankInfoEmiImageUrlWidth}px)`,
         aspectRatio: 6 / 2
       }
     },
@@ -255,21 +246,6 @@ const BankInfo = () => {
       }
     }
   ];
-
-  const handleFormReset = () => {
-    setBankInfoId(null);
-    reset();
-  };
-
-  const handleDelete = async (id) => {
-    if (!id) return;
-
-    const { isConfirmed } = await deleteConfirmation();
-    if (!isConfirmed) return;
-
-    deleteMutation(id);
-    handleFormReset();
-  };
 
   const tableColumns = [
     {
@@ -289,6 +265,7 @@ const BankInfo = () => {
     },
     {
       field: 'url',
+      headerName: 'URL',
       renderCell: ({ value }) =>
         value ? (
           <a
@@ -307,7 +284,8 @@ const BankInfo = () => {
       field: 'country'
     },
     {
-      field: 'EMILogo',
+      field: 'emiLogo',
+      headerName: 'EMI Logo',
       renderCell: ({ value }) =>
         value ? (
           <img
@@ -337,14 +315,6 @@ const BankInfo = () => {
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-              <button
-                onClick={() => handleDelete(row?.id)}
-                className="btn btn-danger shadow btn-xs sharp"
-                title="Delete">
-                <i className="fas fa-trash"></i>
-              </button>
-            </PermissionWrapper>
           </div>
         );
       }
@@ -368,7 +338,7 @@ const BankInfo = () => {
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {bankInfoId ? 'Update' : 'Create'} Hero Banner
+                  {bankInfoId ? 'Update' : 'Create'} Bank Info
                 </h4>
               </div>
               <div className="card-body">
