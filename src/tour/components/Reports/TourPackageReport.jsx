@@ -218,33 +218,20 @@ const TourPackageReport = () => {
               <AppCardHeader title="Package Inquiry Info" />
 
               <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
-                <div>
-                  <div className="form-check form-check-inline cursor-pointer">
-                    <input
-                      className="form-check-input me-0"
-                      type="radio"
-                      value={1}
-                      {...register('reportType')}
-                      defaultChecked
-                      id="inlineRadio1"
-                    />
-                    <label className="form-check-label" htmlFor="inlineRadio1">
-                      Tour Package Details Report
-                    </label>
-                  </div>
-                  <div className="form-check form-check-inline cursor-pointer">
-                    <input
-                      className="form-check-input me-0"
-                      type="radio"
-                      value={2}
-                      {...register('reportType')}
-                      id="inlineRadio2"
-                    />
-                    <label className="form-check-label" htmlFor="inlineRadio2">
-                      Tour Package Summary Report
-                    </label>
-                  </div>
-                </div>
+                <CustomCheck
+                  type="radio"
+                  hideLabel
+                  radioGap="4"
+                  name="reportType"
+                  control={control}
+                  isRequired
+                  options={[
+                    { label: 'Tour Package Details Report', value: 1 },
+                    { label: ' Tour Package Summary Report', value: 2 }
+                  ]}
+                  isSwitchSingleItem={false}
+                  inlineLabel
+                />
               </div>
             </div>
           </Fragment>
