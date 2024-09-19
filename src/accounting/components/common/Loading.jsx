@@ -7,7 +7,7 @@ export default function Loading() {
       <div className="spinner-border text-primary" role="status">
       </div>
 
-      <span className="d-inline-block p-1" style={{ fontSize: '16px', color: "#9568ff" }}>
+      <span className="d-inline-block p-1" style={{ fontSize: '16px', color: "var(--primary)" }}>
         Loading...
       </span>
     </div>

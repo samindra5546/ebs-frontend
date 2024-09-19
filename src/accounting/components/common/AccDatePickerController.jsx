@@ -14,7 +14,8 @@ const AccDatePickerController = ({
   onDateSelect = () => {},
   canEdit = false,
   weekEnds = '', //Pass prop like this 'Fri,Sat,Wed',
-  holidays = ''
+  holidays = '',
+  showError = true
 }) => {
   return (
     <Controller
@@ -52,7 +53,9 @@ const AccDatePickerController = ({
               oneTap={disabledOkBtn}
             />
 
-            {error && <p className="text-danger m-0">{error?.message}</p>}
+            {error && showError && (
+              <p className="text-danger m-0">{error?.message}</p>
+            )}
           </Fragment>
         );
       }}
