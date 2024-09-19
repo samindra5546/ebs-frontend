@@ -93,7 +93,7 @@ const MealConfiguration = () => {
 
   // get all common supplier
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliers'
+    '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
   // Post Mutation
@@ -152,7 +152,7 @@ const MealConfiguration = () => {
     setMealConfigId(null);
     reset();
   };
-  
+
   const handleDelete = async (id) => {
     if (!id) return;
 
@@ -285,7 +285,7 @@ const MealConfiguration = () => {
                 <div className="d-flex justify-content-between gap-2">
                   <h4 className="card-title">Meal Configuration List</h4>
                   <div className="d-flex gap-2 align-items-center">
-                    <TableSearchBar placeholderText="Name" />
+                    <TableSearchBar placeholderText="Enter Code" />
                   </div>
                 </div>
               </div>

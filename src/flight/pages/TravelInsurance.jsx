@@ -45,7 +45,7 @@ const TravelInsurance = () => {
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
-    'api/TravelInsurance/DropdownForSuppliers'
+    '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
   //POST Add travel insurance

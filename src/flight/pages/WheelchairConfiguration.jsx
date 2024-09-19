@@ -21,7 +21,7 @@ import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
-const WheelchairConfiguration = () => {
+const WheelChairConfiguration = () => {
   const [wheelchairConfigId, setWheelchairConfigId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
@@ -33,11 +33,7 @@ const WheelchairConfiguration = () => {
         .string()
         .trim()
         .required('Name is required')
-        .max(200, 'Name should not be more than 200 characters')
-        .matches(
-          /^[a-zA-Z\s.'-]+$/,
-          'Only letters, spaces, and valid characters (apostrophes, hyphens, periods) are allowed'
-        ),
+        .max(200, 'Name should not be more than 200 characters'),
       code: yup
         .string()
         .trim()
@@ -67,7 +63,7 @@ const WheelchairConfiguration = () => {
     refetch
   } = useQuery(
     [
-      `/api/WheelchairConfiguration/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/WheelChairConfiguration/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -79,7 +75,7 @@ const WheelchairConfiguration = () => {
   // get single wheelchair config
   const { refetch: singleRefetch } = useQuery(
     [
-      `/api/WheelchairConfiguration/Get/${wheelchairConfigId}`,
+      `/api/WheelChairConfiguration/Get/${wheelchairConfigId}`,
       wheelchairConfigId
     ],
     {
@@ -96,7 +92,7 @@ const WheelchairConfiguration = () => {
 
   // get all common supplier
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForSuppliers'
+    '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
   // Post Mutation
@@ -104,7 +100,7 @@ const WheelchairConfiguration = () => {
     mutate: wheelchairConfigCreateMutation,
     isLoading: wheelchairConfigCreateLoading
   } = useFlightCreate({
-    endpoint: '/api/WheelchairConfiguration/Add',
+    endpoint: '/api/WheelChairConfiguration/Add',
     onSuccess: () => {
       refetch();
       reset();
@@ -116,7 +112,7 @@ const WheelchairConfiguration = () => {
     mutate: wheelchairConfigUpdateMutation,
     isLoading: wheelchairConfigUpdateLoading
   } = useFlightUpdate({
-    endpoint: '/api/WheelchairConfiguration/Update',
+    endpoint: '/api/WheelChairConfiguration/Update',
     onSuccess: () => {
       setWheelchairConfigId();
       refetch();
@@ -125,7 +121,7 @@ const WheelchairConfiguration = () => {
   });
 
   const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/WheelchairConfiguration/Delete',
+    endpoint: '/api/WheelChairConfiguration/Delete',
     onSuccess: () => {
       refetch();
     }
@@ -288,7 +284,7 @@ const WheelchairConfiguration = () => {
                 <div className="d-flex justify-content-between gap-2">
                   <h4 className="card-title">Wheelchair Configuration List</h4>
                   <div className="d-flex gap-2 align-items-center">
-                    <TableSearchBar placeholderText="Name" />
+                    <TableSearchBar placeholderText="Enter Code" />
                   </div>
                 </div>
               </div>
@@ -313,4 +309,4 @@ const WheelchairConfiguration = () => {
   );
 };
 
-export default WheelchairConfiguration;
+export default WheelChairConfiguration;
