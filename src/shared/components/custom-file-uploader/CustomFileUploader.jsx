@@ -1,76 +1,116 @@
 import PropTypes from 'prop-types';
-import { Fragment, memo, useCallback, useEffect, useState } from 'react';
+import { Fragment, memo, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import { toast } from 'react-toastify';
-
-const defaultAcceptedFileTypes = [{ 'image/*': [] }, { 'image/svg': ['.svg'] }];
 
 /**
  * TODO's:
  * 1. Improve drag-and-drop functionality for mobile devices.
- *    - Currently, HTML5 drag-and-drop is unreliable on mobile.
+ *    - HTML5 drag-and-drop is currently unreliable on mobile.
  *
  * 2. Fix validation logic:
- *    - maxFiles: Ensure it correctly limits the number of uploaded files.
- *    - maxSizeInMb: Properly enforce the file size limit.
- *    - isRequired: Add support for mandatory file upload fields.
+ *    - maxFiles: Ensure proper limitation on the number of uploaded files.
+ *    - maxSizeInMb: Correctly enforce the file size limit.
+ *    - isRequired: Add support for mandatory file uploads.
  *
- * 3. Improve file type handling:
- *    - At the moment, the component does not correctly validate or manage file types.
- *
- * 4. General code cleanup:
- *    - Refactor the component to reduce complexity and improve readability where possible.
- *
+ * 3. General cleanup:
+ *    - Refactor to reduce complexity and improve readability.
  *
  */
 
 /**
  * CustomFileUploader Component
  *
- * Handles file uploads with validation for maximum file size, file type, and file count.
- * Uses react-hook-form for controlled form handling and react-dropzone for drag-and-drop.
+ * Provides file upload functionality with validation for file size, file type, and file count.
+ * Integrates with react-hook-form for controlled form handling and react-dropzone for drag-and-drop support.
  *
  * @param {Object} props - The component props
  * @param {Object} props.control - The react-hook-form control object
- * @param {string} props.name - The name of the form field
- * @param {boolean} [props.disabled=false] - Whether the uploader is disabled
- * @param {boolean} [props.multiple=true] - Whether multiple files can be uploaded
+ * @param {string} props.name - The form field name
+ * @param {boolean} [props.isDisabled=false] - Whether the uploader is disabled
+ * @param {boolean} [props.isMultiple=true] - Whether multiple files can be uploaded
  * @param {string} [props.btnText="Browse"] - The text for the uploader button
- * @param {number} [props.maxSizeInMb] - The maximum file size in MB
+ * @param {number} [props.maxSizeInMb] - The maximum file size allowed (in MB)
  * @param {number} [props.maxFiles] - The maximum number of files allowed
  * @param {Array} [props.acceptedFileTypes=defaultAcceptedFileTypes] - The accepted file types
  */
 const CustomFileUploader = ({
   control,
   name,
-  disabled = false,
-  multiple = true,
+  isDisabled = false,
+  isMultiple = true,
   btnText = 'Browse',
   maxSizeInMb,
   maxFiles,
-  acceptedFileTypes = defaultAcceptedFileTypes
+  acceptedFileTypes
 }) => {
-  const acceptFiles = Object.assign({}, ...acceptedFileTypes);
+  /**
+   * Handles the file drop event. Validates the new files against the current files.
+   *
+   * @param {Array} currentFiles - The existing uploaded files
+   * @param {Function} onChange - Function to update the form value
+   * @param {Array} acceptedFiles - The newly dropped files
+   */
+  const handleOnDrop = useCallback(
+    (currentFiles, onChange, acceptedFiles) => {
+      const newFiles = acceptedFiles.filter(
+        (file) =>
+          !currentFiles.some((storedFile) => storedFile.path === file.path)
+      );
+
+      onChange(isMultiple ? [...currentFiles, ...newFiles] : newFiles[0]);
+    },
+    [isMultiple, maxFiles]
+  );
 
   /**
-   * Deletes a file from the current list of uploaded files.
+   * Sets up dropzone props for handling file drag-and-drop and uploads.
    *
-   * @param {string} name - The name of the file to delete
-   * @param {Array} files - The current list of uploaded files
-   * @param {Function} handler - The form change handler
+   * @param {Function} onChange - Function to update the form value
+   * @param {Array} value - The current form value (uploaded files)
+   * @returns {Object} The dropzone configuration
    */
-  const handleDelete = (name, files, handler) => {
-    handler(multiple ? files.filter((file) => file.name !== name) : null);
+  const getDropzoneProps = useCallback(
+    (onChange, value) => {
+      return useDropzone({
+        noDrag: true,
+        multiple: isMultiple,
+        disabled: isDisabled,
+        accept: acceptedFileTypes,
+        onDrop: (acceptedFiles) =>
+          handleOnDrop(value || [], onChange, acceptedFiles),
+        ...(maxSizeInMb && { maxSize: maxSizeInMb * 1024 * 1024 }),
+        ...(maxFiles && { maxFiles })
+      });
+    },
+    [
+      isMultiple,
+      isDisabled,
+      acceptedFileTypes,
+      maxSizeInMb,
+      maxFiles,
+      handleOnDrop
+    ]
+  );
+
+  /**
+   * Deletes a specific file from the list of uploaded files.
+   *
+   * @param {string} filePath - The file path to be deleted
+   * @param {Array} files - The current uploaded files
+   * @param {Function} handler - The function to update the form value
+   */
+  const handleDelete = (filePath, files, handler) => {
+    handler(isMultiple ? files.filter((file) => file.path !== filePath) : null);
   };
 
   /**
-   * Handles sorting of files via drag-and-drop.
+   * Handles file sorting when files are dragged and dropped within the list.
    *
    * @param {Array} files - The current list of files
    * @param {number} fromIndex - The index of the dragged file
-   * @param {number} toIndex - The index to drop the file into
-   * @param {Function} handler - The form change handler
+   * @param {number} toIndex - The index where the file is dropped
+   * @param {Function} handler - The function to update the form value
    */
   const handleFileSorting = (files, fromIndex, toIndex, handler) => {
     if (fromIndex === toIndex) return;
@@ -85,85 +125,16 @@ const CustomFileUploader = ({
       control={control}
       name={name}
       render={({ field: { onChange, value }, fieldState: { error } }) => {
-        const [rejectedPhotos, setRejectedPhotos] = useState([]);
-
-        /**
-         * Handles the drop event when files are selected or dragged into the uploader.
-         *
-         * @param {Array} acceptedFiles - The files accepted by the dropzone
-         */
-        const onDrop = useCallback(
-          (acceptedFiles) => {
-            const currentFiles = value || [];
-            if (
-              multiple &&
-              currentFiles.length + acceptedFiles.length > maxFiles
-            ) {
-              toast.info(`You can only upload a maximum of ${maxFiles} files.`);
-              return;
-            }
-
-            const newFiles = acceptedFiles.filter(
-              (file) =>
-                !currentFiles.some(
-                  (storedFile) => storedFile.path === file.path
-                )
-            );
-
-            onChange(multiple ? [...currentFiles, ...newFiles] : newFiles[0]);
-          },
-          [onChange, value, multiple, maxFiles]
-        );
-
-        const { getRootProps, getInputProps, fileRejections } = useDropzone({
-          noDrag: true,
-          multiple,
-          disabled,
-          accept: acceptFiles,
-          onDrop,
-          ...(maxSizeInMb && { maxSize: maxSizeInMb * 1024 * 1024 }),
-          ...(maxFiles && { maxFiles })
-        });
-
-        useEffect(() => {
-          setRejectedPhotos(
-            fileRejections
-              ?.filter(
-                (file) =>
-                  !file.errors.find(
-                    (error) =>
-                      error.code === 'file-invalid-type' ||
-                      error.code === 'too-many-files'
-                  )
-              )
-              ?.map((file) => {
-                const error = file.errors.find(
-                  (err) => err.code === 'file-too-large'
-                );
-                const message = error?.message;
-                const regex = /File is larger than (\d*) bytes/;
-                const fileSize = message.match(regex)?.[1] / (1024 * 1024);
-
-                const errors = file.errors.map((err) => {
-                  if (err.code === 'file-too-large') {
-                    return { ...err, message: `Max photo size ${fileSize}MB` };
-                  } else {
-                    return err;
-                  }
-                });
-
-                return { ...file, errors };
-              })
-          );
-        }, [fileRejections]);
+        const { getRootProps, getInputProps, fileRejections } =
+          getDropzoneProps(onChange, value);
 
         return (
           <Fragment>
             <div className="gap-lg-0 gap-3 justify-content-center align-items-center">
               <ImageInput
                 value={value}
-                multiple={multiple}
-                disabled={disabled}
+                isMultiple={isMultiple}
+                isDisabled={isDisabled}
                 getRootProps={getRootProps}
                 getInputProps={getInputProps}
                 btnText={btnText}
@@ -172,21 +143,31 @@ const CustomFileUploader = ({
 
             {value && (
               <FileList
-                files={multiple ? value : [value]}
-                handleDelete={(fileName) =>
-                  handleDelete(fileName, value, onChange)
+                files={isMultiple ? value : [value]}
+                handleDelete={(filePath) =>
+                  handleDelete(filePath, value, onChange)
                 }
                 handleFileSorting={handleFileSorting}
-                multiple={multiple}
+                isMultiple={isMultiple}
                 onChange={onChange}
               />
             )}
 
-            {rejectedPhotos.length > 0 && (
-              <RejectedPhotos
-                rejectedPhotos={rejectedPhotos}
-                setRejectedPhotos={setRejectedPhotos}
-              />
+            {fileRejections?.length > 0 && (
+              <ul className="mt-3" style={{ marginLeft: '1.25rem' }}>
+                {fileRejections.map(({ file, errors }) => (
+                  <li key={file.path} style={{ listStyleType: 'disc' }}>
+                    {file.path} - {file.size} bytes
+                    <ul style={{ marginLeft: '1.25rem' }}>
+                      {errors.map((e) => (
+                        <li key={e.code} style={{ listStyleType: 'circle' }}>
+                          {e.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
             )}
 
             {error && <p className="text-danger m-0">{error.message}</p>}
@@ -200,20 +181,20 @@ const CustomFileUploader = ({
 /**
  * ImageInput Component
  *
- * Renders the input field for uploading files.
+ * Renders the file input field with a button for browsing files.
  *
  * @param {Object} props - The component props
- * @param {Array} props.value - The current value of uploaded files
- * @param {boolean} props.multiple - Whether multiple files can be uploaded
- * @param {boolean} props.disabled - Whether the uploader is disabled
- * @param {Function} props.getRootProps - Dropzone root props function
- * @param {Function} props.getInputProps - Dropzone input props function
- * @param {string} props.btnText - The text for the uploader button
+ * @param {Array} props.value - The current list of uploaded files
+ * @param {boolean} props.isMultiple - Whether multiple files can be uploaded
+ * @param {boolean} props.isDisabled - Whether the uploader is disabled
+ * @param {Function} props.getRootProps - Dropzone root props
+ * @param {Function} props.getInputProps - Dropzone input props
+ * @param {string} props.btnText - The text displayed on the uploader button
  */
 const ImageInput = ({
   value,
-  multiple,
-  disabled,
+  isMultiple,
+  isDisabled,
   getRootProps,
   getInputProps,
   btnText
@@ -227,17 +208,17 @@ const ImageInput = ({
       }}>
       <span>
         {value
-          ? multiple
+          ? isMultiple
             ? 'Chosen files'
             : value.path || value.name
           : 'Choose a file'}
       </span>
 
       <div
-        {...(!disabled ? getRootProps() : {})}
-        className={`position-absolute px-3 ${!disabled ? 'bg-secondary text-white' : 'bg-light text-muted'}`}
+        {...(!isDisabled ? getRootProps() : {})}
+        className={`position-absolute px-3 ${!isDisabled ? 'bg-secondary text-white' : 'bg-light text-muted'}`}
         style={{ top: 0, right: 0, bottom: 0 }}>
-        {!disabled && <input {...getInputProps()} />}
+        {!isDisabled && <input {...getInputProps()} />}
         {btnText}
       </div>
     </div>
@@ -250,92 +231,54 @@ const ImageInput = ({
  * Renders the list of uploaded files with sorting and delete functionality.
  *
  * @param {Object} props - The component props
- * @param {Array} props.files - The current list of uploaded files
- * @param {Function} props.handleDelete - The handler to delete a file
- * @param {Function} props.handleFileSorting - The handler to sort files via drag-and-drop
- * @param {boolean} props.multiple - Whether multiple files are allowed
- * @param {Function} props.onChange - The form change handler
+ * @param {Array} props.files - The list of uploaded files
+ * @param {Function} props.handleDelete - Handler to delete a file
+ * @param {Function} props.handleFileSorting - Handler to sort files via drag-and-drop
+ * @param {boolean} props.isMultiple - Whether multiple file uploads are allowed
+ * @param {Function} props.onChange - Function to update the form value
  */
 const FileList = ({
   files,
   handleDelete,
   handleFileSorting,
-  multiple,
+  isMultiple,
   onChange
 }) => (
-  <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
-    <div className="d-flex align-items-center gap-3">
-      {files.map((file, index) => (
-        <MemoImageItem
-          key={index}
-          file={file}
-          onDelete={() => handleDelete(file.name)}
-          onDragStart={(event) =>
-            event.dataTransfer.setData('dragIndex', index)
-          }
-          onDrop={(event) => {
-            const dragIndex = event.dataTransfer.getData('dragIndex');
-            handleFileSorting(files, dragIndex, index, onChange);
-          }}
-          multiple={multiple}
-        />
-      ))}
-    </div>
-  </div>
-);
-
-/**
- * RejectedPhotos Component
- *
- * Renders the list of rejected files with error messages.
- *
- * @param {Object} props - The component props
- * @param {Array} props.rejectedPhotos - The rejected files list
- * @param {Function} props.setRejectedPhotos - The handler to update rejected files
- */
-const RejectedPhotos = ({ rejectedPhotos, setRejectedPhotos }) => (
-  <div className="mt-3">
-    <h3 className="text-danger h4">Rejected Photos</h3>
-    <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-2 overflow-auto">
-      <div className="d-flex align-items-center gap-3">
-        {rejectedPhotos.map((rejectedPhoto, index) => (
-          <div key={index}>
-            <RejectedImageItem
-              file={rejectedPhoto.file}
-              handleDelete={() =>
-                setRejectedPhotos(
-                  rejectedPhotos.filter(
-                    (photo) => photo.file.name !== rejectedPhoto.file.name
-                  )
-                )
+  <>
+    {files && !!files?.length && (
+      <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
+        <div className="d-flex align-items-center gap-3">
+          {files.map((file, index) => (
+            <MemoImageItem
+              key={index}
+              file={file}
+              onDelete={() => handleDelete(file.path)}
+              onDragStart={(event) =>
+                event.dataTransfer.setData('dragIndex', index)
               }
+              onDrop={(event) => {
+                const dragIndex = event.dataTransfer.getData('dragIndex');
+                handleFileSorting(files, dragIndex, index, onChange);
+              }}
+              isMultiple={isMultiple}
             />
-
-            {rejectedPhoto.errors.map((error) => (
-              <p
-                key={error.code}
-                className="text-danger m-0"
-                style={{ fontSize: '0.8rem', width: '150px' }}>
-                {error.message}
-              </p>
-            ))}
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
-  </div>
+    )}
+  </>
 );
 
 /**
  * ImageItem Component
  *
- * Renders a single uploaded image with delete and drag-and-drop functionality.
+ * Displays a single uploaded image with delete and drag-and-drop functionality.
  *
  * @param {Object} props - The component props
- * @param {Object} props.file - The file object to display
- * @param {Function} props.onDelete - The handler to delete the file
- * @param {Function} props.onDragStart - The handler for starting drag-and-drop
- * @param {Function} props.onDrop - The handler for dropping the file in a new position
+ * @param {Object} props.file - The file object
+ * @param {Function} props.onDelete - Handler to delete the file
+ * @param {Function} props.onDragStart - Handler for starting drag-and-drop
+ * @param {Function} props.onDrop - Handler for dropping the file in a new position
  */
 const ImageItem = ({ file, onDelete, onDragStart, onDrop }) => (
   <div
@@ -370,15 +313,11 @@ const ImageItem = ({ file, onDelete, onDragStart, onDrop }) => (
 
 const MemoImageItem = memo(ImageItem);
 
-const RejectedImageItem = ({ file, handleDelete }) => (
-  <ImageItem file={file} onDelete={handleDelete} />
-);
-
 CustomFileUploader.propTypes = {
   control: PropTypes.object.isRequired,
   name: PropTypes.string.isRequired,
-  disabled: PropTypes.bool,
-  multiple: PropTypes.bool,
+  isDisabled: PropTypes.bool,
+  isMultiple: PropTypes.bool,
   btnText: PropTypes.string,
   maxFiles: PropTypes.number,
   maxSizeInMb: PropTypes.number,
