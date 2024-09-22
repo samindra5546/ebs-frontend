@@ -85,11 +85,6 @@ function SinglePointOfInterest({
 }) {
   const [poiStatus, setPoiStatus] = useState(true);
 
-  console.log(
-    `pointsOfInterests.${index}.pointsOfInterestContents`,
-    getValues(`pointsOfInterests.${index}.pointsOfInterestContents`)
-  );
-
   return (
     <div className="container px-5" style={{ position: 'relative' }}>
       <div className="card shadow-md border border-primary">
