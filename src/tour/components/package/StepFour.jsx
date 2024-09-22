@@ -1,15 +1,11 @@
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
-import * as yup from 'yup';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutFormData
-} from '../../../shared/api/Mutations';
+import { toast } from 'react-toastify';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import {
   CustomAmountInput,
   CustomEditor,
@@ -17,10 +13,8 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { configs } from '../../tour-configs/config';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-
-const dateFormat = 'YYYY-MM-DD';
+import useTourPackage from '../../hooks/useTourPackage';
+import { calculateTourPackage, stepFourSchema } from './packageSchema';
 
 const StepFour = ({
   prevStep,
@@ -30,14 +24,13 @@ const StepFour = ({
   packageId,
   runtimeBackup,
   setRuntimeBackup,
-  childPolicyData
+  childPolicyData,
+  render
 }) => {
-  const { mutate: submitForm, isLoading } = usePostMutation('/tourPackages', {
-    onSuccess: (data) => {
-      handleFormSubmission(data);
-    }
+  const { updateStateAndSubmit, isLoading } = useTourPackage({
+    handleFormSubmission,
+    packageId
   });
-
   const { data: dataRefundPolicyList } = useGetQuery(
     ['refund_policies'],
     `/refundPolicies/dropdown`
@@ -53,13 +46,6 @@ const StepFour = ({
     }
   );
 
-  const { mutate: updateForm } = usePutFormData({
-    apiEndPoint: `/tourPackages/${packageId}`,
-    options: {
-      onSuccess: (data) => handleFormSubmission(data)
-    }
-  });
-
   const { stepFour: stepFourDefaultData } = formData;
   const [calcValue, setCalValue] = useState({
     netPrice: 0,
@@ -67,97 +53,19 @@ const StepFour = ({
     discountPrice: undefined
   });
 
-  const stepFourSchema = yup
-    .object({
-      // childPolicyIds: yup.array().of(
-      //   yup.object().shape({
-      //     value: yup.number().required(),
-      //     label: yup.string().optional()
-      //   })
-      // ),
-      childPolicyIds: yup
-        .number()
-        .transform((val, orig) => (orig === '' ? 0 : val))
-        .notRequired(),
-      refundPolicyId: yup
-        .number()
-        .transform((val, orig) => (orig === '' ? 0 : val))
-        .notRequired(),
-      netPrice: yup
-        .number()
-        .transform((val, orig) => (orig === '' ? 0 : val))
-        .min(1, 'Package cost price must positive number')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Package cost price cannot be more than ${configs.MAX_INPUT_DIGIT}`
-        )
-        .typeError('Package cost price will be number')
-        .required('Package cost price is required!'),
-      isCurrentMarkupInPercentage: yup
-        .boolean()
-        .required('Current Markup type is required'),
-      currentMarkUp: yup
-        .number()
-        .transform((val, orig) => (orig === '' ? undefined : val))
-        .min(0.0, 'Current Markup must be greater than 0')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Current markup cannot be more than ${configs.MAX_INPUT_DIGIT}`
-        )
-        .typeError('Current Markup must be a number')
-        .nullable(),
-      isDiscountInPercentage: yup
-        .boolean()
-        .required('Discount type is required!'),
-      discount: yup
-        .number()
-        .transform((val, orig) => (orig === '' ? undefined : val))
-        .min(0, 'Discount must be greater than or equal to 0')
-        .when(
-          ['isDiscountInPercentage', 'netPrice', 'currentMarkUp'],
-          (v, schema) => {
-            return schema.test({
-              test: (discount) => {
-                const [isDiscountInPercentage, netPrice, currentMarkUp] = v;
-                const result = calculate({
-                  netVal: netPrice,
-                  currentMarkUp,
-                  isCurrentMarkupInPercentage,
-                  defaultMarkup: dataGeneralPolicy?.defaultMarkup
-                    ? dataGeneralPolicy.defaultMarkup
-                    : 0,
-                  isDefaultMarkupInPercentage:
-                    dataGeneralPolicy?.isDefaultMarkupInPercentage,
-                  discount,
-                  isDiscountInPercentage
-                });
-
-                return result.discountPrice >= 0;
-              },
-              message:
-                'At most discount price could be Package Sales Price (Web)'
-            });
-          }
-        )
-        .typeError('Discount must be a number')
-        .optional(),
-      cancellationText: yup
-        .string()
-        .nullable()
-        .max(70, 'Cancellation should be under 70 character')
-    })
-    .required();
-
   const {
     handleSubmit,
     setValue,
     getValues,
     control,
     trigger,
-    watch,
-    formState: { errors }
+    formState: { errors, isValid }
   } = useHookForm({
-    schema: stepFourSchema,
+    schema: stepFourSchema({
+      defaultMarkup: dataGeneralPolicy?.defaultMarkup,
+      isDefaultMarkupInPercentage:
+        dataGeneralPolicy?.isDefaultMarkupInPercentage
+    }),
     defaultValues: runtimeBackup.stepFour
       ? runtimeBackup.stepFour
       : stepFourDefaultData
@@ -170,177 +78,6 @@ const StepFour = ({
       return updatedData;
     });
     setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
-  };
-
-  const updateStateAndSubmit = ({ data }) => {
-    const { stepOne, stepTwo, stepThree, stepFour } = data;
-
-    const reqFormData = new FormData();
-    reqFormData.append('packageName', stepOne.packageName);
-    reqFormData.append('packageCode', stepOne.packageCode);
-    reqFormData.append('locationId', stepOne.locationId);
-    reqFormData.append('tourDirection', stepOne.tourDirection);
-    reqFormData.append('packageMode', stepOne.packageMode);
-    reqFormData.append('tourAudienceId', stepOne.suitableFor);
-    reqFormData.append('travelMode', stepOne.travelMode);
-    reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod);
-    stepOne.noOfNights &&
-      reqFormData.append('noOfNights', Number(stepOne.noOfNights));
-    stepOne.noOfDays &&
-      reqFormData.append('noOfDays', Number(stepOne.noOfDays));
-    reqFormData.append('salesChannel', stepOne.salesChannel);
-    reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage);
-    reqFormData.append(
-      'packageTagIds',
-      stepOne.packageTag?.map((tag) => tag.value)
-    );
-    reqFormData.append(
-      'packageCategoryIds',
-      stepOne.packageCategory?.map((category) => category.value)
-    );
-    stepOne.packageStartDate &&
-      reqFormData.append(
-        'packageStartDate',
-        moment(stepOne.packageStartDate).format(dateFormat)
-      );
-    stepOne.packageEndDate &&
-      reqFormData.append(
-        'packageEndDate',
-        moment(stepOne.packageEndDate).format(dateFormat)
-      );
-    // reqFormData.append('countryId', stepOne?.countryId ?? 0);
-    // reqFormData.append('cityId', stepOne?.cityId ?? 0);
-    reqFormData.append('videoLink', stepOne?.videoLink ?? '');
-    reqFormData.append('isActive', stepOne.status);
-    reqFormData.append(
-      'tourDay',
-      stepOne.selectionOfDays?.map((i) => i?.label)
-    );
-    const imgContent = stepOne.image?.map((item, idx) => ({
-      position: item?.position,
-      isActive: item?.isActive,
-      path: typeof item?.file === 'string' ? item.file : item?.file?.name
-    }));
-    reqFormData.append('tourContents', JSON.stringify(imgContent));
-    stepOne.image?.length &&
-      stepOne.image?.map((image) => {
-        if (typeof image?.file !== 'string') {
-          reqFormData.append('files', image?.file, image?.file?.name);
-        }
-      });
-    if (stepOne?.brochurePath) {
-      const isNoString = typeof stepOne.brochurePath !== 'string';
-      if (isNoString) {
-        reqFormData.append(
-          'files',
-          stepOne.brochurePath,
-          stepOne.brochurePath?.name
-        );
-      }
-      reqFormData.append(
-        'brochurePath',
-        isNoString ? stepOne.brochurePath?.name.trim() : stepOne.brochurePath
-      );
-    }
-
-    reqFormData.append('adultMin', stepTwo.adultMin);
-    reqFormData.append('adultMax', stepTwo.adultMax);
-    reqFormData.append('childMin', stepTwo.childMin);
-    reqFormData.append('childMax', stepTwo.childMax);
-    reqFormData.append('infantMin', stepTwo.infantMin);
-    reqFormData.append('infantMax', stepTwo.infantMax);
-    reqFormData.append(
-      'noOfPeopleForDisplay',
-      stepTwo?.noOfPeopleForDisplay ?? ''
-    );
-    reqFormData.append('disclaimer', stepTwo?.disclaimer ?? '');
-    reqFormData.append('travelTips', stepTwo?.travelTips ?? '');
-    reqFormData.append('packageOverview', stepTwo?.packageOverview ?? '');
-    reqFormData.append('inclusion', stepTwo?.inclusion ?? '');
-    reqFormData.append('exclusion', stepTwo?.exclusion ?? '');
-    reqFormData.append('additionalNote', stepTwo?.additionalNote ?? '');
-    reqFormData.append(
-      'tourShortDescription',
-      stepTwo?.tourShortDescription ?? ''
-    );
-
-    stepOne.activityDuration &&
-      reqFormData.append('activityDuration', stepOne.activityDuration);
-
-    // STEP 3
-    const itineraryContent = stepThree.itineraries?.map((item) => {
-      const _content = item?.itineraryContents?.map((img) => {
-        const isNotString = typeof img?.file !== 'string';
-        if (img?.file && isNotString) {
-          reqFormData.append('files', img?.file, img?.file?.name);
-        }
-        return {
-          path: isNotString ? img?.file?.name : img?.file,
-          position: img?.position,
-          isActive: img?.isActive
-        };
-      });
-      return {
-        ...item,
-        startTime: item?.startTime
-          ? moment(item?.startTime, 'HH:mm').format('h:mm A')
-          : '',
-        endTime: item?.endTime
-          ? moment(item?.endTime, 'HH:mm').format('h:mm A')
-          : '',
-        itineraryContents: _content
-      };
-    });
-    if (
-      stepThree?.itineraries?.length &&
-      stepThree?.itineraries[0]?.itineraryContents?.[0]?.file
-    ) {
-      reqFormData.append('itinerarys', JSON.stringify(itineraryContent));
-    }
-
-    reqFormData.append('packageCostPricePerPerson', stepFour.netPrice);
-    reqFormData.append('cancellationText', stepFour?.cancellationText ?? '');
-    if (stepFour.currentMarkUp) {
-      // Update by Shourov - Current markup can be a fraction number
-      reqFormData.append('currentMarkUp', parseFloat(stepFour.currentMarkUp));
-    }
-
-    reqFormData.append('isGeneralDiscountApplicable', !!stepFour.discount);
-    reqFormData.append(
-      'isDiscountInPercentage',
-      stepFour?.isDiscountInPercentage
-    );
-    if (stepFour.discount) {
-      // Update by Shourov - Discount can be a fraction number
-      reqFormData.append('generalDiscount', parseFloat(stepFour.discount));
-    }
-    if (stepFour.refundPolicyId) {
-      reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
-    }
-    reqFormData.append('otherPolicy', stepFour?.otherPolicy ?? '');
-    // if (stepFour.childPolicyIds?.length) {
-    //   stepFour.childPolicyIds?.map((item) =>
-    //     reqFormData.append('childPolicyIds', item?.value)
-    //   );
-    // } else {
-
-    reqFormData.append('childPolicyIds', stepFour.childPolicyIds ?? '');
-    // }
-
-    if (!reqFormData.has('files')) {
-      const file = new File([], 'empty.jpg', { type: 'images/jpg' });
-      reqFormData.append('files', file, 'empty');
-    }
-    reqFormData.append(
-      'isCurrentMarkUpInPercentage',
-      stepFour?.isCurrentMarkupInPercentage
-    );
-
-    if (packageId) {
-      updateForm(reqFormData);
-    } else {
-      submitForm(reqFormData);
-    }
   };
 
   const [
@@ -360,65 +97,17 @@ const StepFour = ({
     ]
   });
 
-  const calculate = ({
-    netVal,
-    currentMarkUp,
-    isCurrentMarkupInPercentage,
-    defaultMarkup,
-    isDefaultMarkupInPercentage,
-    discount,
-    isDiscountInPercentage
-  }) => {
-    const net = parseFloat(netVal);
-    const current = parseFloat(currentMarkUp);
-    const dis = parseFloat(discount);
+  const handlePrevious = async (step) => {
+    const isValid = await trigger();
 
-    let _net;
-    if (isDefaultMarkupInPercentage) {
-      _net = net ? net + (net * defaultMarkup) / 100 : 0;
-    } else {
-      _net = net ? net + parseFloat(defaultMarkup) : 0;
+    if (!isValid) {
+      toast.warn('Please fix error to move to previous step');
+      return;
     }
 
-    let _current;
-    if (current === 0) {
-      _current = net;
-    } else if (!current) {
-      _current = _net;
-    } else if (isCurrentMarkupInPercentage) {
-      _current = current ? net + (net * current) / 100 : 0;
-    } else {
-      _current = current ? net + current : 0;
-    }
-
-    let _discount = 0;
-    if (!dis) {
-      _discount = _current;
-    } else if (dis && current) {
-      _discount = isDiscountInPercentage
-        ? _current - (_current * dis) / 100
-        : _current - dis;
-    } else if (dis && current === 0) {
-      _discount = isDiscountInPercentage
-        ? _current - (_current * dis) / 100
-        : _current - dis;
-    } else if (dis && !current) {
-      _discount = isDiscountInPercentage
-        ? _net - (_net * dis) / 100
-        : _net - dis;
-    }
-
-    return {
-      netPrice: _net,
-      salePrice: _current,
-      discountPrice: _discount
-    };
-  };
-
-  const handlePrevious = () => {
     const data = getValues();
     setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
-    prevStep();
+    prevStep(step);
   };
 
   const checkRefundPolicy = () => {
@@ -451,7 +140,7 @@ const StepFour = ({
 
   useEffect(() => {
     setCalValue(
-      calculate({
+      calculateTourPackage({
         netVal,
         currentMarkUp,
         isCurrentMarkupInPercentage,
@@ -484,6 +173,12 @@ const StepFour = ({
 
   return (
     <>
+      {render &&
+        render({
+          isValid,
+          triggerSubmit: () => handleSubmit(onSubmit)(),
+          triggerPrevious: handlePrevious
+        })}
       <form
         className="form-valide"
         onSubmit={handleSubmit(onSubmit)}
@@ -748,10 +443,11 @@ const StepFour = ({
 
         <div className="d-flex justify-content-end align-items-center gap-2">
           <Button
+            type="button"
             variant="outline-secondary"
-            className="px-5"
             onClick={handlePrevious}
-            disabled={isLoading}>
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
+            <i className="fa-solid fa-angle-left"></i>
             Previous
           </Button>
 
@@ -768,3 +464,4 @@ const StepFour = ({
 };
 
 export default StepFour;
+
