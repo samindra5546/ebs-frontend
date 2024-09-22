@@ -1,0 +1,355 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
+import { validateNumber } from '../../utilities/validationUtils';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import EmiConfigurationTable from '../components/Flight/EmiConfiguration/EmiConfigurationTable';
+import EmiPaymentFormTable from '../components/Flight/EmiConfiguration/EmiPaymentFormTable';
+import PageTitle from '../components/SharedLayouts/PageTitle';
+import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
+import useFlightCreate from '../hooks/useFlightCreate';
+import useFlightUpdate from '../hooks/useFlightUpdate';
+
+export default function EmiConfigurationPage() {
+  // emi-config id setup
+  const [configId, setConfigId] = useState(null);
+
+  // page and size for pagination
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+
+  const inputFormRef = useRef(null);
+
+  //getting all emi-config data
+  const {
+    refetch,
+    isLoading: allEmiConfigLoading,
+    data: { data: allEmiConfigData = {} } = {}
+  } = useQuery(
+    [
+      `/api/EMIConfiguration/GetAll?BankInfoName=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  //.........getting single emiConfig data.........//
+  const { data: { data: emiForUpdate = {} } = {} } = useQuery(
+    [`/api/EMIConfiguration/Get/${configId}`],
+    {
+      enabled: !!configId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+      onError: (response) => {
+        setConfigId(null);
+        handleOnErrorValidationMessage(response);
+      }
+    }
+  );
+
+  //.........getting payment Method data.........//
+  const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForBankInfo'
+  ]);
+
+  //emi-config create validation schema
+  const emiConfigSchema = yup.object().shape({
+    bankInfoId: yup
+      .number()
+      .typeError('Must be a number type')
+      .required('The field cannot be left blank.'),
+    emiConfigurationDetails: yup.array().of(
+      yup.object().shape({
+        month: validateNumber()
+          .positive('Must be greater than 0')
+          .nonNullable()
+          .required('Month is required.'),
+        bankChargeRate: validateNumber().test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
+        applicableChargeRate: validateNumber().test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        })
+      })
+    )
+  });
+
+  const emiConfigSchemaWithDate = validAndActivationValidationSchemaInject(
+    emiConfigSchema,
+    emiForUpdate
+  );
+
+  const defaultValues = {
+    validFrom: null,
+    validTo: null,
+    emiConfigurationDetails: [
+      { month: '', bankChargeRate: '', applicableChargeRate: '' }
+    ],
+    bankInfoId: null,
+    isActive: true
+  };
+
+  // emi-config submit form
+  const {
+    handleSubmit,
+    setFocus,
+    control,
+    reset,
+    watch,
+    formState: { errors }
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(emiConfigSchemaWithDate),
+    defaultValues
+  });
+
+  // form submit handler
+  const onSubmit = (data) => {
+    const payload = { ...data };
+    console.log({ payload });
+
+    if (!configId) {
+      emiConfigCreateMutate(payload);
+    } else {
+      payload['id'] = configId;
+      updateEmiConfigMutation(payload);
+    }
+  };
+
+  // Add Mutation
+  const { mutate: emiConfigCreateMutate, isLoading: emiConfigCreateLoading } =
+    useFlightCreate({
+      endpoint: '/api/EMIConfiguration/Add',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
+      }
+    });
+
+  // Update Mutation
+  const { mutate: updateEmiConfigMutation, isLoading: updateEmiConfigLoading } =
+    useFlightUpdate({
+      endpoint: '/api/EMIConfiguration/Update',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
+        setConfigId(null);
+      }
+    });
+
+  const formInputs = [
+    {
+      name: 'bankInfoId',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentMethodOptions
+      }
+    },
+    {
+      name: 'isActive',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    {
+      name: 'validFrom',
+      label: (
+        <>
+          Valid From <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(emiForUpdate?.validFrom),
+        min: new Date()
+      }
+    },
+    {
+      name: 'validTo',
+      label: (
+        <>
+          Valid To <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(emiForUpdate?.validTo),
+        min: watch('validFrom') || new Date()
+      }
+    }
+  ];
+
+  //.........getting  payment Method card information data.........//
+  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForBankBinInfo'
+  ]);
+
+  const setFormValues = (data) => {
+    reset(defaultValues);
+
+    const payload = {
+      bankInfoId: data?.bankInfoId,
+      validFrom: data?.validFrom,
+      validTo: data?.validTo,
+      month: data?.month,
+      isActive: data?.isActive,
+      emiConfigurationDetails:
+        data?.emiConfigurationDetails?.length > 0
+          ? data?.emiConfigurationDetails?.map((item) => item)
+          : defaultValues?.emiConfigurationDetails
+    };
+
+    reset(payload);
+
+    setFocus('code');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop || 0
+    });
+  };
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu="EMI Configuration" motherMenu="Add Ons" />
+      <div className="row">
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!configId}>
+          <div className="col-lg-12">
+            <div ref={inputFormRef} />
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {configId ? 'Update' : 'Create'} EMI Configuration
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valid"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+
+                    <div className="row">
+                      <div>
+                        <hr />
+                      </div>
+                      <div>
+                        <EmiPaymentFormTable
+                          control={control}
+                          watch={watch}
+                          paymentMethodTypeData={paymentMethodOptions}
+                          paymentMethodBankBinInfo={paymentMethodBankInfo}
+                        />
+                        {!!errors?.emiConfigurationDetails?.root && (
+                          <p className="text-danger mb-4 mx-2">
+                            {errors?.emiConfigurationDetails?.root?.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="col-xl-12">
+                        <div className="form-group ps-2  gap-2">
+                          <div className="ms-auto d-flex gap-1">
+                            {!configId ? (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={emiConfigCreateLoading}>
+                                {emiConfigCreateLoading ? `Saving...` : 'Save'}
+                              </button>
+                            ) : (
+                              <button
+                                type="submit"
+                                className="btn btn-primary"
+                                disabled={updateEmiConfigLoading}>
+                                {updateEmiConfigLoading
+                                  ? 'Updating...'
+                                  : 'Update'}
+                              </button>
+                            )}
+
+                            {configId && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFormValues(emiForUpdate);
+                                }}
+                                className="btn btn-info">
+                                Reset
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reset(defaultValues);
+                                setConfigId(null);
+                              }}
+                              className="btn btn-danger">
+                              {configId ? 'Cancel' : 'Reset'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </FormPermissionWrapper>
+
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">EMI Configuration List</h4>
+                <TableSearchBar placeholderText="Enter Bank Name" />
+              </div>
+              <div className="card-body">
+                <EmiConfigurationTable
+                  data={allEmiConfigData}
+                  dataLoading={allEmiConfigLoading}
+                  page={page}
+                  size={size}
+                  refetch={refetch}
+                  configId={configId}
+                  setConfigId={setConfigId}
+                />
+              </div>
+            </div>
+          </div>
+        </PermissionWrapper>
+      </div>
+    </Fragment>
+  );
+}
