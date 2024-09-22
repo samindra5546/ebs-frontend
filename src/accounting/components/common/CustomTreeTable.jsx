@@ -21,13 +21,14 @@ function Filter({ column, setExpandedAllRow }) {
     return (
       <select
         style={dropdownStyle}
+        value={columnFilterValue ?? ''}
         onChange={(e) => {
           setExpandedAllRow(true);
           column.setFilterValue(e.target.value ?? '');
         }}>
         <option value={''}>-- Select --</option>
-        <option value={true}>Active</option>
-        <option value={false}>In Active</option>
+        <option value={'true'}>Active</option>
+        <option value={'false'}>In Active</option>
       </select>
     );
   }
