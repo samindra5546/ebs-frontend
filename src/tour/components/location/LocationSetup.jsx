@@ -294,6 +294,18 @@ export const LocationSetup = () => {
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.id`,
                     content?.id
                   );
+                  setValue(
+                    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
+
+                    /**
+                     *
+                     *  Good to know:
+                     *  Previously, this field was used, but it is no longer present in the frontend.
+                     *  As of now, we assume that the first image (index 0) is the cover image,
+                     *  and all other images are considered gallery images.
+                     */
+                    index === 0 ? 2 : 1
+                  );
                 } catch (error) {
                   // toast.error('Image Loading Failed');
                 }
