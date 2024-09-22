@@ -16,6 +16,8 @@ import { Controller } from 'react-hook-form';
  * 3. General cleanup:
  *    - Refactor to reduce complexity and improve readability.
  *
+ * 4. Image doesn't update/save properly
+ *
  */
 
 /**
