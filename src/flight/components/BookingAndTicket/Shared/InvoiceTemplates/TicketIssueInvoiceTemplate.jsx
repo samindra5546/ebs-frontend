@@ -84,9 +84,9 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
           </div>
         )}
 
-        {/* Flight Itinenary */}
+        {/* Flight Itinerary */}
         <div className="break-avoid">
-          <SectionHeader headerText="Itinenary" />
+          <SectionHeader headerText="Itinerary" />
         </div>
 
         <div className="break-avoid">
