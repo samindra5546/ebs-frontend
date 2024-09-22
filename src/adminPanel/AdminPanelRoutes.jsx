@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import BankInfo from './pages/BankInfo.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -88,6 +89,10 @@ const AdminPanelRoutes = [
   {
     path: 'payment-method',
     element: <PaymentMethod />
+  },
+  {
+    path: 'bank-info',
+    element: <BankInfo />
   },
   {
     path: 'country',

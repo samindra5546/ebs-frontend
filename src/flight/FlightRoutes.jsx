@@ -1,8 +1,8 @@
 import { lazy } from '@loadable/component';
 
 /**
-Always convert imports to lazy imports
-**/
+ Always convert imports to lazy imports
+ **/
 //#region Flight Components Lazy Imports
 const AirlineWiseSalesReport = lazy(
   () => import('./pages/AirlineWiseSalesReport.jsx')
@@ -83,6 +83,10 @@ const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
+const MealConfiguration = lazy(() => import('./pages/MealConfiguration.jsx'));
+const WheelchairConfiguration = lazy(
+  () => import('./pages/WheelchairConfiguration.jsx')
+);
 //#endregion
 
 const FlightRoutes = [
@@ -285,6 +289,14 @@ const FlightRoutes = [
   {
     path: 'insurance-request',
     element: <InsuranceRequest />
+  },
+  {
+    path: 'meal-configuration',
+    element: <MealConfiguration />
+  },
+  {
+    path: 'wheelchair-configuration',
+    element: <WheelchairConfiguration />
   }
 ];
 
