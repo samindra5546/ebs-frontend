@@ -45,10 +45,16 @@ function SubsidiaryGL() {
   // const [size, setSize] = useState(10);
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
+  const [filteredData, setFilteredData] = useState([]);
 
   const handleHeadOffice = () => {
     setIncludeHeadOffice((prev) => !prev);
   };
+
+  const handleFilteredDataChange = useCallback((data) => {
+    setFilteredData(data);
+    // console.log('Filtered Data:', data);
+  }, []);
 
   // Get All Parent GL data
   const {
@@ -180,7 +186,7 @@ function SubsidiaryGL() {
       };
     };
     exportToExcel(
-      data?.data,
+      filteredData,
       'Subsidiary Ledger',
       setIsLoading,
       transformProperties
@@ -303,6 +309,7 @@ function SubsidiaryGL() {
                     showColumnFilters={searchLayout}
                     isTree={false}
                     isLoading={subLoading}
+                    onFilteredDataChange={handleFilteredDataChange}
                   />
                 </>
               ) : (

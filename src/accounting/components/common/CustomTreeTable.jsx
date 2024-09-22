@@ -5,7 +5,7 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
@@ -75,7 +75,8 @@ function CustomTreeTable({
   // enableGlobalFilter = true,
   showColumnFilters = false,
   isTree = true,
-  isLoading
+  isLoading,
+  onFilteredDataChange
 }) {
   // use states
   const [globalFilter, setGlobalFilter] = useState('');
@@ -280,6 +281,14 @@ function CustomTreeTable({
       };
     }
   };
+
+  useEffect(() => {
+    if (onFilteredDataChange) {
+      // Extract the original data from the filtered rows
+      const filteredData = table.getFilteredRowModel().rows.map(row => row.original);
+      onFilteredDataChange(filteredData);
+    }
+  }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
 
   // return table layout with data
   return (
