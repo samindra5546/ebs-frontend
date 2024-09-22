@@ -1,6 +1,5 @@
-// External Import
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import { useForm } from 'react-hook-form';
 
@@ -12,7 +11,9 @@ import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
-import CommonInputFields from '../../common/CommonInputFields';
+import CommonInputFields, {
+  CustomCheckbox
+} from '../../common/CommonInputFields';
 import CurrencyValidationSchema from '../validation/currency-validation-schema';
 import CurrencyList from '../../../utils/CurrencyList.json';
 
@@ -28,7 +29,6 @@ export const CreateorUpdateCurrency = ({
   }));
 
   const {
-    register,
     handleSubmit,
     reset,
     control,
@@ -87,9 +87,10 @@ export const CreateorUpdateCurrency = ({
     refetch();
     fnClear();
   };
+
   //post weekend
-  const CurrencyapiEndpoint = API.AddCurrency;
-  const { mutate, isLoading } = usePost(CurrencyapiEndpoint, onSuccess);
+  const currencyApiEndpoint = API.AddCurrency;
+  const { mutate, isLoading } = usePost(currencyApiEndpoint, onSuccess);
 
   //update weekend
   const CurrencyUpdateEndpoint = API.getupdateCurrency;
@@ -121,160 +122,38 @@ export const CreateorUpdateCurrency = ({
     }
   };
 
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
-
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
-
   return (
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row px-5 pt-3">
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                {/* <div className="col-lg-8"> */}
+            {fields.map((item) => (
+              <div className="col-6" key={item?.name}>
+                {item?.name === 'isActive' && (
+                  <CustomCheckbox
+                    name={item?.name}
+                    control={control}
+                    text={item?.label}
+                  />
+                )}
+
                 <CommonInputFields
-                  label="Currency Code"
-                  name={'currencyCode'}
-                  placeholder="Select A Currency Code"
-                  required={true}
-                  dataLabel="code"
-                  dataValue="code"
-                  options={currencyData}
-                  type={'dropdown'}
+                  label={item?.label}
+                  name={item?.name}
+                  placeholder={item?.placeholder}
+                  required={item?.isRequired}
+                  type={item?.type}
                   control={control}
                   errors={errors}
-                  getSelectedValue={getSelectedValue}
+                  {...(item?.type === 'dropdown' && {
+                    dataLabel: 'code',
+                    dataValue: 'code',
+                    options: currencyData,
+                    getSelectedValue: getSelectedValue
+                  })}
                 />
               </div>
-
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="val-currencyName">
-                  Currency Name
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-8">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-currencyName"
-                    name="val-currencyName"
-                    placeholder="Enter Currency Name"
-                    {...register('currencyName')}
-                    onChange={handleKeyPress}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.currencyName?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="val-currencySymbol">
-                  Symbol
-                </label>
-                <div className="col-lg-8">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-currencySymbol"
-                    name="val-currencySymbol"
-                    placeholder="Enter Currency Symbol"
-                    {...register('currencySymbol')}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.currencySymbol?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="val-unit">
-                  Unit
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-8">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-currencyUnitName"
-                    name="val-currencyUnitName"
-                    placeholder="Enter Unit Name"
-                    {...register('currencyUnitName')}
-                    onChange={handleKeyPress}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.currencyUnitName?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="val-currencySubUnitName">
-                  Sub Unit
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-8">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-currencySubUnitName"
-                    name="val-currencySubUnitName"
-                    placeholder="Enter Currency Sub Unit Name "
-                    {...register('currencySubUnitName')}
-                    onChange={handleKeyPress}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.currencySubUnitName?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="val-status">
-                  Status
-                </label>
-                <div className="col-lg-4 d-inline-flex align-items-center gap-1">
-                  <input
-                    type="checkbox"
-                    id="val-isActive"
-                    name="val-isActive"
-                    {...register('isActive')}
-                    // checked
-                  />
-
-                  <label className="mt-2" htmlFor="val-isActive">
-                    Active
-                  </label>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.isActive?.message}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
+            ))}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button type="submit" className="btn btn-primary mt-2">
@@ -295,4 +174,46 @@ export const CreateorUpdateCurrency = ({
     </div>
   );
 };
+
+const fields = [
+  {
+    label: 'Currency code',
+    name: 'currencyCode',
+    type: 'dropdown',
+    placeholder: 'Select Currency code',
+    isRequired: true
+  },
+  {
+    label: 'Currency name',
+    name: 'currencyName',
+    type: 'text',
+    placeholder: 'Enter Currency name',
+    isRequired: true
+  },
+  {
+    label: 'Unit',
+    name: 'currencyUnitName',
+    type: 'text',
+    placeholder: 'Enter Unit Name',
+    isRequired: true
+  },
+  {
+    label: 'Sub Unit',
+    name: 'currencySubUnitName',
+    type: 'text',
+    placeholder: 'Enter Currency Sub Unit Name',
+    isRequired: true
+  },
+  {
+    label: 'Symbol',
+    name: 'currencySymbol',
+    type: 'text',
+    placeholder: 'Enter Currency Symbol',
+    isRequired: false
+  },
+  {
+    label: 'Active',
+    name: 'isActive'
+  }
+];
 
