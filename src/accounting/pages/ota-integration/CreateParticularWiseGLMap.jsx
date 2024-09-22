@@ -21,7 +21,7 @@ const TableBody = ({
   isParentGl,
   setShowModal,
   setCurParentGLCodeName,
-  setCurCaption,
+  setCurVoucherParticular,
   getValues,
   unregister,
   deletedRows,
@@ -37,7 +37,14 @@ const TableBody = ({
         ...prev[rowIndex],
         [item?.id]: [
           ...(prev[rowIndex]?.[item?.id] || []),
-          { id: 0, cashFlowCaptionId: 0, chartOfAccountId: 0 }
+          {
+            id: 0,
+            voucherParticularId: item?.id,
+            chartOfAccountId: 0,
+            supplierId: 0,
+            chartOfParentAccountId: 0,
+            isDefault: null
+          }
         ]
       }
     }));
@@ -102,11 +109,8 @@ const TableBody = ({
     });
   };
 
-  const handleDeleteArr = (id, cashFlowCaptionId, chartOfAccountId) => {
-    setDeletedRows((prev) => [
-      ...prev,
-      ...[{ id, cashFlowCaptionId, chartOfAccountId }]
-    ]);
+  const handleDeleteArr = (id, chartOfAccountId) => {
+    setDeletedRows((prev) => [...prev, ...[{ id, chartOfAccountId }]]);
   };
 
   useEffect(() => {
@@ -119,7 +123,7 @@ const TableBody = ({
         {item?.name && (
           <tr>
             <td className="p-3 text-wrap">
-              <strong>{item?.name}</strong>
+              <strong>{item?.level === 1 && item?.name}</strong>
             </td>
             <td></td>
             <td></td>
@@ -152,82 +156,80 @@ const TableBody = ({
 
             <td colSpan={3}>
               {item?.chartOfAccountAndParticularMaps?.length > 0 &&
-                // item?.chartOfAccountAndParticularMaps
-                //   ?.filter((mapItem) => {
-                //     return !deletedRows?.some(
-                //       (deletedItem) =>
-                //         mapItem.id === deletedItem.id &&
-                //         mapItem.cashFlowCaptionId ===
-                //           deletedItem.cashFlowCaptionId &&
-                //         mapItem.chartOfAccountId ===
-                //           deletedItem.chartOfAccountId
-                //     );
-                //   })
-                //   ?
-                item?.chartOfAccountAndParticularMaps?.map((map, mapIndex) => (
-                  <div
-                    key={mapIndex + Math.random().toString(36).substr(2, 9)}
-                    className="d-flex gap-3 mt-2 justify-content-evenly">
-                    <div>
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="val-accountNo"
-                        name="val-accountNo"
-                        autoComplete={'val-accountNo'}
-                        disabled
-                        value={map?.chartOfAccount?.accountNo}
-                      />
-                    </div>
+                item?.chartOfAccountAndParticularMaps
+                  ?.filter((mapItem) => {
+                    return !deletedRows?.some(
+                      (deletedItem) =>
+                        mapItem.id === deletedItem.id &&
+                        mapItem.chartOfAccountId ===
+                          deletedItem.chartOfAccountId
+                    );
+                  })
 
-                    <div className="ps-3 d-flex align-items-center gap-4">
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="val-accName"
-                        name="val-accName"
-                        autoComplete={'val-accName'}
-                        disabled
-                        value={map?.chartOfAccount?.accName}
-                      />
-                    </div>
-
+                  // item?.chartOfAccountAndParticularMaps?
+                  ?.map((map, mapIndex) => (
                     <div
-                      className="ps-3 d-flex align-items-center gap-4"
-                      //   style={{ border: '1px solid red' }}
+                      key={mapIndex + Math.random().toString(36).substr(2, 9)}
+                      className="d-flex gap-3 mt-2 justify-content-evenly"
+                      // style={{ border: '1px solid red' }}
                     >
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="val-accName"
-                        name="val-accName"
-                        autoComplete={'val-accName'}
-                        disabled
-                        value={map?.isDefault ? 'Yes' : 'No'}
-                      />
-
-                      <Button
-                        onClick={() =>
-                          handleDeleteArr(
-                            map?.id,
-                            map?.cashFlowCaptionId,
-                            map?.chartOfAccountId
-                          )
-                        }
-                        style={{ padding: 0 }}
-                        variant="none">
-                        <MdRemoveCircle
-                          style={{ fontSize: '25px', color: 'red' }}
+                      <div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-accountNo"
+                          name="val-accountNo"
+                          autoComplete={'val-accountNo'}
+                          disabled
+                          value={map?.chartOfAccount?.accountNo}
                         />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                      </div>
 
-              {/* {rows[index]?.[item.id]?.map((_, fieldIndex) => (
+                      <div className="ps-3 d-flex align-items-center gap-4">
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-accName"
+                          name="val-accName"
+                          autoComplete={'val-accName'}
+                          disabled
+                          value={map?.chartOfAccount?.accName}
+                        />
+                      </div>
+
+                      <div
+                        className="ps-3 d-flex align-items-center gap-4"
+                        style={{ maxWidth: '13rem' }}>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-isDefault"
+                          name="val-isDefault"
+                          autoComplete={'val-isDefault'}
+                          disabled
+                          value={map?.isDefault ? 'Yes' : 'No'}
+                        />
+
+                        <Button
+                          onClick={() =>
+                            handleDeleteArr(map?.id, map?.chartOfAccountId)
+                          }
+                          style={{ padding: 0 }}
+                          variant="none">
+                          <MdRemoveCircle
+                            style={{ fontSize: '25px', color: 'red' }}
+                          />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+
+              {rows[index]?.[item.id]?.map((_, fieldIndex) => (
                 <div
                   className="d-flex gap-3 mt-2 justify-content-evenly"
-                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}>
+                  key={fieldIndex + Math.random().toString(36).substr(2, 9)}
+                  // style={{ border: '1px solid red' }}
+                >
                   <div className="position-relative">
                     <CommonInputFields
                       type={'autocomplete'}
@@ -265,8 +267,16 @@ const TableBody = ({
                             data?.id
                           );
                           setValue(
-                            `${index}.${item.id}.${fieldIndex}.cashFlowCaptionId`,
-                            item?.id
+                            `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
+                            null
+                          );
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.isDefault`,
+                            'Yes'
+                          );
+                          setValue(
+                            `${index}.${item.id}.${fieldIndex}.voucherParticularId`,
+                            item.id
                           );
                         }
                       }}
@@ -281,7 +291,7 @@ const TableBody = ({
                       style={{ right: 0 }}
                       onClick={() => {
                         setShowModal(true);
-                        setCurCaption(item);
+                        setCurVoucherParticular(item);
                         setCurParentGLCodeName(
                           `${index}.${item.id}.${fieldIndex}.accParent`
                         );
@@ -299,6 +309,20 @@ const TableBody = ({
                       disabled
                       style={{ marginBottom: '-12px' }}
                     />
+                  </div>
+
+                  <div className="ps-3 d-flex align-items-center gap-4">
+                    <CommonInputFields
+                      type={'dropdown'}
+                      name={`${index}.${item.id}.${fieldIndex}.isDefault`}
+                      control={control}
+                      // style={{ marginBottom: '-12px' }}
+                      customBottomMargin={'-12px'}
+                      placeholder={'Select One'}
+                      dataLabel="name"
+                      dataValue="value"
+                      options={isDefaultOptions}
+                    />
 
                     <Button
                       onClick={() => removeField(index, fieldIndex, item?.id)}
@@ -310,7 +334,7 @@ const TableBody = ({
                     </Button>
                   </div>
                 </div>
-              ))} */}
+              ))}
             </td>
           </tr>
         )}
@@ -333,10 +357,13 @@ function CreateParticularWiseGLMap() {
   const [selectedSupplierID, setSelectedSupplierID] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
+  const [curVoucherParticular, setCurVoucherParticular] = useState({});
+  const [clearBtnToggle, setClearBtnToggle] = useState(false);
   const [currentTab, setCurrentTab] = useState(COMMON_TAB_NAME);
   const [currentParticularID, setCurrentParticularID] = useState(
     ParticularType.Common
   );
+  const [deletedRows, setDeletedRows] = useState([]);
   const [currentServiceId, setCurrentServiceId] = useState(
     `${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`
   );
@@ -399,14 +426,8 @@ function CreateParticularWiseGLMap() {
     navigate(-1);
   };
 
-  const {
-    register,
-    reset,
-    control,
-    handleSubmit,
-    setValue,
-    formState: { errors }
-  } = useForm();
+  const { reset, control, handleSubmit, setValue, getValues, unregister } =
+    useForm();
 
   function resetFormHandler() {
     setSelectedSupplierID(0);
@@ -425,6 +446,105 @@ function CreateParticularWiseGLMap() {
     API.VOUCHER_TYPE_PARTICULAR_LIST +
       `?ParticularType=${currentParticularID}&${currentServiceId}&IsDistinctValue=true`
   );
+
+  const getItemFromParentGlTable = (data, item) => {
+    // console.log(data);
+    // console.log(curParentGLCodeName);
+
+    const [rowIndex, itemId, fieldIndex] = curParentGLCodeName
+      .split('.')
+      .map(Number);
+
+    if (data?.accountNo) {
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.accParent`,
+        data?.accountNo
+      );
+      setValue(`${rowIndex}.${itemId}.${fieldIndex}.accName`, data?.accName);
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.chartOfAccountId`,
+        data?.id
+      );
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.voucherParticularId`,
+        item?.id
+      );
+      setValue(
+        `${rowIndex}.${itemId}.${fieldIndex}.chartOfParentAccountId`,
+        null
+      );
+      setValue(`${rowIndex}.${itemId}.${fieldIndex}.isDefault`, 'Yes');
+    }
+  };
+
+  const prepareDataToSubmit = (inputData) => {
+    const addedItems = [];
+
+    Object.keys(inputData).forEach((key) => {
+      inputData[key]?.forEach((itemArray) => {
+        // Check if the current item is an array
+        if (itemArray && Array.isArray(itemArray)) {
+          itemArray.forEach((item) => {
+            // Ensure that the necessary properties exist
+            const {
+              voucherParticularId,
+              chartOfAccountId,
+              chartOfParentAccountId = null,
+              isDefault = 'No'
+            } = item || {};
+
+            if (voucherParticularId && chartOfAccountId) {
+              addedItems.push({
+                voucherParticularId,
+                chartOfAccountId,
+                chartOfParentAccountId,
+                isDefault: isDefault === 'Yes'
+              });
+            }
+          });
+        }
+      });
+    });
+
+    return {
+      addedItems,
+      deletedItems: deletedRows?.length > 0 ? deletedRows : []
+    };
+  };
+
+  // "chartOfAccountAndParticularMaps": [
+  //   {
+  //     "id": 1,
+  //     "voucherParticularId": 7,
+  //     "chartOfAccountId": 34,
+  //     "supplierId": 0,
+  //     "chartOfParentAccountId": 42,
+  //     "isDefault": true
+  //   },
+  //   {
+  //     "id": 4,
+  //     "voucherParticularId": 17,
+  //     "chartOfAccountId": 246,
+  //     "supplierId": 0,
+  //     "chartOfParentAccountId": 52,
+  //     "isDefault": true
+  //   }
+  // ]
+
+  const onSubmit = (data) => {
+    console.log(data);
+    console.log(prepareDataToSubmit(data));
+
+    // const formData = prepareDataToSubmit(data);
+
+    // if (
+    //   formData?.addedItems?.length === 0 &&
+    //   formData?.deletedItems?.length === 0
+    // ) {
+    //   notifyWarning('Can not submit empty data!');
+    //   return;
+    // } else mutate(formData);
+  };
 
   return (
     <>
@@ -450,8 +570,7 @@ function CreateParticularWiseGLMap() {
                     className="form-valide"
                     action="#"
                     method="post"
-                    // onSubmit={handleSubmit(onSubmit)}
-                  >
+                    onSubmit={handleSubmit(onSubmit)}>
                     <div
                       //   style={tableContainerStyle}
                       className="position-relative">
@@ -510,12 +629,12 @@ function CreateParticularWiseGLMap() {
                               setValue={setValue}
                               setShowModal={setShowModal}
                               setCurParentGLCodeName={setCurParentGLCodeName}
-                              //   setCurCaption={setCurCaption}
-                              //   getValues={getValues}
-                              //   unregister={unregister}
-                              //   deletedRows={deletedRows}
-                              //   setDeletedRows={setDeletedRows}
-                              //   triggerClear={clearBtnToggle}
+                              setCurVoucherParticular={setCurVoucherParticular}
+                              getValues={getValues}
+                              unregister={unregister}
+                              deletedRows={deletedRows}
+                              setDeletedRows={setDeletedRows}
+                              triggerClear={clearBtnToggle}
                             />
                           </tbody>
                         )}
@@ -546,7 +665,9 @@ function CreateParticularWiseGLMap() {
                     onClose={handleCloseModal}
                     size={'lg'}
                     criteria={currentTab === SUPPLIER_TAB_NAME ? 'p' : 'c'}
-                    // getItemFromParentGlTable={getItemFromParentGlTable}
+                    getItemFromParentGlTable={(data) =>
+                      getItemFromParentGlTable(data, curVoucherParticular)
+                    }
                     status={true}
                     {...(currentTab !== SUPPLIER_TAB_NAME && {
                       allowedTransaction: 'A'
@@ -612,8 +733,8 @@ const ParticularType = {
 };
 
 const isDefaultOptions = [
-  { name: 'Yes', value: true },
-  { name: 'No', value: false }
+  { name: 'Yes', value: 'Yes' },
+  { name: 'No', value: 'No' }
 ];
 
 const MockSupplier = [

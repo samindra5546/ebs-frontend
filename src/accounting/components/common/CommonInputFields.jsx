@@ -428,7 +428,8 @@ export const CustomDropdown = ({
             style={{
               opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
               color: props.disabled ? (value ? '#000' : '#333') : '#000',
-              transition: 'all .3s ease-in-out'
+              transition: 'all .3s ease-in-out',
+              marginBottom:  props.customBottomMargin ? props.customBottomMargin : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
