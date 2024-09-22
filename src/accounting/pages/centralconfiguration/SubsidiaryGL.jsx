@@ -177,6 +177,7 @@ function SubsidiaryGL() {
         'Account Parent': obj?.accParent,
         'Account Name': obj?.accName,
         'Currency Code': obj?.currencyCode,
+        ...(includeHeadOffice && { 'Branch': obj?.branchName }),
         'Allow Auto Transaction':
           obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
         'Allow Manual Transaction':
