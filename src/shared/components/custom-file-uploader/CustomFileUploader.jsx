@@ -280,36 +280,42 @@ const FileList = ({
  * @param {Function} props.onDragStart - Handler for starting drag-and-drop
  * @param {Function} props.onDrop - Handler for dropping the file in a new position
  */
-const ImageItem = ({ file, onDelete, onDragStart, onDrop }) => (
-  <div
-    draggable={!!onDragStart}
-    onDragStart={onDragStart}
-    onDragOver={(e) => e.preventDefault()}
-    onDrop={onDrop}
-    className="position-relative border flex-shrink-0"
-    style={{ height: '150px', width: '150px' }}>
-    {/* Image preview */}
-    <img
-      src={typeof file === 'string' ? file : URL.createObjectURL(file)}
-      alt="uploaded preview"
-      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-    />
-
-    {/* Delete button */}
+const ImageItem = ({ file, onDelete, onDragStart, onDrop }) => {
+  return (
     <div
-      className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
-      role="button"
-      onClick={onDelete}
-      style={{
-        width: '1.7rem',
-        height: '1.7rem',
-        top: '-0.7rem',
-        right: '-0.7rem'
-      }}>
-      <i className="fa-solid fa-x"></i>
+      draggable={!!onDragStart}
+      onDragStart={onDragStart}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={onDrop}
+      className="position-relative border flex-shrink-0"
+      style={{ height: '150px', width: '150px' }}>
+      {/* Image preview */}
+      <img
+        src={
+          file instanceof File
+            ? URL.createObjectURL(file)
+            : URL.createObjectURL(file.file)
+        }
+        alt="uploaded preview"
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+
+      {/* Delete button */}
+      <div
+        className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
+        role="button"
+        onClick={onDelete}
+        style={{
+          width: '1.7rem',
+          height: '1.7rem',
+          top: '-0.7rem',
+          right: '-0.7rem'
+        }}>
+        <i className="fa-solid fa-x"></i>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const MemoImageItem = memo(ImageItem);
 
