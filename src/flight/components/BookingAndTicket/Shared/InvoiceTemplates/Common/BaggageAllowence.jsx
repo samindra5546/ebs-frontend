@@ -41,7 +41,7 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                 </div>
               </td>
               <td>
-                <div className="w-100">
+                 {flightData?.checkInBaggageForAdult && <div className="w-100">
                   <p className="font-w600">
                     <small>Adult</small>
                   </p>
@@ -56,10 +56,10 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                       {flightData?.checkInBaggageForAdult || '0 Kilogram'}
                     </small>
                   </p>
-                </div>
+                </div>}
               </td>
               <td>
-                <div className="w-100">
+              {flightData?.checkInBaggageForChild &&<div className="w-100">
                   <p className="fw-bold">
                     <small>Child</small>
                   </p>
@@ -74,10 +74,10 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                       {flightData?.checkInBaggageForChild || '0 Kilogram'}
                     </small>
                   </p>
-                </div>
+                </div>}
               </td>
               <td>
-                <div className="w-100">
+                {flightData?.checkInBaggageForInfant && <div className="w-100">
                   <p className="fw-bold">
                     <small>Infant</small>
                   </p>
@@ -92,7 +92,7 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                       {flightData?.checkInBaggageForInfant || '0 Kilogram'}
                     </small>
                   </p>
-                </div>
+                </div>}
               </td>
             </tr>
           );
