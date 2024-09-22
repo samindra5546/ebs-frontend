@@ -5,7 +5,7 @@ import FlightIcon from '../../../../../../images/report/flight_icon.png';
 const BaggageAllowence = ({ flightSegmentData = [] }) => {
   return (
     <div className="break-avoid baggage-details-container table-first-cell-dashed-border mt-5">
-      <p className="ps-4 py-2 font-w600">Baggage Allowence</p>
+      <p className="ps-4 py-2 font-w600">Baggage Allowance</p>
       {flightSegmentData?.map((segment, idx) => {
         return (
           <BaggageAllowenceTable
