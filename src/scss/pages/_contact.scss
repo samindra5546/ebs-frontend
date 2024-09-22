@@ -83,7 +83,6 @@
       min-width: 6.25rem;
       height: 6.25rem;
       border-radius: 20px;
-      // overflow: hidden;
       margin-right: auto;
       margin-left: auto;
       position: relative;
@@ -111,7 +110,6 @@
         object-fit: cover;
       }
       &::before {
-        content: '';
         content: '';
         display: block;
         background-color: var(--success);

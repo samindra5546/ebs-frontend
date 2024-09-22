@@ -7,18 +7,15 @@ $fn: 'HelveticaNeue'; // fn = font normal
 $fm: 'HelveticaNeueMed'; // fm = font Medium
 $border-radius: 0.75rem;
 // Body
-// $body-bg   : #C7EBFC;
 $body-bg: #c7ebfc;
 $body-color: #000;
 $headings-color: #374557;
 // Typography
 $font-family-base: 'poppins', sans-serif, sans-serif;
 $headings-font-weight: 500;
-// $headings-font-family:        $fm;
 
 $font-size-base: 0.875rem !default;
 $font-weight-base: 400 !default;
-// $line-height-base: 1.6;
 $h1-font-size: 2.25rem;
 $h2-font-size: 1.875rem;
 $h3-font-size: 1.5rem;
@@ -91,21 +88,6 @@ $colors: map-merge(('blue': $blue,
     $colors
 );
 
-// original
-// $primary: #9568ff !default;
-// $accent: #703e97 !default;
-// $secondary: #362465 !default;
-// $success: #00a389 !default;
-// $info: #58bad7 !default;
-// $warning: #f0a901 !default;
-// $danger: #eb5757 !default;
-// $light: #c8c8c8 !default;
-// $dark: #6e6e6e;
-// $brand: #DB0011;
-// $danger-tint: #F9EFF0;
-// $warning-tint: #FFFAF1;
-// $success-tint: #EEF9F9;
-// $info-tint: #EEF4FA;
 
 // new
 $primary: #14A5AB !default;
@@ -171,7 +153,6 @@ $theme-colors: map-merge(('primary': $primary,
     $theme-colors
 );
 
-// $base-font-size   : 0.8125rem !default;
 $heading-primary-size: 1.8rem;
 $sub-heading-size: 1.6rem !default;
 

@@ -118,8 +118,6 @@
           background-color: $white;
           border-radius: 0;
           margin: 0;
-          @at-root [data-theme-version='dark'] #{&} {
-          }
 
           &.active {
             @at-root [data-theme-version='dark'] #{&} {
@@ -241,7 +239,6 @@
 }
 .nice-select.wide {
   line-height: 2.1125rem;
-  // height: 48px;
   &.form-control-sm {
     height: 35px;
     line-height: 1rem;

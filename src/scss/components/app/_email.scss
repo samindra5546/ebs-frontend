@@ -35,7 +35,6 @@
     }
 
     i {
-      // font-size: 1.0625rem;
       color: var(--primary);
     }
   }
@@ -48,7 +47,6 @@
       display: block;
       background: transparent;
       color: #000;
-      // font-size: 1.0625rem;
       font-weight: 600;
       z-index: 1;
     }
@@ -149,14 +147,6 @@ input#checkAll.form-check-input:checked {
     padding-right: 0;
   }
 
-  // &.generic-position{
-  //     padding-left: 15rem;
-
-  //     @media(min-width: 106.25rem){
-  //         padding-left: 18.75rem;
-  //     }
-  // }
-
   .right-box-border {
     border-right: 0.125rem solid var(--rgba-primary-1);
   }
@@ -180,7 +170,7 @@ input#checkAll.form-check-input:checked {
     background-color: #e6ebee;
     margin-top: 0;
     border: 1px solid $white;
-    border-width: 1px 0w;
+    border-width: 1px 0;
   }
 }
 
@@ -196,16 +186,13 @@ input#checkAll.form-check-input:checked {
 
   .btn-group {
     .btn.nav-link.active {
-      // background: $dark;
       border: 0;
       background-color: transparent;
       font-size: 14px;
       padding: 0.5rem 1rem;
       color: var(--primary);
       box-shadow: unset;
-      // i {
-      //     color: $white!important;
-      // }
+      
       @include respond('tab-land') {
         padding: 0.5rem 1rem;
         font-size: 0.75rem;
@@ -370,9 +357,6 @@ input#checkAll.form-check-input:checked {
   .wysihtml5-toolbar {
     border-color: $white;
   }
-  // .textarea_editor {
-  //     background: $l-bg!important;
-  // }
   .dropzone {
     background: $white !important;
   }
@@ -534,8 +518,6 @@ input#checkAll.form-check-input:checked {
         opacity: 1;
         transition-duration: 0.3s;
         font-weight: 500;
-        // width: 4rem;
-        // padding-left: 5rem;
       }
     }
     .message-single {
@@ -549,7 +531,7 @@ input#checkAll.form-check-input:checked {
         }
         .checkmark {
           font-weight: 900;
-          font-family: 'font awesome 5 free';
+          font-family: 'font awesome 5 free', sans-serif;
           &:before {
             content: '\f005';
             font-size: 1.25rem;
@@ -582,7 +564,6 @@ input#checkAll.form-check-input:checked {
   position: relative;
   display: inline-block;
   border-radius: 0.1rem;
-  position: relative;
   top: 0.3125rem;
 
   input {
@@ -639,7 +620,6 @@ input#checkAll.form-check-input:checked {
     &-prepend {
       i {
         font-size: 0.875rem;
-        // color: $muted;
       }
 
       .input-group-text {
@@ -654,12 +634,10 @@ input#checkAll.form-check-input:checked {
       border: 0;
       font-size: 0.875rem;
       height: 1.875rem;
-      // color: $muted;
       border-bottom: 0.0625rem solid #dddfe1;
 
       &::placeholder {
         font-size: 0.875rem;
-        // color: $muted;
       }
     }
 

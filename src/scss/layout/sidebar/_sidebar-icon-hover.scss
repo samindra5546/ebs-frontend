@@ -78,7 +78,6 @@
       overflow: visible;
       position: absolute;
       left: -11.72rem;
-      // z-index: 1;
 
       @include custommq($min: 47.9375rem, $max: 87.5rem) {
         left: -10rem;
@@ -228,9 +227,6 @@
 
       .deznav {
         left: 0;
-        //.metismenu > li > a > i{
-        //	opacity:1;
-        //}
         .metismenu .has-arrow:after {
           opacity: 1;
         }

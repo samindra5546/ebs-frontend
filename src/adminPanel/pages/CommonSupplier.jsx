@@ -18,6 +18,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateEmail } from '../../utilities/validationUtils';
@@ -89,16 +90,26 @@ const CommonSupplier = () => {
         .max(500, 'Addresss can not be more than 500 characters')
         .notRequired(),
       isActive: yup.boolean().required('Status is required'),
-      logoUrl: yup.lazy((value) => {
+      logo: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
             .mixed()
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('Logo is required');
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
+            .required('Image is required');
         } else {
-          return yup.string().required('Logo is required');
+          return yup.string().required("Logo is required");
         }
       })
     })
@@ -138,7 +149,10 @@ const CommonSupplier = () => {
       name: 'contactPerson'
     },
     {
-      name: 'phone'
+      name: 'phone',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       name: 'email',
@@ -166,7 +180,7 @@ const CommonSupplier = () => {
       controller: TextAreaInputController
     },
     {
-      name: 'logoUrl',
+      name: 'logo',
       controller: ImageInputController,
       required: true,
       inputProps: {
@@ -180,7 +194,7 @@ const CommonSupplier = () => {
 
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+      setValue(el.name, el?.name === 'logo' ? data?.logoUrl : data[el.name]);
     });
 
     setFocus(formInputs[0].name);
@@ -249,7 +263,19 @@ const CommonSupplier = () => {
       field: 'logoUrl',
       headerName: 'Logo',
       renderCell: ({ value }) =>
-        value ? <img height={50} src={value} alt={value} /> : 'N/A'
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
     },
     {
       field: 'email',
@@ -343,11 +369,16 @@ const CommonSupplier = () => {
   });
 
   const handleFormSubmit = (data) => {
+    const payload = {
+      ...data,
+      logo: typeof data.logo === 'object' ? data.logo : null
+    };
+
     if (supplierIdForUpdate) {
-      data['id'] = supplierIdForUpdate;
-      supplierUpdateMutation(data);
+      payload.id = supplierIdForUpdate;
+      supplierUpdateMutation(payload);
     } else {
-      supplierCreateMutation(data);
+      supplierCreateMutation(payload);
     }
   };
 

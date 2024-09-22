@@ -19,10 +19,6 @@
           display: inline-block;
           position: relative;
 
-          @include media-breakpoint-up(sm) {
-            // max-width: 60%;
-          }
-
           span {
             padding: 1rem;
             display: inline-block;
@@ -174,7 +170,6 @@
   form {
     .form-control {
       height: 2.8125rem;
-      // border-radius: 1.875rem;
       padding-left: 1.125rem;
       background: $body-bg;
       border-right: 0;
@@ -194,8 +189,6 @@
           border-left: 0;
 
           &:last-child {
-            // border-top-right-radius: 1.875rem;
-            // border-bottom-right-radius: 1.875rem;
             padding-right: 1.8rem;
           }
         }

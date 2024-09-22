@@ -45,7 +45,7 @@ const TravelInsurance = () => {
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
-    'api/TravelInsurance/DropdownForSuppliers'
+    '/api/CommonDropdown/DropdownForCommonSuppliers'
   ]);
 
   //POST Add travel insurance
@@ -282,6 +282,7 @@ const TravelInsurance = () => {
     },
     {
       field: 'imageUrl',
+      headerName: 'Image',
       renderCell: ({ value }) =>
         value ? <img height={50} src={value} alt={value} /> : null
     },
@@ -325,7 +326,7 @@ const TravelInsurance = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Travel Insurance" motherMenu="Configuration" />
+      <PageTitle activeMenu="Travel Insurance" motherMenu="Add Ons" />
 
       <div className="row">
         <FormPermissionWrapper

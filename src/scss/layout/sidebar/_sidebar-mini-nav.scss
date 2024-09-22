@@ -113,8 +113,6 @@
           padding: 0.125rem 1.25rem;
           & > a {
             padding: 0.725rem 0.775rem;
-            /* width: 64px;
-						height: 64px; */
             text-align: center;
             margin: 3px 6px;
             line-height: 1;
@@ -158,10 +156,6 @@
       margin-left: 6.5rem;
     }
 
-    .footer {
-      // padding-left: 6.5rem;
-    }
-
     &[data-header-position='fixed'] {
       .content-body {
         padding-top: 5rem;
@@ -180,7 +174,6 @@
         .mm-active > .has-arrow:after {
           -webkit-transform: rotate(-225deg) translateY(-50%) !important;
           transform: rotate(-225deg) translateY(-50%) !important;
-          /* margin-right: 2rem; */
         }
 
         li {
@@ -238,22 +231,17 @@
           &.mm-active {
             & > a {
               background: var(--primary);
-              // background: rgba(255, 255, 255, 0.15) !important;
               color: $white;
               border-radius: $radius;
               i {
                 color: $white;
               }
-              //@at-root [data-theme-version="dark"]#{&} {
-              //	background: $dark-card;
-              //}
             }
           }
           &:hover {
             & > a {
               background: var(--primary);
               color: var(--primary);
-              /* box-shadow:0 12px 15px 0 var(--rgba-primary-1); */
               border-radius: $radius;
               position: unset;
               i {
@@ -275,7 +263,6 @@
               left: 6.25rem;
               width: 13rem;
               border-radius: $radius;
-              border: 0;
               padding: 0.625rem 0;
               top: 0;
 

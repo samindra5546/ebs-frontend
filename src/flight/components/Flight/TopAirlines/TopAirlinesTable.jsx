@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import React from 'react';
+import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
@@ -112,7 +112,7 @@ const TopAirlinesTable = ({
           topAirlineId={topAirlineId}
         />
       ) : (
-        <TbodyEmptyContainer />
+        <Fragment>{!topAirlinesLoading && <TbodyEmptyContainer />}</Fragment>
       )}
     </Table>
   );
