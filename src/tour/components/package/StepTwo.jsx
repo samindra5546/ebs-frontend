@@ -1,15 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomEditor,
   CustomInput
 } from '../../../shared/hook-form-components';
-import { configs } from '../../tour-configs/config';
+import { stepTwoSchema } from './packageSchema';
+import { toast } from 'react-toastify';
+import useTourPackage from '../../hooks/useTourPackage';
 
 const StepTwo = ({
   nextStep,
@@ -17,108 +18,67 @@ const StepTwo = ({
   formData,
   setFormData,
   runtimeBackup,
-  setRuntimeBackup
+  setRuntimeBackup,
+  packageId,
+  handleFormSubmission,
+  render
 }) => {
-  const packageStepTwoSchema = yup
-    .object({
-      adultMin: yup
-        .number()
-        .typeError('Adult minimum must be number field!')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
-        )
-        .required('Adult minimum number is required'),
-      adultMax: yup
-        .number()
-        .typeError('Adult maximum must be number field!')
-        .required('Adult maximum number is required')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
-        )
-        .min(yup.ref('adultMin'), 'Max value greater than min value'),
-      childMin: yup
-        .number()
-        .typeError('Child minimum must be number field!')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
-        )
-        .required('Child minimum number is required'),
-      childMax: yup
-        .number()
-        .typeError('Child maximum must be number field!')
-        .required('Child maximum number is required')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
-        )
-        .min(yup.ref('childMin'), 'Max value greater than min value'),
-      infantMin: yup
-        .number()
-        .typeError('Infant minimum must be number field!')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
-        )
-        .required('Infant minimum number is required'),
-      infantMax: yup
-        .number()
-        .typeError('Infant maximum must be number field!')
-        .required('Infant maximum number is required')
-        .max(
-          configs.MAX_INPUT_DIGIT,
-          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
-        )
-        .min(yup.ref('infantMin'), 'Max value greater than min value'),
-      noOfPeopleForDisplay: yup
-        .string()
-        .max(30, `Maximum character should be 30`)
-        .optional()
-        .typeError('Must be a string'),
+  const { isLoading, updateStateAndSubmit } = useTourPackage({
+    packageId,
+    handleFormSubmission
+  });
 
-      packageOverview: yup.string().trim(),
-      inclusion: yup.string().trim(),
-      exclusion: yup.string().trim(),
-      additionalNote: yup.string(),
-      disclaimer: yup
-        .string()
-        .nullable()
-        .max(100, 'Disclaimer should be under 100 character'),
-      tourShortDescription: yup
-        .string()
-        .required('Tour Description required')
-        .max(200, 'Tour Description should be under 200 character')
-    })
-    .required();
-
+  const [isUpdateCall, setIsUpdateCall] = useState(false);
   const {
     handleSubmit,
     getValues,
-    formState: { errors },
+    formState: { errors, isValid },
+    trigger,
     control
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(packageStepTwoSchema),
+    resolver: yupResolver(stepTwoSchema),
     defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
   });
 
-  const onSubmit = (data) => {
-    setFormData((prev) => ({ ...prev, stepTwo: data }));
+  const onSubmit = async (data) => {
+    setFormData((prev) => {
+      const updatedData = { ...prev, stepTwo: data };
 
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
+      if (isUpdateCall) {
+        updateStateAndSubmit({ data: updatedData });
+      } else {
+        setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
+      }
 
-    nextStep();
+      return updatedData;
+    });
+
+    if (!isUpdateCall) {
+      nextStep();
+    }
   };
 
-  const handlePrevious = () => {
+  const handlePrevious = async (step) => {
+    const isValid = await trigger();
+
+    if (!isValid) {
+      toast.warn('Please fix error to move to previous step');
+      return;
+    }
+
     setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
-    prevStep();
+    prevStep(step);
   };
 
   return (
     <>
+      {render &&
+        render({
+          isValid,
+          triggerSubmit: () => handleSubmit(onSubmit)(),
+          triggerPrevious: handlePrevious
+        })}
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader title="Package Details" />
@@ -377,14 +337,29 @@ const StepTwo = ({
 
         <div className="d-flex gap-3 float-end">
           <Button
+            type="button"
             variant="outline-secondary"
             onClick={handlePrevious}
-            className="px-5">
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
+            <i className="fa-solid fa-angle-left"></i>
             Previous
           </Button>
-
-          <Button variant="secondary" type="submit" className="px-5">
+          {!!packageId && (
+            <Button
+              type="submit"
+              variant="primary"
+              className="px-5"
+              disabled={isLoading}
+              onClick={() => setIsUpdateCall(true)}>
+              Update
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="outline-secondary"
+            className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue
+            <i className="fa-solid fa-angle-right"></i>
           </Button>
         </div>
       </form>
@@ -393,3 +368,4 @@ const StepTwo = ({
 };
 
 export default StepTwo;
+

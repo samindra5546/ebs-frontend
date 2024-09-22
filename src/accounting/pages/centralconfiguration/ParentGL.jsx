@@ -47,16 +47,16 @@ function ParentGL() {
   const handleExport = () => {
     const transformProperties = (obj) => {
       return {
-        // AccountNo: obj?.accNo,
-        'Account Parent': obj?.accParent,
-        'Account Name': obj?.accName,
-        'Currency Code': obj?.currencyCode,
-        'Allow Auto Transaction':
-          obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
-        'Allow Manual Transaction':
-          obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
+        'GL Name': obj?.accName,
+        'GL Code': obj?.accountNo,
         'Acc Type Name': obj?.accTypeName,
-        'Acc Status': obj?.accStatus === true ? 'Active' : 'Inactive'
+        Currency: obj?.currencyCode,
+        'Parent GL Code': obj?.accParent,
+        // 'Allow Auto Transaction':
+        //   obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
+        // 'Allow Manual Transaction':
+        //   obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
+        Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
     exportToExcel(data?.data, 'Parent GL', setIsLoading, transformProperties);
