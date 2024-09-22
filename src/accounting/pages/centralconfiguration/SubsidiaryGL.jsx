@@ -174,23 +174,21 @@ function SubsidiaryGL() {
     const transformProperties = (obj) => {
       return {
         // AccountNo: obj?.accNo,
-        'Account Parent': obj?.accParent,
-        'Account Name': obj?.accName,
-        'Currency Code': obj?.currencyCode,
-        ...(includeHeadOffice && { 'Branch': obj?.branchName }),
-        'Allow Auto Transaction':
-          obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
-        'Allow Manual Transaction':
-          obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
-        'Acc Type Name': obj?.accTypeName,
-        'Acc Status': obj?.accStatus === true ? 'Active' : 'Inactive'
+        'GL Name': obj?.accName,
+        'GL Code': obj?.accountNo,
+        'GL Type': obj?.accTypeName,
+        'Currency': obj?.currencyCode,
+        ...(includeHeadOffice && { Branch: obj?.branchName }),
+        'Parent GL Code': obj?.accParent,
+        'Status': obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
     exportToExcel(
       filteredData,
       'Subsidiary Ledger',
       setIsLoading,
-      transformProperties
+      transformProperties,
+      true
     );
   };
 
