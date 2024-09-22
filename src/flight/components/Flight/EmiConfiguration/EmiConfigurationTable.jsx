@@ -42,6 +42,29 @@ export default function EmiConfigurationTable({
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
+      field: 'emiConfigurationDetails',
+      renderCell: ({ value }) => (
+        <div className="flex flex-col">
+          {value?.map((item) => (
+            <div className="flex flex-col  border p-2" key={item?.id}>
+              <p className="mb-0">
+                <span>Month:</span>
+                &nbsp; {item?.month}
+              </p>
+              <p className="mb-0">
+                <span>Bank Charge Rate:</span>
+                &nbsp; {item?.bankChargeRate}
+              </p>
+              <p className="mb-0">
+                <span>Applicable Charge Rate:</span>
+                &nbsp; {item?.applicableChargeRate}
+              </p>
+            </div>
+          ))}
+        </div>
+      )
+    },
+    {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
