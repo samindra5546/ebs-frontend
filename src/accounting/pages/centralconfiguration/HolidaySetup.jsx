@@ -216,7 +216,7 @@ const HolidaySetup = () => {
             />
 
             {addBtn === true && hasAddUpdatePermission && (
-              <CreateHoliday closebtn={handleCloseForm} refetch={refetch} />
+              <CreateHoliday closeBtn={handleCloseForm} refetch={refetch} />
             )}
 
             {searchLayout === true && hasViewPermission && (
