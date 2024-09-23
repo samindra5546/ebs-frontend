@@ -22,7 +22,7 @@ const PassengerInfo = ({ passengerList = [] }) => {
               <tr key={index + 1}>
                 <td>{passenger?.name || 'N/A'}</td>
                 <td>{getPassengerType(passenger?.passengerType) || 'N/A'}</td>
-                <td>{passenger?.status || 'N/A'}</td>
+                <td>{("Ticket " + passenger?.status) || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>
                   {passenger?.ticketIssueDate

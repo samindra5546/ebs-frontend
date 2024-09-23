@@ -1,6 +1,6 @@
 import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
-import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.svg';
+import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.png';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
@@ -17,7 +17,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         <div className="row">
           <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
-              <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
+              <img height={43} width={197} src={FirstTripLogoRed} alt="brand-logo" />
             </div>
             <table className="mt-3">
               <thead className='d-none'>
@@ -71,7 +71,7 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         </div>
         {/* Passenger Info */}
         {!!ticketData?.passengerInfos?.length && (
-          <div className="break-avoid">
+          <div className="break-avoid mt-n3">
             <SectionHeader headerText="Passenger Info" />
             <PassengerInfo passengerList={ticketData?.passengerInfos} />
           </div>

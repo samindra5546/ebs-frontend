@@ -24,7 +24,7 @@ const FlightItinenary = ({
               </p>
             </th>
             <th colSpan={2}>
-              <p className="text-end fw-normal">
+              <p className="text-end fw-normal text-dark">
                 Total Journey Time: {segmentDuration}
               </p>
             </th>
