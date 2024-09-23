@@ -13,6 +13,8 @@ import { useForm } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { BiSearch } from 'react-icons/bi';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import TableNoDataFound from '../../components/common/TableNoDataFound';
+import TableDataLoader from '../../components/common/TableDataLoader';
 
 const TableBody = ({
   dataList,
@@ -41,7 +43,7 @@ const TableBody = ({
             id: 0,
             voucherParticularId: item?.id,
             chartOfAccountId: 0,
-            supplierId: 0,
+            // supplierId: 0,
             chartOfParentAccountId: 0,
             isDefault: null
           }
@@ -122,19 +124,16 @@ const TableBody = ({
       <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
         {item?.name && (
           <tr>
-            <td className="p-3 text-wrap">
+            <td className="p-3 text-wrap " colSpan={4}>
               <strong>{item?.level === 1 && item?.name}</strong>
             </td>
-            <td></td>
-            <td></td>
-            <td></td>
           </tr>
         )}
 
         {item?.particularType && (
           <tr>
-            <td className="p-3 text-wrap">
-              <div className="d-flex align-items-center justify-content-end gap-2">
+            <td className="text-wrap">
+              <div className="d-flex align-items-center justify-content-end gap-2 p-3">
                 <span>{item?.name}</span>
 
                 <Button
@@ -268,7 +267,7 @@ const TableBody = ({
                           );
                           setValue(
                             `${index}.${item.id}.${fieldIndex}.chartOfParentAccountId`,
-                            null
+                            data?.accParentId
                           );
                           setValue(
                             `${index}.${item.id}.${fieldIndex}.isDefault`,
@@ -342,8 +341,8 @@ const TableBody = ({
         {item?.voucherParticulars?.length > 0 &&
           renderTableRows(item?.voucherParticulars)}
 
-        {item?.chartOfAccountAndParticularMaps?.length > 0 &&
-          renderTableRows(item?.chartOfAccountAndParticularMaps)}
+        {/* {item?.chartOfAccountAndParticularMaps?.length > 0 &&
+          renderTableRows(item?.chartOfAccountAndParticularMaps)} */}
       </Fragment>
     ));
   };
@@ -354,7 +353,7 @@ const TableBody = ({
 function CreateParticularWiseGLMap() {
   const navigate = useNavigate();
 
-  const [selectedSupplierID, setSelectedSupplierID] = useState(0);
+  // const [selectedSupplierID, setSelectedSupplierID] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [curVoucherParticular, setCurVoucherParticular] = useState({});
@@ -373,7 +372,7 @@ function CreateParticularWiseGLMap() {
 
   const toggleServiceIdTab = (tabId) => {
     reset();
-    setSelectedSupplierID(0);
+    // setSelectedSupplierID(0);
     setCurrentTab(tabId);
 
     switch (tabId) {
@@ -430,7 +429,7 @@ function CreateParticularWiseGLMap() {
     useForm();
 
   function resetFormHandler() {
-    setSelectedSupplierID(0);
+    // setSelectedSupplierID(0);
     reset();
   }
 
@@ -439,12 +438,12 @@ function CreateParticularWiseGLMap() {
 
   // get service data
   const {
-    data: serviceData,
-    isLoading: ParticularLoading,
-    refetch
+    data: particularWiseGLlist,
+    isLoading: particularWiseGLloading
+    // refetch
   } = useGET(
-    API.VOUCHER_TYPE_PARTICULAR_LIST +
-      `?ParticularType=${currentParticularID}&${currentServiceId}&IsDistinctValue=true`
+    API.PARTICULAR_WISE_GL +
+      `?particularTypeId=${currentParticularID}&${currentServiceId}&IsDistinctValue=true`
   );
 
   const getItemFromParentGlTable = (data, item) => {
@@ -471,7 +470,7 @@ function CreateParticularWiseGLMap() {
       );
       setValue(
         `${rowIndex}.${itemId}.${fieldIndex}.chartOfParentAccountId`,
-        null
+        item?.accParentId
       );
       setValue(`${rowIndex}.${itemId}.${fieldIndex}.isDefault`, 'Yes');
     }
@@ -511,25 +510,6 @@ function CreateParticularWiseGLMap() {
       deletedItems: deletedRows?.length > 0 ? deletedRows : []
     };
   };
-
-  // "chartOfAccountAndParticularMaps": [
-  //   {
-  //     "id": 1,
-  //     "voucherParticularId": 7,
-  //     "chartOfAccountId": 34,
-  //     "supplierId": 0,
-  //     "chartOfParentAccountId": 42,
-  //     "isDefault": true
-  //   },
-  //   {
-  //     "id": 4,
-  //     "voucherParticularId": 17,
-  //     "chartOfAccountId": 246,
-  //     "supplierId": 0,
-  //     "chartOfParentAccountId": 52,
-  //     "isDefault": true
-  //   }
-  // ]
 
   const onSubmit = (data) => {
     console.log(data);
@@ -619,12 +599,17 @@ function CreateParticularWiseGLMap() {
                           </tr>
                         </thead>
 
-                        {currentTab === OTHER_TAB_NAME && (
-                          <tbody
-                            // style={tBodyStyle}
-                            valign="middle">
+                        {/* {currentTab === OTHER_TAB_NAME && ( */}
+                        <tbody
+                        // style={tBodyStyle}
+                        // valign="middle"
+                        >
+                          {particularWiseGLloading ? (
+                            <TableDataLoader colSpan={4} />
+                          ) : particularWiseGLlist?.data?.length > 0 ? (
                             <TableBody
-                              dataList={mockAPIdata}
+                              dataList={particularWiseGLlist?.data}
+                              // dataList={mockAPIdata}
                               control={control}
                               setValue={setValue}
                               setShowModal={setShowModal}
@@ -635,9 +620,13 @@ function CreateParticularWiseGLMap() {
                               deletedRows={deletedRows}
                               setDeletedRows={setDeletedRows}
                               triggerClear={clearBtnToggle}
+                              // isParentGl={true}
                             />
-                          </tbody>
-                        )}
+                          ) : (
+                            <TableNoDataFound colSpan={4} />
+                          )}
+                        </tbody>
+                        {/* )} */}
                       </table>
                     </div>
 
@@ -720,7 +709,7 @@ const tBodyStyle = {
 
 const tabList = [
   { id: 3, code: COMMON_TAB_NAME, name: 'Companies Common GL' },
-  { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
+  // { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
   { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub Ledger For Flight Services' },
   { id: 6, code: OTHER_TAB_NAME, name: 'Sub Ledger For Other Services' },
   { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
@@ -743,219 +732,7 @@ const MockSupplier = [
 ];
 
 // service id
-const FLIGHT_SERVICE_ID = 'ServiceId=1';
+const FLIGHT_SERVICE_ID = 'serviceIds=1';
 const OTHER_SERVICE_ID =
-  'ServiceId=2&ServiceId=3&ServiceId=4&ServiceId=5&ServiceId=6&ServiceId=7&ServiceId=8';
-
-const mockAPIdata = [
-  {
-    id: 2,
-    name: 'Tour',
-    level: 1,
-    voucherParticulars: [
-      {
-        id: 25,
-        name: 'Tour Package Sales',
-        particularType: 3,
-        level: 2,
-        chartOfAccountAndParticularMaps: [
-          {
-            id: 24,
-            voucherParticularId: 25,
-            chartOfAccountId: 297,
-            chartOfParentAccountId: 3,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 297,
-              accountNo: '300002824',
-              accName: 'Tour Sales'
-            },
-            chartOfParentAccount: {
-              id: 3,
-              accountNo: '30000',
-              accName: 'Income'
-            }
-          },
-          {
-            id: 5556,
-            voucherParticularId: 25,
-            chartOfAccountId: 297,
-            chartOfParentAccountId: 3,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 297,
-              accountNo: '300002899',
-              accName: 'Tour Sales Test Tax'
-            },
-            chartOfParentAccount: {
-              id: 3,
-              accountNo: '30000',
-              accName: 'Income'
-            }
-          }
-        ]
-      },
-      {
-        id: 62,
-        name: 'Account Receivable For Tour',
-        particularType: 3,
-        level: 2,
-        chartOfAccountAndParticularMaps: [
-          {
-            id: 30,
-            voucherParticularId: 62,
-            chartOfAccountId: 309,
-            chartOfParentAccountId: 2,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 309,
-              accountNo: '200008918',
-              accName: 'Tour Account Receiveable'
-            },
-            chartOfParentAccount: {
-              id: 2,
-              accountNo: '20000',
-              accName: 'Liability'
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 3,
-    name: 'Visa',
-    level: 1,
-    voucherParticulars: [
-      {
-        id: 31,
-        name: 'Visa Sales',
-        particularType: 3,
-        level: 2,
-        chartOfAccountAndParticularMaps: [
-          {
-            id: 25,
-            voucherParticularId: 31,
-            chartOfAccountId: 299,
-            chartOfParentAccountId: 3,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 299,
-              accountNo: '300009827',
-              accName: 'Visa Sale'
-            },
-            chartOfParentAccount: {
-              id: 3,
-              accountNo: '30000',
-              accName: 'Income'
-            }
-          }
-        ]
-      },
-      {
-        id: 63,
-        name: 'Account Receivable For Visa',
-        particularType: 3,
-        level: 2,
-        chartOfAccountAndParticularMaps: [
-          {
-            id: 31,
-            voucherParticularId: 63,
-            chartOfAccountId: 311,
-            chartOfParentAccountId: 2,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 311,
-              accountNo: '200001247',
-              accName: 'Visa Account Receiveable'
-            },
-            chartOfParentAccount: {
-              id: 2,
-              accountNo: '20000',
-              accName: 'Liability'
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 4,
-    name: 'Travel Insurance',
-    level: 1,
-    voucherParticulars: [
-      {
-        id: 40,
-        name: 'Travel Insurance Sales',
-        particularType: 3,
-        level: 2,
-        chartOfAccountAndParticularMaps: [
-          {
-            id: 29,
-            voucherParticularId: 40,
-            chartOfAccountId: 307,
-            chartOfParentAccountId: 3,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 307,
-              accountNo: '300007650',
-              accName: 'Travel Insurance Sale'
-            },
-            chartOfParentAccount: {
-              id: 3,
-              accountNo: '30000',
-              accName: 'Income'
-            }
-          }
-        ]
-      },
-      {
-        id: 64,
-        name: 'Account Receivable For Travel Insurance',
-        particularType: 3,
-        level: 2,
-        chartOfAccountAndParticularMaps: [
-          {
-            id: 35,
-            voucherParticularId: 64,
-            chartOfAccountId: 319,
-            chartOfParentAccountId: 2,
-            supplierId: 0,
-            isDefault: true,
-            level: 3,
-            supplier: null,
-            chartOfAccount: {
-              id: 319,
-              accountNo: '200006652',
-              accName: 'Travel Insurance Account Receivable'
-            },
-            chartOfParentAccount: {
-              id: 2,
-              accountNo: '20000',
-              accName: 'Liability'
-            }
-          }
-        ]
-      }
-    ]
-  }
-];
+  'serviceIds=2&serviceIds=3&serviceIds=4&serviceIds=5&serviceIds=6&serviceIds=7&serviceIds=8';
 
