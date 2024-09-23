@@ -159,11 +159,11 @@ const CustomFileUploader = ({
               <ul className="mt-3" style={{ marginLeft: '1.25rem' }}>
                 {fileRejections.map(({ file, errors }) => (
                   <li key={file.path} style={{ listStyleType: 'disc' }}>
-                    {file.path} - {file.size} bytes
+                    {file.path} - {bytesToMB(file.size)}
                     <ul style={{ marginLeft: '1.25rem' }}>
                       {errors.map((e) => (
                         <li key={e.code} style={{ listStyleType: 'circle' }}>
-                          {e.message}
+                          {modifyErrorMessage(e.message)}
                         </li>
                       ))}
                     </ul>
@@ -333,4 +333,20 @@ CustomFileUploader.propTypes = {
 };
 
 export default CustomFileUploader;
+
+function bytesToMB(bytes) {
+  // Converts bytes to MB and rounds to 2 decimal places
+  return (bytes / (1024 * 1024)).toFixed(2) + 'MB';
+}
+
+function modifyErrorMessage(message) {
+  // Extract the byte size from the message using regex
+  const byteSize = message.match(/\d+/)[0];
+
+  // Convert the byte size to MB using the bytesToMB function
+  const sizeInMB = bytesToMB(byteSize);
+
+  // Replace the byte size and 'bytes' in the message with the MB value
+  return message.replace(/(\d+ bytes)/, sizeInMB);
+}
 
