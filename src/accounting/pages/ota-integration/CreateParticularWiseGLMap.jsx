@@ -15,6 +15,10 @@ import { BiSearch } from 'react-icons/bi';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import TableDataLoader from '../../components/common/TableDataLoader';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
 
 const TableBody = ({
   dataList,
@@ -28,10 +32,10 @@ const TableBody = ({
   unregister,
   deletedRows,
   setDeletedRows,
-  triggerClear
+  rows,
+  setRows
+  // triggerClear
 }) => {
-  const [rows, setRows] = useState({});
-
   const appendField = (rowIndex, item) => {
     setRows((prev) => ({
       ...prev,
@@ -115,9 +119,9 @@ const TableBody = ({
     setDeletedRows((prev) => [...prev, ...[{ id, chartOfAccountId }]]);
   };
 
-  useEffect(() => {
-    setRows({});
-  }, [triggerClear]);
+  // useEffect(() => {
+  //   setRows({});
+  // }, [triggerClear]);
 
   const renderTableRows = (items) => {
     return items?.map((item, index) => (
@@ -351,18 +355,20 @@ const TableBody = ({
 };
 
 function CreateParticularWiseGLMap() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   // const [selectedSupplierID, setSelectedSupplierID] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [curVoucherParticular, setCurVoucherParticular] = useState({});
-  const [clearBtnToggle, setClearBtnToggle] = useState(false);
+  // const [clearBtnToggle, setClearBtnToggle] = useState(false);
   const [currentTab, setCurrentTab] = useState(COMMON_TAB_NAME);
   const [currentParticularID, setCurrentParticularID] = useState(
     ParticularType.Common
   );
   const [deletedRows, setDeletedRows] = useState([]);
+  const [rows, setRows] = useState([]);
+
   const [currentServiceId, setCurrentServiceId] = useState(
     `${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`
   );
@@ -422,7 +428,8 @@ function CreateParticularWiseGLMap() {
   const onSuccess = (message) => {
     notifySuccess(message);
     resetFormHandler();
-    navigate(-1);
+    // navigate(-1);
+    refetch();
   };
 
   const { reset, control, handleSubmit, setValue, getValues, unregister } =
@@ -431,16 +438,18 @@ function CreateParticularWiseGLMap() {
   function resetFormHandler() {
     // setSelectedSupplierID(0);
     reset();
+    setRows([]);
+    setDeletedRows([]);
   }
 
-  const addEndPint = API.ADD_VOUCHER_PARTICULAR_GL_MAP_API;
+  const addEndPint = API.ADD_PARTICULAR_WISE_GL;
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
   // get service data
   const {
     data: particularWiseGLlist,
-    isLoading: particularWiseGLloading
-    // refetch
+    isLoading: particularWiseGLloading,
+    refetch
   } = useGET(
     API.PARTICULAR_WISE_GL +
       `?particularTypeId=${currentParticularID}&${currentServiceId}&IsDistinctValue=true`
@@ -470,7 +479,7 @@ function CreateParticularWiseGLMap() {
       );
       setValue(
         `${rowIndex}.${itemId}.${fieldIndex}.chartOfParentAccountId`,
-        item?.accParentId
+        data?.accParentId
       );
       setValue(`${rowIndex}.${itemId}.${fieldIndex}.isDefault`, 'Yes');
     }
@@ -512,18 +521,18 @@ function CreateParticularWiseGLMap() {
   };
 
   const onSubmit = (data) => {
-    console.log(data);
-    console.log(prepareDataToSubmit(data));
+    // console.log(data);
+    // console.log(prepareDataToSubmit(data));
 
-    // const formData = prepareDataToSubmit(data);
+    const formData = prepareDataToSubmit(data);
 
-    // if (
-    //   formData?.addedItems?.length === 0 &&
-    //   formData?.deletedItems?.length === 0
-    // ) {
-    //   notifyWarning('Can not submit empty data!');
-    //   return;
-    // } else mutate(formData);
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('Can not submit empty data!');
+      return;
+    } else mutate(formData);
   };
 
   return (
@@ -619,7 +628,9 @@ function CreateParticularWiseGLMap() {
                               unregister={unregister}
                               deletedRows={deletedRows}
                               setDeletedRows={setDeletedRows}
-                              triggerClear={clearBtnToggle}
+                              rows={rows}
+                              setRows={setRows}
+                              // triggerClear={clearBtnToggle}
                               // isParentGl={true}
                             />
                           ) : (

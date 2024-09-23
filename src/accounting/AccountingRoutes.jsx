@@ -87,9 +87,13 @@ const ParticularWiseGLmap = lazy(
 const ParticularWiseGLCreateAndMap = lazy(
   () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
 );
-const VoucherParticularGLSubGLMapCreate = lazy(
-  () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+const CreateSupplierParticularWiseGLCreateAndMap = lazy(
+  () =>
+    import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
 );
+// const VoucherParticularGLSubGLMapCreate = lazy(
+//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+// );
 const CreateParticularWiseGLMap = lazy(
   () => import('./pages/ota-integration/CreateParticularWiseGLMap')
 );
@@ -265,6 +269,10 @@ const AccountingRoutes = [
   {
     path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
     element: <ParticularWiseGLCreateAndMap />
+  },
+  {
+    path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
+    element: <CreateSupplierParticularWiseGLCreateAndMap />
   },
   {
     path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
