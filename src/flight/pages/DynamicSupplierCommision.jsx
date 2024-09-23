@@ -17,12 +17,16 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
+
+const twoDecimalPointRegExp = /^\d+(?:\.\d{1,2})?$/;
+const twoDigitAndMax16Num = /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;
 
 const dynamicSupplierCommissionSchema = yup.object().shape({
   name: yup
@@ -121,10 +125,10 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
       (value, context) => {
         // Check the condition based on type
         if (context.parent.commissionType === 'P') {
-          return (
+          return !!(
             parseInt(value) > 0 &&
             parseInt(value) < 100 &&
-            value.match(/^\d+(?:\.\d{1,2})?$/)
+            twoDecimalPointRegExp?.exec(value)
           );
         }
         return true;
@@ -136,7 +140,7 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
       (value, context) => {
         // Check the condition based on type
         if (context.parent.commissionType === 'F') {
-          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+          return !!twoDigitAndMax16Num?.exec(value);
         }
         return true;
       }
@@ -166,7 +170,7 @@ const DynamicSupplierCommision = () => {
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName]
+      [fieldName]: value || !activeFields[fieldName]
     }));
   };
 
@@ -331,8 +335,7 @@ const DynamicSupplierCommision = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Commission Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Commission Name<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -383,21 +386,18 @@ const DynamicSupplierCommision = () => {
                         isSupplierCommissionSubmissionLoading ||
                         supplierCommissionUpdateLoading
                       }>
-                      {isSupplierCommissionSubmissionLoading ||
-                      supplierCommissionUpdateLoading
-                        ? 'Loading...'
-                        : dynamicSupplierCommissionForUpdate?.id
-                          ? 'Update'
-                          : 'Add'}
+                      {showSubmitButtonText({
+                        id: dynamicSupplierCommissionForUpdate?.id,
+                        createLoading: isSupplierCommissionSubmissionLoading,
+                        updateLoading: supplierCommissionUpdateLoading
+                      })}
                     </button>
                     {!!dynamicSupplierCommissionForUpdate?.id && (
                       <button
                         type="button"
                         className="btn btn-info"
                         onClick={() =>
-                          handleReset(
-                            supplierCommissionForUpdateId ? false : true
-                          )
+                          handleReset(!supplierCommissionForUpdateId)
                         }>
                         Reset
                       </button>

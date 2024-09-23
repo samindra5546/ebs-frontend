@@ -19,7 +19,7 @@ const DocumentDetails = () => {
           </thead>
           <tbody>
             {new Array(1).fill(0).map((_, index) => (
-              <tr key={index}>
+              <tr key={index + 1}>
                 <td>22057429370814</td>
                 <td>firsttrip.com</td>
                 <td>SAMIN YEASER (ADT)</td>

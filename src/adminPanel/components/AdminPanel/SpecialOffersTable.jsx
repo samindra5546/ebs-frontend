@@ -16,7 +16,7 @@ const SpecialOffersTable = ({
   id,
   setId
 }) => {
-  const [SpecialOfferId, setSpecialOfferId] = useState('');
+  const [specialOfferId, setSpecialOfferId] = useState('');
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } =
@@ -69,8 +69,7 @@ const SpecialOffersTable = ({
       headerName: 'Description',
       renderCell: ({ value }) => {
         return value
-          ? value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, ' ').slice(0, 15) +
-              '...'
+          ? value?.replace(/<[^>]*>|&[\w#]+;/gi, ' ').slice(0, 15) + '...'
           : 'N/A';
       }
     },
@@ -103,7 +102,7 @@ const SpecialOffersTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
+            Go to link{' '}
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
@@ -153,7 +152,7 @@ const SpecialOffersTable = ({
             <i className="fas fa-edit"></i>
           </button>
 
-          {deleteLoading && SpecialOfferId === row?.id ? (
+          {deleteLoading && specialOfferId === row?.id ? (
             <Loader />
           ) : (
             <button

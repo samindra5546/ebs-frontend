@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import {
   dateFormatter,
@@ -95,13 +94,11 @@ const InvoiceRegistryTable = ({
   ];
 
   return (
-    <Fragment>
-      <CustomTable
-        columns={columns}
-        data={allInvoices}
-        tableLoading={allInvoicesLoading}
-      />
-    </Fragment>
+    <CustomTable
+      columns={columns}
+      data={allInvoices}
+      tableLoading={allInvoicesLoading}
+    />
   );
 };
 

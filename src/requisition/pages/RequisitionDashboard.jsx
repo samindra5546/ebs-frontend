@@ -155,7 +155,8 @@ function RequisitionDashboard() {
       isSearching || searchStatus?.statusCode ? searchPage : pageNo
     }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues,
-    isEnable: hasViewPermission
+    isEnable: hasViewPermission,
+    noCache: true
   });
 
   // -- status count
@@ -422,10 +423,17 @@ function RequisitionDashboard() {
     {
       icon: <BsFiletypePdf size={16} />,
       handler: (item) => {
-        const selectedNotifyList = item?.notifyTo?.split(',');
+        // const selectedNotifyList = item?.notifyTo?.split(',');
         const _selectedNotifyList = notifyToDropdownData?.data?.filter(
           (user) => {
-            if (selectedNotifyList?.includes(user?.email)) {
+            // if (selectedNotifyList?.includes(user?.email)) {
+            //   return user;
+            // }
+            if (
+              item?.requisitionNotifiers?.some(
+                (ap) => ap?.notifierId === user?.id
+              )
+            ) {
               return user;
             }
           }
@@ -461,10 +469,17 @@ function RequisitionDashboard() {
     {
       icon: <BsPrinter size={16} />,
       handler: (item) => {
-        const selectedNotifyList = item?.notifyTo?.split(',');
+        // const selectedNotifyList = item?.notifyTo?.split(',');
         const _selectedNotifyList = notifyToDropdownData?.data?.filter(
           (user) => {
-            if (selectedNotifyList?.includes(user?.email)) {
+            // if (selectedNotifyList?.includes(user?.email)) {
+            //   return user;
+            // }
+            if (
+              item?.requisitionNotifiers?.some(
+                (ap) => ap?.notifierId === user?.id
+              )
+            ) {
               return user;
             }
           }

@@ -15,7 +15,7 @@ import '@fontsource/poppins/900.css';
 import '@fontsource/roboto';
 
 // module imports
-import React, { createContext, useEffect, useReducer } from 'react';
+import React, { createContext, useEffect, useMemo, useReducer } from 'react';
 import { Slide, ToastContainer } from 'react-toastify';
 import { debounce } from '../utilities/helperUtils';
 import { dezThemeSet } from './ThemeDemo';
@@ -66,23 +66,7 @@ const ThemeContextProvider = (props) => {
     windowHeight
   } = state;
 
-  //const [sideBarStyle, setSideBarStyle] = useState({ value: "full", label: "Full",});
-  //const [sidebarposition, setSidebarposition] = useState({ value: "fixed",	label: "Fixed",});
-  //const [headerposition, setHeaderposition] = useState({ value: "fixed", label: "Fixed", });
-  //const [sidebarLayout, setSidebarLayout] = useState({ value: "vertical", label: "Vertical",});
-  //const [direction, setDirection] = useState({ value: "ltr", label: "LTR" });
-  //const [primaryColor, setPrimaryColor] = useState("color_1");
-  //const [secondaryColor, setSecondaryColor] = useState("color_1");
-  //const [navigationHader, setNavigationHader] = useState("color_3");
-  //const [haderColor, setHaderColor] = useState("color_3");
-  //const [sidebarColor, setSidebarColor] = useState("color_1");
-  //const [iconHover, setIconHover] = useState(false);
-  //const [menuToggle, setMenuToggle] = useState(false);
-  //const [background, setBackground] = useState({ value: "light",	label: "Light",});
-  //const [containerPosition_, setcontainerPosition_] = useState({value: "wide-boxed", label: "Wide Boxed",});
   const body = document.querySelector('body');
-  //const [windowWidth, setWindowWidth] = useState(0);
-  //const [windowHeight, setWindowHeight] = useState(0);
 
   // layout
   const layoutOption = [
@@ -143,37 +127,30 @@ const ThemeContextProvider = (props) => {
     { value: 'HelveticaNeue', label: 'HelveticaNeue' }
   ];
   const changePrimaryColor = (name) => {
-    //setPrimaryColor(name);
     dispatch({ primaryColor: name });
     body.setAttribute('data-primary', name);
   };
   const changeSecondaryColor = (name) => {
-    //setSecondaryColor(name);
     dispatch({ secondaryColor: name });
     body.setAttribute('data-secondary', name);
   };
   const changeNavigationHader = (name) => {
-    //setNavigationHader(name);
     dispatch({ navigationHader: name });
     body.setAttribute('data-nav-headerbg', name);
   };
   const chnageHaderColor = (name) => {
-    //setHaderColor(name);
     dispatch({ haderColor: name });
     body.setAttribute('data-headerbg', name);
   };
   const chnageSidebarColor = (name) => {
-    //setSidebarColor(name);
     dispatch({ sidebarColor: name });
     body.setAttribute('data-sidebarbg', name);
   };
   const changeSideBarPostion = (name) => {
-    //setSidebarposition(name);
     dispatch({ sidebarposition: name });
     body.setAttribute('data-sidebar-position', name.value);
   };
   const changeDirectionLayout = (name) => {
-    //setDirection(name);
     dispatch({ direction: name });
     body.setAttribute('direction', name.value);
     let html = document.querySelector('html');
@@ -183,19 +160,15 @@ const ThemeContextProvider = (props) => {
   const changeSideBarLayout = (name) => {
     if (name.value === 'horizontal') {
       if (sideBarStyle.value === 'overlay') {
-        //setSidebarLayout(name);
         dispatch({ sidebarLayout: name });
         body.setAttribute('data-layout', name.value);
-        //setSideBarStyle({ value: "full", label: "Full" });
         dispatch({ sideBarStyle: { value: 'full', label: 'Full' } });
         body.setAttribute('data-sidebar-style', 'full');
       } else {
-        //setSidebarLayout(name);
         dispatch({ sidebarLayout: name });
         body.setAttribute('data-layout', name.value);
       }
     } else {
-      //setSidebarLayout(name);
       dispatch({ sidebarLayout: name });
       body.setAttribute('data-layout', name.value);
     }
@@ -205,29 +178,23 @@ const ThemeContextProvider = (props) => {
       if (name.value === 'overlay') {
         alert('Sorry! Overlay is not possible in Horizontal layout.');
       } else {
-        //setSideBarStyle(name);
         dispatch({ sideBarStyle: name });
-        //setIconHover(name.value === "icon-hover" ? "_i-hover" : "");
         dispatch({ iconHover: name.value === 'icon-hover' ? '_i-hover' : '' });
         body.setAttribute('data-sidebar-style', name.value);
       }
     } else {
-      //setSideBarStyle(name);
       dispatch({ sideBarStyle: name });
-      //setIconHover(name.value === "icon-hover" ? "_i-hover" : "");
       dispatch({ iconHover: name.value === 'icon-hover' ? '_i-hover' : '' });
       body.setAttribute('data-sidebar-style', name.value);
     }
   };
 
   const changeHeaderPostion = (name) => {
-    //setHeaderposition(name);
     dispatch({ headerposition: name });
     body.setAttribute('data-header-position', name.value);
   };
 
   const openMenuToggle = () => {
-    // console.log('sidebar',sideBarStyle)
     sideBarStyle.value === 'overly'
       ? dispatch({ menuToggle: true })
       : dispatch({ menuToggle: false });
@@ -235,12 +202,10 @@ const ThemeContextProvider = (props) => {
 
   const changeBackground = (name) => {
     body.setAttribute('data-theme-version', name.value);
-    //setBackground(name);
     dispatch({ background: name });
   };
 
   const changeContainerPosition = (name) => {
-    //setcontainerPosition_(name);
     dispatch({ containerPositionSize: name });
     body.setAttribute('data-container', name.value);
     name.value === 'boxed' &&
@@ -248,9 +213,9 @@ const ThemeContextProvider = (props) => {
   };
 
   const setDemoTheme = (theme, direction) => {
-    var setAttr = {};
+    let setAttr = {};
 
-    var themeSettings = dezThemeSet[theme];
+    let themeSettings = dezThemeSet[theme];
 
     body.setAttribute('data-typography', themeSettings.typography);
 
@@ -260,20 +225,16 @@ const ThemeContextProvider = (props) => {
     setAttr.value = themeSettings.layout;
     changeSideBarLayout(setAttr);
 
-    //setAttr.value = themeSettings.primary;
     changePrimaryColor(themeSettings.primary);
     changeSecondaryColor(themeSettings.secondary);
 
-    //setAttr.value = themeSettings.navheaderBg;
     changeNavigationHader(themeSettings.navheaderBg);
 
-    //setAttr.value = themeSettings.headerBg;
     chnageHaderColor(themeSettings.headerBg);
 
     setAttr.value = themeSettings.sidebarStyle;
     changeSideBarStyle(setAttr);
 
-    //setAttr.value = themeSettings.sidebarBg;
     chnageSidebarColor(themeSettings.sidebarBg);
 
     setAttr.value = themeSettings.sidebarPosition;
@@ -285,7 +246,6 @@ const ThemeContextProvider = (props) => {
     setAttr.value = themeSettings.containerLayout;
     changeContainerPosition(setAttr);
 
-    //setAttr.value = themeSettings.direction;
     setAttr.value = direction;
     changeDirectionLayout(setAttr);
   };
@@ -309,62 +269,109 @@ const ThemeContextProvider = (props) => {
     let resizeWindow = debounce(() => {
       dispatch({ windowWidth: window.innerWidth });
       dispatch({ windowHeight: window.innerHeight });
-      window.innerWidth >= 768 && window.innerWidth < 1024
-        ? body.setAttribute('data-sidebar-style', 'mini')
-        : window.innerWidth <= 768
-          ? body.setAttribute('data-sidebar-style', 'overlay')
-          : body.setAttribute('data-sidebar-style', 'full');
+
+      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+        body.setAttribute('data-sidebar-style', 'mini');
+      } else if (window.innerWidth <= 768) {
+        body.setAttribute('data-sidebar-style', 'overlay');
+      } else {
+        body.setAttribute('data-sidebar-style', 'full');
+      }
     });
     resizeWindow();
     window.addEventListener('resize', resizeWindow);
     return () => window.removeEventListener('resize', resizeWindow);
   }, []);
 
+  const contextValue = useMemo(
+    () => ({
+      body,
+      sideBarOption,
+      layoutOption,
+      backgroundOption,
+      sidebarposition,
+      headerPositions,
+      containerPosition,
+      directionPosition,
+      fontFamily,
+      primaryColor,
+      secondaryColor,
+      navigationHader,
+      windowWidth,
+      windowHeight,
+      changePrimaryColor,
+      changeSecondaryColor,
+      changeNavigationHader,
+      changeSideBarStyle,
+      sideBarStyle,
+      changeSideBarPostion,
+      sidebarpositions,
+      changeHeaderPostion,
+      headerposition,
+      changeSideBarLayout,
+      sidebarLayout,
+      changeDirectionLayout,
+      changeContainerPosition,
+      direction,
+      colors,
+      haderColor,
+      chnageHaderColor,
+      chnageSidebarColor,
+      sidebarColor,
+      iconHover,
+      menuToggle,
+      openMenuToggle,
+      changeBackground,
+      background,
+      containerPositionSize,
+      setDemoTheme
+    }),
+    [
+      body,
+      sideBarOption,
+      layoutOption,
+      backgroundOption,
+      sidebarposition,
+      headerPositions,
+      containerPosition,
+      directionPosition,
+      fontFamily,
+      primaryColor,
+      secondaryColor,
+      navigationHader,
+      windowWidth,
+      windowHeight,
+      changePrimaryColor,
+      changeSecondaryColor,
+      changeNavigationHader,
+      changeSideBarStyle,
+      sideBarStyle,
+      changeSideBarPostion,
+      sidebarpositions,
+      changeHeaderPostion,
+      headerposition,
+      changeSideBarLayout,
+      sidebarLayout,
+      changeDirectionLayout,
+      changeContainerPosition,
+      direction,
+      colors,
+      haderColor,
+      chnageHaderColor,
+      chnageSidebarColor,
+      sidebarColor,
+      iconHover,
+      menuToggle,
+      openMenuToggle,
+      changeBackground,
+      background,
+      containerPositionSize,
+      setDemoTheme
+    ]
+  );
+
   return (
-    <ThemeContext.Provider
-      value={{
-        body,
-        sideBarOption,
-        layoutOption,
-        backgroundOption,
-        sidebarposition,
-        headerPositions,
-        containerPosition,
-        directionPosition,
-        fontFamily,
-        primaryColor,
-        secondaryColor,
-        navigationHader,
-        windowWidth,
-        windowHeight,
-        changePrimaryColor,
-        changeSecondaryColor,
-        changeNavigationHader,
-        changeSideBarStyle,
-        sideBarStyle,
-        changeSideBarPostion,
-        sidebarpositions,
-        changeHeaderPostion,
-        headerposition,
-        changeSideBarLayout,
-        sidebarLayout,
-        changeDirectionLayout,
-        changeContainerPosition,
-        direction,
-        colors,
-        haderColor,
-        chnageHaderColor,
-        chnageSidebarColor,
-        sidebarColor,
-        iconHover,
-        menuToggle,
-        openMenuToggle,
-        changeBackground,
-        background,
-        //containerPosition_,
-        containerPositionSize,
-        setDemoTheme
-      }}>
+    <ThemeContext.Provider value={contextValue}>
       {props.children}
       <ToastContainer
         position="top-right"

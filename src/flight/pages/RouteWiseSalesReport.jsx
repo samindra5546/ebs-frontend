@@ -185,8 +185,7 @@ const RouteWiseSalesReport = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="fromDate">
-                            From Date
-                            <span className="text-danger ps-1">*</span>
+                            From Date<span className="text-danger ps-1">*</span>
                           </label>
                           <div className="col-lg-12">
                             <DatePickerController
@@ -203,8 +202,7 @@ const RouteWiseSalesReport = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="toDate ">
-                            To Date
-                            <span className="text-danger ps-1">*</span>
+                            To Date<span className="text-danger ps-1">*</span>
                           </label>
                           <div className="col-lg-12">
                             <DatePickerController

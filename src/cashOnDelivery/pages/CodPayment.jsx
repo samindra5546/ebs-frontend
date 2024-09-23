@@ -14,7 +14,7 @@ import useCodUpdate from '../hooks/useCodUpdate';
 
 const CodPayment = () => {
   const [queryFilters, setQueryFilters] = useState('isCashHandOver=false');
-  const [paymnetId, setPaymentId] = useState(null);
+  const [paymentId, setPaymentId] = useState(null);
 
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
@@ -137,7 +137,7 @@ const CodPayment = () => {
   );
 
   const { mutateAsync: mutationAync } = useCodUpdate({
-    endpoint: `/api/CashOnDeliveryPaymentReceive/PaymentReceiveUpdateForComplete?RequestId=${paymnetId}`,
+    endpoint: `/api/CashOnDeliveryPaymentReceive/PaymentReceiveUpdateForComplete?RequestId=${paymentId}`,
     isMultiPart: true,
     onSuccess: () => {
       refetch();

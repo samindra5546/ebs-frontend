@@ -46,8 +46,7 @@ const SplitTicketNumberForm = ({
               <label
                 className="col-lg-2 col-form-label"
                 htmlFor="val-splitSize">
-                Split into:
-                <span className="text-danger">&nbsp;*</span>
+                Split into:<span className="text-danger">&nbsp;*</span>
               </label>
               <div className="col-lg-3 ">
                 <Controller

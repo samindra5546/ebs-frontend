@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-// import useUrlPagination from "../../../hooks/useUrlPagination";
 import axios from 'axios';
 import FileSaver from 'file-saver';
 import { FLIGHT_ADMIN_BASE_URL } from '../../../../constants/ServerEndpoints';
@@ -20,13 +19,6 @@ const urlConstructor = (
     topic + context
   }?FromDate=${FromDate}&ToDate=${ToDate}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
 
-  // terms?.forEach((term) => {
-  //   if (term !== "page" && term !== "size") {
-  //     const termValue = getTerm(term);
-  //     if (termValue?.length) url += `&${term}=${termValue}`;
-  //   }
-  // });
-
   return url;
 };
 
@@ -38,7 +30,6 @@ export const useGetAllFilterData = (
   pageSize
   // terms,
 ) => {
-  // const { getTerm } = useUrlPagination();
   const url = urlConstructor(
     topic,
     '',
@@ -89,14 +80,10 @@ export const useDownloadFilterData = async (
     });
 
     let fileName = '';
-    // terms?.forEach((term) => {
-    //   const termValue = getTerm(term);
-    //   if (termValue?.length) fileName += `-${term}=${termValue}`;
-    // });
     const fullFileName =
       topic + fileName + '.' + (selectedDownload === 'CSV' ? 'csv' : 'xlsx');
 
-    var file = new File([response?.data], fullFileName, {
+    let file = new File([response?.data], fullFileName, {
       type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);

@@ -19,9 +19,9 @@ export const packageBookingFormDefaultValues = {
   tourLocation: null,
   inquiryLocation: null,
   tourDirection: null,
-  travelMode: null,
-  packageFor: null,
-  packageMode: null,
+  travelMode: '',
+  packageFor: '',
+  packageMode: '',
   noOfNights: null,
   noOfDays: null,
   activityDuration: null,
@@ -32,7 +32,7 @@ export const packageBookingFormDefaultValues = {
   remarks: '',
   refundPolicyId: '',
   childPolicies: '',
-  otherPolicy: null,
+  otherPolicy: '',
   packageCostPrice: null,
   packagePriceAfterDefaultMarkup: null,
   currentMarkup: null,
@@ -50,7 +50,8 @@ export const packageBookingFormDefaultValues = {
       gender: null,
       age: null
     }
-  ]
+  ],
+  childAges: []
 };
 
 export function getPackageBookingFormSchema() {
@@ -185,7 +186,10 @@ export function getPackageBookingFormSchema() {
         .string()
         .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
         .required('Package mode is required'),
-      packageFor: yup.number().required('Package for is required'),
+      packageFor: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .required('Package for is required'),
       noOfNights: yup
         .number()
         .min(1, 'Minimum number of nights is 1')
@@ -283,7 +287,10 @@ export function getPackageBookingFormSchema() {
       travelerInformation: travelerSchema,
       childAges: yup.array().of(
         yup.object().shape({
-          age: yup.number().required('Child age is required')
+          age: yup
+            .number()
+            .transform((val, orig) => (orig == '' ? undefined : val))
+            .required('Child age is required')
         })
       ),
 
@@ -595,3 +602,4 @@ export function setPackageBookingForm(
     );
   }
 }
+

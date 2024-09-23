@@ -44,7 +44,7 @@ export const TravellerStatusSetup = () => {
   const [mailData, setMailData] = useState({});
 
   const cancelStatusCode = 6;
-  const mailEligibleStatusCode = [3, 4, 5, 6];
+  const mailEligibleStatusCode = [3, 4, 5, 6, 7];
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -539,7 +539,7 @@ export const TravellerStatusSetup = () => {
         </div>
 
         <div className="card mt-5">
-          <AppCardHeader title="Traveler List" className="pb-2"/>
+          <AppCardHeader title="Traveler List" className="pb-2" />
 
           <div className="col-lg-12 card-body pt-3">
             <TravellerStatusTable
@@ -565,4 +565,3 @@ export const TravellerStatusSetup = () => {
     </Fragment>
   );
 };
-

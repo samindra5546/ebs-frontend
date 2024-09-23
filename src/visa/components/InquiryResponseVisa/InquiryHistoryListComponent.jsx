@@ -8,7 +8,7 @@ import {
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { createColumnHelper } from '@tanstack/react-table';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -20,6 +20,8 @@ const InquiryHistoryListComponent = ({
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
   const [mailData, setMailData] = useState({});
+
+  const columnHelper = createColumnHelper();
 
   // get inquiry response email body info
   const {
@@ -77,44 +79,47 @@ const InquiryHistoryListComponent = ({
   };
 
   const columnsData = [
-    {
-      key: 'responseDate',
+    columnHelper.accessor('responseDate', {
       header: () => <span>Response Date</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
-        </>
+      accessorFn: (row) => `${dateFormatter(row?.responseDate)}`,
+      cell: ({ row }) => (
+        <div className="d-flex gap-2 align-items-center">
+          <i className="fa-regular fa-calendar text-secondary"></i>
+          <span>{dateFormatter(row.original.responseDate)}</span>
+        </div>
       )
-    },
-    {
-      key: 'responseText',
+    }),
+
+    columnHelper.accessor('responseText', {
       header: () => <span>Response Text</span>,
-      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    },
-    {
-      key: 'nextReminderDate',
+      accessorFn: (row) => `${row?.responseText}`,
+      cell: ({ row }) => (
+        <TableCellLargeText cellValue={row.original.responseText} />
+      )
+    }),
+    columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
+      accessorFn: (row) => `${dateFormatter(row?.nextReminderDate)}`,
+      cell: ({ row }) => (
+        <div className="d-flex gap-2 align-items-center">
+          {row.original.nextReminderDate && (
+            <i className="text-secondary fa-solid fa-calendar"></i>
+          )}
+
+          <span>{dateFormatter(row.original.nextReminderDate)}</span>
+        </div>
+      )
+    }),
+    columnHelper.accessor('inquiryStatus', {
+      header: () => <span>Status</span>,
       cell: ({ row }) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(row.original.nextReminderDate)}
-          </div>
-        </>
-      )
-    },
-    {
-      key: 'inquiryStatus',
-      header: () => <span>Status</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue() === 5 ? (
+            {row.original.inquiryStatus === 5 ? (
               <div className="d-flex align-items-center">
                 <i className="fa  me-1"></i> Closed
               </div>
-            ) : p.getValue() === 4 ? (
+            ) : row.original.inquiryStatus === 4 ? (
               <div className="d-flex align-items-center">
                 <i className="fa  me-1"></i> Declined
               </div>
@@ -126,24 +131,21 @@ const InquiryHistoryListComponent = ({
           </div>
         </>
       )
-    },
-    {
-      key: 'action',
+    }),
+    columnHelper.accessor('action', {
       header: () => <span>Action</span>,
-      cell: ({ row }) => (
-        <div style={{ padding: '5px' }}>{responseListFunc(row)}</div>
-      )
-    }
+      cell: ({ row }) => {
+        return <div style={{ padding: '5px' }}>{responseListFunc(row)}</div>;
+      }
+    })
   ];
-
-  const { columnData: inquiryHistoryColumn } = useTableColumn({ columnsData });
 
   return (
     <>
       <Fragment>
         {!dataLoading && (
           <CustomTable
-            columns={inquiryHistoryColumn}
+            columns={columnsData}
             data={data}
             title="Inquiry History List"
           />

@@ -37,10 +37,13 @@ const BlogsTable = ({
       field: 'contentBody',
       headerName: 'Content Body',
       renderCell: ({ value }) => {
-        const plainContent = value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, ' ');
-        return plainContent
-          ? plainContent?.slice(0, 30) + (plainContent.length > 30 ? '...' : '')
-          : 'N/A';
+        const plainContent = value?.replace(/<[^>]*>|&[\w#]+;/gi, ' ');
+        if (!plainContent) {
+          return 'N/A';
+        }
+        const truncatedContent = plainContent.slice(0, 30);
+        const suffix = plainContent.length > 30 ? '...' : '';
+        return truncatedContent + suffix;
       }
     },
     {
@@ -94,7 +97,7 @@ const BlogsTable = ({
             </button>
           </div>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },

@@ -2,15 +2,14 @@ import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
@@ -185,8 +184,12 @@ const CreateOrEditPackage = () => {
           ? _data?.tourPackageItinerary?.map((item) => {
               return {
                 ...item,
-                startTime: moment(item?.startTime, 'h:mm A').format('HH:mm'),
-                endTime: moment(item?.endTime, 'h:mm A').format('HH:mm'),
+                startTime: item?.startTime
+                  ? moment(item?.startTime, 'h:mm A').format('HH:mm')
+                  : '',
+                endTime: item?.endTime
+                  ? moment(item?.endTime, 'h:mm A').format('HH:mm')
+                  : '',
                 itineraryElementId: item?.itineraryElement?.id,
                 itineraryContents: item?.itineraryContents?.map((item) => ({
                   ...item,
@@ -282,8 +285,8 @@ const CreateOrEditPackage = () => {
     // scrollToForm();
   };
 
-  const prevStep = () => {
-    setStep((current) => current - 1);
+  const prevStep = (step) => {
+    setStep((current) => (typeof step === 'number' ? step : current - 1));
     // scrollToForm();
   };
 
@@ -291,7 +294,7 @@ const CreateOrEditPackage = () => {
     return formData?.[step]?.[key];
   };
 
-  const stepForms = [
+  const stepForms = (props = {}) => [
     <StepOne
       key={0}
       nextStep={nextStep}
@@ -300,7 +303,9 @@ const CreateOrEditPackage = () => {
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      isEditMode={!!packageId}
+      packageId={packageId}
+      handleFormSubmission={handleFormSubmission}
+      {...props}
     />,
     <StepTwo
       key={1}
@@ -311,6 +316,9 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      packageId={packageId}
+      handleFormSubmission={handleFormSubmission}
+      {...props}
     />,
     <StepThree
       key={2}
@@ -321,6 +329,9 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
+      packageId={packageId}
+      handleFormSubmission={handleFormSubmission}
+      {...props}
     />,
     <StepFour
       key={3}
@@ -334,12 +345,12 @@ const CreateOrEditPackage = () => {
       runtimeBackup={runtimeBackup}
       setRuntimeBackup={setRuntimeBackup}
       childPolicyData={dataChildPolicy}
-    />,
-    <Final key={4} formData={formData} prevStep={prevStep} />
+      {...props}
+    />
   ];
 
-  const StepFormComponent = () => {
-    return stepForms[step - 1];
+  const StepFormComponent = (props) => {
+    return stepForms(props)[step - 1];
   };
 
   useEffect(() => {
@@ -392,14 +403,6 @@ const CreateOrEditPackage = () => {
 
       <div ref={inputFormRef} />
 
-      <div className="d-flex justify-content-end mb-5 gap-3">
-        <StepCountComponent
-          stepData={stepData}
-          step={step}
-          setStep={setStep}
-          COLOR_CODE={COLOR_CODE}
-        />
-      </div>
       <div className="jodit-react-container">
         {isLoading && !!packageId ? (
           <div
@@ -408,7 +411,23 @@ const CreateOrEditPackage = () => {
             <Loader />
           </div>
         ) : (
-          <StepFormComponent />
+          <>
+            <StepFormComponent
+              render={({ isValid, triggerSubmit, triggerPrevious }) => (
+                <div className="d-flex justify-content-end mb-5 gap-3">
+                  <StepCountComponent
+                    stepData={stepData}
+                    step={step}
+                    setStep={setStep}
+                    COLOR_CODE={COLOR_CODE}
+                    isEnable={!!state?.packageId && isValid}
+                    triggerPrevious={triggerPrevious}
+                    triggerSubmit={triggerSubmit}
+                  />
+                </div>
+              )}
+            />
+          </>
         )}
       </div>
     </Fragment>
@@ -417,24 +436,47 @@ const CreateOrEditPackage = () => {
 
 export default CreateOrEditPackage;
 
-const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
+const StepCountComponent = ({
+  stepData,
+  step,
+  setStep,
+  COLOR_CODE,
+  isEnable = false,
+  triggerPrevious,
+  triggerSubmit
+}) => {
+  const handleStepChange = (id) => {
+    if (id === step) return;
+    if (id < step) {
+      triggerPrevious(id);
+    } else if (id > step) {
+      triggerSubmit();
+      setStep(id - 1);
+    }
+  };
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        const isActive = item.id <= step;
+        const isActive = item.id === step || isEnable;
         return (
           <div
             key={index}
             style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && setStep(item?.id)}>
+            onClick={() => isActive && handleStepChange(item?.id)}>
             <span
               key={index}
               style={{
                 width: '20px',
                 aspectRatio: 1,
-                backgroundColor: item.id <= step ? COLOR_CODE : 'white',
-                color: item.id <= step ? 'white' : 'gray',
+                backgroundColor:
+                  (item.id <= step && isEnable) || item.id === step
+                    ? COLOR_CODE
+                    : 'white',
+                color:
+                  (item.id <= step && isEnable) || item.id === step
+                    ? 'white'
+                    : 'gray',
                 borderRadius: '50%',
                 padding: '8px 14px',
                 fontWeight: 'bold'
@@ -467,3 +509,4 @@ const StepCountComponent = ({ stepData, step, setStep, COLOR_CODE }) => {
     </div>
   );
 };
+

@@ -17,6 +17,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -133,7 +134,7 @@ const BookingRestrictions = () => {
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName]
+      [fieldName]: value || !activeFields[fieldName]
     }));
   };
 
@@ -295,8 +296,7 @@ const BookingRestrictions = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                      Restriction Name
-                      <span className="text-danger">&nbsp;*</span>
+                      Restriction Name<span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <Controller
@@ -343,20 +343,18 @@ const BookingRestrictions = () => {
                       disabled={
                         restrictionSubmissionLoading || restrictionUpdateLoading
                       }>
-                      {restrictionSubmissionLoading || restrictionUpdateLoading
-                        ? 'Loading...'
-                        : bookingRestrictionForUpdate?.id
-                          ? 'Update'
-                          : 'Add'}
+                      {showSubmitButtonText({
+                        createLoading: restrictionSubmissionLoading,
+                        updateLoading: restrictionUpdateLoading,
+                        id: bookingRestrictionForUpdate?.id
+                      })}
                     </button>
                     {!!bookingRestrictionForUpdate?.id && (
                       <button
                         type="button"
                         className="btn btn-info"
                         onClick={() =>
-                          handleReset(
-                            bookingRestrictionForUpdate?.id ? false : true
-                          )
+                          handleReset(!bookingRestrictionForUpdate?.id)
                         }>
                         Reset
                       </button>

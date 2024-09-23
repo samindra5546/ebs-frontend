@@ -12,7 +12,7 @@ import { API } from '../../api/endpoints';
 import * as pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from './vfs_fonts';
 import {
-  dateFormatter,
+  dateFormatterUTC,
   getCurrentDate
 } from '../../../utilities/dateFormatter';
 import amountFormatter from '../../utils/other-text';
@@ -86,7 +86,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               // ],
               [
                 `Transaction No: ${master?.transactionNo}`,
-                `Txn Date: ${dateFormatter(master?.transDate)} | Clearing Date: ${dateFormatter(master?.clearingDate)}`
+                `Txn Date: ${dateFormatterUTC(master?.transDate)} | Clearing Date: ${dateFormatterUTC(master?.clearingDate)}`
               ]
             ]
           }
@@ -117,9 +117,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               [
                 { text: 'Account No', style: 'header' },
                 { text: 'Account Name', style: 'header' },
-                { text: 'Dr.(Tk)', style: 'header' },
-                { text: 'Cr.(Tk)', style: 'header' },
-                { text: 'Particulars', style: 'header' }
+                { text: 'Dr. Amount(Tk)', style: 'header' },
+                { text: 'Cr. Amount(Tk)', style: 'header' },
+                { text: 'Remarks/Note', style: 'header' }
               ],
               ...tableBody,
               [
@@ -142,7 +142,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
             body: [
               [
                 {
-                  text: `General Particulars: ${master?.genParticular ?? 'N/A'}`,
+                  text: `Narration: ${master?.genParticular ?? 'N/A'}`,
                   colSpan: 3
                 },
                 {},
@@ -154,9 +154,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 `Posting User: ${master?.postingBy ?? 'N/A'}`
               ],
               [
-                `Print Date: ${dateFormatter(new Date())}`,
-                `Entry Date : ${dateFormatter(master?.entryDate)}`,
-                `Posting Date : ${dateFormatter(master?.postedDate)}`
+                `Print Date: ${dateFormatterUTC(new Date())}`,
+                `Entry Date : ${dateFormatterUTC(master?.entryDate)}`,
+                `Posting Date : ${dateFormatterUTC(master?.postedDate)}`
               ]
             ]
           },
@@ -223,8 +223,8 @@ const TransactionReports = () => {
 
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.totalRecords);
-  }, [isSuccess])
-  
+  }, [isSuccess]);
+
   // const {
   //   isLoading: transactionReportsLoading,
   //   data: transactionReportsData = {}

@@ -5,8 +5,8 @@ const SubParentGlValidationSchema = yup
       .string()
       .required('GL code is required')
       .matches(/^[0-9]*$/, 'only number allowed')
-      .max(9, 'Enter exact 9 numbers')
-      .min(9, 'Enter exact 9 numbers'),
+      .max(12, 'Maximum 12 digits allowed')
+      .min(9, 'Minimum 9 digits required'),
     accNo: yup
       .string()
       .required('GL code is required')

@@ -57,8 +57,7 @@ const B2CUserInformation = ({ data }) => {
                   target="_blank"
                   className="d-flex gap-2 align-items-center"
                   rel="noreferrer">
-                  View Image
-                  <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  View Image <i className="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
               ) : (
                 'N/A'

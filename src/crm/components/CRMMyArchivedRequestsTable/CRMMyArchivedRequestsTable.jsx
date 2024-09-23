@@ -85,11 +85,10 @@ const CRMMyArchivedRequestsTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View attachment
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <div>N/A</div>
         );
       }
     },
