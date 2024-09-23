@@ -159,11 +159,12 @@ const CustomFileUploader = ({
               <ul className="mt-3" style={{ marginLeft: '1.25rem' }}>
                 {fileRejections.map(({ file, errors }) => (
                   <li key={file.path} style={{ listStyleType: 'disc' }}>
-                    {file.path} - {bytesToMB(file.size)}
+                    {file.path} - {file.size} bytes
                     <ul style={{ marginLeft: '1.25rem' }}>
                       {errors.map((e) => (
                         <li key={e.code} style={{ listStyleType: 'circle' }}>
-                          {modifyErrorMessage(e.message)}
+                          {e.message}
+                          {/* {modifyErrorMessage(e.message)} */}
                         </li>
                       ))}
                     </ul>
@@ -329,24 +330,24 @@ CustomFileUploader.propTypes = {
   btnText: PropTypes.string,
   maxFiles: PropTypes.number,
   maxSizeInMb: PropTypes.number,
-  acceptedFileTypes: PropTypes.array
+  acceptedFileTypes: PropTypes.object
 };
 
 export default CustomFileUploader;
 
-function bytesToMB(bytes) {
-  // Converts bytes to MB and rounds to 2 decimal places
-  return (bytes / (1024 * 1024)).toFixed(2) + 'MB';
-}
+// function bytesToMB(bytes) {
+//   // Converts bytes to MB and rounds to 2 decimal places
+//   return (bytes / (1024 * 1024)).toFixed(2) + 'MB';
+// }
 
-function modifyErrorMessage(message) {
-  // Extract the byte size from the message using regex
-  const byteSize = message.match(/\d+/)[0];
+// function modifyErrorMessage(message) {
+//   // Extract the byte size from the message using regex
+//   const byteSize = message.match(/\d+/)[0];
 
-  // Convert the byte size to MB using the bytesToMB function
-  const sizeInMB = bytesToMB(byteSize);
+//   // Convert the byte size to MB using the bytesToMB function
+//   const sizeInMB = bytesToMB(byteSize);
 
-  // Replace the byte size and 'bytes' in the message with the MB value
-  return message.replace(/(\d+ bytes)/, sizeInMB);
-}
+//   // Replace the byte size and 'bytes' in the message with the MB value
+//   return message.replace(/(\d+ bytes)/, sizeInMB);
+// }
 
