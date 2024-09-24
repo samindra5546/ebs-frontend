@@ -1,83 +1,120 @@
-import { useQuery } from '@tanstack/react-query';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import { Controller, useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
+import * as yup from 'yup';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInput from '../../common/components/CustomInputComponents/ReactSelectInput';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
-import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { reportDateFormatter } from '../../utilities/dateFormatter';
+import { validateDate } from '../../utilities/validationUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
-import ReportFilter from './ReportFilter';
+import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
+import flightAPI from '../helpers/flightAPI';
 
 const EmiReport = () => {
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   const title = 'EMI Report';
-  const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
 
+  const { data: { data: bankInfoData = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForBankInfo'
+  ]);
+
+  const {
+    mutate: allAirlinesReportsDataMutate,
+    isLoading: allDataLoading,
+    data: { data: allData = {} } = {},
+    reset: queryReset
+  } = useMutation((payload) =>
+    flightAPI.post('/api/Report/GetBankEMIReport', payload)
+  );
+
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetEmiReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'EmiReport',
+  const reportDonwloadhandler = (downloadType, donwloadPayload) => {
+    downloadExcelCsvFile({
+      payload: { ...donwloadPayload, type: downloadType },
+      apiEndoint: '/api/Report/GetBankEMIReportExport',
+      fileName: 'BankEMIReport',
       type: downloadType
     });
   };
 
-  //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [`/api/Report/GetEmiReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
-    {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
+  const filter_schema = yup.object().shape({
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
+      .required('To date is required')
+      .min(yup.ref('fromDate'), 'To date must be greater than from date'),
+    bankInfoId: yup
+      .number()
+      .typeError('Please select a Bank')
+      .required('Please select a Bank')
+  });
+
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+  };
+
+  const {
+    handleSubmit,
+    reset,
+    control,
+    watch,
+    formState: { errors }
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(filter_schema),
+    defaultValues: defaultValues
+  });
+
+  //onSubmit
+  const onSubmit = (data, e) => {
+    const { fromDate = '', toDate = '', bankInfoId = '' } = data;
+
+    const payload = {
+      pageNumber: 1,
+      pageSize: 10,
+      fromDate,
+      toDate,
+      bankInfoId
+    };
+
+    if (fromDate && toDate) {
+      const submitter = e?.nativeEvent?.submitter;
+
+      if (submitter?.name === 'excel') {
+        reportDonwloadhandler('excel', payload);
+        return;
       }
+
+      if (submitter?.name === 'csv') {
+        reportDonwloadhandler('csv', payload);
+        return;
+      }
+
+      allAirlinesReportsDataMutate(payload);
     }
-  );
+  };
 
   useEffect(() => {
     setClickedRowIndex(null);
   }, [allData?.data?.data]);
-
-  const searchFields = [
-    {
-      name: 'fromDate',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        max: new Date()
-      }
-    },
-    {
-      name: 'toDate',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
-      }
-    },
-    {
-      name: 'bankInfo',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: [
-          { id: 1, label: 'DBBL' },
-          { id: 2, label: 'BKASH' }
-        ]
-      }
-    }
-  ];
 
   return (
     <Fragment>
@@ -92,16 +129,132 @@ const EmiReport = () => {
                 <h4 className="card-title">EMI Report Filter</h4>
               </div>
               <div className="card-body">
-                <ReportFilter
-                  searchFields={searchFields}
-                  reportDonwloadhandler={reportDonwloadhandler}
-                  apiUrl={apiUrl}
-                  setApiUrl={setApiUrl}
-                />
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <div className="row">
+                      {/* from date  */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="fromDate">
+                            From Date<span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-12">
+                            <DatePickerController
+                              name="fromDate"
+                              control={control}
+                              max={new Date()}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      {/* To date  */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="toDate ">
+                            To Date<span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-12">
+                            <DatePickerController
+                              name="toDate"
+                              control={control}
+                              min={watch('fromDate')}
+                              max={new Date().setHours(23, 59, 59, 999)}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      {/* Bank   */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="bankInfoId">
+                            Bank<span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-12">
+                            <Controller
+                              control={control}
+                              name={'bankInfoId'}
+                              defaultValue={[]}
+                              render={({ field }) => (
+                                <ReactSelectInput
+                                  inputId={field?.name}
+                                  options={bankInfoData}
+                                  getOptionLabel={(option) => option?.name}
+                                  getOptionValue={(option) => option?.id}
+                                  classNamePrefix="select"
+                                  {...field}
+                                />
+                              )}
+                            />
+                          </div>
+                          {errors?.bankInfoId && (
+                            <span className="text-danger">
+                              {errors?.bankInfoId?.message}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2 ">
+                          <button
+                            type="submit"
+                            name="view"
+                            className="btn btn-primary px-3"
+                            disabled={allDataLoading}>
+                            <FaEye
+                              style={{ fontSize: '17px', marginTop: -3 }}
+                            />
+                            {allDataLoading ? ' Viewing...' : ' View'}
+                          </button>
+
+                          <PermissionWrapper
+                            componentCode={FlightComponentCode?.DownloadFile}>
+                            <button
+                              type="submit"
+                              name="excel"
+                              className="btn btn-success px-3">
+                              <MdFileDownload
+                                style={{ fontSize: '18px', marginTop: -3 }}
+                              />{' '}
+                              Excel
+                            </button>
+
+                            <button
+                              type="submit"
+                              name="csv"
+                              className="btn btn-success px-3">
+                              <MdFileDownload
+                                style={{ fontSize: '18px', marginTop: -3 }}
+                              />
+                              CSV
+                            </button>
+                          </PermissionWrapper>
+
+                          <button
+                            type="button"
+                            className="btn btn-danger px-3"
+                            onClick={() => {
+                              queryReset();
+                              reset({ ...defaultValues });
+                            }}>
+                            Reset
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </div>
               </div>
               {/* new filter end  */}
-              {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
-              {!allData?.data?.data && !apiUrl && (
+              {allDataLoading && <CustomLoading fullscreen={false} />}
+              {allData?.data?.data && (
                 <div className="card-body">
                   <Table
                     responsive

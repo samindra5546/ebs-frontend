@@ -103,8 +103,12 @@ const SupplierAddOn = () => {
   );
 
   // get all common supplier
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCommonSuppliers'
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForSuppliers'
+  ]);
+
+  const { data: { data: addOns = [] } = {} } = useQuery([
+    '/api/SupplierAddOn/DropdownForAddOnTypes'
   ]);
 
   // Post Mutation
@@ -177,7 +181,7 @@ const SupplierAddOn = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: commonSuppliers
+        options: suppliers
       }
     },
     {
@@ -185,7 +189,7 @@ const SupplierAddOn = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: commonSuppliers
+        options: addOns
       }
     },
     {
@@ -252,6 +256,15 @@ const SupplierAddOn = () => {
     },
     {
       field: 'fullDescription'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => (
+        <span className={`${value ? 'text-success' : 'text-danger'}`}>
+          {value ? 'Active' : 'Inactive'}
+        </span>
+      )
     },
     {
       field: 'actions',
