@@ -64,9 +64,7 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
-const CFScoaMap = lazy(
-  () => import('./pages/centralconfiguration/CFScoaMap')
-);
+const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -89,8 +87,15 @@ const ParticularWiseGLmap = lazy(
 const ParticularWiseGLCreateAndMap = lazy(
   () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
 );
-const VoucherParticularGLSubGLMapCreate = lazy(
-  () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+const CreateSupplierParticularWiseGLCreateAndMap = lazy(
+  () =>
+    import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
+);
+// const VoucherParticularGLSubGLMapCreate = lazy(
+//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+// );
+const CreateParticularWiseGLMap = lazy(
+  () => import('./pages/ota-integration/CreateParticularWiseGLMap')
 );
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
@@ -266,8 +271,13 @@ const AccountingRoutes = [
     element: <ParticularWiseGLCreateAndMap />
   },
   {
+    path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
+    element: <CreateSupplierParticularWiseGLCreateAndMap />
+  },
+  {
     path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <VoucherParticularGLSubGLMapCreate />
+    element: <CreateParticularWiseGLMap />
+    // element: <VoucherParticularGLSubGLMapCreate />
   },
   {
     path: INTEGRATED_DATA_LIST,
