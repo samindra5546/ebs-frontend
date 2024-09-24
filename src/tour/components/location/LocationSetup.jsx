@@ -141,10 +141,6 @@ export const LocationSetup = () => {
   const onSubmit = (data) => {
     const { pointsOfInterests = [] } = data;
 
-    // const filteredLocationContents = locationContents.filter(
-    //   (content) => content.position && content.path
-    // );
-
     const poiImages = pointsOfInterests.reduce((acc, item) => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
@@ -157,7 +153,6 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
-      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
@@ -196,9 +191,7 @@ export const LocationSetup = () => {
       pointsOfInterests: jsonData.pointsOfInterests?.map(
         removeFilePropertiesFromNestedJson
       ),
-      // locationImage: jsonData.locationImage
       //   ? removeFileProperties(jsonData.locationImage)
-      //   : null,
       countryId: jsonData.countryId,
       cityId: jsonData.cityId,
       isActive: jsonData.isActive,
