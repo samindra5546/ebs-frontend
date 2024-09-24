@@ -199,11 +199,8 @@ function SinglePointOfInterest({
             </div>
 
             <div>
-              <AppCardHeader className="mb-3" title="Upload Image" isRequired />
-
               <CustomFileUploader
                 control={control}
-                register={register}
                 name={`pointsOfInterests.${index}.pointsOfInterestContents`}
                 isMultiple={true}
                 btnText="Browse Images"
@@ -211,6 +208,8 @@ function SinglePointOfInterest({
                 acceptedFileTypes={POI_ACCEPTED_FILE_TYPE}
                 // TODO: Doesn't work properly
                 maxFiles={3}
+                label={'Upload images'}
+                isRequired
               />
             </div>
           </div>
