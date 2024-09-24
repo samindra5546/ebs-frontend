@@ -73,16 +73,29 @@ const locationSetupSchema = yup
     ),
     countryId: yup.string().required('Country is required'),
     cityId: yup.mixed().required('City is required'),
-    locationImage: yup
-      .object({
-        file: yup
-          .mixed()
-          .required('Location image is required')
-          .test('isFile', 'Location image must be a file', (value) => {
-            return value instanceof File;
-          })
-      })
-      .required('Location image object is required'),
+    locationImage: 
+    // yup
+    //   .object({
+    //     file: yup
+    //       .mixed()
+    //       .required('Location image is required')
+    //       .test('isFile', 'Location image must be a file', (value) => {
+    //         return value instanceof File;
+    //       })
+    //   })
+    yup.object().shape({
+      file: yup
+        .mixed()
+        .required('Image required')
+        .test('is-valid-type', 'Not valid image type', (value) =>
+          isValidFileType(value && value.name.toLowerCase(), 'image')
+        )
+        .test(
+          'is-valid-size',
+          `Max allowed size is ${POI_MAX_IMAGE_SIZE_IN_MB} MB`,
+          (value) => value && value.size <= (POI_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
+        ),
+    }).required('Location image object is required'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
