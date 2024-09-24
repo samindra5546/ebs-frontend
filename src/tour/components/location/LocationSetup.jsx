@@ -23,6 +23,7 @@ import {
 import FormLabel from '../../../shared/components/FormLabel';
 import ImageDropzone from '../../../shared/components/ImageDropzone';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
 
 export const LocationSetup = () => {
   const { state } = useLocation();

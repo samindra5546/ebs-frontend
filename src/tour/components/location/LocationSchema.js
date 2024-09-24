@@ -1,6 +1,6 @@
 import { isValidFileType } from '../../tour-utils/validation';
 import * as yup from 'yup';
-export const POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB = 2;
+export const POI_MAX_IMAGE_SIZE_IN_MB = 2;
 
 // const locationContentSchema = yup.object().shape({
 //   file: yup
@@ -30,8 +30,8 @@ const pointOfInterestSchema = yup.object({
         )
         .test(
           'is-valid-size',
-          `Max allowed size is ${POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB} MB`,
-          (value) => value && value.size <= (POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
+          `Max allowed size is ${POI_MAX_IMAGE_SIZE_IN_MB} MB`,
+          (value) => value && value.size <= (POI_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
         ),
     })
   )

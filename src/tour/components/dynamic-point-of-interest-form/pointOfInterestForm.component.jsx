@@ -3,7 +3,7 @@ import { Controller, useFieldArray } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
-import { POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB } from '../location/LocationSchema';
+import { POI_MAX_IMAGE_SIZE_IN_MB } from '../location/LocationSchema';
 
 const POI_ACCEPTED_FILE_TYPE = { 'image/*': [], 'image/svg': ['.svg'] };
 
@@ -207,9 +207,10 @@ function SinglePointOfInterest({
                 name={`pointsOfInterests.${index}.pointsOfInterestContents`}
                 isMultiple={true}
                 btnText="Browse Images"
-                maxSizeInMb={POINT_OF_INTERESTS_MAX_IMAGE_SIZE_IN_MB}
+                maxSizeInMb={POI_MAX_IMAGE_SIZE_IN_MB}
                 acceptedFileTypes={POI_ACCEPTED_FILE_TYPE}
-                maxFiles={4}
+                // TODO: Doesn't work properly
+                maxFiles={3}
               />
             </div>
           </div>
