@@ -47,55 +47,6 @@ const CustomFileUploader = ({
   acceptedFileTypes
 }) => {
   /**
-   * Handles the file drop event. Validates the new files against the current files.
-   *
-   * @param {Array} currentFiles - The existing uploaded files
-   * @param {Function} onChange - Function to update the form value
-   * @param {Array} acceptedFiles - The newly dropped files
-   */
-  const handleOnDrop = useCallback(
-    (currentFiles, onChange, acceptedFiles) => {
-      const newFiles = acceptedFiles.filter(
-        (file) =>
-          !currentFiles.some((storedFile) => storedFile.path === file.path)
-      );
-
-      onChange(isMultiple ? [...currentFiles, ...newFiles] : newFiles[0]);
-    },
-    [isMultiple, maxFiles]
-  );
-
-  /**
-   * Sets up dropzone props for handling file drag-and-drop and uploads.
-   *
-   * @param {Function} onChange - Function to update the form value
-   * @param {Array} value - The current form value (uploaded files)
-   * @returns {Object} The dropzone configuration
-   */
-  const getDropzoneProps = useCallback(
-    (onChange, value) => {
-      return useDropzone({
-        noDrag: true,
-        multiple: isMultiple,
-        disabled: isDisabled,
-        accept: acceptedFileTypes,
-        onDrop: (acceptedFiles) =>
-          handleOnDrop(value || [], onChange, acceptedFiles),
-        ...(maxSizeInMb && { maxSize: maxSizeInMb * 1024 * 1024 }),
-        ...(maxFiles && { maxFiles })
-      });
-    },
-    [
-      isMultiple,
-      isDisabled,
-      acceptedFileTypes,
-      maxSizeInMb,
-      maxFiles,
-      handleOnDrop
-    ]
-  );
-
-  /**
    * Deletes a specific file from the list of uploaded files.
    *
    * @param {string} filePath - The file path to be deleted
@@ -127,8 +78,41 @@ const CustomFileUploader = ({
       control={control}
       name={name}
       render={({ field: { onChange, value }, fieldState: { error } }) => {
-        const { getRootProps, getInputProps, fileRejections } =
-          getDropzoneProps(onChange, value);
+        const { getRootProps, getInputProps, fileRejections } = useDropzone({
+          noDrag: true,
+          multiple: isMultiple,
+          disabled: isDisabled,
+          noClick: isDisabled,
+          accept: acceptedFileTypes,
+          onDrop: useCallback(
+            (acceptedFiles) => {
+              const existingFiles = value || [];
+
+              const newFiles = acceptedFiles
+                .filter(
+                  (file) =>
+                    !existingFiles.some(
+                      (storedFile) => storedFile.path === file.path
+                    )
+                )
+                .map((newFile) => {
+                  return {
+                    file: newFile,
+                    path: newFile.path,
+                    id: '',
+                    position: 1
+                  };
+                });
+
+              onChange(
+                isMultiple ? [...existingFiles, ...newFiles] : newFiles[0]
+              );
+            },
+            [value, onChange]
+          ),
+          maxSize: maxSizeInMb ? maxSizeInMb * 1024 * 1024 : Infinity,
+          maxFiles: maxFiles || 0
+        });
 
         return (
           <Fragment>
@@ -164,7 +148,6 @@ const CustomFileUploader = ({
                       {errors.map((e) => (
                         <li key={e.code} style={{ listStyleType: 'circle' }}>
                           {e.message}
-                          {/* {modifyErrorMessage(e.message)} */}
                         </li>
                       ))}
                     </ul>
