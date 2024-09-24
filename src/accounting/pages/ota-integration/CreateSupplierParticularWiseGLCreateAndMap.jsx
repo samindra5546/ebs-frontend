@@ -37,6 +37,14 @@ const TableBody = ({
   //   triggerClear
 }) => {
   const appendField = (rowIndex, item) => {
+    console.log(item);
+    console.log(rowIndex);
+    console.log(rows?.[rowIndex]?.[item?.id]?.length);
+
+    if (item?.chartOfAccountAndParticularMaps?.length > 0 || rows?.[rowIndex]?.[item?.id]?.length) {
+      notifyWarning('Multiple mapping not allowed!');
+      return;
+    }
     setRows((prev) => ({
       ...prev,
       [rowIndex]: {
