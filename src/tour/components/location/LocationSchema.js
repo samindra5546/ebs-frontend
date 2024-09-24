@@ -34,7 +34,7 @@ const pointOfInterestSchema = yup.object({
           (value) => value && value.size <= (POI_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
         ),
     })
-  )
+  ).min(1, 'Minimum length is 1').max(4, 'Maximum length is 4')
 });
 
 const locationSetupSchema = yup
