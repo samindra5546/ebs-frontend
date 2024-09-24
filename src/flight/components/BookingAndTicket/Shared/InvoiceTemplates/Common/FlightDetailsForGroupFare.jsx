@@ -18,7 +18,7 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
   } = flightData;
 
   return (
-    <div className="table-first-cell-dashed-border flight-details-container">
+    <div className="table-first-cell-dashed-border flight-details-container text-secondary">
       <Table>
         <thead>
           <tr>
@@ -47,7 +47,7 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
 
         <tbody>
           <tr>
-            <td>
+            <td className='text-secondary'>
               {/* jouney */}
               <div className="d-flex gap-3 align-items-center">
                 <div className="flight-icon-container">
@@ -67,7 +67,7 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
           </tr>
 
           <tr>
-            <td>
+            <td className='text-secondary'>
               {/* return */}
               <div className="d-flex gap-3 align-items-center">
                 <div className="flight-icon-container return-flight-icon">
@@ -81,7 +81,7 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
               </div>
             </td>
 
-            <td>
+            <td className='text-secondary'>
               <span className="font-w600">
                 {originAirportCode} -{' '}
                 <span className="text-wrap text-break">
@@ -94,7 +94,7 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
               <img src={flyPlaneIcon} alt="fly-icon" />
             </td>
 
-            <td>
+            <td className='text-secondary'>
               <span className="font-w600">
                 {destinationAirportCode}-{' '}
                 <span className="text-wrap text-break">
@@ -124,7 +124,7 @@ export default function FlightDetailsForGroupFare({ flightData = {} }) {
           </tr>
 
           <tr>
-            <td className="text-center align-top p-0 m-0 font-w600">
+            <td className="text-center text-secondary align-top p-0 m-0 font-w600">
               {/* flight-info */}
               Flight Info
             </td>

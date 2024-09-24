@@ -61,8 +61,8 @@ const TicketRefundInvoiceTemplate = ({ ticketData = {} }, ref) => {
               />
 
               <div className="d-flex justify-content-end align-items-center gap-3">
-                <h6 className="fw-normal mb-1">PNR</h6>
-                <h3 className="text-black">{ticketData?.pnr ?? 'N/A'}</h3>
+              <h6 className="fw-normal mb-0">PNR</h6>
+              <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
               </div>
             </div>
             <h3 className="font-w600 text-accent">Flights</h3>
