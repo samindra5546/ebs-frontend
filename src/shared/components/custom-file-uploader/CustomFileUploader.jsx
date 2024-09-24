@@ -39,6 +39,8 @@ import { Controller } from 'react-hook-form';
 const CustomFileUploader = ({
   control,
   name,
+  label,
+  isRequired,
   isDisabled = false,
   isMultiple = true,
   btnText = 'Browse',
@@ -116,18 +118,67 @@ const CustomFileUploader = ({
 
         return (
           <Fragment>
-            <div className="gap-lg-0 gap-3 justify-content-center align-items-center">
-              <ImageInput
-                value={value}
-                isMultiple={isMultiple}
-                isDisabled={isDisabled}
-                getRootProps={getRootProps}
-                getInputProps={getInputProps}
-                btnText={btnText}
-              />
-            </div>
+            {/* Single  with preview  */}
+            {!isMultiple && (
+              <>
+                <div
+                  className="dropzone"
+                  style={{
+                    aspectRatio: 16 / 9,
+                    maxWidth: '320px'
+                  }}>
+                  {!value ? (
+                    <div className="dropzone__selector gap-3 d-flex flex-column justify-content-center align-items-center">
+                      <p className="text-primary ">
+                        Select File from your Local Device
+                      </p>
 
-            {value && (
+                      <div
+                        role="button"
+                        aria-disabled={isDisabled}
+                        className="btn btn-primary mt-1 choose-image-dzone-btn d-flex align-items-center">
+                        <div {...(!isDisabled ? getRootProps() : {})}>
+                          {!isDisabled && <input {...getInputProps()} />}
+                          {btnText}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="dropzone__preview">
+                      <img
+                        src={
+                          value instanceof File
+                            ? URL.createObjectURL(value)
+                            : URL.createObjectURL(value.file)
+                        }
+                        alt="image preview"
+                      />
+                      <button
+                        className="dropzone__preview__remove"
+                        onClick={() => onChange(null)}>
+                        <i className="material-icons">close</i>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Multiple  */}
+            {isMultiple && (
+              <div className="gap-lg-0 gap-3 justify-content-center align-items-center">
+                <ImageInput
+                  isDisabled={isDisabled}
+                  getRootProps={getRootProps}
+                  getInputProps={getInputProps}
+                  btnText={btnText}
+                  label={label}
+                  isRequired={isRequired}
+                />
+              </div>
+            )}
+
+            {value && isMultiple && (
               <FileList
                 files={isMultiple ? value : [value]}
                 handleDelete={(filePath) =>
@@ -146,7 +197,10 @@ const CustomFileUploader = ({
                     {file.path} - {file.size} bytes
                     <ul style={{ marginLeft: '1.25rem' }}>
                       {errors.map((e) => (
-                        <li key={e.code} style={{ listStyleType: 'circle' }}>
+                        <li
+                          key={e.code}
+                          className="text-danger"
+                          style={{ listStyleType: 'circle' }}>
                           {e.message}
                         </li>
                       ))}
@@ -178,38 +232,44 @@ const CustomFileUploader = ({
  * @param {string} props.btnText - The text displayed on the uploader button
  */
 const ImageInput = ({
-  value,
-  isMultiple,
   isDisabled,
   getRootProps,
   getInputProps,
-  btnText
-}) => (
-  <div>
-    <div
-      className="form-control fs-6 d-flex align-items-center text-truncate text-muted position-relative user-select-none"
-      style={{
-        backgroundColor: '#e9ecef',
-        border: '1px solid #9568ff'
-      }}>
-      <span>
-        {value
-          ? isMultiple
-            ? 'Chosen files'
-            : value.path || value.name
-          : 'Choose a file'}
-      </span>
+  btnText,
+  label,
+  isRequired
+}) => {
+  return (
+    <div className="row">
+      <div className="col-lg-6">
+        <div className="d-flex align-items-center justify-content-between gap-3">
+          {label && (
+            <p
+              style={{
+                fontSize: '1.25rem',
+                fontWeight: 500,
+                color: '#000',
+                margin: 0
+              }}>
+              {label}
+              {isRequired && <span className="text-danger"> *</span>}
+            </p>
+          )}
 
-      <div
-        {...(!isDisabled ? getRootProps() : {})}
-        className={`position-absolute px-3 ${!isDisabled ? 'bg-secondary text-white' : 'bg-light text-muted'}`}
-        style={{ top: 0, right: 0, bottom: 0 }}>
-        {!isDisabled && <input {...getInputProps()} />}
-        {btnText}
+          <div
+            role="button"
+            aria-disabled={isDisabled}
+            className={`btn btn-secondary d-flex align-items-center justify-content-between ${isDisabled && 'disabled'}`}>
+            <div {...(!isDisabled ? getRootProps() : {})}>
+              {!isDisabled && <input {...getInputProps()} />}
+              {btnText}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * FileList Component
@@ -308,7 +368,9 @@ const MemoImageItem = memo(ImageItem);
 CustomFileUploader.propTypes = {
   control: PropTypes.object.isRequired,
   name: PropTypes.string.isRequired,
+  label: PropTypes.string,
   isDisabled: PropTypes.bool,
+  isRequired: PropTypes.bool,
   isMultiple: PropTypes.bool,
   btnText: PropTypes.string,
   maxFiles: PropTypes.number,
@@ -317,20 +379,4 @@ CustomFileUploader.propTypes = {
 };
 
 export default CustomFileUploader;
-
-// function bytesToMB(bytes) {
-//   // Converts bytes to MB and rounds to 2 decimal places
-//   return (bytes / (1024 * 1024)).toFixed(2) + 'MB';
-// }
-
-// function modifyErrorMessage(message) {
-//   // Extract the byte size from the message using regex
-//   const byteSize = message.match(/\d+/)[0];
-
-//   // Convert the byte size to MB using the bytesToMB function
-//   const sizeInMB = bytesToMB(byteSize);
-
-//   // Replace the byte size and 'bytes' in the message with the MB value
-//   return message.replace(/(\d+ bytes)/, sizeInMB);
-// }
 
