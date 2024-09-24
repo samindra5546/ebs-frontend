@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
@@ -77,6 +78,11 @@ const Supplier = () => {
   const { data: { data: supplierType = [] } = {} } = useQuery([
     `/api/CommonDropdown/DropdownForSupplierTypes`
   ]);
+
+  //get common-supplier-name
+  const { data: { data: commonSupplierNames = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForCommonSuppliers`
+  ]);  
 
   const aggreator = supplierType
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
@@ -190,6 +196,7 @@ const Supplier = () => {
     setValue('feesType', `${data.feesType}`);
     setValue('feesValue', data.feesValue);
     setValue('supplierTypeId', `${data.supplierTypeId}`);
+    setValue('commonSupplierId', `${data.commonSupplierId}`);
     setValue('supplierCode', `${data.supplierCode}`);
     setValue('supplierShortCode', `${data.supplierShortCode}`);
     setValue('supplierColorCode', `${data.supplierColorCode}`);
@@ -217,9 +224,14 @@ const Supplier = () => {
       name: 'supplierTypeId',
       label: 'Supplier Type',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: supplierType
+        options: supplierType?.map((st) => {
+          return {
+            id: st?.id?.toString(),
+            name: st?.name,
+          }
+        })
       }
     },
 
@@ -259,12 +271,11 @@ const Supplier = () => {
       }
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
+      name: 'commonSupplierId',
+      label: 'Common Supplier',
+      controller: ReactSelectInputController,
       inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
+        options: commonSupplierNames
       }
     },
     {
@@ -275,7 +286,16 @@ const Supplier = () => {
       inputProps: {
         rowNumber: 2
       }
-    }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
   ];
 
   const filterFromInputs = formInputs?.filter((item) => !item?.hideField);
@@ -292,6 +312,10 @@ const Supplier = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'commonSupplierName',
+      headerName: 'Common Supplier'
     },
     {
       field: 'name',
