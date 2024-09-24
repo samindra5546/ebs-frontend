@@ -191,7 +191,7 @@ const TableBody = ({
                           name="val-accountNo"
                           autoComplete={'val-accountNo'}
                           disabled
-                          value={map?.chartOfAccount?.accountNo}
+                          value={map?.chartOfParentAccount?.accountNo}
                         />
                       </div>
 
@@ -203,7 +203,7 @@ const TableBody = ({
                           name="val-accName"
                           autoComplete={'val-accName'}
                           disabled
-                          value={map?.chartOfAccount?.accName}
+                          value={map?.chartOfParentAccount?.accName}
                         />
 
                         <Button
@@ -435,7 +435,7 @@ function CreateSupplierParticularWiseGLCreateAndMap() {
     refetch
   } = useGET(
     API.PARTICULAR_WISE_GL +
-      `?particularTypeId=${currentParticularID}&${currentServiceId}&IsDistinctValue=true`
+      `?particularTypeId=${currentParticularID}&${currentServiceId}`
   );
 
   const getItemFromParentGlTable = (data, item) => {
