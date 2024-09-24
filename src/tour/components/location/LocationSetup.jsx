@@ -240,7 +240,7 @@ export const LocationSetup = () => {
         const urlObj = new URL(data.path);
         const fileName = urlObj.pathname.split('/').pop();
         const existingFile = new File([blob], fileName);
-        setValue('locationImage.file', existingFile);
+        setValue('locationImage', existingFile);
       } catch (error) {
         console.error('Image Loading Failed', error);
       }
@@ -512,7 +512,7 @@ export const LocationSetup = () => {
                           <FormLabel required={true} title="Location Image" />
                         </div>
                         <div className="col-lg-8">
-                          <ImageDropzone
+                          {/* <ImageDropzone
                             control={control}
                             aspectRatioInfo={'16/9'}
                             registerName={`locationImage.file`}
@@ -525,6 +525,24 @@ export const LocationSetup = () => {
                             }}
                             filePathName={`locationImage.path`}
                             widthInfo={'300px'}
+                          /> */}
+
+                          <CustomFileUploader
+                            control={control}
+                            name={`locationImage`}
+                            isMultiple={false}
+                            btnText="Browse Image"
+                            maxSizeInMb={2}
+                            acceptedFileTypes={{
+                              'image/jpeg': [],
+                              'image/png': [],
+                              'image/webp': [],
+                              'image/svg': ['.svg']
+                            }}
+                            // TODO: Doesn't work properly
+                            maxFiles={3}
+                            label={'Location Image'}
+                            isRequired
                           />
                         </div>
                       </div>
