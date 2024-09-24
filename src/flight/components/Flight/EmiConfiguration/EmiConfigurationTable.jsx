@@ -46,16 +46,16 @@ export default function EmiConfigurationTable({
       renderCell: ({ value }) => (
         <div className="flex flex-col">
           {value?.map((item) => (
-            <div className="flex flex-col  border p-2" key={item?.id}>
-              <p className="mb-0">
+            <div className="flex flex-col border p-2" key={item?.id}>
+              <p className="m-0">
                 <span>Month:</span>
                 &nbsp; {item?.month}
               </p>
-              <p className="mb-0">
+              <p className="m-0">
                 <span>Bank Charge Rate:</span>
                 &nbsp; {item?.bankChargeRate}
               </p>
-              <p className="mb-0">
+              <p className="m-0">
                 <span>Applicable Charge Rate:</span>
                 &nbsp; {item?.applicableChargeRate}
               </p>
