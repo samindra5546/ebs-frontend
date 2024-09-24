@@ -210,7 +210,7 @@ const CustomFileUploader = ({
               </ul>
             )}
 
-            {error && <p className="text-danger m-0">{error.message}</p>}
+            {error && <p className="text-danger mt-2">{error.message}</p>}
           </Fragment>
         );
       }}
