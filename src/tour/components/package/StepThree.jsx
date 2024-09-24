@@ -77,12 +77,12 @@ const StepThree = ({
 
       if (isUpdateCall) {
         updateStateAndSubmit({ data: updatedData });
-      } else {
-        setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
       }
 
       return updatedData;
     });
+
+    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
 
     if (!isUpdateCall) {
       nextStep();

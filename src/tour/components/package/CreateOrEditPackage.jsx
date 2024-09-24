@@ -117,13 +117,14 @@ const CreateOrEditPackage = () => {
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
     {
-      enabled: !!packageId
+      enabled: !!packageId,
+      onSuccess: (res) => {
+        handleFormDataSet(res);
+      }
     }
   );
 
-  const handleFormDataSet = async () => {
-    const _data = packageDetails;
-
+  const handleFormDataSet = async (_data) => {
     setFormData((prevState) => ({
       ...prevState,
       isEditMode: true,
@@ -272,12 +273,9 @@ const CreateOrEditPackage = () => {
 
   const handleFormSubmission = (data) => {
     data?.data?.data && setPackageId(data?.data?.data);
-    // TODO: redirect user to update package
-    setStep(1);
     if (packageId) {
       refetch();
     }
-    // scrollToForm();
   };
 
   const nextStep = () => {
@@ -353,13 +351,13 @@ const CreateOrEditPackage = () => {
     return stepForms(props)[step - 1];
   };
 
-  useEffect(() => {
-    if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
-    handleFormDataSet();
-    // updatePackageContents(packageDetails?.tourPackageContents)
-    // updateBrochure(packageDetails?.brochurePath)
-    // updateItineraryContent(packageDetails?.tourPackageItinerary)
-  }, [packageDetails?.id]);
+  // useEffect(() => {
+  //   if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
+  //   handleFormDataSet();
+  // updatePackageContents(packageDetails?.tourPackageContents)
+  // updateBrochure(packageDetails?.brochurePath)
+  // updateItineraryContent(packageDetails?.tourPackageItinerary)
+  // }, [packageDetails?.id]);
 
   useEffect(() => {
     if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
