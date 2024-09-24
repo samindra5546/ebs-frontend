@@ -23,7 +23,8 @@ const DEFAULT_FORM_DATA = {
         isActive: true
       }
     ],
-    noOfNights: null
+    noOfNights: null,
+    tourAudienceIds: null
   },
   stepTwo: {},
   stepThree: {
@@ -138,6 +139,7 @@ const CreateOrEditPackage = () => {
         countryName: _data?.country?.name,
         countryId: _data?.country?.id,
         suitableFor: _data?.tourAudience?.id,
+        tourAudienceIds: _data?.tourAudienceIds,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
         noOfNights: _data?.noOfNights,

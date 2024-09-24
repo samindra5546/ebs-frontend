@@ -131,6 +131,7 @@ const handleStepOneData = (data, reqFormData, dateFormat) => {
   const {
     status,
     suitableFor,
+    tourAudienceIds,
     noOfNights,
     noOfDays,
     packageTag,
@@ -152,6 +153,10 @@ const handleStepOneData = (data, reqFormData, dateFormat) => {
 
   reqFormData.append('isActive', status);
   reqFormData.append('tourAudienceId', suitableFor);
+  reqFormData.append(
+    'tourAudienceIds',
+    tourAudienceIds?.map((item) => item?.id)
+  );
   noOfNights && reqFormData.append('noOfNights', Number(noOfNights));
   noOfDays && reqFormData.append('noOfDays', Number(noOfDays));
   reqFormData.append(
@@ -236,4 +241,3 @@ const handleStepTwoData = (data, reqFormData) => {
     reqFormData.append(key, optionalCheckData?.[key] ?? '');
   }
 };
-

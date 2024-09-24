@@ -7,10 +7,11 @@ import {
   CustomDatePicker,
   CustomInput,
   CustomSelect,
-  CustomConfirmationCheck
+  CustomConfirmationCheck,
+  CustomAdvanceSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { defaultConfirmation } from '../../../shared/utils/swal';
+// import { defaultConfirmation } from '../../../shared/utils/swal';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { stepOneSchema } from './packageSchema';
@@ -60,16 +61,16 @@ const StepOne = ({
 
   const { data: dataSuitableForList } = useGetQuery(
     ['suitable_for_list'],
-    `/tourAudiences`
+    `/tourAudiences`,
     // This will make Tour Audience multiple -> Need Backend Implementation first
-    // ,{
-    //   select: (res) =>
-    //     res?.map((item) => ({
-    //       ...item,
-    //       label: item?.name,
-    //       value: item?.id
-    //     }))
-    // }
+    {
+      select: (res) =>
+        res?.map((item) => ({
+          ...item,
+          label: item?.name,
+          value: item?.id
+        }))
+    }
   );
 
   const { data: dataTravelModeList } = useGetQuery(
@@ -105,8 +106,14 @@ const StepOne = ({
   );
 
   const onSubmit = async (data) => {
+    const suitableForList = data?.tourAudienceIds?.map((item) => item.id);
+
     setFormData((prev) => {
-      const updatedData = { ...prev, stepOne: data };
+      const updatedData = {
+        ...prev,
+        stepOne: data,
+        tourAudienceIds: suitableForList
+      };
 
       if (isUpdateCall) {
         updateStateAndSubmit({ data: updatedData });
@@ -332,6 +339,17 @@ const StepOne = ({
                   options={dataSuitableForList}
                   isRequired
                   // isMultiSelect
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomAdvanceSelect
+                  control={control}
+                  defaultValue={stepOneData?.suitableFor}
+                  name="tourAudienceIds"
+                  label="Suitable List"
+                  options={dataSuitableForList}
+                  isRequired
+                  isMultiSelect
                 />
               </div>
               <div className="col-lg-6">
