@@ -130,15 +130,15 @@ const Supplier = () => {
         .trim()
         .required('Supplier Color is required')
         .max(50, 'Supplier Color should be less than 50 characters'),
-      supplierTypeId: yup
+      supplierType: yup
         .mixed()
         .oneOf(supplierTypeData ?? [], 'Choose a supplier type')
         .required(),
 
       feesType: yup
         .mixed()
-        .when('supplierTypeId', (supplierTypeId, schema) =>
-          supplierTypeId[0] === aggreator
+        .when('supplierType', (supplierType, schema) =>
+          supplierType[0] === aggreator
             ? schema
                 .required('Fees Type is required')
                 .oneOf(feesTypeData ?? [], 'Choose a type')
@@ -147,8 +147,8 @@ const Supplier = () => {
       feesValue: yup
         .string()
         .trim()
-        .when('supplierTypeId', (supplierTypeId, schema) =>
-          supplierTypeId[0] === aggreator
+        .when('supplierType', (supplierType, schema) =>
+          supplierType[0] === aggreator
             ? schema
                 .required('Fees Value is required')
                 .matches(
@@ -166,20 +166,20 @@ const Supplier = () => {
     resolver: yupResolver(supplierSchema)
   });
 
-  const isAggreator = watch('supplierTypeId') === aggreator;
+  const isAggreator = watch('supplierType') === aggreator;
 
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
       supplierUpdateMutate(
-        watch('supplierTypeId') === aggreator
+        watch('supplierType') === aggreator
           ? {
               ...data,
-              supplierTypeId: parseInt(data.supplierTypeId)
+              supplierType: parseInt(data.supplierType)
             }
           : {
               ...data,
-              supplierTypeId: parseInt(data.supplierTypeId),
+              supplierType: parseInt(data.supplierType),
               feesType: '',
               feesValue: 0
             }
@@ -195,7 +195,7 @@ const Supplier = () => {
     setValue('isActive', data.isActive);
     setValue('feesType', `${data.feesType}`);
     setValue('feesValue', data.feesValue);
-    setValue('supplierTypeId', `${data.supplierTypeId}`);
+    setValue('supplierType', `${data.supplierType}`);
     setValue('commonSupplierId', `${data.commonSupplierId}`);
     setValue('supplierCode', `${data.supplierCode}`);
     setValue('supplierShortCode', `${data.supplierShortCode}`);
@@ -221,7 +221,7 @@ const Supplier = () => {
     },
 
     {
-      name: 'supplierTypeId',
+      name: 'supplierType',
       label: 'Supplier Type',
       required: true,
       controller: ReactSelectInputController,
@@ -315,7 +315,8 @@ const Supplier = () => {
     },
     {
       field: 'commonSupplierName',
-      headerName: 'Common Supplier'
+      headerName: 'Common Supplier',
+      renderCell: ({value}) => (value || "N/A")
     },
     {
       field: 'name',
