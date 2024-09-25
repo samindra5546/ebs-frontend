@@ -32,7 +32,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       accountNo: editData?.accountNo ?? '',
       chartOfParentAccountId: editData?.chartOfParentAccountId ?? '',
       accStatus: editData?.accStatus ?? true,
-      allowManualTransaction: editData?.allowManualTransaction ?? true,
       allowAutoTransaction: editData?.allowAutoTransaction ?? true,
       accLevel: editData?.accLevel ?? '',
       accParentName: editData?.accParentName ?? '',
@@ -44,8 +43,10 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       description: editData?.description ?? '',
       currencyInformationId: editData?.currencyInformationId ?? '',
       isOpenItem: editData?.isOpenItem ?? true,
-      reconGLFor: editData?.reconGLFor ?? '',
-      isReconGL: editData?.isReconGL ?? false
+      isReconGL: editData?.isReconGL ?? false,
+
+      // reconGLFor: editData?.reconGLFor ?? '',
+      allowManualTransaction: editData?.allowManualTransaction ?? true
     }
   });
 
@@ -54,9 +55,13 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   useEffect(() => {
     if (isReconAccount) {
       setValue('allowManualTransaction', false);
-      setValue('reconGLFor', '');
+      setValue('reconGLFor', editData?.reconGLFor ?? '');
       setShowReconFor(true);
     } else {
+      setValue(
+        'allowManualTransaction',
+        editData?.allowManualTransaction ?? true
+      );
       setValue('reconGLFor', '');
       setShowReconFor(false);
     }
@@ -77,8 +82,12 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const { mutate, isLoading } = usePut(API.UpdateChartOfAccount, onSuccess);
 
   const _handleSubmit = (data) => {
+    const formData = {
+      ...data,
+      statementType: parseInt(data?.statementType) ?? 0
+    };
     // console.log(data);
-    mutate(data);
+    mutate(formData);
   };
 
   const getSelectedValueParentGlName = (obj) => {
@@ -318,8 +327,8 @@ const fields = [
     dataLabel: 'name',
     dataValue: 'id',
     options: [
-      { name: 'Income Statement', id: 0 },
-      { name: 'Balance Sheet', id: 1 }
+      { name: 'Income Statement', id: 1 },
+      { name: 'Balance Sheet', id: 2 }
     ]
   },
   {

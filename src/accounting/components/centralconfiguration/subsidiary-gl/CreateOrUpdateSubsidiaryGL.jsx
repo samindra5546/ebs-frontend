@@ -126,8 +126,12 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 
   const _handleSubmit = (data) => {
     // console.log(data);
-    // editItem?.id ? parentGlUpdatedData(data) : 
-    mutate(data);
+    // editItem?.id ? parentGlUpdatedData(data) :
+    const formData = {
+      ...data,
+      statementType: parseInt(data?.statementType) ?? 0
+    };
+    mutate(formData);
   };
 
   const getSelectedValueAutoCom = (obj) => {
@@ -501,8 +505,8 @@ const fields = [
     dataLabel: 'name',
     dataValue: 'id',
     options: [
-      { name: 'Income Statement', id: 0 },
-      { name: 'Balance Sheet', id: 1 }
+      { name: 'Income Statement', id: 1 },
+      { name: 'Balance Sheet', id: 2 }
     ]
   },
   {
