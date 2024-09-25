@@ -28,7 +28,7 @@ const EmiReport = () => {
   const title = 'EMI Report';
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
   const [payload, setPayload] = useState(null);
-  console.log(payload);
+
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
