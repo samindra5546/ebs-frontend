@@ -139,7 +139,7 @@ const CreateOrEditPackage = () => {
         countryName: _data?.country?.name,
         countryId: _data?.country?.id,
         suitableFor: _data?.tourAudience?.id,
-        tourAudienceIds: _data?.tourAudienceIds,
+        tourAudienceIds: _data?.tourAudiences,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
         noOfNights: _data?.noOfNights,

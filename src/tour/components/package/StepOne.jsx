@@ -106,13 +106,10 @@ const StepOne = ({
   );
 
   const onSubmit = async (data) => {
-    const suitableForList = data?.tourAudienceIds?.map((item) => item.id);
-
     setFormData((prev) => {
       const updatedData = {
         ...prev,
-        stepOne: data,
-        tourAudienceIds: suitableForList
+        stepOne: data
       };
 
       if (isUpdateCall) {
@@ -132,9 +129,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? (dataPackageModeList?.filter(
+        ? dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? [])
+          ) ?? []
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -678,4 +675,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-
