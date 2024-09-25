@@ -73,7 +73,8 @@ const InvoiceRegistryTable = ({
   ticketData = {},
   allInvoicesLoading = false,
   allInvoices = [],
-  refetchAllInvoices
+  refetchAllInvoices,
+  ticketBookingId = null
 }) => {
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
@@ -240,6 +241,7 @@ const InvoiceRegistryTable = ({
           handleClose={() => setInvoiceForDownloadId(null)}
           bookingInvoiceId={invoiceForDownloadId}
           invoiceTypeId={invoiceTypeId}
+          ticketBookingId={ticketBookingId}
         />
       )}
       {/* Email Invoice Confirm Modal */}
@@ -248,6 +250,7 @@ const InvoiceRegistryTable = ({
           open={!!invoiceForEmailId}
           handleClose={() => setInvoiceForEmailId(null)}
           bookingInvoiceId={invoiceForEmailId}
+          ticketBookingId={ticketBookingId}
           invoiceTypeId={invoiceTypeId}
         />
       )}
