@@ -85,9 +85,8 @@ const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 const MealConfiguration = lazy(() => import('./pages/MealConfiguration.jsx'));
-const WheelchairConfiguration = lazy(
-  () => import('./pages/WheelchairConfiguration.jsx')
-);
+const SupplierAddOn = lazy(() => import('./pages/SupplierAddOn.jsx'));
+const EmiReport = lazy(() => import('./pages/EmiReport.jsx'));
 //#endregion
 
 const FlightRoutes = [
@@ -300,8 +299,12 @@ const FlightRoutes = [
     element: <MealConfiguration />
   },
   {
-    path: 'wheelchair-configuration',
-    element: <WheelchairConfiguration />
+    path: 'supplier-add-on',
+    element: <SupplierAddOn />
+  },
+  {
+    path: 'emi-report',
+    element: <EmiReport />
   }
 ];
 
