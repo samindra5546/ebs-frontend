@@ -309,7 +309,7 @@ const CheckBoxGroup = ({
   );
 };
 
-export const CustomBooleanRadio = ({ name, control, ...props }) => {
+export const CustomBooleanRadio = ({ name, control,disabled, ...props }) => {
   return (
     <Controller
       name={name}
@@ -324,6 +324,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={true}
               checked={value === true}
               onChange={() => onChange(true)}
+              disabled={disabled}
               {...rest}
             />
             <Form.Check
@@ -333,6 +334,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={false}
               checked={value === false}
               onChange={() => onChange(false)}
+              disabled={disabled}
               {...rest}
             />
           </div>

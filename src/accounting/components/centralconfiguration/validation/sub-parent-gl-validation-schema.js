@@ -14,12 +14,15 @@ const SubParentGlValidationSchema = yup
       .max(6, 'Enter maximum 6 numbers')
       .min(3, 'Enter minimum 3 numbers'),
     accName: yup.string().trim().required('Subsidiary Ledger is required'),
-    branchConsolidation: yup.string().trim().required('GL type is required'),
+    branchConsolidation: yup
+      .string()
+      .trim()
+      .required('This field is mandatory'),
     // cfsparentId: yup
     //   .number()
     //   .transform((value) => (isNaN(value) ? undefined : value))
     //   .required('Cash flow caption is required'),
-    accStatus: yup.boolean(),
+    accStatus: yup.boolean().required('This field is mandatory'),
     accParent: yup
       .string()
       .required('GL code is required')
@@ -27,10 +30,35 @@ const SubParentGlValidationSchema = yup
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
     accParentId: yup.number(),
-    accTypeId: yup
-      .number()
-      .transform((value) => (isNaN(value) ? undefined : value)),
-    accCurrCode: yup.string()
+    allowManualTransaction: yup.boolean().required('This field is mandatory'),
+    allowAutoTransaction: yup.boolean().required('This field is mandatory'),
+    isReconGL: yup.boolean().required('This field is mandatory'),
+    reconGLFor: yup
+      .string()
+      .trim()
+      .test('is-reconGL-required', 'This field is mandatory', function (value) {
+        // Access the full form values using `this.parent`
+        const isReconGL = this.parent.isReconGL;
+        // If isReconGL is true, reconGLFor is required
+        if (isReconGL) {
+          return !!value; // Ensure reconGLFor is not empty
+        }
+        return true; // If isReconGL is false, reconGLFor is not required
+      }),
+    // yup
+    //   .string()
+    //   .trim()
+    //   .when('isReconGL', {
+    //     is: true, // If isReconGL is true
+    //     then: yup.string().required('This field is mandatory'), // reconGLFor is required
+    //     otherwise: yup.string().nullable() // reconGLFor is not required
+    //   }),
+    // yup.string().trim().required('This field is mandatory'),
+    accTypeId: yup.string().trim().required('This field is mandatory'),
+    // yup
+    //   .number()
+    //   .transform((value) => (isNaN(value) ? undefined : value)),
+    accCurrCode: yup.string().trim().required('Currency is required')
     // accountCategoryId: yup
     //   .number()
     //   .transform((value) => (isNaN(value) ? undefined : value))

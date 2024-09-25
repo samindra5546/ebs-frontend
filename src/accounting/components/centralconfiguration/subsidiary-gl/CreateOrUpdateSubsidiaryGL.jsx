@@ -24,14 +24,15 @@ import { format } from 'date-fns';
 import { useEffect } from 'react';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import useGET from '../../../hooks/use-get.hook';
-import usePut from '../../../hooks/use-put.hook';
+// import usePut from '../../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
-const CreateOrUpdateSubsidiaryGL = ({ closeBtn, editItem, refetch }) => {
+const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   const [showModal, setShowModal] = useState(false);
+  const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
 
   const {
@@ -59,10 +60,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, editItem, refetch }) => {
       accStatus: true,
       allowManualTransaction: true,
       allowAutoTransaction: true,
-      reconAccount: false,
-      openItem: true
-    },
-    values: editItem ?? null
+      isReconGL: false,
+      isOpenItem: true
+    }
   });
 
   const onSuccess = (message) => {
@@ -105,14 +105,28 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, editItem, refetch }) => {
   const { mutate, isLoading } = usePost(API.AddChartofAccount, onSuccess);
 
   // update sub gl
-  const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
-  const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
-    updateParentGlEndPoint,
-    onSuccess
-  );
+  // const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
+  // const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
+  //   updateParentGlEndPoint,
+  //   onSuccess
+  // );
+
+  const isReconAccount = watch('isReconGL');
+
+  useEffect(() => {
+    if (isReconAccount) {
+      setValue('allowManualTransaction', false);
+      setValue('reconGLFor', '');
+      setShowReconFor(true);
+    } else {
+      setValue('reconGLFor', '');
+      setShowReconFor(false);
+    }
+  }, [isReconAccount]);
 
   const _handleSubmit = (data) => {
-    editItem?.id ? parentGlUpdatedData(data) : mutate(data);
+    console.log(data);
+    // editItem?.id ? parentGlUpdatedData(data) : mutate(data);
   };
 
   const getSelectedValueAutoCom = (obj) => {
@@ -226,45 +240,76 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, editItem, refetch }) => {
                 </Col>
               ) : (
                 <Col xs={12} sm={6} key={field?.name}>
-                  <div className="position-relative">
+                  {field?.name === 'reconGLFor' ? (
+                    <CommonInputFields
+                      label={field?.label}
+                      errors={errors}
+                      type={field?.type}
+                      name={field?.name}
+                      placeholder={field?.placeholder}
+                      control={control}
+                      dataLabel={field?.dataLabel}
+                      dataValue={field?.dataValue}
+                      options={field?.options}
+                      {...(showReconFor
+                        ? { required: true, disabled: false }
+                        : { required: false, disabled: true })}
+                    />
+                  ) : field?.name === 'allowManualTransaction' ? (
                     <CommonInputFields
                       label={field?.label}
                       errors={errors}
                       type={field?.type}
                       name={field?.name}
                       control={control}
-                      {...field}
-                      {...(field?.name === 'accountNo'
-                        ? { getSelectedValue: getSelectedValueAutoCom }
-                        : field?.name === 'accCurrCode'
-                          ? { getSelectedValue: getSelectedValueCurrency }
-                          : field?.name === 'accountCategoryId'
-                            ? {
-                                getSelectedValue: getSelectedValueAccountId
-                              }
-                            : field?.name === 'accParent'
-                              ? {
-                                  asyncOptionsUrl:
-                                    API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                    `?isActive=true&glCode=`,
-                                  getSelectedValue: getSelectedValueParentGlName
-                                }
-                              : null)}
+                      required={field?.required}
+                      {...(showReconFor
+                        ? { disabled: true }
+                        : { disabled: false })}
                     />
-                    {field?.name === 'accParent' && (
-                      <Button
-                        className="position-absolute top-0 p-2"
-                        variant="outline-primary"
-                        style={{ right: 0 }}>
-                        <BiSearch
-                          size={25}
-                          onClick={() => {
-                            setShowModal(true);
-                          }}
-                        />
-                      </Button>
-                    )}
-                  </div>
+                  ) : (
+                    <div className="position-relative">
+                      <CommonInputFields
+                        label={field?.label}
+                        errors={errors}
+                        type={field?.type}
+                        name={field?.name}
+                        control={control}
+                        {...field}
+                        {...(field?.name === 'accountNo'
+                          ? { getSelectedValue: getSelectedValueAutoCom }
+                          : field?.name === 'accCurrCode'
+                            ? { getSelectedValue: getSelectedValueCurrency }
+                            : field?.name === 'accountCategoryId'
+                              ? {
+                                  getSelectedValue: getSelectedValueAccountId
+                                }
+                              : field?.name === 'accParent'
+                                ? {
+                                    asyncOptionsUrl:
+                                      API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                                      `?isActive=true&glCode=`,
+                                    getSelectedValue:
+                                      getSelectedValueParentGlName
+                                  }
+                                : null)}
+                      />
+
+                      {field?.name === 'accParent' && (
+                        <Button
+                          className="position-absolute top-0 p-2"
+                          variant="outline-primary"
+                          style={{ right: 0 }}>
+                          <BiSearch
+                            size={25}
+                            onClick={() => {
+                              setShowModal(true);
+                            }}
+                          />
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </Col>
               )
             )}
@@ -272,27 +317,29 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, editItem, refetch }) => {
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? UPDATE : SUBMIT}
+              {/* {editItem?.id ? UPDATE : SUBMIT} */}
+              {SUBMIT}
             </Button>
             <button
               type="button"
-              disabled={editItem?.id}
+              // disabled={editItem?.id}
               className="btn btn-danger mt-2"
               onClick={() =>
-                reset({
-                  accountNo: '',
-                  accLevel: '',
-                  accName: '',
-                  accStatus: true,
-                  accNo: '',
-                  branchConsolidation: '',
-                  accParent: '',
-                  accParentId: '',
-                  accTypeId: '',
-                  accCurrCode: ''
-                  // cfsparentId: '',
-                  // accountCategoryId: ''
-                })
+                // reset({
+                //   accountNo: '',
+                //   accLevel: '',
+                //   accName: '',
+                //   accStatus: true,
+                //   accNo: '',
+                //   branchConsolidation: '',
+                //   accParent: '',
+                //   accParentId: '',
+                //   accTypeId: '',
+                //   accCurrCode: ''
+                //   // cfsparentId: '',
+                //   // accountCategoryId: ''
+                // })
+                reset()
               }>
               {CLEAR}
             </button>
@@ -357,7 +404,7 @@ const fields = [
   },
   {
     label: 'GL Name',
-    name: 'glName',
+    name: 'accName',
     type: 'text',
     placeholder: 'Enter GL Name',
     // disabled: true,
@@ -384,7 +431,7 @@ const fields = [
   },
   {
     label: 'Recon Account',
-    name: 'reconAccount',
+    name: 'isReconGL',
     type: 'booleanRadio',
     required: true
   },
@@ -396,10 +443,10 @@ const fields = [
   },
   {
     label: 'Recon For',
-    name: 'reconFor',
+    name: 'reconGLFor',
     type: 'dropdown',
     placeholder: 'Account Type',
-    required: true,
+    // required: true,
     // asyncOptionsUrl: API.DropdownForAccount,
     dataLabel: 'name',
     dataValue: 'value',
@@ -425,7 +472,7 @@ const fields = [
   },
   {
     label: 'Open Item',
-    name: 'openItem',
+    name: 'isOpenItem',
     // required: true,
     type: 'booleanRadio'
   },
@@ -478,34 +525,6 @@ const fields = [
     placeholder: 'Enter Description'
     // required: false
   }
-  // {
-  //   label: 'Account Category',
-  //   name: 'accountCategoryId',
-  //   type: 'dropdown',
-  //   placeholder: 'Account Category',
-  //   required: false,
-  //   asyncOptionsUrl: API.DropdownForAccount,
-  //   dataLabel: 'name',
-  //   dataValue: 'id'
-  // },
-  // {
-  //   label: 'Subsidiary Ledger',
-  //   name: 'accName',
-  //   type: 'text',
-  //   placeholder: 'Enter Subsidiary Ledger',
-  //   required: true
-  // },
-
-  // {
-  //   label: 'Cash Flow Caption',
-  //   name: 'cfsparentId',
-  //   type: 'dropdown',
-  //   placeholder: 'Select Cash Flow',
-  //   required: true,
-  //   asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
-  //   dataLabel: 'name',
-  //   dataValue: 'id'
-  // },
 ];
 
 export default CreateOrUpdateSubsidiaryGL;
