@@ -53,7 +53,7 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
           <div className="previous-invoice-registry-table-container">
             <InvoiceRegistryTable
               allInvoices={ticket?.eTicketHistoryInvoiceRegistries}
-              bookingId={ticket?.bookingId}
+              ticketBookingId={ticket?.bookingId}
             />
           </div>
         </Fragment>
