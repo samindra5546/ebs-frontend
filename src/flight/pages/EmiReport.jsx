@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
@@ -23,11 +23,12 @@ import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
 const EmiReport = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, setPage } = useUrlPagination();
 
   const title = 'EMI Report';
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
-
+  const [payload, setPayload] = useState(null);
+  console.log(payload);
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
@@ -36,13 +37,17 @@ const EmiReport = () => {
     '/api/CommonDropdown/DropdownForBankInfo'
   ]);
 
-  const {
-    mutate: allAirlinesReportsDataMutate,
-    isLoading: allDataLoading,
-    data: { data: allData = {} } = {},
-    reset: queryReset
-  } = useMutation((payload) =>
-    flightAPI.post('/api/Report/GetBankEMIReport', payload)
+  const { data: { data: allData } = {}, isFetching: allDataLoading } = useQuery(
+    ['bankEMIReport', payload, page, size],
+    () =>
+      flightAPI.post('/api/Report/GetBankEMIReport', {
+        pageNumber: page,
+        pageSize: size,
+        ...payload
+      }),
+    {
+      enabled: !!payload
+    }
   );
 
   //download exel/CSV file handler
@@ -88,8 +93,6 @@ const EmiReport = () => {
     const { fromDate = '', toDate = '', bankInfoId = '' } = data;
 
     const payload = {
-      pageNumber: 1,
-      pageSize: 10,
       fromDate,
       toDate,
       bankInfoId
@@ -107,8 +110,7 @@ const EmiReport = () => {
         reportDonwloadhandler('csv', payload);
         return;
       }
-
-      allAirlinesReportsDataMutate(payload);
+      setPayload(payload);
     }
   };
 
@@ -241,7 +243,8 @@ const EmiReport = () => {
                             type="button"
                             className="btn btn-danger px-3"
                             onClick={() => {
-                              queryReset();
+                              setPayload('');
+                              setPage(1);
                               reset({ ...defaultValues });
                             }}>
                             Reset
