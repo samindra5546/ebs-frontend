@@ -125,8 +125,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   }, [isReconAccount]);
 
   const _handleSubmit = (data) => {
-    console.log(data);
-    // editItem?.id ? parentGlUpdatedData(data) : mutate(data);
+    // console.log(data);
+    // editItem?.id ? parentGlUpdatedData(data) : 
+    mutate(data);
   };
 
   const getSelectedValueAutoCom = (obj) => {

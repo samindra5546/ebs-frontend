@@ -13,7 +13,7 @@ const SubParentGlValidationSchema = yup
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(6, 'Enter maximum 6 numbers')
       .min(3, 'Enter minimum 3 numbers'),
-    accName: yup.string().trim().required('Subsidiary Ledger is required'),
+    accName: yup.string().trim().required('General Ledger is required'),
     branchConsolidation: yup
       .string()
       .trim()
@@ -69,11 +69,27 @@ export default SubParentGlValidationSchema;
 
 export const SubParentGlValidationSchemaForUpdate = yup
   .object({
-    accStatus: yup.boolean(),
-    accParent: yup.string().required('Parent GL code is required'),
-    accParentId: yup.string(),
-    // cfsparentId: yup.string().required('Cash Flow Caption is required'),
-    accName: yup.string().trim().required('Subsidiary Ledger is required')
+    accName: yup.string().trim().required('General Ledger is required'),
+    accTypeId: yup.string().trim().required('This field is mandatory'),
+    accountNo: yup.string().trim().required('This field is mandatory'),
+    accCurrCode: yup.string().trim().required('Currency is required'),
+    allowManualTransaction: yup.boolean().required('This field is mandatory'),
+    allowAutoTransaction: yup.boolean().required('This field is mandatory'),
+    isReconGL: yup.boolean().required('This field is mandatory'),
+    reconGLFor: yup
+      .string()
+      .trim()
+      .test('is-reconGL-required', 'This field is mandatory', function (value) {
+        // Access the full form values using `this.parent`
+        const isReconGL = this.parent.isReconGL;
+        // If isReconGL is true, reconGLFor is required
+        if (isReconGL) {
+          return !!value; // Ensure reconGLFor is not empty
+        }
+        return true; // If isReconGL is false, reconGLFor is not required
+      }),
+    accStatus: yup.boolean().required('This field is mandatory')
   })
+
   .required();
 

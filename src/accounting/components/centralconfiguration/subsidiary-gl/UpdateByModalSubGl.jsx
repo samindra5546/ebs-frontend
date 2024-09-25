@@ -77,8 +77,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const { mutate, isLoading } = usePut(API.UpdateChartOfAccount, onSuccess);
 
   const _handleSubmit = (data) => {
-    console.log(data);
-    // mutate(data);
+    // console.log(data);
+    mutate(data);
   };
 
   const getSelectedValueParentGlName = (obj) => {
@@ -199,109 +199,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 }
 
 export default UpdateByModalSubGl;
-
-// const fields = [
-//   {
-//     label: 'Parent GL Code',
-//     name: 'accParent',
-//     type: 'autocomplete',
-//     inputDisable: true,
-//     dataLabel: 'accountNo',
-//     dataValue: 'accountNo',
-//     placeholder: 'Enter Parent GL code',
-//     required: true
-//   },
-//   {
-//     label: 'GL Code',
-//     type: 'text',
-//     name: 'accountNo',
-//     placeholder: 'GL code',
-//     disabled: true
-//   },
-//   {
-//     label: 'Parent GL Name',
-//     name: 'accParentName',
-//     type: 'text',
-//     placeholder: 'Parent GL Name',
-//     required: false,
-//     disabled: true
-//   },
-//   {
-//     label: 'Subsidiary Ledger',
-//     name: 'accName',
-//     type: 'text',
-//     placeholder: 'Subsidiary Ledger',
-//     disabled: false,
-//     required: true
-//   },
-//   // {
-//   //   label: 'Account Category',
-//   //   name: 'accountCategoryId',
-//   //   type: 'dropdown',
-//   //   placeholder: 'Account Category',
-//   //   required: false,
-//   //   asyncOptionsUrl: API.DropdownForAccount,
-//   //   dataLabel: 'name',
-//   //   dataValue: 'id'
-//   // },
-//   // {
-//   //   label: 'Cash Flow Caption',
-//   //   name: 'cfsparentId',
-//   //   type: 'dropdown',
-//   //   placeholder: 'Select Cash Flow',
-//   //   required: true,
-//   //   asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
-//   //   dataLabel: 'name',
-//   //   dataValue: 'id'
-//   // },
-//   {
-//     label: 'Currency',
-//     name: 'accCurrCode',
-//     type: 'text',
-//     asyncOptionsUrl: API.currencydropdownyear,
-//     dataLabel: 'code',
-//     dataValue: 'code',
-//     placeholder: 'Currency',
-//     disabled: true
-//   },
-//   {
-//     label: 'Account Type',
-//     name: 'accTypeId',
-//     type: 'dropdown',
-//     placeholder: 'Select Account Type',
-//     required: true,
-//     asyncOptionsUrl: API.GetDropdownForAccTypes,
-//     dataLabel: 'name',
-//     dataValue: 'id',
-//     disabled: true
-//   },
-//   {
-//     label: 'GL Level',
-//     name: 'accLevel',
-//     type: 'text',
-//     disabled: true,
-//     placeholder: 'GL level',
-//     required: false
-//   },
-//   {
-//     label: 'Manual Transaction',
-//     name: 'allowManualTransaction',
-//     placeholder: 'Check Status',
-//     type: 'booleanRadio'
-//   },
-//   {
-//     label: 'Status',
-//     name: 'accStatus',
-//     placeholder: 'Check Status',
-//     type: 'status'
-//   },
-//   {
-//     label: 'Auto Transaction',
-//     name: 'allowAutoTransaction',
-//     placeholder: 'Check Status',
-//     type: 'booleanRadio'
-//   }
-// ];
 
 const fields = [
   {
