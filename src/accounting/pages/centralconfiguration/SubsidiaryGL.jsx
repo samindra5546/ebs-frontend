@@ -275,7 +275,7 @@ function SubsidiaryGL() {
 
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateSubsidiaryGL
-                closebtn={handleCloseBtn}
+                closeBtn={handleCloseBtn}
                 refetch={refetch}
               />
             )}

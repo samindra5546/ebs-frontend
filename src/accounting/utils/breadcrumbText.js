@@ -38,9 +38,9 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'Subsidiary Ledger',
-    SUBGL_LIST_TXT: 'Subsidiary Ledger List',
-    SUBGL_CREATE_TXT: 'Subsidiary Ledger / Create',
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',

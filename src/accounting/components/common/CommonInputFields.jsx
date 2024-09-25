@@ -13,6 +13,7 @@ import formatDate from '../../utils/formatDate';
 
 import styles from './CommonInputFields.module.css';
 import './__datepicker__adjust.css';
+import AccDatePickerController from './AccDatePickerController';
 
 function CommonInputFields({
   label,
@@ -90,6 +91,7 @@ function CommonInputFields({
         {...rest}
       />
     ),
+    datePicker: <CustomDatePicker name={name} control={control} {...rest} />,
     dropdown: (
       <CustomDropdown
         name={name}
@@ -368,6 +370,17 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
   );
 };
 
+export const CustomDatePicker = ({ name, control, ...props }) => {
+  return (
+    <AccDatePickerController
+      control={control}
+      name={name}
+      dateOnly
+      {...props}
+    />
+  );
+};
+
 export const CustomDropdown = ({
   name,
   control,
@@ -429,7 +442,9 @@ export const CustomDropdown = ({
               opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
               color: props.disabled ? (value ? '#000' : '#333') : '#000',
               transition: 'all .3s ease-in-out',
-              marginBottom:  props.customBottomMargin ? props.customBottomMargin : ''
+              marginBottom: props.customBottomMargin
+                ? props.customBottomMargin
+                : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&

@@ -30,7 +30,7 @@ import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
-const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
+const CreateOrUpdateSubsidiaryGL = ({ closeBtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
 
@@ -58,7 +58,9 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     defaultValues: {
       accStatus: true,
       allowManualTransaction: true,
-      allowAutoTransaction: true
+      allowAutoTransaction: true,
+      reconAccount: false,
+      openItem: true
     },
     values: editItem ?? null
   });
@@ -67,7 +69,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     notifySuccess(message);
     reset();
     refetch();
-    closebtn();
+    closeBtn();
   };
 
   // Close Modal ...
@@ -342,34 +344,119 @@ const fields = [
     disabled: true,
     required: true
   },
-  // {
-  //   label: 'Account Category',
-  //   name: 'accountCategoryId',
-  //   type: 'dropdown',
-  //   placeholder: 'Account Category',
-  //   required: false,
-  //   asyncOptionsUrl: API.DropdownForAccount,
-  //   dataLabel: 'name',
-  //   dataValue: 'id'
-  // },
   {
-    label: 'Subsidiary Ledger',
-    name: 'accName',
+    label: 'Account Type',
+    name: 'accTypeId',
+    type: 'dropdown',
+    placeholder: 'Account Type',
+    required: true,
+    asyncOptionsUrl: API.GetDropdownForAccTypes,
+    dataLabel: 'name',
+    dataValue: 'id',
+    disabled: true
+  },
+  {
+    label: 'GL Name',
+    name: 'glName',
     type: 'text',
-    placeholder: 'Enter Subsidiary Ledger',
+    placeholder: 'Enter GL Name',
+    // disabled: true,
     required: true
   },
-
-  // {
-  //   label: 'Cash Flow Caption',
-  //   name: 'cfsparentId',
-  //   type: 'dropdown',
-  //   placeholder: 'Select Cash Flow',
-  //   required: true,
-  //   asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
-  //   dataLabel: 'name',
-  //   dataValue: 'id'
-  // },
+  {
+    label: 'Currency',
+    name: 'accCurrCode',
+    type: 'dropdown',
+    asyncOptionsUrl: API.currencydropdownyear,
+    dataLabel: 'code',
+    dataValue: 'code',
+    placeholder: 'Currency',
+    required: true,
+    disabled: true
+  },
+  {
+    label: 'GL Level',
+    name: 'accLevel',
+    type: 'text',
+    disabled: true,
+    placeholder: 'GL level',
+    required: false
+  },
+  {
+    label: 'Recon Account',
+    name: 'reconAccount',
+    type: 'booleanRadio',
+    required: true
+  },
+  {
+    label: 'Manual Transaction',
+    name: 'allowManualTransaction',
+    type: 'booleanRadio',
+    required: true
+  },
+  {
+    label: 'Recon For',
+    name: 'reconFor',
+    type: 'dropdown',
+    placeholder: 'Account Type',
+    required: true,
+    // asyncOptionsUrl: API.DropdownForAccount,
+    dataLabel: 'name',
+    dataValue: 'value',
+    options: [
+      { name: 'Vendor', value: 'Vendor' },
+      { name: 'Customer', value: 'Customer' },
+      { name: 'Bank', value: 'Bank' }
+    ]
+  },
+  {
+    label: 'Auto Transaction',
+    name: 'allowAutoTransaction',
+    required: true,
+    type: 'booleanRadio'
+  },
+  {
+    label: 'Opening Balance',
+    name: 'openingBalance',
+    type: 'number',
+    placeholder: 'Enter Opening Balance Amount'
+    // disabled: true,
+    // required: true
+  },
+  {
+    label: 'Open Item',
+    name: 'openItem',
+    // required: true,
+    type: 'booleanRadio'
+  },
+  {
+    label: 'Opening Balance Date',
+    name: 'openingBalanceDate',
+    type: 'datePicker',
+    // placeholder: 'Enter TXN Date',
+    // disabled: true,
+    required: true
+  },
+  {
+    label: 'Status',
+    name: 'accStatus',
+    type: 'status',
+    required: true
+  },
+  {
+    label: 'Statement Type',
+    name: 'statementType',
+    type: 'dropdown',
+    placeholder: 'Select One',
+    // required: true,
+    // asyncOptionsUrl: API.DropdownForAccount,
+    dataLabel: 'name',
+    dataValue: 'id',
+    options: [
+      { name: 'Income Statement', id: 0 },
+      { name: 'Balance Sheet', id: 1 }
+    ]
+  },
   {
     label: 'Branch Consolidation',
     name: 'branchConsolidation',
@@ -383,60 +470,42 @@ const fields = [
     dataLabel: 'label',
     dataValue: 'value'
   },
-
   {
-    label: 'Account Type',
-    name: 'accTypeId',
-    type: 'dropdown',
-    placeholder: 'Account Type',
-    required: true,
-    asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
-    disabled: true
-  },
-  {
-    label: 'Currency',
-    name: 'accCurrCode',
-    type: 'dropdown',
-    asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: 'code',
-    dataValue: 'code',
-    placeholder: 'Currency',
-    required: true,
-    disabled: true
-  },
-
-  {
-    label: 'Manual Transaction',
-    name: 'allowManualTransaction',
-    placeholder: 'Check Status',
-    type: 'booleanRadio'
-  },
-
-  {
-    label: 'GL Level',
-    name: 'accLevel',
-    type: 'text',
-    disabled: true,
-    placeholder: 'GL level',
-    required: false
-  },
-
-  {
-    label: 'Auto Transaction',
-    name: 'allowAutoTransaction',
-    placeholder: 'Check Status',
-    type: 'booleanRadio'
-  },
-  {
-    label: 'Status',
-    name: 'accStatus',
-    placeholder: 'Check Status',
-    type: 'status'
+    label: 'Description',
+    name: 'description',
+    type: 'textarea',
+    // disabled: true,
+    placeholder: 'Enter Description'
+    // required: false
   }
+  // {
+  //   label: 'Account Category',
+  //   name: 'accountCategoryId',
+  //   type: 'dropdown',
+  //   placeholder: 'Account Category',
+  //   required: false,
+  //   asyncOptionsUrl: API.DropdownForAccount,
+  //   dataLabel: 'name',
+  //   dataValue: 'id'
+  // },
+  // {
+  //   label: 'Subsidiary Ledger',
+  //   name: 'accName',
+  //   type: 'text',
+  //   placeholder: 'Enter Subsidiary Ledger',
+  //   required: true
+  // },
 
-  // Add more field objects for other types (daterange, select, radio, checkbox) here
+  // {
+  //   label: 'Cash Flow Caption',
+  //   name: 'cfsparentId',
+  //   type: 'dropdown',
+  //   placeholder: 'Select Cash Flow',
+  //   required: true,
+  //   asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
+  //   dataLabel: 'name',
+  //   dataValue: 'id'
+  // },
 ];
 
 export default CreateOrUpdateSubsidiaryGL;
