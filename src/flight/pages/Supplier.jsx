@@ -275,7 +275,12 @@ const Supplier = () => {
       label: 'Common Supplier',
       controller: ReactSelectInputController,
       inputProps: {
-        options: commonSupplierNames
+        options: commonSupplierNames?.map(cs => {
+          return {
+            id: cs?.id?.toString(),
+            name: cs?.name
+          }
+        })
       }
     },
     {
