@@ -217,6 +217,7 @@ export const API = {
   //Bank Account
   ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
   BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
+  BANK_ACCOUNT_ID: `${ApiPrefix}/BankAccount/Get`,
   UPDATE_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Update`,
   DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
   DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
@@ -226,6 +227,7 @@ export const API = {
   //Bank Branch
   ADD_BANK_BRANCH: `${ApiPrefix}/BankBranch/Add`,
   BANK_BRANCH_LIST: `${ApiPrefix}/BankBranch/GetAll`,
+  BANK_BRANCH_ID: `${ApiPrefix}/BankBranch/Get`,
   UPDATE_BANK_BRANCH: `${ApiPrefix}/BankBranch/Update`,
   DEL_BANK_BRANCH: `${ApiPrefix}/BankBranch/Delete`,
   DROPDOWN_BANK_BRANCH: `${ApiPrefix}/BankBranch/DropdownForBankBranch`,

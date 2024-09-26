@@ -72,7 +72,7 @@ export const BREADCRUMB_TEXT = {
 
     ALL_IN_ONE: 'All In One Map Directory',
     ALL_IN_ONE_LIST: 'All Map List',
-    
+
     CFS_COA_MAP: 'CFS-COA Map'
   },
 
@@ -101,6 +101,13 @@ export const BREADCRUMB_TEXT = {
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
     TRAILBALANCE_TXT: 'Trial Balance Report',
     TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
+  },
+
+  // account payable
+  accPayable: {
+    TITLE_TEXT: 'Account Payable',
+    SUPPLIER_TITLE_TEXT: 'Supplier',
+    SUPPLIER_LIST: 'Supplier List'
   },
 
   // periodical process

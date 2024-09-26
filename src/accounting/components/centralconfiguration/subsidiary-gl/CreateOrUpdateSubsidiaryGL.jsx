@@ -482,12 +482,12 @@ const fields = [
     type: 'booleanRadio'
   },
   {
-    label: 'Opening Balance Date',
-    name: 'openingBalanceDate',
+    label: 'Opening Date',
+    name: 'openingDate',
     type: 'datePicker',
     // placeholder: 'Enter TXN Date',
     // disabled: true,
-    required: true
+    // required: true
   },
   {
     label: 'Status',
