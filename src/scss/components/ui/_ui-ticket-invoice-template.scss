@@ -6,6 +6,7 @@
 
   @page {
     size: A4;
+    margin: 0.3in 0.2in;
   }
 
   body {
@@ -16,7 +17,7 @@
 }
 
 .ticket-invoice-template-container {
-  padding: 1rem 1.5rem;
+  padding: 1rem 2rem;
   min-width: 800px;
   font-size: 12px;
 
