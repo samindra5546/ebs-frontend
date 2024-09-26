@@ -12,7 +12,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
-import { formatNum, scrollToForm } from '../../utilities/helperUtils';
+import { scrollToForm } from '../../utilities/helperUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -22,6 +22,7 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 
 const SupplierAddOn = () => {
   const [supplierAddOnId, setSupplierAddOnId] = useState('');
@@ -248,8 +249,7 @@ const SupplierAddOn = () => {
       field: 'code'
     },
     {
-      field: 'amount',
-      renderCell: ({ value }) => formatNum(value)
+      field: 'amount'
     },
     {
       field: 'shortDescription'
@@ -260,11 +260,7 @@ const SupplierAddOn = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (
-        <span className={`${value ? 'text-success' : 'text-danger'}`}>
-          {value ? 'Active' : 'Inactive'}
-        </span>
-      )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
