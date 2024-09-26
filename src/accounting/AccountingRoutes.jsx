@@ -17,7 +17,9 @@ import {
   VOUCHER_TYPE_PARTICULAR,
   PARTICULAR_W_GL_MAP,
   INTEGRATED_DATA_LIST,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP
+  PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  SUPPLIER_MASTER,
+  AGENT_MASTER
 } from '../accounting/utilities/pathName';
 
 /**
@@ -152,6 +154,18 @@ const CashFlowReportPreview = lazy(
 const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
+//#endregion
+
+//--------------------  account payable --------------------
+
+//#region
+const Supplier = lazy(() => import('./pages/accountPayable/Supplier'));
+//#endregion
+
+//--------------------  account receivable --------------------
+
+//#region
+const Agent = lazy(() => import('./pages/accountReceivable/Agent'));
 //#endregion
 
 //--------------------  cheque management --------------------
@@ -369,6 +383,29 @@ const AccountingRoutes = [
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
+  },
+  //#endregion
+
+  /**
+   * -------------------- account payable --------------------
+   * **/
+
+  //#region
+  {
+    path: SUPPLIER_MASTER,
+    element: <Supplier />
+  },
+
+  //#endregion
+
+  /**
+   * -------------------- account receivable --------------------
+   * **/
+
+  //#region
+  {
+    path: AGENT_MASTER,
+    element: <Agent />
   },
   //#endregion
 
