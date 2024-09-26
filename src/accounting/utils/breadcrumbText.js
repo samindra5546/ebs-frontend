@@ -110,6 +110,13 @@ export const BREADCRUMB_TEXT = {
     SUPPLIER_LIST: 'Supplier List'
   },
 
+  // account receivable
+  accReceivable: {
+    TITLE_TEXT: 'Account Receivable',
+    AGENT_TITLE_TEXT: 'Agent',
+    AGENT_LIST: 'Agent List'
+  },
+
   // periodical process
   process: {
     PROCESS_TITLE_TXT: 'Periodical Process',

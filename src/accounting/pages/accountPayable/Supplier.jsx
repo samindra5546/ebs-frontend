@@ -17,6 +17,8 @@ import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../components/common/SearchModal';
 import { FORM_TEXTS } from '../../utils/formText';
 import useGET from '../../hooks/use-get.hook';
+import { yupResolver } from '@hookform/resolvers/yup';
+import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
 
 const Supplier = () => {
   const {
@@ -73,10 +75,10 @@ const Supplier = () => {
     watch,
     control,
     setValue,
-    // clearErrors,
+    clearErrors,
     formState: { errors }
   } = useForm({
-    // resolver: yupResolver(operationAddSchema),
+    resolver: yupResolver(SupplierValidationSchema)
     // values: {
     //   operationName: editableItem?.operationName,
     //   serviceId: editableItem?.serviceId
@@ -554,6 +556,7 @@ const Supplier = () => {
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
                     setValue('accountNo', data?.accountNo);
+                    clearErrors('accountNo')
                   }}
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
