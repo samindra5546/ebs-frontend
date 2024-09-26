@@ -22,6 +22,7 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 
 const TravelInsurance = () => {
   const inputFormRef = useRef(null);
@@ -292,7 +293,7 @@ const TravelInsurance = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (value ? 'Active' : 'Inactive')
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
