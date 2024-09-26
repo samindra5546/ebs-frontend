@@ -45,13 +45,8 @@ export const exportPdfAndSaveAsync = async (
     await html2pdf()
       .set({
         ...PDF_OPTIONS,
-        filename: fileName,
-        margin: [5, -3, 0, 0],
-        jsPDF: {
-          unit: 'pt',
-          format: [600, 920],
-          orientation: 'portrait'
-        },
+        filename: fileName
+        // margin: [21, 14]
       })
       .from(element)
       .toPdf()
