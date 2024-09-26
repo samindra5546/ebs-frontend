@@ -56,7 +56,7 @@ const Supplier = () => {
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
-    setEditableItem({});
+    // setEditableItem({});
   };
 
   function handleCloseModal() {
@@ -84,7 +84,23 @@ const Supplier = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
+    const formData = {
+      name: data?.name ?? '',
+      chequeName: data?.chequeName ?? '',
+      groupId: parseInt(data?.groupId),
+      chartOfParentAccountId: parseInt(data?.chartOfParentAccountId),
+      bankAccountId: parseInt(data?.bankAccountId),
+      address: data?.address ?? '',
+      mobileNumber: data?.mobileNumber ?? '',
+      emailAddress: data?.emailAddress ?? '',
+      contactPerson: data?.contactPerson ?? '',
+      tinNumber: data?.tinNumber ?? '',
+      withHoldingTaxType: data?.withHoldingTaxType ?? '',
+      withHoldingTaxCode: data?.withHoldingTaxCode ?? '',
+      currencyInformationId: parseInt(data?.currencyInformationId),
+      binNumber: data?.binNumber ?? ''
+    };
+    console.log(formData);
   };
 
   const getSelectedValue = (data) => {
