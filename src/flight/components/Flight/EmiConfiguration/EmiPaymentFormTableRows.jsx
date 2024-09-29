@@ -5,21 +5,32 @@ export default function EmiPaymentFormTableRows({
   index,
   disableDelete = true,
   control,
-  remove,
+  remove
 }) {
-
   return (
     <tr>
       <td className="align-top">
-      <TextInputController control={control} name={`emiConfigurationDetails.${index}.month`} type='number'/>
-      </td>
-     
-      <td className="align-top">
-        <TextInputController control={control} name={`emiConfigurationDetails.${index}.bankChargeRate`} type='number'/>
+        <TextInputController
+          control={control}
+          name={`emiConfigurationDetails.${index}.month`}
+          type="number"
+        />
       </td>
 
       <td className="align-top">
-        <TextInputController control={control} name={`emiConfigurationDetails.${index}.applicableChargeRate`} type='number'/>
+        <TextInputController
+          control={control}
+          name={`emiConfigurationDetails.${index}.bankChargeRate`}
+          type="number"
+        />
+      </td>
+
+      <td className="align-top">
+        <TextInputController
+          control={control}
+          name={`emiConfigurationDetails.${index}.customerChargeRate`}
+          type="number"
+        />
       </td>
 
       <td className="text-center">
@@ -34,3 +45,4 @@ export default function EmiPaymentFormTableRows({
     </tr>
   );
 }
+

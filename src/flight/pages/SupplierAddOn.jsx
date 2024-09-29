@@ -8,6 +8,8 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
@@ -20,20 +22,24 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 
-const WheelChairConfiguration = () => {
-  const [wheelchairConfigId, setWheelchairConfigId] = useState('');
+const SupplierAddOn = () => {
+  const [supplierAddOnId, setSupplierAddOnId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
-  //wheelchair create schema
-  const wheelchair_schema = yup
+  //Supplier Add On create schema
+  const supplierAddOnSchema = yup
     .object()
     .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Name is required')
-        .max(200, 'Name should not be more than 200 characters'),
+      supplierId: yup
+        .number()
+        .typeError('Please select a Supplier')
+        .required('Please select a Supplier'),
+      addOnType: yup
+        .number()
+        .typeError('Please select a Add On Type')
+        .required('Please select a Add On Type'),
       code: yup
         .string()
         .trim()
@@ -43,27 +49,37 @@ const WheelChairConfiguration = () => {
           /^[a-zA-Z0-9]+$/,
           'Code should not contain special characters'
         ),
-      commonSupplierId: yup
+      shortDescription: yup
+        .string()
+        .trim()
+        .required('Shrot Description is required')
+        .max(500, 'Shrot Description should not be more than 500 characters'),
+      fullDescription: yup
+        .string()
+        .trim()
+        .required('Full Description is required')
+        .max(1000, 'Full Description should not be more than 1000 characters'),
+      amount: yup
         .number()
-        .typeError('Please select a Common Supplier')
-        .required('Please select a Common Supplier')
+        .typeError('Please enter a valid amount')
+        .required('Amount is required')
     })
     .required();
 
-  // wheelchair submit form
+  // supplier ad on submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(wheelchair_schema)
+    resolver: yupResolver(supplierAddOnSchema)
   });
 
-  // wheelchair List Query
+  // supplier ad on List Query
   const {
-    data: { data: allWheelchairConfigs = {} } = {},
-    isLoading: allWheelchairConfigsLoading,
+    data: { data: allSupplierAddOn = {} } = {},
+    isLoading: allSupplierAddOnLoading,
     refetch
   } = useQuery(
     [
-      `/api/WheelChairConfiguration/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/SupplierAddOn/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -72,68 +88,66 @@ const WheelChairConfiguration = () => {
     }
   );
 
-  // get single wheelchair config
+  // get single supplier ad on config
   const { refetch: singleRefetch } = useQuery(
-    [
-      `/api/WheelChairConfiguration/Get/${wheelchairConfigId}`,
-      wheelchairConfigId
-    ],
+    [`/api/SupplierAddOn/Get/${supplierAddOnId}`, supplierAddOnId],
     {
-      enabled: !!wheelchairConfigId,
+      enabled: !!supplierAddOnId,
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
       onError: (response) => {
-        setWheelchairConfigId('');
+        setSupplierAddOnId('');
         handleOnErrorValidationMessage(response);
       }
     }
   );
 
   // get all common supplier
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCommonSuppliers'
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForSuppliers'
+  ]);
+
+  const { data: { data: addOns = [] } = {} } = useQuery([
+    '/api/SupplierAddOn/DropdownForAddOnTypes'
   ]);
 
   // Post Mutation
-  const {
-    mutate: wheelchairConfigCreateMutation,
-    isLoading: wheelchairConfigCreateLoading
-  } = useFlightCreate({
-    endpoint: '/api/WheelChairConfiguration/Add',
-    onSuccess: () => {
-      refetch();
-      reset();
-    }
-  });
+  const { mutate: createMutation, isLoading: createMutationLoading } =
+    useFlightCreate({
+      endpoint: '/api/SupplierAddOn/Add',
+      onSuccess: () => {
+        refetch();
+        reset();
+      }
+    });
 
   // Update Mutation
-  const {
-    mutate: wheelchairConfigUpdateMutation,
-    isLoading: wheelchairConfigUpdateLoading
-  } = useFlightUpdate({
-    endpoint: '/api/WheelChairConfiguration/Update',
-    onSuccess: () => {
-      setWheelchairConfigId();
-      refetch();
-      reset();
-    }
-  });
+  const { mutate: updateMutation, isLoading: updateMuatationLoading } =
+    useFlightUpdate({
+      endpoint: '/api/SupplierAddOn/Update',
+      onSuccess: () => {
+        setSupplierAddOnId();
+        refetch();
+        reset();
+      }
+    });
 
-  const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/WheelChairConfiguration/Delete',
-    onSuccess: () => {
-      refetch();
-    }
-  });
+  const { mutate: deleteMutation, isLoading: deleteMutationLoading } =
+    useFlightDelete({
+      endpoint: '/api/SupplierAddOn/Delete',
+      onSuccess: () => {
+        refetch();
+      }
+    });
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!wheelchairConfigId) {
-      wheelchairConfigCreateMutation(data);
+    if (!supplierAddOnId) {
+      createMutation(data);
     } else {
-      data.id = wheelchairConfigId;
-      wheelchairConfigUpdateMutation(data);
+      data.id = supplierAddOnId;
+      updateMutation(data);
     }
   };
 
@@ -148,9 +162,10 @@ const WheelChairConfiguration = () => {
   };
 
   const handleFormReset = () => {
-    setWheelchairConfigId(null);
+    setSupplierAddOnId(null);
     reset();
   };
+
   const handleDelete = async (id) => {
     if (!id) return;
 
@@ -162,21 +177,57 @@ const WheelChairConfiguration = () => {
   };
   const inputFields = [
     {
-      name: 'name',
-      required: true
-    },
-    {
-      name: 'commonSupplierId',
-      label: 'Common Supplier',
+      name: 'supplierId',
+      label: 'Supplier',
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: commonSuppliers
+        options: suppliers
+      }
+    },
+    {
+      name: 'addOnType',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: addOns
       }
     },
     {
       name: 'code',
       required: true
+    },
+    {
+      name: 'amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'shortDescription',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'fullDescription',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
@@ -189,16 +240,27 @@ const WheelChairConfiguration = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'name',
-      headerName: 'Wheelchair Configuration Name'
+      field: 'supplierName'
     },
     {
-      field: 'code',
-      headerName: 'Wheelchair Configuration Code'
+      field: 'addOnTypeName'
     },
     {
-      field: 'commonSupplierName',
-      headerName: 'Common Supplier'
+      field: 'code'
+    },
+    {
+      field: 'amount'
+    },
+    {
+      field: 'shortDescription'
+    },
+    {
+      field: 'fullDescription'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -211,8 +273,8 @@ const WheelChairConfiguration = () => {
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
-                disabled={wheelchairConfigId === row?.id}
-                onClick={() => setWheelchairConfigId(row?.id)}>
+                disabled={supplierAddOnId === row?.id}
+                onClick={() => setSupplierAddOnId(row?.id)}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
@@ -220,7 +282,8 @@ const WheelChairConfiguration = () => {
               <button
                 onClick={() => handleDelete(row?.id)}
                 className="btn btn-danger shadow btn-xs sharp"
-                title="Delete">
+                title="Delete"
+                disabled={deleteMutationLoading}>
                 <i className="fas fa-trash"></i>
               </button>
             </PermissionWrapper>
@@ -232,22 +295,17 @@ const WheelChairConfiguration = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu="Wheelchair Configuration"
-        motherMenu="Add Ons"
-        pageContent="Wheelchair Configuration"
-      />
+      <PageTitle activeMenu="Supplier Add On" motherMenu="Add Ons" />
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper
             addComponentCode={AdminComponentCode.Add}
             updateComponentCode={AdminComponentCode.Update}
-            isUpdating={wheelchairConfigId}>
+            isUpdating={supplierAddOnId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {wheelchairConfigId ? 'Update' : 'Create'} Wheelchair
-                  Configuration
+                  {supplierAddOnId ? 'Update' : 'Create'} Supplier Add On
                 </h4>
               </div>
               <div className="card-body">
@@ -263,15 +321,14 @@ const WheelChairConfiguration = () => {
                     <SimpleFormActions
                       saveText={'Save'}
                       isLoading={
-                        wheelchairConfigCreateLoading ||
-                        wheelchairConfigUpdateLoading
+                        createMutationLoading || updateMuatationLoading
                       }
                       onFormReset={() => {
                         reset();
-                        setWheelchairConfigId(null);
+                        setSupplierAddOnId(null);
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!wheelchairConfigId}
+                      isUpdating={!!supplierAddOnId}
                     />
                   </form>
                 </div>
@@ -282,7 +339,7 @@ const WheelChairConfiguration = () => {
             <div className="card">
               <div className="card-header d-block">
                 <div className="d-flex justify-content-between gap-2">
-                  <h4 className="card-title">Wheelchair Configuration List</h4>
+                  <h4 className="card-title">Supplier Add On List</h4>
                   <div className="d-flex gap-2 align-items-center">
                     <TableSearchBar placeholderText="Enter Code" />
                   </div>
@@ -292,13 +349,13 @@ const WheelChairConfiguration = () => {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={tableColumns}
-                  data={allWheelchairConfigs?.data}
-                  tableLoading={allWheelchairConfigsLoading}
+                  data={allSupplierAddOn?.data}
+                  tableLoading={allSupplierAddOnLoading}
                 />
 
                 <TablePagination
-                  totalPages={allWheelchairConfigs?.totalPages}
-                  totalRecords={allWheelchairConfigs?.totalRecords}
+                  totalPages={allSupplierAddOn?.totalPages}
+                  totalRecords={allSupplierAddOn?.totalRecords}
                 />
               </div>
             </div>
@@ -309,4 +366,4 @@ const WheelChairConfiguration = () => {
   );
 };
 
-export default WheelChairConfiguration;
+export default SupplierAddOn;

@@ -5,14 +5,12 @@ import EmiPaymentFormTableRows from './EmiPaymentFormTableRows';
 
 export default function EmiPaymentFormTable ({
   control,
-  watch,
-  paymentMethodTypeData = [],
-  paymentMethodBankBinInfo = []
+  watch
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'emiConfigurationDetails',
-    keyName: 'fieldId'
+    keyName: 'id'
   });
 
   const formFields = watch('emiConfigurationDetails', fields);
@@ -29,7 +27,12 @@ export default function EmiPaymentFormTable ({
               <button
                 type="button"
                 className="btn btn-success"
-                onClick={() => append({})}>
+                onClick={() => append({
+                  id: new Date().toISOString(),
+                  month: "",
+                  bankChargeRate: 0,
+                  customerChargeRate: 0
+                })}>
                 + Add
               </button>
             </div>
@@ -39,13 +42,11 @@ export default function EmiPaymentFormTable ({
       <tbody>
         {formFields?.map((item, index, arr) => (
           <EmiPaymentFormTableRows
-            key={item.emiConfigurationId + index}
+            key={item?.id}
             index={index}
             control={control}
             remove={remove}
             disableDelete={arr?.length <= 1}
-            paymentMethodTypeData={paymentMethodTypeData}
-            paymentMethodBankBinInfo={paymentMethodBankBinInfo}
           />
         ))}
       </tbody>
