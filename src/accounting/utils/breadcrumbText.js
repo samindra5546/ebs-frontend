@@ -38,9 +38,9 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'Subsidiary Ledger',
-    SUBGL_LIST_TXT: 'Subsidiary Ledger List',
-    SUBGL_CREATE_TXT: 'Subsidiary Ledger / Create',
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
@@ -72,7 +72,7 @@ export const BREADCRUMB_TEXT = {
 
     ALL_IN_ONE: 'All In One Map Directory',
     ALL_IN_ONE_LIST: 'All Map List',
-    
+
     CFS_COA_MAP: 'CFS-COA Map'
   },
 
@@ -101,6 +101,20 @@ export const BREADCRUMB_TEXT = {
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
     TRAILBALANCE_TXT: 'Trial Balance Report',
     TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
+  },
+
+  // account payable
+  accPayable: {
+    TITLE_TEXT: 'Account Payable',
+    SUPPLIER_TITLE_TEXT: 'Supplier',
+    SUPPLIER_LIST: 'Supplier List'
+  },
+
+  // account receivable
+  accReceivable: {
+    TITLE_TEXT: 'Account Receivable',
+    AGENT_TITLE_TEXT: 'Agent',
+    AGENT_LIST: 'Agent List'
   },
 
   // periodical process

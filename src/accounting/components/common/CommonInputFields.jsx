@@ -13,6 +13,7 @@ import formatDate from '../../utils/formatDate';
 
 import styles from './CommonInputFields.module.css';
 import './__datepicker__adjust.css';
+import AccDatePickerController from './AccDatePickerController';
 
 function CommonInputFields({
   label,
@@ -90,6 +91,7 @@ function CommonInputFields({
         {...rest}
       />
     ),
+    datePicker: <CustomDatePicker name={name} control={control} {...rest} />,
     dropdown: (
       <CustomDropdown
         name={name}
@@ -307,7 +309,7 @@ const CheckBoxGroup = ({
   );
 };
 
-export const CustomBooleanRadio = ({ name, control, ...props }) => {
+export const CustomBooleanRadio = ({ name, control,disabled, ...props }) => {
   return (
     <Controller
       name={name}
@@ -322,6 +324,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={true}
               checked={value === true}
               onChange={() => onChange(true)}
+              disabled={disabled}
               {...rest}
             />
             <Form.Check
@@ -331,6 +334,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={false}
               checked={value === false}
               onChange={() => onChange(false)}
+              disabled={disabled}
               {...rest}
             />
           </div>
@@ -364,6 +368,17 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
           />
         </div>
       )}
+    />
+  );
+};
+
+export const CustomDatePicker = ({ name, control, ...props }) => {
+  return (
+    <AccDatePickerController
+      control={control}
+      name={name}
+      dateOnly
+      {...props}
     />
   );
 };
@@ -428,7 +443,10 @@ export const CustomDropdown = ({
             style={{
               opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
               color: props.disabled ? (value ? '#000' : '#333') : '#000',
-              transition: 'all .3s ease-in-out'
+              transition: 'all .3s ease-in-out',
+              marginBottom: props.customBottomMargin
+                ? props.customBottomMargin
+                : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
