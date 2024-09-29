@@ -18,6 +18,12 @@ export const PARTICULAR_WISE_GL_CREATE_AND_MAP = 'particular-wise-gl-create-map'
 export const CASH_FLOW_REPORT_PATH = 'cash-flow-report';
 export const CASH_FLOW_REPORT_PREVIEW_PATH = 'cash-flow-report/preview';
 
+//account payable
+export const SUPPLIER_MASTER = 'supplier-master';
+
+//account receivable
+export const AGENT_MASTER = 'agent-master';
+
 //cheque management
 export const CHEQUE_MODIFY_CREATE = 'create';
 export const CHEQUE_MODIFY_UPDATE = 'update';

@@ -11,6 +11,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { useNavigate } from 'react-router-dom';
 
 // other content
 const tableHeadings = [
@@ -27,6 +28,7 @@ const { PARTICULAR_WISE_GL_CREATE_AND_MAP, INTEGRATION_TITLE_TXT } =
 
 function ParticularWiseGLCreateAndMap() {
   const [supplierId, setSupplierId] = useState(null);
+  const navigate = useNavigate();
 
   // data
   const {
@@ -55,6 +57,10 @@ function ParticularWiseGLCreateAndMap() {
     API?.ADD_PARTICULAR_GL_CREATE_AND_MAP_API,
     onSuccess
   );
+
+  const handleAddBtn = () => {
+    navigate(`create`);
+  };
 
   function onSubmit(data) {
     const formData = { ...data };
@@ -98,7 +104,7 @@ function ParticularWiseGLCreateAndMap() {
             <CommonCardHeader
               title={'Particular Wise GL Create & Map'}
               disabledFilter
-              disabledAdd
+              handleAdd={handleAddBtn}
               enableExport={false}
             />
             <div className="row">
@@ -176,3 +182,4 @@ function ParticularWiseGLCreateAndMap() {
 }
 
 export default ParticularWiseGLCreateAndMap;
+
