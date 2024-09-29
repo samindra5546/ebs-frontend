@@ -76,19 +76,22 @@ export default function EmiConfigurationPage() {
       .required('The field cannot be left blank.'),
     emiConfigurationDetails: yup.array().of(
       yup.object().shape({
-        month: validateNumber()
-          .positive('Must be greater than 0')
-          .nonNullable()
-          .required('Month is required.'),
+        month: validateNumber(),
         bankChargeRate: validateNumber().test({
           name: 'is-decimal',
           message: 'Should have at most two decimal places',
-          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+          test: (val) => {
+            if (val === null || val == '') return true;
+            return /^\d+(\.\d{1,2})?$/.test(val);
+          }
         }),
         applicableChargeRate: validateNumber().test({
           name: 'is-decimal',
           message: 'Should have at most two decimal places',
-          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+          test: (val) => {
+            if (val === null || val == '') return true;
+            return /^\d+(\.\d{1,2})?$/.test(val);
+          }
         })
       })
     )
@@ -103,7 +106,7 @@ export default function EmiConfigurationPage() {
     validFrom: null,
     validTo: null,
     emiConfigurationDetails: [
-      { month: '', bankChargeRate: '', applicableChargeRate: '' }
+      { id: 0, month: '', bankChargeRate: '', applicableChargeRate: '' }
     ],
     bankInfoId: null,
     isActive: true
@@ -204,11 +207,6 @@ export default function EmiConfigurationPage() {
     }
   ];
 
-  //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForBankBinInfo'
-  ]);
-
   const setFormValues = (data) => {
     reset(defaultValues);
 
@@ -267,8 +265,6 @@ export default function EmiConfigurationPage() {
                         <EmiPaymentFormTable
                           control={control}
                           watch={watch}
-                          paymentMethodTypeData={paymentMethodOptions}
-                          paymentMethodBankBinInfo={paymentMethodBankInfo}
                         />
                         {!!errors?.emiConfigurationDetails?.root && (
                           <p className="text-danger mb-4 mx-2">
