@@ -31,7 +31,7 @@ export default function EmiPaymentFormTable ({
                   id: new Date().toISOString(),
                   month: 0,
                   bankChargeRate: 0,
-                  applicableChargeRate: 0
+                  customerChargeRate: 0
                 })}>
                 + Add
               </button>

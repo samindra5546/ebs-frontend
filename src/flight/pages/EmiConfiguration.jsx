@@ -76,20 +76,20 @@ export default function EmiConfigurationPage() {
       .required('The field cannot be left blank.'),
     emiConfigurationDetails: yup.array().of(
       yup.object().shape({
-        month: validateNumber(),
+        month: validateNumber().nonNullable().required("Month can't be empty"),
         bankChargeRate: validateNumber().test({
           name: 'is-decimal',
-          message: 'Should have at most two decimal places',
+          message: 'Should have a value or at most two decimal places',
           test: (val) => {
-            if (val === null || val == '') return true;
+            if (val === 0) return true;
             return /^\d+(\.\d{1,2})?$/.test(val);
           }
         }),
-        applicableChargeRate: validateNumber().test({
+        customerChargeRate: validateNumber().test({
           name: 'is-decimal',
-          message: 'Should have at most two decimal places',
+          message: 'Should have a value or at most two decimal places',
           test: (val) => {
-            if (val === null || val == '') return true;
+            if (val === 0) return true;
             return /^\d+(\.\d{1,2})?$/.test(val);
           }
         })
@@ -110,7 +110,7 @@ export default function EmiConfigurationPage() {
         id: new Date().toISOString(),
         month: 0,
         bankChargeRate: 0,
-        applicableChargeRate: 0
+        customerChargeRate: 0
       }
     ],
     bankInfoId: null,
@@ -137,7 +137,7 @@ export default function EmiConfigurationPage() {
       (item) =>
         item.month !== null ||
         item.bankChargeRate !== null ||
-        item.applicableChargeRate !== null
+        item.customerChargeRate !== null
     );
     const payload = { ...data, emiConfigurationDetails: filteredEmiDetails };
 

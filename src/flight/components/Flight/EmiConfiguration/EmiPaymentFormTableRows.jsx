@@ -28,7 +28,7 @@ export default function EmiPaymentFormTableRows({
       <td className="align-top">
         <TextInputController
           control={control}
-          name={`emiConfigurationDetails.${index}.applicableChargeRate`}
+          name={`emiConfigurationDetails.${index}.customerChargeRate`}
           type="number"
         />
       </td>
