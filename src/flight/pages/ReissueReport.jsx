@@ -165,7 +165,7 @@ const ReissueReport = () => {
                         <th>Dynamic Discount</th>
                         <th>Coupon Discount</th>
                         <th>Special Coupon Discount</th>
-                        <th>EMI Applicable Charge Amount</th>
+                        <th>EMI Customer Charge Amount</th>
                         <th>Public Net Fare</th>
                         <th>Reissue Ticket Number</th>
                         <th>Date</th>
@@ -189,7 +189,7 @@ const ReissueReport = () => {
                         <th>Reissued Dynamic Discount</th>
                         <th>Reissued Coupon Discount</th>
                         <th>Reissued Special Coupon Discount</th>
-                        <th>Reissued EMI Applicable Charge Amount</th>
+                        <th>Reissued EMI Customer Charge Amount</th>
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
@@ -262,7 +262,7 @@ const ReissueReport = () => {
                                   {formatNum(data?.specialCouponDiscount)}
                                 </td>
                                 <td className="text-end">
-                                  {formatNum(data?.emiApplicableChargeAmount)}
+                                  {formatNum(data?.emiCustomerChargeAmount)}
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.publicNetFare)}
@@ -317,7 +317,7 @@ const ReissueReport = () => {
                                 </td>
                                 <td className="text-end">
                                   {formatNum(
-                                    data?.reissuedEMIApplicableChargeAmount
+                                    data?.reissuedEMICustomerChargeAmount
                                   )}
                                 </td>
                                 <td className="text-end">

@@ -164,7 +164,7 @@ const FlownTicketReport = () => {
                         <th>Dynamic Discount</th>
                         <th>Coupon Discount</th>
                         <th>Special Coupon Discount</th>
-                        <th>EMI Applicable Charge Amount</th>
+                        <th>EMI Customer Charge Amount</th>
                         <th>Public Net Fare</th>
                         <th>Ticket Status</th>
                       </tr>
@@ -244,7 +244,7 @@ const FlownTicketReport = () => {
                                   {formatNum(data?.specialCouponDiscount)}
                                 </td>
                                 <td className="text-end">
-                                  {formatNum(data?.emiApplicableChargeAmount)}
+                                  {formatNum(data?.emiCustomerChargeAmount)}
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.netFare)}
