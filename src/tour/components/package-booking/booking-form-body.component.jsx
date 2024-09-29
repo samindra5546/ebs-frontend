@@ -931,7 +931,7 @@ export const BookingFormBody = ({
 
                 <div className="mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel title="Suitable List" required={true} />
+                    <FormLabel xl title="Suitable List" required={true} />
                   </div>
                   <div className="col-lg-6">
                     <CustomAdvanceSelect
