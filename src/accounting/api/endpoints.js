@@ -299,6 +299,6 @@ export const API = {
   ADD_SUPPLIER: `${ApiPrefix}/Supplier/Add`,
   UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
   DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
-  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetAgentsExportExcel`,
+  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSuppliersExportExcel`,
 };
 

@@ -25,6 +25,7 @@ import usePut from '../../hooks/use-put.hook';
 import useDelete from '../../hooks/use-delete';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 const Agent = () => {
   const {
@@ -64,7 +65,7 @@ const Agent = () => {
     downloadExcel(agentExport, searchValues, fileName);
   };
 
-  // Get all operation list
+  // Get all agent list
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GET_LIST_AGENT +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -76,6 +77,7 @@ const Agent = () => {
     setIsAdd(true);
     setIsUpdating(true);
     setEditableItem(data);
+    setSearchLayout(false);
   };
 
   const handleDelete = (item) => {
@@ -247,15 +249,15 @@ const Agent = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
-      // componentCode: AccountingComponentCode.Update
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
-      // componentCode: AccountingComponentCode.Delete
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -504,18 +506,14 @@ const Agent = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={
-                            isLoading || addInProgress || isAgentUpdating
-                          }>
+                          disabled={addInProgress || isAgentUpdating}>
                           {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={
-                            isLoading || addInProgress || isAgentUpdating
-                          }>
+                          disabled={addInProgress || isAgentUpdating}>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>

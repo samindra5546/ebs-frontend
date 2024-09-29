@@ -8,7 +8,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import styles from '../chequeManagement/common.module.css';
-import { MdClose } from 'react-icons/md';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import { Button, Col, Row } from 'react-bootstrap';
@@ -19,12 +19,19 @@ import { FORM_TEXTS } from '../../utils/formText';
 import useGET from '../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
+import useExcelDownload from '../../hooks/use-download-excel';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useIsSearching from '../../hooks/useIsSearching';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import useDelete from '../../hooks/use-delete';
 
 const Supplier = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    // hasDownloadPermission,
+    hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
@@ -32,24 +39,25 @@ const Supplier = () => {
     BREADCRUMB_TEXT.accPayable;
 
   const [isAdd, setIsAdd] = useState(false);
-  //   const [editableItem, setEditableItem] = useState({});
+  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  //   const [searchValues, setSearchValues] = useState({});
+  const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [showModal, setShowModal] = useState(false);
 
-  const headings = [
-    { label: 'Supplier Name', className: '', key: 'supplierName' },
-    { label: 'code', className: '', key: 'code' }
-  ];
+  const isSearching = useIsSearching(searchValues);
 
-  //   const handleEdit = (data) => {
-  //     setIsAdd(true);
-  //     setIsUpdating(true);
-  //     setEditableItem(data);
-  //   };
+  const headings = [
+    { label: 'Supplier Code', className: '', key: 'code' },
+    { label: 'Supplier Name', className: '', key: 'name' },
+    { label: 'Mobile', className: '', key: 'mobileNumber' },
+    { label: 'Cheque Name', className: '', key: 'chequeName' },
+    { label: 'Bank', className: '', key: 'bankName' },
+    { label: 'Account Name', className: '', key: 'bankAccountName' },
+    { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
+  ];
 
   const handleAddBtn = () => {
     setIsAdd(true);
@@ -58,7 +66,7 @@ const Supplier = () => {
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
-    // setEditableItem({});
+    setEditableItem({});
   };
 
   function handleCloseModal() {
@@ -78,12 +86,47 @@ const Supplier = () => {
     clearErrors,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(SupplierValidationSchema)
-    // values: {
-    //   operationName: editableItem?.operationName,
-    //   serviceId: editableItem?.serviceId
-    // }
+    resolver: yupResolver(SupplierValidationSchema),
+    values: {
+      name: editableItem?.name ?? '',
+      code: editableItem?.code ?? '',
+      chequeName: editableItem?.chequeName ?? '',
+      groupId: editableItem?.groupId,
+      chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
+      bankAccountId: editableItem?.bankAccountId,
+      address: editableItem?.address ?? '',
+      mobileNumber: editableItem?.mobileNumber ?? '',
+      emailAddress: editableItem?.emailAddress ?? '',
+      contactPerson: editableItem?.contactPerson ?? '',
+      tinNumber: editableItem?.tinNumber ?? '',
+      withHoldingTaxType: editableItem?.withHoldingTaxType ?? '',
+      withHoldingTaxCode: editableItem?.withHoldingTaxCode ?? '',
+      currencyInformationId: editableItem?.currencyInformationId,
+      binNumber: editableItem?.binNumber ?? ''
+    }
   });
+
+  const onSuccess = (message) => {
+    modalClose();
+    resetFormHandler();
+    notifySuccess(message);
+    refetch();
+  };
+
+  //add supplier
+  const supplierAdd = API.ADD_SUPPLIER;
+  const { mutate, isLoading: addInProgress } = usePost(supplierAdd, onSuccess);
+
+  //update supplier
+  const supplierUpdate = API.UPDATE_SUPPLIER;
+  const { mutate: SupplierUpdate, isLoading: isSupplierUpdating } = usePut(
+    supplierUpdate,
+    onSuccess
+  );
+
+  //delete supplier
+  const deleteSupplier = API.DELETE_SUPPLIER;
+  const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
     const formData = {
@@ -102,13 +145,33 @@ const Supplier = () => {
       currencyInformationId: parseInt(data?.currencyInformationId),
       binNumber: data?.binNumber ?? ''
     };
-    console.log(formData);
+    // console.log(formData);
+
+    if (isUpdating) {
+      SupplierUpdate({ id: editableItem?.id, ...formData });
+    } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
     setValue('accName', data?.accName);
     setValue('chartOfParentAccountId', data?.id);
   };
+
+  //export supplier list
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const supplierDownload = API.DOWNLOAD_SUPPLIER;
+  const handleExport = () => {
+    const fileName = 'Suppliers';
+    downloadExcel(supplierDownload, searchValues, fileName);
+  };
+
+  // Get all supplier list
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.GET_LIST_SUPPLIER +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
 
   //all drop downs
   const { data: BankDropDown } = useGET(
@@ -169,6 +232,26 @@ const Supplier = () => {
       setValue('bankAccountName', data?.bankAccountName);
   };
 
+  const handleEdit = (data) => {
+    console.log(data);
+    setIsAdd(true);
+    setIsUpdating(true);
+    setEditableItem(data);
+    setSearchLayout(false);
+  };
+
+  const handleDelete = (item) => {
+    console.log(item);
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          SupplierDelete(id);
+        }
+      });
+    }
+  };
+
   useEffect(() => {
     setValue('routingNumber', BranchDetails?.data?.routingNumber);
   }, [BranchDetails]);
@@ -177,11 +260,22 @@ const Supplier = () => {
     setValue('bankAccountName', '');
   }, [watch('branchId')]);
 
-  //   useEffect(() => {
-  //     console.log('acc changed');
-  //     setValue('bankAccountName', AccountDetails?.data?.bankAccountName);
-  //     console.log(AccountDetails);
-  //   }, [AccountDetails]);
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    }
+  ];
 
   const sections = [
     {
@@ -421,10 +515,11 @@ const Supplier = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              //   refetch={refetch}
+              refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              // enableExport={hasDownloadPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
@@ -529,17 +624,14 @@ const Supplier = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          // disabled={isLoading}
-                        >
+                          disabled={addInProgress || isSupplierUpdating}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-
-                          // disabled={isLoading}
-                        >
+                          disabled={addInProgress || isSupplierUpdating}>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>
@@ -556,7 +648,7 @@ const Supplier = () => {
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
                     setValue('accountNo', data?.accountNo);
-                    clearErrors('accountNo')
+                    clearErrors('accountNo');
                   }}
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
@@ -567,27 +659,27 @@ const Supplier = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {/* {searchLayout && hasViewPermission && (
-            <CommonFilterFields
-              fields={searchFields}
-              getSearchFieldsValue={setSearchValues}
-              searchValues={searchValues}
-              refetch={refetch}
-            />
-          )} */}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
 
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={[]}
-                  //   isLoading={isLoading}
-                  //   actionIcons={actionIcons}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  //   refetch={refetch}
+                  refetch={refetch}
                 />
               ) : (
                 <UnauthorizedError />
@@ -601,6 +693,27 @@ const Supplier = () => {
 };
 
 export default Supplier;
+
+const searchFields = [
+  {
+    label: 'Supplier Name',
+    name: 'name',
+    type: 'text',
+    placeholder: 'Enter Name'
+  },
+  {
+    label: 'Email Address',
+    name: 'emailAddress',
+    type: 'text',
+    placeholder: 'Enter Email'
+  },
+  {
+    label: 'Supplier Mobile',
+    name: 'mobileNumber',
+    type: 'text',
+    placeholder: 'Enter Mobile Number'
+  }
+];
 
 const groups = [
   { label: 'B2B', value: 1 },
