@@ -34,8 +34,12 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
         />
       )}
 
-      <TicketDetailsHeader text="Addon Details" />
-      <AddonDetails addonsData={ticket?.eTicketHistoryBookingAddons} />
+      {ticket?.eTicketHistoryBookingAddons?.length > 0 && (
+        <>
+          <TicketDetailsHeader text="Addon Details" />
+          <AddonDetails addonsData={ticket?.eTicketHistoryBookingAddons} />
+        </>
+      )}
 
       <TicketDetailsHeader text="Fare Details" />
       <FareDetails ticket={ticket} />
