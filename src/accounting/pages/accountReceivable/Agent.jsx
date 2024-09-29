@@ -8,7 +8,7 @@ import SearchModal from '../../components/common/SearchModal';
 import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { MdClose } from 'react-icons/md';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonModal from '../../components/common/CommonModal';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -17,12 +17,20 @@ import styles from '../chequeManagement/common.module.css';
 import { FORM_TEXTS } from '../../utils/formText';
 import AgentValidationSchema from '../../components/centralconfiguration/validation/AgentValidationSchema';
 import { yupResolver } from '@hookform/resolvers/yup';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useIsSearching from '../../hooks/useIsSearching';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import useDelete from '../../hooks/use-delete';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 
 const Agent = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    // hasDownloadPermission,
+    hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
@@ -30,24 +38,56 @@ const Agent = () => {
     BREADCRUMB_TEXT.accReceivable;
 
   const [isAdd, setIsAdd] = useState(false);
-  //   const [editableItem, setEditableItem] = useState({});
+  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  //   const [searchValues, setSearchValues] = useState({});
+  const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [showModal, setShowModal] = useState(false);
 
+  const isSearching = useIsSearching(searchValues);
+
   const headings = [
+    { label: 'Agent Number', className: '', key: 'agentNumber' },
     { label: 'Agent Name', className: '', key: 'agentName' },
-    { label: 'code', className: '', key: 'code' }
+    { label: 'Mobile', className: '', key: 'mobileNumber' },
+    { label: 'Zone', className: '', key: 'zoneName' },
+    { label: 'Chart of Account', className: '', key: 'chartOfAccount' }
   ];
 
-  //   const handleEdit = (data) => {
-  //     setIsAdd(true);
-  //     setIsUpdating(true);
-  //     setEditableItem(data);
-  //   };
+  //export agent list
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const agentExport = API.DOWNLOAD_AGENT;
+  const handleExport = () => {
+    const fileName = 'Agents';
+    downloadExcel(agentExport, searchValues, fileName);
+  };
+
+  // Get all operation list
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.GET_LIST_AGENT +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  const handleEdit = (data) => {
+    setIsAdd(true);
+    setIsUpdating(true);
+    setEditableItem(data);
+  };
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          AgentDelete(id);
+        }
+      });
+    }
+  };
 
   const handleAddBtn = () => {
     setIsAdd(true);
@@ -56,7 +96,7 @@ const Agent = () => {
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
-    // setEditableItem({});
+    setEditableItem({});
   };
 
   function handleCloseModal() {
@@ -76,12 +116,42 @@ const Agent = () => {
     clearErrors,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(AgentValidationSchema)
-    // values: {
-    //   operationName: editableItem?.operationName,
-    //   serviceId: editableItem?.serviceId
-    // }
+    resolver: yupResolver(AgentValidationSchema),
+    values: {
+      address: editableItem?.address ?? '',
+      agentNumber: editableItem?.agentNumber ?? '',
+      zoneCode: editableItem?.zoneCode ?? '',
+      zoneName: editableItem?.zoneName ?? '',
+      emailAddress: editableItem?.emailAddress ?? '',
+      mobileNumber: editableItem?.mobileNumber ?? '',
+      agentName: editableItem?.agentName ?? '',
+      agentGroupId: editableItem?.agentGroupId
+      // chartOfParentAccountId: parseInt(editableItem?.chartOfParentAccountId),
+      // currencyInformationId: parseInt(editableItem?.currencyInformationId)
+    }
   });
+
+  const onSuccess = (message) => {
+    modalClose();
+    resetFormHandler();
+    notifySuccess(message);
+    refetch();
+  };
+
+  //add agent
+  const agentAdd = API.ADD_AGENT;
+  const { mutate, isLoading: addInProgress } = usePost(agentAdd, onSuccess);
+
+  //update agent
+  const updateAgent = API.UPDATE_AGENT;
+  const { mutate: AgentUpdate, isLoading: isAgentUpdating } = usePut(
+    updateAgent,
+    onSuccess
+  );
+
+  //delete agent
+  const deleteAgent = API.DELETE_AGENT;
+  const { mutate: AgentDelete } = useDelete(deleteAgent, onSuccess);
 
   const onSubmit = (data) => {
     const formData = {
@@ -95,7 +165,11 @@ const Agent = () => {
       chartOfParentAccountId: parseInt(data?.chartOfParentAccountId),
       currencyInformationId: parseInt(data?.currencyInformationId)
     };
-    console.log(formData);
+    // console.log(formData);
+
+    if (isUpdating) {
+      AgentUpdate({ id: editableItem?.id, ...formData });
+    } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -156,8 +230,6 @@ const Agent = () => {
       : [];
 
   const getSelectedValueFromDropDown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
@@ -170,11 +242,22 @@ const Agent = () => {
     setValue('bankAccountName', '');
   }, [watch('branchId')]);
 
-  //   useEffect(() => {
-  //     console.log('acc changed');
-  //     setValue('bankAccountName', AccountDetails?.data?.bankAccountName);
-  //     console.log(AccountDetails);
-  //   }, [AccountDetails]);
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
+      // componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+      // componentCode: AccountingComponentCode.Delete
+    }
+  ];
 
   const sections = [
     {
@@ -194,7 +277,7 @@ const Agent = () => {
         },
         {
           label: 'Code',
-          name: 'code',
+          name: 'agentNumber',
           type: 'text',
           placeholder: 'Auto generated',
           required: false,
@@ -312,10 +395,11 @@ const Agent = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              //   refetch={refetch}
+              refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              // enableExport={hasDownloadPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
@@ -420,17 +504,18 @@ const Agent = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          // disabled={isLoading}
-                        >
-                          {FORM_TEXTS.SUBMIT}
+                          disabled={
+                            isLoading || addInProgress || isAgentUpdating
+                          }>
+                          {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-
-                          // disabled={isLoading}
-                        >
+                          disabled={
+                            isLoading || addInProgress || isAgentUpdating
+                          }>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>
@@ -447,38 +532,35 @@ const Agent = () => {
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
                     setValue('accountNo', data?.accountNo);
-                    clearErrors('accountNo')
+                    clearErrors('accountNo');
                   }}
                   status={true}
-                  //   {...(currentTab !== SUPPLIER_TAB_NAME && {
-                  //     allowedTransaction: 'A'
-                  //   })}
                 />
               </>
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {/* {searchLayout && hasViewPermission && (
-                <CommonFilterFields
-                  fields={searchFields}
-                  getSearchFieldsValue={setSearchValues}
-                  searchValues={searchValues}
-                  refetch={refetch}
-                />
-              )} */}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
 
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={[]}
-                  //   isLoading={isLoading}
-                  //   actionIcons={actionIcons}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  //   refetch={refetch}
+                  refetch={refetch}
                 />
               ) : (
                 <UnauthorizedError />
@@ -492,6 +574,27 @@ const Agent = () => {
 };
 
 export default Agent;
+
+const searchFields = [
+  {
+    label: 'Agent Name',
+    name: 'name',
+    type: 'text',
+    placeholder: 'Enter Name'
+  },
+  {
+    label: 'Email Address',
+    name: 'emailAddress',
+    type: 'text',
+    placeholder: 'Enter Email'
+  },
+  {
+    label: 'Agent Mobile',
+    name: 'mobileNumber',
+    type: 'text',
+    placeholder: 'Enter Mobile Number'
+  }
+];
 
 const groups = [
   { label: 'B2B', value: 1 },

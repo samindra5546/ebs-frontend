@@ -285,6 +285,20 @@ export const API = {
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
 
   //Get Subsidiary Digit Sum
-  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`
+  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
+
+  //-------------------------------- Account Receivable --------------------------------
+  GET_LIST_AGENT: `${ApiPrefix}/Agent/GetAll`,
+  ADD_AGENT: `${ApiPrefix}/Agent/Add`,
+  UPDATE_AGENT: `${ApiPrefix}/Agent/Update`,
+  DELETE_AGENT: `${ApiPrefix}/Agent/Delete`,
+  DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
+
+  //-------------------------------- Account Payable --------------------------------
+  GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
+  ADD_SUPPLIER: `${ApiPrefix}/Supplier/Add`,
+  UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
+  DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
+  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetAgentsExportExcel`,
 };
 
