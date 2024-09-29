@@ -77,18 +77,23 @@ export default function EmiConfigurationPage() {
     emiConfigurationDetails: yup.array().of(
       yup.object().shape({
         month: validateNumber()
-          .positive('Must be greater than 0')
-          .nonNullable()
-          .required('Month is required.'),
+        .positive('Must be greater than 0')
+        .required('Month is required.'),
         bankChargeRate: validateNumber().test({
           name: 'is-decimal',
-          message: 'Should have at most two decimal places',
-          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+          message: 'Should have a value or at most two decimal places',
+          test: (val) => {
+            if (val === 0) return true;
+            return /^\d+(\.\d{1,2})?$/.test(val);
+          }
         }),
-        applicableChargeRate: validateNumber().test({
+        customerChargeRate: validateNumber().test({
           name: 'is-decimal',
-          message: 'Should have at most two decimal places',
-          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+          message: 'Should have a value or at most two decimal places',
+          test: (val) => {
+            if (val === 0) return true;
+            return /^\d+(\.\d{1,2})?$/.test(val);
+          }
         })
       })
     )
@@ -103,7 +108,12 @@ export default function EmiConfigurationPage() {
     validFrom: null,
     validTo: null,
     emiConfigurationDetails: [
-      { month: '', bankChargeRate: '', applicableChargeRate: '' }
+      {
+        id: new Date().toISOString(),
+        month: "",
+        bankChargeRate: 0,
+        customerChargeRate: 0
+      }
     ],
     bankInfoId: null,
     isActive: true
@@ -125,8 +135,7 @@ export default function EmiConfigurationPage() {
 
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { ...data };
-    console.log({ payload });
+    const payload = { ...data};
 
     if (!configId) {
       emiConfigCreateMutate(payload);
@@ -204,11 +213,6 @@ export default function EmiConfigurationPage() {
     }
   ];
 
-  //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForBankBinInfo'
-  ]);
-
   const setFormValues = (data) => {
     reset(defaultValues);
 
@@ -264,12 +268,7 @@ export default function EmiConfigurationPage() {
                         <hr />
                       </div>
                       <div>
-                        <EmiPaymentFormTable
-                          control={control}
-                          watch={watch}
-                          paymentMethodTypeData={paymentMethodOptions}
-                          paymentMethodBankBinInfo={paymentMethodBankInfo}
-                        />
+                        <EmiPaymentFormTable control={control} watch={watch} />
                         {!!errors?.emiConfigurationDetails?.root && (
                           <p className="text-danger mb-4 mx-2">
                             {errors?.emiConfigurationDetails?.root?.message}

@@ -43,23 +43,15 @@ export default function EmiConfigurationTable({
     },
     {
       field: 'emiConfigurationDetails',
+      headerName: 'EMI Charges',
       renderCell: ({ value }) => (
-        <div className="flex flex-col">
+        <div className="d-flex flex-nowrap flex-xl-wrap fs-16 gap-1">
           {value?.map((item) => (
-            <div className="flex flex-col border p-2" key={item?.id}>
-              <p className="m-0">
-                <span>Month:</span>
-                &nbsp; {item?.month}
-              </p>
-              <p className="m-0">
-                <span>Bank Charge Rate:</span>
-                &nbsp; {item?.bankChargeRate}
-              </p>
-              <p className="m-0">
-                <span>Applicable Charge Rate:</span>
-                &nbsp; {item?.applicableChargeRate}
-              </p>
-            </div>
+            <span key={item?.id} className="d-flex gap-1 items-center badge badge-pill badge-primary">
+              <span>{item?.customerChargeRate}%</span>
+              <span>-</span>
+              <span className="font-w600">{item?.month} M</span>
+            </span>
           ))}
         </div>
       )
