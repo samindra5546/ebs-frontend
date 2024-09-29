@@ -27,7 +27,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
-  BREADCRUMB_TEXT.config;
+  BREADCRUMB_TEXT.glModule;
 
 function SubsidiaryGL() {
   const {

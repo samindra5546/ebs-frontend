@@ -23,7 +23,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
-  BREADCRUMB_TEXT.config;
+  BREADCRUMB_TEXT.glModule;
 
 function ParentGL() {
   const [isLoading, setIsLoading] = useState(false);
