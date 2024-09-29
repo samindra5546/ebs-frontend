@@ -205,12 +205,6 @@ const Supplier = () => {
     watch('branchId') ? true : false
   );
 
-  //   const { data: AccountDetails } = useGET(
-  //     `${API.BANK_ACCOUNT_ID}/${watch('bankAccountId') ?? ''}`,
-  //     null,
-  //     watch('bankAccountId') ? true : false
-  //   );
-
   const { data: CurrencyList } = useGET(
     `${API.currencydropdownyear}`,
     null,
