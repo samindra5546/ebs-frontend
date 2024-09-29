@@ -131,7 +131,7 @@ const handleStepOneData = (data, reqFormData, dateFormat) => {
   const {
     status,
     suitableFor,
-    tourAudienceIds,
+    tourAudiences,
     noOfNights,
     noOfDays,
     packageTag,
@@ -151,12 +151,13 @@ const handleStepOneData = (data, reqFormData, dateFormat) => {
     reqFormData.append(key, rest[key]);
   }
 
+  const result = tourAudiences?.map((item) => {
+    return { id: item.id, name: item.name };
+  });
+
   reqFormData.append('isActive', status);
   reqFormData.append('tourAudienceId', suitableFor);
-  reqFormData.append(
-    'tourAudienceIds',
-    tourAudienceIds?.map((item) => item?.id)
-  );
+  reqFormData.append('tourAudiences', JSON.stringify(result));
   noOfNights && reqFormData.append('noOfNights', Number(noOfNights));
   noOfDays && reqFormData.append('noOfDays', Number(noOfDays));
   reqFormData.append(

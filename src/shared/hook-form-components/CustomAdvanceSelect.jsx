@@ -122,7 +122,7 @@ const CustomAdvanceSelect = ({
   onBlur,
   separator = 'between',
   position = '4/8', // 4 columns for label & 8 columns for field
-  ...otherProps
+  otherProps = {}
 }) => {
   const [localOptions, setLocalOptions] = useState(options);
   const positionValue = useMemo(() => {

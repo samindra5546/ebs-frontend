@@ -109,7 +109,8 @@ const StepOne = ({
     setFormData((prev) => {
       const updatedData = {
         ...prev,
-        stepOne: data
+        stepOne: data,
+        tourAudiences: data?.tourAudiences
       };
 
       if (isUpdateCall) {
@@ -341,8 +342,8 @@ const StepOne = ({
               <div className="col-lg-6">
                 <CustomAdvanceSelect
                   control={control}
-                  defaultValue={stepOneData?.suitableFor}
-                  name="tourAudienceIds"
+                  // defaultValue={stepOneData?.suitableFor}
+                  name="tourAudiences"
                   label="Suitable List"
                   options={dataSuitableForList}
                   isRequired

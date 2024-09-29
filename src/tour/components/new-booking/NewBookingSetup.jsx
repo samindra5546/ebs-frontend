@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import {
+  CustomAdvanceSelect,
   CustomCheck,
   CustomDatePicker
 } from '../../../shared/hook-form-components';
@@ -225,7 +226,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
-      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
+      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
+      tourAudiences: data?.tourAudiences
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -279,7 +281,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
       onSuccess: (data) => {
         const modifiedData = {
           ...data,
-          tourPackageId: data?.id
+          tourPackageId: data?.id,
+          tourAudiences: data?.tourAudiences
         };
         if (modifiedData.id) {
           delete modifiedData.id;
@@ -297,6 +300,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
             'packageSalesPriceWeb',
             maxTwoDigitsAfterDecimal({ number: data?.packageSalesPriceWeb })
           );
+        data?.tourAudiences && setValue('tourAudiences', data?.tourAudiences);
 
         setNonInputVariables((prev) => ({
           ...prev,
@@ -629,6 +633,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         setValue('tourPackageId', null); // manually clear it
+                        setValue('tourAudiences', null); // manually clear it
                         resetTourPackageFormFields(resetField);
                       } else {
                         if (e?.__isNew__) {
@@ -721,6 +726,24 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       errors={errors}
                     />
                   ) : null}
+
+                  <div className="mb-3 row">
+                    <div className="col-lg-4">
+                      <FormLabel title="Suitable List" required={true} />
+                    </div>
+                    <div className="col-lg-6">
+                      <CustomAdvanceSelect
+                        control={control}
+                        // defaultValue={stepOneData?.suitableFor}
+                        name="tourAudiences"
+                        hideLabel
+                        options={audiences}
+                        isRequired
+                        isMultiSelect
+                        position="3/8"
+                      />
+                    </div>
+                  </div>
 
                   {nonInputVariables?.isPackageActivityBased ? (
                     <AppInput
