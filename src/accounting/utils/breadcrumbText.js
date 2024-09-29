@@ -103,6 +103,19 @@ export const BREADCRUMB_TEXT = {
     TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
   },
 
+  //GL Module
+  glModule: {
+    CONFIG_TITLE_TXT: 'GL Module',
+
+    PARENT_TXT: 'Parent GL',
+    PARENT_LIST_TXT: 'Parent GL List',
+    PARENT_CREATE_TXT: `Parent GL / Create`,
+
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create'
+  },
+
   // account payable
   accPayable: {
     TITLE_TEXT: 'Account Payable',

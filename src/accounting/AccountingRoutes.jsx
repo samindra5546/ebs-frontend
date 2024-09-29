@@ -41,10 +41,6 @@ const HolidaySetup = lazy(
 const BranchSetup = lazy(
   () => import('./pages/centralconfiguration/BranchSetup')
 );
-const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
-const SubsidiaryGL = lazy(
-  () => import('./pages/centralconfiguration/SubsidiaryGL')
-);
 const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
@@ -156,6 +152,15 @@ const LedgerReportPreview = lazy(
 );
 //#endregion
 
+//--------------------  GL Module --------------------
+
+//#region
+const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
+const SubsidiaryGL = lazy(
+  () => import('./pages/centralconfiguration/SubsidiaryGL')
+);
+//#endregion
+
 //--------------------  account payable --------------------
 
 //#region
@@ -210,11 +215,11 @@ const AccountingRoutes = [
     element: <BranchSetup />
   },
   {
-    path: 'parent-gl',
+    path: 'parent-gl-deprecated',
     element: <ParentGL />
   },
   {
-    path: 'subsidiary-gl',
+    path: 'subsidiary-gl-deprecated',
     element: <SubsidiaryGL />
   },
   {
@@ -384,6 +389,23 @@ const AccountingRoutes = [
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
   },
+  //#endregion
+
+  /**
+   * -------------------- GL Module --------------------
+   * **/
+
+  //#region
+
+  {
+    path: 'parent-gl-config',
+    element: <ParentGL />
+  },
+  {
+    path: 'general-ledger-config',
+    element: <SubsidiaryGL />
+  },
+
   //#endregion
 
   /**
