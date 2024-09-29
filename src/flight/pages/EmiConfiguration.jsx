@@ -106,7 +106,12 @@ export default function EmiConfigurationPage() {
     validFrom: null,
     validTo: null,
     emiConfigurationDetails: [
-      { id: 0, month: '', bankChargeRate: '', applicableChargeRate: '' }
+      {
+        id: new Date().toISOString(),
+        month: 0,
+        bankChargeRate: 0,
+        applicableChargeRate: 0
+      }
     ],
     bankInfoId: null,
     isActive: true
@@ -128,8 +133,13 @@ export default function EmiConfigurationPage() {
 
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { ...data };
-    console.log({ payload });
+    const filteredEmiDetails = data?.emiConfigurationDetails?.filter(
+      (item) =>
+        item.month !== null ||
+        item.bankChargeRate !== null ||
+        item.applicableChargeRate !== null
+    );
+    const payload = { ...data, emiConfigurationDetails: filteredEmiDetails };
 
     if (!configId) {
       emiConfigCreateMutate(payload);
@@ -262,10 +272,7 @@ export default function EmiConfigurationPage() {
                         <hr />
                       </div>
                       <div>
-                        <EmiPaymentFormTable
-                          control={control}
-                          watch={watch}
-                        />
+                        <EmiPaymentFormTable control={control} watch={watch} />
                         {!!errors?.emiConfigurationDetails?.root && (
                           <p className="text-danger mb-4 mx-2">
                             {errors?.emiConfigurationDetails?.root?.message}

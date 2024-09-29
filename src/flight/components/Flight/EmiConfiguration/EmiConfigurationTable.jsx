@@ -41,22 +41,19 @@ export default function EmiConfigurationTable({
       field: 'isActive',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
-    {
-      field: 'emiConfigurationDetails',
-      label: 'emi months',
-      renderCell: ({ value }) => (
-        <div className="flex">
-          {value?.map((item) => (
-            <div className="flex border p-2" key={item?.id}>
-              <p className="m-0">
-                <span>Month:</span>
-                &nbsp; {item?.month}
-              </p>
-            </div>
-          ))}
-        </div>
-      )
-    },
+    // {
+    //   field: 'emiConfigurationDetails',
+    //   label: 'emi months',
+    //   renderCell: ({ value }) => (
+    //     <div className="d-flex flex-wrap fs-16 gap-1">
+    //       {value?.map((item) => (
+    //         <span key={item?.id} className="badge badge-pill badge-primary">
+    //           Month: &nbsp; <span className="font-w600">{item?.month}</span>
+    //         </span>
+    //       ))}
+    //     </div>
+    //   )
+    // },
     {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right w-5',

@@ -29,9 +29,9 @@ export default function EmiPaymentFormTable ({
                 className="btn btn-success"
                 onClick={() => append({
                   id: new Date().toISOString(),
-                  month: "",
-                  bankChargeRate: "",
-                  applicableChargeRate: ""
+                  month: 0,
+                  bankChargeRate: 0,
+                  applicableChargeRate: 0
                 })}>
                 + Add
               </button>
