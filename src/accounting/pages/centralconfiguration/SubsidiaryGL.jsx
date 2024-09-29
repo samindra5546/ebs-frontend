@@ -27,7 +27,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
-  BREADCRUMB_TEXT.config;
+  BREADCRUMB_TEXT.glModule;
 
 function SubsidiaryGL() {
   const {
@@ -43,7 +43,7 @@ function SubsidiaryGL() {
   const [addBtn, setAddBtn] = useState(false);
   // const [page, setPage] = useState(1);
   // const [size, setSize] = useState(10);
-  const [editData, setEditData] = useState();
+  const [editData, setEditData] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
 
@@ -60,8 +60,6 @@ function SubsidiaryGL() {
   const {
     data,
     isLoading: subLoading,
-    // isError,
-    // error,
     refetch
   } = useGET(API.GetChartOfAccount_subGL, null, hasViewPermission);
 
@@ -177,10 +175,10 @@ function SubsidiaryGL() {
         'GL Name': obj?.accName,
         'GL Code': obj?.accountNo,
         'GL Type': obj?.accTypeName,
-        'Currency': obj?.currencyCode,
+        Currency: obj?.currencyCode,
         ...(includeHeadOffice && { Branch: obj?.branchName }),
         'Parent GL Code': obj?.accParent,
-        'Status': obj?.accStatus === true ? 'Active' : 'Inactive'
+        Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
     exportToExcel(
@@ -198,17 +196,19 @@ function SubsidiaryGL() {
 
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setEditData(null);
+    setEditData({});
   };
 
   const handleCloseModal = () => {
-    setEditData();
+    setEditData({});
     setShowModal(false);
   };
 
   const handleEdit = (item) => {
+    if (!hasUpdatePermission) return;
     fetchEditData(item?.id);
     setShowModal((old) => !old);
+    setAddBtn(false);
   };
 
   const handleDelete = (item) => {
@@ -225,6 +225,7 @@ function SubsidiaryGL() {
     const parentGlIdEndpoint = `${API.GetChartOfAccountById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
+      console.log(response?.data?.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');
@@ -273,9 +274,9 @@ function SubsidiaryGL() {
               enableExport={hasDownloadPermission}
             />
 
-            {addBtn && (hasAddPermission || hasUpdatePermission) && (
+            {addBtn && hasAddPermission && (
               <CreateOrUpdateSubsidiaryGL
-                closebtn={handleCloseBtn}
+                closeBtn={handleCloseBtn}
                 refetch={refetch}
               />
             )}
