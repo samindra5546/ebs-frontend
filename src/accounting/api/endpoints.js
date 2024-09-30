@@ -293,6 +293,7 @@ export const API = {
   UPDATE_AGENT: `${ApiPrefix}/Agent/Update`,
   DELETE_AGENT: `${ApiPrefix}/Agent/Delete`,
   DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
+  AGENT_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
 
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,

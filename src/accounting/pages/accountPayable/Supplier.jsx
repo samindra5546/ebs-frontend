@@ -26,6 +26,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useDelete from '../../hooks/use-delete';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const Supplier = () => {
   const {
@@ -67,6 +68,7 @@ const Supplier = () => {
     setIsAdd(false);
     setIsUpdating(false);
     setEditableItem({});
+    resetFormHandler();
   };
 
   function handleCloseModal() {
@@ -92,13 +94,23 @@ const Supplier = () => {
       code: editableItem?.code ?? '',
       chequeName: editableItem?.chequeName ?? '',
       groupId: editableItem?.groupId,
+
       chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
-      bankAccountId: editableItem?.bankAccountId,
+      accName: editableItem?.parentAccountName, //
+      accountNo: editableItem?.parentAccountNo, //
+
       address: editableItem?.address ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
       emailAddress: editableItem?.emailAddress ?? '',
       contactPerson: editableItem?.contactPerson ?? '',
       tinNumber: editableItem?.tinNumber ?? '',
+
+      routingNumber: editableItem?.routingNumber ?? '',
+      bankId: editableItem?.bankId ?? '',
+      branchId: editableItem?.bankBranchId ?? '',
+      bankAccountId: editableItem?.bankAccountId ?? '',
+      bankAccountName: editableItem?.bankAccountName ?? '',
+
       withHoldingTaxType: editableItem?.withHoldingTaxType ?? '',
       withHoldingTaxCode: editableItem?.withHoldingTaxCode ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
@@ -108,7 +120,6 @@ const Supplier = () => {
 
   const onSuccess = (message) => {
     modalClose();
-    resetFormHandler();
     notifySuccess(message);
     refetch();
   };
@@ -182,12 +193,12 @@ const Supplier = () => {
   const { data: BranchDropDown } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
     null,
-    watch('bankId') ? true : false
+    isAdd ? true : false
   );
   const { data: AccountDropDown } = useGET(
     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
     null,
-    watch('branchId') ? true : false
+    isAdd ? true : false
   );
 
   const BranchWiseAccountList =
@@ -222,12 +233,12 @@ const Supplier = () => {
   const getSelectedValueFromDropDown = (data, field) => {
     // console.log(data);
     // console.log(field);
+    if (field === 'branchId') setValue('bankAccountName', '');
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
 
   const handleEdit = (data) => {
-    console.log(data);
     setIsAdd(true);
     setIsUpdating(true);
     setEditableItem(data);
@@ -250,9 +261,9 @@ const Supplier = () => {
     setValue('routingNumber', BranchDetails?.data?.routingNumber);
   }, [BranchDetails]);
 
-  useEffect(() => {
-    setValue('bankAccountName', '');
-  }, [watch('branchId')]);
+  // useEffect(() => {
+  //   setValue('bankAccountName', '');
+  // }, [watch('branchId')]);
 
   const actionIcons = [
     {
@@ -453,7 +464,7 @@ const Supplier = () => {
           name: 'withHoldingTaxType',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: [],
+          options: taxTypes,
           dataLabel: 'label',
           dataValue: 'value'
           // required: true
@@ -471,9 +482,12 @@ const Supplier = () => {
         {
           label: 'Withholding Tax Code',
           name: 'withHoldingTaxCode',
-          type: 'text',
-          placeholder: 'Enter Code'
-          // required: true,
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: taxCodes,
+          dataLabel: 'label',
+          dataValue: 'value'
+          // required: true
         },
         {
           label: 'BIN Number',
@@ -715,5 +729,15 @@ const groups = [
   { label: 'B2E', value: 3 },
   { label: 'Vendor-Customer', value: 4 },
   { label: 'Vendor-Employee', value: 5 }
+];
+
+const taxTypes = [
+  { label: 'A0-Means Withholding Tax', value: 'A0' },
+  { label: 'V0-Means Withholding VAT', value: 'V0' }
+];
+
+const taxCodes = [
+  { label: 'A1-Means Sections of Withholding Tax', value: 'A1' },
+  { label: 'V1-Means Sections of Withholding VAT', value: 'V1' }
 ];
 

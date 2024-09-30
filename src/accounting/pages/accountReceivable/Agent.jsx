@@ -99,6 +99,7 @@ const Agent = () => {
     setIsAdd(false);
     setIsUpdating(false);
     setEditableItem({});
+    resetFormHandler();
   };
 
   function handleCloseModal() {
@@ -127,15 +128,16 @@ const Agent = () => {
       emailAddress: editableItem?.emailAddress ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
       agentName: editableItem?.agentName ?? '',
-      agentGroupId: editableItem?.agentGroupId
-      // chartOfParentAccountId: parseInt(editableItem?.chartOfParentAccountId),
-      // currencyInformationId: parseInt(editableItem?.currencyInformationId)
+      agentGroupId: editableItem?.agentGroupId,
+      chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
+      accName: editableItem?.parentAccountName, //
+      accountNo: editableItem?.parentAccountNo, //
+      currencyInformationId: editableItem?.currencyInformationId
     }
   });
 
   const onSuccess = (message) => {
     modalClose();
-    resetFormHandler();
     notifySuccess(message);
     refetch();
   };
@@ -180,42 +182,18 @@ const Agent = () => {
   };
 
   //all drop downs
-  const { data: BankDropDown } = useGET(
-    API.DROPDOWN_BANK,
+  const { data: GrDropDown } = useGET(
+    API.AGENT_GROUPS_DD,
     null,
     isAdd ? true : false
   );
-  const { data: BranchDropDown } = useGET(
-    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
-    null,
-    watch('bankId') ? true : false
-  );
-  const { data: AccountDropDown } = useGET(
-    `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
-    null,
-    watch('branchId') ? true : false
-  );
-
-  const BranchWiseAccountList =
-    AccountDropDown?.data?.length > 0
-      ? AccountDropDown?.data?.map((acc) => ({
-          name: `${acc.code} (${acc.name})`,
-          id: acc.id,
-          bankAccountName: acc.name
+  const GroupsDropDown =
+    GrDropDown?.data?.length > 0
+      ? GrDropDown?.data?.map((gr) => ({
+          name: `${gr.name}`,
+          id: gr.id
         }))
       : [];
-
-  const { data: BranchDetails } = useGET(
-    `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
-    null,
-    watch('branchId') ? true : false
-  );
-
-  //   const { data: AccountDetails } = useGET(
-  //     `${API.BANK_ACCOUNT_ID}/${watch('bankAccountId') ?? ''}`,
-  //     null,
-  //     watch('bankAccountId') ? true : false
-  //   );
 
   const { data: CurrencyList } = useGET(
     `${API.currencydropdownyear}`,
@@ -235,14 +213,6 @@ const Agent = () => {
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
-
-  useEffect(() => {
-    setValue('routingNumber', BranchDetails?.data?.routingNumber);
-  }, [BranchDetails]);
-
-  useEffect(() => {
-    setValue('bankAccountName', '');
-  }, [watch('branchId')]);
 
   const actionIcons = [
     {
@@ -272,9 +242,9 @@ const Agent = () => {
           name: 'agentGroupId',
           type: 'dropdown',
           placeholder: 'Select Group',
-          options: groups,
-          dataLabel: 'label',
-          dataValue: 'value',
+          options: GroupsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id',
           required: true
         },
         {
@@ -592,13 +562,5 @@ const searchFields = [
     type: 'text',
     placeholder: 'Enter Mobile Number'
   }
-];
-
-const groups = [
-  { label: 'B2B', value: 1 },
-  { label: 'B2C', value: 2 },
-  { label: 'B2E', value: 3 },
-  { label: 'Vendor-Customer', value: 4 },
-  { label: 'Vendor-Employee', value: 5 }
 ];
 
