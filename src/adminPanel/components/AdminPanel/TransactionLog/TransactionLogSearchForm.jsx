@@ -59,7 +59,8 @@ const TransactionLogSearchForm = ({
           'FareRules',
           'ImportPnr',
           'Cancel',
-          'Auth'
+          'Auth',
+          'Ancillary'
         ].map((type) => ({
           id: type,
           name: convertToTitleCase(type)
