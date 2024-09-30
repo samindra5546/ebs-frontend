@@ -244,28 +244,32 @@ const CustomRadioGroup = ({
     value: option[dataValue] ?? ''
   }));
   return (
-    <div className=" d-flex gap-4 fs-5">
-      {_options?.map((option, index) => (
-        <label key={index}>
-          <Controller
-            {...rest}
-            name={name}
-            control={control}
-            render={({ field }) => {
-              return (
-                <input
-                  type="radio"
-                  {...field}
-                  value={option?.value}
-                  checked={field.value == option.value}
-                />
-              );
-            }}
-          />
-          <span> {option.label}</span>
-        </label>
-      ))}
-    </div>
+    <>
+      {_options?.length > 0 && (
+        <div className=" d-flex gap-4 fs-5">
+          {_options?.map((option, index) => (
+            <label key={index}>
+              <Controller
+                {...rest}
+                name={name}
+                control={control}
+                render={({ field }) => {
+                  return (
+                    <input
+                      type="radio"
+                      {...field}
+                      value={option?.value}
+                      checked={field.value == option.value}
+                    />
+                  );
+                }}
+              />
+              <span> {option.label}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </>
   );
 };
 
@@ -276,40 +280,56 @@ const CheckBoxGroup = ({
   control,
   dataLabel,
   dataValue,
+  emptyOptionMsg = 'No Options Available',
   ...rest
 }) => {
   const _options = options?.map((option) => ({
+    ...option,
     label: option[dataLabel] ?? '',
-    value: option[dataValue] ?? ''
+    value: option[dataValue] ?? false
   }));
-  return (
-    <div className=" d-flex gap-3 fs-4">
-      {_options?.map((option, index) => (
-        <label key={index}>
-          <Controller
-            name={name}
-            control={control}
-            defaultValue="false"
-            {...rest}
-            render={({ field }) => (
-              <input
-                type="checkbox"
-                id="val-isActive"
-                name="val-isActive"
-                {...field}
-                placeholder="Enter isActive "
-              />
-            )}
-          />
 
-          <span> {option.label}</span>
-        </label>
-      ))}
-    </div>
+  return (
+    <>
+      {_options?.length > 0 ? (
+        <Row>
+          {_options?.map((option, index) => (
+            <Col xl={6} lg={6} md={6} key={index}>
+              <label key={index} className="fs-4">
+                <Controller
+                  name={`${name}[${index}]`}
+                  control={control}
+                  defaultValue={option}
+                  {...rest}
+                  render={({ field: { value, onChange } }) => (
+                    <input
+                      type="checkbox"
+                      id={`val-${index}`}
+                      name={`val-${option.label}`}
+                      checked={value?.value ?? option.value}
+                      // defaultChecked={value?.value || option.value}
+                      onChange={(e) =>
+                        onChange({
+                          ...option,
+                          value: e.target.checked
+                        })
+                      }
+                    />
+                  )}
+                />
+                <span> {option.label}</span>
+              </label>
+            </Col>
+          ))}
+        </Row>
+      ) : (
+        <div className="text-center text-danger fs-4">{emptyOptionMsg}</div>
+      )}
+    </>
   );
 };
 
-export const CustomBooleanRadio = ({ name, control,disabled, ...props }) => {
+export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
   return (
     <Controller
       name={name}
