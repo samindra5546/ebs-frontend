@@ -185,6 +185,60 @@ const Supplier = () => {
   );
 
   //all drop downs
+
+  //----------------------------- groups -----------------------------
+  const { data: GrDropDown } = useGET(
+    API.SUPPLIER_GROUPS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const GroupsDropDown =
+    GrDropDown?.data?.length > 0
+      ? GrDropDown?.data?.map((gr) => ({
+          name: `${gr.name}`,
+          id: gr.id
+        }))
+      : [];
+  //----------------------------- payment terms -----------------------------
+  const { data: PaymentTerms } = useGET(
+    API.PAYMENT_TERMS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TermsDropDown =
+    PaymentTerms?.data?.length > 0
+      ? PaymentTerms?.data?.map((paymentTerms) => ({
+          name: `${paymentTerms.name}`,
+          id: paymentTerms.id
+        }))
+      : [];
+  //----------------------------- tax codes -----------------------------
+  const { data: TaxCodes } = useGET(
+    API.TAX_CODE_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TaxCodesDropDown =
+    TaxCodes?.data?.length > 0
+      ? TaxCodes?.data?.map((taxCode) => ({
+          name: `${taxCode.name}`,
+          id: taxCode.code
+        }))
+      : [];
+  //----------------------------- tax types -----------------------------
+  const { data: TaxTypes } = useGET(
+    API.TAX_TYPE_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TaxTypesDropDown =
+    TaxTypes?.data?.length > 0
+      ? TaxTypes?.data?.map((taxType) => ({
+          name: `${taxType.name}`,
+          id: taxType.code
+        }))
+      : [];
+  //----------------------------- banks -----------------------------
   const { data: BankDropDown } = useGET(
     API.DROPDOWN_BANK,
     null,
@@ -293,9 +347,9 @@ const Supplier = () => {
           name: 'groupId',
           type: 'dropdown',
           placeholder: 'Select Group',
-          options: groups,
-          dataLabel: 'label',
-          dataValue: 'value',
+          options: GroupsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id',
           required: true
         },
         {
@@ -464,9 +518,9 @@ const Supplier = () => {
           name: 'withHoldingTaxType',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: taxTypes,
-          dataLabel: 'label',
-          dataValue: 'value'
+          options: TaxTypesDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
           // required: true
         },
         {
@@ -474,9 +528,9 @@ const Supplier = () => {
           name: 'paymentTerms',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: [],
-          dataLabel: 'label',
-          dataValue: 'value'
+          options: TermsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
           // required: true
         },
         {
@@ -484,9 +538,9 @@ const Supplier = () => {
           name: 'withHoldingTaxCode',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: taxCodes,
-          dataLabel: 'label',
-          dataValue: 'value'
+          options: TaxCodesDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
           // required: true
         },
         {
@@ -721,23 +775,5 @@ const searchFields = [
     type: 'text',
     placeholder: 'Enter Mobile Number'
   }
-];
-
-const groups = [
-  { label: 'B2B', value: 1 },
-  { label: 'B2C', value: 2 },
-  { label: 'B2E', value: 3 },
-  { label: 'Vendor-Customer', value: 4 },
-  { label: 'Vendor-Employee', value: 5 }
-];
-
-const taxTypes = [
-  { label: 'A0-Means Withholding Tax', value: 'A0' },
-  { label: 'V0-Means Withholding VAT', value: 'V0' }
-];
-
-const taxCodes = [
-  { label: 'A1-Means Sections of Withholding Tax', value: 'A1' },
-  { label: 'V1-Means Sections of Withholding VAT', value: 'V1' }
 ];
 

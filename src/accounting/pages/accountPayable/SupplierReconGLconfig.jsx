@@ -107,7 +107,9 @@ const SupplierReconGLconfig = () => {
   //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
-    console.log(data);
+    console.log(supplierGLlist);
+    console.log(data?.supplierGLlist);
+    console.log(prepareData(supplierGLlist, data?.supplierGLlist, data));
 
     // const formData = {
     //   name: data?.name ?? '',
@@ -240,6 +242,69 @@ const SupplierReconGLconfig = () => {
     }
   ];
 
+  function prepareData(initialData, finalData, formData) {
+    const result = {
+      addedItems: [],
+      deletedItems: []
+    };
+
+    initialData.forEach((initialItem) => {
+      // Find the corresponding item in finalData by id
+      const finalItem = finalData.find((item) => item.id === initialItem.id);
+
+      if (finalItem) {
+        // Check if the value changed from false (initial) to true (final)
+        if (initialItem.value === false && finalItem.value === true) {
+          result.addedItems.push({
+            supplierGlId: finalItem.chartOfAccountId,
+            reconGlId: formData?.chartOfParentAccountId,
+            spGlCode: formData?.spGlCode
+          });
+        }
+
+        // Check if the value changed from true (initial) to false (final)
+        if (initialItem.value === true && finalItem.value === false) {
+          result.deletedItems.push({
+            ...initialItem.mapInfo
+          });
+        }
+      }
+    });
+
+    return result;
+  }
+
+  //transformed data
+  const supplierGLlist = apiSupplierGL?.map((item) => {
+    let option = {
+      value: false,
+      label: '',
+      id: '',
+      chartOfAccountId: '',
+      mapInfo: {}
+    };
+
+    if (item?.supplier?.supplierReconGlMap?.id) {
+      option = {
+        ...option,
+        value: true,
+        label: item?.supplier?.name,
+        id: item?.supplier?.id,
+        chartOfAccountId: item?.supplier?.chartOfAccountId,
+        mapInfo: item?.supplier?.supplierReconGlMap
+      };
+    } else {
+      option = {
+        ...option,
+        value: false,
+        label: item?.supplier?.name,
+        id: item?.supplier?.id,
+        chartOfAccountId: item?.supplier?.chartOfAccountId
+      };
+    }
+    return option;
+  });
+
   const sections = [
     {
       id: 1,
@@ -248,7 +313,7 @@ const SupplierReconGLconfig = () => {
       fields: [
         {
           type: 'radioGroup',
-          name: 'spgl',
+          name: 'spGlCode',
           dataLabel: 'label',
           dataValue: 'value',
           options: [
@@ -272,9 +337,9 @@ const SupplierReconGLconfig = () => {
         {
           label: 'Recon GL Code',
           type: 'autocomplete',
-          name: 'accountNo',
-        //   required: true,
-          isParentGl: true
+          name: 'accountNo'
+          //   required: true,
+          //   isParentGl: true
         },
         {
           //   label: 'GL Name',
@@ -370,7 +435,7 @@ const SupplierReconGLconfig = () => {
                                       label={field?.label}
                                       placeholder={field?.placeholder}
                                       disabled={field?.disabled}
-                                    //   required={field?.required}
+                                      //   required={field?.required}
                                       errors={errors}
                                       control={control}
                                       {...(field?.type === 'dropdown' && {
@@ -505,26 +570,94 @@ const SupplierReconGLconfig = () => {
 
 export default SupplierReconGLconfig;
 
-const supplierGLlist = [
+// const supplierGLlist = [
+//   {
+//     value: false,
+//     label: 'Rossiya - Russian Airlines'
+//   },
+//   {
+//     value: true,
+//     label: 'Pakistan International Airlines'
+//   },
+//   {
+//     value: true,
+//     label: 'SriLankan Airlines'
+//   },
+//   {
+//     value: true,
+//     label: 'Novo Air'
+//   },
+//   {
+//     value: false,
+//     label: 'South African Airways'
+//   }
+// ];
+
+const apiSupplierGL = [
   {
-    value: false,
-    label: 'Rossiya - Russian Airlines'
+    supplier: {
+      id: 1,
+      name: 'ABC Supplies Co.',
+      chartOfAccountId: 101,
+      supplierReconGlMap: {
+        id: 1,
+        supplierGlId: 101,
+        reconGlId: 201,
+        spGlCode: 'SPGL-1001'
+      }
+    }
   },
   {
-    value: true,
-    label: 'Pakistan International Airlines'
+    supplier: {
+      id: 2,
+      name: 'XYZ Components Ltd.',
+      chartOfAccountId: 102,
+      supplierReconGlMap: {
+        id: 2,
+        supplierGlId: 102,
+        reconGlId: 202,
+        spGlCode: 'SPGL-1002'
+      }
+    }
   },
   {
-    value: true,
-    label: 'SriLankan Airlines'
-  },
-  {
-    value: true,
-    label: 'Novo Air'
-  },
-  {
-    value: false,
-    label: 'South African Airways'
+    supplier: {
+      id: 3,
+      name: 'Quality Goods Inc.',
+      chartOfAccountId: 103,
+      supplierReconGlMap: null
+    }
   }
 ];
+
+//expected data
+const finalData = {
+  addedItems: [
+    {
+      reconGlId: 5, // recon gl id => coaId
+      spGlCode: '2022', //1201
+      supplierGlId: 6 // supplier Id
+    },
+    {
+      reconGlId: 5,
+      spGlCode: '2033',
+      supplierGlId: 7
+    }
+  ],
+
+  deletedItems: [
+    {
+      id: 6, // map id
+      reconGlId: 5,
+      spGlCode: '2011',
+      supplierGlId: 5
+    },
+    {
+      id: 7,
+      reconGlId: 5,
+      spGlCode: '2022',
+      supplierGlId: 6
+    }
+  ]
+};
 

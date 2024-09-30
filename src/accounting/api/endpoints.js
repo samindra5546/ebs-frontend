@@ -301,5 +301,11 @@ export const API = {
   UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
   DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
   DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSuppliersExportExcel`,
+  SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
+
+  //-------------------------------- Common Dropdown --------------------------------
+  PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
+  TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
+  TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`
 };
 

@@ -195,6 +195,20 @@ const Agent = () => {
         }))
       : [];
 
+  //----------------------------- payment terms -----------------------------
+  const { data: PaymentTerms } = useGET(
+    API.PAYMENT_TERMS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TermsDropDown =
+    PaymentTerms?.data?.length > 0
+      ? PaymentTerms?.data?.map((paymentTerms) => ({
+          name: `${paymentTerms.name}`,
+          id: paymentTerms.id
+        }))
+      : [];
+
   const { data: CurrencyList } = useGET(
     `${API.currencydropdownyear}`,
     null,
@@ -335,9 +349,9 @@ const Agent = () => {
           name: 'paymentTerms',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: [],
-          dataLabel: 'label',
-          dataValue: 'value'
+          options: TermsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
           // required: true
         },
         {

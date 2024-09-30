@@ -284,6 +284,7 @@ const CheckBoxGroup = ({
   ...rest
 }) => {
   const _options = options?.map((option) => ({
+    ...option,
     label: option[dataLabel] ?? '',
     value: option[dataValue] ?? false
   }));
@@ -298,17 +299,18 @@ const CheckBoxGroup = ({
                 <Controller
                   name={`${name}[${index}]`}
                   control={control}
+                  defaultValue={option}
                   {...rest}
                   render={({ field: { value, onChange } }) => (
                     <input
                       type="checkbox"
                       id={`val-${index}`}
                       name={`val-${option.label}`}
-                      // checked={value?.value || option.value}
-                      defaultChecked={value?.value || option.value}
+                      checked={value?.value ?? option.value}
+                      // defaultChecked={value?.value || option.value}
                       onChange={(e) =>
                         onChange({
-                          label: option.label,
+                          ...option,
                           value: e.target.checked
                         })
                       }
