@@ -54,7 +54,7 @@ const InvoiceHeaderInfo = ({ invoiceData = {} }) => {
           <b>
             Request ID:
             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          </b>
+          </b>{' '}
           INVFLA2307070068
         </p>
       </div>
