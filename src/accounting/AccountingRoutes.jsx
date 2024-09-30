@@ -19,7 +19,9 @@ import {
   INTEGRATED_DATA_LIST,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
   SUPPLIER_MASTER,
-  AGENT_MASTER
+  AGENT_MASTER,
+  AGENT_RECON_CONFIG,
+  SUPPLIER_RECON_CONFIG
 } from '../accounting/utilities/pathName';
 
 /**
@@ -165,6 +167,10 @@ const SubsidiaryGL = lazy(
 
 //#region
 const Supplier = lazy(() => import('./pages/accountPayable/Supplier'));
+const SupplierReconGLconfig = lazy(
+  () => import('./pages/accountPayable/SupplierReconGLconfig')
+);
+
 //#endregion
 
 //--------------------  account receivable --------------------
@@ -417,6 +423,10 @@ const AccountingRoutes = [
     path: SUPPLIER_MASTER,
     element: <Supplier />
   },
+  {
+    path: SUPPLIER_RECON_CONFIG,
+    element: <SupplierReconGLconfig />
+  },
 
   //#endregion
 
@@ -427,6 +437,10 @@ const AccountingRoutes = [
   //#region
   {
     path: AGENT_MASTER,
+    element: <Agent />
+  },
+  {
+    path: AGENT_RECON_CONFIG,
     element: <Agent />
   },
   //#endregion
