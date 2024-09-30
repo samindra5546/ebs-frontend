@@ -293,6 +293,7 @@ export const API = {
   UPDATE_AGENT: `${ApiPrefix}/Agent/Update`,
   DELETE_AGENT: `${ApiPrefix}/Agent/Delete`,
   DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
+  AGENT_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
 
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
@@ -300,5 +301,13 @@ export const API = {
   UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
   DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
   DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSuppliersExportExcel`,
+  SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
+
+  SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
+
+  //-------------------------------- Common Dropdown --------------------------------
+  PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
+  TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
+  TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`
 };
 

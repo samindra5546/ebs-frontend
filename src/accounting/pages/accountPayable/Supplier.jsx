@@ -26,6 +26,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useDelete from '../../hooks/use-delete';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const Supplier = () => {
   const {
@@ -67,6 +68,7 @@ const Supplier = () => {
     setIsAdd(false);
     setIsUpdating(false);
     setEditableItem({});
+    resetFormHandler();
   };
 
   function handleCloseModal() {
@@ -92,13 +94,23 @@ const Supplier = () => {
       code: editableItem?.code ?? '',
       chequeName: editableItem?.chequeName ?? '',
       groupId: editableItem?.groupId,
+
       chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
-      bankAccountId: editableItem?.bankAccountId,
+      accName: editableItem?.parentAccountName, //
+      accountNo: editableItem?.parentAccountNo, //
+
       address: editableItem?.address ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
       emailAddress: editableItem?.emailAddress ?? '',
       contactPerson: editableItem?.contactPerson ?? '',
       tinNumber: editableItem?.tinNumber ?? '',
+
+      routingNumber: editableItem?.routingNumber ?? '',
+      bankId: editableItem?.bankId ?? '',
+      branchId: editableItem?.bankBranchId ?? '',
+      bankAccountId: editableItem?.bankAccountId ?? '',
+      bankAccountName: editableItem?.bankAccountName ?? '',
+
       withHoldingTaxType: editableItem?.withHoldingTaxType ?? '',
       withHoldingTaxCode: editableItem?.withHoldingTaxCode ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
@@ -108,7 +120,6 @@ const Supplier = () => {
 
   const onSuccess = (message) => {
     modalClose();
-    resetFormHandler();
     notifySuccess(message);
     refetch();
   };
@@ -174,6 +185,60 @@ const Supplier = () => {
   );
 
   //all drop downs
+
+  //----------------------------- groups -----------------------------
+  const { data: GrDropDown } = useGET(
+    API.SUPPLIER_GROUPS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const GroupsDropDown =
+    GrDropDown?.data?.length > 0
+      ? GrDropDown?.data?.map((gr) => ({
+          name: `${gr.name}`,
+          id: gr.id
+        }))
+      : [];
+  //----------------------------- payment terms -----------------------------
+  const { data: PaymentTerms } = useGET(
+    API.PAYMENT_TERMS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TermsDropDown =
+    PaymentTerms?.data?.length > 0
+      ? PaymentTerms?.data?.map((paymentTerms) => ({
+          name: `${paymentTerms.name}`,
+          id: paymentTerms.id
+        }))
+      : [];
+  //----------------------------- tax codes -----------------------------
+  const { data: TaxCodes } = useGET(
+    API.TAX_CODE_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TaxCodesDropDown =
+    TaxCodes?.data?.length > 0
+      ? TaxCodes?.data?.map((taxCode) => ({
+          name: `${taxCode.name}`,
+          id: taxCode.code
+        }))
+      : [];
+  //----------------------------- tax types -----------------------------
+  const { data: TaxTypes } = useGET(
+    API.TAX_TYPE_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TaxTypesDropDown =
+    TaxTypes?.data?.length > 0
+      ? TaxTypes?.data?.map((taxType) => ({
+          name: `${taxType.name}`,
+          id: taxType.code
+        }))
+      : [];
+  //----------------------------- banks -----------------------------
   const { data: BankDropDown } = useGET(
     API.DROPDOWN_BANK,
     null,
@@ -182,12 +247,12 @@ const Supplier = () => {
   const { data: BranchDropDown } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
     null,
-    watch('bankId') ? true : false
+    isAdd ? true : false
   );
   const { data: AccountDropDown } = useGET(
     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
     null,
-    watch('branchId') ? true : false
+    isAdd ? true : false
   );
 
   const BranchWiseAccountList =
@@ -204,12 +269,6 @@ const Supplier = () => {
     null,
     watch('branchId') ? true : false
   );
-
-  //   const { data: AccountDetails } = useGET(
-  //     `${API.BANK_ACCOUNT_ID}/${watch('bankAccountId') ?? ''}`,
-  //     null,
-  //     watch('bankAccountId') ? true : false
-  //   );
 
   const { data: CurrencyList } = useGET(
     `${API.currencydropdownyear}`,
@@ -228,12 +287,12 @@ const Supplier = () => {
   const getSelectedValueFromDropDown = (data, field) => {
     // console.log(data);
     // console.log(field);
+    if (field === 'branchId') setValue('bankAccountName', '');
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
 
   const handleEdit = (data) => {
-    console.log(data);
     setIsAdd(true);
     setIsUpdating(true);
     setEditableItem(data);
@@ -256,9 +315,9 @@ const Supplier = () => {
     setValue('routingNumber', BranchDetails?.data?.routingNumber);
   }, [BranchDetails]);
 
-  useEffect(() => {
-    setValue('bankAccountName', '');
-  }, [watch('branchId')]);
+  // useEffect(() => {
+  //   setValue('bankAccountName', '');
+  // }, [watch('branchId')]);
 
   const actionIcons = [
     {
@@ -288,9 +347,9 @@ const Supplier = () => {
           name: 'groupId',
           type: 'dropdown',
           placeholder: 'Select Group',
-          options: groups,
-          dataLabel: 'label',
-          dataValue: 'value',
+          options: GroupsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id',
           required: true
         },
         {
@@ -459,9 +518,9 @@ const Supplier = () => {
           name: 'withHoldingTaxType',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: [],
-          dataLabel: 'label',
-          dataValue: 'value'
+          options: TaxTypesDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
           // required: true
         },
         {
@@ -469,17 +528,20 @@ const Supplier = () => {
           name: 'paymentTerms',
           type: 'dropdown',
           placeholder: 'Select One',
-          options: [],
-          dataLabel: 'label',
-          dataValue: 'value'
+          options: TermsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
           // required: true
         },
         {
           label: 'Withholding Tax Code',
           name: 'withHoldingTaxCode',
-          type: 'text',
-          placeholder: 'Enter Code'
-          // required: true,
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: TaxCodesDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
         },
         {
           label: 'BIN Number',
@@ -713,13 +775,5 @@ const searchFields = [
     type: 'text',
     placeholder: 'Enter Mobile Number'
   }
-];
-
-const groups = [
-  { label: 'B2B', value: 1 },
-  { label: 'B2C', value: 2 },
-  { label: 'B2E', value: 3 },
-  { label: 'Vendor-Customer', value: 4 },
-  { label: 'Vendor-Employee', value: 5 }
 ];
 
