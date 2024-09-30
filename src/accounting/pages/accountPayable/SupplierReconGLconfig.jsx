@@ -18,6 +18,7 @@ import styles from '../chequeManagement/common.module.css';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
+import useGET from '../../hooks/use-get.hook';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -78,7 +79,7 @@ const SupplierReconGLconfig = () => {
   } = useForm({
     //   resolver: yupResolver(SupplierValidationSchema),
     values: {
-      spgl: '1202'
+      spGlCode: '1201'
       // code: editableItem?.code ?? '',
       // chequeName: editableItem?.chequeName ?? '',
       // groupId: editableItem?.groupId,
@@ -107,8 +108,9 @@ const SupplierReconGLconfig = () => {
   //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
+    console.log(data);
     console.log(supplierGLlist);
-    console.log(data?.supplierGLlist);
+    // console.log(data?.supplierGLlist);
     console.log(prepareData(supplierGLlist, data?.supplierGLlist, data));
 
     // const formData = {
@@ -124,8 +126,12 @@ const SupplierReconGLconfig = () => {
   };
 
   const getSelectedValue = (data) => {
-    setValue('accName', data?.accName);
-    setValue('chartOfParentAccountId', data?.id);
+    setTimeout(() => {
+      setValue('accName', data?.accName);
+      setValue('chartOfParentAccountId', data?.id);
+    }, 0);
+    // setValue('accName', data?.accName);
+    // setValue('chartOfParentAccountId', data?.id);
   };
 
   //export supplier list
@@ -150,11 +156,44 @@ const SupplierReconGLconfig = () => {
   //     null,
   //     isAdd ? true : false
   //   );
-  //   const { data: BranchDropDown } = useGET(
-  //     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
+
+  const { data: SupplierReconData } = useGET(
+    `${API.SUPPLIER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
+    null,
+    watch('chartOfParentAccountId') ? true : false
+  );
+
+  //transformed data
+  const supplierGLlist = SupplierReconData?.data?.map((item) => {
+    let option = {
+      value: false,
+      label: '',
+      id: '',
+      chartOfAccountId: '',
+      mapInfo: {}
+    };
+
+    if (item?.supplierReconGlMap?.id) {
+      option = {
+        ...option,
+        value: true,
+        label: item?.name,
+        id: item?.id,
+        chartOfAccountId: item?.chartOfAccountId,
+        mapInfo: item?.supplierReconGlMap
+      };
+    } else {
+      option = {
+        ...option,
+        value: false,
+        label: item?.name,
+        id: item?.id,
+        chartOfAccountId: item?.chartOfAccountId
+      };
+    }
+    return option;
+  });
+
   //   const { data: AccountDropDown } = useGET(
   //     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
   //     null,
@@ -273,37 +312,6 @@ const SupplierReconGLconfig = () => {
 
     return result;
   }
-
-  //transformed data
-  const supplierGLlist = apiSupplierGL?.map((item) => {
-    let option = {
-      value: false,
-      label: '',
-      id: '',
-      chartOfAccountId: '',
-      mapInfo: {}
-    };
-
-    if (item?.supplier?.supplierReconGlMap?.id) {
-      option = {
-        ...option,
-        value: true,
-        label: item?.supplier?.name,
-        id: item?.supplier?.id,
-        chartOfAccountId: item?.supplier?.chartOfAccountId,
-        mapInfo: item?.supplier?.supplierReconGlMap
-      };
-    } else {
-      option = {
-        ...option,
-        value: false,
-        label: item?.supplier?.name,
-        id: item?.supplier?.id,
-        chartOfAccountId: item?.supplier?.chartOfAccountId
-      };
-    }
-    return option;
-  });
 
   const sections = [
     {
@@ -467,7 +475,7 @@ const SupplierReconGLconfig = () => {
                                           (field?.isParentGl
                                             ? API.ChartOfParentAccountGetByGLCodeAndTypeId
                                             : API.GlCode) +
-                                          `?isActive=true&glCode=`,
+                                          `?isActive=true&isReconGL=true&glCode=`,
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',
@@ -519,7 +527,7 @@ const SupplierReconGLconfig = () => {
                   show={showModal}
                   onClose={handleCloseModal}
                   size={'lg'}
-                  criteria={'p'}
+                  criteria={'c'}
                   getItemFromParentGlTable={(data) => {
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
@@ -570,67 +578,45 @@ const SupplierReconGLconfig = () => {
 
 export default SupplierReconGLconfig;
 
-// const supplierGLlist = [
+// const apiSupplierGL = [
 //   {
-//     value: false,
-//     label: 'Rossiya - Russian Airlines'
+//     supplier: {
+//       id: 1,
+//       name: 'ABC Supplies Co.',
+//       chartOfAccountId: 101,
+//       supplierReconGlMap: {
+//         id: 1,
+//         supplierGlId: 101,
+//         reconGlId: 201,
+//         spGlCode: 'SPGL-1001'
+//       }
+//     }
 //   },
 //   {
-//     value: true,
-//     label: 'Pakistan International Airlines'
+//     supplier: {
+//       id: 2,
+//       name: 'XYZ Components Ltd.',
+//       chartOfAccountId: 102,
+//       supplierReconGlMap: {
+//         id: 2,
+//         supplierGlId: 102,
+//         reconGlId: 202,
+//         spGlCode: 'SPGL-1002'
+//       }
+//     }
 //   },
 //   {
-//     value: true,
-//     label: 'SriLankan Airlines'
-//   },
-//   {
-//     value: true,
-//     label: 'Novo Air'
-//   },
-//   {
-//     value: false,
-//     label: 'South African Airways'
+//     supplier: {
+//       id: 3,
+//       name: 'Quality Goods Inc.',
+//       chartOfAccountId: 103,
+//       supplierReconGlMap: null
+//     }
 //   }
 // ];
 
-const apiSupplierGL = [
-  {
-    supplier: {
-      id: 1,
-      name: 'ABC Supplies Co.',
-      chartOfAccountId: 101,
-      supplierReconGlMap: {
-        id: 1,
-        supplierGlId: 101,
-        reconGlId: 201,
-        spGlCode: 'SPGL-1001'
-      }
-    }
-  },
-  {
-    supplier: {
-      id: 2,
-      name: 'XYZ Components Ltd.',
-      chartOfAccountId: 102,
-      supplierReconGlMap: {
-        id: 2,
-        supplierGlId: 102,
-        reconGlId: 202,
-        spGlCode: 'SPGL-1002'
-      }
-    }
-  },
-  {
-    supplier: {
-      id: 3,
-      name: 'Quality Goods Inc.',
-      chartOfAccountId: 103,
-      supplierReconGlMap: null
-    }
-  }
-];
-
 //expected data
+
 const finalData = {
   addedItems: [
     {
