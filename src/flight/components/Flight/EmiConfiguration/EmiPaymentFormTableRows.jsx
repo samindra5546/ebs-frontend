@@ -1,4 +1,5 @@
 import React from 'react';
+import CheckBoxInputController from '../../../../common/components/FormComponents/CheckBoxInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 
 export default function EmiPaymentFormTableRows({
@@ -33,6 +34,15 @@ export default function EmiPaymentFormTableRows({
         />
       </td>
 
+      <td className="align-top">
+        <CheckBoxInputController
+          control={control}
+          activeText="Is eligible for discount?"
+          name={`emiConfigurationDetails.${index}.isEligibleForDiscount`}
+          defaultValue={false}
+        />
+      </td>
+
       <td className="text-center">
         <button
           type="button"
@@ -45,4 +55,3 @@ export default function EmiPaymentFormTableRows({
     </tr>
   );
 }
-
