@@ -74,29 +74,40 @@ export default function EmiConfigurationPage() {
       .number()
       .typeError('Must be a number type')
       .required('The field cannot be left blank.'),
-    emiConfigurationDetails: yup.array().of(
-      yup.object().shape({
-        month: validateNumber()
-        .positive('Must be greater than 0')
-        .required('Month is required.'),
-        bankChargeRate: validateNumber().test({
-          name: 'is-decimal',
-          message: 'Should have a value or at most two decimal places',
-          test: (val) => {
-            if (val === 0) return true;
-            return /^\d+(\.\d{1,2})?$/.test(val);
-          }
-        }),
-        customerChargeRate: validateNumber().test({
-          name: 'is-decimal',
-          message: 'Should have a value or at most two decimal places',
-          test: (val) => {
-            if (val === 0) return true;
-            return /^\d+(\.\d{1,2})?$/.test(val);
-          }
+    emiConfigurationDetails: yup
+      .array()
+      .of(
+        yup.object().shape({
+          month: validateNumber()
+            .positive('Must be greater than 0')
+            .required('Month is required.'),
+          bankChargeRate: validateNumber().test({
+            name: 'is-decimal',
+            message: 'Should have a value or at most two decimal places',
+            test: (val) => {
+              if (val === 0) return true;
+              return /^\d+(\.\d{1,2})?$/.test(val);
+            }
+          }),
+          customerChargeRate: validateNumber().test({
+            name: 'is-decimal',
+            message: 'Should have a value or at most two decimal places',
+            test: (val) => {
+              if (val === 0) return true;
+              return /^\d+(\.\d{1,2})?$/.test(val);
+            }
+          })
         })
-      })
-    )
+      )
+      .test(
+        'unique-months',
+        'Duplicate months are not allowed.',
+        function (value) {
+          const months = value?.map((item) => item?.month);
+          const uniqueMonths = new Set(months);
+          return months?.length === uniqueMonths?.size;
+        }
+      )
   });
 
   const emiConfigSchemaWithDate = validAndActivationValidationSchemaInject(
@@ -110,10 +121,10 @@ export default function EmiConfigurationPage() {
     emiConfigurationDetails: [
       {
         id: new Date().toISOString(),
-        month: "",
+        month: '',
         bankChargeRate: 0,
         customerChargeRate: 0,
-        isEligibleForDiscount: false,
+        isEligibleForDiscount: false
       }
     ],
     bankInfoId: null,
@@ -136,7 +147,7 @@ export default function EmiConfigurationPage() {
 
   // form submit handler
   const onSubmit = (data) => {
-    const payload = { ...data};
+    const payload = { ...data };
 
     if (!configId) {
       emiConfigCreateMutate(payload);
