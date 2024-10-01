@@ -43,9 +43,6 @@ const HolidaySetup = lazy(
 const BranchSetup = lazy(
   () => import('./pages/centralconfiguration/BranchSetup')
 );
-const ChartOfAccounting = lazy(
-  () => import('./pages/centralconfiguration/ChartOfAccounting')
-);
 const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
 );
@@ -161,6 +158,9 @@ const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
 const SubsidiaryGL = lazy(
   () => import('./pages/centralconfiguration/SubsidiaryGL')
 );
+const ChartOfAccounting = lazy(
+  () => import('./pages/centralconfiguration/ChartOfAccounting')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -227,10 +227,6 @@ const AccountingRoutes = [
   {
     path: 'subsidiary-gl-deprecated',
     element: <SubsidiaryGL />
-  },
-  {
-    path: 'chart-of-account',
-    element: <ChartOfAccounting />
   },
   {
     path: 'currency-setup',
@@ -411,7 +407,10 @@ const AccountingRoutes = [
     path: 'general-ledger-config',
     element: <SubsidiaryGL />
   },
-
+  {
+    path: 'chart-of-account',
+    element: <ChartOfAccounting />
+  },
   //#endregion
 
   /**

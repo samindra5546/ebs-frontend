@@ -79,7 +79,7 @@ const SupplierReconGLconfig = () => {
   } = useForm({
     //   resolver: yupResolver(SupplierValidationSchema),
     values: {
-      spGlCode: '1201'
+      spGlCode: '1200'
       // code: editableItem?.code ?? '',
       // chequeName: editableItem?.chequeName ?? '',
       // groupId: editableItem?.groupId,
@@ -142,13 +142,33 @@ const SupplierReconGLconfig = () => {
   //     downloadExcel(supplierDownload, searchValues, fileName);
   //   };
 
-  //   // Get all supplier list
-  //   const { data, isLoading, isError, error, refetch } = useGET(
-  //     API.GET_LIST_SUPPLIER +
-  //       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-  //     searchValues,
-  //     hasViewPermission
-  //   );
+  function splitArrayById(arr) {
+    const greaterThan2000 = [];
+    const lessThan2000 = [];
+
+    arr.forEach((item) => {
+      if (item.id > 2000) {
+        greaterThan2000.push({
+          label: item?.name,
+          value: item?.id
+        });
+      } else if (item.id < 2000) {
+        lessThan2000.push({
+          label: item?.name,
+          value: item?.id
+        });
+      }
+    });
+
+    return {
+      greaterThan2000,
+      lessThan2000
+    };
+  }
+
+  // Get all SPGL info
+  const { data: SPGLdata } = useGET(API.SP_CODE_DD, null, !!isAdd);
+  const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
   //   const { data: BankDropDown } = useGET(
@@ -324,16 +344,7 @@ const SupplierReconGLconfig = () => {
           name: 'spGlCode',
           dataLabel: 'label',
           dataValue: 'value',
-          options: [
-            {
-              value: '1201',
-              label: 'Advance To Supplier'
-            },
-            {
-              value: '1202',
-              label: 'Advance To Airline'
-            }
-          ]
+          options: lessThan2000
         }
       ]
     },

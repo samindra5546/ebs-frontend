@@ -299,7 +299,7 @@ const CheckBoxGroup = ({
                 <Controller
                   name={`${name}[${index}]`}
                   control={control}
-                  defaultValue={option}
+                  defaultValue={option.value}
                   {...rest}
                   render={({ field: { value, onChange } }) => (
                     <input
