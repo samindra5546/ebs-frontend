@@ -19,9 +19,10 @@ export default function EmiPaymentFormTable ({
     <Table className="form-table">
       <thead>
         <tr>
-          <th style={{width: '33.33%'}}>Month</th>
-          <th style={{width: '33.33%'}}>Bank Charge</th>
-          <th style={{width: '33.33%'}}>Applicable Charge</th>
+          <th style={{width: "20%"}}>Month</th>
+          <th style={{width: "30%"}}>Bank Charge Rate</th>
+          <th style={{width: "30%"}}>Customer Charge Rate</th>
+          <th style={{width: "20%"}}>Eligible for Discount</th>
           <th className="w-25">
             <div>
               <button
@@ -31,7 +32,8 @@ export default function EmiPaymentFormTable ({
                   id: new Date().toISOString(),
                   month: "",
                   bankChargeRate: 0,
-                  customerChargeRate: 0
+                  customerChargeRate: 0,
+                  isEligibleForDiscount: false
                 })}>
                 + Add
               </button>

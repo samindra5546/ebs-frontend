@@ -112,7 +112,8 @@ export default function EmiConfigurationPage() {
         id: new Date().toISOString(),
         month: "",
         bankChargeRate: 0,
-        customerChargeRate: 0
+        customerChargeRate: 0,
+        isEligibleForDiscount: false,
       }
     ],
     bankInfoId: null,
