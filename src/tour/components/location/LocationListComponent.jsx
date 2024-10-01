@@ -1,7 +1,7 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import { usePostMutation } from '../../../shared/api/Mutations';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -14,23 +14,39 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { CustomInput } from '../../../shared/hook-form-components';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+
+const packageStatus = [
+  {
+    label: 'Active',
+    value: true
+  },
+  {
+    label: 'Inactive',
+    value: false
+  }
+];
 
 const LocationListComponent = () => {
-  const [search, setSearch] = useState(false);
+  const hasFetchedInitially = useRef(false); // To track if the mutation was triggered initially
 
   const { page, size, setPagination } = useUrlPagination();
 
   const defaultValues = {
     locationName: '',
-    code: '',
-    location: ''
+    countryName: '',
+    cityName: '',
+    activeStatus: null
   };
   const { control, handleSubmit, reset, getValues, resetField } = useHookForm({
     defaultValues,
     schema: yup.object().shape({
-      packageName: yup.string().notRequired(),
-      code: yup.string().notRequired(),
+      locationName: yup.string().notRequired(),
+      countryName: yup.string().notRequired(),
+      cityName: yup.string().notRequired(),
       activeStatus: yup.string().notRequired()
     })
   });
@@ -39,23 +55,13 @@ const LocationListComponent = () => {
     data: { data } = {},
     mutate,
     isLoading
-  } = usePostMutation(
-    '/locations/search',
-    {
-      isDisableToaster: true,
-      onSuccess: ({ data }) => {
-        const { content: _, ...rest } = data;
-        setPagination(rest);
-      }
+  } = usePostMutation('/locations/search', {
+    isDisableToaster: true,
+    onSuccess: ({ data }) => {
+      const { content: _, ...rest } = data;
+      setPagination(rest);
     }
-    // {
-    //   params: {
-    //     page,
-    //     size
-    //   }
-    // }
-  );
-
+  });
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
@@ -75,7 +81,15 @@ const LocationListComponent = () => {
             apiEndpoint={`/locations`}
             title={'Location'}
             id={row?.original?.id}
-            // refetch={refetch}
+            refetch={() => {
+              mutate(
+                validFilterOptions({
+                  pageNumber: page,
+                  pageSize: size,
+                  ...getValues()
+                })
+              );
+            }}
           />
         </div>
       </>
@@ -136,10 +150,10 @@ const LocationListComponent = () => {
       })
     );
   }
-
-  // Trigger mutation only on page/size change, not search toggle
   useEffect(() => {
-    if (page && size !== undefined) {
+    if (!hasFetchedInitially.current) {
+      hasFetchedInitially.current = true;
+    } else {
       mutate(
         validFilterOptions({
           pageNumber: page,
@@ -148,7 +162,7 @@ const LocationListComponent = () => {
         })
       );
     }
-  }, [page, size]); // Only runs when page or size changes
+  }, [page, size]);
   return (
     <Fragment>
       <PageTitle activeMenu={'Location List'} motherMenu="Location" />
@@ -158,8 +172,8 @@ const LocationListComponent = () => {
       <CustomTable
         isLoading={isLoading}
         filterProps={{
-          name: 'packageName',
-          placeholder: 'Enter location name',
+          // name: 'locationName',
+          // placeholder: 'Enter location name',
           child: (
             <FilterInputs
               control={control}
@@ -181,35 +195,6 @@ const LocationListComponent = () => {
 };
 
 function FilterInputs({ control, reset, onSubmit }) {
-  const { data: dataTourDirectionDropdown } = useGetQuery(
-    ['tour-direction-dropdown'],
-    '/tourPackages/tourDirections',
-    {
-      select: (result) =>
-        result?.map((tourDirection) => ({
-          label: tourDirection?.value,
-          value: tourDirection?.name
-        }))
-    }
-  );
-
-  const { data: dataCategoryDropdown } = useGetQuery(
-    ['category-dropdown'],
-    '/tourPackages/categoryDropdown'
-  );
-
-  const { data: salesChannelDropdown } = useGetQuery(
-    ['sales-channel-dropdown'],
-    '/tourPackages/salesChannels',
-    {
-      select: (result) =>
-        result?.map((salesChannel) => ({
-          label: salesChannel?.value,
-          value: salesChannel?.intValue
-        }))
-    }
-  );
-
   return (
     <form onSubmit={onSubmit}>
       <div className="row">
@@ -220,6 +205,34 @@ function FilterInputs({ control, reset, onSubmit }) {
             label="Location Name"
             placeholder="Enter Location Name"
             inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomInput
+            control={control}
+            name="countryName"
+            label="Country"
+            placeholder="Enter Country Name"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomInput
+            control={control}
+            name="cityName"
+            label="City"
+            placeholder="Enter City Name"
+            inlineLabel={false}
+          />
+        </div>
+        <div className="col-xl-3 mb-3">
+          <CustomSelect
+            control={control}
+            name="activeStatus"
+            options={packageStatus}
+            label="Status"
+            inlineLabel={false}
+            isClearable
           />
         </div>
 
