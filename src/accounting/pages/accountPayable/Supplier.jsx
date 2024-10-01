@@ -95,9 +95,9 @@ const Supplier = () => {
       chequeName: editableItem?.chequeName ?? '',
       groupId: editableItem?.groupId,
 
-      chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
-      accName: editableItem?.parentAccountName, //
-      accountNo: editableItem?.parentAccountNo, //
+      chartOfParentAccountId: editableItem?.chartOfParentAccountId,
+      accName: editableItem?.parentAccountName,
+      accountNo: editableItem?.parentAccountNo,
 
       address: editableItem?.address ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
