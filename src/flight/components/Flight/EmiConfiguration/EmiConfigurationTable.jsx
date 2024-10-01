@@ -35,7 +35,7 @@ export default function EmiConfigurationTable({
     },
     {
       field: 'inActiveDate',
-      headerName: 'InActive Date',
+      headerName: 'Inactive Date',
       renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
     },
     {
