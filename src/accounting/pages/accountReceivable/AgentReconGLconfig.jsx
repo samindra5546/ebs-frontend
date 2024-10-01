@@ -19,6 +19,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 
 const AgentReconGLconfig = () => {
   const {
@@ -92,9 +93,12 @@ const AgentReconGLconfig = () => {
     // refetch();
   };
 
-  //   //add supplier
-  //   const supplierAdd = API.ADD_SUPPLIER;
-  //   const { mutate, isLoading: addInProgress } = usePost(supplierAdd, onSuccess);
+  //add agent recon GL
+  const agentReconGLAdd = API.AGENT_RECON_GL_ADD;
+  const { mutate, isLoading: addInProgress } = usePost(
+    agentReconGLAdd,
+    onSuccess
+  );
 
   //   //update supplier
   //   const supplierUpdate = API.UPDATE_SUPPLIER;
@@ -108,10 +112,10 @@ const AgentReconGLconfig = () => {
   //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
-    console.log(data);
-    console.log(agentGLlist);
-    // console.log(data?.agentGLlist);
-    console.log(prepareData(agentGLlist, data?.agentGLlist, data));
+    // console.log(data);
+    // console.log(agentGLlist);
+    // // console.log(data?.agentGLlist);
+    // console.log(prepareData(agentGLlist, data?.agentGLlist, data));
 
     // const formData = {
     //   name: data?.name ?? '',
@@ -119,10 +123,13 @@ const AgentReconGLconfig = () => {
     //   groupId: parseInt(data?.groupId)
     // };
     // console.log(formData);
+    const formData = prepareData(agentGLlist, data?.agentGLlist, data);
 
     // if (isUpdating) {
     //   SupplierUpdate({ id: editableItem?.id, ...formData });
     // } else mutate(formData);
+
+    mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -315,6 +322,7 @@ const AgentReconGLconfig = () => {
         // Check if the value changed from false (initial) to true (final)
         if (initialItem.value === false && finalItem.value === true) {
           result.addedItems.push({
+            id: 0,
             agentGlId: finalItem.chartOfAccountId,
             reconGlId: formData?.chartOfParentAccountId,
             spGlCode: formData?.spGlCode

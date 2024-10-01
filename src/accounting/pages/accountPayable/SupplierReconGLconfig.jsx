@@ -315,6 +315,7 @@ const SupplierReconGLconfig = () => {
         // Check if the value changed from false (initial) to true (final)
         if (initialItem.value === false && finalItem.value === true) {
           result.addedItems.push({
+            id: 0,
             supplierGlId: finalItem.chartOfAccountId,
             reconGlId: formData?.chartOfParentAccountId,
             spGlCode: formData?.spGlCode
@@ -324,7 +325,8 @@ const SupplierReconGLconfig = () => {
         // Check if the value changed from true (initial) to false (final)
         if (initialItem.value === true && finalItem.value === false) {
           result.deletedItems.push({
-            ...initialItem.mapInfo
+            ...initialItem.mapInfo,
+            id: initialItem.id
           });
         }
       }

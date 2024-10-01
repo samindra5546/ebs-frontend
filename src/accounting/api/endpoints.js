@@ -295,6 +295,9 @@ export const API = {
   DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
   AGENT_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
 
+  AGENT_RECON_GL_MAP: `${ApiPrefix}/AgentReconGlMap/GetAgentReconGls`,
+  AGENT_RECON_GL_ADD: `${ApiPrefix}/AgentReconGlMap/AgentReconGlMap`,
+
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
   ADD_SUPPLIER: `${ApiPrefix}/Supplier/Add`,
@@ -309,8 +312,6 @@ export const API = {
   PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
   TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
   TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`,
-  SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForSpecialGLs`,
-  
-  AGENT_RECON_GL_MAP: `${ApiPrefix}/AgentReconGlMap/GetAgentReconGls`,
+  SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForSpecialGLs`
 };
 
