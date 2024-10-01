@@ -120,7 +120,9 @@ export const BREADCRUMB_TEXT = {
   accPayable: {
     TITLE_TEXT: 'Account Payable',
     SUPPLIER_TITLE_TEXT: 'Supplier',
-    SUPPLIER_LIST: 'Supplier List'
+    SUPPLIER_LIST: 'Supplier List',
+    SUPPLIER_RECON_TITLE_TEXT: 'Supplier Recon GL Config',
+    SUPPLIER_RECON_LIST: 'Recon GL List'
   },
 
   // account receivable
