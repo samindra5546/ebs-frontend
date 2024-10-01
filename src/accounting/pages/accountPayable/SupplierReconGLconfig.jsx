@@ -146,7 +146,7 @@ const SupplierReconGLconfig = () => {
     const greaterThan2000 = [];
     const lessThan2000 = [];
 
-    arr.forEach((item) => {
+    arr?.forEach((item) => {
       if (item.id > 2000) {
         greaterThan2000.push({
           label: item?.name,
@@ -307,7 +307,7 @@ const SupplierReconGLconfig = () => {
       deletedItems: []
     };
 
-    initialData.forEach((initialItem) => {
+    initialData?.forEach((initialItem) => {
       // Find the corresponding item in finalData by id
       const finalItem = finalData.find((item) => item.id === initialItem.id);
 

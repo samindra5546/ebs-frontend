@@ -177,6 +177,9 @@ const SupplierReconGLconfig = lazy(
 
 //#region
 const Agent = lazy(() => import('./pages/accountReceivable/Agent'));
+const AgentReconGLconfig = lazy(
+  () => import('./pages/accountReceivable/AgentReconGLconfig')
+);
 //#endregion
 
 //--------------------  cheque management --------------------
@@ -440,7 +443,7 @@ const AccountingRoutes = [
   },
   {
     path: AGENT_RECON_CONFIG,
-    element: <Agent />
+    element: <AgentReconGLconfig />
   },
   //#endregion
 
