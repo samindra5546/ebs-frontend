@@ -1,9 +1,14 @@
 import CryptoJS from 'crypto-js';
 import { ENCRYPTION_SECRET_KEY } from '../constants/envVariables';
 
-const cryptoKey = CryptoJS.enc.Utf8.parse(ENCRYPTION_SECRET_KEY);
+const cryptoKeyString = ENCRYPTION_SECRET_KEY.padEnd(32, '0').substring(0, 32);
+const cryptoIvString = ENCRYPTION_SECRET_KEY.padEnd(16, '0').substring(0, 16);
+
+const cryptoKey = CryptoJS.enc.Utf8.parse(cryptoKeyString);
+const cryptoIv = CryptoJS.enc.Utf8.parse(cryptoIvString);
+
 const cryptoOptions = {
-  iv: cryptoKey,
+  iv: cryptoIv,
   mode: CryptoJS.mode.CBC,
   padding: CryptoJS.pad.Pkcs7
 };
@@ -37,7 +42,7 @@ export const decryptData = (cipherBytes) => {
 
     try {
       return JSON.parse(decrypted);
-    } catch (error) {
+    } catch (_) {
       return decrypted;
     }
   } catch (_) {

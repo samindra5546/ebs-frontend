@@ -9,6 +9,7 @@ import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
+import { encryptData } from '../../../utilities/encryptionUtils';
 import {
   clearLocalStorage,
   setAccessToken,
@@ -42,7 +43,12 @@ const Login = () => {
   const { mutate: loginMutation, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        axios.post(`${AUTH_ADMIN_BASE_URL}/api/Login/user-login`, payload)
+        axios.post(`${AUTH_ADMIN_BASE_URL}/api/Login/user-login`, payload, {
+          transformRequest: encryptData,
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
       ),
     {
       onSuccess: (response) => {
