@@ -9,6 +9,7 @@ import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
+import { decryptData, encryptData } from '../../../utilities/encryptionUtils';
 import {
   clearLocalStorage,
   setAccessToken,
@@ -42,18 +43,26 @@ const Login = () => {
   const { mutate: loginMutation, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        axios.post(`${AUTH_ADMIN_BASE_URL}/api/Login/user-login`, payload)
+        axios.post(`${AUTH_ADMIN_BASE_URL}/api/Login/user-login`, payload, {
+          transformRequest: encryptData,
+          transformResponse: decryptData,
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
       ),
     {
       onSuccess: (response) => {
-        setAccessToken(response?.data?.data?.jwtToken);
-        setRefreshToken(response?.data?.data?.refreshToken);
-        localStorage.removeItem('tableData');
+        if (response?.data?.data?.jwtToken) {
+          setAccessToken(response?.data?.data?.jwtToken);
+          setRefreshToken(response?.data?.data?.refreshToken);
+          localStorage.removeItem('tableData');
 
-        if (state?.authSuccessRedirect) {
-          window.location.assign(state?.authSuccessRedirect);
-        } else {
-          window.location.reload();
+          if (state?.authSuccessRedirect) {
+            window.location.assign(state?.authSuccessRedirect);
+          } else {
+            window.location.reload();
+          }
         }
       },
       onError: () => {
