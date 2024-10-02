@@ -24,6 +24,7 @@ function CommonInputFields({
   placeholder,
   required,
   control,
+  noBottomMargin,
   ...rest
 }) {
   const _components = {
@@ -135,7 +136,8 @@ function CommonInputFields({
       required={required}
       helpingText={helpingText}
       errors={errors}
-      name={name}>
+      name={name}
+      noBottomMargin={noBottomMargin}>
       {_components[type]}
     </CustomFieldLayout>
   ) : null;
@@ -797,10 +799,11 @@ export const CustomFieldLayout = ({
   helpingText,
   errors,
   name,
-  children
+  children,
+  noBottomMargin = false
 }) => {
   return (
-    <Form.Group className="mb-3">
+    <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
       <Row>
         {label && (
           <Col xs={4}>
