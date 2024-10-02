@@ -45,7 +45,7 @@ const ShowSearchList = ({
       icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
       handler: handleEdit,
       bgColor: '#EDE1FC',
-      tooltip: 'select'
+      tooltip: 'Select'
     }
   ];
 
@@ -58,7 +58,7 @@ const ShowSearchList = ({
 
         <span
           className="d-inline-block p-1"
-          style={{ fontSize: '16px', color: '#9568ff' }}>
+          style={{ fontSize: '16px', color: 'var(--primary)' }}>
           Loading...
         </span>
       </div>

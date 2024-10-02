@@ -217,6 +217,7 @@ export const API = {
   //Bank Account
   ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
   BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
+  BANK_ACCOUNT_ID: `${ApiPrefix}/BankAccount/Get`,
   UPDATE_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Update`,
   DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
   DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
@@ -226,6 +227,7 @@ export const API = {
   //Bank Branch
   ADD_BANK_BRANCH: `${ApiPrefix}/BankBranch/Add`,
   BANK_BRANCH_LIST: `${ApiPrefix}/BankBranch/GetAll`,
+  BANK_BRANCH_ID: `${ApiPrefix}/BankBranch/Get`,
   UPDATE_BANK_BRANCH: `${ApiPrefix}/BankBranch/Update`,
   DEL_BANK_BRANCH: `${ApiPrefix}/BankBranch/Delete`,
   DROPDOWN_BANK_BRANCH: `${ApiPrefix}/BankBranch/DropdownForBankBranch`,
@@ -270,6 +272,10 @@ export const API = {
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
 
+  //Particular wise GL Map
+  PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/GetChartOfAccountAndParticularMap`,
+  ADD_PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/AddMap`,
+
   //-------------------------------- Central Configuration --------------------------------
 
   //User Branch
@@ -279,6 +285,29 @@ export const API = {
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
 
   //Get Subsidiary Digit Sum
-  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`
+  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
+
+  //-------------------------------- Account Receivable --------------------------------
+  GET_LIST_AGENT: `${ApiPrefix}/Agent/GetAll`,
+  ADD_AGENT: `${ApiPrefix}/Agent/Add`,
+  UPDATE_AGENT: `${ApiPrefix}/Agent/Update`,
+  DELETE_AGENT: `${ApiPrefix}/Agent/Delete`,
+  DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
+  AGENT_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
+
+  //-------------------------------- Account Payable --------------------------------
+  GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
+  ADD_SUPPLIER: `${ApiPrefix}/Supplier/Add`,
+  UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
+  DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
+  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSuppliersExportExcel`,
+  SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
+
+  SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
+
+  //-------------------------------- Common Dropdown --------------------------------
+  PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
+  TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
+  TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`
 };
 

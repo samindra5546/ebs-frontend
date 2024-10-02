@@ -17,7 +17,11 @@ import {
   VOUCHER_TYPE_PARTICULAR,
   PARTICULAR_W_GL_MAP,
   INTEGRATED_DATA_LIST,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP
+  PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  SUPPLIER_MASTER,
+  AGENT_MASTER,
+  AGENT_RECON_CONFIG,
+  SUPPLIER_RECON_CONFIG
 } from '../accounting/utilities/pathName';
 
 /**
@@ -38,10 +42,6 @@ const HolidaySetup = lazy(
 );
 const BranchSetup = lazy(
   () => import('./pages/centralconfiguration/BranchSetup')
-);
-const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
-const SubsidiaryGL = lazy(
-  () => import('./pages/centralconfiguration/SubsidiaryGL')
 );
 const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
@@ -64,9 +64,7 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
-const CFScoaMap = lazy(
-  () => import('./pages/centralconfiguration/CFScoaMap')
-);
+const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -89,8 +87,15 @@ const ParticularWiseGLmap = lazy(
 const ParticularWiseGLCreateAndMap = lazy(
   () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
 );
-const VoucherParticularGLSubGLMapCreate = lazy(
-  () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+const CreateSupplierParticularWiseGLCreateAndMap = lazy(
+  () =>
+    import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
+);
+// const VoucherParticularGLSubGLMapCreate = lazy(
+//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+// );
+const CreateParticularWiseGLMap = lazy(
+  () => import('./pages/ota-integration/CreateParticularWiseGLMap')
 );
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
@@ -149,6 +154,31 @@ const LedgerReportPreview = lazy(
 );
 //#endregion
 
+//--------------------  GL Module --------------------
+
+//#region
+const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
+const SubsidiaryGL = lazy(
+  () => import('./pages/centralconfiguration/SubsidiaryGL')
+);
+//#endregion
+
+//--------------------  account payable --------------------
+
+//#region
+const Supplier = lazy(() => import('./pages/accountPayable/Supplier'));
+const SupplierReconGLconfig = lazy(
+  () => import('./pages/accountPayable/SupplierReconGLconfig')
+);
+
+//#endregion
+
+//--------------------  account receivable --------------------
+
+//#region
+const Agent = lazy(() => import('./pages/accountReceivable/Agent'));
+//#endregion
+
 //--------------------  cheque management --------------------
 
 //#region
@@ -191,11 +221,11 @@ const AccountingRoutes = [
     element: <BranchSetup />
   },
   {
-    path: 'parent-gl',
+    path: 'parent-gl-deprecated',
     element: <ParentGL />
   },
   {
-    path: 'subsidiary-gl',
+    path: 'subsidiary-gl-deprecated',
     element: <SubsidiaryGL />
   },
   {
@@ -266,8 +296,13 @@ const AccountingRoutes = [
     element: <ParticularWiseGLCreateAndMap />
   },
   {
+    path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
+    element: <CreateSupplierParticularWiseGLCreateAndMap />
+  },
+  {
     path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <VoucherParticularGLSubGLMapCreate />
+    element: <CreateParticularWiseGLMap />
+    // element: <VoucherParticularGLSubGLMapCreate />
   },
   {
     path: INTEGRATED_DATA_LIST,
@@ -359,6 +394,54 @@ const AccountingRoutes = [
   {
     path: 'ledger-report/preview',
     element: <LedgerReportPreview />
+  },
+  //#endregion
+
+  /**
+   * -------------------- GL Module --------------------
+   * **/
+
+  //#region
+
+  {
+    path: 'parent-gl-config',
+    element: <ParentGL />
+  },
+  {
+    path: 'general-ledger-config',
+    element: <SubsidiaryGL />
+  },
+
+  //#endregion
+
+  /**
+   * -------------------- account payable --------------------
+   * **/
+
+  //#region
+  {
+    path: SUPPLIER_MASTER,
+    element: <Supplier />
+  },
+  {
+    path: SUPPLIER_RECON_CONFIG,
+    element: <SupplierReconGLconfig />
+  },
+
+  //#endregion
+
+  /**
+   * -------------------- account receivable --------------------
+   * **/
+
+  //#region
+  {
+    path: AGENT_MASTER,
+    element: <Agent />
+  },
+  {
+    path: AGENT_RECON_CONFIG,
+    element: <Agent />
   },
   //#endregion
 
