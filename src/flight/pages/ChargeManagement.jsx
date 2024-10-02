@@ -28,43 +28,6 @@ const ChargeManagement = () => {
   const charge_management_schema = yup
     .object()
     .shape({
-      convenienceFeesType: yup
-        .mixed()
-        .oneOf(feesTypeData ?? [], 'Fee Type is required')
-        .required(),
-      convenienceFees: yup
-        .string()
-        .trim()
-        .test('isValue', 'Value type is not selected', (value, context) => {
-          return !!context.parent.convenienceFeesType;
-        })
-        .test(
-          'greaterThanZero',
-          'Min 1 digit, Max input value 100, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.convenienceFeesType === 'P') {
-              return !!(
-                parseFloat(value) > 0 &&
-                parseFloat(value) <= 100 &&
-                decimalNumberRegExp?.exec(value)
-              );
-            }
-            return true;
-          }
-        )
-        .test(
-          '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.convenienceFeesType === 'F') {
-              return !!decimalNumberRequiredRegExp?.exec(value);
-            }
-            return true;
-          }
-        ),
-
       reissuePenalty: yup
         .string()
         .trim()
@@ -166,6 +129,7 @@ const ChargeManagement = () => {
 
   const {
     data: { data: chargeManagementData = {} } = {},
+    isLoading,
     refetch: dataRefetch
   } = useQuery([`/api/ChargeManagement/GetCurrentItem`], {
     cacheTime: 0,
@@ -190,8 +154,6 @@ const ChargeManagement = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('convenienceFeesType', `${data.convenienceFeesType}`);
-    setValue('convenienceFees', data.convenienceFees);
     setValue('reissuePenalty', `${data.reissuePenalty}`);
     setValue('reissueServiceCharge', `${data.reissueServiceCharge}`);
     setValue('refundPenalty', `${data.refundPenalty}`);
@@ -214,8 +176,8 @@ const ChargeManagement = () => {
 
   const formInputs = [
     {
-      name: 'convenienceFeesType',
-      label: 'Convenience Fee Type',
+      name: 'aitFeesType',
+      label: 'AIT Fee Type',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -223,16 +185,16 @@ const ChargeManagement = () => {
       }
     },
     {
-      name: 'reissuePenalty',
-      label: 'Re-Issue Penalty',
+      name: 'aitFees',
+      label: 'AIT Fee',
       required: true,
       inputProps: {
         type: 'number'
       }
     },
     {
-      name: 'convenienceFees',
-      label: 'Convenience Fee',
+      name: 'reissuePenalty',
+      label: 'Re-Issue Penalty',
       required: true,
       inputProps: {
         type: 'number'
@@ -247,25 +209,8 @@ const ChargeManagement = () => {
       }
     },
     {
-      name: 'aitFeesType',
-      label: 'AIT Fee Type',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: feesType
-      }
-    },
-    {
       name: 'refundPenalty',
       label: 'Refund Penalty',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'aitFees',
-      label: 'AIT Fee',
       required: true,
       inputProps: {
         type: 'number'
@@ -311,6 +256,7 @@ const ChargeManagement = () => {
                           setFormValues(chargeManagementData)
                         }
                         isLoading={chargeManagementAddUpdateLoading}
+                        disableActions={isLoading}
                       />
                     </form>
                   </div>

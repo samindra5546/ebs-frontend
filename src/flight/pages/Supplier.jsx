@@ -82,7 +82,7 @@ const Supplier = () => {
   //get common-supplier-name
   const { data: { data: commonSupplierNames = [] } = {} } = useQuery([
     `/api/CommonDropdown/DropdownForCommonSuppliers`
-  ]);  
+  ]);
 
   const aggreator = supplierType
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
@@ -209,6 +209,19 @@ const Supplier = () => {
 
   const formInputs = [
     {
+      name: 'commonSupplierId',
+      label: 'Common Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: commonSupplierNames?.map((cs) => {
+          return {
+            id: cs?.id?.toString(),
+            name: cs?.name
+          };
+        })
+      }
+    },
+    {
       name: 'name',
       label: 'Supplier Name',
       required: true
@@ -219,7 +232,13 @@ const Supplier = () => {
         readOnly: true
       }
     },
-
+    {
+      name: 'supplierShortCode',
+      label: 'Short Code',
+      inputProps: {
+        readOnly: true
+      }
+    },
     {
       name: 'supplierType',
       label: 'Supplier Type',
@@ -229,20 +248,11 @@ const Supplier = () => {
         options: supplierType?.map((st) => {
           return {
             id: st?.id?.toString(),
-            name: st?.name,
-          }
+            name: st?.name
+          };
         })
       }
     },
-
-    {
-      name: 'supplierShortCode',
-      label: 'Short Code',
-      inputProps: {
-        readOnly: true
-      }
-    },
-
     {
       name: 'feesType',
       required: true,
@@ -270,19 +280,7 @@ const Supplier = () => {
         defaultValue: '#000000'
       }
     },
-    {
-      name: 'commonSupplierId',
-      label: 'Common Supplier',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: commonSupplierNames?.map(cs => {
-          return {
-            id: cs?.id?.toString(),
-            name: cs?.name
-          }
-        })
-      }
-    },
+
     {
       name: 'description',
       label: 'Description',
@@ -300,7 +298,7 @@ const Supplier = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
-    },
+    }
   ];
 
   const filterFromInputs = formInputs?.filter((item) => !item?.hideField);
@@ -321,7 +319,7 @@ const Supplier = () => {
     {
       field: 'commonSupplierName',
       headerName: 'Common Supplier',
-      renderCell: ({value}) => (value || "N/A")
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
       field: 'name',
