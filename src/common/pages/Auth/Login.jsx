@@ -1,15 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import axios from 'axios';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
-import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
-import { decryptData, encryptData } from '../../../utilities/encryptionUtils';
+import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
   setAccessToken,
@@ -43,13 +41,7 @@ const Login = () => {
   const { mutate: loginMutation, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        axios.post(`${AUTH_ADMIN_BASE_URL}/api/Login/user-login`, payload, {
-          transformRequest: encryptData,
-          transformResponse: decryptData,
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
+        encryptedSecurityAPI.post(`/api/Login/user-login`, payload)
       ),
     {
       onSuccess: (response) => {
