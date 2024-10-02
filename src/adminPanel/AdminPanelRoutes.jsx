@@ -38,6 +38,7 @@ const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
+const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 const PaymentSummaryReport = lazy(
   () => import('./pages/PaymentSummaryReport.jsx')
 );
@@ -173,6 +174,10 @@ const AdminPanelRoutes = [
   {
     path: 'general-configuration',
     element: <GeneralConfiguration />
+  },
+  {
+    path: 'emi-configuration',
+    element: <EmiConfigurationPage />
   },
   {
     path: 'to-be-refund-list',

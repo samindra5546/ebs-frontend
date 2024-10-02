@@ -11,16 +11,16 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { validAndActivationValidationSchemaInject } from '../../flight/helpers/commonValidationSchemas';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import { validateNumber } from '../../utilities/validationUtils';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
-import EmiConfigurationTable from '../components/Flight/EmiConfiguration/EmiConfigurationTable';
-import EmiPaymentFormTable from '../components/Flight/EmiConfiguration/EmiPaymentFormTable';
-import PageTitle from '../components/SharedLayouts/PageTitle';
-import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
-import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
-import useFlightCreate from '../hooks/useFlightCreate';
-import useFlightUpdate from '../hooks/useFlightUpdate';
+import EmiConfigurationTable from '../components/AdminPanel/EmiConfiguration/EmiConfigurationTable';
+import EmiPaymentFormTable from '../components/AdminPanel/EmiConfiguration/EmiPaymentFormTable';
+import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
+import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 export default function EmiConfigurationPage() {
   // emi-config id setup
@@ -63,6 +63,10 @@ export default function EmiConfigurationPage() {
     }
   );
 
+  const { data: { data: emiServiceCodes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForEMIServiceCode'
+  ]);
+
   //.........getting payment Method data.........//
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForBankInfo'
@@ -70,10 +74,14 @@ export default function EmiConfigurationPage() {
 
   //emi-config create validation schema
   const emiConfigSchema = yup.object().shape({
+    serviceCode: yup
+      .number()
+      .typeError('Select a service')
+      .required('Service cannot be blank'),
     bankInfoId: yup
       .number()
-      .typeError('Must be a number type')
-      .required('The field cannot be left blank.'),
+      .typeError('Select a bank')
+      .required('Bank Info cannot be blank.'),
     emiConfigurationDetails: yup
       .array()
       .of(
@@ -159,7 +167,7 @@ export default function EmiConfigurationPage() {
 
   // Add Mutation
   const { mutate: emiConfigCreateMutate, isLoading: emiConfigCreateLoading } =
-    useFlightCreate({
+    useAdminPanelCreate({
       endpoint: '/api/EMIConfiguration/Add',
       onSuccess: () => {
         refetch();
@@ -169,7 +177,7 @@ export default function EmiConfigurationPage() {
 
   // Update Mutation
   const { mutate: updateEmiConfigMutation, isLoading: updateEmiConfigLoading } =
-    useFlightUpdate({
+    useAdminPanelUpdate({
       endpoint: '/api/EMIConfiguration/Update',
       onSuccess: () => {
         refetch();
@@ -180,11 +188,42 @@ export default function EmiConfigurationPage() {
 
   const formInputs = [
     {
-      name: 'bankInfoId',
+      name: 'serviceCode',
+      label: 'Service',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: paymentMethodOptions
+        options: emiServiceCodes,
+        readOnly: !!configId,
+      }
+    },
+    {
+      name: 'bankInfoId',
+      label: 'Bank',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentMethodOptions,
+        readOnly: !!configId,
+      }
+    },
+    
+    {
+      name: 'validFrom',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(emiForUpdate?.validFrom),
+        min: new Date()
+      }
+    },
+    {
+      name: 'validTo',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: isBeforeCurrentDateTime(emiForUpdate?.validTo),
+        min: watch('validFrom') || new Date()
       }
     },
     {
@@ -195,34 +234,6 @@ export default function EmiConfigurationPage() {
         inactiveText: 'Inactive'
       }
     },
-    {
-      name: 'validFrom',
-      label: (
-        <>
-          Valid From <small className="fs-12"> (Flight Date)</small>
-        </>
-      ),
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: isBeforeCurrentDateTime(emiForUpdate?.validFrom),
-        min: new Date()
-      }
-    },
-    {
-      name: 'validTo',
-      label: (
-        <>
-          Valid To <small className="fs-12"> (Flight Date)</small>
-        </>
-      ),
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: isBeforeCurrentDateTime(emiForUpdate?.validTo),
-        min: watch('validFrom') || new Date()
-      }
-    }
   ];
 
   const setFormValues = (data) => {
@@ -230,6 +241,7 @@ export default function EmiConfigurationPage() {
 
     const payload = {
       bankInfoId: data?.bankInfoId,
+      serviceCode: data?.serviceCode,
       validFrom: data?.validFrom,
       validTo: data?.validTo,
       month: data?.month,
