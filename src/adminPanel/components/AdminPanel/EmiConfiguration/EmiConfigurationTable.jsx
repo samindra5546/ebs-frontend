@@ -2,9 +2,9 @@ import React from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
+import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
-import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
-import TablePagination from '../../Common/TableComponents/TablePagination';
 
 export default function EmiConfigurationTable({
   data,
@@ -21,6 +21,10 @@ export default function EmiConfigurationTable({
       headerClasses: 'w-5 text-center sticky-col-left',
       bodyClasses: 'text-center fw-bold sticky-col-left',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'serviceCodeName',
+      headerName: 'Service',
     },
     {
       field: 'bankInfoName'
