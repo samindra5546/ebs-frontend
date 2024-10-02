@@ -164,28 +164,29 @@ function TableServerSearch({
   return (
     <div className="d-flex gap-2 align-items-center">
       {filterProps?.name && filterProps?.control && (
-        <CustomClearableInput
-          hideLabel
-          control={filterProps.control}
-          name={filterProps?.name}
-          {...(filterProps?.placeholder
-            ? { placeholder: filterProps.placeholder }
-            : {})}
-          handleClear={function () {
-            filterProps?.resetField(filterProps?.name);
-            searchCount && onSearch();
-            setSearchCount(() => false);
-          }}
-          handleSubmit={() => {
-            onSearch();
-            setSearchCount(true);
-          }}
-        />
+        <>
+          <CustomClearableInput
+            hideLabel
+            control={filterProps.control}
+            name={filterProps?.name}
+            {...(filterProps?.placeholder
+              ? { placeholder: filterProps.placeholder }
+              : {})}
+            handleClear={function () {
+              filterProps?.resetField(filterProps?.name);
+              searchCount && onSearch();
+              setSearchCount(() => false);
+            }}
+            handleSubmit={() => {
+              onSearch();
+              setSearchCount(true);
+            }}
+          />
+          <button className="btn btn-primary px-3" onClick={onSearch}>
+            Search
+          </button>
+        </>
       )}
-
-      <button className="btn btn-primary px-3" onClick={onSearch}>
-        Search
-      </button>
 
       <div onClick={handleFilterToggleButtonClick} role="button">
         <div
