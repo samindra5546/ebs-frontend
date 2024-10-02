@@ -3,7 +3,10 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useIsSearching from '../../hooks/useIsSearching';
 import { useForm } from 'react-hook-form';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -29,7 +32,7 @@ const AgentReconGLconfig = () => {
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { AGENT_RECON_TITLE_TEXT, TITLE_TEXT, AGENT_RECON_LIST } =
+  const { CUSTOMER_RECON_TITLE_TEXT, TITLE_TEXT, CUSTOMER_RECON_LIST } =
     BREADCRUMB_TEXT.accReceivable;
 
   const [isAdd, setIsAdd] = useState(false);
@@ -47,7 +50,7 @@ const AgentReconGLconfig = () => {
     { label: 'SPGL', className: '', key: 'spgl' },
     { label: 'GL Account', className: '', key: 'accountNo' },
     { label: 'GL Name', className: '', key: 'accName' },
-    { label: 'Agent GL', className: '', key: 'agentGL' }
+    { label: 'Customer GL', className: '', key: 'agentGL' }
   ];
 
   const handleAddBtn = () => {
@@ -93,43 +96,23 @@ const AgentReconGLconfig = () => {
     // refetch();
   };
 
-  //add agent recon GL
-  const agentReconGLAdd = API.AGENT_RECON_GL_ADD;
+  //add customer recon GL
+  const customerReconGLAdd = API.CUSTOMER_RECON_GL_ADD;
   const { mutate, isLoading: addInProgress } = usePost(
-    agentReconGLAdd,
+    customerReconGLAdd,
     onSuccess
   );
 
-  //   //update supplier
-  //   const supplierUpdate = API.UPDATE_SUPPLIER;
-  //   const { mutate: SupplierUpdate, isLoading: isSupplierUpdating } = usePut(
-  //     supplierUpdate,
-  //     onSuccess
-  //   );
-
-  //   //delete supplier
-  //   const deleteSupplier = API.DELETE_SUPPLIER;
-  //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
-
   const onSubmit = (data) => {
-    // console.log(data);
-    // console.log(agentGLlist);
-    // // console.log(data?.agentGLlist);
-    // console.log(prepareData(agentGLlist, data?.agentGLlist, data));
-
-    // const formData = {
-    //   name: data?.name ?? '',
-    //   chequeName: data?.chequeName ?? '',
-    //   groupId: parseInt(data?.groupId)
-    // };
-    // console.log(formData);
     const formData = prepareData(agentGLlist, data?.agentGLlist, data);
+    // console.log(formData);
 
-    // if (isUpdating) {
-    //   SupplierUpdate({ id: editableItem?.id, ...formData });
-    // } else mutate(formData);
-
-    mutate(formData);
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('No changes to submit!');
+    } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -177,15 +160,8 @@ const AgentReconGLconfig = () => {
   const { data: SPGLdata } = useGET(API.SP_CODE_DD, null, !!isAdd);
   const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
-  //all drop downs
-  //   const { data: BankDropDown } = useGET(
-  //     API.DROPDOWN_BANK,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
   const { data: AgentReconData } = useGET(
-    `${API.AGENT_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
+    `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
     null,
     watch('chartOfParentAccountId') ? true : false
   );
@@ -221,41 +197,6 @@ const AgentReconGLconfig = () => {
     return option;
   });
 
-  //   const { data: AccountDropDown } = useGET(
-  //     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
-  //   const BranchWiseAccountList =
-  //     AccountDropDown?.data?.length > 0
-  //       ? AccountDropDown?.data?.map((acc) => ({
-  //           name: `${acc.code} (${acc.name})`,
-  //           id: acc.id,
-  //           bankAccountName: acc.name
-  //         }))
-  //       : [];
-
-  //   const { data: BranchDetails } = useGET(
-  //     `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
-  //     null,
-  //     watch('branchId') ? true : false
-  //   );
-
-  //   const { data: CurrencyList } = useGET(
-  //     `${API.currencydropdownyear}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
-  //   const CurrencyDropDown =
-  //     CurrencyList?.data?.length > 0
-  //       ? CurrencyList?.data?.map((cur) => ({
-  //           name: `${cur.name} (${cur.code})`,
-  //           id: cur.id
-  //         }))
-  //       : [];
-
   const getSelectedValueFromDropDown = (data, field) => {
     // console.log(data);
     // console.log(field);
@@ -282,14 +223,6 @@ const AgentReconGLconfig = () => {
     //   });
     // }
   };
-
-  //   useEffect(() => {
-  //     setValue('routingNumber', BranchDetails?.data?.routingNumber);
-  //   }, [BranchDetails]);
-
-  // useEffect(() => {
-  //   setValue('bankAccountName', '');
-  // }, [watch('branchId')]);
 
   const actionIcons = [
     {
@@ -324,6 +257,8 @@ const AgentReconGLconfig = () => {
           result.addedItems.push({
             id: 0,
             agentGlId: finalItem.chartOfAccountId,
+
+            agentId: finalItem?.id,
             reconGlId: formData?.chartOfParentAccountId,
             spGlCode: formData?.spGlCode
           });
@@ -380,7 +315,7 @@ const AgentReconGLconfig = () => {
     {
       id: 3,
       name: 'agentGL',
-      title: 'Agent GL',
+      title: 'Customer GL',
       fields: [
         {
           type: 'checkboxGroup',
@@ -396,13 +331,13 @@ const AgentReconGLconfig = () => {
 
   return (
     <>
-      <PageTitle motherMenu={TITLE_TEXT} activeMenu={AGENT_RECON_TITLE_TEXT} />
+      <PageTitle motherMenu={TITLE_TEXT} activeMenu={CUSTOMER_RECON_TITLE_TEXT} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={AGENT_RECON_LIST}
+              title={CUSTOMER_RECON_LIST}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -424,7 +359,7 @@ const AgentReconGLconfig = () => {
                       method="post"
                       onSubmit={handleSubmit(onSubmit)}>
                       <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Agent Recon GL`}</h3>
+                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Customer Recon GL`}</h3>
                         <div
                           onClick={modalClose}
                           className={styles.hoverEffectPointer}>
@@ -481,7 +416,6 @@ const AgentReconGLconfig = () => {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options
-                                        // emptyOptionMsg: ''
                                       })}
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
@@ -497,7 +431,6 @@ const AgentReconGLconfig = () => {
                                         dataLabel: 'accountNo',
                                         dataValue: 'accountNo'
                                       })}
-                                      //   {...field}
                                     />
                                     {field?.type === 'autocomplete' && (
                                       <Button
@@ -522,16 +455,14 @@ const AgentReconGLconfig = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          //   disabled={addInProgress || isSupplierUpdating}
-                        >
+                          disabled={addInProgress}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          //   disabled={addInProgress || isSupplierUpdating}
-                        >
+                          disabled={addInProgress}>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>

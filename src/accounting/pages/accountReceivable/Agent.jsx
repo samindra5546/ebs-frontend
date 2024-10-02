@@ -35,7 +35,7 @@ const Agent = () => {
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { AGENT_TITLE_TEXT, TITLE_TEXT, AGENT_LIST } =
+  const { CUSTOMER_TITLE_TEXT, TITLE_TEXT, CUSTOMER_LIST } =
     BREADCRUMB_TEXT.accReceivable;
 
   const [isAdd, setIsAdd] = useState(false);
@@ -50,8 +50,8 @@ const Agent = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Agent Number', className: '', key: 'agentNumber' },
-    { label: 'Agent Name', className: '', key: 'agentName' },
+    { label: 'Customer Number', className: '', key: 'agentNumber' },
+    { label: 'Customer Name', className: '', key: 'agentName' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
     { label: 'Zone', className: '', key: 'zoneName' },
     { label: 'Chart of Account', className: '', key: 'chartOfAccount' }
@@ -59,15 +59,15 @@ const Agent = () => {
 
   //export agent list
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const agentExport = API.DOWNLOAD_AGENT;
+  const agentExport = API.DOWNLOAD_CUSTOMER;
   const handleExport = () => {
-    const fileName = 'Agents';
+    const fileName = 'Customers';
     downloadExcel(agentExport, searchValues, fileName);
   };
 
   // Get all agent list
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GET_LIST_AGENT +
+    API.GET_LIST_CUSTOMER +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -143,18 +143,18 @@ const Agent = () => {
   };
 
   //add agent
-  const agentAdd = API.ADD_AGENT;
+  const agentAdd = API.ADD_CUSTOMER;
   const { mutate, isLoading: addInProgress } = usePost(agentAdd, onSuccess);
 
   //update agent
-  const updateAgent = API.UPDATE_AGENT;
+  const updateAgent = API.UPDATE_CUSTOMER;
   const { mutate: AgentUpdate, isLoading: isAgentUpdating } = usePut(
     updateAgent,
     onSuccess
   );
 
   //delete agent
-  const deleteAgent = API.DELETE_AGENT;
+  const deleteAgent = API.DELETE_CUSTOMER;
   const { mutate: AgentDelete } = useDelete(deleteAgent, onSuccess);
 
   const onSubmit = (data) => {
@@ -183,7 +183,7 @@ const Agent = () => {
 
   //all drop downs
   const { data: GrDropDown } = useGET(
-    API.AGENT_GROUPS_DD,
+    API.CUSTOMER_GROUPS_DD,
     null,
     isAdd ? true : false
   );
@@ -249,7 +249,7 @@ const Agent = () => {
     {
       id: 1,
       name: 'agentInfo',
-      title: 'Agent Information',
+      title: 'Customer Information',
       fields: [
         {
           label: 'Group',
@@ -370,13 +370,13 @@ const Agent = () => {
 
   return (
     <>
-      <PageTitle motherMenu={TITLE_TEXT} activeMenu={AGENT_TITLE_TEXT} />
+      <PageTitle motherMenu={TITLE_TEXT} activeMenu={CUSTOMER_TITLE_TEXT} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={AGENT_LIST}
+              title={CUSTOMER_LIST}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -398,7 +398,7 @@ const Agent = () => {
                       method="post"
                       onSubmit={handleSubmit(onSubmit)}>
                       <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Agent`}</h3>
+                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Customer`}</h3>
                         <div
                           onClick={modalClose}
                           className={styles.hoverEffectPointer}>
@@ -559,7 +559,7 @@ export default Agent;
 
 const searchFields = [
   {
-    label: 'Agent Name',
+    label: 'Customer Name',
     name: 'name',
     type: 'text',
     placeholder: 'Enter Name'
@@ -571,7 +571,7 @@ const searchFields = [
     placeholder: 'Enter Email'
   },
   {
-    label: 'Agent Mobile',
+    label: 'Customer Mobile',
     name: 'mobileNumber',
     type: 'text',
     placeholder: 'Enter Mobile Number'

@@ -128,10 +128,10 @@ export const BREADCRUMB_TEXT = {
   // account receivable
   accReceivable: {
     TITLE_TEXT: 'Account Receivable',
-    AGENT_TITLE_TEXT: 'Agent',
-    AGENT_LIST: 'Agent List',
-    AGENT_RECON_TITLE_TEXT: 'Agent Recon GL Config',
-    AGENT_RECON_LIST: 'Recon GL List'
+    CUSTOMER_TITLE_TEXT: 'Customer',
+    CUSTOMER_LIST: 'Customer List',
+    CUSTOMER_RECON_TITLE_TEXT: 'Customer Recon GL Config',
+    CUSTOMER_RECON_LIST: 'Recon GL List'
   },
 
   // periodical process

@@ -3,7 +3,10 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useIsSearching from '../../hooks/useIsSearching';
 import { useForm } from 'react-hook-form';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -19,6 +22,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -92,9 +96,12 @@ const SupplierReconGLconfig = () => {
     // refetch();
   };
 
-  //   //add supplier
-  //   const supplierAdd = API.ADD_SUPPLIER;
-  //   const { mutate, isLoading: addInProgress } = usePost(supplierAdd, onSuccess);
+  //add supplier recon GL
+  const supplierReconGlAdd = API.SUPPLIER_RECON_GL_ADD;
+  const { mutate, isLoading: addInProgress } = usePost(
+    supplierReconGlAdd,
+    onSuccess
+  );
 
   //   //update supplier
   //   const supplierUpdate = API.UPDATE_SUPPLIER;
@@ -108,21 +115,15 @@ const SupplierReconGLconfig = () => {
   //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
-    console.log(data);
-    console.log(supplierGLlist);
-    // console.log(data?.supplierGLlist);
-    console.log(prepareData(supplierGLlist, data?.supplierGLlist, data));
-
-    // const formData = {
-    //   name: data?.name ?? '',
-    //   chequeName: data?.chequeName ?? '',
-    //   groupId: parseInt(data?.groupId)
-    // };
+    const formData = prepareData(supplierGLlist, data?.supplierGLlist, data);
     // console.log(formData);
 
-    // if (isUpdating) {
-    //   SupplierUpdate({ id: editableItem?.id, ...formData });
-    // } else mutate(formData);
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('No changes to submit!');
+    } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -133,6 +134,14 @@ const SupplierReconGLconfig = () => {
     // setValue('accName', data?.accName);
     // setValue('chartOfParentAccountId', data?.id);
   };
+
+  // Get all supplier recon GL list
+  // const { data, isLoading, isError, error, refetch } = useGET(
+  //   API.SUPPLIER_RECON_GL_MAP_LIST +
+  //     `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+  //   searchValues,
+  //   hasViewPermission
+  // );
 
   //export supplier list
   //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -208,7 +217,8 @@ const SupplierReconGLconfig = () => {
         value: false,
         label: item?.name,
         id: item?.id,
-        chartOfAccountId: item?.chartOfAccountId
+        chartOfAccountId: item?.chartOfAccountId,
+        mapInfo: {}
       };
     }
     return option;
@@ -276,14 +286,6 @@ const SupplierReconGLconfig = () => {
     // }
   };
 
-  //   useEffect(() => {
-  //     setValue('routingNumber', BranchDetails?.data?.routingNumber);
-  //   }, [BranchDetails]);
-
-  // useEffect(() => {
-  //   setValue('bankAccountName', '');
-  // }, [watch('branchId')]);
-
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
@@ -310,13 +312,13 @@ const SupplierReconGLconfig = () => {
     initialData?.forEach((initialItem) => {
       // Find the corresponding item in finalData by id
       const finalItem = finalData.find((item) => item.id === initialItem.id);
+      console.log(finalItem);
 
       if (finalItem) {
         // Check if the value changed from false (initial) to true (final)
         if (initialItem.value === false && finalItem.value === true) {
           result.addedItems.push({
-            id: 0,
-            supplierGlId: finalItem.chartOfAccountId,
+            supplierId: finalItem?.id,
             reconGlId: formData?.chartOfParentAccountId,
             spGlCode: formData?.spGlCode
           });
@@ -325,8 +327,7 @@ const SupplierReconGLconfig = () => {
         // Check if the value changed from true (initial) to false (final)
         if (initialItem.value === true && finalItem.value === false) {
           result.deletedItems.push({
-            ...initialItem.mapInfo,
-            id: initialItem.id
+            ...initialItem.mapInfo
           });
         }
       }
@@ -519,16 +520,14 @@ const SupplierReconGLconfig = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          //   disabled={addInProgress || isSupplierUpdating}
-                        >
+                          disabled={addInProgress}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          //   disabled={addInProgress || isSupplierUpdating}
-                        >
+                          disabled={addInProgress}>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>
@@ -590,73 +589,4 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
-
-// const apiSupplierGL = [
-//   {
-//     supplier: {
-//       id: 1,
-//       name: 'ABC Supplies Co.',
-//       chartOfAccountId: 101,
-//       supplierReconGlMap: {
-//         id: 1,
-//         supplierGlId: 101,
-//         reconGlId: 201,
-//         spGlCode: 'SPGL-1001'
-//       }
-//     }
-//   },
-//   {
-//     supplier: {
-//       id: 2,
-//       name: 'XYZ Components Ltd.',
-//       chartOfAccountId: 102,
-//       supplierReconGlMap: {
-//         id: 2,
-//         supplierGlId: 102,
-//         reconGlId: 202,
-//         spGlCode: 'SPGL-1002'
-//       }
-//     }
-//   },
-//   {
-//     supplier: {
-//       id: 3,
-//       name: 'Quality Goods Inc.',
-//       chartOfAccountId: 103,
-//       supplierReconGlMap: null
-//     }
-//   }
-// ];
-
-//expected data
-
-const finalData = {
-  addedItems: [
-    {
-      reconGlId: 5, // recon gl id => coaId
-      spGlCode: '2022', //1201
-      supplierGlId: 6 // supplier Id
-    },
-    {
-      reconGlId: 5,
-      spGlCode: '2033',
-      supplierGlId: 7
-    }
-  ],
-
-  deletedItems: [
-    {
-      id: 6, // map id
-      reconGlId: 5,
-      spGlCode: '2011',
-      supplierGlId: 5
-    },
-    {
-      id: 7,
-      reconGlId: 5,
-      spGlCode: '2022',
-      supplierGlId: 6
-    }
-  ]
-};
 

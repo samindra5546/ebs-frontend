@@ -288,15 +288,15 @@ export const API = {
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
 
   //-------------------------------- Account Receivable --------------------------------
-  GET_LIST_AGENT: `${ApiPrefix}/Agent/GetAll`,
-  ADD_AGENT: `${ApiPrefix}/Agent/Add`,
-  UPDATE_AGENT: `${ApiPrefix}/Agent/Update`,
-  DELETE_AGENT: `${ApiPrefix}/Agent/Delete`,
-  DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
-  AGENT_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
+  GET_LIST_CUSTOMER: `${ApiPrefix}/Agent/GetAll`,
+  ADD_CUSTOMER: `${ApiPrefix}/Agent/Add`,
+  UPDATE_CUSTOMER: `${ApiPrefix}/Agent/Update`,
+  DELETE_CUSTOMER: `${ApiPrefix}/Agent/Delete`,
+  DOWNLOAD_CUSTOMER: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
+  CUSTOMER_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
 
-  AGENT_RECON_GL_MAP: `${ApiPrefix}/AgentReconGlMap/GetAgentReconGls`,
-  AGENT_RECON_GL_ADD: `${ApiPrefix}/AgentReconGlMap/AgentReconGlMap`,
+  CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/AgentReconGlMap/GetAgentReconGls`,
+  CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/AgentReconGlMap/AgentReconGlMap`,
 
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
@@ -307,6 +307,8 @@ export const API = {
   SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
 
   SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
+  SUPPLIER_RECON_GL_MAP_LIST: `${ApiPrefix}/SupplierReconGlMap/GetAll`,
+  SUPPLIER_RECON_GL_ADD: `${ApiPrefix}/SupplierReconGlMap/MapSupplierAndReconGl`,
 
   //-------------------------------- Common Dropdown --------------------------------
   PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
