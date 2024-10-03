@@ -23,6 +23,7 @@ import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 
 const CustomerReconGLconfig = () => {
   const {
@@ -47,10 +48,11 @@ const CustomerReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'SPGL', className: '', key: 'spgl' },
-    { label: 'GL Account', className: '', key: 'accountNo' },
-    { label: 'GL Name', className: '', key: 'accName' },
-    { label: 'Customer GL', className: '', key: 'customerGL' }
+    { label: 'Name', className: '', key: 'customerName' },
+    { label: 'Number', className: '', key: 'customerNumber' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+    { label: 'SPGL', className: '', key: 'spGlName' }
   ];
 
   const handleAddBtn = () => {
@@ -156,8 +158,19 @@ const CustomerReconGLconfig = () => {
     };
   }
 
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.CUSTOMER_RECON_GL_MAP_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
   // Get all SPGL info
-  const { data: SPGLdata } = useGET(API.SP_CODE_DD, null, !!isAdd);
+  const { data: SPGLdata } = useGET(
+    API.SP_CODE_DD,
+    null,
+    isAdd || searchLayout ? true : false
+  );
   const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
   const { data: CustomerReconData } = useGET(
@@ -274,6 +287,42 @@ const CustomerReconGLconfig = () => {
 
     return result;
   }
+
+  const searchFields = [
+    {
+      label: 'Customer Name',
+      name: 'customerName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Customer Number',
+      name: 'customerNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'Recon GL Name',
+      name: 'reconGlName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Recon GL Number',
+      name: 'reconGlNo',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'SPGL Code',
+      name: 'spGlCode',
+      type: 'dropdown',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: greaterThan2000,
+      placeholder: 'Select One'
+    }
+  ];
 
   const sections = [
     {
@@ -492,22 +541,22 @@ const CustomerReconGLconfig = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {/* {searchLayout && hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
               />
-            )} */}
+            )}
 
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={[]}
+                  data={data?.data}
                   //   isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
