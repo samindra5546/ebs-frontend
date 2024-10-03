@@ -256,7 +256,7 @@ const CustomerReconGLconfig = () => {
         if (initialItem.value === false && finalItem.value === true) {
           result.addedItems.push({
             id: 0,
-            customerGlId: finalItem.chartOfAccountId,
+            // customerGlId: finalItem.chartOfAccountId,
             customerId: finalItem?.id,
             reconGlId: formData?.chartOfParentAccountId,
             spGlCode: formData?.spGlCode
