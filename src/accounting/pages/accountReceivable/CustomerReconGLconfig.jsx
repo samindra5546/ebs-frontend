@@ -1,41 +1,39 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import useIsSearching from '../../hooks/useIsSearching';
 import { useForm } from 'react-hook-form';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
-import CommonTable from '../../components/common/CommonTable';
-import SearchModal from '../../components/common/SearchModal';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonModal from '../../components/common/CommonModal';
 import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import CommonModal from '../../components/common/CommonModal';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useGET from '../../hooks/use-get.hook';
+import CommonTable from '../../components/common/CommonTable';
 import styles from '../chequeManagement/common.module.css';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import { FORM_TEXTS } from '../../utils/formText';
-import AgentValidationSchema from '../../components/centralconfiguration/validation/AgentValidationSchema';
-import { yupResolver } from '@hookform/resolvers/yup';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useIsSearching from '../../hooks/useIsSearching';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import SearchModal from '../../components/common/SearchModal';
+import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useDelete from '../../hooks/use-delete';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
-const Agent = () => {
+const CustomerReconGLconfig = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { AGENT_TITLE_TEXT, TITLE_TEXT, AGENT_LIST } =
+  const { CUSTOMER_RECON_TITLE_TEXT, TITLE_TEXT, CUSTOMER_RECON_LIST } =
     BREADCRUMB_TEXT.accReceivable;
 
   const [isAdd, setIsAdd] = useState(false);
@@ -50,46 +48,12 @@ const Agent = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Agent Number', className: '', key: 'agentNumber' },
-    { label: 'Agent Name', className: '', key: 'agentName' },
-    { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Zone', className: '', key: 'zoneName' },
-    { label: 'Chart of Account', className: '', key: 'chartOfAccount' }
+    { label: 'Name', className: '', key: 'customerName' },
+    { label: 'Number', className: '', key: 'customerNumber' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+    { label: 'SPGL', className: '', key: 'spGlName' }
   ];
-
-  //export agent list
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const agentExport = API.DOWNLOAD_AGENT;
-  const handleExport = () => {
-    const fileName = 'Agents';
-    downloadExcel(agentExport, searchValues, fileName);
-  };
-
-  // Get all agent list
-  const { data, isLoading, isError, error, refetch } = useGET(
-    API.GET_LIST_AGENT +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
-    hasViewPermission
-  );
-
-  const handleEdit = (data) => {
-    setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(data);
-    setSearchLayout(false);
-  };
-
-  const handleDelete = (item) => {
-    let id = item?.id;
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          AgentDelete(id);
-        }
-      });
-    }
-  };
 
   const handleAddBtn = () => {
     setIsAdd(true);
@@ -119,113 +83,158 @@ const Agent = () => {
     clearErrors,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(AgentValidationSchema),
+    //   resolver: yupResolver(SupplierValidationSchema),
     values: {
-      address: editableItem?.address ?? '',
-      agentNumber: editableItem?.agentNumber ?? '',
-      zoneCode: editableItem?.zoneCode ?? '',
-      zoneName: editableItem?.zoneName ?? '',
-      emailAddress: editableItem?.emailAddress ?? '',
-      mobileNumber: editableItem?.mobileNumber ?? '',
-      agentName: editableItem?.agentName ?? '',
-      agentGroupId: editableItem?.agentGroupId,
-      chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
-      accName: editableItem?.parentAccountName, //
-      accountNo: editableItem?.parentAccountNo, //
-      currencyInformationId: editableItem?.currencyInformationId
+      spGlCode: '2001'
+      // code: editableItem?.code ?? '',
+      // chequeName: editableItem?.chequeName ?? '',
+      // groupId: editableItem?.groupId,
     }
   });
 
   const onSuccess = (message) => {
     modalClose();
     notifySuccess(message);
-    refetch();
+    // refetch();
   };
 
-  //add agent
-  const agentAdd = API.ADD_AGENT;
-  const { mutate, isLoading: addInProgress } = usePost(agentAdd, onSuccess);
-
-  //update agent
-  const updateAgent = API.UPDATE_AGENT;
-  const { mutate: AgentUpdate, isLoading: isAgentUpdating } = usePut(
-    updateAgent,
+  //add customer recon GL
+  const customerReconGLAdd = API.CUSTOMER_RECON_GL_ADD;
+  const { mutate, isLoading: addInProgress } = usePost(
+    customerReconGLAdd,
     onSuccess
   );
 
-  //delete agent
-  const deleteAgent = API.DELETE_AGENT;
-  const { mutate: AgentDelete } = useDelete(deleteAgent, onSuccess);
-
   const onSubmit = (data) => {
-    const formData = {
-      address: data?.address ?? '',
-      zoneCode: data?.zoneCode ?? '',
-      zoneName: data?.zoneName ?? '',
-      emailAddress: data?.emailAddress ?? '',
-      mobileNumber: data?.mobileNumber ?? '',
-      agentName: data?.agentName ?? '',
-      agentGroupId: parseInt(data?.agentGroupId),
-      chartOfParentAccountId: parseInt(data?.chartOfParentAccountId),
-      currencyInformationId: parseInt(data?.currencyInformationId)
-    };
+    const formData = prepareData(customerGLlist, data?.customerGLlist, data);
     // console.log(formData);
 
-    if (isUpdating) {
-      AgentUpdate({ id: editableItem?.id, ...formData });
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('No changes to submit!');
     } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
-    setValue('accName', data?.accName);
-    setValue('chartOfParentAccountId', data?.id);
+    setTimeout(() => {
+      setValue('accName', data?.accName);
+      setValue('chartOfParentAccountId', data?.id);
+    }, 0);
+    // setValue('accName', data?.accName);
+    // setValue('chartOfParentAccountId', data?.id);
   };
 
-  //all drop downs
-  const { data: GrDropDown } = useGET(
-    API.AGENT_GROUPS_DD,
-    null,
-    isAdd ? true : false
-  );
-  const GroupsDropDown =
-    GrDropDown?.data?.length > 0
-      ? GrDropDown?.data?.map((gr) => ({
-          name: `${gr.name}`,
-          id: gr.id
-        }))
-      : [];
+  //export supplier list
+  //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  //   const supplierDownload = API.DOWNLOAD_SUPPLIER;
+  //   const handleExport = () => {
+  //     const fileName = 'Suppliers';
+  //     downloadExcel(supplierDownload, searchValues, fileName);
+  //   };
 
-  //----------------------------- payment terms -----------------------------
-  const { data: PaymentTerms } = useGET(
-    API.PAYMENT_TERMS_DD,
-    null,
-    isAdd ? true : false
-  );
-  const TermsDropDown =
-    PaymentTerms?.data?.length > 0
-      ? PaymentTerms?.data?.map((paymentTerms) => ({
-          name: `${paymentTerms.name}`,
-          id: paymentTerms.id
-        }))
-      : [];
+  function splitArrayById(arr) {
+    const greaterThan2000 = [];
+    const lessThan2000 = [];
 
-  const { data: CurrencyList } = useGET(
-    `${API.currencydropdownyear}`,
-    null,
-    isAdd ? true : false
+    arr?.forEach((item) => {
+      if (item.id > 2000) {
+        greaterThan2000.push({
+          label: item?.name,
+          value: item?.id
+        });
+      } else if (item.id < 2000) {
+        lessThan2000.push({
+          label: item?.name,
+          value: item?.id
+        });
+      }
+    });
+
+    return {
+      greaterThan2000,
+      lessThan2000
+    };
+  }
+
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.CUSTOMER_RECON_GL_MAP_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
   );
 
-  const CurrencyDropDown =
-    CurrencyList?.data?.length > 0
-      ? CurrencyList?.data?.map((cur) => ({
-          name: `${cur.name} (${cur.code})`,
-          id: cur.id
-        }))
-      : [];
+  // Get all SPGL info
+  const { data: SPGLdata } = useGET(
+    API.SP_CODE_DD,
+    null,
+    isAdd || searchLayout ? true : false
+  );
+  const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
+
+  const { data: CustomerReconData } = useGET(
+    `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
+    null,
+    watch('chartOfParentAccountId') ? true : false
+  );
+
+  //transformed data
+  const customerGLlist = CustomerReconData?.data?.map((item) => {
+    let option = {
+      value: false,
+      label: '',
+      id: '',
+      chartOfAccountId: '',
+      mapInfo: {}
+    };
+
+    if (item?.customerReconGlMapResponse?.id) {
+      option = {
+        ...option,
+        value: true,
+        label: item?.name,
+        id: item?.id,
+        chartOfAccountId: item?.chartOfAccountId,
+        mapInfo: item?.customerReconGlMapResponse
+      };
+    } else {
+      option = {
+        ...option,
+        value: false,
+        label: item?.name,
+        id: item?.id,
+        chartOfAccountId: item?.chartOfAccountId
+      };
+    }
+    return option;
+  });
 
   const getSelectedValueFromDropDown = (data, field) => {
+    // console.log(data);
+    // console.log(field);
+    if (field === 'branchId') setValue('bankAccountName', '');
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
+  };
+
+  const handleEdit = (data) => {
+    setIsAdd(true);
+    setIsUpdating(true);
+    setEditableItem(data);
+    setSearchLayout(false);
+  };
+
+  const handleDelete = (item) => {
+    console.log(item);
+    // let id = item?.id;
+    // if (id) {
+    //   deleteConfirmation().then((result) => {
+    //     if (result.isConfirmed) {
+    //       SupplierDelete(id);
+    //     }
+    //   });
+    // }
   };
 
   const actionIcons = [
@@ -245,36 +254,88 @@ const Agent = () => {
     }
   ];
 
+  function prepareData(initialData, finalData, formData) {
+    const result = {
+      addedItems: [],
+      deletedItems: []
+    };
+
+    initialData?.forEach((initialItem) => {
+      // Find the corresponding item in finalData by id
+      const finalItem = finalData.find((item) => item.id === initialItem.id);
+
+      if (finalItem) {
+        // Check if the value changed from false (initial) to true (final)
+        if (initialItem.value === false && finalItem.value === true) {
+          result.addedItems.push({
+            id: 0,
+            // customerGlId: finalItem.chartOfAccountId,
+            customerId: finalItem?.id,
+            reconGlId: formData?.chartOfParentAccountId,
+            spGlCode: formData?.spGlCode
+          });
+        }
+
+        // Check if the value changed from true (initial) to false (final)
+        if (initialItem.value === true && finalItem.value === false) {
+          result.deletedItems.push({
+            ...initialItem.mapInfo
+          });
+        }
+      }
+    });
+
+    return result;
+  }
+
+  const searchFields = [
+    {
+      label: 'Customer Name',
+      name: 'customerName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Customer Number',
+      name: 'customerNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'Recon GL Name',
+      name: 'reconGlName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Recon GL Number',
+      name: 'reconGlNo',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'SPGL Code',
+      name: 'spGlCode',
+      type: 'dropdown',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: greaterThan2000,
+      placeholder: 'Select One'
+    }
+  ];
+
   const sections = [
     {
       id: 1,
-      name: 'agentInfo',
-      title: 'Agent Information',
+      name: 'specialGL',
+      title: 'SPGL Information',
       fields: [
         {
-          label: 'Group',
-          name: 'agentGroupId',
-          type: 'dropdown',
-          placeholder: 'Select Group',
-          options: GroupsDropDown,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: true
-        },
-        {
-          label: 'Code',
-          name: 'agentNumber',
-          type: 'text',
-          placeholder: 'Auto generated',
-          required: false,
-          disabled: true
-        },
-        {
-          label: 'Name',
-          name: 'agentName',
-          type: 'text',
-          placeholder: 'Enter Name',
-          required: true
+          type: 'radioGroup',
+          name: 'spGlCode',
+          dataLabel: 'label',
+          dataValue: 'value',
+          options: greaterThan2000
         }
       ]
     },
@@ -284,14 +345,14 @@ const Agent = () => {
       title: 'GL Information',
       fields: [
         {
-          label: 'Parent GL Code',
+          label: 'Recon GL Code',
           type: 'autocomplete',
-          name: 'accountNo',
-          required: true,
-          isParentGl: true
+          name: 'accountNo'
+          //   required: true,
+          //   isParentGl: true
         },
         {
-          label: 'GL Name',
+          //   label: 'GL Name',
           name: 'accName',
           type: 'text',
           placeholder: 'GL Name',
@@ -301,68 +362,16 @@ const Agent = () => {
     },
     {
       id: 3,
-      name: 'contactInfo',
-      title: 'Contact Information',
+      name: 'customerGL',
+      title: 'Customer GL',
       fields: [
         {
-          label: 'Address',
-          name: 'address',
-          type: 'textarea',
-          placeholder: 'Enter Address'
-        },
-        {
-          label: 'Mobile Number',
-          name: 'mobileNumber',
-          type: 'number',
-          placeholder: 'Enter Mobile Number',
-          required: true
-        },
-        {
-          label: 'Zone Code',
-          name: 'zoneCode',
-          type: 'text',
-          placeholder: 'Enter Zone Code'
-        },
-        {
-          label: 'E-mail',
-          name: 'emailAddress',
-          type: 'text',
-          placeholder: 'Enter E-mail',
-          required: true
-        },
-        {
-          label: 'Zone Name',
-          name: 'zoneName',
-          type: 'text',
-          placeholder: 'Enter Zone Name'
-        }
-      ]
-    },
-
-    {
-      id: 4,
-      name: 'paymentInfo',
-      title: 'Payment Information',
-      fields: [
-        {
-          label: 'Payment Terms',
-          name: 'paymentTerms',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: TermsDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'Currency',
-          name: 'currencyInformationId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: CurrencyDropDown,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: true
+          type: 'checkboxGroup',
+          name: 'customerGLlist',
+          dataLabel: 'label',
+          dataValue: 'value',
+          options: customerGLlist
+          //   options: []
         }
       ]
     }
@@ -370,22 +379,25 @@ const Agent = () => {
 
   return (
     <>
-      <PageTitle motherMenu={TITLE_TEXT} activeMenu={AGENT_TITLE_TEXT} />
+      <PageTitle
+        motherMenu={TITLE_TEXT}
+        activeMenu={CUSTOMER_RECON_TITLE_TEXT}
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={AGENT_LIST}
+              title={CUSTOMER_RECON_LIST}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              refetch={refetch}
+              //   refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              enableExport={hasDownloadPermission}
-              handleExport={handleExport}
+              //   enableExport={hasDownloadPermission}
+              //   handleExport={handleExport}
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
@@ -398,7 +410,7 @@ const Agent = () => {
                       method="post"
                       onSubmit={handleSubmit(onSubmit)}>
                       <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Agent`}</h3>
+                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Customer Recon GL`}</h3>
                         <div
                           onClick={modalClose}
                           className={styles.hoverEffectPointer}>
@@ -423,12 +435,7 @@ const Agent = () => {
 
                             <Row>
                               {item?.fields?.map((field, filedIndex) => (
-                                <Col
-                                  xs={12}
-                                  sm={12}
-                                  md={12}
-                                  lg={6}
-                                  key={field?.name}>
+                                <Col key={field?.name}>
                                   <div
                                     //   style={{ border: '1px solid red' }}
                                     className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
@@ -438,7 +445,7 @@ const Agent = () => {
                                       label={field?.label}
                                       placeholder={field?.placeholder}
                                       disabled={field?.disabled}
-                                      required={field?.required}
+                                      //   required={field?.required}
                                       errors={errors}
                                       control={control}
                                       {...(field?.type === 'dropdown' && {
@@ -451,21 +458,30 @@ const Agent = () => {
                                             field?.name
                                           )
                                       })}
+                                      {...(field?.type === 'radioGroup' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options
+                                      })}
+                                      {...(field?.type === 'checkboxGroup' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options
+                                      })}
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
                                           ? 'Enter GL Code'
-                                          : 'Enter Sub Ledger Code',
+                                          : 'Enter Recon GL Code',
                                         asyncOptionsUrl:
                                           (field?.isParentGl
                                             ? API.ChartOfParentAccountGetByGLCodeAndTypeId
                                             : API.GlCode) +
-                                          `?isActive=true&glCode=`,
+                                          `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',
                                         dataValue: 'accountNo'
                                       })}
-                                      //   {...field}
                                     />
                                     {field?.type === 'autocomplete' && (
                                       <Button
@@ -490,14 +506,14 @@ const Agent = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress || isAgentUpdating}>
-                          {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
+                          disabled={addInProgress}>
+                          {FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={addInProgress || isAgentUpdating}>
+                          disabled={addInProgress}>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>
@@ -509,7 +525,7 @@ const Agent = () => {
                   show={showModal}
                   onClose={handleCloseModal}
                   size={'lg'}
-                  criteria={'p'}
+                  criteria={'c'}
                   getItemFromParentGlTable={(data) => {
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
@@ -517,6 +533,9 @@ const Agent = () => {
                     clearErrors('accountNo');
                   }}
                   status={true}
+                  //   {...(currentTab !== SUPPLIER_TAB_NAME && {
+                  //     allowedTransaction: 'A'
+                  //   })}
                 />
               </>
             )}
@@ -536,13 +555,13 @@ const Agent = () => {
                 <CommonTable
                   headings={headings}
                   data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  //   isLoading={isLoading}
+                  // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  refetch={refetch}
+                  //   refetch={refetch}
                 />
               ) : (
                 <UnauthorizedError />
@@ -555,26 +574,5 @@ const Agent = () => {
   );
 };
 
-export default Agent;
-
-const searchFields = [
-  {
-    label: 'Agent Name',
-    name: 'name',
-    type: 'text',
-    placeholder: 'Enter Name'
-  },
-  {
-    label: 'Email Address',
-    name: 'emailAddress',
-    type: 'text',
-    placeholder: 'Enter Email'
-  },
-  {
-    label: 'Agent Mobile',
-    name: 'mobileNumber',
-    type: 'text',
-    placeholder: 'Enter Mobile Number'
-  }
-];
+export default CustomerReconGLconfig;
 
