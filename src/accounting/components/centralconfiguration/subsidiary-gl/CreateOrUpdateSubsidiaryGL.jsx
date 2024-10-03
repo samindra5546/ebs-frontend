@@ -467,28 +467,28 @@ const fields = [
     required: true,
     type: 'booleanRadio'
   },
-  {
-    label: 'Opening Balance',
-    name: 'openingBalance',
-    type: 'number',
-    placeholder: 'Enter Opening Balance Amount'
-    // disabled: true,
-    // required: true
-  },
+  // {
+  //   label: 'Opening Balance',
+  //   name: 'openingBalance',
+  //   type: 'number',
+  //   placeholder: 'Enter Opening Balance Amount'
+  //   // disabled: true,
+  //   // required: true
+  // },
   {
     label: 'Open Item',
     name: 'isOpenItem',
     // required: true,
     type: 'booleanRadio'
   },
-  {
-    label: 'Opening Date',
-    name: 'openingDate',
-    type: 'datePicker',
-    // placeholder: 'Enter TXN Date',
-    // disabled: true,
-    // required: true
-  },
+  // {
+  //   label: 'Opening Date',
+  //   name: 'openingDate',
+  //   type: 'datePicker',
+  //   // placeholder: 'Enter TXN Date',
+  //   // disabled: true,
+  //   // required: true
+  // },
   {
     label: 'Status',
     name: 'accStatus',
