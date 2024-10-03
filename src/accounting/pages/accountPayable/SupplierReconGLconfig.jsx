@@ -484,12 +484,12 @@ const SupplierReconGLconfig = () => {
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
                                           ? 'Enter GL Code'
-                                          : 'Enter Sub Ledger Code',
+                                          : 'Enter Recon GL Code',
                                         asyncOptionsUrl:
                                           (field?.isParentGl
                                             ? API.ChartOfParentAccountGetByGLCodeAndTypeId
                                             : API.GlCode) +
-                                          `?isActive=true&isReconGL=true&glCode=`,
+                                          `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',

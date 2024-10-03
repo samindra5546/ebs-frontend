@@ -234,9 +234,6 @@ export const API = {
   EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
 
   //Subsidiary GL
-  DROPDOWN_SUB_GL_CODE: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
-
-  //Subsidiary GL
   ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
   UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
   UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
@@ -288,15 +285,15 @@ export const API = {
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
 
   //-------------------------------- Account Receivable --------------------------------
-  GET_LIST_CUSTOMER: `${ApiPrefix}/Agent/GetAll`,
-  ADD_CUSTOMER: `${ApiPrefix}/Agent/Add`,
-  UPDATE_CUSTOMER: `${ApiPrefix}/Agent/Update`,
-  DELETE_CUSTOMER: `${ApiPrefix}/Agent/Delete`,
-  DOWNLOAD_CUSTOMER: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
-  CUSTOMER_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
+  GET_LIST_CUSTOMER: `${ApiPrefix}/Customer/GetAll`,
+  ADD_CUSTOMER: `${ApiPrefix}/Customer/Add`,
+  UPDATE_CUSTOMER: `${ApiPrefix}/Customer/Update`,
+  DELETE_CUSTOMER: `${ApiPrefix}/Customer/Delete`,
+  DOWNLOAD_CUSTOMER: `${ApiPrefix}/Customer/GetAgentsExportExcel`,
+  CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
 
-  CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/AgentReconGlMap/GetAgentReconGls`,
-  CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/AgentReconGlMap/AgentReconGlMap`,
+  CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
+  CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
 
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,

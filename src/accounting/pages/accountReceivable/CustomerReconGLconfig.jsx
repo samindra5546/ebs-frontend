@@ -24,7 +24,7 @@ import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 
-const AgentReconGLconfig = () => {
+const CustomerReconGLconfig = () => {
   const {
     hasViewPermission,
     hasAddPermission,
@@ -50,7 +50,7 @@ const AgentReconGLconfig = () => {
     { label: 'SPGL', className: '', key: 'spgl' },
     { label: 'GL Account', className: '', key: 'accountNo' },
     { label: 'GL Name', className: '', key: 'accName' },
-    { label: 'Customer GL', className: '', key: 'agentGL' }
+    { label: 'Customer GL', className: '', key: 'customerGL' }
   ];
 
   const handleAddBtn = () => {
@@ -104,7 +104,7 @@ const AgentReconGLconfig = () => {
   );
 
   const onSubmit = (data) => {
-    const formData = prepareData(agentGLlist, data?.agentGLlist, data);
+    const formData = prepareData(customerGLlist, data?.customerGLlist, data);
     // console.log(formData);
 
     if (
@@ -160,14 +160,14 @@ const AgentReconGLconfig = () => {
   const { data: SPGLdata } = useGET(API.SP_CODE_DD, null, !!isAdd);
   const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
-  const { data: AgentReconData } = useGET(
+  const { data: CustomerReconData } = useGET(
     `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
     null,
     watch('chartOfParentAccountId') ? true : false
   );
 
   //transformed data
-  const agentGLlist = AgentReconData?.data?.map((item) => {
+  const customerGLlist = CustomerReconData?.data?.map((item) => {
     let option = {
       value: false,
       label: '',
@@ -176,14 +176,14 @@ const AgentReconGLconfig = () => {
       mapInfo: {}
     };
 
-    if (item?.agentReconGlMapResponse?.id) {
+    if (item?.customerReconGlMapResponse?.id) {
       option = {
         ...option,
         value: true,
         label: item?.name,
         id: item?.id,
         chartOfAccountId: item?.chartOfAccountId,
-        mapInfo: item?.agentReconGlMapResponse
+        mapInfo: item?.customerReconGlMapResponse
       };
     } else {
       option = {
@@ -256,9 +256,8 @@ const AgentReconGLconfig = () => {
         if (initialItem.value === false && finalItem.value === true) {
           result.addedItems.push({
             id: 0,
-            agentGlId: finalItem.chartOfAccountId,
-
-            agentId: finalItem?.id,
+            customerGlId: finalItem.chartOfAccountId,
+            customerId: finalItem?.id,
             reconGlId: formData?.chartOfParentAccountId,
             spGlCode: formData?.spGlCode
           });
@@ -314,15 +313,15 @@ const AgentReconGLconfig = () => {
     },
     {
       id: 3,
-      name: 'agentGL',
+      name: 'customerGL',
       title: 'Customer GL',
       fields: [
         {
           type: 'checkboxGroup',
-          name: 'agentGLlist',
+          name: 'customerGLlist',
           dataLabel: 'label',
           dataValue: 'value',
-          options: agentGLlist
+          options: customerGLlist
           //   options: []
         }
       ]
@@ -331,7 +330,10 @@ const AgentReconGLconfig = () => {
 
   return (
     <>
-      <PageTitle motherMenu={TITLE_TEXT} activeMenu={CUSTOMER_RECON_TITLE_TEXT} />
+      <PageTitle
+        motherMenu={TITLE_TEXT}
+        activeMenu={CUSTOMER_RECON_TITLE_TEXT}
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -420,12 +422,12 @@ const AgentReconGLconfig = () => {
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
                                           ? 'Enter GL Code'
-                                          : 'Enter Sub Ledger Code',
+                                          : 'Enter Recon GL Code',
                                         asyncOptionsUrl:
                                           (field?.isParentGl
                                             ? API.ChartOfParentAccountGetByGLCodeAndTypeId
                                             : API.GlCode) +
-                                          `?isActive=true&isReconGL=true&glCode=`,
+                                          `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',
@@ -523,5 +525,5 @@ const AgentReconGLconfig = () => {
   );
 };
 
-export default AgentReconGLconfig;
+export default CustomerReconGLconfig;
 

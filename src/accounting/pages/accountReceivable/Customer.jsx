@@ -15,7 +15,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useGET from '../../hooks/use-get.hook';
 import styles from '../chequeManagement/common.module.css';
 import { FORM_TEXTS } from '../../utils/formText';
-import AgentValidationSchema from '../../components/centralconfiguration/validation/AgentValidationSchema';
+import CustomerValidationSchema from '../../components/centralconfiguration/validation/CustomerValidationSchema';
 import { yupResolver } from '@hookform/resolvers/yup';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useIsSearching from '../../hooks/useIsSearching';
@@ -27,7 +27,7 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
-const Agent = () => {
+const Customer = () => {
   const {
     hasViewPermission,
     hasAddPermission,
@@ -50,22 +50,22 @@ const Agent = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Customer Number', className: '', key: 'agentNumber' },
-    { label: 'Customer Name', className: '', key: 'agentName' },
+    { label: 'Customer Number', className: '', key: 'customerNumber' },
+    { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
     { label: 'Zone', className: '', key: 'zoneName' },
-    { label: 'Chart of Account', className: '', key: 'chartOfAccount' }
+    { label: 'Zone Code', className: '', key: 'zoneCode' }
   ];
 
-  //export agent list
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const agentExport = API.DOWNLOAD_CUSTOMER;
+  //export customer list
+  const { downloadExcel } = useExcelDownload();
+  const customerExport = API.DOWNLOAD_CUSTOMER;
   const handleExport = () => {
     const fileName = 'Customers';
-    downloadExcel(agentExport, searchValues, fileName);
+    downloadExcel(customerExport, searchValues, fileName);
   };
 
-  // Get all agent list
+  // Get all customer list
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GET_LIST_CUSTOMER +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -85,7 +85,7 @@ const Agent = () => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          AgentDelete(id);
+          CustomerDelete(id);
         }
       });
     }
@@ -119,20 +119,23 @@ const Agent = () => {
     clearErrors,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(AgentValidationSchema),
+    resolver: yupResolver(CustomerValidationSchema),
+
     values: {
-      address: editableItem?.address ?? '',
-      agentNumber: editableItem?.agentNumber ?? '',
+      paymentTermId: editableItem?.paymentTermId ?? '',
+      currencyInformationId: editableItem?.currencyInformationId,
+      customerGroupId: editableItem?.customerGroupId,
       zoneCode: editableItem?.zoneCode ?? '',
       zoneName: editableItem?.zoneName ?? '',
+      customerName: editableItem?.customerName ?? '',
+      customerNumber: editableItem?.customerNumber ?? '',
+      address: editableItem?.address ?? '',
       emailAddress: editableItem?.emailAddress ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
-      agentName: editableItem?.agentName ?? '',
-      agentGroupId: editableItem?.agentGroupId,
-      chartOfParentAccountId: editableItem?.chartOfParentAccountId, //
+      chartOfParentAccountId: editableItem?.reconGlId, //
+
       accName: editableItem?.parentAccountName, //
       accountNo: editableItem?.parentAccountNo, //
-      currencyInformationId: editableItem?.currencyInformationId
     }
   });
 
@@ -142,37 +145,38 @@ const Agent = () => {
     refetch();
   };
 
-  //add agent
-  const agentAdd = API.ADD_CUSTOMER;
-  const { mutate, isLoading: addInProgress } = usePost(agentAdd, onSuccess);
+  //add customer
+  const customerAdd = API.ADD_CUSTOMER;
+  const { mutate, isLoading: addInProgress } = usePost(customerAdd, onSuccess);
 
-  //update agent
-  const updateAgent = API.UPDATE_CUSTOMER;
-  const { mutate: AgentUpdate, isLoading: isAgentUpdating } = usePut(
-    updateAgent,
+  //update customer
+  const updateCustomer = API.UPDATE_CUSTOMER;
+  const { mutate: CustomerUpdate, isLoading: isCustomerUpdating } = usePut(
+    updateCustomer,
     onSuccess
   );
 
-  //delete agent
-  const deleteAgent = API.DELETE_CUSTOMER;
-  const { mutate: AgentDelete } = useDelete(deleteAgent, onSuccess);
+  //delete customer
+  const deleteCustomer = API.DELETE_CUSTOMER;
+  const { mutate: CustomerDelete } = useDelete(deleteCustomer, onSuccess);
 
   const onSubmit = (data) => {
     const formData = {
-      address: data?.address ?? '',
+      customerName: data?.customerName ?? '',
+      reconGlId: parseInt(data?.chartOfParentAccountId),
+      paymentTermId: parseInt(data?.paymentTermId),
+      currencyInformationId: parseInt(data?.currencyInformationId),
+      customerGroupId: parseInt(data?.customerGroupId),
       zoneCode: data?.zoneCode ?? '',
       zoneName: data?.zoneName ?? '',
-      emailAddress: data?.emailAddress ?? '',
       mobileNumber: data?.mobileNumber ?? '',
-      agentName: data?.agentName ?? '',
-      agentGroupId: parseInt(data?.agentGroupId),
-      chartOfParentAccountId: parseInt(data?.chartOfParentAccountId),
-      currencyInformationId: parseInt(data?.currencyInformationId)
+      emailAddress: data?.emailAddress ?? '',
+      address: data?.address ?? ''
     };
     // console.log(formData);
 
     if (isUpdating) {
-      AgentUpdate({ id: editableItem?.id, ...formData });
+      CustomerUpdate({ id: editableItem?.id, ...formData });
     } else mutate(formData);
   };
 
@@ -248,12 +252,12 @@ const Agent = () => {
   const sections = [
     {
       id: 1,
-      name: 'agentInfo',
+      name: 'customerInfo',
       title: 'Customer Information',
       fields: [
         {
           label: 'Group',
-          name: 'agentGroupId',
+          name: 'customerGroupId',
           type: 'dropdown',
           placeholder: 'Select Group',
           options: GroupsDropDown,
@@ -263,15 +267,15 @@ const Agent = () => {
         },
         {
           label: 'Code',
-          name: 'agentNumber',
+          name: 'customerNumber',
           type: 'text',
           placeholder: 'Auto generated',
-          required: false,
+
           disabled: true
         },
         {
           label: 'Name',
-          name: 'agentName',
+          name: 'customerName',
           type: 'text',
           placeholder: 'Enter Name',
           required: true
@@ -284,11 +288,10 @@ const Agent = () => {
       title: 'GL Information',
       fields: [
         {
-          label: 'Parent GL Code',
+          label: 'Recon GL Code',
           type: 'autocomplete',
-          name: 'accountNo',
-          required: true,
-          isParentGl: true
+          name: 'accountNo'
+          // isParentGl: true
         },
         {
           label: 'GL Name',
@@ -314,8 +317,7 @@ const Agent = () => {
           label: 'Mobile Number',
           name: 'mobileNumber',
           type: 'number',
-          placeholder: 'Enter Mobile Number',
-          required: true
+          placeholder: 'Enter Mobile Number'
         },
         {
           label: 'Zone Code',
@@ -327,8 +329,7 @@ const Agent = () => {
           label: 'E-mail',
           name: 'emailAddress',
           type: 'text',
-          placeholder: 'Enter E-mail',
-          required: true
+          placeholder: 'Enter E-mail'
         },
         {
           label: 'Zone Name',
@@ -346,13 +347,12 @@ const Agent = () => {
       fields: [
         {
           label: 'Payment Terms',
-          name: 'paymentTerms',
+          name: 'paymentTermId',
           type: 'dropdown',
           placeholder: 'Select One',
           options: TermsDropDown,
           dataLabel: 'name',
           dataValue: 'id'
-          // required: true
         },
         {
           label: 'Currency',
@@ -361,8 +361,7 @@ const Agent = () => {
           placeholder: 'Select One',
           options: CurrencyDropDown,
           dataLabel: 'name',
-          dataValue: 'id',
-          required: true
+          dataValue: 'id'
         }
       ]
     }
@@ -454,12 +453,12 @@ const Agent = () => {
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
                                           ? 'Enter GL Code'
-                                          : 'Enter Sub Ledger Code',
+                                          : 'Enter Recon GL Code',
                                         asyncOptionsUrl:
                                           (field?.isParentGl
                                             ? API.ChartOfParentAccountGetByGLCodeAndTypeId
                                             : API.GlCode) +
-                                          `?isActive=true&glCode=`,
+                                          `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',
@@ -490,14 +489,14 @@ const Agent = () => {
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress || isAgentUpdating}>
+                          disabled={addInProgress || isCustomerUpdating}>
                           {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
                         </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
                           onClick={resetFormHandler}
-                          disabled={addInProgress || isAgentUpdating}>
+                          disabled={addInProgress || isCustomerUpdating}>
                           {FORM_TEXTS.CLEAR}
                         </button>
                       </div>
@@ -555,7 +554,7 @@ const Agent = () => {
   );
 };
 
-export default Agent;
+export default Customer;
 
 const searchFields = [
   {
