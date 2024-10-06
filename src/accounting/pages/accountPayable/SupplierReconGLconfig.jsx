@@ -177,7 +177,7 @@ const SupplierReconGLconfig = () => {
   }
 
   // Get all SPGL info
-  const { data: SPGLdata } = useGET(API.SP_CODE_DD, null, !!isAdd);
+  const { data: SPGLdata } = useGET(API.SP_CODE_DD);
   const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
@@ -392,6 +392,12 @@ const SupplierReconGLconfig = () => {
 
   const searchFields = [
     {
+      label: 'Supplier Code',
+      name: 'supplierCode',
+      type: 'text',
+      placeholder: 'Enter Code'
+    },
+    {
       label: 'Supplier Name',
       name: 'supplierName',
       type: 'text',
@@ -414,16 +420,16 @@ const SupplierReconGLconfig = () => {
       name: 'spGLName',
       type: 'text',
       placeholder: 'Enter Name'
+    },
+    {
+      label: 'SPGL Information',
+      name: 'spGlCode',
+      type: 'dropdown',
+      placeholder: 'Select One',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: lessThan2000
     }
-    // {
-    //   label: 'SPGL Information',
-    //   name: 'spGlCode',
-    //   type: 'dropdown',
-    //   placeholder: 'Select One',
-    //   dataLabel: 'label',
-    //   dataValue: 'value',
-    //   options: lessThan2000
-    // }
   ];
 
   return (
