@@ -138,7 +138,6 @@ const CreateOrEditPackage = () => {
         cityName: _data?.city?.cityName,
         countryName: _data?.country?.name,
         countryId: _data?.country?.id,
-        suitableFor: _data?.tourAudience?.id,
         tourAudiences: _data?.tourAudiences,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
@@ -511,4 +510,3 @@ const StepCountComponent = ({
     </div>
   );
 };
-

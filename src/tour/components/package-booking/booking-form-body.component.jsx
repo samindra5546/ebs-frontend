@@ -306,7 +306,7 @@ export const BookingFormBody = ({
       tourDirection: data?.tourDirection,
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
-      audienceId: data?.packageFor,
+      tourAudiences: data?.tourAudiences,
       journeyDate: data?.journeyDate,
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
@@ -338,8 +338,7 @@ export const BookingFormBody = ({
       totalPaid: getValues('totalPaid'),
       totalDue: getValues('totalDue'),
       childPolicyIds: data?.childPolicies === '' ? null : data?.childPolicies,
-      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age),
-      tourAudiences: data?.tourAudiences
+      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -919,19 +918,9 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <AppSelectControlled
-                  items={audiences}
-                  name="packageFor"
-                  label="Package For"
-                  placeholder="Select audience"
-                  isRequired
-                  disabled={shouldPackagePropertyFieldBeImmutable()}
-                  control={control}
-                />
-
                 <div className="mb-3 row">
                   <div className="col-lg-4">
-                    <FormLabel xl title="Suitable List" required={true} />
+                    <FormLabel xl title="Package For" required={true} />
                   </div>
                   <div className="col-lg-6">
                     <CustomAdvanceSelect

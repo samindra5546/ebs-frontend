@@ -130,9 +130,9 @@ const StepOne = ({
     setValue(
       'packageMode',
       (isHajjUmrahPackage
-        ? dataPackageModeList?.filter(
+        ? (dataPackageModeList?.filter(
             (item) => item?.hajjUmrah === isHajjUmrahPackage
-          ) ?? []
+          ) ?? [])
         : dataPackageModeList)[0]?.value
     );
     setValue('noOfNights', undefined);
@@ -329,22 +329,11 @@ const StepOne = ({
 
             <div className="row mb-3">
               <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  defaultValue={stepOneData?.suitableFor}
-                  name="suitableFor"
-                  label="Suitable For"
-                  options={dataSuitableForList}
-                  isRequired
-                  // isMultiSelect
-                />
-              </div>
-              <div className="col-lg-6">
                 <CustomAdvanceSelect
                   control={control}
                   // defaultValue={stepOneData?.suitableFor}
                   name="tourAudiences"
-                  label="Suitable List"
+                  label="Suitable For"
                   options={dataSuitableForList}
                   isRequired
                   isMultiSelect
