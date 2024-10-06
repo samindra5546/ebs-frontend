@@ -113,6 +113,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 
   const isReconAccount = watch('isReconGL');
 
+  const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
+
   useEffect(() => {
     if (isReconAccount) {
       setValue('allowManualTransaction', false);
@@ -201,6 +203,177 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 
   // form text
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
+  const fields = [
+    {
+      label: 'Parent GL Code',
+      name: 'accParent',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      placeholder: 'Enter Parent GL code',
+      required: true
+    },
+
+    {
+      label: 'GL Code',
+      name: 'accNo',
+      placeholder: 'GL code',
+      required: true
+    },
+    {
+      label: 'Parent GL Name',
+      name: 'accParentName',
+      type: 'text',
+      placeholder: 'Parent GL Name',
+      required: false,
+      disabled: true
+    },
+    {
+      label: 'Actual GL Code',
+      name: 'actualAccountNo',
+      type: 'text',
+      placeholder: 'GL code',
+      disabled: true,
+      required: true
+    },
+    {
+      label: 'Account Type',
+      name: 'accTypeId',
+      type: 'dropdown',
+      placeholder: 'Account Type',
+      required: true,
+      asyncOptionsUrl: API.GetDropdownForAccTypes,
+      dataLabel: 'name',
+      dataValue: 'id',
+      disabled: true
+    },
+    {
+      label: 'GL Name',
+      name: 'accName',
+      type: 'text',
+      placeholder: 'Enter GL Name',
+      // disabled: true,
+      required: true
+    },
+    {
+      label: 'Currency',
+      name: 'accCurrCode',
+      type: 'dropdown',
+      asyncOptionsUrl: API.currencydropdownyear,
+      dataLabel: 'code',
+      dataValue: 'code',
+      placeholder: 'Currency',
+      required: true,
+      disabled: true
+    },
+    {
+      label: 'GL Level',
+      name: 'accLevel',
+      type: 'text',
+      disabled: true,
+      placeholder: 'GL level',
+      required: false
+    },
+    {
+      label: 'Recon Account',
+      name: 'isReconGL',
+      type: 'booleanRadio',
+      required: true
+    },
+    {
+      label: 'Manual Transaction',
+      name: 'allowManualTransaction',
+      type: 'booleanRadio',
+      required: true
+    },
+    {
+      label: 'Recon For',
+      name: 'reconGLFor',
+      type: 'dropdown',
+      placeholder: 'Account Type',
+      // required: true,
+      // asyncOptionsUrl: API.RECON_GL_FOR_DD,
+      dataLabel: 'name',
+      dataValue: 'code',
+      options: ReconGLForDD?.data
+      // options: [
+      //   { name: 'Vendor', value: 'Vendor' },
+      //   { name: 'Customer', value: 'Customer' },
+      //   { name: 'Bank', value: 'Bank' }
+      // ]
+    },
+    {
+      label: 'Auto Transaction',
+      name: 'allowAutoTransaction',
+      required: true,
+      type: 'booleanRadio'
+    },
+    // {
+    //   label: 'Opening Balance',
+    //   name: 'openingBalance',
+    //   type: 'number',
+    //   placeholder: 'Enter Opening Balance Amount'
+    //   // disabled: true,
+    //   // required: true
+    // },
+    {
+      label: 'Open Item',
+      name: 'isOpenItem',
+      // required: true,
+      type: 'booleanRadio'
+    },
+    // {
+    //   label: 'Opening Date',
+    //   name: 'openingDate',
+    //   type: 'datePicker',
+    //   // placeholder: 'Enter TXN Date',
+    //   // disabled: true,
+    //   // required: true
+    // },
+    {
+      label: 'Status',
+      name: 'accStatus',
+      type: 'status',
+      required: true
+    },
+    {
+      label: 'Statement Type',
+      name: 'statementType',
+      type: 'dropdown',
+      placeholder: 'Select One',
+      // required: true,
+      // asyncOptionsUrl: API.DropdownForAccount,
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: [
+        { name: 'Income Statement', id: 1 },
+        { name: 'Balance Sheet', id: 2 }
+      ]
+    },
+    {
+      label: 'Branch Consolidation',
+      name: 'branchConsolidation',
+      type: 'dropdown',
+      placeholder: 'Select Consolidation',
+      required: true,
+      options: [
+        { label: 'Consolidate', value: 'consolidate' },
+        { label: 'Only Head Office', value: 'branch' }
+      ],
+      dataLabel: 'label',
+      dataValue: 'value'
+    },
+    {
+      label: 'Description',
+      name: 'description',
+      type: 'textarea',
+      // disabled: true,
+      placeholder: 'Enter Description'
+      // required: false
+    }
+  ];
 
   return (
     <div className="card-body">
@@ -362,175 +535,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     </div>
   );
 };
-const fields = [
-  {
-    label: 'Parent GL Code',
-    name: 'accParent',
-    type: 'autocomplete',
-    inputDisable: true,
-    dataLabel: 'accountNo',
-    dataValue: 'accountNo',
-    placeholder: 'Enter Parent GL code',
-    required: true
-  },
-
-  {
-    label: 'GL Code',
-    name: 'accNo',
-    placeholder: 'GL code',
-    required: true
-  },
-  {
-    label: 'Parent GL Name',
-    name: 'accParentName',
-    type: 'text',
-    placeholder: 'Parent GL Name',
-    required: false,
-    disabled: true
-  },
-  {
-    label: 'Actual GL Code',
-    name: 'actualAccountNo',
-    type: 'text',
-    placeholder: 'GL code',
-    disabled: true,
-    required: true
-  },
-  {
-    label: 'Account Type',
-    name: 'accTypeId',
-    type: 'dropdown',
-    placeholder: 'Account Type',
-    required: true,
-    asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
-    disabled: true
-  },
-  {
-    label: 'GL Name',
-    name: 'accName',
-    type: 'text',
-    placeholder: 'Enter GL Name',
-    // disabled: true,
-    required: true
-  },
-  {
-    label: 'Currency',
-    name: 'accCurrCode',
-    type: 'dropdown',
-    asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: 'code',
-    dataValue: 'code',
-    placeholder: 'Currency',
-    required: true,
-    disabled: true
-  },
-  {
-    label: 'GL Level',
-    name: 'accLevel',
-    type: 'text',
-    disabled: true,
-    placeholder: 'GL level',
-    required: false
-  },
-  {
-    label: 'Recon Account',
-    name: 'isReconGL',
-    type: 'booleanRadio',
-    required: true
-  },
-  {
-    label: 'Manual Transaction',
-    name: 'allowManualTransaction',
-    type: 'booleanRadio',
-    required: true
-  },
-  {
-    label: 'Recon For',
-    name: 'reconGLFor',
-    type: 'dropdown',
-    placeholder: 'Account Type',
-    // required: true,
-    // asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: 'name',
-    dataValue: 'value',
-    options: [
-      { name: 'Vendor', value: 'Vendor' },
-      { name: 'Customer', value: 'Customer' },
-      { name: 'Bank', value: 'Bank' }
-    ]
-  },
-  {
-    label: 'Auto Transaction',
-    name: 'allowAutoTransaction',
-    required: true,
-    type: 'booleanRadio'
-  },
-  // {
-  //   label: 'Opening Balance',
-  //   name: 'openingBalance',
-  //   type: 'number',
-  //   placeholder: 'Enter Opening Balance Amount'
-  //   // disabled: true,
-  //   // required: true
-  // },
-  {
-    label: 'Open Item',
-    name: 'isOpenItem',
-    // required: true,
-    type: 'booleanRadio'
-  },
-  // {
-  //   label: 'Opening Date',
-  //   name: 'openingDate',
-  //   type: 'datePicker',
-  //   // placeholder: 'Enter TXN Date',
-  //   // disabled: true,
-  //   // required: true
-  // },
-  {
-    label: 'Status',
-    name: 'accStatus',
-    type: 'status',
-    required: true
-  },
-  {
-    label: 'Statement Type',
-    name: 'statementType',
-    type: 'dropdown',
-    placeholder: 'Select One',
-    // required: true,
-    // asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: 'name',
-    dataValue: 'id',
-    options: [
-      { name: 'Income Statement', id: 1 },
-      { name: 'Balance Sheet', id: 2 }
-    ]
-  },
-  {
-    label: 'Branch Consolidation',
-    name: 'branchConsolidation',
-    type: 'dropdown',
-    placeholder: 'Select Consolidation',
-    required: true,
-    options: [
-      { label: 'Consolidate', value: 'consolidate' },
-      { label: 'Only Head Office', value: 'branch' }
-    ],
-    dataLabel: 'label',
-    dataValue: 'value'
-  },
-  {
-    label: 'Description',
-    name: 'description',
-    type: 'textarea',
-    // disabled: true,
-    placeholder: 'Enter Description'
-    // required: false
-  }
-];
 
 export default CreateOrUpdateSubsidiaryGL;
 

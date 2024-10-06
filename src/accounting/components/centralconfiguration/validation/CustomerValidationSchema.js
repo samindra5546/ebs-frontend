@@ -8,12 +8,12 @@ const CustomerValidationSchema = yup
       .required('This field is mandatory'),
     address: yup.string().trim().max(500, 'Maximum 500 characters allowed'),
     customerGroupId: yup.string().trim().required('This field is mandatory'),
-    // emailAddress: yup
-    //   .string()
-    //   .nullable()
-    //   .trim()
-    //   .max(100, 'Maximum 100 characters allowed')
-    //   // .email('Invalid email format') // Basic email validation
+    emailAddress: yup
+      .string()
+      .nullable()
+      .trim()
+      .max(100, 'Maximum 100 characters allowed'),
+    // .email('Invalid email format') // Basic email validation
     //   .matches(
     //     /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     //     'Invalid email format'

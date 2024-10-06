@@ -5,13 +5,14 @@ import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import useGET from '../../../hooks/use-get.hook';
-
-import * as pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 import amountFormatter from '../../../utils/other-text';
 import TableNoDataFound from '../../common/TableNoDataFound';
 
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
+
 // eslint-disable-next-line no-import-assign
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -342,7 +343,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
               </thead>
               <tbody>
                 {transactionDetails?.length === 0 ? (
-                  <TableNoDataFound colSpan={5}/>
+                  <TableNoDataFound colSpan={5} />
                 ) : (
                   transactionDetails?.map((item = {}, index) => {
                     return (
