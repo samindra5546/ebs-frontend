@@ -13,9 +13,10 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import CommonTooltip from '../common/CommonTooltip';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../pages/reports/vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',

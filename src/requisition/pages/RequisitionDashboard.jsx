@@ -23,10 +23,6 @@ import CommonModal from '../../accounting/components/common/CommonModal';
 import styles from '../../accounting/pages/chequeManagement/common.module.css';
 import st from './common.module.css';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
-
-//pdfMake
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition from '../helpers/pdfDocumentDefinition';
 // import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import requisitionAPI from '../helpers/requisitionAPI';
@@ -42,6 +38,11 @@ import useAccessPermission from '../../accounting/hooks/useAccessPermission';
 import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
 import { RequisitionComponentCode } from '../../constants/PermissionComponentCode';
 
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../helpers/vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',

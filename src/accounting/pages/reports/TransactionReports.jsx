@@ -9,8 +9,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import * as pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from './vfs_fonts';
+
 import {
   dateFormatterUTC,
   getCurrentDate
@@ -23,6 +22,10 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {
