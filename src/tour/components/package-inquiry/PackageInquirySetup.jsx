@@ -744,6 +744,7 @@ export const PackageInquirySetup = () => {
 
                     <div className="mb-3">
                       <CustomDatePicker
+                        min={new Date()}
                         control={control}
                         name="journeyDate"
                         format="DD-MMM-yyyy"
