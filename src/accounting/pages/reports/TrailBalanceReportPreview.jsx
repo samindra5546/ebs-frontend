@@ -15,9 +15,6 @@ import { exportToExcel } from '../../utils/exportToExcel';
 // import TableDataLoader from '../../components/common/TableDataLoader';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
-
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 
 //pdfMake
@@ -29,6 +26,10 @@ import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTa
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
