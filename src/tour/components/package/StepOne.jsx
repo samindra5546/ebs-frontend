@@ -110,7 +110,7 @@ const StepOne = ({
       const updatedData = {
         ...prev,
         stepOne: data,
-        tourAudiences: data?.tourAudiences
+        // tourAudiences: data?.tourAudiences
       };
 
       if (isUpdateCall) {
