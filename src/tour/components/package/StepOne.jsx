@@ -335,7 +335,7 @@ const StepOne = ({
                   name="tourAudiences"
                   label="Suitable For"
                   options={dataSuitableForList}
-                  isRequired
+                  // isRequired
                   isMultiSelect
                 />
               </div>

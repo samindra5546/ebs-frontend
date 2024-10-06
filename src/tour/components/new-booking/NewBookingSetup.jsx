@@ -632,7 +632,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         setValue('tourPackageId', null);
-                        setValue('tourAudiences', null); 
+                        setValue('tourAudiences', null);
                         resetTourPackageFormFields(resetField);
                       } else {
                         if (e?.__isNew__) {
@@ -720,7 +720,7 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
 
                   <div className="mb-3 row">
                     <div className="col-lg-4">
-                      <FormLabel xl title="Package For" required={true} />
+                      <FormLabel xl title="Package For" />
                     </div>
                     <div className="col-lg-6">
                       <CustomAdvanceSelect

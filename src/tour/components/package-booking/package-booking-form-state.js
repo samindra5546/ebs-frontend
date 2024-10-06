@@ -195,6 +195,15 @@ export function getPackageBookingFormSchema() {
           then: (schema) => schema.notRequired(),
           otherwise: (schema) => schema.required('Number of nights is required')
         }),
+      // tourAudiences: yup
+      //   .array()
+      //   .of(
+      //     yup.object().shape({
+      //       value: yup.number().required('Must have at least 1 item')
+      //     })
+      //   )
+      //   .notRequired(),
+      //  .min(1, 'Must have at least 1 item'),
       noOfDays: yup
         .number()
         .min(2, 'Minimum number of days is 2')
