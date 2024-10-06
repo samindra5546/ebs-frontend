@@ -631,8 +631,8 @@ export const NewBookingSetup = ({ setSelectedPackage }) => {
                     onChange={(e) => {
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
-                        setValue('tourPackageId', null); // manually clear it
-                        setValue('tourAudiences', null); // manually clear it
+                        setValue('tourPackageId', null);
+                        setValue('tourAudiences', null); 
                         resetTourPackageFormFields(resetField);
                       } else {
                         if (e?.__isNew__) {

@@ -841,8 +841,8 @@ export const BookingFormBody = ({
                         if (!inquiryId) {
                           resetTourPackageFormFields(resetField);
                         }
-                        setValue('tourPackageId', null); // manually clear it
-                        setValue('tourAudiences', null); // manually clear it
+                        setValue('tourPackageId', null);
+                        setValue('tourAudiences', null); 
                       } else {
                         if (e?.__isNew__) {
                           // on custom select/create
