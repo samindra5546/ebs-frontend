@@ -55,9 +55,9 @@ const Supplier = () => {
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
     { label: 'Cheque Name', className: '', key: 'chequeName' },
-    { label: 'Bank', className: '', key: 'bankName' },
-    { label: 'Account Name', className: '', key: 'bankAccountName' },
-    { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
+    // { label: 'Bank', className: '', key: 'bankName' },
+    // { label: 'Account Name', className: '', key: 'bankAccountName' },
+    // { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
   ];
 
   const handleAddBtn = () => {
@@ -396,7 +396,7 @@ const Supplier = () => {
           label: 'Recon GL Code',
           type: 'autocomplete',
           name: 'accountNo',
-          required: true
+          // required: true
           // isParentGl: true
         },
         {
@@ -424,7 +424,7 @@ const Supplier = () => {
           name: 'mobileNumber',
           type: 'number',
           placeholder: 'Enter Mobile Number',
-          required: true
+          // required: true
         },
         {
           label: 'Contact Person',
@@ -437,7 +437,7 @@ const Supplier = () => {
           name: 'emailAddress',
           type: 'text',
           placeholder: 'Enter E-mail',
-          required: true
+          // required: true
         }
       ]
     },
@@ -561,7 +561,7 @@ const Supplier = () => {
           options: CurrencyDropDown,
           dataLabel: 'name',
           dataValue: 'id',
-          required: true
+          // required: true
         }
       ]
     }
