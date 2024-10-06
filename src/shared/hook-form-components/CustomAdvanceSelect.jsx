@@ -122,7 +122,7 @@ const CustomAdvanceSelect = ({
   onBlur,
   separator = 'between',
   position = '4/8', // 4 columns for label & 8 columns for field
-  otherProps = {}
+  ...otherProps
 }) => {
   const [localOptions, setLocalOptions] = useState(options);
   const positionValue = useMemo(() => {
@@ -170,8 +170,7 @@ const CustomAdvanceSelect = ({
       <div
         className={
           inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
-        }
-        >
+        }>
         <Controller
           name={name}
           control={control}

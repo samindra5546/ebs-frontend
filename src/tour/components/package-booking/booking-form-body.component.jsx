@@ -842,7 +842,7 @@ export const BookingFormBody = ({
                           resetTourPackageFormFields(resetField);
                         }
                         setValue('tourPackageId', null);
-                        setValue('tourAudiences', null); 
+                        setValue('tourAudiences', null);
                       } else {
                         if (e?.__isNew__) {
                           // on custom select/create
@@ -932,9 +932,7 @@ export const BookingFormBody = ({
                       isRequired
                       isMultiSelect
                       position="3/8"
-                      otherProps={{
-                        isDisabled: listPath !== 'generalInquiry' && true
-                      }}
+                      isDisabled={listPath !== 'generalInquiry' && true}
                     />
                   </div>
                 </div>
