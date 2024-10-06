@@ -23,6 +23,7 @@ import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -93,7 +94,7 @@ const SupplierReconGLconfig = () => {
   const onSuccess = (message) => {
     modalClose();
     notifySuccess(message);
-    // refetch();
+    refetch();
   };
 
   //add supplier recon GL
@@ -136,12 +137,12 @@ const SupplierReconGLconfig = () => {
   };
 
   // Get all supplier recon GL list
-  // const { data, isLoading, isError, error, refetch } = useGET(
-  //   API.SUPPLIER_RECON_GL_MAP_LIST +
-  //     `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-  //   searchValues,
-  //   hasViewPermission
-  // );
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.SUPPLIER_RECON_GL_MAP_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
 
   //export supplier list
   //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -286,22 +287,22 @@ const SupplierReconGLconfig = () => {
     // }
   };
 
-  const actionIcons = [
-    {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
-    },
-    {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
-    }
-  ];
+  // const actionIcons = [
+  //   {
+  //     icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+  //     handler: handleEdit,
+  //     bgColor: 'btn-primary',
+  //     tooltip: 'Edit',
+  //     componentCode: AccountingComponentCode.Update
+  //   },
+  //   {
+  //     icon: <MdDelete color="white" size={16} />, // Delete icon
+  //     handler: handleDelete,
+  //     bgColor: 'btn-danger',
+  //     tooltip: 'Delete',
+  //     componentCode: AccountingComponentCode.Delete
+  //   }
+  // ];
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -387,6 +388,42 @@ const SupplierReconGLconfig = () => {
         }
       ]
     }
+  ];
+
+  const searchFields = [
+    {
+      label: 'Supplier Name',
+      name: 'supplierName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Recon GL Name',
+      name: 'reconGlName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Recon GL Number',
+      name: 'reconGlNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'SPGL Name',
+      name: 'spGLName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    }
+    // {
+    //   label: 'SPGL Information',
+    //   name: 'spGlCode',
+    //   type: 'dropdown',
+    //   placeholder: 'Select One',
+    //   dataLabel: 'label',
+    //   dataValue: 'value',
+    //   options: lessThan2000
+    // }
   ];
 
   return (
@@ -555,14 +592,14 @@ const SupplierReconGLconfig = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {/* {searchLayout && hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
               />
-            )} */}
+            )}
 
             <div className="card-body">
               {hasViewPermission ? (
@@ -570,7 +607,7 @@ const SupplierReconGLconfig = () => {
                   headings={headings}
                   data={[]}
                   //   isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
