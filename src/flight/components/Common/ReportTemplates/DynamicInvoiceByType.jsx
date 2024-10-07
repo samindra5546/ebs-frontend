@@ -1,6 +1,7 @@
 import { lazy } from '@loadable/component';
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, forwardRef } from 'react';
+import { useParams } from 'react-router-dom';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 
 const CustomInvoice = lazy(() => import('./Invoices/CustomInvoice'));
@@ -29,10 +30,10 @@ const TicketIssueInvoiceTemplate = lazy(
 // 3	CreditNote
 // 4	Custom
 
-const getApiEndpointByType = (type, bookingInvoiceId) => {
+const getApiEndpointByType = (type, bookingInvoiceId, bookingId) => {
   switch (type) {
     case 1:
-      return `/api/CustomerReport/GetBookingIssueInfo?InvoiceId=${bookingInvoiceId}`;
+      return `/api/CustomerReport/GetBookingIssueInfo?BookingId=${bookingId}`;
 
     case 2:
       return `/api/CustomerReport/GetBookingReIssueInfo?InvoiceId=${bookingInvoiceId}`;
@@ -68,15 +69,21 @@ const getInvoiceByType = (type) => {
 };
 
 const DynamicInvoiceByType = (
-  { bookingInvoiceId = null, invoiceTypeId = null },
+  { bookingInvoiceId = null, invoiceTypeId = null, ticketBookingId = null },
   ref
 ) => {
+  const { bookingId = '' } = useParams();
+  const targetBookingId = ticketBookingId || bookingId;
+
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
-  } = useQuery([getApiEndpointByType(invoiceTypeId, bookingInvoiceId)], {
-    enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
-  });
+  } = useQuery(
+    [getApiEndpointByType(invoiceTypeId, bookingInvoiceId, targetBookingId)],
+    {
+      enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
+    }
+  );
 
   const InvoiceComponent = getInvoiceByType(invoiceTypeId);
 

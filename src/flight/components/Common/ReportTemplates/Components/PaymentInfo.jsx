@@ -2,6 +2,12 @@ const PaymentInfo = ({ invoiceData = {} }) => {
   return (
     <div className="mt-3 ticket-card-container">
       <table className="custom-ticket-table table table-sm table-borderless">
+        <thead className='d-none'>
+          <tr>
+            <th></th>
+          </tr>
+        </thead>
+
         <tbody>
           <tr>
             <td className="border-right-dashed top-semicircle-border col-4">

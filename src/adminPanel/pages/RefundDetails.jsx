@@ -11,6 +11,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import SendRefundDetailsEmail from '../components/AdminPanel/SendRefundDetailsEmail';
+import { formatNum } from '../../utilities/helperUtils';
 
 const RefundDetails = () => {
   const [refundForMail, setRefundForMail] = useState(null);
@@ -145,15 +146,21 @@ const RefundDetails = () => {
     },
     {
       field: 'refundamount',
-      headerName: 'Refund Amount'
+      headerName: 'Refund Amount',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'supplierpenalty',
-      headerName: 'Supplier Penalty'
+      headerName: 'Supplier Penalty',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'servicecharge',
-      headerName: 'Servicer Charge'
+      headerName: 'Servicer Charge',
+      bodyClasses: 'text-end',
+      renderCell: ({ value }) => formatNum(value)
     },
     {
       field: 'refundreason',

@@ -32,7 +32,7 @@ const FlightTransactionStatCards = () => {
   return (
     <div id="top-transaction-stats-container">
       {FLIGHT_TRANSACTION_STATS.map((data, index) => (
-        <OverviewStatsCardCompact key={index} {...data} />
+        <OverviewStatsCardCompact key={index + 1} {...data} />
       ))}
     </div>
   );

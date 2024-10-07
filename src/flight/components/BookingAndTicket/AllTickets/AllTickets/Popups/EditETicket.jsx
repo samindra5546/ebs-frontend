@@ -20,13 +20,6 @@ const EditETicket = ({
 }) => {
   const quertClient = useQueryClient();
 
-  const {
-    data: { data: passengerInfo = [] } = {},
-    isLoading: passengerInfoLoading
-  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`], {
-    cacheTime: 0
-  });
-
   const passengerInfoValidationScheme = yup.object().shape({
     passengerInfo: yup.array().of(
       yup.object().shape({
@@ -61,10 +54,21 @@ const EditETicket = ({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(passengerInfoValidationScheme)
+  });
+
+  const {
+    data: { data: passengerInfo = [] } = {},
+    isLoading: passengerInfoLoading
+  } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`], {
+    cacheTime: 0,
+    onSuccess: ({ data }) => {
+      setValue('passengerInfo', data);
+    }
   });
 
   const {
@@ -207,7 +211,7 @@ const EditETicket = ({
               responsive={false}
             />
             <div>
-              {errors?.passengerInfo?.length &&
+              {!!errors?.passengerInfo?.length &&
                 errors?.passengerInfo?.map((err, idx) => {
                   return Object.values(err).map((e, i) => {
                     return (
@@ -221,25 +225,27 @@ const EditETicket = ({
                   });
                 })}
             </div>
-            <div className="form-group my-3 ">
-              <div className="ms-auto d-flex gap-2 px-1">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={updatePassengerInfoLoading}>
-                  {updatePassengerInfoLoading ? 'Updating...' : 'Update'}
-                </button>
+            {passengerInfo.length > 0 && (
+              <div className="form-group my-3 ">
+                <div className="ms-auto d-flex gap-2 px-1">
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={updatePassengerInfoLoading}>
+                    {updatePassengerInfoLoading ? 'Updating...' : 'Update'}
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    reset();
-                  }}
-                  className="btn btn-danger">
-                  Reset
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      reset();
+                    }}
+                    className="btn btn-danger">
+                    Reset
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </form>
         )}
       </Modal.Body>

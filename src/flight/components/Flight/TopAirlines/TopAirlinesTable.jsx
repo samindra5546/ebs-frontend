@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import React from 'react';
+import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
@@ -80,62 +80,83 @@ const TopAirlinesTable = ({
   };
 
   return (
-    <>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              Move
-            </th>
-            <th scope="col" className="text-center" style={{ width: '4%' }}>
-              SL
-            </th>
-            <th scope="col" style={{ width: '10%' }}>
-              Image
-            </th>
-            <th scope="col">Airlines Name</th>
-            <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
+    <Table responsive className="primary-table-bordered table-bordered">
+      <thead className="thead-primary">
+        <tr>
+          <th scope="col" className="text-center" style={{ width: '3%' }}>
+            Move
+          </th>
+          <th scope="col" className="text-center" style={{ width: '4%' }}>
+            SL
+          </th>
+          <th scope="col" style={{ width: '10%' }}>
+            Image
+          </th>
+          <th scope="col">Airlines Name</th>
+          <th scope="col">Status</th>
+          <th scope="col" className="text-center" style={{ width: '5%' }}>
+            Action
+          </th>
+        </tr>
+      </thead>
 
-        {topAirlinesLoading || reorderLoading ? (
-          <TableLoaderSkeleton rowCount={topAirlinesData?.length ?? 5} />
-        ) : topAirlinesData?.length > 0 ? (
-          <tbody>
-            <DndContext
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}>
-              <SortableContext
-                items={topAirlinesData}
-                strategy={verticalListSortingStrategy}>
-                {topAirlinesData?.map((topAirline = {}, i) => (
-                  <TopAirlinesDraggableItem
-                    i={i}
-                    key={i}
-                    topAirline={topAirline}
-                    topAirlineUpdateHandler={topAirlineUpdateHandler}
-                    topAirlineDeleteHandler={topAirlineDeleteHandler}
-                    topAirlineId={topAirlineId}
-                  />
-                ))}
-              </SortableContext>
-            </DndContext>
-          </tbody>
-        ) : (
-          <tbody>
-            <tr>
-              <td colSpan={99} className="text-center py-3">
-                <div className="text-primary fs-5">No data available.</div>
-              </td>
-            </tr>
-          </tbody>
-        )}
-      </Table>
-    </>
+      {(topAirlinesLoading || reorderLoading) && (
+        <TableLoaderSkeleton rowCount={topAirlinesData?.length ?? 5} />
+      )}
+      {topAirlinesData?.length > 0 ? (
+        <TbodyDataContainer
+          handleDragEnd={handleDragEnd}
+          topAirlinesData={topAirlinesData}
+          topAirlineUpdateHandler={topAirlineUpdateHandler}
+          topAirlineDeleteHandler={topAirlineDeleteHandler}
+          topAirlineId={topAirlineId}
+        />
+      ) : (
+        <Fragment>{!topAirlinesLoading && <TbodyEmptyContainer />}</Fragment>
+      )}
+    </Table>
   );
 };
+
+function TbodyDataContainer({
+  handleDragEnd,
+  topAirlinesData,
+  topAirlineUpdateHandler,
+  topAirlineDeleteHandler,
+  topAirlineId
+}) {
+  return (
+    <tbody>
+      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext
+          items={topAirlinesData}
+          strategy={verticalListSortingStrategy}>
+          {topAirlinesData?.map((topAirline, i) => (
+            <TopAirlinesDraggableItem
+              i={i}
+              key={i + 1}
+              topAirline={topAirline}
+              topAirlineUpdateHandler={topAirlineUpdateHandler}
+              topAirlineDeleteHandler={topAirlineDeleteHandler}
+              topAirlineId={topAirlineId}
+            />
+          ))}
+        </SortableContext>
+      </DndContext>
+    </tbody>
+  );
+}
+
+function TbodyEmptyContainer() {
+  return (
+    <tbody>
+      <tr>
+        <td colSpan={99} className="text-center py-3">
+          <div className="text-primary fs-5">No data available.</div>
+        </td>
+      </tr>
+    </tbody>
+  );
+}
 
 export default TopAirlinesTable;

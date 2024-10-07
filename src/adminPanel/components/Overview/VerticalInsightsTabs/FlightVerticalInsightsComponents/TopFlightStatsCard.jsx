@@ -9,8 +9,7 @@ const TOP_STATS = [
   {
     title: (
       <span className="d-flex align-items-center justify-content-center gap-2">
-        <i className="material-icons">arrow_forward</i>
-        Conversion
+        <i className="material-icons">arrow_forward</i> Conversion{' '}
         <i className="material-icons">arrow_forward</i>
       </span>
     ),
@@ -23,8 +22,7 @@ const TOP_STATS = [
   {
     title: (
       <span className="d-flex align-items-center justify-content-center gap-2">
-        <i className="material-icons">arrow_forward</i>
-        Conversion
+        <i className="material-icons">arrow_forward</i> Conversion{' '}
         <i className="material-icons">arrow_forward</i>
       </span>
     ),
@@ -40,7 +38,7 @@ const TopFlightStatsCard = ({ isLoading, insightData }) => {
   return (
     <div className="top-stats-card-container">
       {TOP_STATS.map(({ title = '', titlePropertyKey = '' }, index) => (
-        <div key={index} className="top-stats-card-items">
+        <div key={index + 1} className="top-stats-card-items">
           <OverviewStatsCardCompact
             isLoading={isLoading}
             title={title}

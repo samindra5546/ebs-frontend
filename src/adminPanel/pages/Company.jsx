@@ -4,12 +4,15 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
@@ -56,8 +59,8 @@ const Company = () => {
 
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (response) => {
+        handleOnErrorValidationMessage(response);
       }
     }
   );
@@ -314,27 +317,31 @@ const Company = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              onClick={() => {
-                setCompanyId(row?.id);
-              }}
-              title="Edit"
-              disabled={row?.id === companyId}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fas fa-edit"></i>
-            </button>
-            {companyDeleteLoading && companyId === row?.id ? (
-              <Loader companyDeleteLoading />
-            ) : (
+            <PermissionWrapper componentCode={AdminComponentCode.Update}>
               <button
-                className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {
-                  deleteHandler(row?.id);
+                  setCompanyId(row?.id);
                 }}
-                title="Delete">
-                <i className="fa fa-trash"></i>
+                title="Edit"
+                disabled={row?.id === companyId}
+                className="btn btn-primary shadow btn-xs sharp me-1">
+                <i className="fas fa-edit"></i>
               </button>
-            )}
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+              {companyDeleteLoading && companyId === row?.id ? (
+                <Loader companyDeleteLoading />
+              ) : (
+                <button
+                  className="btn btn-danger shadow btn-xs sharp"
+                  onClick={() => {
+                    deleteHandler(row?.id);
+                  }}
+                  title="Delete">
+                  <i className="fa fa-trash"></i>
+                </button>
+              )}
+            </PermissionWrapper>
           </div>
         );
       }
@@ -352,52 +359,59 @@ const Company = () => {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {companyId ? 'Update' : 'Create'} Company
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  id="company-form"
-                  className="form-valide"
-                  onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => updateFormData(singleCompanyData)}
-                    isUpdating={!!companyId}
-                    isLoading={companyLoading || compnayUpdateLoading}
-                  />
-                </form>
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={!!companyId}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {companyId ? 'Update' : 'Create'} Company
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    id="company-form"
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => updateFormData(singleCompanyData)}
+                      isUpdating={!!companyId}
+                      isLoading={companyLoading || compnayUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Companies List</h4>
-              <TableSearchBar placeholderText={'Enter Compnay Name'} />
-            </div>
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allcompanies?.data}
-                tableLoading={allCompaniesLoading}
-              />
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Companies List</h4>
+                <TableSearchBar placeholderText={'Enter Compnay Name'} />
+              </div>
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allcompanies?.data}
+                  tableLoading={allCompaniesLoading}
+                />
 
-              <TablePagination
-                totalPages={allcompanies?.totalPages}
-                totalRecords={allcompanies?.totalRecords}
-              />
+                <TablePagination
+                  totalPages={allcompanies?.totalPages}
+                  totalRecords={allcompanies?.totalRecords}
+                />
+              </div>
             </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

@@ -2,6 +2,8 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 
 const TopAirlinesDraggableItem = ({
   i,
@@ -35,8 +37,12 @@ const TopAirlinesDraggableItem = ({
   return (
     <tr style={style} ref={setNodeRef}>
       <td className="text-center" {...attributes} {...listeners}>
-        <RxDragHandleHorizontal className="d-block mx-auto fs-2" />
+        <PermissionWrapper
+          componentCode={FlightComponentCode?.TopAirlineReorder}>
+          <RxDragHandleHorizontal className="d-block mx-auto fs-2" />
+        </PermissionWrapper>
       </td>
+
       <td className="text-center" {...attributes} {...listeners}>
         {++i}
       </td>
@@ -52,6 +58,7 @@ const TopAirlinesDraggableItem = ({
           />
         </div>
       </td>
+      
       <td {...attributes} {...listeners}>
         {topAirline?.airlineName}
       </td>
@@ -67,27 +74,27 @@ const TopAirlinesDraggableItem = ({
           </div>
         )}
       </td>
+
       <td>
         <div className="d-flex gap-1 justify-content-center ">
-          <button
-            onClick={() => topAirlineUpdateHandler(topAirline?.id)}
-            disabled={topAirlineId === topAirline?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          {/* {Boolean(
-                      airlineDeleteLoading && airlineId === topAirline?.id
-                    ) ? (
-                      <Loader />
-                    ) : ( */}
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              topAirlineDeleteHandler(topAirline?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
-          {/* )} */}
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              onClick={() => topAirlineUpdateHandler(topAirline?.id)}
+              disabled={topAirlineId === topAirline?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+
+          <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                topAirlineDeleteHandler(topAirline?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       </td>
     </tr>

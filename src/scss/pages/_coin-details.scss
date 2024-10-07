@@ -1,7 +1,6 @@
 .coin-warpper {
   padding: 0.225rem 0rem;
   border-radius: 0.5rem;
-  border-radius: 0.5rem;
 
   .nav {
     .nav-item {
@@ -9,11 +8,6 @@
       margin-top: 8px;
       margin-bottom: 8px;
 
-      // &:last-child{
-      // @include respond ('laptop'){
-      // margin-left: 0;
-      // }
-      // }
       .nav-link {
         align-items: center;
         display: flex;
@@ -174,7 +168,6 @@
   }
 
   .default-select {
-    // padding: 0.59375rem 1.25rem;
     background-color: transparent;
     border-radius: 0.5rem;
     width: 12.5rem;

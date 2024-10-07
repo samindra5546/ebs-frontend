@@ -3,7 +3,6 @@
   position: fixed;
   top: 0;
   width: 100%;
-  //background-color:rgba(0,0,0,0.8);
   height: 100vh;
   transition: all 0.5s ease-in-out;
   z-index: 9999;
@@ -84,7 +83,6 @@
     padding: 0 15px;
     margin: 0 -15px;
     display: flex;
-    //align-items: center;
   }
   .dz-demo-header {
     display: flex;
@@ -97,12 +95,10 @@
     }
   }
   .dz-demo-bx {
-    //height: 14.5rem;
     overflow: hidden;
     border: 3px solid #efefef;
     box-shadow: 0rem 0rem 0.3125rem rgba(0, 0, 0, 0.1);
     margin-bottom: 0.625rem;
-    //border-radius:$radius;
     &.demo-active {
       border-color: $secondary;
       .overlay-layer {

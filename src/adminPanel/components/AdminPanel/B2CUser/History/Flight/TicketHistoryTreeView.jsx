@@ -12,7 +12,7 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
     const node = {
       key,
       title: item.bookingInfo,
-      isLeaf: item.bookingHistoryChild.length > 0 ? false : true
+      isLeaf: item.bookingHistoryChild.length === 0
     };
 
     if (item.bookingHistoryChild.length > 0) {

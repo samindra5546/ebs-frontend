@@ -3,12 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -68,7 +71,7 @@ const Blogs = () => {
         name: 'plainContentCheck',
         message: 'Content body is required',
         test: (value = '') => {
-          return !!value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, '')?.length;
+          return !!value?.replace(/<[^>]*>|&[\w#]+;/gi, '')?.length;
         }
       }),
       webBannerImage: yup.lazy((value) => {
@@ -200,76 +203,85 @@ const Blogs = () => {
       />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {blogIdForUpdate ? 'Update' : 'Create'} Blog
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}
+          isUpdating={!!blogIdForUpdate}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {blogIdForUpdate ? 'Update' : 'Create'} Blog
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
 
-                  <div className="row form-group">
-                    <div className="col-xl-12">
-                      {/* contentBody */}
-                      <div className="form-group mb-3 row">
-                        <div className="col-xl-2">
-                          <FormInputLabel
-                            label={'Content Body'}
-                            inputName={'contentBody'}
-                            required
-                          />
-                        </div>
-                        <div className="col-xl-9 ps-1">
-                          <RichTextEditorController
-                            control={control}
-                            name="contentBody"
-                          />
+                    <div className="row form-group">
+                      <div className="col-xl-12">
+                        {/* contentBody */}
+                        <div className="form-group mb-3 row">
+                          <div className="col-xl-2">
+                            <FormInputLabel
+                              label={'Content Body'}
+                              inputName={'contentBody'}
+                              required
+                            />
+                          </div>
+                          <div className="col-xl-9 ps-1">
+                            <RichTextEditorController
+                              control={control}
+                              name="contentBody"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setBlogIdForUpdate('');
-                    }}
-                    onUpdateReset={() => singleDataRefetch()}
-                    isUpdating={blogIdForUpdate}
-                    isLoading={blogAddMutateLoading || blogUpdateLoading}
-                  />
-                </form>
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setBlogIdForUpdate('');
+                      }}
+                      onUpdateReset={() => singleDataRefetch()}
+                      isUpdating={blogIdForUpdate}
+                      isLoading={blogAddMutateLoading || blogUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Blog List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <BlogsTable
-                data={blogsData?.data}
-                dataLoading={blogsLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                setId={setBlogIdForUpdate}
-                refetch={refetch}
-                blogId={blogIdForUpdate}
-              />
+        </FormPermissionWrapper>
+        <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Blog List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <BlogsTable
+                  data={blogsData?.data}
+                  dataLoading={blogsLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  setId={setBlogIdForUpdate}
+                  refetch={refetch}
+                  blogId={blogIdForUpdate}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

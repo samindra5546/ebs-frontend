@@ -2,6 +2,8 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../../../constants/PermissionComponentCode';
 
 const PaymentMethodDraggableItem = ({
   i,
@@ -64,6 +66,9 @@ const PaymentMethodDraggableItem = ({
         {paymentMethod?.gatewayChargeRate}
       </td>
       <td {...attributes} {...listeners}>
+        {paymentMethod?.convenienceChargeRate}
+      </td>
+      <td {...attributes} {...listeners}>
         {paymentMethod?.priority}
       </td>
 
@@ -113,20 +118,23 @@ const PaymentMethodDraggableItem = ({
       </td>
       <td className="text-center sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
-          <button
-            onClick={() => paymentMethodUpdateHandler(paymentMethod?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={paymentMethodIdFromParent === paymentMethod?.id}>
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              paymentMethodDeleteHandler(paymentMethod?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
-          {/* )} */}
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <button
+              onClick={() => paymentMethodUpdateHandler(paymentMethod?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={paymentMethodIdFromParent === paymentMethod?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                paymentMethodDeleteHandler(paymentMethod?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       </td>
     </tr>

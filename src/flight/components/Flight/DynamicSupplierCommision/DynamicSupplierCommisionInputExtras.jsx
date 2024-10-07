@@ -19,8 +19,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-supplierCommissionType">
-            Commission Type
-            <span className="text-danger">&nbsp;*</span>
+            Commission Type<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
@@ -60,8 +59,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-commissionValue">
-            Commission Value
-            <span className="text-danger">&nbsp;*</span>
+            Commission Value<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller

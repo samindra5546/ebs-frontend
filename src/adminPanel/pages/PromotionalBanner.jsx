@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -136,27 +138,33 @@ const PromotionalBanner = () => {
   return (
     <div>
       <PageTitle activeMenu="Promotional Banner" motherMenu="Configuration" />
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Promotional Banner</h4>
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Promotional Banner</h4>
+          </div>
+          <div className="card-body">
+            {currentBannerLoading ? (
+              <CustomLoading fullscreen={false} />
+            ) : (
+              <div className="form-validation">
+                <form onSubmit={handleSubmit(handleFormSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <PermissionWrapper componentCode={AdminComponentCode.Add}>
+                    <SimpleFormActions
+                      onFormReset={() => setFormValues(currentBanner)}
+                      isLoading={updateBannerMutationLoading}
+                    />
+                  </PermissionWrapper>
+                </form>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="card-body">
-          {currentBannerLoading ? (
-            <CustomLoading fullscreen={false} />
-          ) : (
-            <div className="form-validation">
-              <form onSubmit={handleSubmit(handleFormSubmit)}>
-                <SimpleFormBuilder control={control} formInputs={formInputs} />
-                <SimpleFormActions
-                  onFormReset={() => setFormValues(currentBanner)}
-                  isLoading={updateBannerMutationLoading}
-                />
-              </form>
-            </div>
-          )}
-        </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };
