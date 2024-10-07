@@ -7,7 +7,10 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import { CustomDatePicker } from '../../../shared/hook-form-components';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker
+} from '../../../shared/hook-form-components';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import {
@@ -36,12 +39,14 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import FormLabel from '../../../shared/components/FormLabel';
 
 export const BookingFormBody = ({
   inquiryId,
   bookingId,
   setSelectedPackage,
-  fetchedFormData
+  fetchedFormData,
+  listPath
 }) => {
   const finalPriceWarningMessageRef = useRef(null);
   const grossMarginWarningMessageRef = useRef(null);
@@ -255,6 +260,10 @@ export const BookingFormBody = ({
     isGeneralPolicyFetchSuccess
   ]);
 
+  useEffect(() => {
+    setValue('tourAudiences', fetchedFormData?.tourAudiences);
+  }, [fetchedFormData?.tourAudiences]);
+
   // Submit Function
   const onSubmit = handleSubmit((data) => {
     const travelerListProcessed = [];
@@ -297,7 +306,7 @@ export const BookingFormBody = ({
       tourDirection: data?.tourDirection,
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
-      audienceId: data?.packageFor,
+      tourAudiences: data?.tourAudiences,
       journeyDate: data?.journeyDate,
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
@@ -426,6 +435,7 @@ export const BookingFormBody = ({
             maxTwoDigitsAfterDecimal({ number: data?.perPersonCost })
             // parseFloat(data?.perPersonCost?.toFixed(2))
           );
+        data?.tourAudiences && setValue('tourAudiences', data?.tourAudiences);
 
         setNonInputVariables((prev) => ({
           ...prev,
@@ -831,7 +841,8 @@ export const BookingFormBody = ({
                         if (!inquiryId) {
                           resetTourPackageFormFields(resetField);
                         }
-                        setValue('tourPackageId', null); // manually clear it
+                        setValue('tourPackageId', null);
+                        setValue('tourAudiences', null);
                       } else {
                         if (e?.__isNew__) {
                           // on custom select/create
@@ -907,15 +918,24 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <AppSelectControlled
-                  items={audiences}
-                  name="packageFor"
-                  label="Package For"
-                  placeholder="Select audience"
-                  isRequired
-                  disabled={shouldPackagePropertyFieldBeImmutable()}
-                  control={control}
-                />
+                <div className="mb-3 row">
+                  <div className="col-lg-4">
+                    <FormLabel xl title="Package For" />
+                  </div>
+                  <div className="col-lg-6">
+                    <CustomAdvanceSelect
+                      control={control}
+                      // defaultValue={stepOneData?.suitableFor}
+                      name="tourAudiences"
+                      hideLabel
+                      options={audiences}
+                      isRequired
+                      isMultiSelect
+                      position="3/8"
+                      isDisabled={listPath !== 'generalInquiry' && true}
+                    />
+                  </div>
+                </div>
                 {!nonInputVariables?.isPackageActivityBased ? (
                   <AppInput
                     type="number"
