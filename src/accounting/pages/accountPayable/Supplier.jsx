@@ -54,10 +54,10 @@ const Supplier = () => {
     { label: 'Supplier Code', className: '', key: 'code' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Cheque Name', className: '', key: 'chequeName' },
-    { label: 'Bank', className: '', key: 'bankName' },
-    { label: 'Account Name', className: '', key: 'bankAccountName' },
-    { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
+    { label: 'Cheque Name', className: '', key: 'chequeName' }
+    // { label: 'Bank', className: '', key: 'bankName' },
+    // { label: 'Account Name', className: '', key: 'bankAccountName' },
+    // { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
   ];
 
   const handleAddBtn = () => {
@@ -144,16 +144,19 @@ const Supplier = () => {
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId),
+
       chartOfParentAccountId: parseInt(data?.chartOfParentAccountId),
+
       bankAccountId: parseInt(data?.bankAccountId),
       address: data?.address ?? '',
       mobileNumber: data?.mobileNumber ?? '',
       emailAddress: data?.emailAddress ?? '',
       contactPerson: data?.contactPerson ?? '',
       tinNumber: data?.tinNumber ?? '',
-      withHoldingTaxType: data?.withHoldingTaxType ?? '',
-      withHoldingTaxCode: data?.withHoldingTaxCode ?? '',
+      withHoldingTaxType: parseInt(data?.withHoldingTaxType),
+      withHoldingTaxCode: parseInt(data?.withHoldingTaxCode),
       currencyInformationId: parseInt(data?.currencyInformationId),
+      paymentTerms: parseInt(data?.paymentTerms),
       binNumber: data?.binNumber ?? ''
     };
     // console.log(formData);
@@ -390,11 +393,11 @@ const Supplier = () => {
       title: 'GL Information',
       fields: [
         {
-          label: 'Parent GL Code',
+          label: 'Recon GL Code',
           type: 'autocomplete',
-          name: 'accountNo',
-          required: true,
-          isParentGl: true
+          name: 'accountNo'
+          // required: true
+          // isParentGl: true
         },
         {
           label: 'GL Name',
@@ -420,8 +423,8 @@ const Supplier = () => {
           label: 'Mobile Number',
           name: 'mobileNumber',
           type: 'number',
-          placeholder: 'Enter Mobile Number',
-          required: true
+          placeholder: 'Enter Mobile Number'
+          // required: true
         },
         {
           label: 'Contact Person',
@@ -433,8 +436,8 @@ const Supplier = () => {
           label: 'E-mail',
           name: 'emailAddress',
           type: 'text',
-          placeholder: 'Enter E-mail',
-          required: true
+          placeholder: 'Enter E-mail'
+          // required: true
         }
       ]
     },
@@ -557,8 +560,8 @@ const Supplier = () => {
           placeholder: 'Select One',
           options: CurrencyDropDown,
           dataLabel: 'name',
-          dataValue: 'id',
-          required: true
+          dataValue: 'id'
+          // required: true
         }
       ]
     }
@@ -650,12 +653,12 @@ const Supplier = () => {
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
                                           ? 'Enter GL Code'
-                                          : 'Enter Sub Ledger Code',
+                                          : 'Enter Recon GL Code',
                                         asyncOptionsUrl:
                                           (field?.isParentGl
                                             ? API.ChartOfParentAccountGetByGLCodeAndTypeId
                                             : API.GlCode) +
-                                          `?isActive=true&glCode=`,
+                                          `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',

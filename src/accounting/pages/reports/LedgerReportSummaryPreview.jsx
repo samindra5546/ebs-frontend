@@ -16,8 +16,6 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
 // import { render } from 'nprogress';
@@ -34,7 +32,10 @@ import formatDate from '../../utils/formatDate';
 
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {

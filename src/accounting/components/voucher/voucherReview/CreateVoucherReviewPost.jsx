@@ -16,9 +16,10 @@ import amountFormatter from '../../../utils/other-text';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -448,7 +449,8 @@ function CreateVoucherReviewPost({
                   TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="flex-grow-1">
-                  Clearing Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                  Clearing Date -{' '}
+                  {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
                 <Badge bg="secondary" className="flex-grow-1">
                   Voucher Type - {voucherInfo?.voucherCategory}

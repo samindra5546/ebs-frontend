@@ -18,11 +18,12 @@ import amountFormatter from '../../../accounting/utils/other-text';
 import getDefinition, {
   convertToString
 } from '../../helpers/pdfDocumentDefinition';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 
 //pdfMake
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../helpers/vfs_fonts';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
+pdfMake.vfs = vfs_fonts;
 
 pdfMake.fonts = {
   poppins: {
