@@ -151,17 +151,15 @@ const LocationListComponent = () => {
     );
   }
   useEffect(() => {
-    if (!hasFetchedInitially.current) {
-      hasFetchedInitially.current = true;
-    } else {
-      mutate(
-        validFilterOptions({
-          pageNumber: page,
-          pageSize: size,
-          ...getValues()
-        })
-      );
-    }
+    if (!page && !size) return;
+
+    mutate(
+      validFilterOptions({
+        pageNumber: page,
+        pageSize: size,
+        ...getValues()
+      })
+    );
   }, [page, size]);
   return (
     <Fragment>
