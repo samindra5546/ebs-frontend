@@ -48,10 +48,9 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'SPGL', className: '', key: 'spgl' },
-    { label: 'GL Account', className: '', key: 'accountNo' },
-    { label: 'GL Name', className: '', key: 'accName' },
-    { label: 'Supplier GL', className: '', key: 'supplierGL' }
+    { label: 'Name', className: '', key: 'supplierName' },
+    { label: 'Recon GL Account', className: '', key: 'reconGlName' },
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' }
   ];
 
   const handleAddBtn = () => {
@@ -611,14 +610,14 @@ const SupplierReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={[]}
-                  //   isLoading={isLoading}
+                  data={data?.data}
+                  isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  //   refetch={refetch}
+                  refetch={refetch}
                 />
               ) : (
                 <UnauthorizedError />

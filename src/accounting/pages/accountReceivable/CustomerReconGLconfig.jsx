@@ -555,13 +555,13 @@ const CustomerReconGLconfig = () => {
                 <CommonTable
                   headings={headings}
                   data={data?.data}
-                  //   isLoading={isLoading}
+                  isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  //   refetch={refetch}
+                  refetch={refetch}
                 />
               ) : (
                 <UnauthorizedError />
