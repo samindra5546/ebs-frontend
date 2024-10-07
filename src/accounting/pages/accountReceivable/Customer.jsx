@@ -132,10 +132,10 @@ const Customer = () => {
       address: editableItem?.address ?? '',
       emailAddress: editableItem?.emailAddress ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
-      chartOfParentAccountId: editableItem?.reconGlId, //
-
-      accName: editableItem?.parentAccountName, //
-      accountNo: editableItem?.parentAccountNo, //
+      
+      chartOfParentAccountId: editableItem?.reconGlId,
+      accName: editableItem?.reconGlName,
+      accountNo: editableItem?.reconGlNo
     }
   });
 
@@ -515,6 +515,7 @@ const Customer = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
+                  customQuery="&isReconGL=true&reconGLFor=customer"
                   status={true}
                 />
               </>
