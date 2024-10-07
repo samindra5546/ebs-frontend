@@ -95,9 +95,9 @@ const Supplier = () => {
       chequeName: editableItem?.chequeName ?? '',
       groupId: editableItem?.groupId,
 
-      chartOfParentAccountId: editableItem?.chartOfParentAccountId,
-      accName: editableItem?.parentAccountName,
-      accountNo: editableItem?.parentAccountNo,
+      chartOfParentAccountId: editableItem?.reconGlId,
+      accName: editableItem?.reconGlName,
+      accountNo: editableItem?.reconGlNo,
 
       address: editableItem?.address ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
@@ -145,7 +145,7 @@ const Supplier = () => {
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId),
 
-      chartOfParentAccountId: parseInt(data?.chartOfParentAccountId),
+      reconGlId: parseInt(data?.chartOfParentAccountId),
 
       bankAccountId: parseInt(data?.bankAccountId),
       address: data?.address ?? '',
@@ -225,7 +225,7 @@ const Supplier = () => {
     TaxCodes?.data?.length > 0
       ? TaxCodes?.data?.map((taxCode) => ({
           name: `${taxCode.name}`,
-          id: taxCode.code
+          id: taxCode.id
         }))
       : [];
   //----------------------------- tax types -----------------------------
@@ -238,7 +238,7 @@ const Supplier = () => {
     TaxTypes?.data?.length > 0
       ? TaxTypes?.data?.map((taxType) => ({
           name: `${taxType.name}`,
-          id: taxType.code
+          id: taxType.id
         }))
       : [];
   //----------------------------- banks -----------------------------
@@ -716,6 +716,7 @@ const Supplier = () => {
                     clearErrors('accountNo');
                   }}
                   status={true}
+                  customQuery="&isReconGL=true&reconGLFor=vendor"
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'
                   //   })}

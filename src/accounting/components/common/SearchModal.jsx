@@ -107,7 +107,8 @@ const SearchModal = ({
   // category,
   status,
   hasScrollAnimation = true,
-  allowedTransaction = ''
+  allowedTransaction = '',
+  customQuery = ''
 }) => {
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
@@ -142,6 +143,7 @@ const SearchModal = ({
       &pageSize=${pagesize}
       &showHeadOffice=${showHeadOffice ?? false}` +
       `${allowedTransaction ? `&allowedTransaction=${allowedTransaction}` : ''}` +
+      `${customQuery ? `${customQuery}` : ''}` +
       `${params ? params : ''}`,
     {},
     show
