@@ -23,6 +23,7 @@ import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -47,10 +48,9 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'SPGL', className: '', key: 'spgl' },
-    { label: 'GL Account', className: '', key: 'accountNo' },
-    { label: 'GL Name', className: '', key: 'accName' },
-    { label: 'Supplier GL', className: '', key: 'supplierGL' }
+    { label: 'Name', className: '', key: 'supplierName' },
+    { label: 'Recon GL Account', className: '', key: 'reconGlName' },
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' }
   ];
 
   const handleAddBtn = () => {
@@ -93,7 +93,7 @@ const SupplierReconGLconfig = () => {
   const onSuccess = (message) => {
     modalClose();
     notifySuccess(message);
-    // refetch();
+    refetch();
   };
 
   //add supplier recon GL
@@ -136,12 +136,12 @@ const SupplierReconGLconfig = () => {
   };
 
   // Get all supplier recon GL list
-  // const { data, isLoading, isError, error, refetch } = useGET(
-  //   API.SUPPLIER_RECON_GL_MAP_LIST +
-  //     `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-  //   searchValues,
-  //   hasViewPermission
-  // );
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.SUPPLIER_RECON_GL_MAP_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
 
   //export supplier list
   //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -176,7 +176,7 @@ const SupplierReconGLconfig = () => {
   }
 
   // Get all SPGL info
-  const { data: SPGLdata } = useGET(API.SP_CODE_DD, null, !!isAdd);
+  const { data: SPGLdata } = useGET(API.SP_CODE_DD);
   const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
@@ -286,22 +286,22 @@ const SupplierReconGLconfig = () => {
     // }
   };
 
-  const actionIcons = [
-    {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: handleEdit,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
-    },
-    {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
-    }
-  ];
+  // const actionIcons = [
+  //   {
+  //     icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+  //     handler: handleEdit,
+  //     bgColor: 'btn-primary',
+  //     tooltip: 'Edit',
+  //     componentCode: AccountingComponentCode.Update
+  //   },
+  //   {
+  //     icon: <MdDelete color="white" size={16} />, // Delete icon
+  //     handler: handleDelete,
+  //     bgColor: 'btn-danger',
+  //     tooltip: 'Delete',
+  //     componentCode: AccountingComponentCode.Delete
+  //   }
+  // ];
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -386,6 +386,48 @@ const SupplierReconGLconfig = () => {
           //   options: []
         }
       ]
+    }
+  ];
+
+  const searchFields = [
+    {
+      label: 'Supplier Code',
+      name: 'supplierCode',
+      type: 'text',
+      placeholder: 'Enter Code'
+    },
+    {
+      label: 'Supplier Name',
+      name: 'supplierName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Recon GL Name',
+      name: 'reconGlName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Recon GL Number',
+      name: 'reconGlNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'SPGL Name',
+      name: 'spGLName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'SPGL Information',
+      name: 'spGlCode',
+      type: 'dropdown',
+      placeholder: 'Select One',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: lessThan2000
     }
   ];
 
@@ -555,27 +597,27 @@ const SupplierReconGLconfig = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {/* {searchLayout && hasViewPermission && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
               />
-            )} */}
+            )}
 
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={[]}
-                  //   isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  // actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  //   refetch={refetch}
+                  refetch={refetch}
                 />
               ) : (
                 <UnauthorizedError />

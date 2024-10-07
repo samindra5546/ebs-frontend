@@ -54,7 +54,7 @@ const Supplier = () => {
     { label: 'Supplier Code', className: '', key: 'code' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Cheque Name', className: '', key: 'chequeName' },
+    { label: 'Cheque Name', className: '', key: 'chequeName' }
     // { label: 'Bank', className: '', key: 'bankName' },
     // { label: 'Account Name', className: '', key: 'bankAccountName' },
     // { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
@@ -153,8 +153,8 @@ const Supplier = () => {
       emailAddress: data?.emailAddress ?? '',
       contactPerson: data?.contactPerson ?? '',
       tinNumber: data?.tinNumber ?? '',
-      withHoldingTaxType: data?.withHoldingTaxType ?? '',
-      withHoldingTaxCode: data?.withHoldingTaxCode ?? '',
+      withHoldingTaxType: parseInt(data?.withHoldingTaxType),
+      withHoldingTaxCode: parseInt(data?.withHoldingTaxCode),
       currencyInformationId: parseInt(data?.currencyInformationId),
       paymentTerms: parseInt(data?.paymentTerms),
       binNumber: data?.binNumber ?? ''
@@ -395,7 +395,7 @@ const Supplier = () => {
         {
           label: 'Recon GL Code',
           type: 'autocomplete',
-          name: 'accountNo',
+          name: 'accountNo'
           // required: true
           // isParentGl: true
         },
@@ -423,7 +423,7 @@ const Supplier = () => {
           label: 'Mobile Number',
           name: 'mobileNumber',
           type: 'number',
-          placeholder: 'Enter Mobile Number',
+          placeholder: 'Enter Mobile Number'
           // required: true
         },
         {
@@ -436,7 +436,7 @@ const Supplier = () => {
           label: 'E-mail',
           name: 'emailAddress',
           type: 'text',
-          placeholder: 'Enter E-mail',
+          placeholder: 'Enter E-mail'
           // required: true
         }
       ]
@@ -560,7 +560,7 @@ const Supplier = () => {
           placeholder: 'Select One',
           options: CurrencyDropDown,
           dataLabel: 'name',
-          dataValue: 'id',
+          dataValue: 'id'
           // required: true
         }
       ]
