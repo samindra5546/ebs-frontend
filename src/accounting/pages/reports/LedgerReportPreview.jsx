@@ -15,8 +15,6 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
 import TransactionReportModal from '../../components/reports/TransactionReports/TransactionReportModal';
 // import { render } from 'nprogress';
@@ -34,6 +32,10 @@ import TransactionReportModal from '../../components/reports/TransactionReports/
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {

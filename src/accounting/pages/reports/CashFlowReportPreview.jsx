@@ -20,9 +20,10 @@ import TableNoDataFound from '../../components/common/TableNoDataFound';
 import amountFormatter from '../../utils/other-text';
 
 //pdfMake
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',

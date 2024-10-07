@@ -307,9 +307,7 @@ const BankAccountModify = () => {
                               errors={errors}
                               type={'autocomplete'}
                               name={`accountNo`}
-                              asyncOptionsUrl={
-                                API.DROPDOWN_SUB_GL_CODE + '?glCode='
-                              }
+                              asyncOptionsUrl={API.GlCode + '?glCode='}
                               dataLabel="accountNo"
                               dataValue="accountNo"
                               control={control}

@@ -234,9 +234,6 @@ export const API = {
   EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
 
   //Subsidiary GL
-  DROPDOWN_SUB_GL_CODE: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
-
-  //Subsidiary GL
   ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
   UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
   UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
@@ -288,12 +285,16 @@ export const API = {
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
 
   //-------------------------------- Account Receivable --------------------------------
-  GET_LIST_AGENT: `${ApiPrefix}/Agent/GetAll`,
-  ADD_AGENT: `${ApiPrefix}/Agent/Add`,
-  UPDATE_AGENT: `${ApiPrefix}/Agent/Update`,
-  DELETE_AGENT: `${ApiPrefix}/Agent/Delete`,
-  DOWNLOAD_AGENT: `${ApiPrefix}/Agent/GetAgentsExportExcel`,
-  AGENT_GROUPS_DD: `${ApiPrefix}/Agent/DropdownForGroups`,
+  GET_LIST_CUSTOMER: `${ApiPrefix}/Customer/GetAll`,
+  ADD_CUSTOMER: `${ApiPrefix}/Customer/Add`,
+  UPDATE_CUSTOMER: `${ApiPrefix}/Customer/Update`,
+  DELETE_CUSTOMER: `${ApiPrefix}/Customer/Delete`,
+  DOWNLOAD_CUSTOMER: `${ApiPrefix}/Customer/GetAgentsExportExcel`,
+  CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
+
+  CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
+  CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
+  CUSTOMER_RECON_GL_MAP_LIST: `${ApiPrefix}/CustomerReconGlMap/GetPaginatedReconGlMaps`,
 
   //-------------------------------- Account Payable --------------------------------
   GET_LIST_SUPPLIER: `${ApiPrefix}/Supplier/GetAll`,
@@ -304,10 +305,14 @@ export const API = {
   SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
 
   SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
+  SUPPLIER_RECON_GL_MAP_LIST: `${ApiPrefix}/SupplierReconGlMap/GetAll`,
+  SUPPLIER_RECON_GL_ADD: `${ApiPrefix}/SupplierReconGlMap/MapSupplierAndReconGl`,
 
   //-------------------------------- Common Dropdown --------------------------------
   PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
   TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
-  TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`
+  TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`,
+  SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForSpecialGLs`,
+  RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`
 };
 

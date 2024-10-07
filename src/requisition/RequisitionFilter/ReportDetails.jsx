@@ -8,14 +8,15 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import PageTitle from '../components/PageTitle';
-
-//pdfMake
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
 import getDefinition, {
   getMultipleDefinition
 } from '../helpers/pdfDocumentDefinition';
 
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../helpers/vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -210,7 +211,9 @@ const ReportDetails = () => {
                                 <span className="fw-bolder">
                                   Approval Date :
                                 </span>{' '}
-                                {'' + dateFormatter(item.approvedDate) ? dateFormatter(item.approvedDate) : ''}
+                                {'' + dateFormatter(item.approvedDate)
+                                  ? dateFormatter(item.approvedDate)
+                                  : ''}
                               </td>
                             </tr>
                             <tr>

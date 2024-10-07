@@ -896,6 +896,14 @@ function CreateVoucherEntry({
           disabled: true
         },
         {
+          label: 'Narration',
+          name: 'genParticular',
+          type: 'textarea',
+          placeholder: 'Enter Narration',
+          // style: { minHeight: '100px' },
+          required: true
+        },
+        {
           label: 'Attachments:',
           name: 'files',
           type: 'attachments'
@@ -907,16 +915,8 @@ function CreateVoucherEntry({
           type: 'searchableDropdown',
           placeholder: 'Select Requisition No',
           disabled: false
-        },
-
-        {
-          label: 'Narration',
-          name: 'genParticular',
-          type: 'textarea',
-          placeholder: 'Enter Narration',
-          style: { minHeight: '100px' },
-          required: true
         }
+
         // {
         //   label: 'Additional Info',
         //   name: 'additionalInfo',
@@ -1108,14 +1108,16 @@ function CreateVoucherEntry({
   });
 
   return (
-    <div className="card-body">
-      <div className="form-validation">
+    <div className="card-body" style={{ paddingTop : '1rem'}}>
+      <div className="form-validation" >
         <form onSubmit={handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
               className="border rounded"
-              style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+              style={{ paddingLeft: '2%', paddingRight: '2%' }}
+              // style={{ marginBottom: '2%', paddingLeft: '2%' }}
+            >
               <legend className="float-none w-auto fs-4 fw-bold">
                 {item?.title}
               </legend>
@@ -1124,7 +1126,8 @@ function CreateVoucherEntry({
                 <>
                   <div
                     // style={{ border: '1px solid red', paddingRight: '2rem' }}
-                    className="pe-4">
+                    // className="pe-4"
+                    >
                     <Table responsive>
                       <thead className="thead-primary">
                         <tr>
@@ -1158,12 +1161,12 @@ function CreateVoucherEntry({
 
                               <td>
                                 <div
-                                  className="pt-3 mb-3"
+                                  className=""
                                   style={{
-                                    minWidth: '11rem',
-                                    border: '1px solid transparent'
+                                    minWidth: '11rem'
+                                    // border: '1px solid red'
                                   }}>
-                                  <div className="position-relative mt-1">
+                                  <div className="position-relative ">
                                     <CommonInputFields
                                       errors={errors}
                                       type={'autocomplete'}
@@ -1186,6 +1189,7 @@ function CreateVoucherEntry({
                                             );
                                       }}
                                       onPasteAutoFill
+                                      noBottomMargin
                                     />
                                     <Button
                                       className="position-absolute top-0 p-2"
@@ -1205,8 +1209,12 @@ function CreateVoucherEntry({
 
                                   {/* current balance information */}
                                   <div
-                                    style={{ transform: 'translateY(-5px)' }}
-                                    className="">
+                                    // style={{ transform: 'translateY(-5px)' }}
+                                    className=""
+                                    style={{
+                                      fontSize: '0.75rem',
+                                      paddingLeft: '0.875rem'
+                                    }}>
                                     {transactionDetailsGlobalsList?.[index]
                                       ?.currentAccTypeId &&
                                       getCurrentBalance(index)}
@@ -1227,7 +1235,7 @@ function CreateVoucherEntry({
 
                               <td>
                                 <div
-                                  className="pt-1"
+                                  // className="pt-1"
                                   style={{
                                     minWidth: '16rem'
                                   }}>
@@ -1237,15 +1245,17 @@ function CreateVoucherEntry({
                                     name={`transactionDetailsGlobals.${index}.accName`}
                                     control={control}
                                     disabled={true}
+                                    noBottomMargin
                                   />{' '}
                                 </div>
                               </td>
 
                               <td>
                                 <div
-                                  className="pt-1"
+                                  // className="pt-1"
                                   style={{ minWidth: '7rem' }}>
                                   <CommonInputFields
+                                    noBottomMargin
                                     errors={errors}
                                     type={'text'}
                                     style={{ textAlign: 'right' }}
@@ -1282,9 +1292,10 @@ function CreateVoucherEntry({
 
                               <td>
                                 <div
-                                  className="pt-1"
+                                  // className="pt-1"
                                   style={{ minWidth: '7rem' }}>
                                   <CommonInputFields
+                                    noBottomMargin
                                     errors={errors}
                                     type={'text'}
                                     style={{ textAlign: 'right' }}
@@ -1320,14 +1331,15 @@ function CreateVoucherEntry({
                               </td>
 
                               <td>
-                                <div className="pt-1">
-                                  <CommonInputFields
-                                    errors={errors}
-                                    type={'text'}
-                                    name={`transactionDetailsGlobals.${index}.accountParticular`}
-                                    control={control}
-                                  />
-                                </div>
+                                {/* <div className="pt-1"> */}
+                                <CommonInputFields
+                                  errors={errors}
+                                  type={'text'}
+                                  name={`transactionDetailsGlobals.${index}.accountParticular`}
+                                  control={control}
+                                  noBottomMargin
+                                />
+                                {/* </div> */}
                               </td>
 
                               <td
@@ -1372,29 +1384,27 @@ function CreateVoucherEntry({
                             </div>
                           </td>
                           <td>
-                            <div className="pt-3">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'number'}
-                                name={`totalDrAmount`}
-                                control={control}
-                                disabled={true}
-                                value={totalDrCrAmount()?.totalDrAmount}
-                              />
-                            </div>
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`totalDrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={totalDrCrAmount()?.totalDrAmount}
+                              noBottomMargin
+                            />
                           </td>
 
                           <td>
-                            <div className="pt-3">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'number'}
-                                name={`totalCrAmount`}
-                                control={control}
-                                disabled={true}
-                                value={totalDrCrAmount()?.totalCrAmount}
-                              />
-                            </div>
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`totalCrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={totalDrCrAmount()?.totalCrAmount}
+                              noBottomMargin
+                            />
                           </td>
                           <td></td>
                           <td></td>
@@ -1409,29 +1419,27 @@ function CreateVoucherEntry({
                           </td>
 
                           <td>
-                            <div className="pt-3">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'number'}
-                                name={`remainingDrAmount`}
-                                control={control}
-                                disabled={true}
-                                value={remainingCrDrAmount()?.remainingDrAmount}
-                              />
-                            </div>
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`remainingDrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={remainingCrDrAmount()?.remainingDrAmount}
+                              noBottomMargin
+                            />
                           </td>
 
                           <td>
-                            <div className="pt-3">
-                              <CommonInputFields
-                                errors={errors}
-                                type={'number'}
-                                name={`remainingCrAmount`}
-                                control={control}
-                                disabled={true}
-                                value={remainingCrDrAmount()?.remainingCrAmount}
-                              />
-                            </div>
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`remainingCrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={remainingCrDrAmount()?.remainingCrAmount}
+                              noBottomMargin
+                            />
                           </td>
 
                           <td></td>
@@ -1553,12 +1561,12 @@ function CreateVoucherEntry({
                           ? 6
                           : 12
                       }
-                      className={
-                        field?.type === 'attachments' ||
-                        field?.type === 'searchableDropdown'
-                          ? 'mt-3'
-                          : null
-                      }
+                      // className={
+                      //   field?.type === 'attachments' ||
+                      //   field?.type === 'searchableDropdown'
+                      //     ? 'mt-3'
+                      //     : null
+                      // }
                       // lg={
                       //   field?.name === 'amountInWords'
                       //     ? 9
@@ -1609,7 +1617,7 @@ function CreateVoucherEntry({
                           )}
                         </Row>
                       ) : field?.type === 'attachments' ? (
-                        <div className="row mb-3">
+                        <div className="row">
                           <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
                             <Label
                               label={field?.label}
@@ -1884,7 +1892,7 @@ function CreateVoucherEntry({
             </fieldset>
           ))}
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+          <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
             <button
               type="button"
               className="btn btn-danger mt-2"
