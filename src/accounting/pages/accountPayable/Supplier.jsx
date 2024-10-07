@@ -95,9 +95,9 @@ const Supplier = () => {
       chequeName: editableItem?.chequeName ?? '',
       groupId: editableItem?.groupId,
 
-      chartOfParentAccountId: editableItem?.chartOfParentAccountId,
-      accName: editableItem?.parentAccountName,
-      accountNo: editableItem?.parentAccountNo,
+      chartOfParentAccountId: editableItem?.reconGlId,
+      accName: editableItem?.reconGlName,
+      accountNo: editableItem?.reconGlNo,
 
       address: editableItem?.address ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
@@ -716,6 +716,7 @@ const Supplier = () => {
                     clearErrors('accountNo');
                   }}
                   status={true}
+                  customQuery="&isReconGL=true&reconGLFor=vendor"
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'
                   //   })}
