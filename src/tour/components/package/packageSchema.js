@@ -103,16 +103,15 @@ const stepOneSchema = yup
       )
       .required('Package tag is required')
       .min(1, 'Package tag must have at least 1 item'),
-    // suitableFor: yup
-    // .array()
-    // .of(
-    //   yup.object().shape({
-    //     value: yup.number().required('Package tag must have at least 1 item')
-    //   })
-    // )
-    // .required('Package tag is required')
-    // .min(1, 'Package tag must have at least 1 item'),
-    suitableFor: yup.string().trim().required('Suitable for is required'),
+    // tourAudiences: yup
+    //   .array()
+    //   .of(
+    //     yup.object().shape({
+    //       value: yup.number().required('Must have at least 1 item')
+    //     })
+    //   )
+    //   .notRequired(),
+    // .min(1, 'Must have at least 1 item'),
     travelMode: yup.string().trim().required('Travel mode is required'),
     packageMode: yup.string().trim().required('Package mode is required'),
     noOfNights: yup
@@ -530,4 +529,3 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
     .required();
 
 export { stepOneSchema, stepTwoSchema, stepThreeSchema, stepFourSchema };
-

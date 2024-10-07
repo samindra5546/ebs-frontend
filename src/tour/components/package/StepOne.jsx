@@ -7,10 +7,11 @@ import {
   CustomDatePicker,
   CustomInput,
   CustomSelect,
-  CustomConfirmationCheck
+  CustomConfirmationCheck,
+  CustomAdvanceSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import { defaultConfirmation } from '../../../shared/utils/swal';
+// import { defaultConfirmation } from '../../../shared/utils/swal';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { stepOneSchema } from './packageSchema';
@@ -60,16 +61,16 @@ const StepOne = ({
 
   const { data: dataSuitableForList } = useGetQuery(
     ['suitable_for_list'],
-    `/tourAudiences`
+    `/tourAudiences`,
     // This will make Tour Audience multiple -> Need Backend Implementation first
-    // ,{
-    //   select: (res) =>
-    //     res?.map((item) => ({
-    //       ...item,
-    //       label: item?.name,
-    //       value: item?.id
-    //     }))
-    // }
+    {
+      select: (res) =>
+        res?.map((item) => ({
+          ...item,
+          label: item?.name,
+          value: item?.id
+        }))
+    }
   );
 
   const { data: dataTravelModeList } = useGetQuery(
@@ -106,7 +107,11 @@ const StepOne = ({
 
   const onSubmit = async (data) => {
     setFormData((prev) => {
-      const updatedData = { ...prev, stepOne: data };
+      const updatedData = {
+        ...prev,
+        stepOne: data,
+        // tourAudiences: data?.tourAudiences
+      };
 
       if (isUpdateCall) {
         updateStateAndSubmit({ data: updatedData });
@@ -324,14 +329,14 @@ const StepOne = ({
 
             <div className="row mb-3">
               <div className="col-lg-6">
-                <CustomSelect
+                <CustomAdvanceSelect
                   control={control}
-                  defaultValue={stepOneData?.suitableFor}
-                  name="suitableFor"
+                  // defaultValue={stepOneData?.suitableFor}
+                  name="tourAudiences"
                   label="Suitable For"
                   options={dataSuitableForList}
-                  isRequired
-                  // isMultiSelect
+                  // isRequired
+                  isMultiSelect
                 />
               </div>
               <div className="col-lg-6">
@@ -660,4 +665,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-
