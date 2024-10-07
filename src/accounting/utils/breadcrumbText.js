@@ -122,7 +122,7 @@ export const BREADCRUMB_TEXT = {
     SUPPLIER_TITLE_TEXT: 'Supplier',
     SUPPLIER_LIST: 'Supplier List',
     SUPPLIER_RECON_TITLE_TEXT: 'Supplier Recon GL Config',
-    SUPPLIER_RECON_LIST: 'Recon GL List'
+    SUPPLIER_RECON_LIST: 'Supplier Recon GL Config List'
   },
 
   // account receivable
@@ -131,7 +131,7 @@ export const BREADCRUMB_TEXT = {
     CUSTOMER_TITLE_TEXT: 'Customer',
     CUSTOMER_LIST: 'Customer List',
     CUSTOMER_RECON_TITLE_TEXT: 'Customer Recon GL Config',
-    CUSTOMER_RECON_LIST: 'Recon GL List'
+    CUSTOMER_RECON_LIST: 'Customer Recon GL Config List'
   },
 
   // periodical process
