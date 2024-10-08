@@ -11,6 +11,7 @@ import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
+import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
 import SendETicketEmail from './Popups/SendETicketEmail';
 
 const TicketIssueInvoiceTemplate = lazy(
@@ -29,6 +30,7 @@ const InvoiceRegistryActions = ({
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
+  const [eTicketLogModal, setETicketLogModal] = useState(false);
   const { parentMenu = '', bookingId = '' } = useParams();
   const printRef = useRef();
   const queryClient = useQueryClient();
@@ -40,7 +42,7 @@ const InvoiceRegistryActions = ({
   } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
 
   const refetchInvoiceRegistry = async () => {
-    await refetchTicketReportInfo();
+    refetchTicketReportInfo();
     await refetchEmailReciverInfo();
     await queryClient.invalidateQueries([
       `/api/AllTicket/GetInvoiceRegistry/${bookingId}`
@@ -136,6 +138,11 @@ const InvoiceRegistryActions = ({
   };
 
   const ticketActionsButtons = [
+    {
+      title: 'LOGS OF',
+      action: () => setETicketLogModal(true),
+      enabled: ['all-tickets'].includes(parentMenu)
+    },
     {
       title: 'EDIT',
       componentCode: FlightComponentCode.EditEticket,
@@ -250,6 +257,13 @@ const InvoiceRegistryActions = ({
             bookingId={bookingId}
             ticketInvoice={ticketInvoice}
             printRef={printRef}
+          />
+        )}
+
+        {!!eTicketLogModal && (
+          <FlightLogHistoryTimeline
+            open={!!eTicketLogModal}
+            handleClose={() => setETicketLogModal(false)}
           />
         )}
       </div>

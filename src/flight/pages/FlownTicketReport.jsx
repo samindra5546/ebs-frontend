@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -90,158 +92,182 @@ const FlownTicketReport = () => {
     <Fragment>
       <PageTitle activeMenu="Flown Ticket Report" motherMenu="Reports" />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            {/* new filter start  */}
-            <div className="card-header ">
-              <h4 className="card-title">Flown Report Ticket Filter</h4>
-            </div>
-            <div className="card-body">
-              <ReportFilter
-                searchFields={searchFields}
-                reportDonwloadhandler={reportDonwloadhandler}
-                apiUrl={apiUrl}
-                setApiUrl={setApiUrl}
-              />
-            </div>
-            {/* new filter end  */}
-            {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
-            {allData?.data?.data && apiUrl && (
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="card">
+              {/* new filter start  */}
+              <div className="card-header ">
+                <h4 className="card-title">Flown Report Ticket Filter</h4>
+              </div>
               <div className="card-body">
-                <Table
-                  responsive
-                  className="primary-table-bordered table-bordered">
-                  <thead className="thead-primary text-center">
-                    <tr
-                      className="text-white bg-primary"
-                      style={{
-                        whiteSpace: 'nowrap',
-                        fontWeight: 'bold'
-                      }}>
-                      <td colSpan={7}></td>
-                      <td colSpan={2}>Booking Date &amp; Time</td>
-                      <td colSpan={2}>Issue Date &amp; Time</td>
-                      <td></td>
-                      <td colSpan={2}>All Departures</td>
-                      <td colSpan={2}>All Arrivals</td>
-                      <td colSpan={119}></td>
-                    </tr>
-                    <tr>
-                      <th>SL</th>
-                      <th>User ID</th>
-                      <th>User Name</th>
-                      <th>Booking ID</th>
-                      <th>Pax Name</th>
-                      <th>Pax Type</th>
-                      <th>Ticket Number</th>
-                      <th>Date</th>
-                      <th>Time</th>
-                      <th>Date</th>
-                      <th>Time</th>
-                      <th>Route</th>
-                      <th>Date</th>
-                      <th>Time</th>
-                      <th>Date</th>
-                      <th>Time</th>
-                      <th>Segment</th>
-                      <th>Trip Type</th>
-                      <th>Category</th>
-                      <th>Flown Route</th>
-                      <th>Flown Segment</th>
-                      <th>Airline</th>
-                      <th>Supplier</th>
-                      <th>Airline PNR</th>
-                      <th>Supplier PNR</th>
-                      <th>Public Base Fare</th>
-                      <th>Tax</th>
-                      <th>Public Gross Fare</th>
-                      <th>Add-Ons</th>
-                      <th>Convenience Charge</th>
-                      <th>Dynamic Discount</th>
-                      <th>Coupon Discount</th>
-                      <th>Special Coupon Discount</th>
-                      <th>Public Net Fare</th>
-                      <th>Ticket Status</th>
-                    </tr>
-                  </thead>
-                  {allDataLoading ? (
-                    <TableLoaderSkeleton />
-                  ) : (
-                    <>
-                      {allData?.data?.data?.length === 0 && (
-                        <TableEmptyMessage />
-                      )}
-                      <tbody>
-                        {allData?.data?.data?.map((data, i) => (
-                          <Fragment key={i + 1}>
-                            <tr
-                              onClick={() => handleClick(i)}
-                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                              <td>{(page - 1) * size + (i + 1)}</td>
-                              <td>{data?.userCode}</td>
-                              <td>{data?.userName}</td>
-                              <td>{data?.bookingId}</td>
-                              <td>{data?.leadPax}</td>
-                              <td>{data?.paxType}</td>
-                              <td>{data?.ticketNumber}</td>
-                              <td>{dateFormatter(data?.bookingDate)}</td>
-                              <td>{timeFormatter(data?.bookingDate)}</td>
-                              <td>{dateFormatter(data?.issueDate)}</td>
-                              <td>{timeFormatter(data?.issueDate)}</td>
-                              <td className="text-pre">
-                                {commaText(data?.route)}
-                              </td>
-                              <td className="text-pre">
-                                {commaDate(data?.departureDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaTime(data?.departureDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaDate(data?.arrivalDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaTime(data?.arrivalDate)}
-                              </td>
-                              <td>{data?.segment}</td>
-                              <td>{data?.tripType}</td>
-                              <td>{data?.category}</td>
-                              <td className="text-pre">
-                                {commaText(data?.flownRoute)}
-                              </td>
-                              <td>{data?.flownSegment}</td>
-                              <td>{data?.airline}</td>
-                              <td>{data?.supplier}</td>
-                              <td>{data?.airLinePNR}</td>
-                              <td>{data?.supplierPNR}</td>
-                              <td>{formatNum(data?.base)}</td>
-                              <td>{formatNum(data?.tax)}</td>
-                              <td>{formatNum(data?.grossFare)}</td>
-                              <td>{formatNum(data?.addOns)}</td>
-                              <td>{formatNum(data?.convenienceCharge)}</td>
-                              <td>{formatNum(data?.dynamicDiscount)}</td>
-                              <td>{formatNum(data?.couponDiscount)}</td>
-                              <td>{formatNum(data?.specialCouponDiscount)}</td>
-                              <td>{formatNum(data?.netFare)}</td>
-                              <td>{data?.ticketStatus}</td>
-                            </tr>
-                          </Fragment>
-                        ))}
-                      </tbody>
-                    </>
-                  )}
-                </Table>
-
-                <TablePagination
-                  totalPages={allData?.data?.totalPages}
-                  totalRecords={allData?.data?.totalRecords}
+                <ReportFilter
+                  searchFields={searchFields}
+                  reportDonwloadhandler={reportDonwloadhandler}
+                  apiUrl={apiUrl}
+                  setApiUrl={setApiUrl}
                 />
               </div>
-            )}
+              {/* new filter end  */}
+              {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
+              {allData?.data?.data && apiUrl && (
+                <div className="card-body">
+                  <Table
+                    responsive
+                    className="primary-table-bordered table-bordered">
+                    <thead className="thead-primary text-center">
+                      <tr
+                        className="text-white bg-primary"
+                        style={{
+                          whiteSpace: 'nowrap',
+                          fontWeight: 'bold'
+                        }}>
+                        <td colSpan={7}></td>
+                        <td colSpan={2}>Booking Date &amp; Time</td>
+                        <td colSpan={2}>Issue Date &amp; Time</td>
+                        <td></td>
+                        <td colSpan={2}>All Departures</td>
+                        <td colSpan={2}>All Arrivals</td>
+                        <td colSpan={20}></td>
+                      </tr>
+                      <tr>
+                        <th>SL</th>
+                        <th>User ID</th>
+                        <th>User Name</th>
+                        <th>Booking ID</th>
+                        <th>Pax Name</th>
+                        <th>Pax Type</th>
+                        <th>Ticket Number</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Route</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Segment</th>
+                        <th>Trip Type</th>
+                        <th>Category</th>
+                        <th>Flown Route</th>
+                        <th>Flown Segment</th>
+                        <th>Airline</th>
+                        <th>Supplier</th>
+                        <th>Airline PNR</th>
+                        <th>Supplier PNR</th>
+                        <th>Public Base Fare</th>
+                        <th>Tax</th>
+                        <th>Public Gross Fare</th>
+                        <th>Add-Ons</th>
+                        <th>Convenience Charge</th>
+                        <th>Dynamic Discount</th>
+                        <th>Coupon Discount</th>
+                        <th>Special Coupon Discount</th>
+                        <th>EMI Customer Charge Amount</th>
+                        <th>Public Net Fare</th>
+                        <th>Ticket Status</th>
+                      </tr>
+                    </thead>
+                    {allDataLoading ? (
+                      <TableLoaderSkeleton />
+                    ) : (
+                      <>
+                        {allData?.data?.data?.length === 0 && (
+                          <TableEmptyMessage />
+                        )}
+                        <tbody>
+                          {allData?.data?.data?.map((data, i) => (
+                            <Fragment key={i + 1}>
+                              <tr
+                                onClick={() => handleClick(i)}
+                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                                <td>{(page - 1) * size + (i + 1)}</td>
+                                <td>{data?.userCode}</td>
+                                <td>{data?.userName}</td>
+                                <td>{data?.bookingId}</td>
+                                <td>{data?.leadPax}</td>
+                                <td>{data?.paxType}</td>
+                                <td>{data?.ticketNumber}</td>
+                                <td>{dateFormatter(data?.bookingDate)}</td>
+                                <td>{timeFormatter(data?.bookingDate)}</td>
+                                <td>{dateFormatter(data?.issueDate)}</td>
+                                <td>{timeFormatter(data?.issueDate)}</td>
+                                <td className="text-pre">
+                                  {commaText(data?.route)}
+                                </td>
+                                <td className="text-pre">
+                                  {commaDate(data?.departureDate)}
+                                </td>
+                                <td className="text-pre">
+                                  {commaTime(data?.departureDate)}
+                                </td>
+                                <td className="text-pre">
+                                  {commaDate(data?.arrivalDate)}
+                                </td>
+                                <td className="text-pre">
+                                  {commaTime(data?.arrivalDate)}
+                                </td>
+                                <td>{data?.segment}</td>
+                                <td>{data?.tripType}</td>
+                                <td>{data?.category}</td>
+                                <td className="text-pre">
+                                  {commaText(data?.flownRoute)}
+                                </td>
+                                <td>{data?.flownSegment}</td>
+                                <td>{data?.airline}</td>
+                                <td>{data?.supplier}</td>
+                                <td>{data?.airLinePNR}</td>
+                                <td>{data?.supplierPNR}</td>
+                                <td className="text-end">
+                                  {formatNum(data?.base)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.tax)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.grossFare)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.addOns)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.convenienceCharge)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.dynamicDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.couponDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.specialCouponDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.emiCustomerChargeAmount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.netFare)}
+                                </td>
+                                <td>{data?.ticketStatus}</td>
+                              </tr>
+                            </Fragment>
+                          ))}
+                        </tbody>
+                      </>
+                    )}
+                  </Table>
+
+                  <TablePagination
+                    totalPages={allData?.data?.totalPages}
+                    totalRecords={allData?.data?.totalRecords}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </Fragment>
   );
 };

@@ -2,6 +2,8 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../../../constants/PermissionComponentCode';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
 const BannerDraggableItem = ({
@@ -65,8 +67,7 @@ const BannerDraggableItem = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to link <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>N/A</span>
@@ -79,8 +80,7 @@ const BannerDraggableItem = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            Go to link
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            Go to link <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
           <span>N/A</span>
@@ -100,24 +100,27 @@ const BannerDraggableItem = ({
       </td>
       <td className="sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
-          <button
-            onClick={() => bannerUpdateHandler(bannerItem.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={bannerIdFromParent === bannerItem?.id}>
-            <i className="fas fa-edit"></i>
-          </button>
-
-          {bannerDeleteLoading && bannerItem?.id === bannerId ? (
-            <Loader />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                bannerDeleteHandler(bannerItem?.id);
-              }}>
-              <i className="fa fa-trash"></i>
+              onClick={() => bannerUpdateHandler(bannerItem.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={bannerIdFromParent === bannerItem?.id}>
+              <i className="fas fa-edit"></i>
             </button>
-          )}
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {bannerDeleteLoading && bannerItem?.id === bannerId ? (
+              <Loader />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  bannerDeleteHandler(bannerItem?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </PermissionWrapper>
         </div>
       </td>
     </tr>

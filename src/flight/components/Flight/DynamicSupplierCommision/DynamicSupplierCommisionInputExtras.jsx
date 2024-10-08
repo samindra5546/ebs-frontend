@@ -7,6 +7,10 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
     '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
+  const filteredComissionType = calculationTypeOptions.filter(
+    (obj) => obj?.id !== 'F'
+  );
+
   return (
     <div className="row">
       <div className="col-lg-6">
@@ -15,8 +19,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-supplierCommissionType">
-            Commission Type
-            <span className="text-danger">&nbsp;*</span>
+            Commission Type<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
@@ -33,7 +36,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
                       <option value={''} hidden>
                         Select one
                       </option>
-                      {calculationTypeOptions?.map((item) => (
+                      {filteredComissionType?.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
                         </option>
@@ -56,8 +59,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-commissionValue">
-            Commission Value
-            <span className="text-danger">&nbsp;*</span>
+            Commission Value<span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller

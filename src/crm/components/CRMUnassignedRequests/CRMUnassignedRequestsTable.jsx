@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
@@ -88,11 +90,10 @@ const CRMUnassignedRequestsTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View attachment
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -115,18 +116,23 @@ const CRMUnassignedRequestsTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper componentCode={CrmComponentCode?.SupportTicketTo}>
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="Assign to me"
             onClick={() => assignToMeHandler(row?.supportId)}>
             <i className="fa-solid fa-user-check"></i>
           </button>
+          </PermissionWrapper>
+
+          <PermissionWrapper componentCode={CrmComponentCode?.ArchiveSupport}>
           <button
             className="btn btn-danger shadow btn-xs sharp me-1"
             title="Archive"
             onClick={() => archiveHandler(row?.supportId)}>
             <i className="fa-solid fa-inbox"></i>
           </button>
+          </PermissionWrapper>
         </div>
       )
     }

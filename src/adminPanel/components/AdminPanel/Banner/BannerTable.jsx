@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import TableEmptyMessage from '../../../../flight/components/SharedLayouts/TableEmptyMessage';
@@ -35,54 +35,91 @@ const BannerTable = ({
       }
     });
 
-  const bannerDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setBannerId(id);
-          bannerDeleteMutation(id);
-        }
-      });
-    }
-  };
+  const bannerDeleteHandler = useCallback(
+    (id) => {
+      if (id) {
+        deleteConfirmation().then((result) => {
+          if (result.isConfirmed) {
+            setBannerId(id);
+            bannerDeleteMutation(id);
+          }
+        });
+      }
+    },
+    [bannerDeleteMutation, refetch, reset]
+  );
 
   // POST Request
   const { mutate: reorderMutation, isLoading: reorderLoading } =
     useAdminPanelCreate({
       endpoint: '/api/Banner/Reorder',
-      onSuccess: () => {
-        refetch();
-      }
+      onSuccess: refetch
     });
 
   // on draggable handler
-  const handleDragEnd = ({ active, over }) => {
-    if (active?.id === over?.id) {
-      return;
-    }
+  const handleDragEnd = useCallback(
+    ({ active, over }) => {
+      if (active?.id === over?.id) {
+        return;
+      }
 
-    const targetIndex = data?.data?.findIndex((e) => e.id === over?.id);
-    const activeIndex = data?.data?.findIndex((e) => e.id === active?.id);
+      const targetIndex = data?.data?.findIndex((e) => e.id === over?.id);
+      const activeIndex = data?.data?.findIndex((e) => e.id === active?.id);
 
-    const payload = {
-      reOrderList: data?.data?.map((item, index) => {
-        let priority = index + 1;
+      const payload = {
+        reOrderList: data?.data?.map((item, index) => {
+          let priority = index + 1;
 
-        if (index === activeIndex) {
-          priority = targetIndex + 1;
-        } else if (index >= targetIndex && index < activeIndex) {
-          priority += 1;
-        } else if (index > activeIndex && index <= targetIndex) {
-          priority -= 1;
-        }
+          if (index === activeIndex) {
+            priority = targetIndex + 1;
+          } else if (index >= targetIndex && index < activeIndex) {
+            priority += 1;
+          } else if (index > activeIndex && index <= targetIndex) {
+            priority -= 1;
+          }
 
-        item.priority = priority;
-        return item;
-      })
-    };
+          item.priority = priority;
+          return item;
+        })
+      };
 
-    reorderMutation(payload);
-  };
+      reorderMutation(payload);
+    },
+    [data?.data, reorderMutation]
+  );
+
+  let tableContent;
+
+  if (dataLoading || reorderLoading) {
+    tableContent = <TableLoaderSkeleton rowCount={size} />;
+  } else if (data?.data?.length > 0) {
+    tableContent = (
+      <tbody>
+        <DndContext
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}>
+          <SortableContext
+            items={data?.data ?? []}
+            strategy={verticalListSortingStrategy}>
+            {data?.data?.map((bannerItem, idx) => (
+              <BannerDraggableItem
+                index={idx}
+                key={bannerItem.id} // Prefer using a unique ID as key if available
+                bannerItem={bannerItem}
+                bannerUpdateHandler={setId}
+                bannerDeleteHandler={bannerDeleteHandler}
+                bannerDeleteLoading={bannerDeleteLoading}
+                bannerId={bannerId}
+                bannerIdFromParent={id}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+      </tbody>
+    );
+  } else {
+    tableContent = <TableEmptyMessage />;
+  }
 
   return (
     <div className="table-container">
@@ -112,34 +149,7 @@ const BannerTable = ({
             </th>
           </tr>
         </thead>
-        {dataLoading || reorderLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : data?.data?.length > 0 ? (
-          <tbody>
-            <DndContext
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}>
-              <SortableContext
-                items={data?.data ?? []}
-                strategy={verticalListSortingStrategy}>
-                {data?.data?.map((bannerItem = {}, idx) => (
-                  <BannerDraggableItem
-                    index={idx}
-                    key={idx}
-                    bannerItem={bannerItem}
-                    bannerUpdateHandler={setId}
-                    bannerDeleteHandler={bannerDeleteHandler}
-                    bannerDeleteLoading={bannerDeleteLoading}
-                    bannerId={bannerId}
-                    bannerIdFromParent={id}
-                  />
-                ))}
-              </SortableContext>
-            </DndContext>
-          </tbody>
-        ) : (
-          <TableEmptyMessage />
-        )}
+        {tableContent}
       </Table>
     </div>
   );

@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -12,7 +14,7 @@ import useCodUpdate from '../hooks/useCodUpdate';
 
 const CodPayment = () => {
   const [queryFilters, setQueryFilters] = useState('isCashHandOver=false');
-  const [paymnetId, setPaymentId] = useState(null);
+  const [paymentId, setPaymentId] = useState(null);
 
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
@@ -79,12 +81,14 @@ const CodPayment = () => {
         return (
           !row?.isCashReceived && (
             <div className="d-flex gap-1 justify-content-center">
-              <button
-                className="btn btn-secondary shadow btn-xs sharp me-1"
-                title="Mark As Payment"
-                onClick={() => handlePaymentUpdate(row?.id)}>
-                <i className="fa-solid fa-money-check-dollar"></i>
-              </button>
+              <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+                <button
+                  className="btn btn-secondary shadow btn-xs sharp me-1"
+                  title="Mark As Payment"
+                  onClick={() => handlePaymentUpdate(row?.id)}>
+                  <i className="fa-solid fa-money-check-dollar"></i>
+                </button>
+              </PermissionWrapper>
             </div>
           )
         );
@@ -133,7 +137,7 @@ const CodPayment = () => {
   );
 
   const { mutateAsync: mutationAync } = useCodUpdate({
-    endpoint: `/api/CashOnDeliveryPaymentReceive/PaymentReceiveUpdateForComplete?RequestId=${paymnetId}`,
+    endpoint: `/api/CashOnDeliveryPaymentReceive/PaymentReceiveUpdateForComplete?RequestId=${paymentId}`,
     isMultiPart: true,
     onSuccess: () => {
       refetch();
@@ -169,6 +173,7 @@ const CodPayment = () => {
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Payment Received</h4>
           </div>
+
           <FilterFormBuilder
             show={true}
             searchFields={searchFields}
@@ -179,18 +184,20 @@ const CodPayment = () => {
           />
         </div>
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allCodPaymentData?.data}
-            tableLoading={allCodPaymentLoading}
-          />
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allCodPaymentData?.data}
+              tableLoading={allCodPaymentLoading}
+            />
 
-          <TablePagination
-            totalPages={allCodPaymentData?.totalPages}
-            totalRecords={allCodPaymentData?.totalRecords}
-          />
-        </div>
+            <TablePagination
+              totalPages={allCodPaymentData?.totalPages}
+              totalRecords={allCodPaymentData?.totalRecords}
+            />
+          </div>
+        </PermissionWrapper>
       </div>
     </div>
   );

@@ -5,8 +5,10 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../../common/components/FormComponents/PhoneNumberInputController';
+import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import {
@@ -113,163 +115,163 @@ const CRMLeadsCreateForm = () => {
       <div className="card-header">
         <h4 className="card-title">{leadId ? 'Update' : 'Create'} Leads</h4>
       </div>
-      <div className="card-body pt-3">
-        <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-          <div className="row">
-            <div className="col-xl-4">
-              {/* first Name  */}
-              <div className="col-xl-12">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-12 col-form-label"
-                    htmlFor="val-firstName">
-                    First Name
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-12">
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="val-firstName"
-                      name="val-firstName"
-                      placeholder="First Name"
-                      {...register('firstName')}
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.firstName?.message}
-                      </p>
-                    )}
+      <FormPermissionWrapper
+        addComponentCode={CrmComponentCode?.Add}
+        updateComponentCode={CrmComponentCode?.Update}
+        isUpdating={!!leadId}>
+        <div className="card-body pt-3">
+          <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+            <div className="row">
+              <div className="col-xl-4">
+                {/* first Name  */}
+                <div className="col-xl-12">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label"
+                      htmlFor="val-firstName">
+                      First Name<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="val-firstName"
+                        name="val-firstName"
+                        placeholder="First Name"
+                        {...register('firstName')}
+                      />
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.firstName?.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {/* Date of Birth  */}
+                <div className="col-xl-12">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label"
+                      htmlFor="val-dateOfBirth">
+                      Date of Birth<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <DatePickerController
+                        control={control}
+                        name="dateOfBirth"
+                        dateOnly
+                        max={getCurrentDate()}
+                      />
+                    </div>
+                  </div>
+                </div>
+                {/* Phone Number  */}
+                <div className="col-xl-12">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label"
+                      htmlFor="val-phone">
+                      Phone Number<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <PhoneNumberInputController
+                        control={control}
+                        name={`phone`}
+                        countryCodeKey={'phoneCountryCode'}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-              {/* Date of Birth  */}
-              <div className="col-xl-12">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-12 col-form-label"
-                    htmlFor="val-dateOfBirth">
-                    Date of Birth
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-12">
-                    <DatePickerController
-                      control={control}
-                      name="dateOfBirth"
-                      dateOnly
-                      max={getCurrentDate()}
-                    />
-                  </div>
-                </div>
-              </div>
-              {/* Phone Number  */}
-              <div className="col-xl-12">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-12 col-form-label"
-                    htmlFor="val-phone">
-                    Phone Number
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-12">
-                    <PhoneNumberInputController
-                      control={control}
-                      name={`phone`}
-                      countryCodeKey={'phoneCountryCode'}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div className="col-xl-4">
-              {/* Last Name  */}
-              <div className="col-xl-12">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-12 col-form-label"
-                    htmlFor="val-lastName">
-                    Last Name
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-12">
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="val-lastName"
-                      name="val-lastName"
-                      placeholder="Last Name"
-                      {...register('lastName')}
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.lastName?.message}
-                      </p>
-                    )}
+              <div className="col-xl-4">
+                {/* Last Name  */}
+                <div className="col-xl-12">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label"
+                      htmlFor="val-lastName">
+                      Last Name<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="val-lastName"
+                        name="val-lastName"
+                        placeholder="Last Name"
+                        {...register('lastName')}
+                      />
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.lastName?.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {/* Gender  */}
+                <div className="col-xl-12">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label"
+                      htmlFor="val-gender">
+                      Gender<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <select
+                        className="form-select"
+                        id="val-gender"
+                        name="gender"
+                        {...register('genderId')}>
+                        <option value={''} hidden>
+                          Select One
+                        </option>
+                        {genderData?.map((item, index) => {
+                          return (
+                            <option value={item?.id} key={index + 1}>
+                              {item?.name}
+                            </option>
+                          );
+                        })}
+                      </select>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.genderId?.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {/* Email  */}
+                <div className="col-xl-12">
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-12 col-form-label"
+                      htmlFor="val-email">
+                      Email<span className="text-danger">&nbsp;*</span>
+                    </label>
+                    <div className="col-lg-12">
+                      <input
+                        type="email"
+                        className="form-control"
+                        id="val-email"
+                        name="val-email"
+                        placeholder="Email"
+                        {...register('email')}
+                      />
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.email?.message}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
-              {/* Gender  */}
-              <div className="col-xl-12">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-12 col-form-label"
-                    htmlFor="val-gender">
-                    Gender
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-12">
-                    <select
-                      className="form-select"
-                      id="val-gender"
-                      name="gender"
-                      {...register('genderId')}>
-                      <option value={''} hidden>
-                        Select One
-                      </option>
-                      {genderData?.map((item = {}, index) => {
-                        return (
-                          <option value={item.id} key={index}>
-                            {item.name}
-                          </option>
-                        );
-                      })}
-                    </select>
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.genderId?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-              {/* Email  */}
-              <div className="col-xl-12">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-12 col-form-label"
-                    htmlFor="val-email">
-                    Email
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-12">
-                    <input
-                      type="email"
-                      className="form-control"
-                      id="val-email"
-                      name="val-email"
-                      placeholder="Email"
-                      {...register('email')}
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">{errors.email?.message}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* Services  */}
-            {/* <div className="col-xl-8">
+              {/* Services  */}
+              {/* <div className="col-xl-8">
               <div className="form-group mb-3 row">
                 <label
                   className="col-lg-12 col-form-label"
@@ -310,110 +312,110 @@ const CRMLeadsCreateForm = () => {
                 </div>
               </div>
             </div> */}
-            {/* Services Text  */}
-            <div className="col-xl-8">
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-12 col-form-label"
-                  htmlFor="val-ServiceInterest">
-                  Service Interest
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-12">
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="val-ServiceInterest"
-                    name="val-ServiceInterest"
-                    placeholder="ServiceInterest"
-                    {...register('serviceInterest')}
-                  />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.serviceInterest?.message}
-                    </p>
-                  )}
+              {/* Services Text  */}
+              <div className="col-xl-8">
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-12 col-form-label"
+                    htmlFor="val-ServiceInterest">
+                    Service Interest<span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-12">
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="val-ServiceInterest"
+                      name="val-ServiceInterest"
+                      placeholder="ServiceInterest"
+                      {...register('serviceInterest')}
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.serviceInterest?.message}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-            {/* details  */}
-            <div className="col-xl-8">
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-12 col-form-label"
-                  htmlFor="val-details">
-                  Details
-                </label>
-                <div className="col-lg-12">
-                  <textarea
-                    className="form-txtarea form-control"
-                    id="val-details"
-                    name="val-details"
-                    rows="5"
-                    placeholder="Type details here…​"
-                    {...register('details')}
-                  />
+              {/* details  */}
+              <div className="col-xl-8">
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-12 col-form-label"
+                    htmlFor="val-details">
+                    Details
+                  </label>
+                  <div className="col-lg-12">
+                    <textarea
+                      className="form-txtarea form-control"
+                      id="val-details"
+                      name="val-details"
+                      rows="5"
+                      placeholder="Type details here…​"
+                      {...register('details')}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="col-xl-6">
-              {/* action button  */}
-              <div className="form-group mb-3 row gap-2">
-                <div className="col-lg-8 d-flex gap-1">
-                  {!leadId ? (
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      disabled={!!addMutateLoading}>
-                      {addMutateLoading ? `Saving...` : 'Save'}
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      disabled={!!singleDataLoading}>
-                      {updateLoading ? 'Updating...' : 'Update'}
-                    </button>
-                  )}
-                  {leadId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        singleDataRefetch();
-                      }}
-                      className="btn btn-info"
-                      disabled={!!singleDataLoading}>
-                      Reset
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      reset();
-                      if (leadId) {
-                        navigate('/crm-all-leads');
-                      }
-                    }}
-                    className="btn btn-danger">
-                    {leadId ? 'Cancel' : 'Reset'}
-                  </button>
-                  {!leadId && (
+              <div className="col-xl-6">
+                {/* action button  */}
+                <div className="form-group mb-3 row gap-2">
+                  <div className="col-lg-8 d-flex gap-1">
+                    {!leadId ? (
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={!!addMutateLoading}>
+                        {addMutateLoading ? `Saving...` : 'Save'}
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={!!singleDataLoading}>
+                        {updateLoading ? 'Updating...' : 'Update'}
+                      </button>
+                    )}
+                    {leadId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          singleDataRefetch();
+                        }}
+                        className="btn btn-info"
+                        disabled={!!singleDataLoading}>
+                        Reset
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
-                        navigate('/crm-all-leads');
+                        reset();
+                        if (leadId) {
+                          navigate('/crm-all-leads');
+                        }
                       }}
-                      className="btn btn-info">
-                      Back
+                      className="btn btn-danger">
+                      {leadId ? 'Cancel' : 'Reset'}
                     </button>
-                  )}
+                    {!leadId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigate('/crm-all-leads');
+                        }}
+                        className="btn btn-info">
+                        Back
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </form>
-      </div>
+          </form>
+        </div>
+      </FormPermissionWrapper>
     </div>
   );
 };

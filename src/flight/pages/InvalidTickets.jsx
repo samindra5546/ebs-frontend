@@ -3,7 +3,9 @@ import React, { Fragment, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
@@ -106,7 +108,7 @@ const InvalidTickets = () => {
       renderCell: ({ value }) => {
         return value?.split(',')?.map((route, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + 1} className="m-0">
               {route}
             </p>
           );
@@ -118,7 +120,7 @@ const InvalidTickets = () => {
       renderCell: ({ value }) => {
         return value?.split(',')?.map((date, idx) => {
           return (
-            <p key={idx} className="m-0">
+            <p key={idx + 1} className="m-0">
               {prettyDateTime(date, true)}
             </p>
           );
@@ -131,7 +133,7 @@ const InvalidTickets = () => {
       renderCell: ({ value }) => {
         return value?.split(',')?.map((p, i) => {
           return (
-            <p key={i} className="m-0">
+            <p key={i + 1} className="m-0">
               {p}
             </p>
           );
@@ -181,18 +183,24 @@ const InvalidTickets = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <Link
-              to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
-              title="View Details">
-              <AiFillEye className="text-primary fs-3" />
-            </Link>
-            <button
-              className="btn btn-danger shadow btn-xs p-0 sharp"
-              title="Cancel"
-              disabled={!row?.hasUpdateAction}
-              onClick={() => handleBookingCancel(row?.id)}>
-              <i className="fas fa-times"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.ViewInvoiceRegistry}>
+              <Link
+                to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
+                title="View Details">
+                <AiFillEye className="text-primary fs-3" />
+              </Link>
+            </PermissionWrapper>
+
+            <PermissionWrapper componentCode={FlightComponentCode?.MarkAsCancelled}>
+              <button
+                className="btn btn-danger shadow btn-xs p-0 sharp"
+                title="Cancel"
+                disabled={!row?.hasUpdateAction}
+                onClick={() => handleBookingCancel(row?.id)}>
+                <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }

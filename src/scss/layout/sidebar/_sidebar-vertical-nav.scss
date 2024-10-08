@@ -1,20 +1,16 @@
 [data-sidebar-position='fixed'][data-layout='vertical'] {
   .nav-header {
     position: fixed;
-    // left: auto;
     border-top-left-radius: 0;
     border-top-right-radius: 2.5rem;
   }
 
   .deznav {
     position: fixed;
-    // z-index: 0;
     .deznav-scroll {
       border-top-left-radius: 0rem;
       border-top-right-radius: 0rem;
     }
-    //border-bottom-left-radius: 0;
-    //border-bottom-right-radius: 0;
   }
 
   .menu-toggle {

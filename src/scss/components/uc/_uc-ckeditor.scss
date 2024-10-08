@@ -1,52 +1,10 @@
 // Ckeditor
 .ck.ck-editor {
-  // toolbar__items
-  // .ck.ck-toolbar__items {
-  //   .ck.ck-toolbar__separator {
-  //     display: none;
-  //   }
-  // }
-  // .ck.ck-button {
-  //   padding: 0.375rem 0.5rem;
-  //   background-color: $white;
-  //   color: $headings-color;
-  //   font-weight: 400;
-  //   border: 0.0625rem solid #f0f0f1;
-  // }
-  // .ck.ck-toolbar {
-  //   background-color: #6543bb;
-  //   border: 0;
-  //   padding: 0.3125rem 0.625rem;
-  //   @at-root [data-theme-version="dark"] & {
-  //     background: $d-bg !important;
-  //   }
-  // }
   .ck.ck-toolbar__separator {
     display: none;
   }
   .ck-content {
     background-color: #000000;
-    // border-width: 0.0625rem 0 0;
-    // border-color: rgba(0, 0, 0, 0.1);
     min-height: 12.5rem;
-    // border: 0.0625rem solid var(--rgba-primary-1) !important;
-    // @at-root [data-theme-version="dark"] & {
-    //   border: 0.0625rem solid $d-border !important;
-    // }
   }
 }
-// .ck-editor__editable {
-//   background-color: #ffffff !important;
-//   @at-root [data-theme-version="dark"] & {
-//     background: $d-border !important;
-//   }
-// }
-// .ck.ck-reset.ck-editor {
-//   border: 0.0625rem solid var(--rgba-primary-2);
-// }
-// .ck.ck-editor__main > .ck-editor__editable {
-//   background: rgb(255, 254, 254) !important;
-//   @at-root [data-theme-version="dark"] & {
-//     background: $d-bg !important;
-//   }
-// }

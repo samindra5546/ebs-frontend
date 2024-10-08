@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -13,6 +14,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { MeetAndGreetComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
@@ -240,7 +242,6 @@ const GreetingsInquiryRequestResponse = () => {
   useEffect(() => {
     if (inquiryStatus === `${INQUIRY_CLOSED_STATUS}`) {
       setValue('inquiryResponse.nextReminderDate', null);
-      return;
     }
   }, [inquiryStatus]);
 
@@ -257,7 +258,7 @@ const GreetingsInquiryRequestResponse = () => {
       'flightDate',
       'numberOfTravelers',
       'airportCode'
-    ].map((e) => {
+    ].forEach((e) => {
       setValue(`inquiryRegistration.${e}`, data[e]);
     });
   };
@@ -334,30 +335,39 @@ const GreetingsInquiryRequestResponse = () => {
       renderCell: ({ index, row }) => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={
-                row?.id === inquiryResponseId ||
-                inquiryRequestDetails?.inquiryStatus ===
-                  INQUIRY_CLOSED_STATUS ||
-                inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
-              }
-              onClick={() => {
-                setInquiryResponseId(row?.id);
-                setInquiryResponseFormValues(row);
-              }}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email"
-              onClick={() => setIdForEmail(inquiryId)}>
-              <i className="fas fa-envelope"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={MeetAndGreetComponentCode.InquiryInfoUpdate}>
+              <button
+                className="btn btn-info shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={
+                  row?.id === inquiryResponseId ||
+                  inquiryRequestDetails?.inquiryStatus ===
+                    INQUIRY_CLOSED_STATUS ||
+                  inquiryRequestDetails?.inquiryStatus ===
+                    INQUIRY_DECLINED_STATUS
+                }
+                onClick={() => {
+                  setInquiryResponseId(row?.id);
+                  setInquiryResponseFormValues(row);
+                }}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={
+                MeetAndGreetComponentCode.InquiryResponseEmailSend
+              }>
+              <button
+                className="btn btn-warning shadow btn-xs sharp"
+                title="Send Email"
+                onClick={() => setIdForEmail(inquiryId)}>
+                <i className="fas fa-envelope"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         ) : (
-          ''
+          <div></div>
         );
       }
     }
@@ -377,8 +387,8 @@ const GreetingsInquiryRequestResponse = () => {
     isLoading: inquiryResponseMutationLoading
   } = useGreetingsUpdate({
     endpoint: '/api/Inquiry/GreetingBookingAndResponseUpdate',
-    onSuccess: async () => {
-      await refetchInquiryRequestDetails();
+    onSuccess: () => {
+      refetchInquiryRequestDetails();
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
     }
@@ -391,6 +401,99 @@ const GreetingsInquiryRequestResponse = () => {
     inquiryResponseMutation(data);
   };
 
+  const renderElement = () => {
+    if (!bookingIdQuery && !bookingCodeQuery) {
+      return (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      );
+    }
+    if (inquiryRequestDetailsLoading) {
+      return (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      );
+    }
+    if (!inquiryRequestDetails?.requestCode) {
+      return (
+        <div className="card alert alert-danger" role="alert">
+          <p className="m-0">
+            Booking with provided <strong>Request ID</strong> is not found
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Package Inquiry Info</h4>
+          </div>
+          <div className="card-body">
+            {inquiryRequestDetailsLoading ? (
+              <CustomLoading fullscreen={false} />
+            ) : (
+              <form onSubmit={handleSubmit(handleFormSubmit)}>
+                <SimpleFormBuilder
+                  isSingleColumn
+                  control={control}
+                  formInputs={formInputs}
+                  disableInputs={
+                    inquiryRequestDetails?.inquiryStatus ===
+                      INQUIRY_CLOSED_STATUS ||
+                    inquiryRequestDetails?.inquiryStatus ===
+                      INQUIRY_DECLINED_STATUS
+                  }
+                />
+                <PermissionWrapper
+                  componentCode={MeetAndGreetComponentCode.InquiryInfoUpdate}>
+                  <SimpleFormActions
+                    isSingleColumn
+                    saveText="Save Response"
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() =>
+                      setInquiryResponseFormValues(inquiryResponse)
+                    }
+                    isUpdating={inquiryResponseId}
+                    isLoading={inquiryResponseMutationLoading}
+                    disableActions={
+                      inquiryRequestDetails?.inquiryStatus ===
+                        INQUIRY_CLOSED_STATUS ||
+                      inquiryRequestDetails?.inquiryStatus ===
+                        INQUIRY_DECLINED_STATUS
+                    }
+                  />
+                </PermissionWrapper>
+              </form>
+            )}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Inquiry History List</h4>
+          </div>
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allInquiryRequestResponseHistory?.data}
+              tableLoading={allInquiryRequestResponseHistoryLoading}
+            />
+
+            <TablePagination
+              totalPages={allInquiryRequestResponseHistory?.totalPages}
+              totalRecords={allInquiryRequestResponseHistory?.totalRecords}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   //#endregion
 
   return (
@@ -401,105 +504,24 @@ const GreetingsInquiryRequestResponse = () => {
         activeMenu="Inquiry List"
         motherMenu="Inquiry & Bookings"
       />
-
-      <InquiryRequestSearch
-        bookingCodeQuery={inquiryRequestDetails?.requestCode}
-        bookingDate={inquiryRequestDetails?.requestDate}
-        handleBookingCodeChange={handleBookingCodeChange}
-      />
-
-      {!bookingIdQuery && !bookingCodeQuery ? (
-        <div className="card alert alert-warning" role="alert">
-          <p className="m-0">
-            Provide <strong>Request ID</strong> to get booking info
-          </p>
-        </div>
-      ) : inquiryRequestDetailsLoading ? (
-        <div className="card alert alert-warning" role="alert">
-          <CustomLoading fullscreen={false} />
-        </div>
-      ) : (
-        <div>
-          {!inquiryRequestDetails?.requestCode ? (
-            <div className="card alert alert-danger" role="alert">
-              <p className="m-0">
-                Booking with provided <strong>Request ID</strong> is not found
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Package Inquiry Info</h4>
-                </div>
-                <div className="card-body">
-                  {inquiryRequestDetailsLoading ? (
-                    <CustomLoading fullscreen={false} />
-                  ) : (
-                    <form onSubmit={handleSubmit(handleFormSubmit)}>
-                      <SimpleFormBuilder
-                        isSingleColumn
-                        control={control}
-                        formInputs={formInputs}
-                        disableInputs={
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS ||
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_DECLINED_STATUS
-                        }
-                      />
-
-                      <SimpleFormActions
-                        isSingleColumn
-                        saveText="Save Response"
-                        onFormReset={handleFormReset}
-                        onUpdateReset={() =>
-                          setInquiryResponseFormValues(inquiryResponse)
-                        }
-                        isUpdating={inquiryResponseId}
-                        isLoading={inquiryResponseMutationLoading}
-                        disableActions={
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS ||
-                          inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_DECLINED_STATUS
-                        }
-                      />
-                    </form>
-                  )}
-                </div>
-              </div>
-              <div className="card">
-                <div className="card-header">
-                  <h4 className="card-title">Inquiry History List</h4>
-                </div>
-                <div className="card-body">
-                  <CustomTable
-                    columns={tableColumns}
-                    data={allInquiryRequestResponseHistory?.data}
-                    tableLoading={allInquiryRequestResponseHistoryLoading}
-                  />
-
-                  <TablePagination
-                    totalPages={allInquiryRequestResponseHistory?.totalPages}
-                    totalRecords={
-                      allInquiryRequestResponseHistory?.totalRecords
-                    }
-                  />
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {!!idForEmail && (
-        <SendInquiryResponseEmail
-          open={true}
-          handleClose={() => setIdForEmail(false)}
-          inquiryResponseId={idForEmail}
+      <PermissionWrapper
+        componentCode={MeetAndGreetComponentCode.SearchInquiryInfo}>
+        <InquiryRequestSearch
+          bookingCodeQuery={inquiryRequestDetails?.requestCode}
+          bookingDate={inquiryRequestDetails?.requestDate}
+          handleBookingCodeChange={handleBookingCodeChange}
         />
-      )}
+
+        {renderElement()}
+
+        {!!idForEmail && (
+          <SendInquiryResponseEmail
+            open={true}
+            handleClose={() => setIdForEmail(false)}
+            inquiryResponseId={idForEmail}
+          />
+        )}
+      </PermissionWrapper>
     </div>
   );
 };

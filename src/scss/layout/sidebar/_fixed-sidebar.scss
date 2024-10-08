@@ -116,14 +116,10 @@
       right: -0.0625rem;
       bottom: 0rem;
       border: 0.125rem solid #fff;
-      //box-shadow: 0.3125rem 0.3125rem 0.625rem 0rem rgba($success, 0.3);
 
       &.offline {
         background: $danger;
-        //box-shadow: 0.3125rem 0.3125rem 0.625rem 0rem rgba($danger, 0.3);
       }
-    }
-    .online_icon {
     }
   }
   .card {
@@ -143,7 +139,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       overflow: hidden;
-      display: block;
       max-width: 10.625rem;
       @at-root [data-theme-version='dark'] & {
         color: $white;
