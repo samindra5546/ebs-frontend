@@ -57,7 +57,6 @@ const ListPackage = () => {
   };
 
   function onSubmit(values) {
-    console.log("🚀 ~ onSubmit ~ values:", values)
     setSearchParam(() => ({...values}));
     mutate(
       validFilterOptions({
@@ -187,6 +186,12 @@ const ListPackage = () => {
       name: 'salesChannel',
       options: salesChannelDropdown,
       label: 'Sales Channel',
+      type: 'select'
+    },
+    {
+      name: 'activeStatus',
+      options: packageStatus,
+      label: 'Status',
       type: 'select'
     }
   ];

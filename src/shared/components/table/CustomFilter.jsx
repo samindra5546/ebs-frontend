@@ -87,6 +87,7 @@ function CustomFilter({
                           options={field?.options}
                           defaultValue=""
                           inlineLabel={false}
+                          isClearable
                           {...field?.fieldProps}
                         />
                       ) : field.type === 'search' ? (

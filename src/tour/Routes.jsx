@@ -26,7 +26,6 @@ const InquiryResponse = lazy(() => import('./pages/InquiryResponse'));
 const GeneralInquiryList = lazy(() =>
   import('./pages/GeneralInquiryList')
 );
-const GeneralInquirySetup = lazy(() => import('./pages/GeneralInquiriesSetup'));
 const PackageBooking = lazy(() => import('./pages/PackageBooking'));
 
 const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));

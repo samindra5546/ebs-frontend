@@ -151,26 +151,28 @@ const GeneralInquiryList = () => {
   );
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryNumber && data?.inquiryNumber?.length > 0
-      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
+    data?.inquiryId && data?.inquiryId?.length > 0
+      ? (params.inquiryId = data?.inquiryId)
       : (params.inquiryId = null);
-    data?.location && data?.location?.length > 0
-      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
-      : (params.inquiryLocation = null);
-    data?.mobile && data?.mobile?.length > 0
-      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
-      : (params.mobileNumber = null);
-    data?.name && data?.name?.length > 0
-      ? (params.name = data?.name?.map((item) => item?.value))
+    data?.inquiryLocation && data?.inquiryLocation?.length > 0
+      ? (params.location = data?.inquiryLocation)
+      : (params.location = null);
+    data?.mobileNumber && data?.mobileNumber?.length > 0
+      ? (params.phone = data?.mobileNumber)
+      : (params.phone = null);
+    data?.customerName && data?.customerName?.length > 0
+      ? (params.name = data?.customerName)
       : (params.name = null);
     data?.status && data?.status?.length > 0
       ? (params.status = data?.status?.map((item) => item?.value))
       : (params.status = null);
-    data?.fromDate
-      ? (params.startDate = new Date(data?.fromDate).toISOString())
+    data?.startDate
+      ? (params.startDate = new Date(data?.startDate)
+          .toISOString()
+          .split('T')[0])
       : (params.startDate = null);
-    data?.toDate
-      ? (params.endDate = new Date(data?.toDate).toISOString())
+    data?.endDate
+      ? (params.endDate = new Date(data?.endDate).toISOString().split('T')[0])
       : (params.endDate = null);
     setIsSearchOn(true);
     setSearchParam(params);
@@ -431,7 +433,7 @@ const GeneralInquiryList = () => {
             columns={generalInquiryColumn}
             serverPagination
             fieldArray={AdvanceSearchFields}
-            onSearch={(val) => console.log(val)}
+            onSearch={onSubmit}
             data={allGeneralInquiries?.data?.content}
             title="General Inquiry List"
           />
