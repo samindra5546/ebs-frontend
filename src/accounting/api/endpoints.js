@@ -301,7 +301,7 @@ export const API = {
   ADD_SUPPLIER: `${ApiPrefix}/Supplier/Add`,
   UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
   DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
-  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSuppliersExportExcel`,
+  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSupplierExportExcel`,
   SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
 
   SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
