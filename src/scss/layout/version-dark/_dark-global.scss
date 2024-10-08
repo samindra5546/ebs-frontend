@@ -40,19 +40,11 @@
     color: $white;
   }
 
-  // .deafaut-check .form-check-input{
-  // background:$d-bg;
-  // &:checked{
-  // background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3l6-6'/%3e%3c/svg%3e");
-  // background-color:var(--primary);
-  // border-color:$white;
-  // }
-  // }
   .toggle-switch.form-check .form-check-input {
     background: $d-bg;
     &:checked {
-      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3l6-6'/%3e%3c/svg%3e");
       background: var(--rgba-primary-1);
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3l6-6'/%3e%3c/svg%3e");
     }
   }
   .modal-content {
@@ -155,7 +147,6 @@
   .list-group-item-action {
     color: $body-color;
   }
-  .list-group-item-action:focus,
   .list-group-item-action:hover,
   .list-group-item-action:focus {
     background-color: $d-bg;
@@ -164,7 +155,6 @@
   .list-group-item.active {
     color: $white;
     border-color: var(--primary);
-    &:focus,
     &:hover,
     &:focus {
       background-color: var(--primary);
@@ -289,16 +279,6 @@
   .header-right .notification_dropdown .nav-link {
     border-color: $d-border;
   }
-  // .nav-tabs .nav-link{
-  // &:hover,&.active{
-  // border-color:var(--primary);
-  // background: var(--primary);
-  // color: white!important;
-  // i{
-  // color: white!important;
-  // }
-  // }
-  // }
   .clockpicker-popover .popover-content {
     background-color: $dark-card;
   }
@@ -477,7 +457,6 @@
 
   .nice-select .list {
     background: $d-bg;
-    // border:1px solid;
     border-color: $d-border;
   }
   .table-search .input-group .input-group-text {

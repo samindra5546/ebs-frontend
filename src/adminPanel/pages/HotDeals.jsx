@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
@@ -10,6 +12,7 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -50,8 +53,8 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForPlatformTypes`],
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
       }
     }
   );
@@ -60,8 +63,8 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForB2CServiceCode`],
     {
       cacheTime: 0,
-      onError: () => {
-        handleOnErrorValidationMessage;
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
       }
     }
   );
@@ -316,56 +319,64 @@ const HotDeals = () => {
       />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {hotDealsId ? 'Update' : 'Create'} Hot Deals
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
+        <FormPermissionWrapper
+          addComponentCode={AdminComponentCode.Add}
+          updateComponentCode={AdminComponentCode.Update}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {hotDealsId ? 'Update' : 'Create'} Hot Deals
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
 
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setHotDealsId('');
-                    }}
-                    onUpdateReset={() => hotDealsSingleRefetch()}
-                    isUpdating={hotDealsId}
-                    isLoading={hotDealsLoading || hotDealsUpdateLoading}
-                  />
-                </form>
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setHotDealsId('');
+                      }}
+                      onUpdateReset={() => hotDealsSingleRefetch()}
+                      isUpdating={hotDealsId}
+                      isLoading={hotDealsLoading || hotDealsUpdateLoading}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Hot Deals List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <HotDealsTable
-                data={allHotDeals?.data}
-                dataLoading={allHotDealsLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                setId={setHotDealsId}
-                id={hotDealsId}
-              />
+        </FormPermissionWrapper>
+        <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Hot Deals List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <HotDealsTable
+                  data={allHotDeals?.data}
+                  dataLoading={allHotDealsLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  setId={setHotDealsId}
+                  id={hotDealsId}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

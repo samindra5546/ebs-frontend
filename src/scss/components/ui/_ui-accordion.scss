@@ -20,10 +20,13 @@
           color: $body-color;
         }
       }
-      background: var(--primary);
-      border-color: var(--primary);
-      color: $white;
-      box-shadow: 0 0.9375rem 1.25rem 0 var(--rgba-primary-1);
+
+      & {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: $white;
+        box-shadow: 0 0.9375rem 1.25rem 0 var(--rgba-primary-1);
+      }
     }
   }
   &-primary-solid {
@@ -41,12 +44,15 @@
           color: $body-color;
         }
       }
-      background: var(--primary);
-      border-color: var(--primary);
-      color: $white;
-      box-shadow: 0 -0.625rem 1.25rem 0 var(--rgba-primary-1);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
+
+      & {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: $white;
+        box-shadow: 0 -0.625rem 1.25rem 0 var(--rgba-primary-1);
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
     }
     .accordion__body {
       border: 0.125rem solid var(--primary);
@@ -65,10 +71,13 @@
         color: #211c37;
         box-shadow: none;
       }
-      background: $danger;
-      border-color: $danger;
-      color: $white;
-      box-shadow: 0 0.9375rem 1.25rem 0 rgba($danger, 0.15);
+
+      & {
+        background: $danger;
+        border-color: $danger;
+        color: $white;
+        box-shadow: 0 0.9375rem 1.25rem 0 rgba($danger, 0.15);
+      }
     }
   }
   &-danger-solid {
@@ -86,12 +95,15 @@
           color: $body-color;
         }
       }
-      background: $danger;
-      border-color: $danger;
-      color: $white;
-      box-shadow: 0 -0.625rem 1.25rem 0 rgba($danger, 0.15);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
+
+      & {
+        background: $danger;
+        border-color: $danger;
+        color: $white;
+        box-shadow: 0 -0.625rem 1.25rem 0 rgba($danger, 0.15);
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
     }
     .accordion__body {
       border: 0.125rem solid $danger;
@@ -150,7 +162,6 @@
     }
 
     &:not(.collapsed) {
-      //color: inherit;
       &::after {
         content: '\e622';
         background-image: none;
@@ -166,7 +177,7 @@
     }
     &::after {
       content: '\e61a';
-      font-family: 'themify';
+      font-family: 'themify', sans-serif;
       position: absolute;
       right: 1.5625rem;
       top: 50%;
@@ -279,7 +290,7 @@
         position: absolute;
         right: auto;
         left: 1.5625rem;
-        font-family: 'themify';
+        font-family: 'themify', sans-serif;
         @at-root [direction='rtl'] & {
           left: auto;
           right: 1.5625rem;
@@ -509,7 +520,6 @@
       padding: 1rem;
     }
     &.code-area {
-      //background:$main-color;
       code {
         background: transparent;
         color: white;
@@ -543,6 +553,6 @@
   transition: max-height 0.5s ease;
 
   &.open {
-    max-height: 1000px !important;
+    max-height: unset !important;
   }
 }

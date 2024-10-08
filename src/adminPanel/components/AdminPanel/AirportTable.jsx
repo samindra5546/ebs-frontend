@@ -1,42 +1,11 @@
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 
-const AirportTable = ({
-  data,
-  dataLoading,
-  updateHandler,
-  // refetch,
-  // reset,
-  id
-}) => {
+const AirportTable = ({ data, dataLoading, updateHandler, id }) => {
   const { page, size } = useUrlPagination();
-  // const [airportId, setAirportId] = useState('');
-
-  // // Delete mutation
-  // const { mutate: deleteMutate, isLoading: deleteLoading } =
-  //   useAdminPanelDelete({
-  //     endpoint: '/api/Airport/Delete',
-  //     onSuccess: () => {
-  //       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-
-  //       setAirportId('');
-  //       refetch();
-  //       reset();
-  //     }
-  //   });
-
-  // const airportDeleteHandler = (id) => {
-  //   // setOpen(true);
-  //   if (id) {
-  //     deleteConfirmation().then((result) => {
-  //       if (result.isConfirmed) {
-  //         setAirportId(id);
-  //         deleteMutate(id);
-  //       }
-  //     });
-  //   }
-  // };
 
   const columns = [
     {
@@ -80,24 +49,16 @@ const AirportTable = ({
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => updateHandler(row?.id)}
-            disabled={id === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          {/* {deleteLoading && airportId === row?.id ? (
-            <Loader />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                airportDeleteHandler(row?.id);
-                setAirportId(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
+              onClick={() => updateHandler(row?.id)}
+              disabled={id === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
             </button>
-          )} */}
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.Delete}></PermissionWrapper>
         </div>
       )
     }

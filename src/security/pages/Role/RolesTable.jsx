@@ -28,7 +28,6 @@ const RolesTable = ({
       enabled: !!roleId,
       onSuccess: () => {
         Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        // notifySuccess(response.data.message);
         refetch();
         reset();
         setRoleIdFromParent('');
@@ -36,7 +35,6 @@ const RolesTable = ({
     });
 
   const deleteHandler = (id) => {
-    // setOpen(true);
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -74,7 +72,7 @@ const RolesTable = ({
               data?.data?.map((item, idx) => {
                 const { name, id: role_id } = item;
                 return (
-                  <tr key={idx}>
+                  <tr key={idx + 1}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>

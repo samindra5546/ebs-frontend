@@ -4,7 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../components/Common/TripDetailsInputs';
@@ -14,6 +17,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import flightAPI from '../helpers/flightAPI';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -130,7 +134,7 @@ const BookingRestrictions = () => {
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName]
+      [fieldName]: value || !activeFields[fieldName]
     }));
   };
 
@@ -273,117 +277,126 @@ const BookingRestrictions = () => {
         motherMenu="Dynamic Selection"
         activeMenu="Booking Restrictions"
       />
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Add Booking Restriction</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <div className="form-validation">
-              {/* Name */}
-              <div className="form-group mb-3 row">
-                <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
-                    Restriction Name
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-                <Controller
-                  control={control}
-                  name="name"
-                  defaultValue={''}
-                  render={({ field, fieldState: { error } }) => (
-                    <div className="col-lg-8">
-                      <input
-                        className="form-control"
-                        id="val-name"
-                        name="val-name"
-                        placeholder="Enter Restriction Name"
-                        {...field}
-                      />
-                      {error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </div>
-                  )}
-                />
-              </div>
 
-              <TripDetailsInputs
-                control={control}
-                toggleActiveField={toggleActiveField}
-                isFieldActive={isFieldActive}
-              />
-
-              <hr />
-
-              <TripDetailsRemarksStatus
-                control={control}
-                watch={watch}
-                updateHanderData={bookingRestrictionForUpdate}
-              />
-
-              {/* actions */}
-              <div className="form-group mb-3 row gap-2">
-                <div className="col-lg-10 ms-auto d-flex gap-1">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={
-                      restrictionSubmissionLoading || restrictionUpdateLoading
-                    }>
-                    {restrictionSubmissionLoading || restrictionUpdateLoading
-                      ? 'Loading...'
-                      : bookingRestrictionForUpdate?.id
-                        ? 'Update'
-                        : 'Add'}
-                  </button>
-                  {!!bookingRestrictionForUpdate?.id && (
-                    <button
-                      type="button"
-                      className="btn btn-info"
-                      onClick={() =>
-                        handleReset(
-                          bookingRestrictionForUpdate?.id ? false : true
-                        )
-                      }>
-                      Reset
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => handleReset(true)}>
-                    {bookingRestrictionForUpdate?.id ? 'Cancel' : 'Reset'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-      <div className="col-lg-12">
+      <FormPermissionWrapper
+        addComponentCode={FlightComponentCode?.Add}
+        updateComponentCode={FlightComponentCode?.Update}
+        isUpdating={!!bookingRestrictionForUpdate?.id}>
         <div className="card">
-          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-            <h4 className="card-title">Booking Restriction List</h4>
-            <TableSearchBar />
+          <div className="card-header">
+            <h4 className="card-title">
+              {!bookingRestrictionForUpdate?.id ? 'Add' : 'Update'} Booking
+              Restriction
+            </h4>
           </div>
           <div className="card-body">
-            <BookingRestrictionsTable
-              data={allBookingRestrictions}
-              dataLoading={isAllBookingRestrictionsLoading}
-              page={page}
-              setPage={setPage}
-              size={size}
-              setSize={setSize}
-              updateHandler={(id) => setBookingRestrictionUpdateId(id)}
-              refetch={refetchAllRestrictions}
-              bookingRestrictionUpdateId={bookingRestrictionUpdateId}
-              handleDuplicate={handleDuplicate}
-            />
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <div className="form-validation">
+                {/* Name */}
+                <div className="form-group mb-3 row">
+                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+                    <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                      Restriction Name<span className="text-danger">&nbsp;*</span>
+                    </label>
+                  </div>
+                  <Controller
+                    control={control}
+                    name="name"
+                    defaultValue={''}
+                    render={({ field, fieldState: { error } }) => (
+                      <div className="col-lg-8">
+                        <input
+                          className="form-control"
+                          id="val-name"
+                          name="val-name"
+                          placeholder="Enter Restriction Name"
+                          {...field}
+                        />
+                        {error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </div>
+                    )}
+                  />
+                </div>
+
+                <TripDetailsInputs
+                  control={control}
+                  toggleActiveField={toggleActiveField}
+                  isFieldActive={isFieldActive}
+                />
+
+                <hr />
+
+                <TripDetailsRemarksStatus
+                  control={control}
+                  watch={watch}
+                  updateHanderData={bookingRestrictionForUpdate}
+                />
+
+                {/* actions */}
+                <div className="form-group mb-3 row gap-2">
+                  <div className="col-lg-10 ms-auto d-flex gap-1">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={
+                        restrictionSubmissionLoading || restrictionUpdateLoading
+                      }>
+                      {showSubmitButtonText({
+                        createLoading: restrictionSubmissionLoading,
+                        updateLoading: restrictionUpdateLoading,
+                        id: bookingRestrictionForUpdate?.id
+                      })}
+                    </button>
+                    {!!bookingRestrictionForUpdate?.id && (
+                      <button
+                        type="button"
+                        className="btn btn-info"
+                        onClick={() =>
+                          handleReset(!bookingRestrictionForUpdate?.id)
+                        }>
+                        Reset
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => handleReset(true)}>
+                      {bookingRestrictionForUpdate?.id ? 'Cancel' : 'Reset'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
+      </FormPermissionWrapper>
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <h4 className="card-title">Booking Restriction List</h4>
+              <TableSearchBar />
+            </div>
+            <div className="card-body">
+              <BookingRestrictionsTable
+                data={allBookingRestrictions}
+                dataLoading={isAllBookingRestrictionsLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                updateHandler={(id) => setBookingRestrictionUpdateId(id)}
+                refetch={refetchAllRestrictions}
+                bookingRestrictionUpdateId={bookingRestrictionUpdateId}
+                handleDuplicate={handleDuplicate}
+              />
+            </div>
+          </div>
+        </div>
+      </PermissionWrapper>
     </div>
   );
 };

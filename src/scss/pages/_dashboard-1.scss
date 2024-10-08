@@ -174,7 +174,6 @@
   }
   .marquee-container {
     .overlay {
-      // position: unset;
       &:after,
       &:before {
         content: none;

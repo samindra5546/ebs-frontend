@@ -1,22 +1,21 @@
 import { lazy } from '@loadable/component';
 const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
+const NewBookingPage = lazy(() => import('./pages/NewBookingPage'));
 const LocationList = lazy(() => import('./pages/LocationList'));
 const PackageCategoryList = lazy(() => import('./pages/PackageCategoryList'));
 const PackageTagList = lazy(() => import('./pages/PackageTagList'));
 const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
-const BookedPackageListComponent = lazy(() =>
-  import('./pages/BookedPackage')
-);
+const BookedPackageListComponent = lazy(() => import('./pages/BookedPackage'));
 const TourDashboard = lazy(() => import('./pages/TourDashboard'));
-const TourPackageInquirySetup = lazy(() =>
-  import('./pages/TourPackageInquirySetup')
+const TourPackageInquirySetup = lazy(
+  () => import('./pages/TourPackageInquirySetup')
 );
 const Package = lazy(() => import('./pages/Package'));
 const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
-const GeneralPolicy = lazy(() =>
-  import('./components/general-policy/GeneralPolicy')
+const GeneralPolicy = lazy(
+  () => import('./components/general-policy/GeneralPolicy')
 );
 const PackageCategory = lazy(() => import('./pages/PackageCategory'));
 const PackageTagSetup = lazy(() => import('./pages/PackageTagSetup'));
@@ -27,13 +26,10 @@ const InquiryResponse = lazy(() => import('./pages/InquiryResponse'));
 const GeneralInquiryList = lazy(() =>
   import('./pages/GeneralInquiryList')
 );
+const GeneralInquirySetup = lazy(() => import('./pages/GeneralInquiriesSetup'));
 const PackageBooking = lazy(() => import('./pages/PackageBooking'));
 
 const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
-
-const BookingPackageInvoicePage = lazy(() =>
-  import('./pages/bookingPackageInvoicePage')
-);
 
 const TagIdentifier = lazy(() => import('./pages/TagIdentifier'));
 
@@ -61,10 +57,6 @@ const TourRoutes = [
   {
     path: 'booked-package',
     element: <BookedPackageListComponent />
-  },
-  {
-    path: 'booking-package-invoice',
-    element: <BookingPackageInvoicePage />
   },
   {
     path: 'general-policy',
@@ -134,6 +126,10 @@ const TourRoutes = [
   {
     path: 'tag-identifier',
     element: <TagIdentifier />
+  },
+  {
+    path: 'new-booking',
+    element: <NewBookingPage />
   }
 ];
 

@@ -14,8 +14,6 @@
       color: $l-ctd;
       min-width: 5.3125rem;
     }
-    @include custommq($min: 36rem) {
-    }
     .media-body {
       p {
         text-transform: uppercase;
@@ -63,8 +61,6 @@
         color: #f87533;
       }
     }
-  }
-  .progress {
   }
   .icon {
     float: right;

@@ -10,16 +10,23 @@ export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
+  const listPath = state?.path;
 
-  return <BookingForm key={key} inquiryId={inquiryId} bookingId={bookingId} />;
+  return (
+    <BookingForm
+      key={key}
+      inquiryId={inquiryId}
+      bookingId={bookingId}
+      listPath={listPath}
+    />
+  );
 };
 
-const BookingForm = ({ inquiryId, bookingId }) => {
+const BookingForm = ({ inquiryId, bookingId, listPath }) => {
   const [fetchedFormData, setFetchedFormData] = useState();
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
-
 
   return (
     <div>
@@ -42,6 +49,7 @@ const BookingForm = ({ inquiryId, bookingId }) => {
                 bookingId={bookingId}
                 setSelectedPackage={setSelectedPackage}
                 fetchedFormData={fetchedFormData}
+                listPath={listPath}
               />
             </Tab>
 

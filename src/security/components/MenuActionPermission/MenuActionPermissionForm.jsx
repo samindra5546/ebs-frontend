@@ -42,7 +42,6 @@ const MenuActionPermissionForm = ({ control = {}, index, menuName }) => {
             id={`input-${index}`}
             className="form-check-input"
             type="checkbox"
-            role="checkbox"
             defaultValue={isAllChecked}
             checked={isAllChecked}
             onChange={(e) => handleCheckBoxChange(e?.target?.checked)}

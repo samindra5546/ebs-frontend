@@ -82,7 +82,7 @@ const ItineraryItem = ({
           <div className="col-lg-6">
             <div className="row">
               <div className="col-lg-4">
-                <FormLabel title="Time" required />
+                <FormLabel title="Time" />
               </div>
               <div className="col-lg-8">
                 <div className="row">
@@ -92,6 +92,7 @@ const ItineraryItem = ({
                       name={`itineraries.${index}.startTime`}
                       type="time"
                       hideLabel
+                      isClearable
                     />
                   </div>
                   <div className="col-lg-6">
@@ -100,6 +101,7 @@ const ItineraryItem = ({
                       name={`itineraries.${index}.endTime`}
                       type="time"
                       hideLabel
+                      isClearable
                     />
                   </div>
                 </div>
@@ -134,4 +136,3 @@ const ItineraryItem = ({
 };
 
 export default ItineraryItem;
-

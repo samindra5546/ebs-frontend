@@ -58,16 +58,14 @@ const BookingInfoTable = ({ bookingData = {}, isLoading }) => {
     }
   ];
   return (
-    <>
-      <div className="table compact-header">
-        <SimpleTableBuilder
-          data={structuredData}
-          columns={columns}
-          tableLoading={isLoading}
-          tableLoadingRows={1}
-        />
-      </div>
-    </>
+    <div className="table compact-header">
+      <SimpleTableBuilder
+        data={structuredData}
+        columns={columns}
+        tableLoading={isLoading}
+        tableLoadingRows={1}
+      />
+    </div>
   );
 };
 

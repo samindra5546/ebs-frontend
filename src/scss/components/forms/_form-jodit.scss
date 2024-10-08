@@ -1,15 +1,18 @@
-.jodit-react-container {
+.jodit {
   ul,
   ol {
     margin-left: 0px;
-    padding-left: 30px;
+    padding-left: 20px;
   }
 
   ol li {
-    list-style: inherit;
+    list-style: unset;
+    list-style-position: outside;
   }
 
   ul li {
-    list-style: inherit;
+    list-style: unset;
+    list-style-position: outside;
+
   }
 }

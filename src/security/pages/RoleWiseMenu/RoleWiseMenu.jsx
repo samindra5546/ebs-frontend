@@ -97,15 +97,13 @@ const RoleWiseMenu = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-roleId">
-                          Role Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Role Name <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            // {...register("roleId")}
                             onChange={(e) => {
                               setRoleId(e.target.value);
                             }}
@@ -125,8 +123,7 @@ const RoleWiseMenu = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-moduleId">
-                          Module Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Module Name <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -154,8 +151,7 @@ const RoleWiseMenu = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-serviceId">
-                          Submodule Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Submodule Name <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select

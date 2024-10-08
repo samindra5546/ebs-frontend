@@ -144,17 +144,6 @@ textarea.form-control {
   }
 }
 
-// Input Size/
-// .form-control{
-// min-height: 2.5rem;
-// }
-// .form-control-sm{
-//     min-height: 2.25rem;
-// }
-// .form-control-lg{
-//     min-height: 3.25rem;
-// }
-
 // Input Group
 .input-group-text {
   min-width: 3.125rem;
@@ -172,7 +161,6 @@ textarea.form-control {
 }
 .custom-select {
   background: none;
-  // height: 2.8125rem;
   border-color: $border;
   color: $dark;
   // border-radius: 0rem
@@ -183,8 +171,6 @@ textarea.form-control {
   }
 }
 .form-file-label {
-  // height: 2.8125rem;
-  // border-radius: 0rem
   background: #656c73;
   white-space: nowrap;
   color: $white;
@@ -196,14 +182,8 @@ textarea.form-control {
 }
 
 .custom_file_input {
-  .input-group-prepend,
-  .input-group-append {
-    // height: 2.8125rem;
-  }
-
   .form-file-label::after {
     height: 100%;
-    // line-height: 2.4;
   }
 }
 
@@ -231,14 +211,6 @@ textarea.form-control {
     width: 1%;
     margin-bottom: 0;
   }
-  /* &> .form-file {
-		display: flex;
-		align-items: center;
-
-		&:not(:last-child) .form-file-label,
-		&:not(:last-child) .form-file-label::after { @include border-right-radius(0); }
-		&:not(:first-child) .form-file-label { @include border-left-radius(0); }
-	  } */
 }
 
 .select2-container--default
@@ -261,14 +233,7 @@ textarea.form-control {
 .show-pass {
   border-radius: 0 0.5rem 0.5rem 0 !important;
 }
-.form-file {
-  .form-control {
-    margin: 0;
-    border-radius: 0;
-    border: 0;
-    height: auto;
-  }
-}
+
 .input-group {
   .input-group-text + .form-file {
     border-radius: 0 0.5rem 0.5rem 0;

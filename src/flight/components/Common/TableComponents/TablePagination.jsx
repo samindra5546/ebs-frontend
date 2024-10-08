@@ -30,12 +30,12 @@ const TablePagination = ({ totalPages = null, totalRecords = null }) => {
 
           {!!totalRecords && (
             <p className="m-0">
-              Showing
-              <b> {showingFrom} </b>
-              to
-              <b> {showingTo} </b>
-              of
-              <b> {totalRecordsCount} </b>
+              Showing 
+              {" "}<b> {showingFrom} </b>
+              {" "}to
+              {" "}<b> {showingTo} </b>
+              {" "}of
+              {" "}<b> {totalRecordsCount} </b>{" "}
               records
             </p>
           )}

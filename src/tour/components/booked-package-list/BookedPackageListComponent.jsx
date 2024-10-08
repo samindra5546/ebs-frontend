@@ -12,6 +12,7 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import CustomModal from '../../../shared/components/CustomModal';
+import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
@@ -28,7 +29,6 @@ import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { cancelConfirmation } from '../../../shared/utils/swal';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
@@ -47,7 +47,6 @@ const BookedPackageListComponent = () => {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [bookingNumber, setBookingNumber] = useState('');
-  const [email, setEmail] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [isDateSelected, setIsDateSelected] = useState(false);
@@ -458,10 +457,9 @@ const BookedPackageListComponent = () => {
     }
   };
 
-  const handleClick = (id, email) => {
+  const handleClick = (id) => {
     setShowMailModal((state) => !state);
     setBookingId(id);
-    setEmail(email);
   };
 
   //action function
@@ -491,9 +489,7 @@ const BookedPackageListComponent = () => {
             }}
             label="Payment History"
           />
-          <MailAction
-            onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
-          />
+          <MailAction onCLick={() => handleClick(row?.original?.id)} />
           <CancelAction
             onCLick={() => {
               setBookingId(row?.original?.id);
@@ -571,8 +567,12 @@ const BookedPackageListComponent = () => {
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center justify-content-center">
-                  <i className="fa-regular fa-calendar text-secondary"></i>
-                  <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                  {row?.original?.dateOfInquiry && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>{dateFormatter(row.original.dateOfInquiry)}</span>
+                    </>
+                  )}
                 </div>
               </OverlayTrigger>
             </div>
@@ -585,8 +585,12 @@ const BookedPackageListComponent = () => {
                   </Tooltip>
                 }>
                 <div className="d-flex gap-2 align-items-center justify-content-center">
-                  <i className="text-secondary fa-solid fa-calendar"></i>
-                  <span>{dateFormatter(row.original.bookingDate)}</span>
+                  {row?.original.bookingDate && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+                      <span>{dateFormatter(row.original.bookingDate)}</span>
+                    </>
+                  )}
                 </div>
               </OverlayTrigger>
             </div>
@@ -800,11 +804,12 @@ const BookedPackageListComponent = () => {
       </div>
 
       {!!showMailModal && (
-        <BookingInvoiceModal
+        <MailInvoiceContainer
           bookingId={bookingId}
-          email={email}
-          setShow={setShowMailModal}
+          notificationArea="TOUR_BOOKING"
+          module="tour"
           show={showMailModal}
+          setShow={setShowMailModal}
         />
       )}
 
@@ -812,7 +817,6 @@ const BookedPackageListComponent = () => {
         <CustomMailModal
           mailData={mailData}
           showModal={showCancellationMailModal}
-          // setShowModal={setShowCancellationMailModal}
           onSubmit={(formData) => sendMailMutate(formData)}
           onClose={() => {
             setShowCancellationMailModal(false);
@@ -821,14 +825,16 @@ const BookedPackageListComponent = () => {
         />
       )}
 
-      <CustomModal
-        title="Payment History"
-        showModal={showPaymentHistoryTableModal}
-        onClose={() => {
-          setShowPaymentHistoryTableModal(false);
-        }}>
-        <TableView bookingNumber={bookingNumber} />
-      </CustomModal>
+      {showPaymentHistoryTableModal && (
+        <CustomModal
+          title=""
+          showModal={showPaymentHistoryTableModal}
+          onClose={() => {
+            setShowPaymentHistoryTableModal(false);
+          }}>
+          <TableView bookingNumber={bookingNumber} />
+        </CustomModal>
+      )}
     </Fragment>
   );
 };

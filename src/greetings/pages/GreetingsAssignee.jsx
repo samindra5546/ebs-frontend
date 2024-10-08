@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
@@ -10,6 +12,7 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { MeetAndGreetComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -24,7 +27,7 @@ import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
-  const [greetingIdForUpdate, setGreetingsIdForUpdate] = useState(null);
+  const [greetingId, setGreetingId] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //#region Greetings Forms
@@ -174,14 +177,14 @@ const GreetingsAssignee = () => {
   };
 
   const { data: { data: greetingForUpdate = {} } = {} } = useQuery(
-    [`/api/Assignee/Get/${greetingIdForUpdate}`],
+    [`/api/Assignee/Get/${greetingId}`],
     {
-      enabled: !!greetingIdForUpdate,
+      enabled: !!greetingId,
       onSuccess: ({ data }) => {
         setFormValues(data);
       },
       onError: (response) => {
-        setGreetingsIdForUpdate('');
+        setGreetingId(null);
         handleOnErrorValidationMessage(response);
       }
     }
@@ -231,19 +234,23 @@ const GreetingsAssignee = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={greetingIdForUpdate === row?.id}
-              onClick={() => setGreetingsIdForUpdate(row?.id)}>
-              <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => handleSupplierDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
+            <PermissionWrapper componentCode={MeetAndGreetComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={greetingId === row?.id}
+                onClick={() => setGreetingId(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={MeetAndGreetComponentCode.Delete}>
+              <button
+                onClick={() => handleSupplierDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -266,7 +273,7 @@ const GreetingsAssignee = () => {
       endpoint: '/api/Assignee/Update',
       onSuccess: () => {
         reset();
-        setGreetingsIdForUpdate(null);
+        setGreetingId(null);
         allGreetingsRefetch();
       }
     });
@@ -279,8 +286,8 @@ const GreetingsAssignee = () => {
   });
 
   const handleFormSubmit = (data) => {
-    if (greetingIdForUpdate) {
-      data['id'] = greetingIdForUpdate;
+    if (greetingId) {
+      data['id'] = greetingId;
       greetingsUpdateMutation(data);
     } else {
       greetingsCreateMutation(data);
@@ -288,7 +295,7 @@ const GreetingsAssignee = () => {
   };
 
   const handleFormReset = () => {
-    setGreetingsIdForUpdate(null);
+    setGreetingId(null);
     reset();
   };
 
@@ -306,64 +313,72 @@ const GreetingsAssignee = () => {
   return (
     <div>
       <PageTitle activeMenu="Assignee" motherMenu="Configuration" />
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Add Assignee</h4>
+      <FormPermissionWrapper
+        addComponentCode={MeetAndGreetComponentCode.Add}
+        updateComponentCode={MeetAndGreetComponentCode.Update}
+        isUpdating={!!greetingId}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {greetingForUpdate?.id ? 'Update' : 'Add'} Assignee
+            </h4>
+          </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder control={control} formInputs={formInputs} />
+              <SimpleFormActions
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(greetingForUpdate)}
+                isUpdating={!!greetingForUpdate?.id}
+                isLoading={greetingsCreateLoading || greetingsUpdateLoading}
+              />
+            </form>
+          </div>
         </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
-            <SimpleFormActions
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(greetingForUpdate)}
-              isUpdating={!!greetingForUpdate?.id}
-              isLoading={greetingsCreateLoading || greetingsUpdateLoading}
-            />
-          </form>
-        </div>
-      </div>
+      </FormPermissionWrapper>
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Assignee List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Name" />
-              <button
-                className={`action-btn-rounded ${
-                  show ? 'bg-danger' : 'bg-primary'
-                }`}
-                onClick={toggleFilterMenu}>
-                <i
-                  className={`fa ${
-                    show ? 'fa-times' : 'fa-filter'
-                  } text-white fs-5 d-block`}
-                />
-              </button>
+      <PermissionWrapper componentCode={MeetAndGreetComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Assignee List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Name" />
+                <button
+                  className={`action-btn-rounded ${
+                    show ? 'bg-danger' : 'bg-primary'
+                  }`}
+                  onClick={toggleFilterMenu}>
+                  <i
+                    className={`fa ${
+                      show ? 'fa-times' : 'fa-filter'
+                    } text-white fs-5 d-block`}
+                  />
+                </button>
+              </div>
             </div>
+
+            <FilterFormBuilder
+              show={show}
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+            />
           </div>
 
-          <FilterFormBuilder
-            show={show}
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-          />
-        </div>
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allGreetings?.data}
+              tableLoading={allGreetingsSupplierLoading}
+            />
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allGreetings?.data}
-            tableLoading={allGreetingsSupplierLoading}
-          />
-
-          <TablePagination
-            totalPages={allGreetings?.totalPages}
-            totalRecords={allGreetings?.totalRecords}
-          />
+            <TablePagination
+              totalPages={allGreetings?.totalPages}
+              totalRecords={allGreetings?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

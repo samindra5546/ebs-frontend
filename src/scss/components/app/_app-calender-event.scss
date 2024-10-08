@@ -75,10 +75,6 @@
   border-bottom: 0 !important;
 }
 
-// .fc-widget-content {
-//     border: 0.0625rem solid #E5E5E5 !important;
-// }
-
 .fc th.fc-widget-header {
   background: $border !important;
   font-size: 0.875rem;
@@ -140,16 +136,11 @@
 .fc-content {
   color: $white;
 }
-// .fc-widget-content {
-//     border: 0.0625rem solid $l-border!important;
-// }
 .fc th.fc-widget-header {
-  // background: $l-border!important;
   background: transparent !important;
 }
 .fc-button {
   background: $white;
-  // color: $l-ctl;
 }
 .fc-state-hover {
   background: $white !important;

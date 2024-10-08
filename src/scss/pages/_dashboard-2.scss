@@ -40,7 +40,9 @@
         .label {
           border-radius: 0.2rem;
         }
-        padding: 0.875rem 0.625rem;
+        & {
+          padding: 0.875rem 0.625rem;
+        }
       }
     }
   }

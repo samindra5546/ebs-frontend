@@ -5,15 +5,19 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { min1Max16TwoDigitAfterDecimalPointRegExp, twoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
@@ -68,15 +72,12 @@ const DefaultSupplierCommission = () => {
     }
   );
 
-  //supplier commission create validation schema
-  let supplierData = suppliers?.map((item = {}) => item?.id);
-
   //.........getting Type data.........//data?.discountType
   const { data: { data: comissionType = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
-  let typeData = comissionType?.map((item = {}) => `${item?.id}`);
+  const filteredComissionType = comissionType.filter((obj) => obj?.id !== 'F');
 
   const supplierSchema = yup
     .object()
@@ -84,12 +85,8 @@ const DefaultSupplierCommission = () => {
       supplierId: yup
         .number()
         .typeError('Please select supplier')
-        .oneOf(supplierData ?? [], 'Choose a supplier')
-        .required(),
-      commissionType: yup
-        .mixed()
-        .oneOf(typeData ?? [], 'Choose a type')
-        .required(),
+        .required('Please select supplier'),
+      commissionType: yup.string().required('Please select commission type'),
       commissionValue: yup
         .string()
         .trim()
@@ -102,10 +99,10 @@ const DefaultSupplierCommission = () => {
           (value, context) => {
             // Check the condition based on commissionType
             if (context.parent.commissionType === 'P') {
-              return (
+              return !!(
                 parseInt(value) > 0 &&
                 parseInt(value) < 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
+                twoDigitAfterDecimalPointRegExp?.exec(value)
               );
             }
             return true;
@@ -117,7 +114,7 @@ const DefaultSupplierCommission = () => {
           (value, context) => {
             // Check the condition based on commissionType
             if (context.parent.commissionType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+              return !!min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value);
             }
             return true;
           }
@@ -210,7 +207,7 @@ const DefaultSupplierCommission = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: comissionType
+        options: filteredComissionType
       }
     },
     {
@@ -250,19 +247,24 @@ const DefaultSupplierCommission = () => {
       headerClasses: 'text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => setSupplierCommissionId(row?.id)}
-            disabled={supplierCommissionId === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              supplierDeleteHandler(row?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              onClick={() => setSupplierCommissionId(row?.id)}
+              disabled={supplierCommissionId === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+
+          <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                supplierDeleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -277,60 +279,73 @@ const DefaultSupplierCommission = () => {
       />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {supplierCommissionId ? 'Update' : 'Create'} Default Supplier
-                Commission
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleRefetch)}
-                    isUpdating={!!supplierCommissionId}
-                    isLoading={supplierCreateLoading || supplierUpdateLoading}
-                  />
-                </form>
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!supplierCommissionId}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {supplierCommissionId ? 'Update' : 'Create'} Default Supplier
+                  Commission
+                </h4>
               </div>
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-block">
-              <div className="d-flex justify-content-between gap-2">
-                <h4 className="card-title">Default Supplier Commission List</h4>
-                <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholderText="Name" />
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleRefetch)}
+                      isUpdating={!!supplierCommissionId}
+                      isLoading={supplierCreateLoading || supplierUpdateLoading}
+                    />
+                  </form>
                 </div>
               </div>
             </div>
+          </div>
+        </FormPermissionWrapper>
 
-            <div className="card-body">
-              <CustomTable
-                columns={tableColumns}
-                data={allSupplierCommissions?.data}
-                tableLoading={allSupplierLoading}
-              />
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-block">
+                <div className="d-flex justify-content-between gap-2">
+                  <h4 className="card-title">
+                    Default Supplier Commission List
+                  </h4>
+                  <div className="d-flex gap-2 align-items-center">
+                    <TableSearchBar placeholderText="Name" />
+                  </div>
+                </div>
+              </div>
 
-              <TablePagination
-                totalPages={allSupplierCommissions?.totalPages}
-                totalRecords={allSupplierCommissions?.totalRecords}
-              />
+              <div className="card-body">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allSupplierCommissions?.data}
+                  tableLoading={allSupplierLoading}
+                />
+
+                <TablePagination
+                  totalPages={allSupplierCommissions?.totalPages}
+                  totalRecords={allSupplierCommissions?.totalRecords}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );
 };
 
 export default DefaultSupplierCommission;
+

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const InvoiceCustomerInfo = ({ invoiceData = {} }) => {
+const InvoiceCustomerInfo = () => {
   return (
     <div className="mt-3 ticket-invoice-container ticket-card-container break-avoid">
       <table className="custom-ticket-table table table-sm table-borderless">

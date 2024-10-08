@@ -7,6 +7,17 @@ import { CreateOrBackToList } from '../../../shared/components/table/CustomTable
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
 
+const packageStatus = [
+  {
+    label: 'Active',
+    value: true
+  },
+  {
+    label: 'Inactive',
+    value: false
+  }
+];
+
 const ListPackage = () => {
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState();
   const [searchParam, setSearchParam] = useState({});

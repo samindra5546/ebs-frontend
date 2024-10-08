@@ -14,7 +14,7 @@ const FlightDetails = ({ flightSegment = [] }) => {
           </tr>
           {flightSegment?.map((flight, idx) => {
             return (
-              <tr className="data" key={idx}>
+              <tr className="data" key={idx + 1}>
                 <td>
                   {flight?.originAirportCode} ({flight?.originCity},
                   {flight?.originCountry}) <br /> {flight?.originAirportName}{' '}

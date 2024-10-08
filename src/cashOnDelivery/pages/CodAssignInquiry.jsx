@@ -2,12 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -161,15 +163,17 @@ const CodAssignInquiry = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Response"
-              onClick={() => {
-                setInquiryId(row?.id);
-                setInquiryCode('');
-              }}>
-              <i className="fas fa-edit"></i>
-            </button>
+            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Response"
+                onClick={() => {
+                  setInquiryId(row?.id);
+                  setInquiryCode('');
+                }}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -206,60 +210,68 @@ const CodAssignInquiry = () => {
         motherMenu="Cash on Delivery"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">
-            {!codAssignForUpdate?.assignedUserId ? 'Create' : 'Update'} Assign
-            User
-          </h4>
-        </div>
-        <div className="card-body">
-          <InquirySearchForm
-            bookingCodeQuery={codAssignForUpdate?.requestCode}
-            handleBookingCodeChange={handleBookingCodeChange}
-          />
-
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder
-              isSingleColumn
-              control={control}
-              formInputs={formInputs}
+      <PermissionWrapper
+        componentCode={FlightComponentCode?.Update}
+        isUpdating={!!codAssignForUpdate?.assignedUserId}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">
+              {!codAssignForUpdate?.assignedUserId ? 'Create' : 'Update'} Assign
+              User
+            </h4>
+          </div>
+          <div className="card-body">
+            <InquirySearchForm
+              bookingCodeQuery={codAssignForUpdate?.requestCode}
+              handleBookingCodeChange={handleBookingCodeChange}
             />
-            <SimpleFormActions
-              isSingleColumn
-              onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(codAssignForUpdate)}
-              isUpdating={!!codAssignForUpdate?.assignedUserId}
-              isLoading={codAssignUpdateLoading}
-              disableActions={!codAssignForUpdate?.id}
-            />
-          </form>
-        </div>
-      </div>
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Assign User to Cash On Delivery List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Request ID" />
-            </div>
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                onUpdateReset={() => setFormValues(codAssignForUpdate)}
+                isUpdating={!!codAssignForUpdate?.assignedUserId}
+                isLoading={codAssignUpdateLoading}
+                disableActions={!codAssignForUpdate?.id}
+              />
+            </form>
           </div>
         </div>
+      </PermissionWrapper>
 
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allCodAssign?.data}
-            tableLoading={allCodAssignLoading}
-          />
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">
+                Assign User to Cash On Delivery List
+              </h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Request ID" />
+              </div>
+            </div>
+          </div>
 
-          <TablePagination
-            totalPages={allCodAssign?.totalPages}
-            totalRecords={allCodAssign?.totalRecords}
-          />
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allCodAssign?.data}
+              tableLoading={allCodAssignLoading}
+            />
+
+            <TablePagination
+              totalPages={allCodAssign?.totalPages}
+              totalRecords={allCodAssign?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

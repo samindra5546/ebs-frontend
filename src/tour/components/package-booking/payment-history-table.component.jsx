@@ -53,15 +53,11 @@ export const PaymentHistoryTable = ({
       header: () => <span>Remarks</span>,
       cell: (row) => <TableCellLargeText cellValue={row.getValue()} />
     }),
-    ...(previewMode
-      ? []
-      : [
-          columnHelper.accessor('id', {
-            header: () => <span className="d-block text-center">Action</span>,
-            cell: (row) =>
-              row.getValue() ? paymentHistoryActionFn(row) : <></>
-          })
-        ])
+    columnHelper.accessor('id', {
+      header: () => <span className="d-block text-center">Action</span>,
+      cell: (row) => (row.getValue() ? paymentHistoryActionFn(row) : <></>)
+    })
+   
   ];
 
   return (
@@ -73,4 +69,3 @@ export const PaymentHistoryTable = ({
     />
   );
 };
-
