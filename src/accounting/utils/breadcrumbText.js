@@ -113,7 +113,9 @@ export const BREADCRUMB_TEXT = {
 
     SUBGL_TXT: 'General Ledger',
     SUBGL_LIST_TXT: 'General Ledger List',
-    SUBGL_CREATE_TXT: 'General Ledger / Create'
+    SUBGL_CREATE_TXT: 'General Ledger / Create',
+
+    JV_ENTRY: 'JV Entry'
   },
 
   // account payable
