@@ -1,0 +1,945 @@
+import React, { useState } from 'react';
+import CommonInputFields, { Label } from '../common/CommonInputFields';
+import { useFieldArray, useForm } from 'react-hook-form';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Button,
+  Col,
+  Row,
+  Table
+} from 'react-bootstrap';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { BiSearch } from 'react-icons/bi';
+import { allowOnlyNumber } from '../../utils/commonFunc';
+import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
+import PreviewFiles from '../ui/PreviewFiles';
+import SearchModal from '../common/SearchModal';
+import CommonModal from '../common/CommonModal';
+
+const Journals = ({ editItem }) => {
+  const [deletedIds, setDeletedIds] = useState(['']);
+  const [reqAttachments, setReqAttachments] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [saveTempModal, setSaveTempModal] = useState(false);
+
+  const {
+    handleSubmit,
+    control,
+    reset,
+    register,
+    trigger,
+    watch,
+    setValue,
+    getValues,
+    clearErrors,
+    formState: { errors }
+  } = useForm({
+    defaultValues: {
+      transactionDetailsGlobals: [
+        {
+          serialNo: 1,
+          postingKey: '',
+          accountNo: '',
+          accName: '',
+          spgl: '',
+          cpc: '',
+          drAmount: '',
+          crAmount: '',
+          accountParticular: '',
+          chartofAccountId: 0,
+          currentBalance: '',
+          remainingCrAmount: 0,
+          remainingDrAmount: 0
+        },
+        {
+          serialNo: 2,
+          postingKey: '',
+          accountNo: '',
+          accName: '',
+          spgl: '',
+          cpc: '',
+          drAmount: '',
+          crAmount: '',
+          accountParticular: '',
+          chartofAccountId: 0,
+          currentBalance: '',
+          remainingCrAmount: 0,
+          remainingDrAmount: 0
+        }
+      ],
+      amountInWords: ''
+    }
+  });
+
+  const {
+    fields: transactionRow,
+    append,
+    remove
+  } = useFieldArray({
+    control,
+    name: 'transactionDetailsGlobals'
+  });
+
+  const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+
+  const fileChecks = (data) => {
+    console.log(data);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const storeDeletedIds = (newDeletId) => {
+    setDeletedIds((prevState) => {
+      if (prevState?.includes(newDeletId)) {
+        return [...prevState];
+      } else {
+        return [...prevState, newDeletId];
+      }
+    });
+  };
+
+  const sections = [
+    {
+      id: 1,
+      name: 'generalInfo',
+      title: 'General Information',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Document Type',
+          name: 'documentType',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+        },
+        {
+          label: 'TNX Number',
+          name: 'code',
+          type: 'text',
+          placeholder: 'Enter Party Name',
+          required: true,
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Period',
+          name: 'period',
+          type: 'dropdown',
+          placeholder: 'Enter Period',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Payment Mode',
+          name: 'paymentMode',
+          type: 'text',
+          placeholder: 'Enter Payment Mode',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'PO Number',
+          name: 'poNumber',
+          type: 'searchableDropdown',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Reference Number',
+          name: 'paymentReferenceNo',
+          type: 'searchableDropdown',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'TXN Date',
+          name: 'transDate',
+          type: 'datePicker',
+          placeholder: 'Enter TXN Date',
+          disabled: false,
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Currency',
+          name: 'currency',
+          type: 'searchableDropdown',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Value Date',
+          name: 'valueDate',
+          type: 'datePicker',
+          placeholder: 'Enter TXN Date',
+          disabled: true,
+          required: true,
+          floatingLabel: true,
+          noBottomMargin: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'templateSelection',
+      title: 'Template Selection',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Select Template',
+          name: 'templateId',
+          type: 'searchableDropdown',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: false,
+          floatingLabel: true,
+          noBottomMargin: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'journalDetails',
+      title: 'Details',
+      showLegend: true,
+      fields: []
+    },
+    {
+      id: 4,
+      name: 'attachmentInfo',
+      title: 'Attachments',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Requisition Number',
+          name: 'requisitionNumber',
+          type: 'searchableDropdown',
+          options: [],
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        }
+      ]
+    }
+  ];
+
+  return (
+    <div className="p-3">
+      <form onSubmit={handleSubmit(fileChecks)}>
+        {sections?.map((section) => (
+          <fieldset
+            key={section?.name}
+            className="border rounded"
+            style={{
+              padding: '0.825rem',
+              marginBottom: '0.825rem'
+            }}>
+            {section?.showLegend && (
+              <legend className="float-none w-auto fs-4 fw-bold">
+                {section?.title}
+              </legend>
+            )}
+
+            {section?.name === 'generalInfo' && (
+              <Accordion defaultActiveKey={['0']} alwaysOpen>
+                <AccordionItem eventKey="0">
+                  <AccordionHeader>
+                    <span className="fs-5">
+                      Collapse or Expand this section
+                    </span>
+                  </AccordionHeader>
+                  <AccordionBody>
+                    <Row>
+                      {section?.fields?.map((field) => (
+                        <Col
+                          key={field?.name}
+                          xs={12}
+                          sm={6}
+                          lg={4}
+                          xl={3}
+                          xxl={2}>
+                          <CommonInputFields
+                            control={control}
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            required={field?.required}
+                            floatingLabel={field?.floatingLabel}
+                            noBottomMargin={field?.noBottomMargin}
+                            errors={errors}
+                            {...(field?.type === 'dropdown' && {
+                              dataLabel: field?.dataLabel,
+                              dataValue: field?.dataValue,
+                              options: field?.options
+                              // getSelectedValue: (data) =>
+                              //   getSelectedValueFromDropDown(
+                              //     data,
+                              //     field?.name
+                              //   )
+                            })}
+                          />
+                        </Col>
+                      ))}
+                    </Row>
+                  </AccordionBody>
+                </AccordionItem>
+              </Accordion>
+            )}
+
+            {section?.name === 'templateSelection' && (
+              <Row>
+                {section?.fields?.map((field) => (
+                  <Col
+                    key={field?.name}
+                    xs={12}
+                    sm={12}
+                    lg={12}
+                    xl={12}
+                    xxl={6}>
+                    <CommonInputFields
+                      control={control}
+                      type={field?.type}
+                      name={field?.name}
+                      label={field?.label}
+                      placeholder={field?.placeholder}
+                      disabled={field?.disabled}
+                      required={field?.required}
+                      //   floatingLabel={field?.floatingLabel}
+                      noBottomMargin={field?.noBottomMargin}
+                      errors={errors}
+                      {...(field?.type === 'dropdown' && {
+                        dataLabel: field?.dataLabel,
+                        dataValue: field?.dataValue,
+                        options: field?.options
+                        // getSelectedValue: (data) =>
+                        //   getSelectedValueFromDropDown(
+                        //     data,
+                        //     field?.name
+                        //   )
+                      })}
+                    />
+                  </Col>
+                ))}
+              </Row>
+            )}
+
+            {section?.name === 'journalDetails' && (
+              <Table responsive>
+                <thead className="thead-primary">
+                  <tr>
+                    <th className="text-center">SL</th>
+                    <th className="text-center">Posting Key</th>
+                    <th className="text-center">Account Number</th>
+                    <th className="text-center">Account Name</th>
+                    <th className="text-center">SPGL</th>
+                    <th className="text-center">CPC</th>
+                    <th className="text-center">Dr. Amount</th>
+                    <th className="text-center">Cr. Amount</th>
+                    <th className="text-center">Remarks / Note</th>
+                    <th
+                      style={{
+                        position: 'sticky',
+                        right: '0',
+                        zIndex: '1'
+                      }}
+                      className="text-center">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactionRow.map((item, index) => {
+                    return (
+                      <tr key={item.id}>
+                        <td>
+                          {/* <div style={{ maxWidth: '100px' }}> */}
+                          {index + 1}
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div style={{ minWidth: '140px' }}> */}
+                          <CommonInputFields
+                            errors={errors}
+                            type={'searchableDropdown'}
+                            name={`transactionDetailsGlobals.${index}.postingKey`}
+                            options={[]}
+                            dataLabel="name"
+                            dataValue="id"
+                            control={control}
+                            disabled={false}
+                            noBottomMargin
+                          />
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div
+                            className=""
+                            style={{
+                              minWidth: '11rem'
+                              // border: '1px solid red'
+                            }}> */}
+                          <div
+                            className="position-relative"
+                            // style={{ border: '1px solid red' }}
+                          >
+                            <CommonInputFields
+                              errors={errors}
+                              type={'autocomplete'}
+                              name={`transactionDetailsGlobals.${index}.accountNo`}
+                              // asyncOptionsUrl={API.GlCode + '?glCode='}
+                              options={[]}
+                              dataLabel="accountNo"
+                              dataValue="accountNo"
+                              control={control}
+                              // inputDisable={true}
+                              getSelectedValue={(obj) => {
+                                obj
+                                  ? getSelectedValueGlName(
+                                      obj,
+                                      `transactionDetailsGlobals.${index}`
+                                    )
+                                  : setValue(
+                                      `transactionDetailsGlobals.${index}.accName`,
+                                      ''
+                                    );
+                              }}
+                              onPasteAutoFill
+                              noBottomMargin
+                            />
+                            <Button
+                              className="position-absolute top-0 p-2"
+                              variant="outline-primary"
+                              style={{ right: 0 }}>
+                              <BiSearch
+                                size={25}
+                                onClick={() => {
+                                  setShowModal(true);
+                                  setModalName(
+                                    `transactionDetailsGlobals.${index}`
+                                  );
+                                }}
+                              />
+                            </Button>
+                          </div>
+
+                          {/* current balance information */}
+                          <div
+                            // style={{ transform: 'translateY(-5px)' }}
+                            // className=""
+                            style={{
+                              fontSize: '0.65rem',
+                              paddingLeft: '0.875rem'
+                            }}>
+                            {transactionDetailsGlobalsList?.[index]
+                              ?.currentAccTypeId && getCurrentBalance(index)}
+                          </div>
+
+                          {errors?.transactionDetailsGlobals && (
+                            <div
+                              className="text-danger"
+                              style={{ marginTop: -15 }}>
+                              {
+                                errors?.transactionDetailsGlobals[index]
+                                  ?.accountNo?.message
+                              }
+                            </div>
+                          )}
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div
+                            style={{
+                              minWidth: '16rem'
+                            }}> */}
+                          <CommonInputFields
+                            errors={errors}
+                            type={'text'}
+                            name={`transactionDetailsGlobals.${index}.accName`}
+                            control={control}
+                            disabled={true}
+                            noBottomMargin
+                          />
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div style={{ minWidth: '3rem' }}> */}
+                          <CommonInputFields
+                            errors={errors}
+                            type={'dropdown'}
+                            name={`transactionDetailsGlobals.${index}.spgl`}
+                            options={[]}
+                            dataLabel="name"
+                            dataValue="id"
+                            control={control}
+                            disabled={false}
+                            noBottomMargin
+                            placeholder={'Select'}
+                          />
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div style={{ minWidth: '3rem' }}> */}
+                          <CommonInputFields
+                            errors={errors}
+                            type={'text'}
+                            name={`transactionDetailsGlobals.${index}.cpc`}
+                            control={control}
+                            disabled={false}
+                            noBottomMargin
+                          />
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div style={{ minWidth: '7rem' }}> */}
+                          <CommonInputFields
+                            noBottomMargin
+                            errors={errors}
+                            type={'text'}
+                            style={{ textAlign: 'right' }}
+                            name={`transactionDetailsGlobals.${index}.drAmount`}
+                            disabled={watch(
+                              `transactionDetailsGlobals.${index}.crAmount`
+                            )}
+                            control={control}
+                            onKeyPress={allowOnlyNumber}
+                            onChangeCustom={(e) => {
+                              let input = e.target.value;
+                              input = input
+                                .replace(/[^\d.]/g, '')
+                                .replace(
+                                  /^(\d*\.)(.*)$/,
+                                  (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`
+                                );
+
+                              // Split the input by the decimal point
+                              const parts = input.split('.');
+
+                              // Limit the decimal part to two characters
+                              if (parts[1] && parts[1].length > 2) {
+                                parts[1] = parts[1].slice(0, 2);
+                              }
+
+                              // Rejoin the parts with a decimal point and update the input value
+                              e.target.value = parts.join('.');
+                            }}
+                          />
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          {/* <div style={{ minWidth: '7rem' }}> */}
+                          <CommonInputFields
+                            noBottomMargin
+                            errors={errors}
+                            type={'text'}
+                            style={{ textAlign: 'right' }}
+                            name={`transactionDetailsGlobals.${index}.crAmount`}
+                            disabled={watch(
+                              `transactionDetailsGlobals.${index}.drAmount`
+                            )}
+                            control={control}
+                            onKeyPress={allowOnlyNumber}
+                            onChangeCustom={(e) => {
+                              let input = e.target.value;
+                              input = input
+                                .replace(/[^\d.]/g, '')
+                                .replace(
+                                  /^(\d*\.)(.*)$/,
+                                  (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`
+                                );
+
+                              // Split the input by the decimal point
+                              const parts = input.split('.');
+
+                              // Limit the decimal part to two characters
+                              if (parts[1] && parts[1].length > 2) {
+                                parts[1] = parts[1].slice(0, 2);
+                              }
+
+                              // Rejoin the parts with a decimal point and update the input value
+                              e.target.value = parts.join('.');
+                            }}
+                          />
+                          {/* </div> */}
+                        </td>
+
+                        <td>
+                          <CommonInputFields
+                            errors={errors}
+                            type={'text'}
+                            name={`transactionDetailsGlobals.${index}.accountParticular`}
+                            control={control}
+                            noBottomMargin
+                          />
+                        </td>
+
+                        <td
+                          style={{
+                            position: 'sticky',
+                            right: '0',
+                            zIndex: '1',
+                            background: '#fff',
+                            maxWidth: '100px'
+                          }}>
+                          {/* <div className="position-relative">
+                                  <div
+                                    className={`${styles.removeBtnPositionStyle} position-absolute`}> */}
+                          <Button
+                            onClick={() => remove(index)}
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              display: 'flex'
+                            }}
+                            variant="none"
+                            disabled={transactionRow?.length < 3}>
+                            <MdRemoveCircle
+                              style={{
+                                fontSize: '30px',
+                                color:
+                                  transactionRow?.length < 3 ? 'gray' : 'red'
+                              }}
+                            />
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+
+                  {/*------------- total amount -------------*/}
+                  <tr>
+                    <td colSpan={6}>
+                      <div className="text-end fs-4 fw-bold">Total Amount:</div>
+                    </td>
+                    <td>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`totalDrAmount`}
+                        control={control}
+                        disabled={true}
+                        // value={totalDrCrAmount()?.totalDrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+
+                    <td>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`totalCrAmount`}
+                        control={control}
+                        disabled={true}
+                        // value={totalDrCrAmount()?.totalCrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+
+                  {/*------------- remaining amount -------------*/}
+                  <tr>
+                    <td colSpan={6}>
+                      <div className="text-end fs-4 fw-bold">
+                        Remaining Amount:
+                      </div>
+                    </td>
+
+                    <td>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`remainingDrAmount`}
+                        control={control}
+                        disabled={true}
+                        // value={remainingCrDrAmount()?.remainingDrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+
+                    <td>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`remainingCrAmount`}
+                        control={control}
+                        disabled={true}
+                        // value={remainingCrDrAmount()?.remainingCrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+
+                    <td></td>
+                    <td
+                      style={{
+                        position: 'sticky',
+                        right: '0',
+                        zIndex: '1',
+                        background: '#fff',
+                        maxWidth: '100px'
+                      }}>
+                      <Button
+                        type="button"
+                        style={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          display: 'flex'
+                        }}
+                        variant="none"
+                        onClick={() => {
+                          // setTemplateId(null);
+                          append({
+                            serialNo: transactionRow?.length + 1,
+                            accountNo: '',
+                            postingKey: '',
+                            spgl: '',
+                            cpc: '',
+                            accName: '',
+                            drAmount: '',
+                            crAmount: '',
+                            accountParticular: '',
+                            chartofAccountId: 0
+                            // type: 'autocomplete'
+                          });
+                        }}>
+                        <MdAddCircle
+                          style={{
+                            width: '30px',
+                            height: '30px',
+                            color: 'green'
+                          }}
+                        />
+                      </Button>
+                    </td>
+                  </tr>
+
+                  {/*------------- amount in words -------------*/}
+                  <tr>
+                    <td colSpan={2}>
+                      <div className="text-end fs-4 fw-bold">
+                        Remaining Amount:
+                      </div>
+                    </td>
+                    <td colSpan={7}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'text'}
+                        name={`amountInWords`}
+                        control={control}
+                        disabled={true}
+                        placeholder={'Amount in Words'}
+                        // value={totalDrCrAmount()?.totalCrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+                  </tr>
+
+                  {/*------------- narration -------------*/}
+                  <tr>
+                    <td colSpan={2}>
+                      <div className="text-end fs-4 fw-bold">Narration:</div>
+                    </td>
+                    <td colSpan={7}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'textarea'}
+                        name={`narration`}
+                        control={control}
+                        //   disabled={true}
+                        placeholder={'Narration'}
+                        // value={totalDrCrAmount()?.totalCrAmount}
+                        noBottomMargin
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </Table>
+            )}
+
+            {section?.name === 'attachmentInfo' && (
+              <Accordion>
+                <AccordionItem eventKey="1">
+                  <AccordionHeader>
+                    <span className="fs-5">
+                      Upload Files or Attach Requisition Details
+                    </span>
+                  </AccordionHeader>
+                  <AccordionBody>
+                    <Row>
+                      <Col xs={12} sm={12} md={12} lg={6}>
+                        <div className="row">
+                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
+                            <Label label={'Attachments'} required={false} />
+                          </div>
+                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-12">
+                            <CustomAttachment
+                              control={control}
+                              multiple={true}
+                              lengthInfo={`(Width: 250px X Height: 250px)`}
+                              aspectRatioInfo={'100/100'}
+                              registerName={'files'}
+                              // registerpath={(v) => setValue(`files.path`, v?.path)}
+                            />
+
+                            {/* previews_files */}
+                            <PreviewFiles
+                              deletedIds={deletedIds}
+                              setDeletedIds={storeDeletedIds}
+                              files={editItem?.voucherAttachments}
+                            />
+
+                            {reqAttachments?.length > 0 && (
+                              <PreviewFiles
+                                deletedIds={deletedIds}
+                                setDeletedIds={storeDeletedIds}
+                                files={reqAttachments}
+                                hideDeleteBtn
+                              />
+                            )}
+                          </div>
+                        </div>
+                      </Col>
+                      <Col xs={12} sm={12} md={12} lg={6}>
+                        <CommonInputFields
+                          control={control}
+                          type={'searchableDropdown'}
+                          name={'requisitionId'}
+                          label={'Requisition'}
+                          disabled={false}
+                          required={false}
+                          floatingLabel={true}
+                          noBottomMargin={true}
+                          errors={errors}
+                          dataLabel={'name'}
+                          dataValue={'id'}
+                          options={[]}
+                        />
+                      </Col>
+                    </Row>
+                  </AccordionBody>
+                </AccordionItem>
+              </Accordion>
+            )}
+          </fieldset>
+        ))}
+
+        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+          <button
+            type="button"
+            className="btn btn-secondary mt-2"
+            onClick={() => setSaveTempModal(true)}
+            //   disabled={isMutationLoading}
+          >
+            Save Template
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger mt-2"
+            //   onClick={fnClear}
+            //   disabled={isMutationLoading}
+          >
+            Clear
+          </button>
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="mt-2"
+            //   disabled={isMutationLoading}
+          >
+            {editItem?.id ? 'Update' : 'Submit'}
+          </Button>
+        </div>
+      </form>
+
+      <SearchModal
+        show={showModal}
+        onClose={handleCloseModal}
+        criteria={'c'}
+        size={'lg'}
+        //   getItemFromParentGlTable={getItemFromParentGlTable}
+        status={true}
+        hasScrollAnimation={false}
+        allowedTransaction="M"
+      />
+
+      <CommonModal show={saveTempModal} onClose={() => setSaveTempModal(false)}>
+        <label className="col-4 col-form-label" htmlFor="val-templateName">
+          Template Name
+          <span className="text-danger">&nbsp;*</span>
+        </label>
+        <div className="col-12">
+          <input
+            type="text"
+            className="form-control"
+            id="val-templateName"
+            name="val-templateName"
+            placeholder="Enter Template Name"
+            onChange={(e) => console.log(e.target.value)}
+          />
+        </div>
+        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+          <button
+            type="button"
+            className="btn btn-danger mt-2"
+            onClick={() => setSaveTempModal(false)}
+            //   disabled={isMutationLoading}
+          >
+            Cancel
+          </button>
+
+          <Button
+            type="button"
+            variant="primary"
+            className="mt-2"
+            onClick={() => setSaveTempModal(false)}
+            //   disabled={isMutationLoading}
+          >
+            Save
+          </Button>
+        </div>
+      </CommonModal>
+    </div>
+  );
+};
+
+export default Journals;
+
