@@ -166,6 +166,7 @@ export const CustomInput = ({
           value={value ?? ''}
           {...props}
           {...rest}
+          style={props?.style}
           disabled={disabled}
           onChange={(e) => {
             onChangeCustom && onChangeCustom(e);
@@ -473,7 +474,8 @@ export const CustomDropdown = ({
               transition: 'all .3s ease-in-out',
               marginBottom: props.customBottomMargin
                 ? props.customBottomMargin
-                : ''
+                : '',
+              minWidth: props.customMinWidth ? props.customMinWidth : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
