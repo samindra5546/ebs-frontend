@@ -132,7 +132,7 @@ const Customer = () => {
       address: editableItem?.address ?? '',
       emailAddress: editableItem?.emailAddress ?? '',
       mobileNumber: editableItem?.mobileNumber ?? '',
-
+      
       chartOfParentAccountId: editableItem?.reconGlId,
       accName: editableItem?.reconGlName,
       accountNo: editableItem?.reconGlNo

@@ -451,7 +451,7 @@ const VisaBookingSetup = () => {
     };
 
     if (bookingId) {
-      updateVisaBooking(payload);
+      activeTab == 'booking' && updateVisaBooking(payload);
     } else {
       submitVisaBooking(payload);
     }

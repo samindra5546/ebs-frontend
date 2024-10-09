@@ -161,6 +161,7 @@ const SubsidiaryGL = lazy(
 const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
+const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -413,6 +414,10 @@ const AccountingRoutes = [
   {
     path: 'chart-of-account',
     element: <ChartOfAccounting />
+  },
+  {
+    path: 'JV-entry',
+    element: <JVentry />
   },
   //#endregion
 

@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
+const NewBookingPage = lazy(() => import('./pages/NewBookingPage'));
 const LocationList = lazy(() => import('./pages/LocationList'));
 const PackageCategoryList = lazy(() => import('./pages/PackageCategoryList'));
 const PackageTagList = lazy(() => import('./pages/PackageTagList'));
@@ -122,6 +123,10 @@ const TourRoutes = [
   {
     path: 'tag-identifier',
     element: <TagIdentifier />
+  },
+  {
+    path: 'new-booking',
+    element: <NewBookingPage />
   }
 ];
 
