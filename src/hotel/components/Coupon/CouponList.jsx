@@ -16,11 +16,10 @@ import useTableColumn from '../../../shared/hooks/useTableColumn';
 // import { useHotelQuery } from '../../api/hotelQueryClient';
 
 const CouponList = () => {
-  const {
-    data: couponListData = [],
-    isLoading,
-    refetch
-  } = useGetQuery(['coupons_list'], '/coupons');
+  const { data, isLoading, refetch } = useGetQuery(
+    ['coupons_list'],
+    `/coupons`
+  );
 
   const couponActionFn = (tableInstance) => {
     const navigate = useNavigate();
@@ -131,7 +130,7 @@ const CouponList = () => {
       <CustomTable
         isLoading={isLoading}
         columns={columnData}
-        data={couponListData}
+        data={data}
         title="Coupon List"
       />
     </Fragment>
