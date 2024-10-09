@@ -19,13 +19,12 @@ import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { PACKAGE_BOOKING } from '../../constants/constants';
+import { InquiryStatuses, PACKAGE_BOOKING } from '../../constants/constants';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
-import { InquiryStatuses } from './InquiryStatuses';
 
 const GeneralInquiryList = () => {
   const navigate = useNavigate();
@@ -33,15 +32,7 @@ const GeneralInquiryList = () => {
   const [searchParam, setSearchParam] = useState({});
 
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
-  const [searchState, setSearchState] = useState({
-    inquiryId: '',
-    bookingNumber: '',
-    name: '',
-    mobile: '',
-    package: '',
-    location: '',
-    inquiryStatus: ''
-  });
+
   const defaultParam = {
     isAllNull: true,
     inquiryId: null,
@@ -61,7 +52,6 @@ const GeneralInquiryList = () => {
       onSuccess: () => {
         Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
         refetchGeneralInquiryList();
-        // setGeneralInquiryId(null);
       }
     }
   );
@@ -69,63 +59,62 @@ const GeneralInquiryList = () => {
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
-          // setGeneralInquiryId(tourInquiryId);
           generalInquiryDeclineMutate({ id: tourInquiryId });
         }
       });
     }
   };
 
-  const advanceSearchSchema = yup
-    .object({
-      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
-      location: yup.array().of(yup.object()).optional().nullable(),
-      mobile: yup.array().of(yup.object()).optional().nullable(),
-      name: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.array().of(yup.object()).optional().nullable(),
-      fromDate: yup.string().nullable().optional(),
-      toDate: yup.string().optional().nullable()
-    })
-    .test({
-      test: function (values, schema) {
-        const nonNullFields = Object.values(values).filter((value) => {
-          return (
-            value !== null &&
-            value !== undefined &&
-            Array.isArray(value) &&
-            value.length !== 0
-          );
-        });
-        if (values.fromDate && !values.toDate) {
-          return schema.createError({
-            path: 'toDate',
-            message: `'To Date' cannot be blank when 'From Date' is set`
-          });
-        } else if (values.toDate && !values.fromDate) {
-          if (!values.fromDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: `'From Date' cannot be blank when 'To Date' is set`
-            });
-          }
-        } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
-          if (fromDate > toDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: `'From Date' cannot be larger than 'To Date'`
-            });
-          }
-        } else if (nonNullFields.length === 0) {
-          return schema.createError({
-            path: 'search',
-            message: 'At least one field must be filled'
-          });
-        }
-        return true;
-      }
-    });
+  // const advanceSearchSchema = yup
+  //   .object({
+  //     inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
+  //     location: yup.array().of(yup.object()).optional().nullable(),
+  //     mobile: yup.array().of(yup.object()).optional().nullable(),
+  //     name: yup.array().of(yup.object()).optional().nullable(),
+  //     status: yup.array().of(yup.object()).optional().nullable(),
+  //     fromDate: yup.string().nullable().optional(),
+  //     toDate: yup.string().optional().nullable()
+  //   })
+  //   .test({
+  //     test: function (values, schema) {
+  //       const nonNullFields = Object.values(values).filter((value) => {
+  //         return (
+  //           value !== null &&
+  //           value !== undefined &&
+  //           Array.isArray(value) &&
+  //           value.length !== 0
+  //         );
+  //       });
+  //       if (values.fromDate && !values.toDate) {
+  //         return schema.createError({
+  //           path: 'toDate',
+  //           message: `'To Date' cannot be blank when 'From Date' is set`
+  //         });
+  //       } else if (values.toDate && !values.fromDate) {
+  //         if (!values.fromDate) {
+  //           return schema.createError({
+  //             path: 'fromDate',
+  //             message: `'From Date' cannot be blank when 'To Date' is set`
+  //           });
+  //         }
+  //       } else if (values.fromDate && values.toDate) {
+  //         let fromDate = new Date(values.fromDate);
+  //         let toDate = new Date(values.toDate);
+  //         if (fromDate > toDate) {
+  //           return schema.createError({
+  //             path: 'fromDate',
+  //             message: `'From Date' cannot be larger than 'To Date'`
+  //           });
+  //         }
+  //       } else if (nonNullFields.length === 0) {
+  //         return schema.createError({
+  //           path: 'search',
+  //           message: 'At least one field must be filled'
+  //         });
+  //       }
+  //       return true;
+  //     }
+  //   });
 
   const {
     mutate,
@@ -375,7 +364,7 @@ const GeneralInquiryList = () => {
 
   const { columnData: generalInquiryColumn } = useTableColumn({ columnsData });
 
-  const AdvanceSearchFields = [
+  const advanceSearchFields = [
     {
       name: 'inquiryId',
       label: 'Inquiry ID',
@@ -432,7 +421,7 @@ const GeneralInquiryList = () => {
             isLoading={generalInquiriesLoading}
             columns={generalInquiryColumn}
             serverPagination
-            fieldArray={AdvanceSearchFields}
+            fieldArray={advanceSearchFields}
             onSearch={onSubmit}
             data={allGeneralInquiries?.data?.content}
             title="General Inquiry List"
