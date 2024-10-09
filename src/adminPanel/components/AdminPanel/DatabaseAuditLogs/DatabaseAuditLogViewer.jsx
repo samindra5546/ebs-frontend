@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Accordion, Modal } from 'react-bootstrap';
 import ReactDiffViewer, { DiffMethod } from 'react-diff-viewer';
 import { BiGitCompare } from 'react-icons/bi';
@@ -16,17 +16,12 @@ const getParsedData = (jsonData) => {
   }
 };
 
-const getBgColorClass = (logName) => {
-  const logNameLower = logName?.toLowerCase();
-  if (logNameLower?.includes('insert')) {
-    return 'insert-background';
-  } else if (logNameLower?.includes('update')) {
-    return 'update-background';
-  } else if (logNameLower?.includes('delete')) {
-    return 'delete-background';
-  } else {
-    return '';
-  }
+const getBgColorClass = (action) => {
+  const actionLower = action?.toLowerCase();
+  if (actionLower?.includes('insert')) return 'insert-background';
+  if (actionLower?.includes('update')) return 'update-background';
+  if (actionLower?.includes('delete')) return 'delete-background';
+  return '';
 };
 
 const DatabaseAuditLogViewer = ({
@@ -34,36 +29,38 @@ const DatabaseAuditLogViewer = ({
   activeAccordionTabs,
   setActiveAccordionTabs
 }) => {
-  const initJsonCompare = {
+  const [jsonToCompare, setJsonToCompare] = useState({
     oldItem: null,
-    newItem: null,
-    selectedId: null
-  };
-
-  const [jsonToCompare, setJsonToCompare] = useState(initJsonCompare);
+    newItem: null
+  });
   const openDiffModal = !!jsonToCompare?.oldItem && !!jsonToCompare?.newItem;
 
-  const clearJsonToCompare = () => setJsonToCompare(initJsonCompare);
+  const clearJsonToCompare = useCallback(
+    () => setJsonToCompare({ oldItem: null, newItem: null }),
+    []
+  );
 
-  const addJsonToCompare = (newItem, auditId) => {
-    const newData = getParsedData(newItem);
+  const addJsonToCompare = useCallback((auditLog) => {
+    setJsonToCompare((prevState) => {
+      const { oldItem } = prevState;
+      if (oldItem?.id === auditLog?.id) return prevState;
 
-    setJsonToCompare((prevState) => ({
-      oldItem:
-        prevState.oldItem && prevState.oldItem.Id > newData.Id
-          ? newData
-          : prevState.oldItem || newData,
-      newItem:
-        prevState.oldItem && prevState.oldItem.Id <= newData.Id
-          ? newData
-          : prevState.newItem,
-      selectedId: prevState.selectedId || auditId
-    }));
-  };
+      const newState = { ...prevState };
+      if (!oldItem) {
+        newState.oldItem = auditLog;
+      } else if (oldItem?.id > auditLog.id) {
+        newState.oldItem = auditLog;
+        newState.newItem = prevState.oldItem;
+      } else {
+        newState.newItem = auditLog;
+      }
+      return newState;
+    });
+  }, []);
 
   useEffect(() => {
     clearJsonToCompare();
-  }, [logData]);
+  }, [logData, clearJsonToCompare]);
 
   return (
     <div className="log-accordion-container">
@@ -72,9 +69,9 @@ const DatabaseAuditLogViewer = ({
         activeKey={activeAccordionTabs}
         alwaysOpen>
         {logData?.data?.length ? (
-          logData?.data?.map((log, idx) => (
+          logData.data.map((log, idx) => (
             <Accordion.Item
-              eventKey={idx + 1}
+              eventKey={String(idx + 1)}
               key={log.id}
               className={`log-accordion-item ${getBgColorClass(log?.auditAction)}`}>
               <AccordionHeader
@@ -109,69 +106,77 @@ const DatabaseAuditLogViewer = ({
   );
 };
 
-const handleAccordionClick = (idx, setActiveAccordionTabs) => {
-  setActiveAccordionTabs((prev = []) => {
-    const tabIndex = idx + 1;
-    return prev.includes(tabIndex)
-      ? prev.filter((el) => el !== tabIndex)
-      : prev.concat(tabIndex);
-  });
-};
-
 const AccordionHeader = ({
   log,
   idx,
   jsonToCompare,
   addJsonToCompare,
   setActiveAccordionTabs
-}) => (
-  <Accordion.Header
-    onClick={() => handleAccordionClick(idx, setActiveAccordionTabs)}>
-    <button
-      disabled={jsonToCompare?.selectedId === log?.id}
-      onClick={(event) => {
-        event.stopPropagation();
-        addJsonToCompare(log?.auditData, log?.id);
-      }}
-      className="btn btn-secondary me-3 px-3 py-1">
-      {jsonToCompare?.oldItem ? <BiGitCompare /> : <TbLayersDifference />}
-    </button>
+}) => {
+  const handleAccordionClick = useCallback((idx, setActiveAccordionTabs) => {
+    setActiveAccordionTabs((prev = []) => {
+      const tabIndex = idx + 1;
+      return prev.includes(tabIndex)
+        ? prev.filter((el) => el !== tabIndex)
+        : prev.concat(tabIndex);
+    });
+  }, []);
 
-    <div className="d-flex justify-content-between flex-grow-1">
-      <p className="m-0 fw-normal">
-        <span className="me-3">
-          Table: <strong>{log?.tableName}</strong>
-        </span>
-        <span className="me-3">
-          Primary Key: <strong>{log?.tablePrimarykey}</strong>
-        </span>
-        <span className="me-3">
-          Action: <strong>{log?.auditAction}</strong>
-        </span>
-        <span className="me-3">
-          Audit User: <strong>{log?.userName}</strong>
-        </span>
-      </p>
-      <p className="m-0">{prettyDateTime(log?.auditDate)}</p>
-    </div>
-  </Accordion.Header>
-)
+  return (
+    <Accordion.Header
+      onClick={() => handleAccordionClick(idx, setActiveAccordionTabs)}>
+      <button
+        disabled={jsonToCompare?.oldItem?.id === log?.id}
+        onClick={(event) => {
+          event.stopPropagation();
+          addJsonToCompare(log);
+        }}
+        className="btn btn-secondary me-3 px-3 py-1">
+        {jsonToCompare?.oldItem?.id ? <BiGitCompare /> : <TbLayersDifference />}
+      </button>
 
-const AccordionBody = ({ log }) => (
-  <Accordion.Body>
-    <div className="log-accordion-body">
-      <div className="log-copy-container">
-        <button
-          title="Click to copy"
-          onClick={() => copyToClipboard(log?.auditData)}
-          className="btn btn-primary">
-          <i className="fa-solid fa-copy me-2"></i> Copy Log
-        </button>
+      <div className="d-flex justify-content-between flex-grow-1">
+        <p className="m-0 fw-normal">
+          <span className="me-3">
+            Table: <strong>{log?.tableName}</strong>
+          </span>
+          <span className="me-3">
+            Primary Key: <strong>{log?.tablePrimarykey}</strong>
+          </span>
+          <span className="me-3">
+            Action: <strong>{log?.auditAction}</strong>
+          </span>
+          <span className="me-3">
+            Audit User: <strong>{log?.userName}</strong>
+          </span>
+        </p>
+        <p className="m-0">{prettyDateTime(log?.auditDate)}</p>
       </div>
-      <JsonView data={getParsedData(log?.auditData)} />
-    </div>
-  </Accordion.Body>
-);
+    </Accordion.Header>
+  );
+};
+
+const AccordionBody = ({ log }) => {
+  const handleCopyToClipboard = useCallback(() => {
+    copyToClipboard(log?.auditData);
+  }, [log?.auditData]);
+
+  return (
+    <Accordion.Body>
+      <div className="log-accordion-body">
+        <div className="log-copy-container">
+          <button
+            title="Click to copy"
+            onClick={handleCopyToClipboard}
+            className="btn btn-primary">
+            <i className="fa-solid fa-copy me-2"></i> Copy Log
+          </button>
+        </div>
+        <JsonView data={getParsedData(log?.auditData)} />
+      </div>
+    </Accordion.Body>
+  );
+};
 
 const JsonViewModal = ({
   open = false,
@@ -193,8 +198,16 @@ const JsonViewModal = ({
       <Modal.Body className="py-3">
         <div className="overflow-y-auto">
           <ReactDiffViewer
-            oldValue={JSON.stringify(jsonToCompare.oldItem, null, 2)}
-            newValue={JSON.stringify(jsonToCompare.newItem, null, 2)}
+            oldValue={JSON.stringify(
+              JSON.parse(jsonToCompare?.oldItem?.auditData),
+              null,
+              2
+            )}
+            newValue={JSON.stringify(
+              JSON.parse(jsonToCompare?.newItem?.auditData),
+              null,
+              2
+            )}
             compareMethod={DiffMethod.WORDS_WITH_SPACE}
             splitView={true}
             renderContent={(content) => <pre>{content}</pre>}
@@ -206,4 +219,3 @@ const JsonViewModal = ({
 };
 
 export default DatabaseAuditLogViewer;
-
