@@ -19,12 +19,54 @@ import PreviewFiles from '../ui/PreviewFiles';
 import SearchModal from '../common/SearchModal';
 import CommonModal from '../common/CommonModal';
 import toWords from '../../utils/numberToWordsBD';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
+import { toast } from 'react-toastify';
+import formatTransaction from '../../pages/reports/transactionHelper';
 
 const Journals = ({ editItem }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqAttachments, setReqAttachments] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
+
+  // -------------------- All Dropdowns --------------------
+  //#region
+  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
+  const { data: periodsList } = useGET(API.PERIODS_DD);
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+
+  const { data: documentTypeList } = useGET(
+    API.get_dropdown_for_voucher_category
+  );
+  
+  // const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD);
+  // const DocumentTypes = documentTypeList?.data?.map((data) => ({
+  //   name: `${data?.name} (${data?.code})`,
+  //   code: data?.code
+  // }));
+
+  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+  //bank dropdown
+  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
+
+  //branch dropdown
+  const { data: branchDropOptions } = useGET(
+    `${API.DROPDOWN_BANK_BRANCH}`
+    // `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
+  );
+
+  //account dropdown
+  const { data: accountDropOptions } =
+    useGET(
+      `${API.DROPDOWN_ACCOUNT}`
+      // `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
+    ) ?? {};
+
+  const { data: templateDropOptions, refetch: templateDDrefetch } = useGET(
+    API.DropDownListAccountingTemplate
+  );
+  //#endregion
 
   const {
     handleSubmit,
@@ -86,6 +128,8 @@ const Journals = ({ editItem }) => {
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
+  // -------------------- Helper Functions --------------------
+  //#region
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -146,19 +190,43 @@ const Journals = ({ editItem }) => {
     return '';
   };
 
+  const getCurrentBalance = (index) => {
+    const currentDrAmount =
+      transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
+    const currentCrAmount =
+      transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
+    const currentBalance =
+      transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
+    const currAccTypeId = parseInt(
+      transactionDetailsGlobalsList?.[index]?.currentAccTypeId
+    );
+
+    const _currentBalance =
+      parseFloat(currentBalance || 0) +
+      (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
+
+    const { amount } = formatTransaction(currAccTypeId, _currentBalance);
+
+    return amount.startsWith('(') ? (
+      <span className="text-danger">C.B. : {amount ?? 0}</span>
+    ) : (
+      <span>C.B. : {amount ?? 0}</span>
+    );
+  };
+
   const fileChecks = (data) => {
     const total = totalDrCrAmount();
-    if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-      toast.error('Total of Dr. or Cr. amount must be greater than zero');
-      // setIsMutationLoading(false);
-      return;
-    }
+    // if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
+    //   toast.error('Total of Dr. or Cr. amount must be greater than zero');
+    //   // setIsMutationLoading(false);
+    //   return;
+    // }
 
-    if (total?.totalDrAmount !== total?.totalCrAmount) {
-      toast.error('Error! Total amount must be same.');
-      // setIsMutationLoading(false);
-      return;
-    }
+    // if (total?.totalDrAmount !== total?.totalCrAmount) {
+    //   toast.error('Error! Total amount must be same.');
+    //   // setIsMutationLoading(false);
+    //   return;
+    // }
 
     console.log(data);
   };
@@ -176,6 +244,7 @@ const Journals = ({ editItem }) => {
       }
     });
   };
+  //#endregion
 
   const sections = [
     {
@@ -187,11 +256,11 @@ const Journals = ({ editItem }) => {
         {
           label: 'Document Type',
           name: 'documentType',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: [],
+          type: 'searchableDropdown',
+          options: documentTypeList?.data,
+          // options: DocumentTypes,
           dataLabel: 'name',
-          dataValue: 'id',
+          dataValue: 'code',
           floatingLabel: true
         },
         {
@@ -207,11 +276,29 @@ const Journals = ({ editItem }) => {
           label: 'Period',
           name: 'period',
           type: 'dropdown',
-          placeholder: 'Enter Period',
-          options: [],
+          placeholder: 'Select Financial Year',
+          options: periodsList?.data,
           dataLabel: 'name',
-          dataValue: 'id',
+          dataValue: 'financialYearId',
           required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'PO Number',
+          name: 'poNumber',
+          type: 'text',
+          placeholder: 'Enter Purchase Order',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Reference Number',
+          name: 'paymentReferenceNo',
+          type: 'text',
+          placeholder: 'Enter Payment Reference',
+          // required: true,
           disabled: false,
           floatingLabel: true
         },
@@ -220,37 +307,14 @@ const Journals = ({ editItem }) => {
           name: 'paymentMode',
           type: 'text',
           placeholder: 'Enter Payment Mode',
-          required: true,
+          // required: true,
           disabled: false,
           floatingLabel: true
         },
         {
-          label: 'PO Number',
-          name: 'poNumber',
-          type: 'searchableDropdown',
-          options: [],
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: true,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Reference Number',
-          name: 'paymentReferenceNo',
-          type: 'searchableDropdown',
-          options: [],
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: true,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'TXN Date',
+          label: 'Document Date',
           name: 'transDate',
           type: 'datePicker',
-          placeholder: 'Enter TXN Date',
           disabled: false,
           required: true,
           floatingLabel: true
@@ -259,18 +323,17 @@ const Journals = ({ editItem }) => {
           label: 'Currency',
           name: 'currency',
           type: 'searchableDropdown',
-          options: [],
+          options: currencyList?.data,
           dataLabel: 'name',
-          dataValue: 'id',
+          dataValue: 'code',
           required: true,
           disabled: false,
           floatingLabel: true
         },
         {
-          label: 'Value Date',
+          label: 'TNX Date',
           name: 'valueDate',
           type: 'datePicker',
-          placeholder: 'Enter TXN Date',
           disabled: true,
           required: true,
           floatingLabel: true,
@@ -288,12 +351,12 @@ const Journals = ({ editItem }) => {
           label: 'Select Template',
           name: 'templateId',
           type: 'searchableDropdown',
-          options: [],
+          options: templateDropOptions?.data,
           dataLabel: 'name',
           dataValue: 'id',
           required: false,
           disabled: false,
-          floatingLabel: true,
+          floatingLabel: false,
           noBottomMargin: true
         }
       ]
@@ -321,6 +384,95 @@ const Journals = ({ editItem }) => {
           required: true,
           disabled: false,
           floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 5,
+      name: 'chequeInfo',
+      title: 'Cheque Info',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Select Bank',
+          name: 'bankId',
+          type: 'searchableDropdown',
+          options: bankDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Select Branch',
+          name: 'bankBranchId',
+          type: 'searchableDropdown',
+          options: branchDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Select Account',
+          name: 'banKAccountId',
+          type: 'searchableDropdown',
+          options: accountDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Party',
+          name: 'party',
+          type: 'text',
+          placeholder: 'Enter Party Name',
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Number',
+          name: 'chequeNo',
+          type: 'text',
+          placeholder: 'Enter Cheque Number',
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Type',
+          name: 'chequeType',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: [
+            { label: 'Receive', value: 1 },
+            { label: 'Payment', value: 2 }
+          ],
+          dataLabel: 'label',
+          dataValue: 'value',
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Pass Date',
+          name: 'passDate',
+          type: 'datePicker',
+          disabled: false,
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Expired Date',
+          name: 'expireDate',
+          type: 'datePicker',
+          disabled: false,
+          required: true,
+          floatingLabel: true,
+          noBottomMargin: true
         }
       ]
     }
@@ -368,6 +520,7 @@ const Journals = ({ editItem }) => {
                             label={field?.label}
                             placeholder={field?.placeholder}
                             disabled={field?.disabled}
+                            readOnly={field?.disabled} // only for date picker
                             required={field?.required}
                             floatingLabel={field?.floatingLabel}
                             noBottomMargin={field?.noBottomMargin}
@@ -375,12 +528,14 @@ const Journals = ({ editItem }) => {
                             {...(field?.type === 'dropdown' && {
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
-                              options: field?.options
-                              // getSelectedValue: (data) =>
-                              //   getSelectedValueFromDropDown(
-                              //     data,
-                              //     field?.name
-                              //   )
+                              options: field?.options,
+                              getSelectedValue: (data) => console.log(data)
+                            })}
+                            {...(field?.type === 'searchableDropdown' && {
+                              labelKey: field?.dataLabel,
+                              valueKey: field?.dataValue,
+                              options: field?.options,
+                              onChangeHandler: (data) => console.log(data)
                             })}
                           />
                         </Col>
@@ -408,19 +563,22 @@ const Journals = ({ editItem }) => {
                       label={field?.label}
                       placeholder={field?.placeholder}
                       disabled={field?.disabled}
+                      // readOnly={field?.disabled} // only for date picker
                       required={field?.required}
-                      //   floatingLabel={field?.floatingLabel}
+                      floatingLabel={field?.floatingLabel}
                       noBottomMargin={field?.noBottomMargin}
                       errors={errors}
-                      {...(field?.type === 'dropdown' && {
-                        dataLabel: field?.dataLabel,
-                        dataValue: field?.dataValue,
-                        options: field?.options
-                        // getSelectedValue: (data) =>
-                        //   getSelectedValueFromDropDown(
-                        //     data,
-                        //     field?.name
-                        //   )
+                      // {...(field?.type === 'dropdown' && {
+                      //   dataLabel: field?.dataLabel,
+                      //   dataValue: field?.dataValue,
+                      //   options: field?.options,
+                      //   getSelectedValue: (data) => console.log(data)
+                      // })}
+                      {...(field?.type === 'searchableDropdown' && {
+                        labelKey: field?.dataLabel,
+                        valueKey: field?.dataValue,
+                        options: field?.options,
+                        onChangeHandler: (data) => console.log(data)
                       })}
                     />
                   </Col>
@@ -452,32 +610,51 @@ const Journals = ({ editItem }) => {
                     </th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {transactionRow.map((item, index) => {
                     return (
                       <tr key={item.id}>
+                        {/*------------- SL Number -------------*/}
                         <td>
                           {/* <div style={{ maxWidth: '100px' }}> */}
                           {index + 1}
                           {/* </div> */}
                         </td>
 
+                        {/*------------- Posting Key -------------*/}
                         <td>
                           {/* <div style={{ minWidth: '140px' }}> */}
                           <CommonInputFields
-                            errors={errors}
+                            control={control}
                             type={'searchableDropdown'}
                             name={`transactionDetailsGlobals.${index}.postingKey`}
-                            options={[]}
-                            dataLabel="name"
-                            dataValue="id"
-                            control={control}
-                            disabled={false}
+                            errors={errors}
                             noBottomMargin
+                            labelKey={'name'}
+                            valueKey={'code'}
+                            options={postingKeyList?.data}
+                            onChangeHandler={(data) => {
+                              setValue(
+                                `transactionDetailsGlobals.${index}.type`,
+                                data?.type
+                              );
+                              setValue(
+                                `transactionDetailsGlobals.${index}.isDebit`,
+                                data?.isDebit
+                              );
+                              setValue(
+                                `transactionDetailsGlobals.${index}.isSPGL`,
+                                data?.isSPGL
+                              );
+
+                              console.log(data);
+                            }}
                           />
                           {/* </div> */}
                         </td>
 
+                        {/*------------- Account Number -------------*/}
                         <td>
                           {/* <div
                             className=""
@@ -485,75 +662,97 @@ const Journals = ({ editItem }) => {
                               minWidth: '11rem'
                               // border: '1px solid red'
                             }}> */}
-                          <div
-                            className="position-relative"
-                            // style={{ border: '1px solid red' }}
-                          >
+                          {watch(`transactionDetailsGlobals.${index}.type`) ===
+                          4 ? (
+                            <>
+                              <div
+                                className="position-relative"
+                                // style={{ border: '1px solid red' }}
+                              >
+                                <CommonInputFields
+                                  errors={errors}
+                                  type={'autocomplete'}
+                                  name={`transactionDetailsGlobals.${index}.accountNo`}
+                                  // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                  options={[]}
+                                  dataLabel="accountNo"
+                                  dataValue="accountNo"
+                                  control={control}
+                                  // inputDisable={true}
+                                  getSelectedValue={(obj) => {
+                                    obj
+                                      ? getSelectedValueGlName(
+                                          obj,
+                                          `transactionDetailsGlobals.${index}`
+                                        )
+                                      : setValue(
+                                          `transactionDetailsGlobals.${index}.accName`,
+                                          ''
+                                        );
+                                  }}
+                                  onPasteAutoFill
+                                  noBottomMargin
+                                  // helpingText={'Test'}
+                                />
+                                <Button
+                                  className="position-absolute top-0 p-2"
+                                  variant="outline-primary"
+                                  style={{ right: 0 }}>
+                                  <BiSearch
+                                    size={25}
+                                    onClick={() => {
+                                      setShowModal(true);
+                                      setModalName(
+                                        `transactionDetailsGlobals.${index}`
+                                      );
+                                    }}
+                                  />
+                                </Button>
+                              </div>
+
+                              {/*----- current balance information -----*/}
+                              <div
+                                // style={{ transform: 'translateY(-5px)' }}
+                                // className=""
+                                style={{
+                                  fontSize: '0.65rem',
+                                  paddingLeft: '0.875rem'
+                                }}>
+                                {transactionDetailsGlobalsList?.[index]
+                                  ?.currentAccTypeId &&
+                                  getCurrentBalance(index)}
+                              </div>
+
+                              {errors?.transactionDetailsGlobals && (
+                                <div
+                                  className="text-danger"
+                                  // style={{ marginTop: -15 }}
+                                >
+                                  {
+                                    errors?.transactionDetailsGlobals[index]
+                                      ?.accountNo?.message
+                                  }
+                                </div>
+                              )}
+                            </>
+                          ) : (
                             <CommonInputFields
-                              errors={errors}
-                              type={'autocomplete'}
-                              name={`transactionDetailsGlobals.${index}.accountNo`}
-                              // asyncOptionsUrl={API.GlCode + '?glCode='}
-                              options={[]}
-                              dataLabel="accountNo"
-                              dataValue="accountNo"
                               control={control}
-                              // inputDisable={true}
-                              getSelectedValue={(obj) => {
-                                obj
-                                  ? getSelectedValueGlName(
-                                      obj,
-                                      `transactionDetailsGlobals.${index}`
-                                    )
-                                  : setValue(
-                                      `transactionDetailsGlobals.${index}.accName`,
-                                      ''
-                                    );
-                              }}
-                              onPasteAutoFill
+                              type={'searchableDropdown'}
+                              name={`transactionDetailsGlobals.${index}.accountNo`}
+                              errors={errors}
                               noBottomMargin
+                              labelKey={'name'}
+                              valueKey={'code'}
+                              options={postingKeyList?.data}
+                              onChangeHandler={(data) => console.log(data)}
                             />
-                            <Button
-                              className="position-absolute top-0 p-2"
-                              variant="outline-primary"
-                              style={{ right: 0 }}>
-                              <BiSearch
-                                size={25}
-                                onClick={() => {
-                                  setShowModal(true);
-                                  setModalName(
-                                    `transactionDetailsGlobals.${index}`
-                                  );
-                                }}
-                              />
-                            </Button>
-                          </div>
-
-                          {/* current balance information */}
-                          <div
-                            // style={{ transform: 'translateY(-5px)' }}
-                            // className=""
-                            style={{
-                              fontSize: '0.65rem',
-                              paddingLeft: '0.875rem'
-                            }}>
-                            {transactionDetailsGlobalsList?.[index]
-                              ?.currentAccTypeId && getCurrentBalance(index)}
-                          </div>
-
-                          {errors?.transactionDetailsGlobals && (
-                            <div
-                              className="text-danger"
-                              style={{ marginTop: -15 }}>
-                              {
-                                errors?.transactionDetailsGlobals[index]
-                                  ?.accountNo?.message
-                              }
-                            </div>
                           )}
+
                           {/* </div> */}
                         </td>
 
+                        {/*------------- Account Name -------------*/}
                         <td>
                           {/* <div
                             style={{
@@ -570,23 +769,31 @@ const Journals = ({ editItem }) => {
                           {/* </div> */}
                         </td>
 
+                        {/*------------- SPGL -------------*/}
                         <td>
                           {/* <div style={{ minWidth: '3rem' }}> */}
                           <CommonInputFields
-                            errors={errors}
+                            control={control}
                             type={'dropdown'}
                             name={`transactionDetailsGlobals.${index}.spgl`}
-                            options={[]}
-                            dataLabel="name"
-                            dataValue="id"
-                            control={control}
-                            disabled={false}
+                            errors={errors}
+                            placeholder={'Any'}
+                            options={SPGLlist?.data}
+                            dataLabel="spglIndicator"
+                            dataValue="code"
+                            customMinWidth="5rem"
+                            disabled={
+                              !watch(
+                                `transactionDetailsGlobals.${index}.isSPGL`
+                              )
+                            }
                             noBottomMargin
-                            placeholder={'Select'}
+                            getSelectedValue={(data) => console.log(data)}
                           />
                           {/* </div> */}
                         </td>
 
+                        {/*------------- CPC -------------*/}
                         <td>
                           {/* <div style={{ minWidth: '3rem' }}> */}
                           <CommonInputFields
@@ -594,12 +801,16 @@ const Journals = ({ editItem }) => {
                             type={'text'}
                             name={`transactionDetailsGlobals.${index}.cpc`}
                             control={control}
-                            disabled={false}
+                            disabled={true}
                             noBottomMargin
+                            style={{
+                              maxWidth: '3rem'
+                            }}
                           />
                           {/* </div> */}
                         </td>
 
+                        {/*------------- Dr. amount -------------*/}
                         <td>
                           {/* <div style={{ minWidth: '7rem' }}> */}
                           <CommonInputFields
@@ -608,9 +819,14 @@ const Journals = ({ editItem }) => {
                             type={'text'}
                             style={{ textAlign: 'right' }}
                             name={`transactionDetailsGlobals.${index}.drAmount`}
-                            disabled={watch(
-                              `transactionDetailsGlobals.${index}.crAmount`
-                            )}
+                            // disabled={watch(
+                            //   `transactionDetailsGlobals.${index}.crAmount`
+                            // )}
+                            disabled={
+                              !watch(
+                                `transactionDetailsGlobals.${index}.isDebit`
+                              )
+                            }
                             control={control}
                             onKeyPress={allowOnlyNumber}
                             onChangeCustom={(e) => {
@@ -637,6 +853,7 @@ const Journals = ({ editItem }) => {
                           {/* </div> */}
                         </td>
 
+                        {/*------------- Cr. amount -------------*/}
                         <td>
                           {/* <div style={{ minWidth: '7rem' }}> */}
                           <CommonInputFields
@@ -645,8 +862,11 @@ const Journals = ({ editItem }) => {
                             type={'text'}
                             style={{ textAlign: 'right' }}
                             name={`transactionDetailsGlobals.${index}.crAmount`}
+                            // disabled={watch(
+                            //   `transactionDetailsGlobals.${index}.drAmount`
+                            // )}
                             disabled={watch(
-                              `transactionDetailsGlobals.${index}.drAmount`
+                              `transactionDetailsGlobals.${index}.isDebit`
                             )}
                             control={control}
                             onKeyPress={allowOnlyNumber}
@@ -674,6 +894,7 @@ const Journals = ({ editItem }) => {
                           {/* </div> */}
                         </td>
 
+                        {/*------------- Remarks/Note -------------*/}
                         <td>
                           <CommonInputFields
                             errors={errors}
@@ -684,6 +905,7 @@ const Journals = ({ editItem }) => {
                           />
                         </td>
 
+                        {/*------------- Action Button -------------*/}
                         <td
                           style={{
                             position: 'sticky',
@@ -931,6 +1153,62 @@ const Journals = ({ editItem }) => {
                 </AccordionItem>
               </Accordion>
             )}
+
+            {section?.name === 'chequeInfo' && (
+              <Accordion>
+                <AccordionItem eventKey="3">
+                  <AccordionHeader>
+                    <span className="fs-5 fw-bold">
+                      Enter Cheque and Bank Details Here
+                    </span>
+                  </AccordionHeader>
+                  <AccordionBody>
+                    <Row>
+                      <p className="text-center text-danger mb-5">
+                        <strong>Warning:</strong> If you don't fill up the
+                        required(*) fields your cheque information will not be
+                        saved, but voucher will be submitted
+                      </p>
+                      {section?.fields?.map((field) => (
+                        <Col
+                          key={field?.name}
+                          xs={12}
+                          sm={6}
+                          lg={4}
+                          xl={3}
+                          xxl={2}>
+                          <CommonInputFields
+                            control={control}
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            readOnly={field?.disabled} // only for date picker
+                            required={field?.required}
+                            floatingLabel={field?.floatingLabel}
+                            noBottomMargin={field?.noBottomMargin}
+                            errors={errors}
+                            {...(field?.type === 'dropdown' && {
+                              dataLabel: field?.dataLabel,
+                              dataValue: field?.dataValue,
+                              options: field?.options,
+                              getSelectedValue: (data) => console.log(data)
+                            })}
+                            {...(field?.type === 'searchableDropdown' && {
+                              labelKey: field?.dataLabel,
+                              valueKey: field?.dataValue,
+                              options: field?.options,
+                              onChangeHandler: (data) => console.log(data)
+                            })}
+                          />
+                        </Col>
+                      ))}
+                    </Row>
+                  </AccordionBody>
+                </AccordionItem>
+              </Accordion>
+            )}
           </fieldset>
         ))}
 
@@ -1015,4 +1293,11 @@ const Journals = ({ editItem }) => {
 };
 
 export default Journals;
+
+const reconGLFor = {
+  Vendor: 1,
+  Customer: 2,
+  Bank: 3,
+  GL: 4
+};
 

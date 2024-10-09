@@ -313,6 +313,9 @@ export const API = {
   TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
   TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`,
   SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForSpecialGLs`,
-  RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`
+  RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
+  PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
+  POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
+  DOCUMENT_TYPES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDocumentTypes`
 };
 
