@@ -71,7 +71,7 @@ const DatabaseAuditLogViewer = ({
         {logData?.data?.length ? (
           logData.data.map((log, idx) => (
             <Accordion.Item
-              eventKey={String(idx + 1)}
+              eventKey={idx + 1}
               key={log.id}
               className={`log-accordion-item ${getBgColorClass(log?.auditAction)}`}>
               <AccordionHeader
