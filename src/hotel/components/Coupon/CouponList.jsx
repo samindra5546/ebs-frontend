@@ -28,7 +28,7 @@ const CouponList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/coupon-setup', {
+              navigate('/hotel-coupon/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -118,13 +118,9 @@ const CouponList = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={'Coupon List'}
-        motherMenu="Coupon"
-        pageContent={'Coupon List : Coupon Setup'}
-      />
+      <PageTitle activeMenu={'Coupon List'} motherMenu="Coupon" />
 
-      <CreateOrBackToList path={'/coupon-setup'} type="create" />
+      <CreateOrBackToList path={'/hotel-coupon/create'} type="create" />
 
       <CustomTable
         isLoading={isLoading}

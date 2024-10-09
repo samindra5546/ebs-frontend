@@ -313,7 +313,7 @@ const CouponSetup = () => {
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
-      <CreateOrBackToList path="/hotel-coupon/create" type={'list'} />
+      <CreateOrBackToList path="/hotel-coupon" type={'list'} />
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
         <div className="card">
