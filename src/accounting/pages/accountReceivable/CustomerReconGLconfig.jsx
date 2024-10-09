@@ -134,29 +134,29 @@ const CustomerReconGLconfig = () => {
   //     downloadExcel(supplierDownload, searchValues, fileName);
   //   };
 
-  function splitArrayById(arr) {
-    const greaterThan2000 = [];
-    const lessThan2000 = [];
+  // function splitArrayById(arr) {
+  //   const greaterThan2000 = [];
+  //   const lessThan2000 = [];
 
-    arr?.forEach((item) => {
-      if (item.id > 2000) {
-        greaterThan2000.push({
-          label: item?.name,
-          value: item?.id
-        });
-      } else if (item.id < 2000) {
-        lessThan2000.push({
-          label: item?.name,
-          value: item?.id
-        });
-      }
-    });
+  //   arr?.forEach((item) => {
+  //     if (item.id > 2000) {
+  //       greaterThan2000.push({
+  //         label: item?.name,
+  //         value: item?.id
+  //       });
+  //     } else if (item.id < 2000) {
+  //       lessThan2000.push({
+  //         label: item?.name,
+  //         value: item?.id
+  //       });
+  //     }
+  //   });
 
-    return {
-      greaterThan2000,
-      lessThan2000
-    };
-  }
+  //   return {
+  //     greaterThan2000,
+  //     lessThan2000
+  //   };
+  // }
 
   const { data, isLoading, isError, error, refetch } = useGET(
     API.CUSTOMER_RECON_GL_MAP_LIST +
@@ -167,11 +167,11 @@ const CustomerReconGLconfig = () => {
 
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
-    API.SP_CODE_DD,
+    `${API.SP_CODE_DD}?spglTypeId=2`,
     null,
     isAdd || searchLayout ? true : false
   );
-  const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
+  // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
   const { data: CustomerReconData } = useGET(
     `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
@@ -317,9 +317,9 @@ const CustomerReconGLconfig = () => {
       label: 'SPGL Code',
       name: 'spGlCode',
       type: 'dropdown',
-      dataLabel: 'label',
-      dataValue: 'value',
-      options: greaterThan2000,
+      dataLabel: 'name',
+      dataValue: 'code',
+      options: SPGLdata?.data,
       placeholder: 'Select One'
     }
   ];
@@ -333,9 +333,9 @@ const CustomerReconGLconfig = () => {
         {
           type: 'radioGroup',
           name: 'spGlCode',
-          dataLabel: 'label',
-          dataValue: 'value',
-          options: greaterThan2000
+          dataLabel: 'name',
+          dataValue: 'code',
+          options: SPGLdata?.data
         }
       ]
     },

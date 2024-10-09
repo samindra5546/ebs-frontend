@@ -18,6 +18,7 @@ import CustomAttachment from '../../../requisition/components/custom/CustomAttac
 import PreviewFiles from '../ui/PreviewFiles';
 import SearchModal from '../common/SearchModal';
 import CommonModal from '../common/CommonModal';
+import toWords from '../../utils/numberToWordsBD';
 
 const Journals = ({ editItem }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
@@ -85,7 +86,80 @@ const Journals = ({ editItem }) => {
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
+  const totalDrCrAmount = () => {
+    let totalDrAmount = 0;
+    let totalCrAmount = 0;
+
+    transactionDetailsGlobalsList?.forEach((item) => {
+      const drAmount = parseFloat(item?.drAmount);
+      const crAmount = parseFloat(item?.crAmount);
+
+      if (!isNaN(drAmount)) {
+        totalDrAmount += drAmount;
+      }
+
+      if (!isNaN(crAmount)) {
+        totalCrAmount += crAmount;
+      }
+    });
+
+    totalDrAmount = totalDrAmount.toFixed(2);
+    totalCrAmount = totalCrAmount.toFixed(2);
+
+    return {
+      totalDrAmount,
+      totalCrAmount
+    };
+  };
+
+  const remainingCrDrAmount = () => {
+    const remainingCrDrAmount =
+      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+
+    if (remainingCrDrAmount === 0) {
+      return {
+        remainingCrAmount: 0,
+        remainingDrAmount: 0
+      };
+    } else if (remainingCrDrAmount > 0) {
+      return {
+        remainingCrAmount: remainingCrDrAmount,
+        remainingDrAmount: 0
+      };
+    } else {
+      return {
+        remainingCrAmount: 0,
+        remainingDrAmount: Math.abs(remainingCrDrAmount)
+      };
+    }
+  };
+
+  const totalDrCrAmountInWords = () => {
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+
+    if (totalDrAmount || totalCrAmount) {
+      return toWords.convert(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      );
+    }
+
+    return '';
+  };
+
   const fileChecks = (data) => {
+    const total = totalDrCrAmount();
+    if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
+      toast.error('Total of Dr. or Cr. amount must be greater than zero');
+      // setIsMutationLoading(false);
+      return;
+    }
+
+    if (total?.totalDrAmount !== total?.totalCrAmount) {
+      toast.error('Error! Total amount must be same.');
+      // setIsMutationLoading(false);
+      return;
+    }
+
     console.log(data);
   };
 
@@ -655,7 +729,7 @@ const Journals = ({ editItem }) => {
                         name={`totalDrAmount`}
                         control={control}
                         disabled={true}
-                        // value={totalDrCrAmount()?.totalDrAmount}
+                        value={totalDrCrAmount()?.totalDrAmount}
                         noBottomMargin
                       />
                     </td>
@@ -667,7 +741,7 @@ const Journals = ({ editItem }) => {
                         name={`totalCrAmount`}
                         control={control}
                         disabled={true}
-                        // value={totalDrCrAmount()?.totalCrAmount}
+                        value={totalDrCrAmount()?.totalCrAmount}
                         noBottomMargin
                       />
                     </td>
@@ -690,7 +764,7 @@ const Journals = ({ editItem }) => {
                         name={`remainingDrAmount`}
                         control={control}
                         disabled={true}
-                        // value={remainingCrDrAmount()?.remainingDrAmount}
+                        value={remainingCrDrAmount()?.remainingDrAmount}
                         noBottomMargin
                       />
                     </td>
@@ -702,7 +776,7 @@ const Journals = ({ editItem }) => {
                         name={`remainingCrAmount`}
                         control={control}
                         disabled={true}
-                        // value={remainingCrDrAmount()?.remainingCrAmount}
+                        value={remainingCrDrAmount()?.remainingCrAmount}
                         noBottomMargin
                       />
                     </td>
@@ -755,7 +829,7 @@ const Journals = ({ editItem }) => {
                   <tr>
                     <td colSpan={2}>
                       <div className="text-end fs-4 fw-bold">
-                        Remaining Amount:
+                        Amount In Words:
                       </div>
                     </td>
                     <td colSpan={7}>
@@ -766,7 +840,7 @@ const Journals = ({ editItem }) => {
                         control={control}
                         disabled={true}
                         placeholder={'Amount in Words'}
-                        // value={totalDrCrAmount()?.totalCrAmount}
+                        value={totalDrCrAmountInWords()}
                         noBottomMargin
                       />
                     </td>
@@ -785,7 +859,6 @@ const Journals = ({ editItem }) => {
                         control={control}
                         //   disabled={true}
                         placeholder={'Narration'}
-                        // value={totalDrCrAmount()?.totalCrAmount}
                         noBottomMargin
                       />
                     </td>
