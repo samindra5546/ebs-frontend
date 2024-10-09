@@ -1,9 +1,6 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import React from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -11,9 +8,11 @@ import {
   EditAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
-// import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-// import { useHotelQuery } from '../../api/hotelQueryClient';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+
+// import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
 const CouponList = () => {
   const { data, isLoading, refetch } = useGetQuery(
@@ -125,7 +124,7 @@ const CouponList = () => {
         pageContent={'Coupon List : Coupon Setup'}
       />
 
-      <CreateOrBackToList path={'/hotel-coupon-setup'} type="create" />
+      <CreateOrBackToList path={'/coupon-setup'} type="create" />
 
       <CustomTable
         isLoading={isLoading}

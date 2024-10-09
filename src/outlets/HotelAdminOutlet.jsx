@@ -3,6 +3,7 @@ import React, { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 import { hotelQueryClient } from '../hotel/api/hotelQueryClient';
+import ApiProvider from '../shared/contexts/ApiClientContext';
 /**
  *
  * @Deprecated
@@ -10,9 +11,11 @@ import { hotelQueryClient } from '../hotel/api/hotelQueryClient';
 const HotelAdminOutlet = () => {
   return (
     <Suspense fallback={<CustomLoading />}>
-      <QueryClientProvider client={hotelQueryClient}>
-        <Outlet />
-      </QueryClientProvider>
+      <ApiProvider module="hotel">
+        <QueryClientProvider client={hotelQueryClient}>
+          <Outlet />
+        </QueryClientProvider>
+      </ApiProvider>
     </Suspense>
   );
 };

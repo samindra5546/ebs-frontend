@@ -2,23 +2,24 @@ import { Fragment, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutMutation
-} from '../../../shared/api/Mutations';
+
 import { useFieldArray, useWatch } from 'react-hook-form';
 import moment from 'moment';
-import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomAdvanceSelect,
   CustomCheck,
   CustomDatePicker,
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomSubmit
 } from '../../../shared/hook-form-components';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 
 const CouponSetup = () => {
   const { state } = useLocation();
@@ -40,7 +41,7 @@ const CouponSetup = () => {
 
   const [paymentMethods, setPaymentMethods] = useState([]);
 
-  const specialCouponSchema = yup
+  const couponSchema = yup
     .object({
       code: yup
         .string()
@@ -175,7 +176,7 @@ const CouponSetup = () => {
 
   // hook form
   const { handleSubmit, reset, control, getValues, trigger } = useHookForm({
-    schema: specialCouponSchema,
+    schema: couponSchema,
     defaultValues: currentValue
   });
 
@@ -312,7 +313,7 @@ const CouponSetup = () => {
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
-      <CreateOrBackToList path="/coupon-list" type={'list'} />
+      <CreateOrBackToList path="/hotel-coupon/create" type={'list'} />
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
         <div className="card">

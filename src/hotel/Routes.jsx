@@ -29,7 +29,9 @@ const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 
 const FacilityType = lazy(() => import('./pages/FacilityType'));
-const FacilityTypeList = lazy(() => import('./components/FacilityType/FacilityTypeList'));
+const FacilityTypeList = lazy(
+  () => import('./components/FacilityType/FacilityTypeList')
+);
 
 const PropertyRating = lazy(() => import('./pages/PropertyRating'));
 
@@ -145,7 +147,7 @@ const HotelRoutes = [
     element: <HotelCouponListPage />
   },
   {
-    path: '/hotel-coupon-setup',
+    path: 'hotel-coupon/create',
     element: <HotelCouponSetupPage />
   }
 ];
