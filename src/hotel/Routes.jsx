@@ -1,5 +1,7 @@
 import { lazy } from '@loadable/component';
 
+const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
+const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
 const DestinationListPage = lazy(() => import('./pages/DestinationListPage'));
 const DestinationSetupPage = lazy(() => import('./pages/DestinationSetupPage'));
 
@@ -137,7 +139,15 @@ const HotelRoutes = [
   // {
   //   path: '/service-wise-supplier-setup',
   //   element: <ServiceWiseSupplierSetupPage />
-  // }
+  // },
+  {
+    path: 'hotel-coupon',
+    element: <HotelCouponListPage />
+  },
+  {
+    path: '/hotel-coupon-setup',
+    element: <HotelCouponSetupPage />
+  }
 ];
 
 export default HotelRoutes;
