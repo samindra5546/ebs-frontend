@@ -15,7 +15,8 @@ const AccReactSelectInputController = ({
   labelKey = 'name',
   valueKey = 'id',
   isClearable = false,
-  onInputChange = () => {}
+  onInputChange = () => {},
+  onChangeHandler = () => {}
 }) => {
   return (
     <Controller
@@ -35,6 +36,7 @@ const AccReactSelectInputController = ({
         const handleSelectChange = (option) => {
           const newValue = isMulti ? option : option?.[valueKey];
           onChange(newValue);
+          onChangeHandler(option);
         };
 
         return (
@@ -49,7 +51,8 @@ const AccReactSelectInputController = ({
               options={options}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
-              onInputChange={(option) => onInputChange(option)}
+              // onInputChange={(option) => onInputChange(option)}
+              onInputChange={onInputChange}
               classNamePrefix="select"
               placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
               onChange={handleSelectChange}
