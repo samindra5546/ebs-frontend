@@ -9,14 +9,14 @@ export const DataTable = ({ title, headers, data }) => (
       <tbody>
         <tr className="title">
           {headers.map((header, index) => (
-            <th key={index}>{header}</th>
+            <th key={index + 1}>{header}</th>
           ))}
         </tr>
       </tbody>
       <tbody>
         <tr className="data">
           {data.map((item, index) => (
-            <td key={index}>{item}</td>
+            <td key={index + 1}>{item}</td>
           ))}
         </tr>
       </tbody>

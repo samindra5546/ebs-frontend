@@ -51,12 +51,12 @@ const NotificationItem = ({
           {prettyDateTime(notificationData?.sendTime)}
         </div>
 
-        <div
+        <button
           className="notification_action_btn"
           disabled={readMutationLoading}
           onClick={handleNotificationReadAction}>
           <span>{readMutationLoading ? 'Pending...' : 'Mark as read'}</span>
-        </div>
+        </button>
       </div>
     </ListGroupItem>
   );

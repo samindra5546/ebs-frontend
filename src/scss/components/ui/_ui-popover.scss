@@ -45,10 +45,6 @@
   }
 }
 
-// .tooltip {
-//     font-size: 0.9375rem;
-// }
-
 .bs-popover-top .arrow::after,
 .bs-popover-auto[x-placement^='top'] .arrow::after {
   bottom: 0rem;
@@ -92,10 +88,6 @@
 .bs-tooltip-start .tooltip-arrow::before,
 .bs-tooltip-auto[data-popper-placement^='left'] .tooltip-arrow::before {
   border-left-color: $secondary;
-}
-
-.note-popover {
-  display: none;
 }
 
 .toltip-popover {

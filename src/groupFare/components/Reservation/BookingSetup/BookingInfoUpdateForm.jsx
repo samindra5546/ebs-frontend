@@ -2,6 +2,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { GroupFareComponentCode } from '../../../../constants/PermissionComponentCode';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import {
   validateAmount,
@@ -112,10 +114,8 @@ const BookingInfoUpdateForm = ({
         .test(
           'minValue',
           'Cannot be less than total supplier cost',
-          function (value) {
-            const totalSupplierCost = this.resolve(
-              yup.ref('totalSupplierCost')
-            );
+          function (value, context) {
+            const totalSupplierCost = context.parent.totalSupplierCost;
             return parseFloat(value) >= parseFloat(totalSupplierCost);
           }
         ),
@@ -189,7 +189,7 @@ const BookingInfoUpdateForm = ({
         .test({
           name: 'is-duplicate-cabin-class',
           message: 'No duplicate cabin class is allowed',
-          test: (value = [], schema) => {
+          test: (value, schema) => {
             const seen = new Set();
             for (let i = 0; i < value.length; i++) {
               const cabinClassId = value[i].cabinClassId || 0;
@@ -296,29 +296,34 @@ const BookingInfoUpdateForm = ({
                 control={control}
                 onFormSubmit={onFormSubmit}
               />
-              <hr />
-              <div className={'form-group my-2 row '}>
-                <div className={'col-lg-10 ps-1 ms-auto'}>
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={
-                      bookingInfoMutationLoading ||
-                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
-                    }>
-                    {bookingInfoMutationLoading ? 'Saving...' : 'Save Changes'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormValues(bookingInfo)}
-                    disabled={
-                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
-                    }
-                    className="btn btn-danger ms-2">
-                    Reset
-                  </button>
+              <PermissionWrapper
+                componentCode={GroupFareComponentCode.UpdateBookingInfo}>
+                <hr />
+                <div className={'form-group my-2 row '}>
+                  <div className={'col-lg-10 ps-1 ms-auto'}>
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={
+                        bookingInfoMutationLoading ||
+                        bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                      }>
+                      {bookingInfoMutationLoading
+                        ? 'Saving...'
+                        : 'Save Changes'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormValues(bookingInfo)}
+                      disabled={
+                        bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                      }
+                      className="btn btn-danger ms-2">
+                      Reset
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </PermissionWrapper>
             </form>
           </div>
         )}

@@ -134,7 +134,7 @@ const MenuActionModal = ({
       <div>
         {menuFields?.map((menu, index) => {
           return (
-            <div className="form-group mb-3 row" key={index}>
+            <div className="form-group mb-3 row" key={index + 1}>
               <label
                 className="col-lg-5 col-form-label"
                 htmlFor={`val-${menu?.name}`}>
@@ -161,8 +161,7 @@ const MenuActionModal = ({
         {!(editMenuNode?.data?.id && !!menuAction?.children?.length) && (
           <div className="form-group mb-3 row align-items-center">
             <label className="col-lg-5 col-form-label" htmlFor="val-isLeaf">
-              Leaf Status
-              <span className="text-danger">&nbsp;*</span>
+              Leaf Status <span className="text-danger">&nbsp;*</span>
             </label>
             <div className="col-lg-7">
               <div className="form-check form-switch">
@@ -266,7 +265,7 @@ const MenuActionModal = ({
         );
 
       default:
-        return '';
+        return <></>;
     }
   });
 

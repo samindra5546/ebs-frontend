@@ -1,12 +1,17 @@
 import Swal from 'sweetalert2';
 
-export const defaultConfirmation = () => {
+export const defaultConfirmation = (
+  text = "You won't be able to revert this!",
+  confirmButtonText = 'Yes, default it!',
+  cancelButtonText = 'No, cancel!'
+) => {
   return Swal.fire({
     title: 'Are you sure?',
-    text: 'This card will be default',
+    text: text,
     icon: 'question',
     showCancelButton: true,
-    confirmButtonText: 'Yes, default it!'
+    confirmButtonText: confirmButtonText,
+    cancelButtonText: cancelButtonText
   });
 };
 

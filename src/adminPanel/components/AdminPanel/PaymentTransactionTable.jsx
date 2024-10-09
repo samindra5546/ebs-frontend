@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import copyToClipboard from '../../../flight/helpers/copyToClipboard';
@@ -15,6 +17,8 @@ const PaymentTransactionTable = ({
   size,
   refetch
 }) => {
+  const [transactionIdForRetry, setTransactionIdForRetry] = useState(null);
+
   // Table Columns
   const columns = [
     {
@@ -56,7 +60,7 @@ const PaymentTransactionTable = ({
             </button>
           </div>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -74,7 +78,7 @@ const PaymentTransactionTable = ({
             </button>
           </div>
         ) : (
-          'N/A'
+          <span>N/A</span>
         );
       }
     },
@@ -105,15 +109,17 @@ const PaymentTransactionTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Retry transaction"
-            disabled={row?.transactionNumber}
-            onClick={() =>
-              paymentTransactionHandler(row?.transactionRequestId)
-            }>
-            <i className="fa-solid fa-rotate-right"></i>
-          </button>
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Retry transaction"
+              disabled={row?.transactionNumber}
+              onClick={() =>
+                paymentTransactionHandler(row?.transactionRequestId)
+              }>
+              <i className="fa-solid fa-rotate-right"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -122,6 +128,7 @@ const PaymentTransactionTable = ({
   // Mutation
   const { mutate: paymentTransactionMutate } = useAdminPanelUpdate({
     endpoint: `/api/Accounting/AccountingTransactionPostingRetry`,
+    idempotencyKey: transactionIdForRetry,
     onSuccess: () => {
       refetch();
       Swal.fire({
@@ -129,15 +136,21 @@ const PaymentTransactionTable = ({
         text: 'This transaction has been posted.',
         icon: 'success'
       });
+    },
+    onSettled: () => {
+      setTransactionIdForRetry(null);
     }
   });
 
   // Handler
   const paymentTransactionHandler = (transactionRequestId) => {
     if (transactionRequestId) {
+      setTransactionIdForRetry(transactionRequestId);
       tansactionConfirmation().then((result) => {
         if (result.isConfirmed) {
           paymentTransactionMutate({ transactionRequestId });
+        } else {
+          setTransactionIdForRetry(null);
         }
       });
     }

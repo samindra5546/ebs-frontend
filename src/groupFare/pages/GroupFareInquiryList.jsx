@@ -2,11 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { GroupFareComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -134,16 +136,19 @@ const GroupFareInquiryList = () => {
               onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Decline"
-              disabled={
-                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
-                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
-              }
-              onClick={() => handleInquiryDecline(row?.id)}>
-              <i className="fas fa-times"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={GroupFareComponentCode.InquiryDeclined}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Decline"
+                disabled={
+                  row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                  row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+                }
+                onClick={() => handleInquiryDecline(row?.id)}>
+                <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }
@@ -301,46 +306,48 @@ const GroupFareInquiryList = () => {
     <div>
       <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
 
-      <div className="card">
-        <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Inquiry List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Enter Request ID" />
-              <button
-                className={`action-btn-rounded ${
-                  show ? 'bg-danger' : 'bg-primary'
-                }`}
-                onClick={toggleFilterMenu}>
-                <i
-                  className={`fa ${
-                    show ? 'fa-times' : 'fa-filter'
-                  } text-white fs-5 d-block`}
-                />
-              </button>
+      <PermissionWrapper componentCode={GroupFareComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Inquiry List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Enter Request ID" />
+                <button
+                  className={`action-btn-rounded ${
+                    show ? 'bg-danger' : 'bg-primary'
+                  }`}
+                  onClick={toggleFilterMenu}>
+                  <i
+                    className={`fa ${
+                      show ? 'fa-times' : 'fa-filter'
+                    } text-white fs-5 d-block`}
+                  />
+                </button>
+              </div>
             </div>
+
+            <FilterFormBuilder
+              show={show}
+              searchFields={searchFields}
+              setQueryFilters={setQueryFilters}
+            />
           </div>
 
-          <FilterFormBuilder
-            show={show}
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-          />
-        </div>
+          <div className="card-body table-container">
+            <CustomTable
+              columns={tableColumns}
+              data={allInquiries?.data}
+              tableLoading={allInquiriesLoading}
+            />
 
-        <div className="card-body table-container">
-          <CustomTable
-            columns={tableColumns}
-            data={allInquiries?.data}
-            tableLoading={allInquiriesLoading}
-          />
-
-          <TablePagination
-            totalPages={allInquiries?.totalPages}
-            totalRecords={allInquiries?.totalRecords}
-          />
+            <TablePagination
+              totalPages={allInquiries?.totalPages}
+              totalRecords={allInquiries?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 };

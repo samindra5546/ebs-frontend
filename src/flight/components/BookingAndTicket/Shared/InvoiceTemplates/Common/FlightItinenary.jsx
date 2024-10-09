@@ -24,7 +24,7 @@ const FlightItinenary = ({
               </p>
             </th>
             <th colSpan={2}>
-              <p className="text-end fw-normal">
+              <p className="text-end fw-normal text-dark">
                 Total Journey Time: {segmentDuration}
               </p>
             </th>
@@ -33,7 +33,7 @@ const FlightItinenary = ({
         <tbody>
           {flightList.map((flightData, index) => {
             return (
-              <tr key={index}>
+              <tr key={index + 1}>
                 <td>
                   <div className="d-flex flex-column align-items-center justify-content-center">
                     <div className="airline-logo">
@@ -49,7 +49,8 @@ const FlightItinenary = ({
                     <h6 className="fw-normal">{flightData?.airlineModel}</h6>
                   </div>
                 </td>
-                <td>
+
+                <td className='align-top'>
                   <div className="w-100">
                     <p>
                       <small>{flightData?.originCity}</small>
@@ -71,6 +72,7 @@ const FlightItinenary = ({
                     </p>
                   </div>
                 </td>
+
                 <td>
                   <div className="d-flex flex-column align-items-center justify-content-center">
                     <div className="flight-arrow-icon">
@@ -81,7 +83,8 @@ const FlightItinenary = ({
                     </p>
                   </div>
                 </td>
-                <td>
+                
+                <td className='align-top'>
                   <div className="w-100">
                     <p>
                       <small>{flightData?.destinationCity}</small>

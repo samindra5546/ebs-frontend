@@ -1,4 +1,6 @@
 import React, { Fragment } from 'react';
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import SimpleTableBuilder from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
@@ -70,12 +72,15 @@ const DynamicDiscountTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => updateHandler(row?.id)}
-            disabled={discountForUpdateId === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              onClick={() => updateHandler(row?.id)}
+              disabled={discountForUpdateId === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+
           <button
             title="Click to copy and create"
             onClick={() => handleDuplicate(row?.id)}

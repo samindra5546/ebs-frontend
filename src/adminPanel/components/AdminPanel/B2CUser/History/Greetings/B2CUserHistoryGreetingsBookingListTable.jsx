@@ -157,7 +157,7 @@ const B2CUserHistoryGreetingsBookingListTable = () => {
         className="border-0"
         onSelect={(param) => {
           setPage(1);
-          setIsCurrent(param === '1' ? true : false);
+          setIsCurrent(param === '1');
         }}>
         {bookingTabs?.map((bookingTab) => (
           <Tab

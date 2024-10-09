@@ -14,7 +14,7 @@ const PageTitle = ({
   let headerTitle = `${activeMenu} - ${motherMenu}`;
 
   if (subMenus?.length) {
-    subMenus?.reverse()?.forEach((menu) => {
+    subMenus?.toReversed()?.forEach((menu) => {
       headerTitle = `${menu} - ${headerTitle}`;
     });
   }
@@ -45,7 +45,7 @@ const PageTitle = ({
             </li>
             {!!subMenus?.length &&
               subMenus?.map((menu, i) => (
-                <li key={i} className="breadcrumb-item">
+                <li key={i + 1} className="breadcrumb-item">
                   {menu}
                 </li>
               ))}

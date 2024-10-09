@@ -2,10 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { MeetAndGreetComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -190,16 +192,19 @@ const GreetingsBookings = () => {
               onClick={() => navigate(`/greetings-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
             </button>
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Cancel"
-              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
-              onClick={() => {
-                handleBookingCancel(row?.id);
-                setBookingId(row?.id);
-              }}>
-              <i className="fas fa-times"></i>
-            </button>
+            <PermissionWrapper
+              componentCode={MeetAndGreetComponentCode.BookingCancel}>
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Cancel"
+                disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
+                onClick={() => {
+                  handleBookingCancel(row?.id);
+                  setBookingId(row?.id);
+                }}>
+                <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
           </div>
         );
       }

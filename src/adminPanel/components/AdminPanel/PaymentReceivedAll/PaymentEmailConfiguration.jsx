@@ -24,8 +24,7 @@ const PaymentEmailConfiguration = ({
                   <label
                     className="col-lg-3 col-form-label"
                     htmlFor="val-receiverId">
-                    To
-                    <span className="text-danger">&nbsp;*</span>
+                    To <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-8">
                     <CreatableSelect
@@ -82,8 +81,7 @@ const PaymentEmailConfiguration = ({
               return (
                 <div className="form-group mb-3 row">
                   <label className="col-lg-3 col-form-label" htmlFor="val-name">
-                    Subject
-                    <span className="text-danger">&nbsp;*</span>
+                    Subjectc <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-8">
                     <input
@@ -113,8 +111,7 @@ const PaymentEmailConfiguration = ({
               return (
                 <div className="form-group mb-3 row">
                   <label className="col-lg-3 col-form-label" htmlFor="val-body">
-                    Body
-                    <span className="text-danger">&nbsp;*</span>
+                    Body <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-8">
                     <AppMarkDownEditor value={value} onChange={onChange} />

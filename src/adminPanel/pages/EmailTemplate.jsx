@@ -4,10 +4,13 @@ import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -176,150 +179,159 @@ const EmailTemplate = () => {
 
       <div className="row">
         <div className="col-xl-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {emailId ? 'Update' : 'Create'} Email Template
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                {/* input form section */}
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                    isSingleColumn
-                  />
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={!!emailId}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {emailId ? 'Update' : 'Create'} Email Template
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  {/* input form section */}
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(formSubmitHandler)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                      isSingleColumn
+                    />
 
-                  <div className="row form-group">
-                    <div className="col-xl-10">
-                      {/* Body input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-xl-3 col-form-label"
-                          htmlFor="val-body">
-                          Body
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-xl-9">
-                          <Controller
-                            control={control}
-                            name="body"
-                            defaultValue=""
-                            render={({
-                              field: {
-                                value: editorData = '',
-                                onChange: setEditorData
-                              },
-                              fieldState: { error }
-                            }) => {
-                              const handleCopy = (text) => {
-                                try {
-                                  const textToCopy = text;
-                                  let insertIndex = editorData.length - 4;
-                                  let modifiedString =
-                                    editorData.slice(0, insertIndex) +
-                                    textToCopy +
-                                    editorData.slice(insertIndex);
+                    <div className="row form-group">
+                      <div className="col-xl-10">
+                        {/* Body input */}
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-xl-3 col-form-label"
+                            htmlFor="val-body">
+                            Body <span className="text-danger">&nbsp;*</span>
+                          </label>
+                          <div className="col-xl-9">
+                            <Controller
+                              control={control}
+                              name="body"
+                              defaultValue=""
+                              render={({
+                                field: {
+                                  value: editorData = '',
+                                  onChange: setEditorData
+                                },
+                                fieldState: { error }
+                              }) => {
+                                const handleCopy = (text) => {
+                                  try {
+                                    const textToCopy = text;
+                                    let insertIndex = editorData.length - 4;
+                                    let modifiedString =
+                                      editorData.slice(0, insertIndex) +
+                                      textToCopy +
+                                      editorData.slice(insertIndex);
 
-                                  setEditorData(modifiedString);
-                                } catch (error) {
-                                  console.error('Failed to copy text:', error);
-                                }
-                              };
+                                    setEditorData(modifiedString);
+                                  } catch (error) {
+                                    console.error(
+                                      'Failed to copy text:',
+                                      error
+                                    );
+                                  }
+                                };
 
-                              return (
-                                <>
-                                  <div className="pb-3">
-                                    Format:
-                                    {notificationOptionData?.length > 0 ? (
-                                      notificationOptionData?.map(
-                                        ({ name = '', id = '' }) => (
-                                          <span
-                                            key={id}
-                                            className="text-primary m-1 inline-block"
-                                            role="button"
-                                            onClick={() => handleCopy(name)}>
-                                            {name},
-                                          </span>
+                                return (
+                                  <>
+                                    <div className="pb-3">
+                                      Format:
+                                      {notificationOptionData?.length > 0 ? (
+                                        notificationOptionData?.map(
+                                          ({ name = '', id = '' }) => (
+                                            <button
+                                              key={id}
+                                              className="text-primary m-1 inline-block bg-transparent"
+                                              onClick={() => handleCopy(name)}
+                                              type="button">
+                                              {name},
+                                            </button>
+                                          )
                                         )
-                                      )
-                                    ) : (
-                                      <span className="text-primary px-2">
-                                        No format available!!
-                                      </span>
-                                    )}
-                                  </div>
-                                  <JoditEditor
-                                    ref={joditEditorRef}
-                                    config={{
-                                      minHeight: 350,
-                                      uploader: {
-                                        insertImageAsBase64URI: true
-                                      }
-                                    }}
-                                    value={editorData}
-                                    onBlur={(newContent) => {
-                                      if (newContent !== '<p><br></p>') {
-                                        setEditorData(newContent);
-                                      }
-                                    }}
-                                  />
+                                      ) : (
+                                        <span className="text-primary px-2">
+                                          No format available!!
+                                        </span>
+                                      )}
+                                    </div>
+                                    <JoditEditor
+                                      ref={joditEditorRef}
+                                      config={{
+                                        minHeight: 350,
+                                        uploader: {
+                                          insertImageAsBase64URI: true
+                                        }
+                                      }}
+                                      value={editorData}
+                                      onBlur={(newContent) => {
+                                        if (newContent !== '<p><br></p>') {
+                                          setEditorData(newContent);
+                                        }
+                                      }}
+                                    />
 
-                                  {!!error && (
-                                    <p className="text-danger m-0">
-                                      {error?.message ??
-                                        'This field is required'}
-                                    </p>
-                                  )}
-                                </>
-                              );
-                            }}
-                          />
+                                    {!!error && (
+                                      <p className="text-danger m-0">
+                                        {error?.message ??
+                                          'This field is required'}
+                                      </p>
+                                    )}
+                                  </>
+                                );
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      setEmailId('');
-                      reset();
-                    }}
-                    onUpdateReset={() => singleDataRefetch()}
-                    isUpdating={emailId}
-                    isLoading={
-                      addEmailTemplateLoading || updateEmailTemplateLoading
-                    }
-                    isSingleColumn
-                  />
-                </form>
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        setEmailId('');
+                        reset();
+                      }}
+                      onUpdateReset={() => singleDataRefetch()}
+                      isUpdating={emailId}
+                      isLoading={
+                        addEmailTemplateLoading || updateEmailTemplateLoading
+                      }
+                      isSingleColumn
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-xl-12">
-          <div className="card">
-            <div className="card-header d-flex flex-wrap justify-content-between gap-2">
-              <h4 className="card-title">Email Template List</h4>
-              <TableSearchBar />
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex flex-wrap justify-content-between gap-2">
+                <h4 className="card-title">Email Template List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <EmailTemplateTable
+                  data={emailTemplateData}
+                  dataLoading={emailTemplateDataLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  setId={setEmailId}
+                  id={emailId}
+                />
+              </div>
             </div>
-            <div className="card-body">
-              <EmailTemplateTable
-                data={emailTemplateData}
-                dataLoading={emailTemplateDataLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                setId={setEmailId}
-                id={emailId}
-              />
-            </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

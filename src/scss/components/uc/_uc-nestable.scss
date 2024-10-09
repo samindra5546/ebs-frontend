@@ -3,10 +3,6 @@
 .nestable-cart {
   overflow: hidden;
 }
-
-// .dd-item > button {
-//     height: 2.1rem;
-// }
 .dd-handle {
   color: $white;
   background: var(--secondary);
@@ -19,17 +15,6 @@
   color: $white;
   background: var(--secondary);
 }
-// #nestable2 .dd-handle {
-// color: $white;
-// border: 1px solid $border;
-// background: $primary;
-// }
-// #nestable2 .dd-handle:hover {
-//     background: $primary;
-// }
-// #nestable2 .dd-item>button:before {
-//     color: $white;
-// }
 .dd3-content:hover {
   color: $white;
   background: var(--primary);

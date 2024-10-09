@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -214,56 +217,63 @@ const Airport = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {airportIdForUpdate ? 'Update' : 'Create'} Airport
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}>
-                  <SimpleFormBuilder
-                    formInputs={inputFields}
-                    control={control}
-                  />
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={airportIdForUpdate}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {airportIdForUpdate ? 'Update' : 'Create'} Airport
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleFormSubmit)}>
+                    <SimpleFormBuilder
+                      formInputs={inputFields}
+                      control={control}
+                    />
 
-                  <SimpleFormActions
-                    saveText={'Save'}
-                    isLoading={airportPostLoading || airportUpdateLoading}
-                    onFormReset={() => {
-                      reset();
-                      setAirportIdForUpdate(null);
-                    }}
-                    onUpdateReset={() => singleRefetch()}
-                    isUpdating={!!airportIdForUpdate}
-                  />
-                </form>
+                    <SimpleFormActions
+                      saveText={'Save'}
+                      isLoading={airportPostLoading || airportUpdateLoading}
+                      onFormReset={() => {
+                        reset();
+                        setAirportIdForUpdate(null);
+                      }}
+                      onUpdateReset={() => singleRefetch()}
+                      isUpdating={!!airportIdForUpdate}
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Airports List</h4>
-              <TableSearchBar placeholderText="Enter Airport Code" />
-            </div>
+          <PermissionWrapper permissionCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Airports List</h4>
+                <TableSearchBar placeholderText="Enter Airport Code" />
+              </div>
 
-            <div className="card-body">
-              <AirportTable
-                data={allAirports}
-                updateHandler={airportUpdateHandler}
-                dataLoading={allAirportsLoading}
-                refetch={refetch}
-                reset={reset}
-                id={airportIdForUpdate}
-                setId={setAirportIdForUpdate}
-              />
+              <div className="card-body">
+                <AirportTable
+                  data={allAirports}
+                  updateHandler={airportUpdateHandler}
+                  dataLoading={allAirportsLoading}
+                  refetch={refetch}
+                  reset={reset}
+                  id={airportIdForUpdate}
+                  setId={setAirportIdForUpdate}
+                />
+              </div>
             </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </Fragment>

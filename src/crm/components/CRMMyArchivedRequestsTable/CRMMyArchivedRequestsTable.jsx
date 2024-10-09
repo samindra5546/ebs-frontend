@@ -1,5 +1,7 @@
 import React from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
@@ -83,11 +85,10 @@ const CRMMyArchivedRequestsTable = ({
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View attachment
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View attachment<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <div>N/A</div>
         );
       }
     },
@@ -110,12 +111,14 @@ const CRMMyArchivedRequestsTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-danger shadow btn-xs sharp me-1"
-            title="Unarchived"
-            onClick={() => unarchiveHandler(row?.supportId)}>
-            <i className="fa-solid fa-rotate-right"></i>
-          </button>
+          <PermissionWrapper componentCode={CrmComponentCode?.Archived}>
+            <button
+              className="btn btn-danger shadow btn-xs sharp me-1"
+              title="Unarchived"
+              onClick={() => unarchiveHandler(row?.supportId)}>
+              <i className="fa-solid fa-rotate-right"></i>
+            </button>
+          </PermissionWrapper>
         </div>
       )
     }

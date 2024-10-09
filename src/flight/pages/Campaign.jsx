@@ -36,9 +36,6 @@ const Campaign = () => {
   const {
     register,
     handleSubmit,
-    // setValue,
-    // setFocus,
-    // watch,
     control,
     reset,
     formState: { errors }
@@ -50,9 +47,7 @@ const Campaign = () => {
     }
   });
 
-  const handleFormSubmit = () => {
-    // console.log(data);
-  };
+  const handleFormSubmit = () => {};
 
   return (
     <div>
@@ -66,10 +61,7 @@ const Campaign = () => {
           <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">
-                {/* {airlineId ? "Update" : "Add"} Airline */}
-                Add Campaign
-              </h4>
+              <h4 className="card-title">Add Campaign</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -83,8 +75,7 @@ const Campaign = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Name<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -107,8 +98,7 @@ const Campaign = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-action">
-                          Action URL
-                          <span className="text-danger">&nbsp;*</span>
+                          Action URL<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -131,8 +121,7 @@ const Campaign = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-order">
-                          Order
-                          <span className="text-danger">&nbsp;*</span>
+                          Order<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -185,21 +174,11 @@ const Campaign = () => {
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!airlineId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              //   disabled={airlinePostLoading}
-                            >
-                              {/* {airlinePostLoading ? `Saving...` : "Save"} */}
+                            <button type="submit" className="btn btn-primary">
                               save
                             </button>
                           ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              //   disabled={airlineUpdateLoading}
-                            >
-                              {/* {airlineUpdateLoading ? "Updating..." : "Update"} */}
+                            <button type="submit" className="btn btn-primary">
                               update
                             </button>
                           )}
@@ -217,10 +196,9 @@ const Campaign = () => {
                     <div className="col-xl-6">
                       {/* image */}
                       <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Campaign Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <span className="col-lg-4 col-form-label">
+                          Campaign Image<span className="text-danger">&nbsp;*</span>
+                        </span>
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
@@ -244,23 +222,14 @@ const Campaign = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Campaign List</h4>
-              <TableSearchBar
-              // searchRef={searchRef}
-              // searchParam={searchParam}
-              // setSearchParam={setSearchParam}
-              // setPage={setPage}
-              />
+              <TableSearchBar />
             </div>
             <div className="card-body">
               <CampaignTable
-                // allAirlines={allAirlines}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                // airlineUpdateHandler={airlineUpdateHandler}
-                // allAirlinesLoading={allAirlinesLoading}
-                // refetch={refetch}
               />
             </div>
           </div>
@@ -271,3 +240,4 @@ const Campaign = () => {
 };
 
 export default Campaign;
+

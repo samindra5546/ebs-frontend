@@ -34,15 +34,16 @@ const PasswordInputController = ({
             />
 
             {Boolean(field.value) && (
-              <div
+              <button
                 className="show-hide-password p-2 c-pointer"
-                onClick={() => setPasswordView((state) => !state)}>
+                onClick={() => setPasswordView((state) => !state)}
+                type="button">
                 {passwordView ? (
                   <AiFillEye className="fs-3 text-primary" />
                 ) : (
                   <AiFillEyeInvisible className="fs-3 text-primary" />
                 )}
-              </div>
+              </button>
             )}
           </div>
 

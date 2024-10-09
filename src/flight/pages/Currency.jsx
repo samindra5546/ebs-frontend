@@ -155,8 +155,7 @@ const Currency = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-countryId">
-                          Country
-                          <span className="text-danger">&nbsp;*</span>
+                          Country<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <Controller
@@ -200,8 +199,7 @@ const Currency = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
+                          Name<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -225,8 +223,7 @@ const Currency = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
+                          Code<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -251,8 +248,7 @@ const Currency = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-symbol">
-                          Symbol
-                          <span className="text-danger">&nbsp;*</span>
+                          Symbol<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

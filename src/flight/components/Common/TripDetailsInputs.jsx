@@ -43,8 +43,7 @@ const TripDetailsInputs = ({
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
           <label htmlFor="val-supplier" className="mb-1 ms-4 ps-1">
-            Supplier
-            <span className="text-danger">&nbsp;*</span>
+            Supplier<span className="text-danger">&nbsp;*</span>
           </label>
         </div>
         <div className="col-lg-8">
@@ -60,8 +59,7 @@ const TripDetailsInputs = ({
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
           <label htmlFor="trip-type-switch" className="mb-1 ms-4 ps-1">
-            Trip Type
-            <span className="text-danger">&nbsp;*</span>
+            Trip Type<span className="text-danger">&nbsp;*</span>
           </label>
         </div>
         <div className="col-lg-8">
@@ -77,8 +75,7 @@ const TripDetailsInputs = ({
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
           <label htmlFor="cabin-class-switch" className="mb-1 ms-4 ps-1">
-            Cabin Class
-            <span className="text-danger">&nbsp;*</span>
+            Cabin Class<span className="text-danger">&nbsp;*</span>
           </label>
         </div>
         <div className="col-lg-8">
@@ -150,7 +147,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-8">
           <div className="mb-1 row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor="">From</label>
+              <label htmlFor='originAirportFlag'>From</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag
@@ -165,7 +162,7 @@ const TripDetailsInputs = ({
           </div>
           <div className="row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor="">To</label>
+              <label htmlFor="destinationAirportFlag">To</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag
@@ -199,7 +196,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-8">
           <div className="mb-1 row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor="">From</label>
+              <label htmlFor="originCityFlag">From</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag
@@ -214,7 +211,7 @@ const TripDetailsInputs = ({
           </div>
           <div className="row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor="">To</label>
+              <label htmlFor="destinationCityFlag">To</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag
@@ -248,7 +245,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-8">
           <div className="mb-1 row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor="">From</label>
+              <label htmlFor="originCountryFlag">From</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag
@@ -263,7 +260,7 @@ const TripDetailsInputs = ({
           </div>
           <div className="row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor="">To</label>
+              <label htmlFor="destinationCountryFlag">To</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag

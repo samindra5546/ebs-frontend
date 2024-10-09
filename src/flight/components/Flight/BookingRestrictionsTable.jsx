@@ -1,4 +1,6 @@
 import React, { Fragment } from 'react';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import SimpleTableBuilder from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
@@ -49,12 +51,15 @@ const BookingRestrictionsTable = ({
       field: 'actions',
       renderCell: ({ row }) => (
         <div>
-          <button
-            onClick={() => updateHandler(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            disabled={bookingRestrictionUpdateId === row?.id}>
-            <i className="fas fa-edit"></i>
-          </button>
+          <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+            <button
+              onClick={() => updateHandler(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={bookingRestrictionUpdateId === row?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+
           <button
             title="Click to copy and create"
             onClick={() => handleDuplicate(row?.id)}

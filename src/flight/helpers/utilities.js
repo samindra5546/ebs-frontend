@@ -1,4 +1,7 @@
-import { reportDateFormatter } from '../../utilities/dateFormatter';
+import {
+  reportDateFormatter,
+  timeFormatter
+} from '../../utilities/dateFormatter';
 
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -82,6 +85,23 @@ export const commaDate = (value) => {
 export const commaTime = (value) => {
   return value
     ?.split(',')
-    ?.map((d) => d.split(' ')[1]?.replace(':00', ''))
+    ?.map((d) => timeFormatter(d))
     ?.join(', ');
 };
+
+export function showSubmitButtonText({
+  createLoading = false,
+  updateLoading = false,
+  id
+}) {
+  if (createLoading || updateLoading) {
+    return 'Loading';
+  }
+
+  return id ? 'Update' : 'Add';
+}
+
+// common regular expressions
+export const twoDigitAfterDecimalPointRegExp = /^\d+(?:\.\d{1,2})?$/;
+export const min1Max16TwoDigitAfterDecimalPointRegExp =
+  /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/;

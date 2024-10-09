@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
+import PropTypes from 'prop-types';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -8,7 +9,9 @@ import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import Select from 'react-select';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { formatNum } from '../../utilities/helperUtils';
 import { validateDate } from '../../utilities/validationUtils';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -17,7 +20,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { downloadExcelCsvFile } from '../helpers/downloadExelCsvFile';
 import flightAPI from '../helpers/flightAPI';
 
-const RBDWiseSalesReport = () => {
+export default function RBDWiseSalesReport() {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
   const handleClick = (idx) => {
@@ -161,220 +164,239 @@ const RBDWiseSalesReport = () => {
         activeMenu={'RBD Wise Sales Reports'}
         motherMenu={'Sales Reports'}
       />
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header ">
-              <h4 className="card-title">RBD Wise Sales Filter</h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    {/* from date  */}
-                    <div className="col-xl-3">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="fromDate">
-                          From Date
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <DatePickerController
-                            name="fromDate"
-                            control={control}
-                            max={new Date()}
-                          />
+
+      <PermissionWrapper componentCode={FlightComponentCode?.View}>
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header ">
+                <h4 className="card-title">RBD Wise Sales Filter</h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <div className="row">
+                      {/* from date  */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="fromDate">
+                            From Date<span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-12">
+                            <DatePickerController
+                              name="fromDate"
+                              control={control}
+                              max={new Date()}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    {/* To date  */}
-                    <div className="col-xl-3">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="toDate ">
-                          To Date
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <DatePickerController
-                            name="toDate"
-                            control={control}
-                            min={watch('fromDate')}
-                            max={new Date().setHours(23, 59, 59, 999)}
-                          />
+                      {/* To date  */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="toDate ">
+                            To Date<span className="text-danger ps-1">*</span>
+                          </label>
+                          <div className="col-lg-12">
+                            <DatePickerController
+                              name="toDate"
+                              control={control}
+                              min={watch('fromDate')}
+                              max={new Date().setHours(23, 59, 59, 999)}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    {/* sector / flighType  */}
-                    <div className="col-xl-3">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="flightTypeIds">
-                          Sector
-                        </label>
-                        <div className="col-lg-12">
-                          <Controller
-                            control={control}
-                            name={'flightTypeIds'}
-                            defaultValue={[]}
-                            render={({ field }) => (
-                              <Select
-                                isMulti
-                                menuShouldScrollIntoView
-                                inputId={field?.name}
-                                options={sectorsData}
-                                getOptionLabel={(option) => option?.name}
-                                getOptionValue={(option) => option?.id}
-                                classNamePrefix="select"
-                                placeholder="Select one or more"
-                                {...field}
+                      {/* sector / flighType  */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="flightTypeIds">
+                            Sector
+                          </label>
+                          <div className="col-lg-12">
+                            <Controller
+                              control={control}
+                              name={'flightTypeIds'}
+                              defaultValue={[]}
+                              render={({ field }) => (
+                                <Select
+                                  isMulti
+                                  menuShouldScrollIntoView
+                                  inputId={field?.name}
+                                  options={sectorsData}
+                                  getOptionLabel={(option) => option?.name}
+                                  getOptionValue={(option) => option?.id}
+                                  classNamePrefix="select"
+                                  placeholder="Select one or more"
+                                  {...field}
+                                />
+                              )}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      {/* high/log // filterType  */}
+                      <div className="col-xl-3">
+                        <div className="form-group mb-3 row">
+                          <label
+                            className="col-lg-12 col-form-label"
+                            htmlFor="filterTypeId">
+                            High/Low
+                          </label>
+                          <div className="col-lg-12">
+                            <Controller
+                              control={control}
+                              name={'filterTypeId'}
+                              defaultValue={[]}
+                              render={({ field }) => (
+                                <Select
+                                  menuShouldScrollIntoView
+                                  isClearable
+                                  inputId={'filterTypeId'}
+                                  options={lowToHighData}
+                                  getOptionLabel={(option) => option?.name}
+                                  getOptionValue={(option) => option?.id}
+                                  classNamePrefix="select"
+                                  placeholder="Select one or more"
+                                  value={
+                                    field?.value === 0 || field?.value === 1
+                                      ? {
+                                          id: field?.value,
+                                          name: lowToHighData?.find(
+                                            (o) => o?.id === field?.value
+                                          )?.name
+                                        }
+                                      : null
+                                  }
+                                  onChange={(value) => {
+                                    field.onChange(value?.id);
+                                  }}
+                                />
+                              )}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      {/* action button  */}
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2 ">
+                          <button
+                            type="submit"
+                            name="view"
+                            className="btn btn-primary px-3"
+                            disabled={allRBDReportsDataLoading}>
+                            <FaEye
+                              style={{ fontSize: '17px', marginTop: -3 }}
+                            />
+                            {allRBDReportsDataLoading ? ' Viewing...' : ' View'}
+                          </button>
+
+                          <PermissionWrapper
+                            componentCode={FlightComponentCode?.DownloadFile}>
+                            <button
+                              type="submit"
+                              name="excel"
+                              className="btn btn-success px-3">
+                              <MdFileDownload
+                                style={{ fontSize: '18px', marginTop: -3 }}
+                              />{' '}
+                              Excel
+                            </button>
+
+                            <button
+                              type="submit"
+                              name="csv"
+                              className="btn btn-success px-3">
+                              <MdFileDownload
+                                style={{ fontSize: '18px', marginTop: -3 }}
                               />
-                            )}
-                          />
+                              CSV
+                            </button>
+                          </PermissionWrapper>
+
+                          <button
+                            type="button"
+                            className="btn btn-danger px-3"
+                            onClick={() => {
+                              queryReset();
+                              reset({ ...defaultValues });
+                            }}>
+                            Reset
+                          </button>
                         </div>
                       </div>
                     </div>
-                    {/* high/log // filterType  */}
-                    <div className="col-xl-3">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="filterTypeId">
-                          High/Low
-                        </label>
-                        <div className="col-lg-12">
-                          <Controller
-                            control={control}
-                            name={'filterTypeId'}
-                            defaultValue={[]}
-                            render={({ field }) => (
-                              <Select
-                                menuShouldScrollIntoView
-                                isClearable
-                                inputId={'filterTypeId'}
-                                options={lowToHighData}
-                                getOptionLabel={(option) => option?.name}
-                                getOptionValue={(option) => option?.id}
-                                classNamePrefix="select"
-                                placeholder="Select one or more"
-                                value={
-                                  field?.value === 0 || field?.value === 1
-                                    ? {
-                                        id: field?.value,
-                                        name: lowToHighData?.find(
-                                          (o) => o?.id === field?.value
-                                        )?.name
-                                      }
-                                    : null
-                                }
-                                onChange={(value) => {
-                                  field.onChange(value?.id);
-                                }}
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* action button  */}
-                    <div className="form-group mb-3 row gap-2">
-                      <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2 ">
-                        <button
-                          type="submit"
-                          name="view"
-                          className="btn btn-primary px-3"
-                          disabled={allRBDReportsDataLoading}>
-                          <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
-                          {allRBDReportsDataLoading ? ' Viewing...' : ' View'}
-                        </button>
-                        <button
-                          type="submit"
-                          name="excel"
-                          className="btn btn-success px-3">
-                          <MdFileDownload
-                            style={{ fontSize: '18px', marginTop: -3 }}
-                          />{' '}
-                          Excel
-                        </button>
-                        <button
-                          type="submit"
-                          name="csv"
-                          className="btn btn-success px-3">
-                          <MdFileDownload
-                            style={{ fontSize: '18px', marginTop: -3 }}
-                          />
-                          CSV
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger px-3"
-                          onClick={() => {
-                            queryReset();
-                            reset({ ...defaultValues });
-                          }}>
-                          Reset
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {allRBDReportsData?.data?.data && (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-body">
-                <Table
-                  responsive
-                  className="primary-table-bordered table-bordered">
-                  <thead className="thead-primary text-center">
-                    <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
-                      <th>Carrier</th>
-                      <th>Cabin Class</th>
-                      <th>RBD</th>
-                      <th>Route</th>
-                      <th>Sales</th>
-                      <th>Sales Contribution</th>
-                      <th>Number of Ticket</th>
-                      <th>Sum of Ticket Count</th>
-                      <th>Total Segment</th>
-                    </tr>
-                  </thead>
-                  {allRBDReportsDataLoading ? (
-                    <TableLoaderSkeleton />
-                  ) : (
-                    <>
-                      {allRBDReportsData?.data?.data?.length === 0 && (
-                        <TableEmptyMessage />
-                      )}
-                      <tbody>
-                        {allRBDReportsData?.data?.data?.map((data, i) => (
-                          <Fragment key={i}>
-                            <>
-                              <tr
-                                onClick={() => handleClick(i)}
-                                className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold fs-5`}>
-                                <td>{data?.airlinesCode}</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td>{formatNum(data?.salesAmount)}</td>
-                                <td>{data?.salesContribution?.toFixed(2)}%</td>
-                                <td>{formatNum(data?.numberOfTicket)}</td>
-                                <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                                <td>{formatNum(data?.totalSegment)}</td>
-                              </tr>
-                              {data?.detailsListByCabinClass.map(
-                                (details, idx) => (
-                                  <Fragment key={idx}>
-                                    <>
+          {allRBDReportsData?.data?.data && (
+            <div className="col-lg-12">
+              <div className="card">
+                <div className="card-body">
+                  <Table
+                    responsive
+                    className="primary-table-bordered table-bordered">
+                    <thead className="thead-primary text-center">
+                      <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
+                        <th>Carrier</th>
+                        <th>Cabin Class</th>
+                        <th>RBD</th>
+                        <th>Route</th>
+                        <th className="text-end">Sales</th>
+                        <th className="text-end">Sales Contribution</th>
+                        <th className="text-end">Number of Ticket</th>
+                        <th className="text-end">Sum of Ticket Count</th>
+                        <th className="text-end">Total Segment</th>
+                      </tr>
+                    </thead>
+                    {allRBDReportsDataLoading ? (
+                      <TableLoaderSkeleton />
+                    ) : (
+                      <>
+                        {allRBDReportsData?.data?.data?.length === 0 && (
+                          <TableEmptyMessage />
+                        )}
+                        <tbody>
+                          {allRBDReportsData?.data?.data?.map((data, i) => (
+                            <Fragment key={i + 1}>
+                              <>
+                                <tr
+                                  onClick={() => handleClick(i)}
+                                  className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold fs-5`}>
+                                  <td>{data?.airlinesCode}</td>
+                                  <td></td>
+                                  <td></td>
+                                  <td></td>
+                                  <td className="text-end">
+                                    {formatNum(data?.salesAmount)}
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.salesContribution)}%
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.numberOfTicket)}
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.sumOfTicketCount)}%
+                                  </td>
+                                  <td className="text-end">
+                                    {formatNum(data?.totalSegment)}
+                                  </td>
+                                </tr>
+                                {data?.detailsListByCabinClass.map(
+                                  (details, idx) => (
+                                    <Fragment key={idx + 1}>
                                       <tr
                                         onClick={() => handleClick(i)}
                                         className={`${clickedRowIndex === i ? 'selected-row' : ''} fw-bold`}>
@@ -382,193 +404,154 @@ const RBDWiseSalesReport = () => {
                                         <td>{details.cabinClass}</td>
                                         <td></td>
                                         <td></td>
-                                        <td>
-                                          {details.salesAmount?.toLocaleString(
-                                            'en-US',
-                                            {
-                                              minimumFractionDigits: 2,
-                                              maximumFractionDigits: 2
-                                            }
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.salesAmount)}
                                         </td>
-                                        <td>
-                                          {details.salesContribution?.toFixed(
-                                            2
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.salesContribution)}
                                           %
                                         </td>
-                                        <td>
-                                          {details.numberOfTicket?.toLocaleString(
-                                            'en-US',
-                                            {
-                                              minimumFractionDigits: 2,
-                                              maximumFractionDigits: 2
-                                            }
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.numberOfTicket)}
                                         </td>
-                                        <td>
-                                          {details.sumOfTicketCount?.toFixed(2)}
-                                          %
+                                        <td className="text-end">
+                                          {formatNum(details.sumOfTicketCount)}%
                                         </td>
-                                        <td>
-                                          {details.totalSegment?.toLocaleString(
-                                            'en-US',
-                                            {
-                                              minimumFractionDigits: 2,
-                                              maximumFractionDigits: 2
-                                            }
-                                          )}
+                                        <td className="text-end">
+                                          {formatNum(details.totalSegment)}
                                         </td>
                                       </tr>
                                       {details?.detailsListByRBD?.map(
                                         (d, id) => (
-                                          <Fragment key={id}>
-                                            <>
-                                              <tr
-                                                onClick={() => handleClick(i)}
-                                                className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                                <td></td>
-                                                <td></td>
-                                                <td>{d.rbd}</td>
-                                                <td></td>
-                                                <td>
-                                                  {d.salesAmount?.toLocaleString(
-                                                    'en-US',
-                                                    {
-                                                      minimumFractionDigits: 2,
-                                                      maximumFractionDigits: 2
-                                                    }
-                                                  )}
-                                                </td>
-                                                <td>{d.salesContribution}%</td>
-                                                <td>
-                                                  {d.numberOfTicket?.toLocaleString(
-                                                    'en-US',
-                                                    {
-                                                      minimumFractionDigits: 2,
-                                                      maximumFractionDigits: 2
-                                                    }
-                                                  )}
-                                                </td>
-                                                <td>{d.sumOfTicketCount}%</td>
-                                                <td>
-                                                  {d.totalSegment?.toLocaleString(
-                                                    'en-US',
-                                                    {
-                                                      minimumFractionDigits: 2,
-                                                      maximumFractionDigits: 2
-                                                    }
-                                                  )}
-                                                </td>
-                                              </tr>
-                                              {d.detailsListByRoute?.map(
-                                                (route, idx) => (
-                                                  <Fragment key={idx}>
-                                                    <>
-                                                      <tr
-                                                        onClick={() =>
-                                                          handleClick(i)
-                                                        }
-                                                        className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td>{route.route}</td>
-                                                        <td>
-                                                          {route.salesAmount?.toLocaleString(
-                                                            'en-US',
-                                                            {
-                                                              minimumFractionDigits: 2,
-                                                              maximumFractionDigits: 2
-                                                            }
-                                                          )}
-                                                        </td>
-                                                        <td>
-                                                          {
-                                                            route.salesContribution
-                                                          }
-                                                          %
-                                                        </td>
-                                                        <td>
-                                                          {route.numberOfTicket?.toLocaleString(
-                                                            'en-US',
-                                                            {
-                                                              minimumFractionDigits: 2,
-                                                              maximumFractionDigits: 2
-                                                            }
-                                                          )}
-                                                        </td>
-                                                        <td>
-                                                          {
-                                                            route.sumOfTicketCount
-                                                          }
-                                                          %
-                                                        </td>
-                                                        <td>
-                                                          {route.totalSegment?.toLocaleString(
-                                                            'en-US',
-                                                            {
-                                                              minimumFractionDigits: 2,
-                                                              maximumFractionDigits: 2
-                                                            }
-                                                          )}
-                                                        </td>
-                                                      </tr>
-                                                    </>
-                                                  </Fragment>
-                                                )
-                                              )}
-                                            </>
+                                          <Fragment key={id + 1}>
+                                            <CarrierCellWrapper
+                                              handleClick={handleClick}
+                                              data={d}
+                                              index={i}
+                                              clickedRowIndex={clickedRowIndex}
+                                            />
+                                            <DetailsListByRouteWrapper
+                                              data={d}
+                                              index={i}
+                                              clickedRowIndex={clickedRowIndex}
+                                              handleClick={handleClick}
+                                            />
                                           </Fragment>
                                         )
                                       )}
-                                    </>
-                                  </Fragment>
-                                )
-                              )}
-                            </>
-                          </Fragment>
-                        ))}
-                        {!!allRBDReportsData?.data?.data?.length && (
-                          <tr className="fw-bold">
-                            <td></td>
-                            <td colSpan={2} className="text-end">
-                              Total Result:
-                            </td>
-                            <td></td>
-                            <td>
-                              {totalSalesAmount?.toLocaleString('en-US', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                              })}
-                            </td>
-                            <td>{Math.round(totalSalesContribution)}%</td>
-                            <td>
-                              {totalNumberOfTicket?.toLocaleString('en-US', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                              })}
-                            </td>
-                            <td>{Math.round(totalSumOfTicketCount)}%</td>
-                            <td>
-                              {grandTotalSegment?.toLocaleString('en-US', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                              })}
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </>
-                  )}
-                </Table>
+                                    </Fragment>
+                                  )
+                                )}
+                              </>
+                            </Fragment>
+                          ))}
+                          {!!allRBDReportsData?.data?.data?.length && (
+                            <tr className="fw-bold">
+                              <td></td>
+                              <td colSpan={2} className="text-end">
+                                Total Result:
+                              </td>
+                              <td></td>
+                              <td className="text-end">
+                                {formatNum(totalSalesAmount)}
+                              </td>
+                              <td className="text-end">
+                                {Math.round(totalSalesContribution)}%
+                              </td>
+                              <td className="text-end">
+                                {formatNum(totalNumberOfTicket)}
+                              </td>
+                              <td className="text-end">
+                                {Math.round(totalSumOfTicketCount)}%
+                              </td>
+                              <td className="text-end">
+                                {formatNum(grandTotalSegment)}
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </>
+                    )}
+                  </Table>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </PermissionWrapper>
     </div>
   );
+}
+
+function CarrierCellWrapper({
+  data = {},
+  clickedRowIndex = 0,
+  index = 0,
+  handleClick = () => {}
+}) {
+  return (
+    <tr
+      onClick={() => handleClick(index)}
+      className={`${clickedRowIndex === index ? 'selected-row' : ''} `}>
+      <td></td>
+      <td></td>
+      <td>{data?.rbd}</td>
+      <td></td>
+      <td className='text-end'>
+        {formatNum(data?.salesAmount)}
+      </td>
+      <td className='text-end'>{data?.salesContribution}%</td>
+      <td className='text-end'>
+        {formatNum(data?.numberOfTicket)}
+      </td>
+      <td className='text-end'>{data?.sumOfTicketCount}%</td>
+      <td className='text-end'>
+        {formatNum(data?.totalSegment)}
+      </td>
+    </tr>
+  );
+}
+
+function DetailsListByRouteWrapper({
+  data = {},
+  index = 0,
+  clickedRowIndex = 0,
+  handleClick = () => {}
+}) {
+  return data?.detailsListByRoute?.map((route, idx) => (
+    <tr
+      key={idx + 1}
+      onClick={() => handleClick(index)}
+      className={`${clickedRowIndex === index ? 'selected-row' : ''} `}>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>{route.route}</td>
+      <td className='text-end'>
+        {formatNum(route.salesAmount)}
+      </td>
+      <td className='text-end'>{route.salesContribution}%</td>
+      <td className='text-end'>
+        {formatNum(route.numberOfTicket)}
+      </td>
+      <td className='text-end'>{route.sumOfTicketCount}%</td>
+      <td className='text-end'>
+        {formatNum(route.totalSegment)}
+      </td>
+    </tr>
+  ));
+}
+
+CarrierCellWrapper.propTypes = {
+  data: PropTypes.object,
+  clickedRowIndex: PropTypes.number,
+  index: PropTypes.number,
+  handleClick: PropTypes.func
 };
 
-export default RBDWiseSalesReport;
+DetailsListByRouteWrapper.propTypes = {
+  data: PropTypes.object,
+  clickedRowIndex: PropTypes.number,
+  index: PropTypes.number,
+  handleClick: PropTypes.func
+}

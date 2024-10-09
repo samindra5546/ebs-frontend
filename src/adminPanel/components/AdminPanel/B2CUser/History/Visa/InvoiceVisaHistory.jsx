@@ -48,7 +48,7 @@ const InvoiceVisaHistory = ({ previewData = {} }) => {
       <Tab key={1} eventKey={0 + 1} title={'Visa Booking'}>
         {tables.map((table, index) => (
           <DataTable
-            key={index}
+            key={index + 1}
             title={table.title}
             headers={table.headers}
             data={table.dataKeys.map((key) => previewData[key])}

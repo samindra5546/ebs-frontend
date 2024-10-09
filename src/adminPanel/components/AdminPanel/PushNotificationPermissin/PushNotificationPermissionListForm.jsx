@@ -50,7 +50,6 @@ export default function PushNotificationPermissionListForm({ control }) {
                 id={'check-status'}
                 className="form-check-input border"
                 type="checkbox"
-                role="checkbox"
                 defaultValue={isAllChecked}
                 checked={isAllChecked}
                 onChange={(e) => handleCheckBoxChange(e?.target?.checked)}

@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoader from '../../flight/components/SharedLayouts/CustomLoader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -33,8 +36,6 @@ const HeroBanner = () => {
   const { data: { data: platformTypes = [] } = {} } = useQuery([
     'api/CommonDropdown/DropdownForPlatformTypes'
   ]);
-
-  let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
 
   //getting all data
   const {
@@ -289,61 +290,70 @@ const HeroBanner = () => {
       />
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {heroBannerId ? 'Update' : 'Create'} Hero Banner
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
-                    // isSingleColumn
-                  />
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setHeroBannerId('');
-                    }}
-                    onUpdateReset={() => singleRefetch()}
-                    isUpdating={heroBannerId}
-                    isLoading={addHeroBannerLoading || heroBannerUpdateLoading}
-                    // isSingleColumn
-                  />
-                </form>
+          <FormPermissionWrapper
+            addComponentCode={AdminComponentCode.Add}
+            updateComponentCode={AdminComponentCode.Update}
+            isUpdating={!!heroBannerId}>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {heroBannerId ? 'Update' : 'Create'} Hero Banner
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(handleFormSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                      // isSingleColumn
+                    />
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setHeroBannerId('');
+                      }}
+                      onUpdateReset={() => singleRefetch()}
+                      isUpdating={heroBannerId}
+                      isLoading={
+                        addHeroBannerLoading || heroBannerUpdateLoading
+                      }
+                      // isSingleColumn
+                    />
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Hero Banner List</h4>
+          <PermissionWrapper componentCode={AdminComponentCode.View}>
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Hero Banner List</h4>
+              </div>
+              <div className="card-body">
+                {heroBannerDataLoading ? (
+                  <CustomLoader />
+                ) : (
+                  <HeroBannerTable
+                    data={heroBannerData}
+                    updateHandler={heroBannerUpdateHandler}
+                    dataLoading={heroBannerDataLoading}
+                    refetch={refetch}
+                    clearErrors={clearErrors}
+                    reset={reset}
+                    size={size}
+                    id={heroBannerId}
+                    page={page}
+                    setHeroBannerId={setHeroBannerId}
+                  />
+                )}
+              </div>
             </div>
-            <div className="card-body">
-              {heroBannerDataLoading ? (
-                <CustomLoader />
-              ) : (
-                <HeroBannerTable
-                  data={heroBannerData}
-                  updateHandler={heroBannerUpdateHandler}
-                  dataLoading={heroBannerDataLoading}
-                  refetch={refetch}
-                  clearErrors={clearErrors}
-                  reset={reset}
-                  size={size}
-                  id={heroBannerId}
-                  page={page}
-                  setHeroBannerId={setHeroBannerId}
-                />
-              )}
-            </div>
-          </div>
+          </PermissionWrapper>
         </div>
       </div>
     </div>

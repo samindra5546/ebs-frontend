@@ -8,6 +8,7 @@ const DownloadInvoice = ({
   open = false,
   handleClose = console.log,
   bookingInvoiceId = null,
+  ticketBookingId = null,
   invoiceTypeId = null
 }) => {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -55,6 +56,7 @@ const DownloadInvoice = ({
             ref={printRef}
             invoiceTypeId={invoiceTypeId}
             bookingInvoiceId={bookingInvoiceId}
+            ticketBookingId={ticketBookingId}
           />
         </div>
       </Modal.Body>

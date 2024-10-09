@@ -1,7 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import copyToClipboard from '../../flight/helpers/copyToClipboard';
@@ -87,78 +89,78 @@ function JSONToXMLConversion() {
   return (
     <div>
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">JSON To XML Conversion</h4>
-        </div>
-        <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <div className="row gap-3 gap-lg-0 justify-content-between align-items-center">
-              <div className="col-12 col-lg-5">
-                <div className="form-group">
-                  <div className="d-flex align-items-center gap-3">
-                    <FormInputLabel
-                      label={'Paste your JSON'}
-                      inputName={'Json'}
-                      required={true}
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">JSON To XML Conversion</h4>
+          </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <div className="row gap-3 gap-lg-0 justify-content-between align-items-center">
+                <div className="col-12 col-lg-5">
+                  <div className="form-group">
+                    <div className="d-flex align-items-center gap-3">
+                      <FormInputLabel
+                        label={'Paste your JSON'}
+                        inputName={'Json'}
+                        required={true}
+                      />
+                    </div>
+                    <TextAreaInputController
+                      control={control}
+                      name="Json"
+                      rowNumber={10}
                     />
                   </div>
-                  <TextAreaInputController
-                    control={control}
-                    name="Json"
-                    rowNumber={10}
-                  />
                 </div>
-              </div>
 
-              <div className="col-12 col-lg-2 d-flex flex-column gap-3">
-                <button
-                  disabled={!isDirty}
-                  className="btn btn-danger"
-                  type="reset"
-                  onClick={handleFormReset}>
-                  Reset
-                </button>
+                <div className="col-12 col-lg-2 d-flex flex-column gap-3">
+                  <button
+                    disabled={!isDirty}
+                    className="btn btn-danger"
+                    type="reset"
+                    onClick={handleFormReset}>
+                    Reset
+                  </button>
 
-                <button
-                  disabled={!isDirty}
-                  className="btn btn-primary"
-                  type="submit">
-                  {isLoading ? 'Converting...' : 'Convert'}
-                </button>
-              </div>
+                  <button
+                    disabled={!isDirty}
+                    className="btn btn-primary"
+                    type="submit">
+                    {isLoading ? 'Converting...' : 'Convert'}
+                  </button>
+                </div>
 
-              <div className="col-12 col-lg-5">
-                <div className="form-group">
-                  <div className="d-flex gap-2 align-items-center">
-                    <FormInputLabel label={'Converted XML'} />-
-                    <button
-                      type="button"
-                      disabled={!convertedValue}
-                      title="Click to copy"
-                      onClick={() => copyToClipboard(convertedValue)}
-                      className="btn btn-primary shadow btn-xs sharp me-1">
-                      <i className="fa-solid fa-copy"></i>
-                    </button>
+                <div className="col-12 col-lg-5">
+                  <div className="form-group">
+                    <div className="d-flex gap-2 align-items-center">
+                      <FormInputLabel label={'Converted XML'} />-
+                      <button
+                        type="button"
+                        disabled={!convertedValue}
+                        title="Click to copy"
+                        onClick={() => copyToClipboard(convertedValue)}
+                        className="btn btn-primary shadow btn-xs sharp me-1">
+                        <i className="fa-solid fa-copy"></i>
+                      </button>
+                    </div>
+
+                    <textarea
+                      value={convertedValue}
+                      className="form-control"
+                      rows={10}
+                      placeholder={'No Converted XML...'}
+                      readOnly
+                    />
                   </div>
-
-                  <textarea
-                    value={convertedValue}
-                    className="form-control"
-                    rows={10}
-                    placeholder={'No Converted XML...'}
-                    readOnly
-                  />
                 </div>
               </div>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
-      </div>
+      </PermissionWrapper>
     </div>
   );
 }
 
 export default JSONToXMLConversion;
-

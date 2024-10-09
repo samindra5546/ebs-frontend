@@ -5,7 +5,7 @@ const TableLoaderSkeleton = ({ rowCount = 10 }) => {
     () => (
       <tbody>
         {new Array(parseInt(rowCount, 10)).fill(null).map((_, index) => (
-          <tr key={index}>
+          <tr key={index + 1}>
             <td colSpan={99} className="placeholder-glow">
               <div className="placeholder placeholder-table bg-light w-100" />
             </td>

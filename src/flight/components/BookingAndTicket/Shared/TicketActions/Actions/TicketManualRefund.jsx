@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -120,8 +120,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             <div className="row mb-2">
               <div className="col-md-5 fw-bold">
                 <label className="col-form-label" htmlFor="val-paymentMethodId">
-                  Payment Mode:
-                  <span className="text-danger">&nbsp;*</span>
+                  Payment Mode:<span className="text-danger">&nbsp;*</span>
                 </label>
               </div>
               <div className="col-md-7">
@@ -157,57 +156,53 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             </div>
 
             {paymentMethodTypeDetails?.isCard && (
-              <Fragment>
-                <div className="row mb-2">
-                  <div className="col-md-5 fw-bold">
-                    <label
-                      className="col-form-label"
-                      htmlFor="val-paymentMethodCardInformationId">
-                      Payment Card:
-                      <span className="text-danger">&nbsp;*</span>
-                    </label>
-                  </div>
-                  <div className="col-md-7">
-                    <Controller
-                      control={control}
-                      name={`paymentMethodCardInformationId`}
-                      render={({ field, fieldState: { error } }) => (
-                        <>
-                          <select
-                            className={`form-select ${
-                              error?.message ? 'border-danger' : ''
-                            }`}
-                            id="val-paymentMethodCardInformationId"
-                            disabled={!paymentMethodTypeDetails?.isCard}
-                            {...field}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {paymentMethodCardOptions?.map(
-                              ({ name = '', id = '' }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
-
-                          {!!error && (
-                            <p className="text-danger m-0">{error?.message}</p>
-                          )}
-                        </>
-                      )}
-                    />
-                  </div>
+              <div className="row mb-2">
+                <div className="col-md-5 fw-bold">
+                  <label
+                    className="col-form-label"
+                    htmlFor="val-paymentMethodCardInformationId">
+                    Payment Card:<span className="text-danger">&nbsp;*</span>
+                  </label>
                 </div>
-              </Fragment>
+                <div className="col-md-7">
+                  <Controller
+                    control={control}
+                    name={`paymentMethodCardInformationId`}
+                    render={({ field, fieldState: { error } }) => (
+                      <>
+                        <select
+                          className={`form-select ${
+                            error?.message ? 'border-danger' : ''
+                          }`}
+                          id="val-paymentMethodCardInformationId"
+                          disabled={!paymentMethodTypeDetails?.isCard}
+                          {...field}>
+                          <option value={''} hidden>
+                            Select one
+                          </option>
+                          {paymentMethodCardOptions?.map(
+                            ({ name = '', id = '' }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            )
+                          )}
+                        </select>
+
+                        {!!error && (
+                          <p className="text-danger m-0">{error?.message}</p>
+                        )}
+                      </>
+                    )}
+                  />
+                </div>
+              </div>
             )}
 
             <div className="row mb-2">
               <div className="col-md-5 fw-bold">
                 <label className="col-form-label" htmlFor="val-transactionId">
-                  Transaction ID:
-                  <span className="text-danger">&nbsp;*</span>
+                  Transaction ID:<span className="text-danger">&nbsp;*</span>
                 </label>
               </div>
               <div className="col-md-7">
@@ -239,8 +234,7 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             <div className="row mb-4">
               <div className="col-md-5 fw-bold">
                 <label className="col-form-label" htmlFor="val-evidence">
-                  Evidence:
-                  <span className="text-danger">&nbsp;*</span>
+                  Evidence:<span className="text-danger">&nbsp;*</span>
                 </label>
               </div>
               <div className="col-md-7">

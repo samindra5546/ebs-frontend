@@ -58,10 +58,10 @@ const BusinessOverview = () => {
       <div className="row gy-4 pb-4">
         {CARD_DATA.map((data, index) => {
           return (
-            <div key={index} className="col-lg-3">
+            <div key={index + 1} className="col-lg-3">
               <OverviewStatsCard
                 {...data}
-                key={index}
+                key={index + 1}
                 filterDateFrom={filterDateFrom}
               />
             </div>

@@ -37,7 +37,7 @@ const SplitTicket = () => {
           invoiceIds: yup
             .array()
             .when('nextAction', (nextAction, schema) =>
-              nextAction !== 2
+              nextAction != 2
                 ? schema.notRequired()
                 : schema.min(1, 'Invoice IDs are required')
             )
@@ -202,7 +202,6 @@ const SplitTicket = () => {
       }))
     }));
 
-    // console.log(payload);
     splitTicektAddMutate(payload);
   };
 

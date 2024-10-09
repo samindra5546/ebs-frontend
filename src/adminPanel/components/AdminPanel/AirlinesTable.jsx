@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -32,7 +34,6 @@ const AirlinesTable = ({
     });
 
   const airlineDeleteHandler = (id) => {
-    // setOpen(true);
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -79,24 +80,28 @@ const AirlinesTable = ({
       headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => updateHandler(row?.id)}
-            disabled={id === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          {deleteLoading && airlineId === row?.id ? (
-            <Loader />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                airlineDeleteHandler(row?.id);
-                setAirlineId(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
+              onClick={() => updateHandler(row?.id)}
+              disabled={id === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
             </button>
-          )}
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {deleteLoading && airlineId === row?.id ? (
+              <Loader />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  airlineDeleteHandler(row?.id);
+                  setAirlineId(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </PermissionWrapper>
         </div>
       )
     }

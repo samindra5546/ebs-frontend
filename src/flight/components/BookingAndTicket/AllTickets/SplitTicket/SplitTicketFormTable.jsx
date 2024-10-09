@@ -159,17 +159,19 @@ const SplitTicketFormTable = ({
               new Array(totalTickets).fill(null).map((_, targetTableIndex) => {
                 return (
                   targetTableIndex !== ticketIndex && (
-                    <h6
-                      key={targetTableIndex}
-                      className="c-pointer text-decoration-underline text-center"
+                    <button
+                      key={targetTableIndex + 1}
+                      className="bg-white c-pointer text-decoration-underline text-center"
                       onClick={() =>
                         shiftPassengerToOtherTable(index, targetTableIndex)
                       }>
-                      Move To{' '}
-                      {targetTableIndex === 0
-                        ? 'Original Ticket'
-                        : `Ticket ${targetTableIndex}`}
-                    </h6>
+                      <h6 className='m-0 p-0'>
+                        Move To{' '}
+                        {targetTableIndex === 0
+                          ? 'Original Ticket'
+                          : `Ticket ${targetTableIndex}`}
+                      </h6>
+                    </button>
                   )
                 );
               })

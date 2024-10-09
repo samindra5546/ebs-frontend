@@ -69,15 +69,10 @@ const NotificationSetup = () => {
                   ) : (
                     allnotifications?.map(
                       (
-                        {
-                          notificationAreaName,
-                          isEmailSend,
-                          isSmsSend,
-                          notificationAreaId
-                        },
+                        { notificationAreaName, isEmailSend, isSmsSend },
                         idx
                       ) => (
-                        <tr key={idx}>
+                        <tr key={idx + 1}>
                           <th className="text-center">{idx + 1}</th>
                           <td>{notificationAreaName}</td>
                           <td className="text-center">

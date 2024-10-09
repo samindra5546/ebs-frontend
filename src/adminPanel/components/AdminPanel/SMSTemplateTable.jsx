@@ -72,7 +72,7 @@ const SMSTemplateTable = ({
                   notificationReceiverName = ''
                 } = item;
                 return (
-                  <tr key={idx}>
+                  <tr key={idx+1}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
