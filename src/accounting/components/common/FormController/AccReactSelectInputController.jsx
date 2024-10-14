@@ -24,14 +24,25 @@ const AccReactSelectInputController = ({
       name={name}
       defaultValue={defaultValue}
       render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        // const selectedOption = useMemo(() => {
+        //   return isMulti
+        //     ? value
+        //     : {
+        //         id: value,
+        //         name: options?.find((o) => o?.[valueKey] === value)?.name
+        //       };
+        // }, [isMulti, value, options]);
+
         const selectedOption = useMemo(() => {
-          return isMulti
-            ? value
-            : {
-                id: value,
-                name: options?.find((o) => o?.[valueKey] === value)?.name
-              };
-        }, [isMulti, value, options]);
+          if (isMulti) {
+            return value;
+          } else {
+            return {
+              [valueKey]: value,
+              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[labelKey]
+            };
+          }
+        }, [isMulti, value, options, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
           const newValue = isMulti ? option : option?.[valueKey];
