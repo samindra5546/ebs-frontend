@@ -160,5 +160,16 @@ export const BREADCRUMB_TEXT = {
       path: '/visa-country-dnd',
       name: 'Visa Service Configuration / Service Country Sort'
     }
+  },
+  hotelBreadcrumbs: {
+    HOTEL_COUPON_LIST: {
+      path: '/hotel-coupon',
+      name: 'Hotel Coupon / Hotel Coupon List'
+    },
+    COUNTRY_WISE_VISA_SERVICE_SETUP: {
+      path: '/hotel-coupon/create',
+      name: 'Hotel Coupon / Hotel Coupon List / Hotel Coupon Setup',
+      listPath: 'hotel-coupon'
+    }
   }
 };

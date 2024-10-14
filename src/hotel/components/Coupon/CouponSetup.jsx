@@ -2,27 +2,29 @@ import { Fragment, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutMutation
-} from '../../../shared/api/Mutations';
+
 import { useFieldArray, useWatch } from 'react-hook-form';
 import moment from 'moment';
-import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomAdvanceSelect,
   CustomCheck,
   CustomDatePicker,
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomSubmit
 } from '../../../shared/hook-form-components';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
+
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -40,7 +42,7 @@ const CouponSetup = () => {
 
   const [paymentMethods, setPaymentMethods] = useState([]);
 
-  const specialCouponSchema = yup
+  const couponSchema = yup
     .object({
       code: yup
         .string()
@@ -175,7 +177,7 @@ const CouponSetup = () => {
 
   // hook form
   const { handleSubmit, reset, control, getValues, trigger } = useHookForm({
-    schema: specialCouponSchema,
+    schema: couponSchema,
     defaultValues: currentValue
   });
 
@@ -213,30 +215,24 @@ const CouponSetup = () => {
 
   // coupon create mutation
   const { mutate: createMutate, isLoading: couponSaveLoading } =
-    usePostMutation({
-      apiEndPoint: `/coupons`,
-      options: {
-        onSuccess: (response) => {
-          setCouponId(response?.data?.data?.id);
-          setCurrentValue(getValues());
-        }
+    usePostMutation(`/coupons`, {
+      onSuccess: (response) => {
+        setCouponId(response?.data?.data?.id);
+        setCurrentValue(getValues());
       }
     });
 
   // coupon update mutation
   const { mutate: updateMutate, isLoading: couponUpdateLoading } =
-    usePutMutation({
-      apiEndPoint: `/coupons`,
-      options: {
-        onSuccess: (response) => {
-          setCouponId(response?.data?.data?.id);
-          setCurrentValue(getValues());
-        }
+    usePutMutation(`/coupons`, {
+      onSuccess: (response) => {
+        setCouponId(response?.data?.data?.id);
+        setCurrentValue(getValues());
       }
     });
 
   const handleFormSubmit = (data) => {
-    const { paymentOptions, ...rest } = data;
+    const { paymentOptions, id, modifiedDate, ...rest } = data;
     const newArray = [];
     paymentOptions?.map((paymentOption) => {
       const binArray = [];
@@ -257,7 +253,7 @@ const CouponSetup = () => {
     };
 
     if (couponId) {
-      updateMutate({ id: couponId, payload: newData });
+      updateMutate({ id: couponId, ...newData });
     } else {
       createMutate(newData);
     }
@@ -312,7 +308,7 @@ const CouponSetup = () => {
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
-      <CreateOrBackToList path="/coupon-list" type={'list'} />
+      <CreateOrBackToList path="/hotel-coupon" type={'list'} />
 
       <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
         <div className="card">
@@ -515,8 +511,8 @@ const CouponSetup = () => {
 
               <div className="">
                 <CustomSubmit
-                  updateMood={!!couponId}
-                  loading={couponUpdateLoading || couponSaveLoading}
+                  isUpdateMood={!!couponId}
+                  isLoading={couponUpdateLoading || couponSaveLoading}
                   onReset={() => {
                     reset(currentValue);
                   }}

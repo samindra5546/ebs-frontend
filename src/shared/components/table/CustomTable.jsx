@@ -11,8 +11,8 @@ import {
 import React, { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
-import CustomClearableInput from '../../hook-form-components/CustomClearableInput';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import CustomFilter from './CustomFilter';
 import CustomTablePagination from './CustomTablePaginations';
 
 /**
@@ -47,10 +47,11 @@ export const CustomTable = ({
   serverPagination = false,
   filterProps,
   onSearch,
-  isLoading = false
+  isLoading = false,
+  fieldArray,
+  isPrimarySearch
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
-  const [isOpen, setOpen] = useState(false);
   const {
     page: serverPage,
     size: serverSize,
@@ -91,18 +92,18 @@ export const CustomTable = ({
       <div className="col-lg-12">
         <div className="card">
           <TitleWithFilter
-            isOpen={isOpen}
             isServerSide={serverPagination}
             filter={globalFilter}
             onSearch={onSearch}
             props={filterProps}
             setFilter={setGlobalFilter}
-            setOpen={setOpen}
             title={title}
+            fieldArray={fieldArray}
+            isPrimarySearch={isPrimarySearch}
           />
 
-          <section className="card-body pt-2 ">
-            <div className="custom-tour-table-container">
+          <section className="card-body py-2 ">
+            <div className="custom-tour-table-container mb-2">
               <Table className="primary-table-bordered table-bordered">
                 <TableHeader tableInstance={tableInstance} />
 
@@ -130,79 +131,6 @@ export const CustomTable = ({
   );
 };
 
-function TableGlobalSearch({ value, setValue }) {
-  return (
-    <div className="search-input">
-      <input
-        className="form-control pe-5"
-        type="text"
-        placeholder="Search"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-      {value && (
-        <AiOutlineCloseCircle
-          className="search-close"
-          onClick={() => setValue()}
-        />
-      )}
-    </div>
-  );
-}
-
-function TableServerSearch({
-  filterProps,
-  onSearch = () => {},
-  isFilterPanelOpen,
-  setIsFilterPanelOpen
-}) {
-  function handleFilterToggleButtonClick() {
-    setIsFilterPanelOpen?.((prev) => !prev);
-  }
-  const [searchCount, setSearchCount] = useState(false);
-
-  return (
-    <div className="d-flex gap-2 align-items-center">
-      {filterProps?.name && filterProps?.control && (
-        <>
-          <CustomClearableInput
-            hideLabel
-            control={filterProps.control}
-            name={filterProps?.name}
-            {...(filterProps?.placeholder
-              ? { placeholder: filterProps.placeholder }
-              : {})}
-            handleClear={function () {
-              filterProps?.resetField(filterProps?.name);
-              searchCount && onSearch();
-              setSearchCount(() => false);
-            }}
-            handleSubmit={() => {
-              onSearch();
-              setSearchCount(true);
-            }}
-          />
-          <button className="btn btn-primary px-3" onClick={onSearch}>
-            Search
-          </button>
-        </>
-      )}
-
-      <div onClick={handleFilterToggleButtonClick} role="button">
-        <div
-          className={`d-flex justify-content-center align-items-center rounded-1 action-btn-rounded ${isFilterPanelOpen ? 'bg-danger' : 'bg-primary'}`}>
-          <i
-            className={`fa text-white fs-5 d-block ${isFilterPanelOpen ? 'fa-times' : 'fa-filter'}`}></i>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TableTitle({ title = ' Table Title' }) {
-  return <h4 className="card-title">{title}</h4>;
-}
-
 function TableLoader() {
   const tablePlaceholder = useMemo(
     () => (
@@ -222,27 +150,15 @@ function TableLoader() {
   return tablePlaceholder;
 }
 
-// function EmptyTable() {
-//   return (
-//     <tbody>
-//       <tr>
-//         <td colSpan={99} className="text-center py-4">
-//           <div className="text-primary fs-5">No data available.</div>
-//         </td>
-//       </tr>
-//     </tbody>
-//   );
-// }
-
 function EmptyTable() {
   return (
-    <tbody
+    <div
       className="d-flex justify-content-center align-items-center "
       style={{
         width: '75vw'
       }}>
       <div className=" text-primary text-center fs-4">No data available.</div>
-    </tbody>
+    </div>
   );
 }
 
@@ -294,50 +210,45 @@ const TableBody = ({ tableInstance, page, size }) => {
 function TitleWithFilter({
   title,
   isServerSide,
-  props,
   onSearch,
-  isOpen,
-  setOpen,
   filter,
-  setFilter
+  setFilter,
+  fieldArray,
+  isPrimarySearch
 }) {
   return (
     <section>
-      <div className="card-header d-flex justify-content-between gap-2">
-        <h4 className="card-title">{title}</h4>
-        {isServerSide && props ? (
-          <TableServerSearch
-            filterProps={props}
-            onSearch={onSearch}
-            isFilterPanelOpen={isOpen}
-            setIsFilterPanelOpen={setOpen}
-          />
-        ) : !isServerSide ? (
-          <div className="search-input">
-            <input
-              className="form-control pe-5"
-              type="text"
-              placeholder="Search"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
-            {filter && (
-              <AiOutlineCloseCircle
-                className="search-close"
-                onClick={() => setFilter(() => '')}
-              />
+      {isServerSide && fieldArray?.length ? (
+        <CustomFilter
+          fieldArray={fieldArray}
+          onSearchCallback={onSearch}
+          title={title}
+          isPrimarySearch={isPrimarySearch}
+        />
+      ) : (
+        <section>
+          <div className="card-header d-flex justify-content-between gap-2">
+            <h4 className="card-title">{title}</h4>
+            {!isServerSide && (
+              <div className="search-input">
+                <input
+                  className="form-control pe-5"
+                  type="text"
+                  placeholder="Search"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                />
+                {filter && (
+                  <AiOutlineCloseCircle
+                    className="search-close"
+                    onClick={() => setFilter(() => '')}
+                  />
+                )}
+              </div>
             )}
           </div>
-        ) : (
-          <></>
-        )}
-      </div>
-
-      {/* {isOpen && props?.child && ( */}
-      <div className={`collapsible ${isOpen ? 'open' : ''}`}>
-        {props?.child && <div className=" card-body py-3">{props.child}</div>}
-      </div>
-      {/* )} */}
+        </section>
+      )}
     </section>
   );
 }
