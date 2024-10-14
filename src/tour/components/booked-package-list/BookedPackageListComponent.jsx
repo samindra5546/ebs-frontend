@@ -1,10 +1,8 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import moment from 'moment';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, OverlayTrigger, Tab, Tabs, Tooltip } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
   useGetQuery,
@@ -22,10 +20,7 @@ import {
   TableCellLargeText,
   ViewAction
 } from '../../../shared/components/table/CustomTableActions';
-import { useDebounce } from '../../../shared/hooks/useDebounce';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
-import { formattedDate } from '../../../shared/utils/dateFormatter';
 import { cancelConfirmation } from '../../../shared/utils/swal';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import {
