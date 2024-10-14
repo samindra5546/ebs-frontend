@@ -1,29 +1,29 @@
 import React, { useState } from 'react';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import useIsSearching from '../../hooks/useIsSearching';
+import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonModal from '../../components/common/CommonModal';
-import { Button, Col, Row } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
-import CommonTable from '../../components/common/CommonTable';
-import styles from '../chequeManagement/common.module.css';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { FORM_TEXTS } from '../../utils/formText';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import useIsSearching from '../../hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { FORM_TEXTS } from '../../utils/formText';
+import styles from '../chequeManagement/common.module.css';
 
 const CustomerReconGLconfig = () => {
   const {
@@ -532,6 +532,7 @@ const CustomerReconGLconfig = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
+                  customQuery="&isReconGL=true&reconGLFor=customer"
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'
