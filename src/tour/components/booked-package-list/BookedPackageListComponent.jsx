@@ -85,78 +85,6 @@ const BookedPackageListComponent = () => {
     setPagination
   } = useUrlPagination();
 
-  const advanceSearchSchema = yup
-    .object({
-      bookingNumber: yup.string().required('sfsdfsdf'),
-      startDate: yup.string().nullable().optional(),
-      endDate: yup.string().optional().nullable()
-    })
-    .test({
-      test: function (values, schema) {
-        const nonNullFields = Object.values(values).filter((value) => {
-          return (
-            value !== null &&
-            value !== undefined &&
-            Array.isArray(value) &&
-            value.length !== 0
-          );
-        });
-        if (isDateSelected && (!values.startDate || !values.endDate)) {
-          return schema.createError({
-            path: 'date',
-            message: 'Date must be selected when date type is specified'
-          });
-        } else if (!isDateSelected && (values.startDate || values.endDate)) {
-          return schema.createError({
-            path: 'isBookingDate',
-            message: 'Date Type must be selected when date is specified'
-          });
-        } else if (values.startDate && !values.endDate) {
-          return schema.createError({
-            path: 'endDate',
-            message: `'To Date' cannot be blank when 'From Date' is set`
-          });
-        } else if (values.endDate && !values.startDate) {
-          if (!values.startDate) {
-            return schema.createError({
-              path: 'startDate',
-              message: `'From Date' cannot be blank when 'To Date' is set`
-            });
-          }
-        } else if (values.startDate && values.endDate) {
-          let startDate = formattedDate(values.startDate);
-          let endDate = formattedDate(values.endDate);
-          if (startDate > endDate) {
-            return schema.createError({
-              path: 'startDate',
-              message: `'From Date' cannot be larger than 'To Date'`
-            });
-          }
-        } else if (nonNullFields.length === 0) {
-          return schema.createError({
-            path: 'search',
-            message: 'At least one field must be filled'
-          });
-        }
-        return true;
-      }
-    });
-
-  const advanceSearchDefault = {
-    bookingNumber: null,
-    bookingStatus: null,
-    endBookingDate: null,
-    endInquiryDate: null,
-    isAllNull: true,
-    inquiryNumber: null,
-    inquiryLocation: null,
-    mobileNumber: null,
-    paymentStatus: null,
-    startBookingDate: null,
-    startInquiryDate: null,
-    tourPackageName: null,
-    userName: null
-  };
   const defaultParam = {
     bookingNumber: null,
     bookingStatus: null,
@@ -172,18 +100,6 @@ const BookedPackageListComponent = () => {
     tourPackageName: null,
     userName: null
   };
-
-  const {
-    handleSubmit,
-    control,
-    reset,
-    getValues,
-    clearErrors,
-    formState: { errors }
-  } = useHookForm({
-    schema: advanceSearchSchema,
-    defaultValues: advanceSearchDefault
-  });
 
   const {
     mutate,
@@ -615,6 +531,7 @@ const BookedPackageListComponent = () => {
     {
       name: 'bookingNumber',
       label: 'Booking ID',
+      placeholder: 'Enter Booking ID',
       type: 'input'
     },
     {
@@ -687,12 +604,18 @@ const BookedPackageListComponent = () => {
     {
       name: 'startDate',
       label: 'From Date',
-      type: 'date'
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
     },
     {
       name: 'endDate',
       label: 'To Date',
-      type: 'date'
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
     }
   ];
 
@@ -721,6 +644,7 @@ const BookedPackageListComponent = () => {
           onSearch={onSubmit}
           data={bookedPackages?.data?.content}
           title="Booked Package List"
+          isPrimarySearch
         />
       </div>
 
