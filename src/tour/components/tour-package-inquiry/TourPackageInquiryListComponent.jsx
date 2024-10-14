@@ -161,13 +161,13 @@ const TourPackageInquiryListComponent = () => {
   //TODO:: change dateTime to date only
   const onSubmit = (data) => {
     const params = {};
-    params.inquiryId = data?.inquiryId?.length > 0 ? data.inquiryId : null;
+    params.inquiryId = data?.inquiryId ?? null;
     params.location =
-      data?.inquiryLocation?.length > 0 ? data.inquiryLocation : null;
-    params.phone = data?.mobileNumber?.length > 0 ? data.mobileNumber : null;
-    params.name = data?.customerName?.length > 0 ? data.customerName : null;
+      data?.inquiryLocation ?? null;
+    params.phone = data?.mobileNumber ?? null;
+    params.name = data?.customerName ?? null;
     params.holidayName =
-      data?.packageName?.length > 0 ? data.packageName : null;
+      data?.packageName ?? null;
     params.status =
       data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
     params.startDate = data?.startDate
