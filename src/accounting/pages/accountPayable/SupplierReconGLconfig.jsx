@@ -592,6 +592,7 @@ const SupplierReconGLconfig = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
+                  customQuery='&isReconGL=true&reconGLFor=vendor'
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'

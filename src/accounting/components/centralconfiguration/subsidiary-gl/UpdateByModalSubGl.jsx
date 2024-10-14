@@ -222,7 +222,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       name: 'statementType',
       type: 'dropdown',
       placeholder: 'Select One',
-      // required: true,
+      required: true,
       // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'id',
