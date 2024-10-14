@@ -92,7 +92,11 @@ export const SubParentGlValidationSchemaForUpdate = yup
         }
         return true; // If isReconGL is false, reconGLFor is not required
       }),
-    accStatus: yup.boolean().required('This field is mandatory')
+    accStatus: yup.boolean().required('This field is mandatory'),
+    statementType: yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required('Statement type is required')
   })
 
   .required();
