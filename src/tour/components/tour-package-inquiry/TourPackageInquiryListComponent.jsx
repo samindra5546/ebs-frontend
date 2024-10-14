@@ -162,12 +162,10 @@ const TourPackageInquiryListComponent = () => {
   const onSubmit = (data) => {
     const params = {};
     params.inquiryId = data?.inquiryId ?? null;
-    params.location =
-      data?.inquiryLocation ?? null;
+    params.location = data?.inquiryLocation ?? null;
     params.phone = data?.mobileNumber ?? null;
     params.name = data?.customerName ?? null;
-    params.holidayName =
-      data?.packageName ?? null;
+    params.holidayName = data?.packageName ?? null;
     params.status =
       data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
     params.startDate = data?.startDate
@@ -458,16 +456,10 @@ const TourPackageInquiryListComponent = () => {
       }
     },
     {
-      name: 'mobileNumber',
-      label: 'Mobile Number',
-      type: 'input'
-    },
-    {
       name: 'packageName',
       label: 'Package Name',
       type: 'input'
     },
-
     {
       name: 'startDate',
       label: 'From Date',
@@ -477,6 +469,11 @@ const TourPackageInquiryListComponent = () => {
       name: 'endDate',
       label: 'To Date',
       type: 'date'
+    },
+    {
+      name: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'input'
     }
   ];
 
