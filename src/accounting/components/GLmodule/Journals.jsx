@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import CommonInputFields, { Label } from '../common/CommonInputFields';
 import { useFieldArray, useForm } from 'react-hook-form';
 import {
@@ -26,47 +26,12 @@ import formatTransaction from '../../pages/reports/transactionHelper';
 
 const Journals = ({ editItem }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
+  const [sectionToShow, setSectionToShow] = useState([]);
   const [reqAttachments, setReqAttachments] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
-
-  // -------------------- All Dropdowns --------------------
-  //#region
-  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
-  const { data: periodsList } = useGET(API.PERIODS_DD);
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-
-  const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category
-  );
-  
-  // const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD);
-  // const DocumentTypes = documentTypeList?.data?.map((data) => ({
-  //   name: `${data?.name} (${data?.code})`,
-  //   code: data?.code
-  // }));
-
-  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
-  //bank dropdown
-  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
-
-  //branch dropdown
-  const { data: branchDropOptions } = useGET(
-    `${API.DROPDOWN_BANK_BRANCH}`
-    // `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
-  );
-
-  //account dropdown
-  const { data: accountDropOptions } =
-    useGET(
-      `${API.DROPDOWN_ACCOUNT}`
-      // `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
-    ) ?? {};
-
-  const { data: templateDropOptions, refetch: templateDDrefetch } = useGET(
-    API.DropDownListAccountingTemplate
-  );
-  //#endregion
+  const [allGlFiltered, setAllGlFiltered] = useState([]);
+  const [modalName, setModalName] = useState('');
 
   const {
     handleSubmit,
@@ -126,7 +91,56 @@ const Journals = ({ editItem }) => {
     name: 'transactionDetailsGlobals'
   });
 
+  // -------------------- All Dropdowns --------------------
+  //#region
+  const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
+  useEffect(() => {
+    const temp = allGL?.map((item) => ({ ...item }));
+    setAllGlFiltered(temp);
+  }, [coaLoaded]);
+
+  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
+  const { data: periodsList } = useGET(API.PERIODS_DD);
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+
+  const { data: documentTypeList } = useGET(
+    API.get_dropdown_for_voucher_category
+  );
+
+  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
+  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
+
+  // const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD);
+  // const DocumentTypes = documentTypeList?.data?.map((data) => ({
+  //   name: `${data?.name} (${data?.code})`,
+  //   code: data?.code
+  // }));
+
+  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+  //bank dropdown
+  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
+
+  //branch dropdown
+  const { data: branchDropOptions } = useGET(
+    // `${API.DROPDOWN_BANK_BRANCH}`
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
+  );
+
+  //account dropdown
+  const { data: accountDropOptions } =
+    useGET(
+      // `${API.DROPDOWN_ACCOUNT}`
+      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
+    ) ?? {};
+
+  const { data: templateDropOptions, refetch: templateDDrefetch } = useGET(
+    API.DropDownListAccountingTemplate
+  );
+  //#endregion
+
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+  const selectedDocumentType = watch('documentType');
 
   // -------------------- Helper Functions --------------------
   //#region
@@ -244,9 +258,43 @@ const Journals = ({ editItem }) => {
       }
     });
   };
+
+  const getSelectedValueGlName = (obj, index) => {
+    if (!obj) return;
+    setValue(`${index}.accountNo`, obj?.accountNo);
+    setValue(`${index}.accName`, obj?.accName);
+    setValue(`${index}.chartofAccountId`, obj?.id);
+    setValue(`${index}.currentBalance`, obj?.currentBalance);
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
+  };
+
+  const getItemFromParentGlTable = (item) => {
+    // item.id = Date.now();
+    // console.log(item)
+    // console.log(allGlFiltered)
+
+    const accountExists = allGlFiltered.some(
+      (account) => account.accountNo === item.accountNo
+    );
+
+    if (!accountExists) {
+      const keys = Object.keys(allGlFiltered[0]);
+      const newAccountConsistent = keys.reduce((acc, key) => {
+        acc[key] = item[key] !== undefined ? item[key] : '';
+        return acc;
+      }, {});
+
+      // console.log([...allGlFiltered, newAccountConsistent])
+      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+    }
+
+    setValue(`${modalName}.accountNo`, item?.accountNo);
+    setValue(`${modalName}.accName`, item?.accName);
+    clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
+  };
   //#endregion
 
-  const sections = [
+  const commonSections = [
     {
       id: 1,
       name: 'generalInfo',
@@ -273,10 +321,27 @@ const Journals = ({ editItem }) => {
           floatingLabel: true
         },
         {
+          label: 'Document Date',
+          name: 'transDate',
+          type: 'datePicker',
+          disabled: true,
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'TNX Date',
+          name: 'valueDate',
+          type: 'datePicker',
+          // disabled: true,
+          required: true,
+          floatingLabel: true,
+          noBottomMargin: true
+        },
+        {
           label: 'Period',
           name: 'period',
           type: 'dropdown',
-          placeholder: 'Select Financial Year',
+          placeholder: 'Select Period',
           options: periodsList?.data,
           dataLabel: 'name',
           dataValue: 'financialYearId',
@@ -284,60 +349,44 @@ const Journals = ({ editItem }) => {
           disabled: false,
           floatingLabel: true
         },
-        {
-          label: 'PO Number',
-          name: 'poNumber',
-          type: 'text',
-          placeholder: 'Enter Purchase Order',
-          required: true,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Reference Number',
-          name: 'paymentReferenceNo',
-          type: 'text',
-          placeholder: 'Enter Payment Reference',
-          // required: true,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Payment Mode',
-          name: 'paymentMode',
-          type: 'text',
-          placeholder: 'Enter Payment Mode',
-          // required: true,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Document Date',
-          name: 'transDate',
-          type: 'datePicker',
-          disabled: false,
-          required: true,
-          floatingLabel: true
-        },
+        // {
+        //   label: 'PO Number',
+        //   name: 'poNumber',
+        //   type: 'text',
+        //   placeholder: 'Enter Purchase Order',
+        //   required: true,
+        //   disabled: false,
+        //   floatingLabel: true
+        // },
+        // {
+        //   label: 'Reference Number',
+        //   name: 'paymentReferenceNo',
+        //   type: 'text',
+        //   placeholder: 'Enter Payment Reference',
+        //   // required: true,
+        //   disabled: false,
+        //   floatingLabel: true
+        // },
+        // {
+        //   label: 'Payment Mode',
+        //   name: 'paymentMode',
+        //   type: 'text',
+        //   placeholder: 'Enter Payment Mode',
+        //   // required: true,
+        //   disabled: false,
+        //   floatingLabel: true
+        // },
+
         {
           label: 'Currency',
           name: 'currency',
           type: 'searchableDropdown',
           options: currencyList?.data,
-          dataLabel: 'name',
-          dataValue: 'code',
+          dataLabel: 'code',
+          dataValue: 'id',
           required: true,
           disabled: false,
           floatingLabel: true
-        },
-        {
-          label: 'TNX Date',
-          name: 'valueDate',
-          type: 'datePicker',
-          disabled: true,
-          required: true,
-          floatingLabel: true,
-          noBottomMargin: true
         }
       ]
     },
@@ -386,7 +435,10 @@ const Journals = ({ editItem }) => {
           floatingLabel: true
         }
       ]
-    },
+    }
+  ];
+
+  const chequeSection = [
     {
       id: 5,
       name: 'chequeInfo',
@@ -478,10 +530,67 @@ const Journals = ({ editItem }) => {
     }
   ];
 
+  useEffect(() => {
+    // Create a deep copy of the commonSections array to avoid mutating the original array
+    const updatedCommonSections = [...commonSections];
+
+    // Start with the base fields excluding Payment Mode, Payment Reference, and PO Number
+    updatedCommonSections[0].fields = updatedCommonSections[0].fields.filter(
+      (field) =>
+        field.name !== 'paymentMode' &&
+        field.name !== 'paymentReferenceNo' &&
+        field.name !== 'poNumber'
+    );
+
+    // Logic for 'KZ': Add Payment Mode and Payment Reference fields
+    if (selectedDocumentType === 'KZ') {
+      updatedCommonSections[0].fields.push(
+        {
+          label: 'Reference Number',
+          name: 'paymentReferenceNo',
+          type: 'text',
+          placeholder: 'Enter Payment Reference',
+          // required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Payment Mode',
+          name: 'paymentMode',
+          type: 'text',
+          placeholder: 'Enter Payment Mode',
+          // required: true,
+          disabled: false,
+          floatingLabel: true
+        }
+      );
+    }
+
+    // Logic for 'KA' or 'KR': Add PO Number field
+    if (selectedDocumentType === 'KA' || selectedDocumentType === 'KR') {
+      updatedCommonSections[0].fields.push({
+        label: 'PO Number',
+        name: 'poNumber',
+        type: 'text',
+        placeholder: 'Enter Purchase Order',
+        required: true,
+        disabled: false,
+        floatingLabel: true
+      });
+    }
+
+    // Add chequeSection if the selectedDocumentType is 'KZ' or 'KB'
+    if (selectedDocumentType === 'KZ' || selectedDocumentType === 'KB') {
+      setSectionToShow([...updatedCommonSections, ...chequeSection]);
+    } else {
+      setSectionToShow(updatedCommonSections);
+    }
+  }, [selectedDocumentType]);
+
   return (
     <div className="p-3">
       <form onSubmit={handleSubmit(fileChecks)}>
-        {sections?.map((section) => (
+        {sectionToShow?.map((section) => (
           <fieldset
             key={section?.name}
             className="border rounded"
@@ -674,7 +783,7 @@ const Journals = ({ editItem }) => {
                                   type={'autocomplete'}
                                   name={`transactionDetailsGlobals.${index}.accountNo`}
                                   // asyncOptionsUrl={API.GlCode + '?glCode='}
-                                  options={[]}
+                                  options={allGlFiltered}
                                   dataLabel="accountNo"
                                   dataValue="accountNo"
                                   control={control}
@@ -744,7 +853,26 @@ const Journals = ({ editItem }) => {
                               noBottomMargin
                               labelKey={'name'}
                               valueKey={'code'}
-                              options={postingKeyList?.data}
+                              options={(() => {
+                                const type = watch(
+                                  `transactionDetailsGlobals.${index}.type`
+                                );
+                                if (type === 1) {
+                                  return SuppliersList?.data?.length > 0
+                                    ? SuppliersList?.data
+                                    : [];
+                                } else if (type === 2) {
+                                  return CustomersList?.data?.length > 0
+                                    ? CustomersList?.data
+                                    : [];
+                                } else if (type === 3) {
+                                  return bankDropOptions?.data?.length > 0
+                                    ? bankDropOptions?.data
+                                    : [];
+                                } else {
+                                  return [];
+                                }
+                              })()}
                               onChangeHandler={(data) => console.log(data)}
                             />
                           )}
@@ -1246,7 +1374,7 @@ const Journals = ({ editItem }) => {
         onClose={handleCloseModal}
         criteria={'c'}
         size={'lg'}
-        //   getItemFromParentGlTable={getItemFromParentGlTable}
+        getItemFromParentGlTable={getItemFromParentGlTable}
         status={true}
         hasScrollAnimation={false}
         allowedTransaction="M"
