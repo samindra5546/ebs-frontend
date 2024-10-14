@@ -140,29 +140,19 @@ const GeneralInquiryList = () => {
   );
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryId && data?.inquiryId?.length > 0
-      ? (params.inquiryId = data?.inquiryId)
-      : (params.inquiryId = null);
-    data?.inquiryLocation && data?.inquiryLocation?.length > 0
-      ? (params.location = data?.inquiryLocation)
-      : (params.location = null);
-    data?.mobileNumber && data?.mobileNumber?.length > 0
-      ? (params.phone = data?.mobileNumber)
-      : (params.phone = null);
-    data?.customerName && data?.customerName?.length > 0
-      ? (params.name = data?.customerName)
-      : (params.name = null);
-    data?.status && data?.status?.length > 0
-      ? (params.status = data?.status?.map((item) => item?.value))
-      : (params.status = null);
-    data?.startDate
-      ? (params.startDate = new Date(data?.startDate)
-          .toISOString()
-          .split('T')[0])
-      : (params.startDate = null);
-    data?.endDate
-      ? (params.endDate = new Date(data?.endDate).toISOString().split('T')[0])
-      : (params.endDate = null);
+    params.inquiryId = data?.inquiryId ?? null;
+    params.location = data?.inquiryLocation ?? null;
+    params.phone = data?.mobileNumber ?? null;
+    params.name = data?.customerName ?? null;
+    params.status =
+      data?.status?.length > 0 ? data.status.map((item) => item?.value) : null;
+    params.startDate = data?.startDate
+      ? new Date(data.startDate).toISOString().split('T')[0]
+      : null;
+    params.endDate = data?.endDate
+      ? new Date(data.endDate).toISOString().split('T')[0]
+      : null;
+
     setIsSearchOn(true);
     setSearchParam(params);
     setPage(1);
