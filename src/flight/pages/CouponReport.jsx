@@ -99,16 +99,16 @@ const CouponReport = () => {
                   <Table
                     responsive
                     className="primary-table-bordered table-bordered">
-                    <thead className="thead-primary text-center">
+                    <thead className="thead-primary">
                       <tr>
                         <th>SL No.</th>
                         <th>Coupon Code</th>
                         <th>Total Booking</th>
                         <th>Total Ticket</th>
-                        <th>Total Discount</th>
-                        <th>GMV</th>
-                        <th>Total Received</th>
-                        <th>Profit Or Loss</th>
+                        <th className="text-end">Total Discount</th>
+                        <th className="text-end">GMV</th>
+                        <th className="text-end">Total Received</th>
+                        <th className="text-end">Profit Or Loss</th>
                       </tr>
                     </thead>
                     {allDataLoading ? (
@@ -128,10 +128,16 @@ const CouponReport = () => {
                                 <td>{data?.couponCode}</td>
                                 <td>{data?.totalBooking}</td>
                                 <td>{data?.totalTicket}</td>
-                                <td>{data?.totalDiscount}</td>
-                                <td>{data?.gmv}</td>
-                                <td>{data?.totalReceived}</td>
-                                <td>{data?.profitOrLoss}</td>
+                                <td className="text-end">
+                                  {data?.totalDiscount}
+                                </td>
+                                <td className="text-end">{data?.gmv}</td>
+                                <td className="text-end">
+                                  {data?.totalReceived}
+                                </td>
+                                <td className="text-end">
+                                  {data?.profitOrLoss}
+                                </td>
                               </tr>
                             </Fragment>
                           ))}
