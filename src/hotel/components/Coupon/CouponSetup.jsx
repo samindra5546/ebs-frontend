@@ -24,6 +24,7 @@ import {
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
+
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -214,30 +215,24 @@ const CouponSetup = () => {
 
   // coupon create mutation
   const { mutate: createMutate, isLoading: couponSaveLoading } =
-    usePostMutation({
-      apiEndPoint: `/coupons`,
-      options: {
-        onSuccess: (response) => {
-          setCouponId(response?.data?.data?.id);
-          setCurrentValue(getValues());
-        }
+    usePostMutation(`/coupons`, {
+      onSuccess: (response) => {
+        setCouponId(response?.data?.data?.id);
+        setCurrentValue(getValues());
       }
     });
 
   // coupon update mutation
   const { mutate: updateMutate, isLoading: couponUpdateLoading } =
-    usePutMutation({
-      apiEndPoint: `/coupons`,
-      options: {
-        onSuccess: (response) => {
-          setCouponId(response?.data?.data?.id);
-          setCurrentValue(getValues());
-        }
+    usePutMutation(`/coupons`, {
+      onSuccess: (response) => {
+        setCouponId(response?.data?.data?.id);
+        setCurrentValue(getValues());
       }
     });
 
   const handleFormSubmit = (data) => {
-    const { paymentOptions, ...rest } = data;
+    const { paymentOptions, id, modifiedDate, ...rest } = data;
     const newArray = [];
     paymentOptions?.map((paymentOption) => {
       const binArray = [];
@@ -258,7 +253,7 @@ const CouponSetup = () => {
     };
 
     if (couponId) {
-      updateMutate({ id: couponId, payload: newData });
+      updateMutate({ id: couponId, ...newData });
     } else {
       createMutate(newData);
     }
@@ -516,8 +511,8 @@ const CouponSetup = () => {
 
               <div className="">
                 <CustomSubmit
-                  updateMood={!!couponId}
-                  loading={couponUpdateLoading || couponSaveLoading}
+                  isUpdateMood={!!couponId}
+                  isLoading={couponUpdateLoading || couponSaveLoading}
                   onReset={() => {
                     reset(currentValue);
                   }}
