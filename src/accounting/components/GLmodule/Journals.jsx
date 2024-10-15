@@ -23,6 +23,8 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { toast } from 'react-toastify';
 import formatTransaction from '../../pages/reports/transactionHelper';
+import usePost from '../../hooks/use-post.hook';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
@@ -96,6 +98,20 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    setSaveTempModal(false);
+    setTempName('');
+    // reset({accParent: ''});
+    // refetch();
+    // closebtn();
+  };
+
+  const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
+    API.AddAccountingTemplate,
+    onSuccess
+  );
 
   // -------------------- All Dropdowns --------------------
   //#region
@@ -327,7 +343,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       } else return { ...row, postingKeyId: parseInt(row?.postingKeyId) };
     });
 
-    return { ...data, transactionDetailsGlobals: detailsArr };
+    return { ...data, accountingTemplateDetails: detailsArr };
   };
 
   const fileChecks = (data) => {
@@ -773,6 +789,26 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       ]);
     }
     console.log(data);
+  };
+
+  const handleTemplateAdd = () => {
+    if (!tempName) {
+      toast.error('Enter a template name!');
+      return;
+    }
+    // console.log(tempName);
+    // console.log(getValues());
+
+    let toSubmit = prepareData(getValues());
+    toSubmit = { ...toSubmit, templateName: tempName };
+    // console.log(toSubmit);
+
+    if (!toSubmit?.voucherCategoryId) {
+      toast.error('Template must have a Document Type!');
+      return;
+    }
+
+    saveTemplate(toSubmit);
   };
 
   return (
@@ -1594,11 +1630,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             type="button"
             variant="primary"
             className="mt-2"
-            onClick={() => {
-              console.log(tempName);
-              console.log(getValues());
-              setSaveTempModal(false);
-            }}
+            onClick={handleTemplateAdd}
             //   disabled={isMutationLoading}
           >
             Save
