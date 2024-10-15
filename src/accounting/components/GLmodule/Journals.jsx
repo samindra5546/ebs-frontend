@@ -32,6 +32,37 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [saveTempModal, setSaveTempModal] = useState(false);
   const [allGlFiltered, setAllGlFiltered] = useState([]);
   const [modalName, setModalName] = useState('');
+  const [tempName, setTempName] = useState('');
+
+  const journalDetailSingleRow = {
+    postingKeyId: 0,
+    spgl: '',
+    cpc: '',
+    drAmount: '',
+    crAmount: '',
+    accParticular: '',
+
+    currentBalance: '',
+    remainingCrAmount: 0,
+    remainingDrAmount: 0,
+
+    serialNo: 0,
+    accountNo: '',
+    accName: '',
+    chartofAccountId: 0
+
+    // customerCode: '',
+    // customerName: '',
+    // customerId: 0,
+
+    // supplierCode: '',
+    // supplierName: '',
+    // supplierId: 0,
+
+    // bankCode: '',
+    // bankName: '',
+    // bankId: 0
+  };
 
   const {
     handleSubmit,
@@ -47,36 +78,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   } = useForm({
     defaultValues: {
       transactionDetailsGlobals: [
-        {
-          serialNo: 1,
-          postingKey: '',
-          accountNo: '',
-          accName: '',
-          spgl: '',
-          cpc: '',
-          drAmount: '',
-          crAmount: '',
-          accountParticular: '',
-          chartofAccountId: 0,
-          currentBalance: '',
-          remainingCrAmount: 0,
-          remainingDrAmount: 0
-        },
-        {
-          serialNo: 2,
-          postingKey: '',
-          accountNo: '',
-          accName: '',
-          spgl: '',
-          cpc: '',
-          drAmount: '',
-          crAmount: '',
-          accountParticular: '',
-          chartofAccountId: 0,
-          currentBalance: '',
-          remainingCrAmount: 0,
-          remainingDrAmount: 0
-        }
+        { ...journalDetailSingleRow, serialNo: 1 },
+        { ...journalDetailSingleRow, serialNo: 2 }
       ],
       amountInWords: ''
     }
@@ -174,22 +177,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         accName: '',
         transactionDetailsGlobals: [
           {
-            serialNo: 1,
-            accountNo: '',
-            accName: '',
-            drAmount: '',
-            crAmount: '',
-            accountParticular: '',
-            chartofAccountId: 0
+            ...journalDetailSingleRow,
+            serialNo: 1
           },
           {
-            serialNo: 2,
-            accountNo: '',
-            accName: '',
-            drAmount: '',
-            crAmount: '',
-            accountParticular: '',
-            chartofAccountId: 0
+            ...journalDetailSingleRow,
+            serialNo: 2
           }
         ]
       });
@@ -325,7 +318,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           name: 'documentType',
           type: 'searchableDropdown',
           options: documentTypeList?.data,
-          // options: DocumentTypes,
+          required: true,
           dataLabel: 'name',
           dataValue: 'code',
           floatingLabel: true
@@ -334,7 +327,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           label: 'TNX Number',
           name: 'code',
           type: 'text',
-          placeholder: 'Enter Party Name',
+          placeholder: 'Auto Generated',
           required: true,
           disabled: true,
           floatingLabel: true
@@ -358,7 +351,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         },
         {
           label: 'Period',
-          name: 'period',
+          name: 'periodId',
           type: 'dropdown',
           placeholder: 'Select Period',
           options: periodsList?.data,
@@ -370,7 +363,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         },
         // {
         //   label: 'PO Number',
-        //   name: 'poNumber',
+        //   name: 'purchaseOrderNumber',
         //   type: 'text',
         //   placeholder: 'Enter Purchase Order',
         //   required: true,
@@ -379,7 +372,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         // },
         // {
         //   label: 'Reference Number',
-        //   name: 'paymentReferenceNo',
+        //   name: 'referenceNumber',
         //   type: 'text',
         //   placeholder: 'Enter Payment Reference',
         //   // required: true,
@@ -398,7 +391,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
         {
           label: 'Currency',
-          name: 'currency',
+          name: 'currencyInformationId',
           type: 'searchableDropdown',
           options: currencyList?.data,
           dataLabel: 'code',
@@ -556,15 +549,15 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     updatedCommonSections[0].fields = updatedCommonSections[0].fields.filter(
       (field) =>
         field.name !== 'paymentMode' &&
-        field.name !== 'paymentReferenceNo' &&
-        field.name !== 'poNumber'
+        field.name !== 'referenceNumber' &&
+        field.name !== 'purchaseOrderNumber'
     );
 
     if (selectedDocumentType === 'KZ') {
       updatedCommonSections[0].fields.push(
         {
           label: 'Reference Number',
-          name: 'paymentReferenceNo',
+          name: 'referenceNumber',
           type: 'text',
           placeholder: 'Enter Payment Reference',
           // required: true,
@@ -586,7 +579,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     if (selectedDocumentType === 'KA' || selectedDocumentType === 'KR') {
       updatedCommonSections[0].fields.push({
         label: 'PO Number',
-        name: 'poNumber',
+        name: 'purchaseOrderNumber',
         type: 'text',
         placeholder: 'Enter Purchase Order',
         required: true,
@@ -650,6 +643,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     setValue(`transactionDetailsGlobals.${index}.accountNo`, '');
     setValue(`transactionDetailsGlobals.${index}.accName`, '');
     setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, '');
+
     setValue(`transactionDetailsGlobals.${index}.currentBalance`, '');
     setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, '');
 
@@ -819,7 +813,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                           <CommonInputFields
                             control={control}
                             type={'searchableDropdown'}
-                            name={`transactionDetailsGlobals.${index}.postingKey`}
+                            name={`transactionDetailsGlobals.${index}.postingKeyId`}
                             errors={errors}
                             noBottomMargin
                             labelKey={'name'}
@@ -843,7 +837,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
                           {/*----- COA information -----*/}
                           {watch(`transactionDetailsGlobals.${index}.type`) ===
-                          4 ? (
+                          postingKeyCategoryTypes.GL ? (
                             <>
                               <div
                                 className="position-relative"
@@ -1223,18 +1217,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                         variant="none"
                         onClick={() => {
                           // setTemplateId(null);
+
                           append({
-                            serialNo: transactionRow?.length + 1,
-                            accountNo: '',
-                            postingKey: '',
-                            spgl: '',
-                            cpc: '',
-                            accName: '',
-                            drAmount: '',
-                            crAmount: '',
-                            accountParticular: '',
-                            chartofAccountId: 0
-                            // type: 'autocomplete'
+                            ...journalDetailSingleRow,
+                            serialNo: transactionRow?.length + 1
                           });
                         }}>
                         <MdAddCircle
@@ -1278,7 +1264,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                       <CommonInputFields
                         errors={errors}
                         type={'textarea'}
-                        name={`narration`}
+                        name={`genParticular`}
                         control={control}
                         //   disabled={true}
                         placeholder={'Narration'}
@@ -1453,7 +1439,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         allowedTransaction="M"
       />
 
-      <CommonModal show={saveTempModal} onClose={() => setSaveTempModal(false)}>
+      <CommonModal
+        show={saveTempModal}
+        // onClose={() => setSaveTempModal(false)}
+      >
         <label className="col-4 col-form-label" htmlFor="val-templateName">
           Template Name
           <span className="text-danger">&nbsp;*</span>
@@ -1465,7 +1454,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             id="val-templateName"
             name="val-templateName"
             placeholder="Enter Template Name"
-            onChange={(e) => console.log(e.target.value)}
+            onChange={(e) => setTempName(e.target.value)}
           />
         </div>
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
@@ -1482,7 +1471,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             type="button"
             variant="primary"
             className="mt-2"
-            onClick={() => setSaveTempModal(false)}
+            onClick={() => {
+              console.log(tempName);
+              console.log(getValues());
+              setSaveTempModal(false);
+            }}
             //   disabled={isMutationLoading}
           >
             Save
@@ -1495,7 +1488,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
 export default Journals;
 
-const reconGLFor = {
+const postingKeyCategoryTypes = {
   Vendor: 1,
   Customer: 2,
   Bank: 3,
