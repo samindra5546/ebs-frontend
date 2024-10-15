@@ -24,7 +24,7 @@ import { API } from '../../api/endpoints';
 import { toast } from 'react-toastify';
 import formatTransaction from '../../pages/reports/transactionHelper';
 
-const Journals = ({ editItem }) => {
+const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [sectionToShow, setSectionToShow] = useState([]);
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -110,14 +110,8 @@ const Journals = ({ editItem }) => {
 
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
   const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-
-  // const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD);
-  // const DocumentTypes = documentTypeList?.data?.map((data) => ({
-  //   name: `${data?.name} (${data?.code})`,
-  //   code: data?.code
-  // }));
-
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
 
@@ -144,6 +138,64 @@ const Journals = ({ editItem }) => {
 
   // -------------------- Helper Functions --------------------
   //#region
+
+  // clear form state
+  const fnClear = () => {
+    // setTemplateId(null);
+    setReqAttachments([]);
+    if (editItem?.id) {
+      reset({
+        ...editItem,
+        transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
+          (item) => ({
+            ...item,
+            drAmount:
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : '',
+            crAmount:
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(Math.abs(item?.drCrAmount))
+                : ''
+          })
+        )
+      });
+      // ,
+      //   _handleChangeTemplate();
+    } else {
+      reset({
+        // transDate: transDate?.data?.lastOpenDate
+        //   ? new Date(transDate?.data?.lastOpenDate)
+        //   : '',
+        // clearingDate: transDate?.data?.lastOpenDate
+        //   ? new Date(transDate?.data?.lastOpenDate)
+        //   : '',
+        accountNo: '',
+        accName: '',
+        transactionDetailsGlobals: [
+          {
+            serialNo: 1,
+            accountNo: '',
+            accName: '',
+            drAmount: '',
+            crAmount: '',
+            accountParticular: '',
+            chartofAccountId: 0
+          },
+          {
+            serialNo: 2,
+            accountNo: '',
+            accName: '',
+            drAmount: '',
+            crAmount: '',
+            accountParticular: '',
+            chartofAccountId: 0
+          }
+        ]
+      });
+    }
+  };
+
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -259,39 +311,6 @@ const Journals = ({ editItem }) => {
     });
   };
 
-  const getSelectedValueGlName = (obj, index) => {
-    if (!obj) return;
-    setValue(`${index}.accountNo`, obj?.accountNo);
-    setValue(`${index}.accName`, obj?.accName);
-    setValue(`${index}.chartofAccountId`, obj?.id);
-    setValue(`${index}.currentBalance`, obj?.currentBalance);
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
-  };
-
-  const getItemFromParentGlTable = (item) => {
-    // item.id = Date.now();
-    // console.log(item)
-    // console.log(allGlFiltered)
-
-    const accountExists = allGlFiltered.some(
-      (account) => account.accountNo === item.accountNo
-    );
-
-    if (!accountExists) {
-      const keys = Object.keys(allGlFiltered[0]);
-      const newAccountConsistent = keys.reduce((acc, key) => {
-        acc[key] = item[key] !== undefined ? item[key] : '';
-        return acc;
-      }, {});
-
-      // console.log([...allGlFiltered, newAccountConsistent])
-      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
-    }
-
-    setValue(`${modalName}.accountNo`, item?.accountNo);
-    setValue(`${modalName}.accName`, item?.accName);
-    clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
-  };
   //#endregion
 
   const commonSections = [
@@ -531,10 +550,9 @@ const Journals = ({ editItem }) => {
   ];
 
   useEffect(() => {
-    // Create a deep copy of the commonSections array to avoid mutating the original array
     const updatedCommonSections = [...commonSections];
 
-    // Start with the base fields excluding Payment Mode, Payment Reference, and PO Number
+    // fields excluding Payment Mode, Payment Reference, and PO Number -- this is extra not needed
     updatedCommonSections[0].fields = updatedCommonSections[0].fields.filter(
       (field) =>
         field.name !== 'paymentMode' &&
@@ -542,7 +560,6 @@ const Journals = ({ editItem }) => {
         field.name !== 'poNumber'
     );
 
-    // Logic for 'KZ': Add Payment Mode and Payment Reference fields
     if (selectedDocumentType === 'KZ') {
       updatedCommonSections[0].fields.push(
         {
@@ -566,7 +583,6 @@ const Journals = ({ editItem }) => {
       );
     }
 
-    // Logic for 'KA' or 'KR': Add PO Number field
     if (selectedDocumentType === 'KA' || selectedDocumentType === 'KR') {
       updatedCommonSections[0].fields.push({
         label: 'PO Number',
@@ -586,6 +602,72 @@ const Journals = ({ editItem }) => {
       setSectionToShow(updatedCommonSections);
     }
   }, [selectedDocumentType]);
+
+  const getSelectedValueGlName = (obj, index) => {
+    if (!obj) return;
+
+    setValue(`${index}.accountNo`, obj?.accountNo);
+    setValue(`${index}.accName`, obj?.accName);
+    setValue(`${index}.chartofAccountId`, obj?.id);
+    setValue(`${index}.currentBalance`, obj?.currentBalance);
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
+  };
+
+  const getItemFromParentGlTable = (item) => {
+    // item.id = Date.now();
+    console.log(item);
+    // console.log(allGlFiltered)
+
+    const accountExists = allGlFiltered.some(
+      (account) => account.accountNo === item.accountNo
+    );
+
+    if (!accountExists) {
+      const keys = Object.keys(allGlFiltered[0]);
+      const newAccountConsistent = keys.reduce((acc, key) => {
+        acc[key] = item[key] !== undefined ? item[key] : '';
+        return acc;
+      }, {});
+
+      // console.log([...allGlFiltered, newAccountConsistent])
+      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+    }
+
+    setValue(`${modalName}.accountNo`, item?.accountNo);
+    setValue(`${modalName}.accName`, item?.accName);
+    setValue(`${modalName}.chartofAccountId`, item?.id);
+    setValue(`${modalName}.currentBalance`, item?.currentBalance);
+    setValue(`${modalName}.currentAccTypeId`, item?.accTypeId);
+
+    clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
+  };
+
+  const handlePostingKey = (data, index) => {
+    setValue(`transactionDetailsGlobals.${index}.type`, data?.type);
+    setValue(`transactionDetailsGlobals.${index}.isDebit`, data?.isDebit);
+    setValue(`transactionDetailsGlobals.${index}.isSPGL`, data?.isSPGL);
+
+    setValue(`transactionDetailsGlobals.${index}.accountNo`, '');
+    setValue(`transactionDetailsGlobals.${index}.accName`, '');
+    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, '');
+    setValue(`transactionDetailsGlobals.${index}.currentBalance`, '');
+    setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, '');
+
+    setValue(`transactionDetailsGlobals.${index}.spgl`, '');
+    setValue(`transactionDetailsGlobals.${index}.cpc`, '');
+    setValue(`transactionDetailsGlobals.${index}.drAmount`, '');
+    setValue(`transactionDetailsGlobals.${index}.crAmount`, '');
+    setValue(`transactionDetailsGlobals.${index}.accountParticular`, '');
+    console.log(data);
+  };
+
+  const handleAccountNumber = (data, index) => {
+    setValue(`transactionDetailsGlobals.${index}.accName`, data?.name);
+    // setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, '');
+    // setValue(`transactionDetailsGlobals.${index}.currentBalance`, '');
+    // setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, '');
+    console.log(data);
+  };
 
   return (
     <div className="p-3">
@@ -743,22 +825,9 @@ const Journals = ({ editItem }) => {
                             labelKey={'name'}
                             valueKey={'code'}
                             options={postingKeyList?.data}
-                            onChangeHandler={(data) => {
-                              setValue(
-                                `transactionDetailsGlobals.${index}.type`,
-                                data?.type
-                              );
-                              setValue(
-                                `transactionDetailsGlobals.${index}.isDebit`,
-                                data?.isDebit
-                              );
-                              setValue(
-                                `transactionDetailsGlobals.${index}.isSPGL`,
-                                data?.isSPGL
-                              );
-
-                              console.log(data);
-                            }}
+                            onChangeHandler={(data) =>
+                              handlePostingKey(data, index)
+                            }
                           />
                           {/* </div> */}
                         </td>
@@ -771,6 +840,8 @@ const Journals = ({ editItem }) => {
                               minWidth: '11rem'
                               // border: '1px solid red'
                             }}> */}
+
+                          {/*----- COA information -----*/}
                           {watch(`transactionDetailsGlobals.${index}.type`) ===
                           4 ? (
                             <>
@@ -851,7 +922,7 @@ const Journals = ({ editItem }) => {
                               name={`transactionDetailsGlobals.${index}.accountNo`}
                               errors={errors}
                               noBottomMargin
-                              labelKey={'name'}
+                              labelKey={'code'}
                               valueKey={'code'}
                               options={(() => {
                                 const type = watch(
@@ -873,7 +944,9 @@ const Journals = ({ editItem }) => {
                                   return [];
                                 }
                               })()}
-                              onChangeHandler={(data) => console.log(data)}
+                              onChangeHandler={(data) =>
+                                handleAccountNumber(data, index)
+                              }
                             />
                           )}
 
@@ -1352,7 +1425,7 @@ const Journals = ({ editItem }) => {
           <button
             type="button"
             className="btn btn-danger mt-2"
-            //   onClick={fnClear}
+            onClick={fnClear}
             //   disabled={isMutationLoading}
           >
             Clear
