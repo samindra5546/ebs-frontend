@@ -174,13 +174,6 @@ const BookedPackageListComponent = () => {
     mutate(params);
   };
 
-  const refetchBookingList = () => {
-    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
-  };
-  useEffect(() => {
-    refetchBookingList();
-  }, [page, size, isSearchOn, hajjUmrahPackage]);
-
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
@@ -285,13 +278,6 @@ const BookedPackageListComponent = () => {
     setPagination({ pageNumber: 1 });
     setHajjUmrahPackage(value);
   };
-
-  useEffect(() => {
-    const isHajjMood = localStorage.getItem(
-      '__tour_booked_package_list_filter_by_hajj__'
-    );
-    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
-  }, []);
 
   const BookedPackageColumns = [
     columnHelper.accessor('inquiryNumber', {
@@ -614,8 +600,22 @@ const BookedPackageListComponent = () => {
     }
   ];
 
+  const refetchBookingList = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+  useEffect(() => {
+    refetchBookingList();
+  }, [page, size, isSearchOn, hajjUmrahPackage]);
+
   useEffect(() => {
     state && handleHajjUmrahMode(state.isHajj);
+  }, []);
+
+  useEffect(() => {
+    const isHajjMood = localStorage.getItem(
+      '__tour_booked_package_list_filter_by_hajj__'
+    );
+    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
   }, []);
 
   return (
