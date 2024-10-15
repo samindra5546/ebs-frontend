@@ -12,7 +12,7 @@ import ReactSelectInput from '../../common/components/CustomInputComponents/Reac
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { reportDateFormatter } from '../../utilities/dateFormatter';
+import { prettyDateTime } from '../../utilities/dateFormatter';
 import { validateDate } from '../../utilities/validationUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
@@ -295,7 +295,7 @@ const EmiReport = () => {
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td>{(page - 1) * size + (i + 1)}</td>
                                 <td>
-                                  {reportDateFormatter(data?.transactionDate)}
+                                  {prettyDateTime(data?.transactionDate, true)}
                                 </td>
                                 <td>{data?.cardNumber}</td>
                                 <td>{data?.cardholderName}</td>
