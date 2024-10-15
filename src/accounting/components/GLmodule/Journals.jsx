@@ -37,7 +37,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [tempName, setTempName] = useState('');
 
   const journalDetailSingleRow = {
-    postingKeyId: 0,
+    postingKeyId: null,
     spgl: null,
     cpc: null,
     drAmount: null,
@@ -51,19 +51,19 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     serialNo: 0,
     accountNo: null,
     accName: null,
-    chartofAccountId: 0,
+    chartofAccountId: null,
 
     customerNumber: null,
     customerName: null,
-    customerId: 0,
+    customerId: null,
 
     supplierCode: null,
     supplierName: null,
-    supplierId: 0,
+    supplierId: null,
 
     bankAccountCode: null,
     bankAccountName: null,
-    bankAccountId: 0
+    bankAccountId: null
   };
 
   const {
@@ -310,9 +310,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
           accountNo: null,
           accName: null,
-          chartofAccountId: 0,
+          chartofAccountId: null,
 
-          postingKeyId: parseInt(row?.postingKeyId)
+          postingKeyId: parseInt(row?.postingKeyId),
+          voucherCategoryType: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
         return {
@@ -323,9 +324,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
           accountNo: null,
           accName: null,
-          chartofAccountId: 0,
+          chartofAccountId: null,
 
-          postingKeyId: parseInt(row?.postingKeyId)
+          postingKeyId: parseInt(row?.postingKeyId),
+          voucherCategoryType: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
         return {
@@ -336,11 +338,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
           accountNo: null,
           accName: null,
-          chartofAccountId: 0,
+          chartofAccountId: null,
 
-          postingKeyId: parseInt(row?.postingKeyId)
+          postingKeyId: parseInt(row?.postingKeyId),
+          voucherCategoryType: row?.type
         };
-      } else return { ...row, postingKeyId: parseInt(row?.postingKeyId) };
+      } else
+        return {
+          ...row,
+          postingKeyId: parseInt(row?.postingKeyId),
+          voucherCategoryType: row?.type
+        };
     });
 
     return { ...data, accountingTemplateDetails: detailsArr };
@@ -791,6 +799,23 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     console.log(data);
   };
 
+  const validatePostingKey = (templateDetails) => {
+    const hasInvalidPostingKey = templateDetails.some(
+      (item) =>
+        item.postingKeyId === '' ||
+        item.postingKeyId === null ||
+        item.postingKeyId === undefined ||
+        isNaN(item.postingKeyId)
+    );
+
+    if (hasInvalidPostingKey) {
+      toast.error('Each row should have a posting key');
+      return false;
+    }
+
+    return true;
+  };
+
   const handleTemplateAdd = () => {
     if (!tempName) {
       toast.error('Enter a template name!');
@@ -805,6 +830,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
     if (!toSubmit?.voucherCategoryId) {
       toast.error('Template must have a Document Type!');
+      return;
+    }
+
+    if (!validatePostingKey(toSubmit?.accountingTemplateDetails)) {
       return;
     }
 
@@ -966,7 +995,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             errors={errors}
                             noBottomMargin
                             labelKey={'name'}
-                            valueKey={'code'}
+                            valueKey={'id'}
                             options={postingKeyList?.data}
                             onChangeHandler={(data) =>
                               handlePostingKey(data, index)
