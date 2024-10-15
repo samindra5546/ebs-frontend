@@ -5,6 +5,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -101,10 +102,24 @@ const CouponReport = () => {
                     className="primary-table-bordered table-bordered">
                     <thead className="thead-primary">
                       <tr>
+                        <th colSpan={2}></th>
+                        <th colSpan={3} className="text-center">
+                          Booking
+                        </th>
+                        <th colSpan={3} className="text-center">
+                          Ticket
+                        </th>
+                        <th colSpan={4}></th>
+                      </tr>
+                      <tr>
                         <th>SL No.</th>
                         <th>Coupon Code</th>
-                        <th>Total Booking</th>
-                        <th>Total Ticket</th>
+                        <th className="text-end">Domestic</th>
+                        <th className="text-end">International</th>
+                        <th className="text-end">Total</th>
+                        <th className="text-end">Domestic</th>
+                        <th className="text-end">International</th>
+                        <th className="text-end">Total</th>
                         <th className="text-end">Total Discount</th>
                         <th className="text-end">GMV</th>
                         <th className="text-end">Total Received</th>
@@ -126,17 +141,35 @@ const CouponReport = () => {
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td>{(page - 1) * size + (i + 1)}</td>
                                 <td>{data?.couponCode}</td>
-                                <td>{data?.totalBooking}</td>
-                                <td>{data?.totalTicket}</td>
                                 <td className="text-end">
-                                  {data?.totalDiscount}
-                                </td>
-                                <td className="text-end">{data?.gmv}</td>
-                                <td className="text-end">
-                                  {data?.totalReceived}
+                                  {data?.totalBookingDomestic}
                                 </td>
                                 <td className="text-end">
-                                  {data?.profitOrLoss}
+                                  {data?.totalBookingInternational}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalBooking}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalTicketDomestic}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalTicketInternational}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalTicket}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.totalDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.gmv)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.totalReceived)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.profitOrLoss)}
                                 </td>
                               </tr>
                             </Fragment>
