@@ -103,21 +103,23 @@ const CouponReport = () => {
                     <thead className="thead-primary">
                       <tr>
                         <th colSpan={2}></th>
-                        <th colSpan={2} className="text-center">
-                          Total Booking
+                        <th colSpan={3} className="text-center">
+                          Booking
                         </th>
-                        <th colSpan={2} className="text-center">
-                          Total Ticket
+                        <th colSpan={3} className="text-center">
+                          Ticket
                         </th>
                         <th colSpan={4}></th>
                       </tr>
                       <tr>
                         <th>SL No.</th>
                         <th>Coupon Code</th>
-                        <th>Domestic</th>
-                        <th>International</th>
-                        <th>Domestic</th>
-                        <th>International</th>
+                        <th className="text-end">Domestic</th>
+                        <th className="text-end">International</th>
+                        <th className="text-end">Total</th>
+                        <th className="text-end">Domestic</th>
+                        <th className="text-end">International</th>
+                        <th className="text-end">Total</th>
                         <th className="text-end">Total Discount</th>
                         <th className="text-end">GMV</th>
                         <th className="text-end">Total Received</th>
@@ -139,10 +141,24 @@ const CouponReport = () => {
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td>{(page - 1) * size + (i + 1)}</td>
                                 <td>{data?.couponCode}</td>
-                                <td>{data?.totalBookingDomestic}</td>
-                                <td>{data?.totalBookingInternational}</td>
-                                <td>{data?.totalTicketDomestic}</td>
-                                <td>{data?.totalTicketInternational}</td>
+                                <td className="text-end">
+                                  {data?.totalBookingDomestic}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalBookingInternational}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalBooking}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalTicketDomestic}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalTicketInternational}
+                                </td>
+                                <td className="text-end">
+                                  {data?.totalTicket}
+                                </td>
                                 <td className="text-end">
                                   {formatNum(data?.totalDiscount)}
                                 </td>
