@@ -5,6 +5,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -101,10 +102,22 @@ const CouponReport = () => {
                     className="primary-table-bordered table-bordered">
                     <thead className="thead-primary">
                       <tr>
+                        <th colSpan={2}></th>
+                        <th colSpan={2} className="text-center">
+                          Total Booking
+                        </th>
+                        <th colSpan={2} className="text-center">
+                          Total Ticket
+                        </th>
+                        <th colSpan={4}></th>
+                      </tr>
+                      <tr>
                         <th>SL No.</th>
                         <th>Coupon Code</th>
-                        <th>Total Booking</th>
-                        <th>Total Ticket</th>
+                        <th>Domestic</th>
+                        <th>International</th>
+                        <th>Domestic</th>
+                        <th>International</th>
                         <th className="text-end">Total Discount</th>
                         <th className="text-end">GMV</th>
                         <th className="text-end">Total Received</th>
@@ -126,17 +139,21 @@ const CouponReport = () => {
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td>{(page - 1) * size + (i + 1)}</td>
                                 <td>{data?.couponCode}</td>
-                                <td>{data?.totalBooking}</td>
-                                <td>{data?.totalTicket}</td>
+                                <td>{data?.totalBookingDomestic}</td>
+                                <td>{data?.totalBookingInternational}</td>
+                                <td>{data?.totalTicketDomestic}</td>
+                                <td>{data?.totalTicketInternational}</td>
                                 <td className="text-end">
-                                  {data?.totalDiscount}
-                                </td>
-                                <td className="text-end">{data?.gmv}</td>
-                                <td className="text-end">
-                                  {data?.totalReceived}
+                                  {formatNum(data?.totalDiscount)}
                                 </td>
                                 <td className="text-end">
-                                  {data?.profitOrLoss}
+                                  {formatNum(data?.gmv)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.totalReceived)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.profitOrLoss)}
                                 </td>
                               </tr>
                             </Fragment>
