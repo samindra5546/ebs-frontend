@@ -68,8 +68,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     handleSubmit,
     control,
     reset,
-    register,
-    trigger,
+    // register,
+    // trigger,
     watch,
     setValue,
     getValues,
@@ -93,6 +93,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     control,
     name: 'transactionDetailsGlobals'
   });
+
+  const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+  const selectedDocumentType = watch('voucherCategoryCode');
 
   // -------------------- All Dropdowns --------------------
   //#region
@@ -121,23 +124,20 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   //branch dropdown
   const { data: branchDropOptions } = useGET(
     // `${API.DROPDOWN_BANK_BRANCH}`
-    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
+    `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId') ?? ''}` ?? {}
   );
 
   //account dropdown
   const { data: accountDropOptions } =
     useGET(
       // `${API.DROPDOWN_ACCOUNT}`
-      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
+      `${API.DROPDOWN_ACCOUNT}?branchId=${watch('bankBranchId') ?? ''}`
     ) ?? {};
 
   const { data: templateDropOptions, refetch: templateDDrefetch } = useGET(
-    API.DropDownListAccountingTemplate
+    `${API.DropDownListAccountingTemplate}?voucherCategoryId=${7}`
   );
   //#endregion
-
-  const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
-  const selectedDocumentType = watch('documentType');
 
   // -------------------- Helper Functions --------------------
   //#region
@@ -315,12 +315,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       fields: [
         {
           label: 'Document Type',
-          name: 'documentType',
+          name: 'voucherCategoryId',
           type: 'searchableDropdown',
           options: documentTypeList?.data,
           required: true,
           dataLabel: 'name',
-          dataValue: 'code',
+          dataValue: 'id',
           floatingLabel: true
         },
         {
@@ -542,8 +542,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     }
   ];
 
+  const memoizedCommonSections = useMemo(
+    () => [...commonSections],
+    [commonSections]
+  );
+  const memoizedChequeSection = useMemo(
+    () => [...chequeSection],
+    [chequeSection]
+  );
+
   useEffect(() => {
-    const updatedCommonSections = [...commonSections];
+    const updatedCommonSections = [...memoizedCommonSections];
 
     // fields excluding Payment Mode, Payment Reference, and PO Number -- this is extra not needed
     updatedCommonSections[0].fields = updatedCommonSections[0].fields.filter(
@@ -590,7 +599,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
     // Add chequeSection if the selectedDocumentType is 'KZ' or 'KB'
     if (selectedDocumentType === 'KZ' || selectedDocumentType === 'KB') {
-      setSectionToShow([...updatedCommonSections, ...chequeSection]);
+      setSectionToShow([...updatedCommonSections, ...memoizedChequeSection]);
     } else {
       setSectionToShow(updatedCommonSections);
     }
@@ -720,7 +729,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               labelKey: field?.dataLabel,
                               valueKey: field?.dataValue,
                               options: field?.options,
-                              onChangeHandler: (data) => console.log(data)
+                              onChangeHandler: (data) => {
+                                // voucherCategoryCode
+                                if (field?.name === 'voucherCategoryId') {
+                                  setValue('voucherCategoryCode', data?.code);
+                                }
+                                console.log(data);
+                              }
                             })}
                           />
                         </Col>
