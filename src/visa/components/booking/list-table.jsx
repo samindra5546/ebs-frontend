@@ -33,7 +33,11 @@ export const nonActionableStatus = Object.freeze({
   Cancelled: 'Cancelled'
 });
 
-const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
+const VisaBookingActionColumn = (
+  props,
+  //  handleReset,
+  handleModalOpen
+) => {
   const navigate = useNavigate();
 
   const [showCancellationMailModal, setShowCancellationMailModal] =
@@ -52,7 +56,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
   const { mutate: sendMailMutate } = useVisaPost(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
-      handleReset();
+      // handleReset();
     }
   });
 
@@ -137,7 +141,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
               onClose={() => {
                 setShowCancellationMailModal(false);
                 setShouldGetCancellationEmail(false);
-                handleReset();
+                // handleReset();
               }}
             />
           )}
@@ -147,7 +151,10 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
   );
 };
 
-export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
+export const VisaBookingListColumns = (
+  // handleReset,
+  handleModalOpen
+) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
@@ -217,6 +224,9 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
     }
   }),
 
+  columnHelper.accessor('visaServiceName', {
+    header: () => <span>Visa Service Name</span>
+  }),
   columnHelper.accessor('countryName', {
     header: () => <span>Country Name</span>
   }),
@@ -313,7 +323,10 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
     header: () => <span>Action</span>,
     cell: ({ row }) => (
       <div className="d-flex justify-content-center">
-        {VisaBookingActionColumn(row, handleReset, handleModalOpen)}
+        {VisaBookingActionColumn(row,
+          //  handleReset,
+
+            handleModalOpen)}
       </div>
     )
   })
