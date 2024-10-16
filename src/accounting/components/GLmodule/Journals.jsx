@@ -1,6 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import CommonInputFields, { Label } from '../common/CommonInputFields';
-import { useFieldArray, useForm } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -11,20 +9,22 @@ import {
   Row,
   Table
 } from 'react-bootstrap';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { allowOnlyNumber } from '../../utils/commonFunc';
-import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
-import PreviewFiles from '../ui/PreviewFiles';
-import SearchModal from '../common/SearchModal';
-import CommonModal from '../common/CommonModal';
-import toWords from '../../utils/numberToWordsBD';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
-import formatTransaction from '../../pages/reports/transactionHelper';
-import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
+import formatTransaction from '../../pages/reports/transactionHelper';
+import { allowOnlyNumber } from '../../utils/commonFunc';
+import toWords from '../../utils/numberToWordsBD';
+import CommonInputFields, { Label } from '../common/CommonInputFields';
+import CommonModal from '../common/CommonModal';
+import SearchModal from '../common/SearchModal';
+import PreviewFiles from '../ui/PreviewFiles';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({ editItem, documentTypeFilter = '' }) => {
