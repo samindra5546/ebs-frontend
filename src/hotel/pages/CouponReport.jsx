@@ -12,7 +12,11 @@ import TableEmptyMessage from '../../shared/components/table/TableEmptyMessage';
 import TableLoaderSkeleton from '../../shared/components/table/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import ReportFilter from './ReportFilter';
-
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../shared/api/Mutations';
 const CouponReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
@@ -34,16 +38,9 @@ const CouponReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [
-      `/api/Report/GetCouponReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-    ],
-    {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
-    }
+  const { isLoading: allDataLoading, data: allData } = useGetQuery(
+    ['report-data'],
+    `/api/Report/GetCouponReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
   );
 
   useEffect(() => {
