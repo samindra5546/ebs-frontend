@@ -8,7 +8,7 @@ const usePut = (apiEndpoint, onSuccessCallback) => {
     (payload) => accountingAxiosInstance.put(apiEndpoint, payload),
     {
       onSuccess: (response) => {
-        onSuccessCallback(response.data.message);
+        onSuccessCallback(response?.data?.message, response?.data?.data);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);
@@ -24,3 +24,4 @@ const usePut = (apiEndpoint, onSuccessCallback) => {
 };
 
 export default usePut;
+
