@@ -26,6 +26,7 @@ import formatTransaction from '../../pages/reports/transactionHelper';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
+//add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [sectionToShow, setSectionToShow] = useState([]);
@@ -99,20 +100,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    setSaveTempModal(false);
-    setTempName('');
-    // reset({accParent: ''});
-    // refetch();
-    // closebtn();
-  };
-
-  const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
-    API.AddAccountingTemplate,
-    onSuccess
-  );
-
   // -------------------- All Dropdowns --------------------
   //#region
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
@@ -125,24 +112,20 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: periodsList } = useGET(API.PERIODS_DD);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
-
+  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
+  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
+  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
   const { data: documentTypeList } = useGET(
     API.get_dropdown_for_voucher_category
   );
 
-  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
-  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
-
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
-
   //branch dropdown
   const { data: branchDropOptions } = useGET(
     // `${API.DROPDOWN_BANK_BRANCH}`
     `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId') ?? ''}` ?? {}
   );
-
   //account dropdown
   const { data: accountDropOptions } =
     useGET(
@@ -150,7 +133,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       `${API.DROPDOWN_ACCOUNT}?branchId=${watch('bankBranchId') ?? ''}`
     ) ?? {};
 
-  const { data: templateDropOptions, refetch: templateDDrefetch } = useGET(
+  //template
+  const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
     `${API.DropDownListAccountingTemplate}?voucherCategoryId=${watch('voucherCategoryId')}`,
     null,
     !!watch('voucherCategoryId')
@@ -166,10 +150,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   // -------------------- Helper Functions --------------------
   //#region
 
-  // clear form state
-  const fnClear = () => {
+  const clearForm = () => {
     // setTemplateId(null);
     setReqAttachments([]);
+    setTempName('');
     if (editItem?.id) {
       reset({
         ...editItem,
@@ -687,6 +671,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     }
   }, [selectedDocumentType]);
 
+  //helper for form searchable dropdown component
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) return;
 
@@ -815,6 +800,23 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
     return true;
   };
+
+  const onTemplateAddSuccess = (message, respData) => {
+    notifySuccess(message);
+    setSaveTempModal(false);
+    setTempName('');
+    setValue('templateId', respData?.id);
+    refetchTemplateDD();
+
+    // reset({accParent: ''});
+    // refetch();
+    // closebtn();
+  };
+
+  const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
+    API.AddAccountingTemplate,
+    onTemplateAddSuccess
+  );
 
   const handleTemplateAdd = () => {
     if (!tempName) {
@@ -1599,7 +1601,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           <button
             type="button"
             className="btn btn-danger mt-2"
-            onClick={fnClear}
+            onClick={clearForm}
             //   disabled={isMutationLoading}
           >
             Clear
@@ -1649,9 +1651,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           <button
             type="button"
             className="btn btn-danger mt-2"
-            onClick={() => setSaveTempModal(false)}
-            //   disabled={isMutationLoading}
-          >
+            onClick={() => {
+              setTempName('');
+              setSaveTempModal(false);
+            }}
+            disabled={templateLoading}>
             Cancel
           </button>
 
@@ -1660,8 +1664,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             variant="primary"
             className="mt-2"
             onClick={handleTemplateAdd}
-            //   disabled={isMutationLoading}
-          >
+            disabled={templateLoading}>
             Save
           </Button>
         </div>
