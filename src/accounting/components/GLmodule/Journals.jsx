@@ -27,6 +27,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import RequisitionUseGet from '../../../requisition/hooks/useGet';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({ editItem, documentTypeFilter = '' }) => {
@@ -164,6 +165,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   //   null,
   //   !!watch('templateId')
   // );
+
+  //requisition
+  const { data: requisitionList } = RequisitionUseGet({
+    apiEndpoint: API.get_requisition_dropdown__url
+  });
+
   //#endregion
 
   // -------------------- Helper Functions --------------------
@@ -626,19 +633,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       name: 'attachmentInfo',
       title: 'Attachments',
       showLegend: true,
-      fields: [
-        {
-          label: 'Requisition Number',
-          name: 'requisitionNumber',
-          type: 'searchableDropdown',
-          options: [],
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: true,
-          disabled: false,
-          floatingLabel: true
-        }
-      ]
+      fields: []
     },
     ...chequeSection
   ];
@@ -1757,9 +1752,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             floatingLabel={true}
                             noBottomMargin={true}
                             errors={errors}
-                            dataLabel={'name'}
-                            dataValue={'id'}
-                            options={[]}
+                            labelKey={'code'}
+                            valueKey={'id'}
+                            options={requisitionList?.data}
                           />
                         </Col>
                       </Row>
