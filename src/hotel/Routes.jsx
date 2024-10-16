@@ -45,6 +45,10 @@ const ServiceWiseSupplierSetupPage = lazy(
   () => import('./pages/ServiceWiseSupplierSetupPage')
 );
 
+const ReservationListPage = lazy(
+  () => import('./pages/ReservationListPageExtranet')
+);
+
 const HotelRoutes = [
   // {
   //   path: '/hotel-destination-list',
@@ -149,7 +153,11 @@ const HotelRoutes = [
   {
     path: 'hotel-coupon/create',
     element: <HotelCouponSetupPage />
-  }
+  },
+  {
+    path: '/hotel-reservation-list',
+    element: <ReservationListPage />
+  },
 ];
 
 export default HotelRoutes;
