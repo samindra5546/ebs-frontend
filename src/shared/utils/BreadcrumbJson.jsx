@@ -166,6 +166,10 @@ export const BREADCRUMB_TEXT = {
       path: '/hotel-coupon',
       name: 'Hotel Coupon / Hotel Coupon List'
     },
+    HOTEL_COUPON_REPORT: {
+      path: '/coupon-reports',
+      name: 'Hotel Coupon / Hotel Coupon Reports'
+    },
     COUNTRY_WISE_VISA_SERVICE_SETUP: {
       path: '/hotel-coupon/create',
       name: 'Hotel Coupon / Hotel Coupon List / Hotel Coupon Setup',
@@ -173,3 +177,4 @@ export const BREADCRUMB_TEXT = {
     }
   }
 };
+

@@ -1,0 +1,189 @@
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, useEffect, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { formatNum } from '../../utilities/helperUtils';
+import TablePagination from '../../shared/components/table/CustomTablePaginations';
+import CustomLoading from '../../shared/components/CustomLoading';
+import PageTitle from '../../shared/components/Pagetitle';
+
+import TableEmptyMessage from '../../shared/components/table/TableEmptyMessage';
+import TableLoaderSkeleton from '../../shared/components/table/TableLoaderSkeleton';
+import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+import ReportFilter from './ReportFilter';
+
+const CouponReport = () => {
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
+
+  const title = 'Coupon Report';
+  const [apiUrl, setApiUrl] = useState('');
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
+
+  //download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType, searchQuery) => {
+    downloadExcelCsvFileGet({
+      apiEndoint: `/api/Report/GetCouponReportExport?Type=${downloadType}&${searchQuery}`,
+      fileName: 'CouponReport',
+      type: downloadType
+    });
+  };
+
+  //getting report data
+  const { isLoading: allDataLoading, data: allData } = useQuery(
+    [
+      `/api/Report/GetCouponReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+    ],
+    {
+      enabled: !!apiUrl,
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  useEffect(() => {
+    setClickedRowIndex(null);
+  }, [allData?.data?.data]);
+
+  const searchFields = [
+    {
+      name: 'fromDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        max: new Date()
+      }
+    },
+    {
+      name: 'toDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        max: new Date().setHours(23, 59, 59, 999)
+      }
+    },
+    {
+      name: 'couponCode'
+    }
+  ];
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu={'Coupon-Report'} motherMenu="Coupon-Reports" />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            {/* new filter start  */}
+            <div className="card-header">
+              <h4 className="card-title">Coupon Report Filter</h4>
+            </div>
+            <div className="card-body">
+              <ReportFilter
+                searchFields={searchFields}
+                reportDonwloadhandler={reportDonwloadhandler}
+                apiUrl={apiUrl}
+                setApiUrl={setApiUrl}
+              />
+            </div>
+            {/* new filter end  */}
+            {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
+            {allData?.data?.data && apiUrl && (
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered">
+                  <thead className="thead-primary">
+                    <tr>
+                      <th colSpan={2}></th>
+                      <th colSpan={3} className="text-center">
+                        Booking
+                      </th>
+                      <th colSpan={3} className="text-center">
+                        Ticket
+                      </th>
+                      <th colSpan={4}></th>
+                    </tr>
+                    <tr>
+                      <th>SL No.</th>
+                      <th>Coupon Code</th>
+                      <th className="text-end">Domestic</th>
+                      <th className="text-end">International</th>
+                      <th className="text-end">Total</th>
+                      <th className="text-end">Domestic</th>
+                      <th className="text-end">International</th>
+                      <th className="text-end">Total</th>
+                      <th className="text-end">Total Discount</th>
+                      <th className="text-end">GMV</th>
+                      <th className="text-end">Total Received</th>
+                      <th className="text-end">Profit Or Loss</th>
+                    </tr>
+                  </thead>
+                  {allDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <>
+                      {allData?.data?.data?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      <tbody>
+                        {allData?.data?.data?.map((data, i) => (
+                          <Fragment key={i + 1}>
+                            <tr
+                              onClick={() => handleClick(i)}
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                              <td>{(page - 1) * size + (i + 1)}</td>
+                              <td>{data?.couponCode}</td>
+                              <td className="text-end">
+                                {data?.totalBookingDomestic}
+                              </td>
+                              <td className="text-end">
+                                {data?.totalBookingInternational}
+                              </td>
+                              <td className="text-end">{data?.totalBooking}</td>
+                              <td className="text-end">
+                                {data?.totalTicketDomestic}
+                              </td>
+                              <td className="text-end">
+                                {data?.totalTicketInternational}
+                              </td>
+                              <td className="text-end">{data?.totalTicket}</td>
+                              <td className="text-end">
+                                {formatNum(data?.totalDiscount)}
+                              </td>
+                              <td className="text-end">
+                                {formatNum(data?.gmv)}
+                              </td>
+                              <td className="text-end">
+                                {formatNum(data?.totalReceived)}
+                              </td>
+                              <td className="text-end">
+                                {formatNum(data?.profitOrLoss)}
+                              </td>
+                            </tr>
+                          </Fragment>
+                        ))}
+                      </tbody>
+                    </>
+                  )}
+                </Table>
+
+                <TablePagination
+                  totalPages={allData?.data?.totalPages}
+                  totalRecords={allData?.data?.totalRecords}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+export default CouponReport;
+

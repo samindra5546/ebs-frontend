@@ -4,6 +4,7 @@ const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
 const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
 const DestinationListPage = lazy(() => import('./pages/DestinationListPage'));
 const DestinationSetupPage = lazy(() => import('./pages/DestinationSetupPage'));
+const CouponReport = lazy(() => import('./pages/CouponReport'));
 
 const TagSetupPage = lazy(() => import('./pages/TagSetupPage'));
 const TagListPage = lazy(() => import('./pages/TagListPage'));
@@ -149,7 +150,12 @@ const HotelRoutes = [
   {
     path: 'hotel-coupon/create',
     element: <HotelCouponSetupPage />
+  },
+  {
+    path: 'coupon-reports',
+    element: <CouponReport />
   }
 ];
 
 export default HotelRoutes;
+

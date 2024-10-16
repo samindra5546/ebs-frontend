@@ -5,10 +5,14 @@ import { Link, useLocation } from 'react-router-dom';
 import { BREADCRUMB_TEXT } from '../utils/BreadcrumbJson';
 
 const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
+  console.log('mother menu----', 'activemenu', motherMenu, activeMenu);
+
   const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
 
   const currentPath = location?.pathname;
+
+  console.log('current path----', currentPath);
 
   if (subMenus?.length) {
     subMenus?.reverse()?.forEach((menu) => {
@@ -18,6 +22,8 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
 
   const findBreadcrumb = (breadcrumbs, dataPath) => {
     for (const category in breadcrumbs) {
+      console.log('Category-----', category);
+
       for (const key in breadcrumbs[category]) {
         if (breadcrumbs[category][key].path === dataPath) {
           return breadcrumbs[category][key];
@@ -28,6 +34,8 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
   };
 
   const matchedBreadcrumb = findBreadcrumb(BREADCRUMB_TEXT, currentPath);
+
+  console.log('Result-----', matchedBreadcrumb);
 
   const nameParts = matchedBreadcrumb?.name?.split(' / ') || [];
   const firstPart = nameParts[0] || '';
@@ -61,3 +69,4 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
 };
 
 export default PageTitle;
+
