@@ -318,6 +318,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
           voucherCategoryType: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -334,6 +335,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
           voucherCategoryType: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -350,6 +352,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
           voucherCategoryType: row?.type
         };
       } else
@@ -357,6 +360,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
           voucherCategoryType: row?.type
         };
     });
