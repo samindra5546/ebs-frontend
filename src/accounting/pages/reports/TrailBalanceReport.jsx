@@ -120,7 +120,7 @@ const fields = [
     options: [
       {
         value: 'vd',
-        label: 'Value Date'
+        label: 'Clearing Date'
       },
       // {
       //   value: 'td',

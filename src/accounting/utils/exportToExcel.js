@@ -47,15 +47,24 @@ export const exportToExcel = (
   filename,
   setIsLoadingCallback,
   transformProperties,
-  disableSequence = false
+  disableSequence = false,
+  extraRow = null
 ) => {
   setIsLoadingCallback(true); // Set loading to true
 
   setTimeout(() => {
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(
-      flattenNestedData(data, transformProperties, disableSequence)
+    let flattenedData = flattenNestedData(
+      data,
+      transformProperties,
+      disableSequence
     );
+
+    if (extraRow) {
+      flattenedData.push(extraRow);
+    }
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(flattenedData);
 
     // Add the worksheet to the workbook
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
@@ -66,3 +75,4 @@ export const exportToExcel = (
     setIsLoadingCallback(false); // Set loading to false when done
   }, 1000); // Simulate a delay for demonstration purposes
 };
+

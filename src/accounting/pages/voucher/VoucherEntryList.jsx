@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { Button, Form, Tabs, Tab } from 'react-bootstrap';
 import { MdModeEditOutline, MdDelete } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -29,11 +29,27 @@ import amountFormatter from '../../utils/other-text';
 import formatDate from '../../utils/formatDate';
 import useDelete from '../../hooks/use-delete';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT, VOUCHER_LIST } =
   BREADCRUMB_TEXT.voucher;
 
 export default function VoucherEntryList() {
+  const {
+    hasViewPermission,
+    hasPermission: hasPostingPermission,
+    hasAddPermission
+  } = useAccessPermission(AccountingComponentCode.VoucherPosting);
+
+  const { hasPermission: hasAllExportPermission } = useAccessPermission(
+    AccountingComponentCode.ExportAllTransactions
+  );
+  const { hasPermission: hasPostedExportPermission } = useAccessPermission(
+    AccountingComponentCode.ExportPostedTransactions
+  );
+
   //table heading
   const headings = [
     { label: 'TXN No', className: 'w-25', key: 'transNo' },
@@ -133,8 +149,9 @@ export default function VoucherEntryList() {
 
   const [key, setKey] = useState('unpostedTab');
   // const [isView, setIsView] = useState(false);
+  const [isDownloadable, setIsDownloadable] = useState(false);
   const [searchValues, setSearchValues] = useState({});
-  const [searchlayout, setSearchLayout] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
   const [postData, setPostDate] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
@@ -159,7 +176,8 @@ export default function VoucherEntryList() {
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false&IsClosingYear=false`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   const { data: { data: usersData = [] } = {} } = useQuery([
@@ -199,25 +217,27 @@ export default function VoucherEntryList() {
     }
   ];
 
-  const alltransaction = API.AllTransactionExport;
-  const allreview = API.AllReviewExport;
-  const postedexport = API.PostedVoucherExport;
+  const allTransaction = API.AllTransactionExport;
+  const allReview = API.AllReviewExport;
+  const postedExport = API.PostedVoucherExport;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const handleExport = () => {
     const apiEndpoint =
       key === 'unpostedTab'
-        ? alltransaction
+        ? allTransaction
         : key === 'postedTab'
-          ? postedexport
-          : allreview;
+          ? postedExport
+          : allReview;
+
     const fileName =
       key === 'unpostedTab'
         ? 'UnpostedData'
         : key === 'postedTab'
           ? 'PostedData'
           : 'ReviewedData';
+
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
@@ -332,7 +352,8 @@ export default function VoucherEntryList() {
           return true;
         }
         return false;
-      }
+      },
+      componentCode: AccountingComponentCode.Update
     },
     {
       // icon:
@@ -348,7 +369,8 @@ export default function VoucherEntryList() {
           return true;
         }
         return false;
-      }
+      },
+      componentCode: AccountingComponentCode.Delete
     },
     {
       icon: <BsEye color="white" size={16} />,
@@ -386,6 +408,18 @@ export default function VoucherEntryList() {
     setSearchValues(searchQuery);
   };
 
+  const downloadPermissionResolver = () => {
+    if (key === 'unpostedTab' && hasAllExportPermission)
+      setIsDownloadable(true);
+    else if (key !== 'unpostedTab' && hasPostedExportPermission)
+      setIsDownloadable(true);
+    else setIsDownloadable(false);
+  };
+
+  useEffect(() => {
+    downloadPermissionResolver();
+  }, [key]);
+
   return (
     <Fragment>
       <PageTitle
@@ -400,76 +434,83 @@ export default function VoucherEntryList() {
             <CommonCardHeader
               title={'Voucher List'}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
+              searchlayout={searchLayout}
               handleExport={handleExport}
-              enableExport
+              enableExport={isDownloadable}
               excelIsLoading={excelLoading}
               handleAdd={handleAddBtn}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
-            {searchlayout && (
+
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
                 refetch={refetch}
               />
             )}
+
             {/* posted-unposted-review--list */}
             <div className="card-body">
-              <div>
-                <div className="position-relative">
-                  {key === 'unpostedTab' && (
-                    <Button
-                      variant="success"
-                      className={'position-absolute'}
-                      style={{ right: 2, top: -3 }}
-                      onClick={_handlePostTransaction}>
-                      Post
-                    </Button>
+              {hasViewPermission ? (
+                <div>
+                  {hasPostingPermission && (
+                    <div className="position-relative">
+                      {key === 'unpostedTab' && (
+                        <Button
+                          variant="success"
+                          className={'position-absolute'}
+                          style={{ right: 2, top: -3 }}
+                          onClick={_handlePostTransaction}>
+                          Post
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
 
-                <Tabs
-                  defaultActiveKey="unpostedTab"
-                  id="uncontrolled-tab-example"
-                  className="mb-3"
-                  style={{ fontWeight: 'bold', fontSize: '15px' }}
-                  onSelect={(k) => {
-                    setKey(k);
-                    setVoucherInfo({});
-                    setVoucherDetails([]);
-                    // setIsView(false);
-                  }}>
-                  <Tab eventKey="unpostedTab" title="Unposted List">
-                    <CommonTable
-                      headings={headings}
-                      customModal
-                      data={data?.data}
-                      isLoading={isLoading}
-                      actionIcons={actionIcons}
-                      page={page}
-                      setPage={setPage}
-                      size={size}
-                      setSize={setSize}
-                      refetch={refetch}
-                      checkPermission={true}
-                    />
-                  </Tab>
-                  <Tab eventKey="postedTab" title="Posted List">
-                    <CommonTable
-                      headings={reviewHeadings}
-                      data={data?.data}
-                      isLoading={isLoading}
-                      actionIcons={actionIcons}
-                      page={page}
-                      setPage={setPage}
-                      size={size}
-                      setSize={setSize}
-                      refetch={refetch}
-                      checkPermission={true}
-                      isPosted={true}
-                    />
-                  </Tab>
-                  {/* <Tab eventKey="reviewlist" title="Review List">
+                  <Tabs
+                    defaultActiveKey="unpostedTab"
+                    id="uncontrolled-tab-example"
+                    className="mb-3"
+                    style={{ fontWeight: 'bold', fontSize: '15px' }}
+                    onSelect={(k) => {
+                      setKey(k);
+                      setVoucherInfo({});
+                      setVoucherDetails([]);
+                      // setIsView(false);
+                    }}>
+                    <Tab eventKey="unpostedTab" title="Unposted List">
+                      <CommonTable
+                        headings={headings}
+                        customModal
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                        checkPermission={true}
+                      />
+                    </Tab>
+                    <Tab eventKey="postedTab" title="Posted List">
+                      <CommonTable
+                        headings={reviewHeadings}
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                        checkPermission={true}
+                        isPosted={true}
+                      />
+                    </Tab>
+                    {/* <Tab eventKey="reviewlist" title="Review List">
                     <CommonTable
                       headings={reviewHeadings}
                       data={data?.data}
@@ -483,9 +524,13 @@ export default function VoucherEntryList() {
                       checkPermission={true}
                     />
                   </Tab> */}
-                </Tabs>
-              </div>
+                  </Tabs>
+                </div>
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
+
             <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>Voucher Details</Modal.Title>

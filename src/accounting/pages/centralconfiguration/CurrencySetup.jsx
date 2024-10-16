@@ -4,7 +4,7 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
-import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
+// import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import { CreateorUpdateCurrency } from '../../components/centralconfiguration';
@@ -18,6 +18,9 @@ import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const {
   CONFIG_TITLE_TXT,
@@ -27,23 +30,30 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const CurrencySetup = () => {
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState();
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [edititem, setEdititem] = useState();
+  const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
+
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
 
   //table heading
   const headings = [
     { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
-    { label: ' Currency Name', className: 'w-25', key: 'currencyName' },
-    { label: '  Symbol', className: 'w-25', key: 'currencySymbol' },
-    { label: ' Unit', className: 'w-25', key: 'currencyUnitName' },
-    { label: ' SubUnit', className: 'w-25', key: 'currencySubUnitName' },
+    { label: 'Currency Name', className: 'w-25', key: 'currencyName' },
+    { label: 'Symbol', className: 'w-25', key: 'currencySymbol' },
+    { label: 'Unit', className: 'w-25', key: 'currencyUnitName' },
+    { label: 'SubUnit', className: 'w-25', key: 'currencySubUnitName' },
     {
-      label: 'Base CUR',
+      label: 'Base Currency',
       className: 'text-center ',
       key: 'baseCurrYn',
       render: (value) => {
@@ -69,24 +79,24 @@ const CurrencySetup = () => {
   ];
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const currencyexport = API.CurrencyExport;
+  const currencyExport = API.CurrencyExport;
 
   // All Functionality
   const handleExport = () => {
     const fileName = 'Currency';
-    downloadExcel(currencyexport, searchValues, fileName);
+    downloadExcel(currencyExport, searchValues, fileName);
   };
 
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    setEdititem('');
+    setEditItem('');
   };
 
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
-    setEdititem('');
+    setEditItem('');
   };
 
   const handleCloseForm = () => {
@@ -96,11 +106,12 @@ const CurrencySetup = () => {
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get fetch all weekend
+  // Get fetch all
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallCurrency +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   const onSuccess = (message) => {
@@ -112,25 +123,25 @@ const CurrencySetup = () => {
 
   // edit currency
   const handleEdit = (item) => {
-    setSearchLayout(false)
+    setSearchLayout(false);
 
     if (item?.baseCurrYn === true) {
       setAddBtn(false);
-      setEdititem(null);
+      setEditItem(null);
     } else {
       setAddBtn(true);
-      setEdititem(item);
+      setEditItem(item);
       setTitle(CRUD_ACTION_TYPE.UPDATE);
     }
   };
 
   //delete api call
-  const CurrencydeleteapiEndpoint = API.getDeleteCurrency;
+  const CurrencyDeleteApiEndpoint = API.getDeleteCurrency;
   const { mutate, isLoading: Loading } = useDelete(
-    CurrencydeleteapiEndpoint,
+    CurrencyDeleteApiEndpoint,
     onSuccess
   );
-  
+
   // delete currency
   const handleDelete = (item) => {
     if (item?.baseCurrYn === true) {
@@ -155,13 +166,15 @@ const CurrencySetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -179,8 +192,8 @@ const CurrencySetup = () => {
       placeholder: 'Enter Currency name'
     },
     {
-      label: 'Base CUR',
-      name: 'BaseCUR',
+      label: 'Base Currency',
+      name: 'baseCurrency',
       type: 'dropdown',
       placeholder: 'All',
       required: true,
@@ -230,28 +243,29 @@ const CurrencySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? CURRENCY_CREATE_TXT : CURRENCY_LIST_TXT}
+              title={addBtn ? CURRENCY_CREATE_TXT : CURRENCY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
-              addbtn={addbtn}
+              searchlayout={searchLayout}
+              disabledFilter={!hasViewPermission}
+              addbtn={addBtn}
+              disabledAdd={!hasAddPermission}
               handleExport={handleExport}
-              enableExport
+              enableExport={hasDownloadPermission}
               excelIsLoading={excelLoading}
             />
-            {addbtn && (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateorUpdateCurrency
                 closebtn={handleCloseForm}
-                edititem={edititem}
+                edititem={editItem}
                 title={title}
                 refetch={refetch}
               />
             )}
 
-            {/* Searching Component  ......................*/}
-            {searchlayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -261,17 +275,21 @@ const CurrencySetup = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

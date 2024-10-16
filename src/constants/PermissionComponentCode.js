@@ -122,6 +122,39 @@ export class VisaComponentCode extends CommonComponentCode {}
 
 export class HotelComponentCode extends CommonComponentCode {}
 
-export class AccountingComponentCode extends CommonComponentCode {}
+export class AccountingComponentCode extends CommonComponentCode {
+  static Add_Update = '0006';
+  static Download = '0005';
 
-export class RequisitionComponentCode extends CommonComponentCode {}
+  //CC-> fiscal year
+  static RetainedGL = '1000';
+
+  //OTA Integration
+  static CRUD_Operation = '6001';
+  static CRUD_VoucherType = '6002';
+  static CRUD_VoucherType_Particular = '6003';
+  static CRUD_COA_Particular = '6004';
+
+  //PP-> fiscal year closing
+  static GetPrePostingTransaction = '1100';
+  static PrePostingForYearClosing = '2100';
+
+  //Cheque Management-> cheque queue
+  static Action = '3100';
+
+  //voucher-> voucher entry list
+  static VoucherPosting = '2200';
+  static ExportAllTransactions = '5100';
+  static ExportPostedTransactions = '5200';
+}
+
+export class RequisitionComponentCode extends CommonComponentCode {
+  // Requisition-> dashboard
+  static Approve = '3200';
+  static ViewRequisition = '1200';
+
+  // approve /send back/ reject
+  static UpdateStatus = '3300';
+  static SendForApproval = '3400';
+}
+

@@ -27,8 +27,18 @@ import usePut from '../../hooks/use-put.hook';
 import usePost from '../../hooks/use-post.hook';
 
 import styles from '../chequeManagement/common.module.css';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const UserBranch = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const { USER_BRANCH_LIST, MOTHER_MENU } = BREADCRUMB_TEXT.config;
   const { userData } = useUserContext();
 
@@ -82,7 +92,8 @@ const UserBranch = () => {
   const { data, isLoading, refetch } = useGET(
     API.USER_BRANCH_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   // Get all branch dropdown list
@@ -198,13 +209,15 @@ const UserBranch = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -248,10 +261,13 @@ const UserBranch = () => {
               searchlayout={searchLayout}
               addbtn={isAdd}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              // enableExport={hasDownloadPermission}
             />
 
             {/*...................... Modal for Create Form ......................*/}
-            {isAdd && (
+            {isAdd && hasAddPermission && (
               <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -374,7 +390,7 @@ const UserBranch = () => {
             )}
 
             {/*...................... Modal for Update Form ......................*/}
-            {isUpdating && (
+            {isUpdating && hasUpdatePermission && (
               <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -503,7 +519,7 @@ const UserBranch = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -513,18 +529,22 @@ const UserBranch = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                isActionSticky
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  isActionSticky
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

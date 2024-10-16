@@ -9,7 +9,7 @@ import useGET from '../../hooks/use-get.hook';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { API } from '../../api/endpoints';
-import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+// import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -36,9 +36,9 @@ const ServiceTable = ({
 }) => {
   if (!serviceData || serviceData.length === 0)
     return isParticularLoading ? (
-      <TableNoDataFound title="Loading ..." messageType="primary" colSpan={4}/>
+      <TableNoDataFound title="Loading ..." messageType="primary" colSpan={4} />
     ) : (
-      <TableNoDataFound colSpan={4}/>
+      <TableNoDataFound colSpan={4} />
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
@@ -85,7 +85,7 @@ const ServiceTable = ({
     const _parentServiceList = groupWiseServiceData?.[service];
     const _parentServiceListLength =
       groupWiseServiceData?.[service]?.length ?? 0;
-      
+
     return (
       <Fragment key={service}>
         <tr key={service}>
@@ -176,8 +176,9 @@ const ServiceTable = ({
                     control={control}
                     asyncOptionsUrl={
                       (isParentGl
-                        ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                        : API.GlCode) + `?isActive=true&glCode=`
+                        ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?`
+                        : `${API.GlCode}?allowedTransaction=A&`) +
+                      `isActive=true&glCode=`
                     }
                     getSelectedValue={(data) => {
                       // console.log(data);
@@ -404,9 +405,9 @@ const VoucherParticularGLSubGLMapCreate = () => {
         if (allValuesNotZero) {
           const filteredObj = {
             voucherParticularId: parsedVoucherParticularId,
-            chartOfAccountId: obj.chartOfAccountId || 0,
-            supplierId: selectedSupplierID || 0,
-            chartOfParentAccountId: obj.chartOfParentAccountId || 0,
+            chartOfAccountId: obj.chartOfAccountId || null,
+            supplierId: selectedSupplierID || null,
+            chartOfParentAccountId: obj.chartOfParentAccountId || null,
             isDefault: obj.isDefault === 'false' ? false : true
           };
 
@@ -449,17 +450,23 @@ const VoucherParticularGLSubGLMapCreate = () => {
     const [rowIndex, fieldIndex] = curParentGLCodeName.split('.').map(Number);
 
     if (data?.accountNo) {
-      setValue(`${rowIndex}.${fieldIndex}.accParent`, data?.accountNo);
-      setValue(`${rowIndex}.${fieldIndex}.accName`, data?.accName);
-      setValue(
-        `${rowIndex}.${fieldIndex}.chartOfParentAccountId`,
-        data?.chartOfParentAccountId || 0
-      );
-      setValue(
-        `${rowIndex}.${fieldIndex}.chartOfAccountId`,
-        data?.chartOfAccountId || 0
-      );
-      setValue(`${rowIndex}.${fieldIndex}.isDefault`, false);
+      if (currentTab === SUPPLIER_TAB_NAME) {
+        setValue(`${rowIndex}.${fieldIndex}.accParent`, data?.accountNo);
+        setValue(`${rowIndex}.${fieldIndex}.accName`, data?.accName);
+        setValue(`${rowIndex}.${fieldIndex}.chartOfParentAccountId`, data?.id);
+        setValue(`${rowIndex}.${fieldIndex}.isDefault`, true);
+        setValue(`${rowIndex}.${fieldIndex}.supplierId`, 0);
+      } else {
+        setValue(`${rowIndex}.${fieldIndex}.accParent`, data?.accountNo);
+        setValue(`${rowIndex}.${fieldIndex}.accName`, data?.accName);
+        setValue(
+          `${rowIndex}.${fieldIndex}.chartOfParentAccountId`,
+          data?.accParentId
+        );
+        setValue(`${rowIndex}.${fieldIndex}.isDefault`, true);
+        setValue(`${rowIndex}.${fieldIndex}.supplierId`, 0);
+        setValue(`${rowIndex}.${fieldIndex}.chartOfAccountId`, data?.id);
+      }
     }
   }
 
@@ -484,7 +491,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
     top: 40,
     zIndex: 10,
     isolation: 'isolate',
-    background: '#9568ff',
+    background: 'var(--primary)',
     color: 'white',
     borderRadius: '12px'
   };
@@ -649,6 +656,9 @@ const VoucherParticularGLSubGLMapCreate = () => {
                     criteria={currentTab === SUPPLIER_TAB_NAME ? 'p' : 'c'}
                     getItemFromParentGlTable={getItemFromParentGlTable}
                     status={true}
+                    {...(currentTab !== SUPPLIER_TAB_NAME && {
+                      allowedTransaction: 'A'
+                    })}
                   />
                 </div>
               </div>

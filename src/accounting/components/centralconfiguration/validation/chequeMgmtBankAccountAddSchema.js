@@ -11,8 +11,16 @@ const chequeMgmtBankAccountAddSchema = yup
       .string()
       .trim()
       .required('Subsidiary Ledger is required'),
-    bankAccountNo: yup.string().trim().required('Account number is required'),
-    bankAccountName: yup.string().trim().required('Account name is required')
+    bankAccountNo: yup
+      .string()
+      .trim()
+      .required('Account number is required')
+      .max(30, 'Maximum 30 characters allowed'),
+    bankAccountName: yup
+      .string()
+      .trim()
+      .required('Account name is required')
+      .max(35, 'Maximum 35 characters allowed')
   })
   .required();
 

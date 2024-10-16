@@ -45,7 +45,7 @@ const ShowSearchList = ({
       icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
       handler: handleEdit,
       bgColor: '#EDE1FC',
-      tooltip: 'select'
+      tooltip: 'Select'
     }
   ];
 
@@ -58,7 +58,7 @@ const ShowSearchList = ({
 
         <span
           className="d-inline-block p-1"
-          style={{ fontSize: '16px', color: '#9568ff' }}>
+          style={{ fontSize: '16px', color: 'var(--primary)' }}>
           Loading...
         </span>
       </div>
@@ -104,9 +104,11 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   showHeadOffice,
-  category,
+  // category,
   status,
-  hasScrollAnimation = true
+  hasScrollAnimation = true,
+  allowedTransaction = '',
+  customQuery = ''
 }) => {
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
@@ -122,11 +124,11 @@ const SearchModal = ({
     setValue
   } = useForm({});
 
-  useEffect(() => {
-    if (category) {
-      setValue('categoryId', category ? category : null);
-    }
-  }, [category]);
+  // useEffect(() => {
+  //   if (category) {
+  //     setValue('categoryId', category ? category : null);
+  //   }
+  // }, [category]);
 
   const {
     data: searchData,
@@ -140,15 +142,19 @@ const SearchModal = ({
       &pageNumber=${search ? searchPage : page}
       &pageSize=${pagesize}
       &showHeadOffice=${showHeadOffice ?? false}` +
+      `${allowedTransaction ? `&allowedTransaction=${allowedTransaction}` : ''}` +
+      `${customQuery ? `${customQuery}` : ''}` +
       `${params ? params : ''}`,
     {},
     show
   );
 
   const _handleSubmit = (formData) => {
-    const { accountType, accountName, categoryId, accountNo } = formData;
+    // const { accountType, accountName, categoryId, accountNo } = formData;
+    const { accountType, accountName, accountNo } = formData;
 
-    if (accountType || accountName || categoryId || accountNo) {
+    // if (accountType || accountName || categoryId || accountNo) {
+    if (accountType || accountName || accountNo) {
       setSearch(true);
       setSearchPage(1);
       setPage(1);
@@ -158,10 +164,13 @@ const SearchModal = ({
       setPage(1);
     }
 
+    // const queryParams =
+    //   `&accountType=${formData?.accountType || ''}&categoryId=${
+    //     formData.categoryId || ''
+    //   }
+
     const queryParams =
-      `&accountType=${formData?.accountType || ''}&categoryId=${
-        formData.categoryId || ''
-      }
+      `&accountType=${formData?.accountType || ''}
     &accountNo=${formData?.accountNo || ''}
     &accountName=${formData?.accountName?.trim() || ''}
     ` + `&isActive=${status ? status : formData.status}`;
@@ -244,7 +253,7 @@ const SearchModal = ({
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
                         dataLabel={'name'}
                         dataValue={'id'}
-                        disabled={category ? true : false}
+                        // disabled={category ? true : false}
                       />
                     </div>
                   </div>
@@ -296,7 +305,7 @@ const SearchModal = ({
                   </div>
 
                   {/* account category field */}
-                  {criteria === 'c' && (
+                  {/* {criteria === 'c' && (
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-4 col-form-label"
@@ -314,7 +323,7 @@ const SearchModal = ({
                         />
                       </div>
                     </div>
-                  )}
+                  )} */}
 
                   {/* account status field */}
                   <div className="form-group mb-3 row">

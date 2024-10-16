@@ -118,7 +118,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                   className="border  rounded"
                   style={{ marginBottom: '2%', paddingLeft: '1%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
-                    {BREADCRUMB_TEXT.pprocess.DAYOC_TXT}
+                    {BREADCRUMB_TEXT.process.DAY_OC_TXT}
                   </legend>
 
                   <div className="row pt-3">

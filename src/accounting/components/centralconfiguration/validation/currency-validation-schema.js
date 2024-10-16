@@ -15,6 +15,7 @@ const CurrencyValidationSchema = yup
     currencyUnitName: yup
       .string()
       .trim()
+      .required('Unit is required')
       .matches(/^[A-Za-z]+$/, 'Currency Unit Name can only contain letters')
       .max(200, 'Sub Unit can not be more than 200 characters'),
     currencySubUnitName: yup

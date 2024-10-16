@@ -16,8 +16,6 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
 import formatDate from '../../utils/formatDate';
 // import { render } from 'nprogress';
@@ -34,7 +32,10 @@ import formatDate from '../../utils/formatDate';
 
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
 
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {
@@ -164,7 +165,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       );
       return {
         // 'TXN Date': dateFormatter(obj?.transactionDate),
-        // 'Value Date': dateFormatter(obj?.valueDate),
+        // 'Clearing Date': dateFormatter(obj?.valueDate),
         // 'TXN No.': obj?.transNo,
         // 'Account No.': obj?.accountNo,
         Particular: obj?.monthName,
@@ -175,12 +176,20 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
         '': transactionType
       };
     };
+
+    const grandTotal = {
+      Particular: 'Total',
+      'Dr. Amount': amountFormatter(totalDr),
+      'Cr. Amount': amountFormatter(totalCr)
+    };
+
     exportToExcel(
       dataArr,
       'Ledger Report',
       setIsLoading,
       transformProperties,
-      true
+      true,
+      grandTotal
     );
   };
 
@@ -194,7 +203,7 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
     //   border: [false, false, false, false]
     // },
     // {
-    //   text: 'Value Date',
+    //   text: 'Clearing Date',
     //   bold: true,
     //   alignment: 'center',
     //   color: '#fff',
@@ -277,8 +286,9 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
       );
       return {
         monthName: monthName || '',
-        drAmount: totalDrAmount,
-        crAmount: totalCrAmount,
+        drAmount: totalDrAmount > 0 ? amountFormatter(totalDrAmount) : 0,
+        crAmount:
+          totalCrAmount < 0 ? amountFormatter(Math.abs(totalCrAmount)) : 0,
         runningBalance: amount || '',
         transactionType
       };
@@ -452,8 +462,17 @@ const LedgerReportSummaryPreview = ({ params, financialReportPageFilter }) => {
   };
 
   const getFirstAndLastDayOfMonth = (year, month) => {
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
+    let firstDay = new Date(year, month, 1);
+    let lastDay = new Date(year, month + 1, 0);
+
+    const fromDate = queryParams?.fromDate
+      ? new Date(queryParams.fromDate)
+      : null;
+    const toDate = queryParams?.toDate ? new Date(queryParams.toDate) : null;
+
+    if (fromDate && firstDay < fromDate) firstDay = fromDate;
+    if (toDate && lastDay > toDate) lastDay = toDate;
+
     return { firstDay, lastDay };
   };
 

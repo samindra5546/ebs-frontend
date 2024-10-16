@@ -8,7 +8,8 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
 import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAccountAddSchema';
 
 //CRUD HOOKS
@@ -154,7 +155,7 @@ const BankAccountModify = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <ReactSelectInputController
+                          <AccReactSelectInputController
                             control={control}
                             name={'bankId'}
                             options={
@@ -228,6 +229,7 @@ const BankAccountModify = () => {
                             placeholder="Enter Account Number"
                             {...register('bankAccountNo')}
                             onChange={handleBankInfo}
+                            maxLength={30}
                           />
                           {errors && (
                             <p className="text-danger my-3">
@@ -247,7 +249,7 @@ const BankAccountModify = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <ReactSelectInputController
+                          <AccReactSelectInputController
                             control={control}
                             name={'bankBranchId'}
                             options={
@@ -280,6 +282,7 @@ const BankAccountModify = () => {
                             id="val-bankAccountName"
                             name="val-bankAccountName"
                             placeholder="Enter Account Name"
+                            maxLength={35}
                             {...register('bankAccountName')}
                           />
                           {errors && (
@@ -304,9 +307,7 @@ const BankAccountModify = () => {
                               errors={errors}
                               type={'autocomplete'}
                               name={`accountNo`}
-                              asyncOptionsUrl={
-                                API.DROPDOWN_SUB_GL_CODE + '?glCode='
-                              }
+                              asyncOptionsUrl={API.GlCode + '?glCode='}
                               dataLabel="accountNo"
                               dataValue="accountNo"
                               control={control}
