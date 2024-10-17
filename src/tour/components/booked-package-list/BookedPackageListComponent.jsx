@@ -60,17 +60,6 @@ const BookedPackageListComponent = () => {
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(null);
   const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
-  const [searchState, setSearchState] = useState({
-    inquiryId: '',
-    bookingNumber: '',
-    name: '',
-    mobile: '',
-    package: '',
-    location: '',
-    bookingStatus: '',
-    paymentStatus: '',
-    isBookingDate: ''
-  });
 
   const {
     page: page,
@@ -85,7 +74,7 @@ const BookedPackageListComponent = () => {
     bookingStatus: null,
     endBookingDate: null,
     endInquiryDate: null,
-    isAllNull: true,
+    isBookingDate: null,
     inquiryNumber: null,
     inquiryLocation: null,
     mobileNumber: null,
@@ -138,11 +127,6 @@ const BookedPackageListComponent = () => {
       ? (params.paymentStatus = data?.paymentStatus?.map((item) => item?.value))
       : (params.paymentStatus = null);
 
-    if (data?.isBookingDate == false) {
-      params.isBookingDate = false;
-    } else if (data?.isBookingDate == true) {
-      params.isBookingDate = true;
-    }
     if (isDateSelected) {
       if (inquiryDateSelected) {
         params.startInquiryDate = data?.startDate
@@ -162,6 +146,7 @@ const BookedPackageListComponent = () => {
         params.endBookingDate = data?.endDate
           ? new Date(data.startDate).toISOString().split('T')[0]
           : null;
+
         params.startInquiryDate = null;
         params.endInquiryDate = null;
       }

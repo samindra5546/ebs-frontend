@@ -24,16 +24,18 @@ import {
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
+import CustomModal from '../../../shared/components/CustomModal';
 
 const GeneralInquiryList = () => {
   const navigate = useNavigate();
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState('');
 
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
 
   const defaultParam = {
-    isAllNull: true,
     inquiryId: null,
     location: null,
     phone: null,
@@ -256,10 +258,10 @@ const GeneralInquiryList = () => {
           {row?.original?.requirement?.length > 0 && (
             <ViewAction
               label={'Requirement'}
-              // onCLick={() => {
-              //   setShowModal(true);
-              //   setModalData(row?.original.requirement);
-              // }}
+              onCLick={() => {
+                setShowModal(true);
+                setModalData(row?.original.requirement);
+              }}
             />
           )}
         </div>
@@ -346,6 +348,15 @@ const GeneralInquiryList = () => {
 
   return (
     <>
+      <CustomModal
+        showModal={showModal}
+        onClose={() => setShowModal(false)}
+        title="Requirements">
+        <div className="border border-2 rounded-3 p-2 modal-data-class">
+          {modalData}
+        </div>
+      </CustomModal>
+
       <PageTitle
         activeMenu="General Inquiries"
         motherMenu="Tour Inquiry"

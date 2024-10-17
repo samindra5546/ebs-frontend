@@ -3,7 +3,6 @@ import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import {
   usePatchMutation,
@@ -49,7 +48,6 @@ const TourPackageInquiryListComponent = () => {
   } = useUrlPagination();
 
   const defaultParam = {
-    isAllNull: true,
     inquiryId: null,
     inquiryLocation: null,
     mobileNumber: null,
@@ -59,80 +57,6 @@ const TourPackageInquiryListComponent = () => {
     startDate: null,
     endDate: null
   };
-
-  // const advanceSearchSchema = yup
-  //   .object({
-  //     inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
-  //     location: yup.array().of(yup.object()).optional().nullable(),
-  //     mobile: yup.array().of(yup.object()).optional().nullable(),
-  //     name: yup.array().of(yup.object()).optional().nullable(),
-  //     package: yup.array().of(yup.object()).optional().nullable(),
-  //     status: yup.array().of(yup.object()).optional().nullable(),
-  //     fromDate: yup.string().nullable().optional(),
-  //     toDate: yup.string().optional().nullable()
-  //   })
-  //   .test({
-  //     test: function (values, schema) {
-  //       const nonNullFields = Object.values(values).filter((value) => {
-  //         return (
-  //           value !== null &&
-  //           value !== undefined &&
-  //           Array.isArray(value) &&
-  //           value.length !== 0
-  //         );
-  //       });
-  //       if (values.fromDate && !values.toDate) {
-  //         return schema.createError({
-  //           path: 'toDate',
-  //           message: `'To Date' cannot be blank when 'From Date' is set`
-  //         });
-  //       } else if (values.toDate && !values.fromDate) {
-  //         if (!values.fromDate) {
-  //           return schema.createError({
-  //             path: 'fromDate',
-  //             message: `'From Date' cannot be blank when 'To Date' is set`
-  //           });
-  //         }
-  //       } else if (values.fromDate && values.toDate) {
-  //         let fromDate = formattedDate(values.fromDate);
-  //         let toDate = formattedDate(values.toDate);
-  //         if (fromDate > toDate) {
-  //           return schema.createError({
-  //             path: 'fromDate',
-  //             message: `'From Date' cannot be larger than 'To Date'`
-  //           });
-  //         }
-  //       } else if (nonNullFields.length === 0) {
-  //         return schema.createError({
-  //           path: 'search',
-  //           message: 'At least one field must be filled'
-  //         });
-  //       }
-  //       return true;
-  //     }
-  //   });
-
-  // const advanceSearchDefault = {
-  //   inquiryNumber: null,
-  //   location: null,
-  //   mobile: null,
-  //   name: null,
-  //   package: null,
-  //   status: null,
-  //   fromDate: null,
-  //   toDate: null
-  // };
-
-  // const {
-  //   handleSubmit,
-  //   control,
-  //   reset,
-  //   formState: { errors }
-  // } = useForm({
-  //   mode: 'all',
-  //   // resolver: yupResolver(advanceSearchSchema),
-  //   defaultValues: advanceSearchDefault
-  // });
 
   const {
     mutate,
