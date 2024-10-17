@@ -171,6 +171,12 @@ const CustomerReconGLconfig = () => {
     null,
     isAdd || searchLayout ? true : false
   );
+
+  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    name: `${data?.name} (${data?.spglIndicator})`,
+    code: data?.code
+  }));
+
   // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
   const { data: CustomerReconData } = useGET(
@@ -319,7 +325,7 @@ const CustomerReconGLconfig = () => {
       type: 'dropdown',
       dataLabel: 'name',
       dataValue: 'code',
-      options: SPGLdata?.data,
+      options: SPGLdataList,
       placeholder: 'Select One'
     }
   ];
@@ -335,7 +341,7 @@ const CustomerReconGLconfig = () => {
           name: 'spGlCode',
           dataLabel: 'name',
           dataValue: 'code',
-          options: SPGLdata?.data
+          options: SPGLdataList
         }
       ]
     },

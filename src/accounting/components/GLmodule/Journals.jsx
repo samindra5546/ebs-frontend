@@ -1,6 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import CommonInputFields, { Label } from '../common/CommonInputFields';
-import { useFieldArray, useForm } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -11,28 +9,31 @@ import {
   Row,
   Table
 } from 'react-bootstrap';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { allowOnlyNumber } from '../../utils/commonFunc';
-import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
-import PreviewFiles from '../ui/PreviewFiles';
-import SearchModal from '../common/SearchModal';
-import CommonModal from '../common/CommonModal';
-import toWords from '../../utils/numberToWordsBD';
-import { API } from '../../api/endpoints';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
-import formatTransaction from '../../pages/reports/transactionHelper';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { API as ReqAPI } from '../../../requisition/api/endpoints';
+import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
+import RequisitionUseGet from '../../../requisition/hooks/useGet';
+import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import formatTransaction from '../../pages/reports/transactionHelper';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import RequisitionUseGet from '../../../requisition/hooks/useGet';
+import { allowOnlyNumber } from '../../utils/commonFunc';
+import toWords from '../../utils/numberToWordsBD';
+import CommonInputFields, { Label } from '../common/CommonInputFields';
+import CommonModal from '../common/CommonModal';
+import SearchModal from '../common/SearchModal';
+import PreviewFiles from '../ui/PreviewFiles';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
-
+  const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
@@ -70,6 +71,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     bankAccountId: null
   };
 
+  //valid transaction date
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
+  //financial year info
+  const { data: yearInfo } = useGET(API.FinancialDateTransection);
+
   const {
     handleSubmit,
     control,
@@ -87,7 +93,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         { ...journalDetailSingleRow, serialNo: 1 },
         { ...journalDetailSingleRow, serialNo: 2 }
       ],
-      amountInWords: ''
+      amountInWords: '',
+      transDate: transDate?.data?.lastOpenDate
     }
   });
 
@@ -105,6 +112,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   // -------------------- All Dropdowns --------------------
   //#region
+
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
   useEffect(() => {
@@ -170,6 +178,15 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const { data: requisitionList } = RequisitionUseGet({
     apiEndpoint: API.get_requisition_dropdown__url
   });
+  const requisitionListDD = requisitionList?.data?.map((item) => ({
+    code: `${item?.code} (${item?.name})`,
+    id: `${item?.code}`
+  }));
+
+  const { data: ReqAttachments } = RequisitionUseGet({
+    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+    isEnable: reqID ? true : false
+  });
 
   //#endregion
 
@@ -201,9 +218,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       //   _handleChangeTemplate();
     } else {
       reset({
-        // transDate: transDate?.data?.lastOpenDate
-        //   ? new Date(transDate?.data?.lastOpenDate)
-        //   : '',
+        transDate: transDate?.data?.lastOpenDate
+          ? new Date(transDate?.data?.lastOpenDate)
+          : '',
         // clearingDate: transDate?.data?.lastOpenDate
         //   ? new Date(transDate?.data?.lastOpenDate)
         //   : '',
@@ -700,6 +717,41 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   // -------------------- form management functions --------------------
   //#region
+  useEffect(() => {
+    setReqAttachments(ReqAttachments?.data);
+  }, [ReqAttachments]);
+
+  useEffect(() => {
+    if (watch('requisitionId')) {
+      const ReqID = requisitionList?.data?.filter(
+        (item) => item.code === getValues('requisitionId')
+      )[0].id;
+      setReqID(ReqID);
+    }
+  }, [watch('requisitionId')]);
+
+  const fnMinValueDate = (transactionData) => {
+    const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
+
+    if (backdateTransAllowed) {
+      return new Date(activeYearFromDate);
+    } else if (activeYearFromDate) {
+      return new Date(getValues('transDate'));
+    } else {
+      return new Date();
+    }
+  };
+
+  const fnMaxValueDate = () => {
+    const transactionDate = getValues('transDate');
+
+    if (transactionDate) {
+      return new Date(transactionDate);
+    } else {
+      return new Date();
+    }
+  };
+
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) return;
 
@@ -912,14 +964,27 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   //   return true;
   // };
 
-  const validateField = (templateDetails, field, errorMessage) => {
-    const hasInvalidField = templateDetails.some(
-      (item) =>
+  const validateField = (
+    templateDetails,
+    field,
+    errorMessage,
+    spglCondition = false
+  ) => {
+    const hasInvalidField = templateDetails.some((item) => {
+      // console.log(item)
+      if (spglCondition && !item?.isSPGL) {
+        // If isSPGL is true, ensure spgl field is not null
+        return (
+          item?.spgl === '' || item?.spgl === null || item?.spgl === undefined
+        );
+      }
+      return (
         item[field] === '' ||
         item[field] === null ||
         item[field] === undefined ||
         isNaN(item[field])
-    );
+      );
+    });
 
     if (hasInvalidField) {
       toast.error(errorMessage);
@@ -991,6 +1056,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       return;
     }
 
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'spgl',
+        'SPGL cannot be empty',
+        true
+      )
+    ) {
+      return;
+    }
+
     saveTemplate(toSubmit);
   };
 
@@ -1026,6 +1102,16 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         toSubmit?.accountingTemplateDetails,
         'validationID',
         'Each row should have an account number'
+      )
+    ) {
+      return;
+    }
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'spgl',
+        'SPGL cannot be empty',
+        true
       )
     ) {
       return;
@@ -1118,7 +1204,21 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                 label={field?.label}
                                 placeholder={field?.placeholder}
                                 disabled={field?.disabled}
-                                readOnly={field?.disabled} // only for date picker
+                                // readOnly={field?.disabled} // only for date picker
+                                {...(field?.type === 'datePicker' && {
+                                  readOnly: field?.disabled
+                                })}
+                                {...(field?.name === 'valueDate' && {
+                                  weekEnds: !yearInfo?.data?.weekendTransAllowed
+                                    ? yearInfo?.data?.weekends
+                                    : '',
+
+                                  holidays: !yearInfo?.data?.holidayTransAllowed
+                                    ? yearInfo?.data?.holidays
+                                    : '',
+                                  min: () => fnMinValueDate(yearInfo?.data),
+                                  max: () => fnMaxValueDate()
+                                })}
                                 required={field?.required}
                                 floatingLabel={field?.floatingLabel}
                                 noBottomMargin={field?.noBottomMargin}
@@ -1754,7 +1854,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             errors={errors}
                             labelKey={'code'}
                             valueKey={'id'}
-                            options={requisitionList?.data}
+                            options={requisitionListDD}
                           />
                         </Col>
                       </Row>
