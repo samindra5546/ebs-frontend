@@ -343,7 +343,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
           postingKeyId: parseInt(row?.postingKeyId),
           spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
         return {
@@ -360,7 +360,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
           postingKeyId: parseInt(row?.postingKeyId),
           spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
         return {
@@ -377,7 +377,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
           postingKeyId: parseInt(row?.postingKeyId),
           spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          postingKeyTypeId: row?.type
         };
       } else
         return {
@@ -385,7 +385,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
           spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          postingKeyTypeId: row?.type
         };
     });
 
@@ -477,7 +477,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           placeholder: 'Select Period',
           options: periodsList?.data,
           dataLabel: 'name',
-          dataValue: 'financialYearId',
+          dataValue: 'id',
           required: true,
           disabled: false,
           floatingLabel: true
@@ -893,20 +893,18 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
           let accountNo, accName, chartofAccountId;
 
-          // Conditional assignment based on voucherCategoryType
-          if (item?.voucherCategoryType === postingKeyCategoryTypes.Vendor) {
+          // Conditional assignment based on postingKeyType
+          if (item?.postingKeyType === postingKeyCategoryTypes.Vendor) {
             accountNo = item?.supplierCode;
             accName = item?.supplierName;
             chartofAccountId = item?.supplierId;
           } else if (
-            item?.voucherCategoryType === postingKeyCategoryTypes.Customer
+            item?.postingKeyType === postingKeyCategoryTypes.Customer
           ) {
             accountNo = item?.customerNumber;
             accName = item?.customerName;
             chartofAccountId = item?.customerId;
-          } else if (
-            item?.voucherCategoryType === postingKeyCategoryTypes.Bank
-          ) {
+          } else if (item?.postingKeyType === postingKeyCategoryTypes.Bank) {
             accountNo = item?.bankAccountCode;
             accName = item?.bankAccountName;
             chartofAccountId = item?.bankAccountId;
@@ -918,7 +916,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           }
 
           return {
-            type: item?.voucherCategoryType,
+            type: item?.postingKeyType,
             serialNo: index + 1,
 
             accountNo,
@@ -1016,22 +1014,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     usePut(API.UpdateAccountingTemplate, onTemplateAddSuccess);
 
   const handleTemplateAdd = () => {
+    let toSubmit = prepareData(getValues());
+    toSubmit = { ...toSubmit, templateName: tempName };
+
     if (!tempName) {
       toast.error('Enter a template name!');
       return;
     }
-    // console.log(tempName);
-    // console.log(getValues());
-
-    let toSubmit = prepareData(getValues());
-    toSubmit = { ...toSubmit, templateName: tempName };
-    console.log(toSubmit);
-
-    // if (!toSubmit?.voucherCategoryId) {
-    //   toast.error('Template must have a Document Type!');
-    //   return;
-    // }
-
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1041,11 +1030,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     ) {
       return;
     }
-
-    // supplierId
-    // customerId
-    // chartofAccountId
-    // bankAccountId
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1055,7 +1039,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     ) {
       return;
     }
-
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1067,7 +1050,60 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       return;
     }
 
-    saveTemplate(toSubmit);
+    // console.log(toSubmit);
+
+    const {
+      templateName,
+      genParticular,
+      voucherCategoryId,
+      periodId,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      currencyInformationId,
+      accountingTemplateDetails
+    } = toSubmit;
+    const detailsArr = accountingTemplateDetails?.map(
+      ({
+        chartofAccountId,
+        postingKeyId,
+        spglId,
+        customerId,
+        supplierId,
+        bankAccountId,
+        serialNo,
+        accParticular,
+        cpc
+      }) => ({
+        chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
+        postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
+        spglId: spglId ? parseInt(spglId) : null,
+        customerId: customerId ? parseInt(customerId) : null,
+        supplierId: supplierId ? parseInt(supplierId) : null,
+        bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
+        serialNo,
+        accParticular,
+        cpc
+      })
+    );
+
+    const formData = {
+      templateName,
+      genParticular,
+      voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      periodId: periodId ? parseInt(periodId) : null,
+      currencyInformationId: currencyInformationId
+        ? parseInt(currencyInformationId)
+        : null,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      accountingTemplateDetails: detailsArr
+    };
+
+    // console.log(formData);
+
+    saveTemplate(formData);
   };
 
   const handleTemplateUpdate = () => {
@@ -1077,17 +1113,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       id: toSubmit?.templateId,
       templateName: tempName
     };
-    // console.log(toSubmit);
 
     if (!toSubmit?.voucherCategoryId) {
       toast.error('Template must have a Document Type!');
       return;
     }
-
-    // if (!validatePostingKey(toSubmit?.accountingTemplateDetails)) {
-    //   return;
-    // }
-
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1117,7 +1147,58 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       return;
     }
 
-    updateTemplate(toSubmit);
+    const {
+      id,
+      templateName,
+      genParticular,
+      voucherCategoryId,
+      periodId,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      currencyInformationId,
+      accountingTemplateDetails
+    } = toSubmit;
+    const detailsArr = accountingTemplateDetails?.map(
+      ({
+        chartofAccountId,
+        postingKeyId,
+        spglId,
+        customerId,
+        supplierId,
+        bankAccountId,
+        serialNo,
+        accParticular,
+        cpc
+      }) => ({
+        chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
+        postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
+        spglId: spglId ? parseInt(spglId) : null,
+        customerId: customerId ? parseInt(customerId) : null,
+        supplierId: supplierId ? parseInt(supplierId) : null,
+        bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
+        serialNo,
+        accParticular,
+        cpc
+      })
+    );
+
+    const formData = {
+      templateName,
+      genParticular,
+      id: id ? parseInt(id) : null,
+      voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      periodId: periodId ? parseInt(periodId) : null,
+      currencyInformationId: currencyInformationId
+        ? parseInt(currencyInformationId)
+        : null,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      accountingTemplateDetails: detailsArr
+    };
+
+    updateTemplate(formData);
   };
 
   //#endregion
