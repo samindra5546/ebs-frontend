@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -10,13 +10,14 @@ import PageTitle from '../../shared/components/Pagetitle';
 
 import TableEmptyMessage from '../../shared/components/table/TableEmptyMessage';
 import TableLoaderSkeleton from '../../shared/components/table/TableLoaderSkeleton';
-import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
+// import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import ReportFilter from './ReportFilter';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../shared/api/Mutations';
+import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
 const CouponReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
@@ -30,7 +31,7 @@ const CouponReport = () => {
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
-    downloadExcelCsvFileGet({
+    exportToExcelCsv({
       apiEndoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
       fileName: 'CouponReport',
       type: downloadType
@@ -77,7 +78,7 @@ const CouponReport = () => {
       name: 'couponCode'
     }
   ];
-
+  const tableRef = useRef(null);
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon-Report'} motherMenu="Coupon-Reports" />
@@ -103,6 +104,7 @@ const CouponReport = () => {
             {allData?.data && (
               <div className="card-body">
                 <Table
+                  ref={tableRef}
                   responsive
                   className="primary-table-bordered table-bordered">
                   <thead className="thead-primary">
