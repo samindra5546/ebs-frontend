@@ -95,7 +95,7 @@ export const exportPdfFile = async (printRef = null) => {
   return pdf;
 };
 
-export const downloadExcelFile = async ({
+export const exportToExcelCsv = async ({
   data,
   type,
   contentType,
