@@ -28,11 +28,12 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import RequisitionUseGet from '../../../requisition/hooks/useGet';
+import { API as ReqAPI } from '../../../requisition/api/endpoints';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
-
+  const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
@@ -176,6 +177,15 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   //requisition
   const { data: requisitionList } = RequisitionUseGet({
     apiEndpoint: API.get_requisition_dropdown__url
+  });
+  const requisitionListDD = requisitionList?.data?.map((item) => ({
+    code: `${item?.code} (${item?.name})`,
+    id: `${item?.code}`
+  }));
+
+  const { data: ReqAttachments } = RequisitionUseGet({
+    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+    isEnable: reqID ? true : false
   });
 
   //#endregion
@@ -707,6 +717,19 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   // -------------------- form management functions --------------------
   //#region
+  useEffect(() => {
+    setReqAttachments(ReqAttachments?.data);
+  }, [ReqAttachments]);
+
+  useEffect(() => {
+    if (watch('requisitionId')) {
+      const ReqID = requisitionList?.data?.filter(
+        (item) => item.code === getValues('requisitionId')
+      )[0].id;
+      setReqID(ReqID);
+    }
+  }, [watch('requisitionId')]);
+
   const fnMinValueDate = (transactionData) => {
     const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
 
@@ -941,14 +964,27 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   //   return true;
   // };
 
-  const validateField = (templateDetails, field, errorMessage) => {
-    const hasInvalidField = templateDetails.some(
-      (item) =>
+  const validateField = (
+    templateDetails,
+    field,
+    errorMessage,
+    spglCondition = false
+  ) => {
+    const hasInvalidField = templateDetails.some((item) => {
+      // console.log(item)
+      if (spglCondition && !item?.isSPGL) {
+        // If isSPGL is true, ensure spgl field is not null
+        return (
+          item?.spgl === '' || item?.spgl === null || item?.spgl === undefined
+        );
+      }
+      return (
         item[field] === '' ||
         item[field] === null ||
         item[field] === undefined ||
         isNaN(item[field])
-    );
+      );
+    });
 
     if (hasInvalidField) {
       toast.error(errorMessage);
@@ -1020,6 +1056,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       return;
     }
 
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'spgl',
+        'SPGL cannot be empty',
+        true
+      )
+    ) {
+      return;
+    }
+
     saveTemplate(toSubmit);
   };
 
@@ -1055,6 +1102,16 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         toSubmit?.accountingTemplateDetails,
         'validationID',
         'Each row should have an account number'
+      )
+    ) {
+      return;
+    }
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'spgl',
+        'SPGL cannot be empty',
+        true
       )
     ) {
       return;
@@ -1797,7 +1854,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             errors={errors}
                             labelKey={'code'}
                             valueKey={'id'}
-                            options={requisitionList?.data}
+                            options={requisitionListDD}
                           />
                         </Col>
                       </Row>
