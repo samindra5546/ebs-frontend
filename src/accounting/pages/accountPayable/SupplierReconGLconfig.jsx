@@ -181,6 +181,12 @@ const SupplierReconGLconfig = () => {
     null,
     isAdd || searchLayout ? true : false
   );
+
+  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    name: `${data?.name} (${data?.spglIndicator})`,
+    code: data?.code
+  }));
+
   // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
@@ -351,7 +357,7 @@ const SupplierReconGLconfig = () => {
           name: 'spGlCode',
           dataLabel: 'name',
           dataValue: 'code',
-          options: SPGLdata?.data
+          options: SPGLdataList
         }
       ]
     },
@@ -431,7 +437,7 @@ const SupplierReconGLconfig = () => {
       placeholder: 'Select One',
       dataLabel: 'name',
       dataValue: 'code',
-      options: SPGLdata?.data
+      options: SPGLdataList
     }
   ];
 
