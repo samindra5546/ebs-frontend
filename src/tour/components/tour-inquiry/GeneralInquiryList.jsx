@@ -35,10 +35,9 @@ const GeneralInquiryList = () => {
   const defaultParam = {
     isAllNull: true,
     inquiryId: null,
-    inquiryLocation: null,
-    mobileNumber: null,
+    location: null,
+    phone: null,
     name: null,
-    packageId: null,
     status: null,
     startDate: null,
     endDate: null
