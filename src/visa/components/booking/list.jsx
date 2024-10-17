@@ -266,12 +266,18 @@ const VisaBookingList = () => {
     {
       name: 'fromDate',
       label: 'From Date',
-      type: 'date'
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateTypeSelected
+      }
     },
     {
       name: 'toDate',
       label: 'To Date',
-      type: 'date'
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateTypeSelected
+      }
     }
   ];
 
@@ -298,11 +304,6 @@ const VisaBookingList = () => {
             navigate('/visa-booking-list/create');
           }}>
           Create
-        </button>
-        <button
-          className="border border-secondary rounded px-3 py-1"
-          onClick={() => setIsModalOpen(true)}>
-          <CiFilter className="fs-3" />
         </button>
       </div>
 
