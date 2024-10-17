@@ -9,7 +9,6 @@ import ImageInputController from '../../common/components/FormComponents/ImageIn
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
@@ -98,29 +97,28 @@ const BankInfo = () => {
       phone: yup
         .string()
         .trim()
-        .required('Phone number is required')
         .max(200, 'Phone number should less than 200 characters'),
-      url: yup
-        .string()
-        .url('This must be a valid url')
-        .required('This field is required'),
+      url: yup.string().url('This must be a valid url'),
       countryId: validateNumber().required('Choose a country'),
       emiLogo: yup
         .mixed()
+        .nullable()
+        .notRequired()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
-          return value?.size <= 2 * 1024 * 1024;
+          if (!value) return true;
+          return value.size <= 2 * 1024 * 1024;
         })
         .test(
           'fileDimension',
           `Maximum size: Width: ${1024}px and Height: ${1024}px`,
           async (value) => {
+            if (!value) return true;
             if (typeof value !== 'string') {
               return await imageDimensionChecker(value, 1024, 1024);
             }
             return true;
           }
         )
-        .required('Image is required')
     })
     .required();
 
@@ -136,12 +134,8 @@ const BankInfo = () => {
       phone: yup
         .string()
         .trim()
-        .required('Phone number is required')
         .max(200, 'Phone number should less than 200 characters'),
-      url: yup
-        .string()
-        .url('This must be a valid url')
-        .required('This field is required'),
+      url: yup.string().url('This must be a valid url'),
       countryId: validateNumber().required('Choose a country'),
       emiLogo: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -207,17 +201,6 @@ const BankInfo = () => {
       required: true
     },
     {
-      name: 'phone',
-      required: true,
-      inputProps: {
-        type: 'tel'
-      }
-    },
-    {
-      name: 'url',
-      required: true
-    },
-    {
       name: 'countryId',
       label: 'Country',
       required: true,
@@ -227,22 +210,21 @@ const BankInfo = () => {
       }
     },
     {
+      name: 'phone',
+      inputProps: {
+        type: 'tel'
+      }
+    },
+    {
+      name: 'url'
+    },
+    {
       name: 'emiLogo',
       label: 'EMI Image',
-      required: true,
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${BankInfoEmiImageUrlHeight}px X Height: ${BankInfoEmiImageUrlWidth}px)`,
         aspectRatio: 6 / 2
-      }
-    },
-    {
-      name: 'isPaymentGatewayIntegrated',
-      label: 'Is Payment Gateway',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
       }
     }
   ];
