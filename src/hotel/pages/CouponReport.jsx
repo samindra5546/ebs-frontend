@@ -31,7 +31,7 @@ const CouponReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetCouponReportExport?Type=${downloadType}&${searchQuery}`,
+      apiEndoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
       fileName: 'CouponReport',
       type: downloadType
     });
@@ -51,7 +51,6 @@ const CouponReport = () => {
       // Handle the error, e.g., display an error message
     }
   });
-  console.log('All data----', allData);
 
   useEffect(() => {
     setClickedRowIndex(null);
@@ -78,8 +77,6 @@ const CouponReport = () => {
       name: 'couponCode'
     }
   ];
-
-  console.log('All data---', allData);
 
   return (
     <Fragment>

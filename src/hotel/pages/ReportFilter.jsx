@@ -49,25 +49,27 @@ const ReportFilter = ({
   );
 
   const onFormSubmit = (data, e) => {
+    console.log('Data----', data);
+
     const submitter = e?.nativeEvent?.submitter;
 
-    // const searchQuery = Object.entries(data)
-    //   .filter((query = []) => Boolean(query[1]))
-    //   .map(([key, value]) => `${key}=${value}`)
-    //   .join('&');
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
 
-    // if (submitter?.name === 'excel') {
-    //   reportDonwloadhandler('excel', searchQuery);
-    //   return;
-    // }
+    if (submitter?.name === 'excel') {
+      reportDonwloadhandler('excel', searchQuery);
+      return;
+    }
 
-    // if (submitter?.name === 'csv') {
-    //   reportDonwloadhandler('csv', searchQuery);
-    //   return;
-    // }
+    if (submitter?.name === 'csv') {
+      reportDonwloadhandler('csv', searchQuery);
+      return;
+    }
 
     // // setApiUrl(searchQuery);
-    // setPage(1);
+    setPage(1);
     postCouponReport(data);
   };
 
