@@ -1,61 +1,112 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
 import Select from 'react-select';
+import * as XLSX from 'xlsx';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
+import errorMessageHandler from '../../hooks/errorMessageHandler';
+import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
+import usePost from '../../hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-const expectedExcelType =  ["Name", "Email", "Phone", "Address"];
-
-const dataTypes = [
-  { id: 1, name: 'Customer' },
-  { id: 2, name: 'Supplier' },
-  { id: 3, name: 'Vendor' }
-];
-
 export default function DataUpload() {
-  const [selectedFileFormat, setSelectedFileFormat] = useState(null);
   const [fileError, setFileError] = useState(null);
-  const [searchValues, setSearchValues] = useState({});
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
-
-  const isSearching = useIsSearching(searchValues);
-
-  const { data, isLoading, refetch } = useGET("api/DataUpload/GetDropdownForExcel");
-
-  console.log('data: ', data);
-  
 
   const {
     handleSubmit,
     control,
     reset,
-    watch,
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(yup.object().shape({})),
+    resolver: yupResolver(
+      yup
+        .object()
+        .shape({
+          excelTypeId: yup.number().required('Excel File Id required.'),
+          files: yup.mixed().required('File is required.')
+        })
+    ),
     defaultValues: {
-      dataTypeId: null
+      excelTypeId: null,
+      files: null
     }
   });
 
-  function onSubmit(data) {
-    console.log(data);
+  const selectedExcelTypeId = useWatch({
+    control: control,
+    name: 'excelTypeId'
+  });
+
+  const { data: { data: excelTypes = [] } = {} } = useGET(
+    'api/DataUpload/GetDropdownForExcel'
+  );
+
+  const { data: { data: selectedExcelColumnHeader } = {} } = useGET(
+    'api/DataUpload/GetColumnHeader',
+    { fileId: selectedExcelTypeId },
+    !!selectedExcelTypeId
+  );
+
+  const checkColumns = (header) => {
+    const isValid = selectedExcelColumnHeader?.every((col, index) => {
+      return col.name === header[index];
+    });
+    return isValid;
+  };
+
+  function onSuccess(message) {
+    notifySuccess(message || "Operation Successfully Done!");
+    reset();
   }
 
-  function handleReset() {
-    reset();
-    setSelectedFileFormat(null);
+  const { downloadExcel, isLoading: excelDownloading } = useExcelDownload();
+
+  const downloadUrl = `api/DataUpload/ExcelFormatDownload?fileId=${selectedExcelTypeId}`;
+
+  const fileName = excelTypes?.find((type) => type?.id === selectedExcelTypeId)?.name;
+  
+  const handleDownloadExcel = () => 
+    downloadExcel(downloadUrl, {}, `${fileName}-file-format`);
+
+  const { mutate: dataUploadMutation, isLoading: dataUploadLoading } = usePost("api/ChartOfParentAccount/BulkParentEntry", onSuccess, errorMessageHandler, true);
+
+  function onSubmit(data) {
+    const file = data?.files?.[0];
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+      const headerRow = sheetData[0];
+      const isValid = checkColumns(headerRow);
+
+      if (isValid) {
+        setFileError(null);
+        dataUploadMutation({formFile: file});
+      } else {
+        setFileError(
+          'Invalid column structure. please check your local file column header with provided one.'
+        );
+      }
+    };
+    reader.readAsArrayBuffer(file);
   }
+
+  const handleReset = () => {
+    reset();
+    setFileError(null);
+  };
 
   return (
     <Fragment>
@@ -76,6 +127,7 @@ export default function DataUpload() {
               <div className="card-body">
                 <div className="form-validation">
                   <form
+                  encType='multipart/form-data'
                     className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
@@ -84,36 +136,32 @@ export default function DataUpload() {
                           <div className="form-group mb-2 col-12">
                             <label
                               className="col-lg-12 col-form-label"
-                              htmlFor="val-dataTypeId">
-                              Select Data Type
-                              <span className="text-danger">&nbsp;*</span>
+                              htmlFor="val-excelTypeId">
+                              Select Excel Type<span className="text-danger">&nbsp;*</span>
                             </label>
                             <div className="col-lg-12">
                               <Controller
                                 control={control}
-                                name="dataTypeId"
+                                name="excelTypeId"
                                 defaultValue={null}
                                 render={({
                                   field: { onChange, value, ref }
                                 }) => {
-                                  const selectedDataType = dataTypes?.find(
+                                  const selectedDataType = excelTypes?.find(
                                     (e) => value === e?.id
                                   );
 
                                   return (
                                     <Select
                                       inputRef={ref}
-                                      inputId="val-dataTypeId"
-                                      options={dataTypes}
+                                      inputId="val-excelTypeId"
+                                      options={excelTypes}
                                       getOptionLabel={(option) => option?.name}
                                       getOptionValue={(option) => option?.id}
-                                      onChange={(e) => {
-                                        onChange(e.id);
-                                        setSelectedFileFormat(e?.id);
-                                      }}
+                                      onChange={(e) => onChange(e.id)}
                                       value={selectedDataType ?? null}
                                       classNamePrefix="select"
-                                      placeholder="-- Select a data type --"
+                                      placeholder="-- Select a excel type --"
                                       style={{
                                         lineHeight: '35px',
                                         color: '#7e7e7e',
@@ -125,20 +173,22 @@ export default function DataUpload() {
                               />
                               {errors && (
                                 <p className="text-danger m-0">
-                                  {errors.dataTypeId?.message}
+                                  {errors.excelTypeId?.message}
                                 </p>
                               )}
                             </div>
                           </div>
 
                           <div className="col-12 mt-3">
-                            {selectedFileFormat && (
-                              <a
-                                href="/"
-                                className="text-decoration-underline text-primary">
-                                <BsFileEarmarkExcel /> Download this excel file
+                            {!!selectedExcelTypeId && (
+                              <button
+                                type='button'
+                                disabled={excelDownloading}
+                                onClick={handleDownloadExcel}
+                                className="text-decoration-underline text-primary px-3 py-2 rounded">
+                                <BsFileEarmarkExcel /> Download this [{fileName}]excel file
                                 to get the correct file format
-                              </a>
+                              </button>
                             )}
                           </div>
                         </div>
@@ -150,6 +200,7 @@ export default function DataUpload() {
                           fileType={{
                             'application/vnd.ms-excel': [
                               '.xls',
+                              '.xlsx',
                               '.xlt',
                               '.xlm',
                               '.xla',
@@ -167,25 +218,26 @@ export default function DataUpload() {
                     </div>
 
                     <div className="row">
-                      <div>
-                        <hr />
-                      </div>
+                      <p className="mt-3 mb-0 fs-4 text-center text-danger">
+                        {fileError}
+                      </p>
 
                       <div className="col-xl-12">
-                        <div className="d-flex justify-content-end gap-3 mt-4">
+                        <hr />
+                        <div className="d-flex justify-content-end gap-3">
                           <button
                             type="button"
                             className="btn btn-danger"
                             onClick={handleReset}
-                            disabled={!isDirty}>
+                            disabled={!isDirty || dataUploadLoading}>
                             Reset
                           </button>
 
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            disabled={!isDirty}>
-                            Save
+                            disabled={!isDirty || dataUploadLoading}>
+                            {dataUploadLoading ? "Saving..." : "Save"}
                           </button>
                         </div>
                       </div>
@@ -196,19 +248,7 @@ export default function DataUpload() {
             </div>
           </div>
         </FormPermissionWrapper>
-
-        {/* <PermissionWrapper componentCode={AccountingComponentCode?.View}>
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-body">
-
-                ff
-              </div>
-            </div>
-          </div>
-        </PermissionWrapper> */}
       </div>
     </Fragment>
   );
 }
-
