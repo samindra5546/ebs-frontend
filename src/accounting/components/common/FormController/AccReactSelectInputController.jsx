@@ -15,7 +15,8 @@ const AccReactSelectInputController = ({
   labelKey = 'name',
   valueKey = 'id',
   isClearable = false,
-  onInputChange = () => {}
+  onInputChange = () => {},
+  onChangeHandler = () => {}
 }) => {
   return (
     <Controller
@@ -23,18 +24,30 @@ const AccReactSelectInputController = ({
       name={name}
       defaultValue={defaultValue}
       render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        // const selectedOption = useMemo(() => {
+        //   return isMulti
+        //     ? value
+        //     : {
+        //         id: value,
+        //         name: options?.find((o) => o?.[valueKey] === value)?.name
+        //       };
+        // }, [isMulti, value, options]);
+
         const selectedOption = useMemo(() => {
-          return isMulti
-            ? value
-            : {
-                id: value,
-                name: options?.find((o) => o?.[valueKey] === value)?.name
-              };
-        }, [isMulti, value, options]);
+          if (isMulti) {
+            return value;
+          } else {
+            return {
+              [valueKey]: value,
+              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[labelKey]
+            };
+          }
+        }, [isMulti, value, options, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
           const newValue = isMulti ? option : option?.[valueKey];
           onChange(newValue);
+          onChangeHandler(option);
         };
 
         return (
@@ -49,7 +62,8 @@ const AccReactSelectInputController = ({
               options={options}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
-              onInputChange={(option) => onInputChange(option)}
+              // onInputChange={(option) => onInputChange(option)}
+              onInputChange={onInputChange}
               classNamePrefix="select"
               placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
               onChange={handleSelectChange}

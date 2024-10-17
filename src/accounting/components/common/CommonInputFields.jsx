@@ -14,6 +14,7 @@ import formatDate from '../../utils/formatDate';
 import styles from './CommonInputFields.module.css';
 import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
+import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 
 function CommonInputFields({
   label,
@@ -25,6 +26,7 @@ function CommonInputFields({
   required,
   control,
   noBottomMargin,
+  floatingLabel,
   ...rest
 }) {
   const _components = {
@@ -83,7 +85,6 @@ function CommonInputFields({
         {...rest}
       />
     ),
-
     date: (
       <CustomDate
         name={name}
@@ -125,6 +126,9 @@ function CommonInputFields({
         {...rest}
       />
     ),
+    searchableDropdown: (
+      <AccReactSelectInputController control={control} name={name} {...rest} />
+    ),
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
     checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />
@@ -137,7 +141,8 @@ function CommonInputFields({
       helpingText={helpingText}
       errors={errors}
       name={name}
-      noBottomMargin={noBottomMargin}>
+      noBottomMargin={noBottomMargin}
+      floatingLabel={floatingLabel}>
       {_components[type]}
     </CustomFieldLayout>
   ) : null;
@@ -161,6 +166,7 @@ export const CustomInput = ({
           value={value ?? ''}
           {...props}
           {...rest}
+          style={props?.style}
           disabled={disabled}
           onChange={(e) => {
             onChangeCustom && onChangeCustom(e);
@@ -468,7 +474,8 @@ export const CustomDropdown = ({
               transition: 'all .3s ease-in-out',
               marginBottom: props.customBottomMargin
                 ? props.customBottomMargin
-                : ''
+                : '',
+              minWidth: props.customMinWidth ? props.customMinWidth : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
@@ -800,29 +807,56 @@ export const CustomFieldLayout = ({
   errors,
   name,
   children,
-  noBottomMargin = false
+  noBottomMargin = false,
+  floatingLabel = false
 }) => {
   return (
     <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
-      <Row>
-        {label && (
-          <Col xs={4}>
-            <Label label={label} required={required} />
+      {floatingLabel ? (
+        <>
+          {label && (
+            <Row>
+              <Col xs={12}>
+                <Label label={label} required={required} />
+              </Col>
+            </Row>
+          )}
+          <Row>
+            <Col xs={12}>
+              {children}
+              {helpingText && (
+                <Form.Text className="text-muted">{helpingText}</Form.Text>
+              )}
+              {errors?.[name] && (
+                <Form.Text className="text-danger">
+                  {' '}
+                  {errors?.[name]?.message}
+                </Form.Text>
+              )}
+            </Col>
+          </Row>
+        </>
+      ) : (
+        <Row>
+          {label && (
+            <Col xs={4}>
+              <Label label={label} required={required} />
+            </Col>
+          )}
+          <Col xs={label ? 8 : 12}>
+            {children}
+            {helpingText && (
+              <Form.Text className="text-muted">{helpingText}</Form.Text>
+            )}
+            {errors?.[name] && (
+              <Form.Text className="text-danger">
+                {' '}
+                {errors?.[name]?.message}
+              </Form.Text>
+            )}
           </Col>
-        )}
-        <Col xs={label ? 8 : 12}>
-          {children}
-          {helpingText && (
-            <Form.Text className="text-muted">{helpingText}</Form.Text>
-          )}
-          {errors?.[name] && (
-            <Form.Text className="text-danger">
-              {' '}
-              {errors?.[name]?.message}
-            </Form.Text>
-          )}
-        </Col>
-      </Row>
+        </Row>
+      )}
     </Form.Group>
   );
 };

@@ -1,0 +1,2026 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Button,
+  Col,
+  Row,
+  Table
+} from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { toast } from 'react-toastify';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { API as ReqAPI } from '../../../requisition/api/endpoints';
+import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
+import RequisitionUseGet from '../../../requisition/hooks/useGet';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import formatTransaction from '../../pages/reports/transactionHelper';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { allowOnlyNumber } from '../../utils/commonFunc';
+import toWords from '../../utils/numberToWordsBD';
+import CommonInputFields, { Label } from '../common/CommonInputFields';
+import CommonModal from '../common/CommonModal';
+import SearchModal from '../common/SearchModal';
+import PreviewFiles from '../ui/PreviewFiles';
+
+//add more props to reuse this component in other places like in customer, vendor etc
+const Journals = ({ editItem, documentTypeFilter = '' }) => {
+  const [deletedIds, setDeletedIds] = useState(['']);
+  const [reqID, setReqID] = useState('');
+  const [reqAttachments, setReqAttachments] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [saveTempModal, setSaveTempModal] = useState(false);
+  const [allGlFiltered, setAllGlFiltered] = useState([]);
+  const [modalName, setModalName] = useState('');
+  const [tempName, setTempName] = useState('');
+
+  const journalDetailSingleRow = {
+    postingKeyId: null,
+    spgl: null,
+    cpc: null,
+    drAmount: null,
+    crAmount: null,
+    accParticular: null,
+
+    currentBalance: null,
+    remainingCrAmount: 0,
+    remainingDrAmount: 0,
+
+    serialNo: 0,
+    accountNo: null,
+    accName: null,
+    chartofAccountId: null,
+
+    customerNumber: null,
+    customerName: null,
+    customerId: null,
+
+    supplierCode: null,
+    supplierName: null,
+    supplierId: null,
+
+    bankAccountCode: null,
+    bankAccountName: null,
+    bankAccountId: null
+  };
+
+  //valid transaction date
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
+  //financial year info
+  const { data: yearInfo } = useGET(API.FinancialDateTransection);
+
+  const {
+    handleSubmit,
+    control,
+    reset,
+    // register,
+    // trigger,
+    watch,
+    setValue,
+    getValues,
+    clearErrors,
+    formState: { errors }
+  } = useForm({
+    defaultValues: {
+      transactionDetailsGlobals: [
+        { ...journalDetailSingleRow, serialNo: 1 },
+        { ...journalDetailSingleRow, serialNo: 2 }
+      ],
+      amountInWords: '',
+      transDate: transDate?.data?.lastOpenDate
+    }
+  });
+
+  const {
+    fields: transactionRow,
+    append,
+    remove
+  } = useFieldArray({
+    control,
+    name: 'transactionDetailsGlobals'
+  });
+
+  const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
+  const selectedDocumentType = watch('voucherCategoryCode');
+
+  // -------------------- All Dropdowns --------------------
+  //#region
+
+  const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
+  useEffect(() => {
+    const temp = allGL?.map((item) => ({ ...item }));
+    setAllGlFiltered(temp);
+  }, [coaLoaded]);
+
+  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
+  const { data: periodsList } = useGET(API.PERIODS_DD);
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+
+  const { data: CustomersList } = useGET(API.CUSTOMER_DD);
+  const CustomersListDD = CustomersList?.data?.map((item) => ({
+    code: `${item?.code} ${item?.name}`,
+    name: `${item?.name}`,
+    id: `${item?.id}`
+  }));
+  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
+  const SuppliersListDD = SuppliersList?.data?.map((item) => ({
+    code: `${item?.code} ${item?.name}`,
+    name: `${item?.name}`,
+    id: `${item?.id}`
+  }));
+  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+  const { data: documentTypeList } = useGET(
+    API.get_dropdown_for_voucher_category
+  );
+
+  //bank dropdown
+  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
+  //branch dropdown
+  const { data: branchDropOptions } = useGET(
+    // `${API.DROPDOWN_BANK_BRANCH}`
+    `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId') ?? ''}` ?? {}
+  );
+  //account dropdown
+  const { data: accountDropOptions } =
+    useGET(
+      // `${API.DROPDOWN_ACCOUNT}`
+      `${API.DROPDOWN_ACCOUNT}?branchId=${watch('bankBranchId') ?? ''}`
+    ) ?? {};
+  const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
+    code: `${item?.code} ${item?.name}`,
+    name: `${item?.name}`,
+    id: `${item?.id}`
+  }));
+
+  //template
+  const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
+    `${API.DropDownListAccountingTemplate}?voucherCategoryId=${watch('voucherCategoryId')}`,
+    null,
+    !!watch('voucherCategoryId'),
+    true
+  );
+
+  // const { data: templateData } = useGET(
+  //   `${API.GetAccountingTemplateById}Id=${watch('templateId')}`,
+  //   null,
+  //   !!watch('templateId')
+  // );
+
+  //requisition
+  const { data: requisitionList } = RequisitionUseGet({
+    apiEndpoint: API.get_requisition_dropdown__url
+  });
+  const requisitionListDD = requisitionList?.data?.map((item) => ({
+    code: `${item?.code} (${item?.name})`,
+    id: `${item?.code}`
+  }));
+
+  const { data: ReqAttachments } = RequisitionUseGet({
+    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+    isEnable: reqID ? true : false
+  });
+
+  //#endregion
+
+  // -------------------- Helper Functions --------------------
+  //#region
+
+  const clearForm = () => {
+    // setTemplateId(null);
+    setReqAttachments([]);
+    setTempName('');
+    if (editItem?.id) {
+      reset({
+        ...editItem,
+        transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
+          (item) => ({
+            ...item,
+            drAmount:
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : '',
+            crAmount:
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(Math.abs(item?.drCrAmount))
+                : ''
+          })
+        )
+      });
+      // ,
+      //   _handleChangeTemplate();
+    } else {
+      reset({
+        transDate: transDate?.data?.lastOpenDate
+          ? new Date(transDate?.data?.lastOpenDate)
+          : '',
+        // clearingDate: transDate?.data?.lastOpenDate
+        //   ? new Date(transDate?.data?.lastOpenDate)
+        //   : '',
+        accountNo: '',
+        accName: '',
+        transactionDetailsGlobals: [
+          {
+            ...journalDetailSingleRow,
+            serialNo: 1
+          },
+          {
+            ...journalDetailSingleRow,
+            serialNo: 2
+          }
+        ]
+      });
+    }
+  };
+
+  const totalDrCrAmount = () => {
+    let totalDrAmount = 0;
+    let totalCrAmount = 0;
+
+    transactionDetailsGlobalsList?.forEach((item) => {
+      const drAmount = parseFloat(item?.drAmount);
+      const crAmount = parseFloat(item?.crAmount);
+
+      if (!isNaN(drAmount)) {
+        totalDrAmount += drAmount;
+      }
+
+      if (!isNaN(crAmount)) {
+        totalCrAmount += crAmount;
+      }
+    });
+
+    totalDrAmount = totalDrAmount.toFixed(2);
+    totalCrAmount = totalCrAmount.toFixed(2);
+
+    return {
+      totalDrAmount,
+      totalCrAmount
+    };
+  };
+
+  const remainingCrDrAmount = () => {
+    const remainingCrDrAmount =
+      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+
+    if (remainingCrDrAmount === 0) {
+      return {
+        remainingCrAmount: 0,
+        remainingDrAmount: 0
+      };
+    } else if (remainingCrDrAmount > 0) {
+      return {
+        remainingCrAmount: remainingCrDrAmount,
+        remainingDrAmount: 0
+      };
+    } else {
+      return {
+        remainingCrAmount: 0,
+        remainingDrAmount: Math.abs(remainingCrDrAmount)
+      };
+    }
+  };
+
+  const totalDrCrAmountInWords = () => {
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+
+    if (totalDrAmount || totalCrAmount) {
+      return toWords.convert(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      );
+    }
+
+    return '';
+  };
+
+  const getCurrentBalance = (index) => {
+    const currentDrAmount =
+      transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
+    const currentCrAmount =
+      transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
+    const currentBalance =
+      transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
+    const currAccTypeId = parseInt(
+      transactionDetailsGlobalsList?.[index]?.currentAccTypeId
+    );
+
+    const _currentBalance =
+      parseFloat(currentBalance || 0) +
+      (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
+
+    const { amount } = formatTransaction(currAccTypeId, _currentBalance);
+
+    return amount.startsWith('(') ? (
+      <span className="text-danger">C.B. : {amount ?? 0}</span>
+    ) : (
+      <span>C.B. : {amount ?? 0}</span>
+    );
+  };
+
+  const prepareData = (formData) => {
+    let data = formData;
+    // here intentionally sending validationID for validation of account number and account name
+    const detailsArr = data?.transactionDetailsGlobals?.map((row) => {
+      if (row?.type === postingKeyCategoryTypes.Vendor) {
+        return {
+          ...row,
+          supplierCode: row?.accountNo,
+          supplierName: row?.accName,
+          supplierId: row?.chartofAccountId,
+
+          validationID: row?.chartofAccountId,
+
+          accountNo: null,
+          accName: null,
+          chartofAccountId: null,
+
+          postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
+          voucherCategoryType: row?.type
+        };
+      } else if (row?.type === postingKeyCategoryTypes.Customer) {
+        return {
+          ...row,
+          customerNumber: row?.accountNo,
+          customerName: row?.accName,
+          customerId: row?.chartofAccountId,
+
+          validationID: row?.chartofAccountId,
+
+          accountNo: null,
+          accName: null,
+          chartofAccountId: null,
+
+          postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
+          voucherCategoryType: row?.type
+        };
+      } else if (row?.type === postingKeyCategoryTypes.Bank) {
+        return {
+          ...row,
+          bankAccountCode: row?.accountNo,
+          bankAccountName: row?.accName,
+          bankAccountId: row?.chartofAccountId,
+
+          validationID: row?.chartofAccountId,
+
+          accountNo: null,
+          accName: null,
+          chartofAccountId: null,
+
+          postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
+          voucherCategoryType: row?.type
+        };
+      } else
+        return {
+          ...row,
+          validationID: row?.chartofAccountId,
+          postingKeyId: parseInt(row?.postingKeyId),
+          spgl: parseInt(row?.spgl),
+          voucherCategoryType: row?.type
+        };
+    });
+
+    return { ...data, accountingTemplateDetails: detailsArr };
+  };
+
+  const fileChecks = (data) => {
+    const total = totalDrCrAmount();
+    // if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
+    //   toast.error('Total of Dr. or Cr. amount must be greater than zero');
+    //   // setIsMutationLoading(false);
+    //   return;
+    // }
+
+    // if (total?.totalDrAmount !== total?.totalCrAmount) {
+    //   toast.error('Error! Total amount must be same.');
+    //   // setIsMutationLoading(false);
+    //   return;
+    // }
+    const toSubmit = prepareData(data);
+    console.log(toSubmit);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const storeDeletedIds = (newDeletId) => {
+    setDeletedIds((prevState) => {
+      if (prevState?.includes(newDeletId)) {
+        return [...prevState];
+      } else {
+        return [...prevState, newDeletId];
+      }
+    });
+  };
+
+  //#endregion
+
+  // -------------------- Page Configuration --------------------
+  //#region
+  const generalSection = [
+    {
+      id: 1,
+      name: 'generalInfo',
+      title: 'General Information',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Document Type',
+          name: 'voucherCategoryId',
+          type: 'searchableDropdown',
+          options: documentTypeList?.data,
+          required: true,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+        },
+        {
+          label: 'TNX Number',
+          name: 'code',
+          type: 'text',
+          placeholder: 'Auto Generated',
+          required: true,
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: 'Document Date',
+          name: 'transDate',
+          type: 'datePicker',
+          disabled: true,
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'TNX Date',
+          name: 'valueDate',
+          type: 'datePicker',
+          // disabled: true,
+          required: true,
+          floatingLabel: true,
+          noBottomMargin: true
+        },
+        {
+          label: 'Period',
+          name: 'periodId',
+          type: 'dropdown',
+          placeholder: 'Select Period',
+          options: periodsList?.data,
+          dataLabel: 'name',
+          dataValue: 'financialYearId',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'PO Number',
+          name: 'purchaseOrderNumber',
+          type: 'text',
+          placeholder: 'Enter Purchase Order',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Reference Number',
+          name: 'referenceNumber',
+          type: 'text',
+          placeholder: 'Enter Payment Reference',
+          // required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Payment Mode',
+          name: 'paymentMode',
+          type: 'text',
+          placeholder: 'Enter Payment Mode',
+          // required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Currency',
+          name: 'currencyInformationId',
+          type: 'searchableDropdown',
+          options: currencyList?.data,
+          dataLabel: 'code',
+          dataValue: 'id',
+          required: true,
+          disabled: false,
+          floatingLabel: true
+        }
+      ]
+    }
+  ];
+
+  const chequeSection = [
+    {
+      id: 5,
+      name: 'chequeInfo',
+      title: 'Cheque Info',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Select Bank',
+          name: 'bankId',
+          type: 'searchableDropdown',
+          options: bankDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Select Branch',
+          name: 'bankBranchId',
+          type: 'searchableDropdown',
+          options: branchDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Select Account',
+          name: 'banKAccountId',
+          type: 'searchableDropdown',
+          options: accountDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Party',
+          name: 'party',
+          type: 'text',
+          placeholder: 'Enter Party Name',
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Number',
+          name: 'chequeNo',
+          type: 'text',
+          placeholder: 'Enter Cheque Number',
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Type',
+          name: 'chequeType',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: [
+            { label: 'Receive', value: 1 },
+            { label: 'Payment', value: 2 }
+          ],
+          dataLabel: 'label',
+          dataValue: 'value',
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Pass Date',
+          name: 'passDate',
+          type: 'datePicker',
+          disabled: false,
+          required: true,
+          floatingLabel: true
+          // noBottomMargin: true
+        },
+        {
+          label: 'Cheque Expired Date',
+          name: 'expireDate',
+          type: 'datePicker',
+          disabled: false,
+          required: true,
+          floatingLabel: true,
+          noBottomMargin: true
+        }
+      ]
+    }
+  ];
+
+  const commonSections = [
+    ...generalSection,
+    {
+      id: 2,
+      name: 'templateSelection',
+      title: 'Template Selection',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Select Template',
+          name: 'templateId',
+          type: 'searchableDropdown',
+          options: templateDropOptions?.data,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          disabled: false,
+          floatingLabel: false,
+          noBottomMargin: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'journalDetails',
+      title: 'Details',
+      showLegend: true,
+      fields: []
+    },
+    {
+      id: 4,
+      name: 'attachmentInfo',
+      title: 'Attachments',
+      showLegend: true,
+      fields: []
+    },
+    ...chequeSection
+  ];
+
+  // const [sectionToShow, setSectionToShow] = useState(commonSections);
+
+  // useEffect(() => {
+  //   const updatedCommonSections = [...commonSections];
+
+  //   // fields excluding Payment Mode, Payment Reference, and PO Number -- this is extra not needed
+  //   updatedCommonSections[0].fields = updatedCommonSections[0].fields.filter(
+  //     (field) =>
+  //       field.name !== 'paymentMode' &&
+  //       field.name !== 'referenceNumber' &&
+  //       field.name !== 'purchaseOrderNumber'
+  //   );
+
+  //   if (selectedDocumentType === 'KZ') {
+  //     updatedCommonSections[0].fields.push(
+  //       {
+  //         label: 'Reference Number',
+  //         name: 'referenceNumber',
+  //         type: 'text',
+  //         placeholder: 'Enter Payment Reference',
+  //         // required: true,
+  //         disabled: false,
+  //         floatingLabel: true
+  //       },
+  //       {
+  //         label: 'Payment Mode',
+  //         name: 'paymentMode',
+  //         type: 'text',
+  //         placeholder: 'Enter Payment Mode',
+  //         // required: true,
+  //         disabled: false,
+  //         floatingLabel: true
+  //       }
+  //     );
+  //   }
+
+  //   if (selectedDocumentType === 'KA' || selectedDocumentType === 'KR') {
+  //     updatedCommonSections[0].fields.push({
+  //       label: 'PO Number',
+  //       name: 'purchaseOrderNumber',
+  //       type: 'text',
+  //       placeholder: 'Enter Purchase Order',
+  //       required: true,
+  //       disabled: false,
+  //       floatingLabel: true
+  //     });
+  //   }
+
+  //   // Add chequeSection if the selectedDocumentType is 'KZ' or 'KB'
+  //   if (selectedDocumentType === 'KZ' || selectedDocumentType === 'KB') {
+  //     setSectionToShow([...updatedCommonSections, ...chequeSection]);
+  //   } else {
+  //     setSectionToShow(updatedCommonSections);
+  //   }
+  // }, [selectedDocumentType]);
+
+  // -------------------- helper for form searchable dropdown component --------------------
+
+  //#endregion
+
+  // -------------------- form management functions --------------------
+  //#region
+  useEffect(() => {
+    setReqAttachments(ReqAttachments?.data);
+  }, [ReqAttachments]);
+
+  useEffect(() => {
+    if (watch('requisitionId')) {
+      const ReqID = requisitionList?.data?.filter(
+        (item) => item.code === getValues('requisitionId')
+      )[0].id;
+      setReqID(ReqID);
+    }
+  }, [watch('requisitionId')]);
+
+  const fnMinValueDate = (transactionData) => {
+    const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
+
+    if (backdateTransAllowed) {
+      return new Date(activeYearFromDate);
+    } else if (activeYearFromDate) {
+      return new Date(getValues('transDate'));
+    } else {
+      return new Date();
+    }
+  };
+
+  const fnMaxValueDate = () => {
+    const transactionDate = getValues('transDate');
+
+    if (transactionDate) {
+      return new Date(transactionDate);
+    } else {
+      return new Date();
+    }
+  };
+
+  const getSelectedValueGlName = (obj, index) => {
+    if (!obj) return;
+
+    setValue(`${index}.accountNo`, obj?.accountNo);
+    setValue(`${index}.accName`, obj?.accName);
+    setValue(`${index}.chartofAccountId`, obj?.id);
+    setValue(`${index}.currentBalance`, obj?.currentBalance);
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
+  };
+
+  const getItemFromParentGlTable = (item) => {
+    // item.id = Date.now();
+    console.log(item);
+    // console.log(allGlFiltered)
+
+    const accountExists = allGlFiltered.some(
+      (account) => account.accountNo === item.accountNo
+    );
+
+    if (!accountExists) {
+      const keys = Object.keys(allGlFiltered[0]);
+      const newAccountConsistent = keys.reduce((acc, key) => {
+        acc[key] = item[key] !== undefined ? item[key] : '';
+        return acc;
+      }, {});
+
+      // console.log([...allGlFiltered, newAccountConsistent])
+      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+    }
+
+    setValue(`${modalName}.accountNo`, item?.accountNo);
+    setValue(`${modalName}.accName`, item?.accName);
+    setValue(`${modalName}.chartofAccountId`, item?.id);
+    setValue(`${modalName}.currentBalance`, item?.currentBalance);
+    setValue(`${modalName}.currentAccTypeId`, item?.accTypeId);
+
+    clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
+  };
+
+  const handlePostingKey = (data, index) => {
+    setValue(`transactionDetailsGlobals.${index}.type`, data?.type);
+    setValue(`transactionDetailsGlobals.${index}.isDebit`, data?.isDebit);
+    setValue(`transactionDetailsGlobals.${index}.isSPGL`, data?.isSPGL);
+
+    setValue(`transactionDetailsGlobals.${index}.accountNo`, null);
+    setValue(`transactionDetailsGlobals.${index}.accName`, null);
+    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, null);
+
+    setValue(`transactionDetailsGlobals.${index}.currentBalance`, null);
+    setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, null);
+
+    setValue(`transactionDetailsGlobals.${index}.customerCode`, null);
+    setValue(`transactionDetailsGlobals.${index}.customerName`, null);
+    setValue(`transactionDetailsGlobals.${index}.customerId`, null);
+
+    setValue(`transactionDetailsGlobals.${index}.supplierCode`, null);
+    setValue(`transactionDetailsGlobals.${index}.supplierName`, null);
+    setValue(`transactionDetailsGlobals.${index}.supplierId`, null);
+
+    setValue(`transactionDetailsGlobals.${index}.bankCode`, null);
+    setValue(`transactionDetailsGlobals.${index}.bankName`, null);
+    setValue(`transactionDetailsGlobals.${index}.bankId`, null);
+
+    setValue(`transactionDetailsGlobals.${index}.spgl`, null);
+    setValue(`transactionDetailsGlobals.${index}.cpc`, null);
+    setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
+    setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
+    setValue(`transactionDetailsGlobals.${index}.accountParticular`, null);
+    console.log(data);
+  };
+
+  const handleAccountNumber = (data, index) => {
+    setValue(`transactionDetailsGlobals.${index}.accName`, data?.name);
+    setValue(`transactionDetailsGlobals.${index}.chartofAccountId`, data?.id);
+
+    // setValue(`transactionDetailsGlobals.${index}.currentBalance`, '');
+    // setValue(`transactionDetailsGlobals.${index}.currentAccTypeId`, '');
+    console.log(data);
+  };
+
+  const handleVoucherCategoryChange = (data, field) => {
+    if (field?.name === 'voucherCategoryId') {
+      //chequeInfo
+      setValue('bankId', null);
+      setValue('bankBranchId', null);
+      setValue('banKAccountId', null);
+      setValue('party', null);
+      setValue('chequeNo', null);
+      setValue('chequeType', null);
+      setValue('passDate', null);
+      setValue('expireDate', null);
+
+      //generalInfo
+      setValue('voucherCategoryCode', data?.code);
+      setValue('referenceNumber', null);
+      setValue('paymentMode', null);
+      setValue('purchaseOrderNumber', null);
+      setValue('templateId', null);
+      setValue('transactionDetailsGlobals', [
+        {
+          ...journalDetailSingleRow,
+          serialNo: 1
+        },
+        {
+          ...journalDetailSingleRow,
+          serialNo: 2
+        }
+      ]);
+    }
+    console.log(data);
+  };
+
+  const fetchTemplateData = async (id) => {
+    if (!id) return;
+
+    try {
+      const response = await accountingAxiosInstance.get(
+        API.GetAccountingTemplateById + `Id=${id}`
+      );
+      const savedTemplateData = response?.data?.data;
+      console.log(savedTemplateData);
+
+      // setValue('voucherCategoryId', savedTemplateData?.voucherCategoryId);
+      setValue('templateId', id);
+      setValue('code', savedTemplateData?.code);
+      setValue('transDate', savedTemplateData?.transDate);
+      setValue('valueDate', savedTemplateData?.valueDate);
+      setValue('periodId', savedTemplateData?.periodId);
+      setValue('purchaseOrderNumber', savedTemplateData?.purchaseOrderNumber);
+      setValue('referenceNumber', savedTemplateData?.referenceNumber);
+      setValue('paymentMode', savedTemplateData?.paymentMode);
+      setValue(
+        'currencyInformationId',
+        savedTemplateData?.currencyInformationId
+      );
+      setValue('genParticular', savedTemplateData?.genParticular);
+
+      const transformAccountingTemplateDetails =
+        savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
+          let accountNo, accName, chartofAccountId;
+
+          // Conditional assignment based on voucherCategoryType
+          if (item?.voucherCategoryType === postingKeyCategoryTypes.Vendor) {
+            accountNo = item?.supplierCode;
+            accName = item?.supplierName;
+            chartofAccountId = item?.supplierId;
+          } else if (
+            item?.voucherCategoryType === postingKeyCategoryTypes.Customer
+          ) {
+            accountNo = item?.customerNumber;
+            accName = item?.customerName;
+            chartofAccountId = item?.customerId;
+          } else if (
+            item?.voucherCategoryType === postingKeyCategoryTypes.Bank
+          ) {
+            accountNo = item?.bankAccountCode;
+            accName = item?.bankAccountName;
+            chartofAccountId = item?.bankAccountId;
+          } else {
+            // Default values for other types
+            accountNo = item?.accountNo;
+            accName = item?.accName;
+            chartofAccountId = item?.chartofAccountId;
+          }
+
+          return {
+            type: item?.voucherCategoryType,
+            serialNo: index + 1,
+
+            accountNo,
+            accName,
+            chartofAccountId,
+
+            postingKeyId: item?.postingKeyId,
+            spgl: item?.spgl,
+            cpc: item?.cpc,
+            accountParticular: item?.accParticular,
+            currentAccTypeId: item?.currentAccTypeId,
+            isSPGL: item?.isSPGL,
+            isDebit: item?.isDebit
+          };
+        });
+      setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
+    } catch (error) {
+      throw new Error('Error fetching template data from API');
+    }
+  };
+
+  const handleTemplateChange = async (data) => {
+    await fetchTemplateData(data?.id);
+    // console.log(data);
+
+    setTempName(data?.name);
+  };
+
+  // const validatePostingKey = (templateDetails) => {
+  //   const hasInvalidPostingKey = templateDetails.some(
+  //     (item) =>
+  //       item.postingKeyId === '' ||
+  //       item.postingKeyId === null ||
+  //       item.postingKeyId === undefined ||
+  //       isNaN(item.postingKeyId)
+  //   );
+
+  //   if (hasInvalidPostingKey) {
+  //     toast.error('Each row should have a posting key');
+  //     return false;
+  //   }
+
+  //   return true;
+  // };
+
+  const validateField = (
+    templateDetails,
+    field,
+    errorMessage,
+    spglCondition = false
+  ) => {
+    const hasInvalidField = templateDetails.some((item) => {
+      // console.log(item)
+      if (spglCondition && !item?.isSPGL) {
+        // If isSPGL is true, ensure spgl field is not null
+        return (
+          item?.spgl === '' || item?.spgl === null || item?.spgl === undefined
+        );
+      }
+      return (
+        item[field] === '' ||
+        item[field] === null ||
+        item[field] === undefined ||
+        isNaN(item[field])
+      );
+    });
+
+    if (hasInvalidField) {
+      toast.error(errorMessage);
+      return false;
+    }
+
+    return true;
+  };
+
+  const onTemplateAddSuccess = (message, respData) => {
+    console.log(respData);
+    notifySuccess(message);
+    setSaveTempModal(false);
+    // setTempName('');
+    setValue('templateId', respData?.id);
+    refetchTemplateDD();
+
+    // reset({accParent: ''});
+    // refetch();
+    // closebtn();
+  };
+
+  const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
+    API.AddAccountingTemplate,
+    onTemplateAddSuccess
+  );
+
+  const { mutate: updateTemplate, isLoading: templateUpdateInProgress } =
+    usePut(API.UpdateAccountingTemplate, onTemplateAddSuccess);
+
+  const handleTemplateAdd = () => {
+    if (!tempName) {
+      toast.error('Enter a template name!');
+      return;
+    }
+    // console.log(tempName);
+    // console.log(getValues());
+
+    let toSubmit = prepareData(getValues());
+    toSubmit = { ...toSubmit, templateName: tempName };
+    console.log(toSubmit);
+
+    // if (!toSubmit?.voucherCategoryId) {
+    //   toast.error('Template must have a Document Type!');
+    //   return;
+    // }
+
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'postingKeyId',
+        'Each row should have a posting key'
+      )
+    ) {
+      return;
+    }
+
+    // supplierId
+    // customerId
+    // chartofAccountId
+    // bankAccountId
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'validationID',
+        'Each row should have an account number'
+      )
+    ) {
+      return;
+    }
+
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'spgl',
+        'SPGL cannot be empty',
+        true
+      )
+    ) {
+      return;
+    }
+
+    saveTemplate(toSubmit);
+  };
+
+  const handleTemplateUpdate = () => {
+    let toSubmit = prepareData(getValues());
+    toSubmit = {
+      ...toSubmit,
+      id: toSubmit?.templateId,
+      templateName: tempName
+    };
+    // console.log(toSubmit);
+
+    if (!toSubmit?.voucherCategoryId) {
+      toast.error('Template must have a Document Type!');
+      return;
+    }
+
+    // if (!validatePostingKey(toSubmit?.accountingTemplateDetails)) {
+    //   return;
+    // }
+
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'postingKeyId',
+        'Each row should have a posting key'
+      )
+    ) {
+      return;
+    }
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'validationID',
+        'Each row should have an account number'
+      )
+    ) {
+      return;
+    }
+    if (
+      !validateField(
+        toSubmit?.accountingTemplateDetails,
+        'spgl',
+        'SPGL cannot be empty',
+        true
+      )
+    ) {
+      return;
+    }
+
+    updateTemplate(toSubmit);
+  };
+
+  //#endregion
+
+  return (
+    <div className="p-3">
+      <form onSubmit={handleSubmit(fileChecks)}>
+        {commonSections
+          ?.filter((field) => {
+            if (
+              selectedDocumentType === 'KZ' ||
+              selectedDocumentType === 'KB'
+            ) {
+              return field?.name === 'chequeInfo' || true;
+            } else {
+              return field?.name !== 'chequeInfo';
+            }
+          })
+          ?.map((section) => (
+            <fieldset
+              key={section?.name}
+              className="border rounded"
+              style={{
+                padding: '0.825rem',
+                marginBottom: '0.825rem'
+              }}>
+              {section?.showLegend && (
+                <legend className="float-none w-auto fs-4 fw-bold">
+                  {section?.title}
+                </legend>
+              )}
+
+              {section?.name === 'generalInfo' && (
+                <Accordion defaultActiveKey={['0']} alwaysOpen>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5">
+                        Collapse or Expand this section
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <Row>
+                        {section?.fields
+                          ?.filter((field) => {
+                            if (selectedDocumentType === 'KZ') {
+                              // Show paymentMode, referenceNumber, and common fields for KZ
+                              return (
+                                field?.name === 'paymentMode' ||
+                                field?.name === 'referenceNumber' ||
+                                !['purchaseOrderNumber'].includes(field?.name)
+                              );
+                            } else if (
+                              selectedDocumentType === 'KA' ||
+                              selectedDocumentType === 'KR'
+                            ) {
+                              // Show purchaseOrderNumber and common fields for KA or KR
+                              return (
+                                field?.name === 'purchaseOrderNumber' ||
+                                !['paymentMode', 'referenceNumber'].includes(
+                                  field?.name
+                                )
+                              );
+                            } else {
+                              // Show only common fields for other document types
+                              return ![
+                                'paymentMode',
+                                'referenceNumber',
+                                'purchaseOrderNumber'
+                              ].includes(field?.name);
+                            }
+                          })
+                          ?.map((field) => (
+                            <Col
+                              key={field?.name}
+                              xs={12}
+                              sm={6}
+                              lg={4}
+                              xl={3}
+                              xxl={2}>
+                              <CommonInputFields
+                                control={control}
+                                type={field?.type}
+                                name={field?.name}
+                                label={field?.label}
+                                placeholder={field?.placeholder}
+                                disabled={field?.disabled}
+                                // readOnly={field?.disabled} // only for date picker
+                                {...(field?.type === 'datePicker' && {
+                                  readOnly: field?.disabled
+                                })}
+                                {...(field?.name === 'valueDate' && {
+                                  weekEnds: !yearInfo?.data?.weekendTransAllowed
+                                    ? yearInfo?.data?.weekends
+                                    : '',
+
+                                  holidays: !yearInfo?.data?.holidayTransAllowed
+                                    ? yearInfo?.data?.holidays
+                                    : '',
+                                  min: () => fnMinValueDate(yearInfo?.data),
+                                  max: () => fnMaxValueDate()
+                                })}
+                                required={field?.required}
+                                floatingLabel={field?.floatingLabel}
+                                noBottomMargin={field?.noBottomMargin}
+                                errors={errors}
+                                {...(field?.type === 'dropdown' && {
+                                  dataLabel: field?.dataLabel,
+                                  dataValue: field?.dataValue,
+                                  options: field?.options
+                                  // getSelectedValue: (data) => console.log(data)
+                                })}
+                                {...(field?.type === 'searchableDropdown' && {
+                                  labelKey: field?.dataLabel,
+                                  valueKey: field?.dataValue,
+                                  options: field?.options,
+                                  onChangeHandler: (data) =>
+                                    handleVoucherCategoryChange(data, field)
+                                })}
+                              />
+                            </Col>
+                          ))}
+                      </Row>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              )}
+
+              {section?.name === 'templateSelection' && (
+                <Row>
+                  {section?.fields?.map((field) => (
+                    <Col
+                      key={field?.name}
+                      xs={12}
+                      sm={12}
+                      lg={12}
+                      xl={12}
+                      xxl={6}>
+                      <CommonInputFields
+                        control={control}
+                        type={field?.type}
+                        name={field?.name}
+                        label={field?.label}
+                        placeholder={field?.placeholder}
+                        disabled={field?.disabled}
+                        required={field?.required}
+                        floatingLabel={field?.floatingLabel}
+                        noBottomMargin={field?.noBottomMargin}
+                        errors={errors}
+                        {...(field?.type === 'searchableDropdown' && {
+                          labelKey: field?.dataLabel,
+                          valueKey: field?.dataValue,
+                          options: field?.options,
+                          onChangeHandler: (data) => handleTemplateChange(data)
+                        })}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              )}
+
+              {section?.name === 'journalDetails' && (
+                <Table responsive>
+                  <thead className="thead-primary">
+                    <tr>
+                      <th className="text-center">SL</th>
+                      <th className="text-center">Posting Key</th>
+                      <th className="text-center">Account Number</th>
+                      <th className="text-center">Account Name</th>
+                      <th className="text-center">SPGL</th>
+                      <th className="text-center">CPC</th>
+                      <th className="text-center">Dr. Amount</th>
+                      <th className="text-center">Cr. Amount</th>
+                      <th className="text-center">Remarks / Note</th>
+                      <th
+                        style={{
+                          position: 'sticky',
+                          right: '0',
+                          zIndex: '1'
+                        }}
+                        className="text-center">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {transactionRow.map((item, index) => {
+                      return (
+                        <tr key={item.id}>
+                          {/*------------- SL Number -------------*/}
+                          <td>
+                            {/* <div style={{ maxWidth: '100px' }}> */}
+                            {index + 1}
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- Posting Key -------------*/}
+                          <td>
+                            {/* <div style={{ minWidth: '140px' }}> */}
+                            <CommonInputFields
+                              control={control}
+                              type={'searchableDropdown'}
+                              name={`transactionDetailsGlobals.${index}.postingKeyId`}
+                              errors={errors}
+                              noBottomMargin
+                              labelKey={'name'}
+                              valueKey={'id'}
+                              options={postingKeyList?.data}
+                              onChangeHandler={(data) =>
+                                handlePostingKey(data, index)
+                              }
+                            />
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- Account Number -------------*/}
+                          <td>
+                            {/* <div
+                            className=""
+                            style={{
+                              minWidth: '11rem'
+                              // border: '1px solid red'
+                            }}> */}
+
+                            {/*----- COA information -----*/}
+                            {watch(
+                              `transactionDetailsGlobals.${index}.type`
+                            ) === postingKeyCategoryTypes.GL ? (
+                              <>
+                                <div
+                                  className="position-relative"
+                                  // style={{ border: '1px solid red' }}
+                                >
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    name={`transactionDetailsGlobals.${index}.accountNo`}
+                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                    options={allGlFiltered}
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    control={control}
+                                    // inputDisable={true}
+                                    getSelectedValue={(obj) => {
+                                      obj
+                                        ? getSelectedValueGlName(
+                                            obj,
+                                            `transactionDetailsGlobals.${index}`
+                                          )
+                                        : setValue(
+                                            `transactionDetailsGlobals.${index}.accName`,
+                                            ''
+                                          );
+                                    }}
+                                    onPasteAutoFill
+                                    noBottomMargin
+                                    // helpingText={'Test'}
+                                  />
+                                  <Button
+                                    className="position-absolute top-0 p-2"
+                                    variant="outline-primary"
+                                    style={{ right: 0 }}>
+                                    <BiSearch
+                                      size={25}
+                                      onClick={() => {
+                                        setShowModal(true);
+                                        setModalName(
+                                          `transactionDetailsGlobals.${index}`
+                                        );
+                                      }}
+                                    />
+                                  </Button>
+                                </div>
+
+                                {/*----- current balance information -----*/}
+                                <div
+                                  // style={{ transform: 'translateY(-5px)' }}
+                                  // className=""
+                                  style={{
+                                    fontSize: '0.65rem',
+                                    paddingLeft: '0.875rem'
+                                  }}>
+                                  {transactionDetailsGlobalsList?.[index]
+                                    ?.currentAccTypeId &&
+                                    getCurrentBalance(index)}
+                                </div>
+
+                                {errors?.transactionDetailsGlobals && (
+                                  <div
+                                    className="text-danger"
+                                    // style={{ marginTop: -15 }}
+                                  >
+                                    {
+                                      errors?.transactionDetailsGlobals[index]
+                                        ?.accountNo?.message
+                                    }
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <CommonInputFields
+                                control={control}
+                                type={'searchableDropdown'}
+                                name={`transactionDetailsGlobals.${index}.accountNo`}
+                                errors={errors}
+                                noBottomMargin
+                                labelKey={'code'}
+                                valueKey={'id'}
+                                options={(() => {
+                                  const selectedCategoryType = watch(
+                                    `transactionDetailsGlobals.${index}.type`
+                                  );
+
+                                  if (
+                                    selectedCategoryType ===
+                                    postingKeyCategoryTypes.Vendor
+                                  ) {
+                                    return SuppliersList?.data?.length > 0
+                                      ? SuppliersListDD
+                                      : [];
+                                  } else if (
+                                    selectedCategoryType ===
+                                    postingKeyCategoryTypes.Customer
+                                  ) {
+                                    return CustomersList?.data?.length > 0
+                                      ? CustomersListDD
+                                      : [];
+                                  } else if (
+                                    selectedCategoryType ===
+                                    postingKeyCategoryTypes.Bank
+                                  ) {
+                                    return bankDropOptions?.data?.length > 0
+                                      ? BankAccountsListDD
+                                      : [];
+                                  } else {
+                                    return [];
+                                  }
+                                })()}
+                                onChangeHandler={(data) =>
+                                  handleAccountNumber(data, index)
+                                }
+                              />
+                            )}
+
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- Account Name -------------*/}
+                          <td>
+                            {/* <div
+                            style={{
+                              minWidth: '16rem'
+                            }}> */}
+                            <CommonInputFields
+                              errors={errors}
+                              type={'text'}
+                              name={`transactionDetailsGlobals.${index}.accName`}
+                              control={control}
+                              disabled={true}
+                              noBottomMargin
+                            />
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- SPGL -------------*/}
+                          <td>
+                            {/* <div style={{ minWidth: '3rem' }}> */}
+                            <CommonInputFields
+                              control={control}
+                              type={'dropdown'}
+                              name={`transactionDetailsGlobals.${index}.spgl`}
+                              errors={errors}
+                              placeholder={'Any'}
+                              options={SPGLlist?.data}
+                              dataLabel="spglIndicator"
+                              dataValue="code"
+                              customMinWidth="5rem"
+                              disabled={
+                                !watch(
+                                  `transactionDetailsGlobals.${index}.isSPGL`
+                                )
+                              }
+                              noBottomMargin
+                              getSelectedValue={(data) => console.log(data)}
+                            />
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- CPC -------------*/}
+                          <td>
+                            {/* <div style={{ minWidth: '3rem' }}> */}
+                            <CommonInputFields
+                              errors={errors}
+                              type={'text'}
+                              name={`transactionDetailsGlobals.${index}.cpc`}
+                              control={control}
+                              disabled={true}
+                              noBottomMargin
+                              style={{
+                                maxWidth: '3rem'
+                              }}
+                            />
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- Dr. amount -------------*/}
+                          <td>
+                            {/* <div style={{ minWidth: '7rem' }}> */}
+                            <CommonInputFields
+                              noBottomMargin
+                              errors={errors}
+                              type={'text'}
+                              style={{ textAlign: 'right' }}
+                              name={`transactionDetailsGlobals.${index}.drAmount`}
+                              // disabled={watch(
+                              //   `transactionDetailsGlobals.${index}.crAmount`
+                              // )}
+                              disabled={
+                                !watch(
+                                  `transactionDetailsGlobals.${index}.isDebit`
+                                )
+                              }
+                              control={control}
+                              onKeyPress={allowOnlyNumber}
+                              onChangeCustom={(e) => {
+                                let input = e.target.value;
+                                input = input
+                                  .replace(/[^\d.]/g, '')
+                                  .replace(
+                                    /^(\d*\.)(.*)$/,
+                                    (_, g1, g2) =>
+                                      `${g1}${g2.replace(/\./g, '')}`
+                                  );
+
+                                // Split the input by the decimal point
+                                const parts = input.split('.');
+
+                                // Limit the decimal part to two characters
+                                if (parts[1] && parts[1].length > 2) {
+                                  parts[1] = parts[1].slice(0, 2);
+                                }
+
+                                // Rejoin the parts with a decimal point and update the input value
+                                e.target.value = parts.join('.');
+                              }}
+                            />
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- Cr. amount -------------*/}
+                          <td>
+                            {/* <div style={{ minWidth: '7rem' }}> */}
+                            <CommonInputFields
+                              noBottomMargin
+                              errors={errors}
+                              type={'text'}
+                              style={{ textAlign: 'right' }}
+                              name={`transactionDetailsGlobals.${index}.crAmount`}
+                              // disabled={watch(
+                              //   `transactionDetailsGlobals.${index}.drAmount`
+                              // )}
+                              disabled={watch(
+                                `transactionDetailsGlobals.${index}.isDebit`
+                              )}
+                              control={control}
+                              onKeyPress={allowOnlyNumber}
+                              onChangeCustom={(e) => {
+                                let input = e.target.value;
+                                input = input
+                                  .replace(/[^\d.]/g, '')
+                                  .replace(
+                                    /^(\d*\.)(.*)$/,
+                                    (_, g1, g2) =>
+                                      `${g1}${g2.replace(/\./g, '')}`
+                                  );
+
+                                // Split the input by the decimal point
+                                const parts = input.split('.');
+
+                                // Limit the decimal part to two characters
+                                if (parts[1] && parts[1].length > 2) {
+                                  parts[1] = parts[1].slice(0, 2);
+                                }
+
+                                // Rejoin the parts with a decimal point and update the input value
+                                e.target.value = parts.join('.');
+                              }}
+                            />
+                            {/* </div> */}
+                          </td>
+
+                          {/*------------- Remarks/Note -------------*/}
+                          <td>
+                            <CommonInputFields
+                              errors={errors}
+                              type={'text'}
+                              name={`transactionDetailsGlobals.${index}.accountParticular`}
+                              control={control}
+                              noBottomMargin
+                            />
+                          </td>
+
+                          {/*------------- Action Button -------------*/}
+                          <td
+                            style={{
+                              position: 'sticky',
+                              right: '0',
+                              zIndex: '1',
+                              background: '#fff',
+                              maxWidth: '100px'
+                            }}>
+                            {/* <div className="position-relative">
+                                  <div
+                                    className={`${styles.removeBtnPositionStyle} position-absolute`}> */}
+                            <Button
+                              onClick={() => remove(index)}
+                              style={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                display: 'flex'
+                              }}
+                              variant="none"
+                              disabled={transactionRow?.length < 3}>
+                              <MdRemoveCircle
+                                style={{
+                                  fontSize: '30px',
+                                  color:
+                                    transactionRow?.length < 3 ? 'gray' : 'red'
+                                }}
+                              />
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+
+                    {/*------------- total amount -------------*/}
+                    <tr>
+                      <td colSpan={6}>
+                        <div className="text-end fs-4 fw-bold">
+                          Total Amount:
+                        </div>
+                      </td>
+                      <td>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'number'}
+                          name={`totalDrAmount`}
+                          control={control}
+                          disabled={true}
+                          value={totalDrCrAmount()?.totalDrAmount}
+                          noBottomMargin
+                        />
+                      </td>
+
+                      <td>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'number'}
+                          name={`totalCrAmount`}
+                          control={control}
+                          disabled={true}
+                          value={totalDrCrAmount()?.totalCrAmount}
+                          noBottomMargin
+                        />
+                      </td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+
+                    {/*------------- remaining amount -------------*/}
+                    <tr>
+                      <td colSpan={6}>
+                        <div className="text-end fs-4 fw-bold">
+                          Remaining Amount:
+                        </div>
+                      </td>
+
+                      <td>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'number'}
+                          name={`remainingDrAmount`}
+                          control={control}
+                          disabled={true}
+                          value={remainingCrDrAmount()?.remainingDrAmount}
+                          noBottomMargin
+                        />
+                      </td>
+
+                      <td>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'number'}
+                          name={`remainingCrAmount`}
+                          control={control}
+                          disabled={true}
+                          value={remainingCrDrAmount()?.remainingCrAmount}
+                          noBottomMargin
+                        />
+                      </td>
+
+                      <td></td>
+                      <td
+                        style={{
+                          position: 'sticky',
+                          right: '0',
+                          zIndex: '1',
+                          background: '#fff',
+                          maxWidth: '100px'
+                        }}>
+                        <Button
+                          type="button"
+                          style={{
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            display: 'flex'
+                          }}
+                          variant="none"
+                          onClick={() => {
+                            // setTemplateId(null);
+
+                            append({
+                              ...journalDetailSingleRow,
+                              serialNo: transactionRow?.length + 1
+                            });
+                          }}>
+                          <MdAddCircle
+                            style={{
+                              width: '30px',
+                              height: '30px',
+                              color: 'green'
+                            }}
+                          />
+                        </Button>
+                      </td>
+                    </tr>
+
+                    {/*------------- amount in words -------------*/}
+                    <tr>
+                      <td colSpan={2}>
+                        <div className="text-end fs-4 fw-bold">
+                          Amount In Words:
+                        </div>
+                      </td>
+                      <td colSpan={7}>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'text'}
+                          name={`amountInWords`}
+                          control={control}
+                          disabled={true}
+                          placeholder={'Amount in Words'}
+                          value={totalDrCrAmountInWords()}
+                          noBottomMargin
+                        />
+                      </td>
+                    </tr>
+
+                    {/*------------- narration -------------*/}
+                    <tr>
+                      <td colSpan={2}>
+                        <div className="text-end fs-4 fw-bold">Narration:</div>
+                      </td>
+                      <td colSpan={7}>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'textarea'}
+                          name={`genParticular`}
+                          control={control}
+                          //   disabled={true}
+                          placeholder={'Narration'}
+                          noBottomMargin
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </Table>
+              )}
+
+              {section?.name === 'attachmentInfo' && (
+                <Accordion>
+                  <AccordionItem eventKey="1">
+                    <AccordionHeader>
+                      <span className="fs-5">
+                        Upload Files or Attach Requisition Details
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <Row>
+                        <Col xs={12} sm={12} md={12} lg={6}>
+                          <div className="row">
+                            <div className="col-xs-12 col-sm-4 col-md-3 col-lg-1">
+                              <Label label={'Attachments'} required={false} />
+                            </div>
+                            <div className="col-xs-12 col-sm-8 col-md-9 col-lg-12">
+                              <CustomAttachment
+                                control={control}
+                                multiple={true}
+                                lengthInfo={`(Width: 250px X Height: 250px)`}
+                                aspectRatioInfo={'100/100'}
+                                registerName={'files'}
+                                // registerpath={(v) => setValue(`files.path`, v?.path)}
+                              />
+
+                              {/* previews_files */}
+                              <PreviewFiles
+                                deletedIds={deletedIds}
+                                setDeletedIds={storeDeletedIds}
+                                files={editItem?.voucherAttachments}
+                              />
+
+                              {reqAttachments?.length > 0 && (
+                                <PreviewFiles
+                                  deletedIds={deletedIds}
+                                  setDeletedIds={storeDeletedIds}
+                                  files={reqAttachments}
+                                  hideDeleteBtn
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </Col>
+                        <Col xs={12} sm={12} md={12} lg={6}>
+                          <CommonInputFields
+                            control={control}
+                            type={'searchableDropdown'}
+                            name={'requisitionId'}
+                            label={'Requisition'}
+                            disabled={false}
+                            required={false}
+                            floatingLabel={true}
+                            noBottomMargin={true}
+                            errors={errors}
+                            labelKey={'code'}
+                            valueKey={'id'}
+                            options={requisitionListDD}
+                          />
+                        </Col>
+                      </Row>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              )}
+
+              {section?.name === 'chequeInfo' && (
+                <Accordion>
+                  <AccordionItem eventKey="3">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">
+                        Enter Cheque and Bank Details Here
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <Row>
+                        <p className="text-center text-danger mb-5">
+                          <strong>Warning:</strong> If you don't fill up the
+                          required(*) fields your cheque information will not be
+                          saved, but voucher will be submitted
+                        </p>
+                        {section?.fields?.map((field) => (
+                          <Col
+                            key={field?.name}
+                            xs={12}
+                            sm={6}
+                            lg={4}
+                            xl={3}
+                            xxl={2}>
+                            <CommonInputFields
+                              control={control}
+                              type={field?.type}
+                              name={field?.name}
+                              label={field?.label}
+                              placeholder={field?.placeholder}
+                              disabled={field?.disabled}
+                              readOnly={field?.disabled} // only for date picker
+                              required={field?.required}
+                              floatingLabel={field?.floatingLabel}
+                              noBottomMargin={field?.noBottomMargin}
+                              errors={errors}
+                              {...(field?.type === 'dropdown' && {
+                                dataLabel: field?.dataLabel,
+                                dataValue: field?.dataValue,
+                                options: field?.options,
+                                getSelectedValue: (data) => console.log(data)
+                              })}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                onChangeHandler: (data) => console.log(data)
+                              })}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              )}
+            </fieldset>
+          ))}
+
+        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+          {watch('templateId') && (
+            <button
+              type="button"
+              className="btn btn-secondary mt-2"
+              onClick={handleTemplateUpdate}
+              disabled={templateUpdateInProgress}>
+              Update Template
+            </button>
+          )}
+
+          {!watch('templateId') && (
+            <button
+              type="button"
+              className="btn btn-secondary mt-2"
+              onClick={() => setSaveTempModal(true)}
+              disabled={templateUpdateInProgress}>
+              Save Template
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-danger mt-2"
+            onClick={clearForm}
+            disabled={templateUpdateInProgress}>
+            Clear
+          </button>
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="mt-2"
+            disabled={templateUpdateInProgress}>
+            {editItem?.id ? 'Update' : 'Submit'}
+          </Button>
+        </div>
+      </form>
+
+      <SearchModal
+        show={showModal}
+        onClose={handleCloseModal}
+        criteria={'c'}
+        size={'lg'}
+        getItemFromParentGlTable={getItemFromParentGlTable}
+        status={true}
+        hasScrollAnimation={false}
+        allowedTransaction="M"
+      />
+
+      <CommonModal
+        show={saveTempModal}
+        // onClose={() => setSaveTempModal(false)}
+      >
+        <label className="col-4 col-form-label" htmlFor="val-templateName">
+          Template Name
+          <span className="text-danger">&nbsp;*</span>
+        </label>
+        <div className="col-12">
+          <input
+            type="text"
+            className="form-control"
+            id="val-templateName"
+            name="val-templateName"
+            placeholder="Enter Template Name"
+            onChange={(e) => setTempName(e.target.value)}
+          />
+        </div>
+        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+          <button
+            type="button"
+            className="btn btn-danger mt-2"
+            onClick={() => {
+              setTempName('');
+              setSaveTempModal(false);
+            }}
+            disabled={templateLoading}>
+            Cancel
+          </button>
+
+          <Button
+            type="button"
+            variant="primary"
+            className="mt-2"
+            onClick={handleTemplateAdd}
+            disabled={templateLoading}>
+            Save
+          </Button>
+        </div>
+      </CommonModal>
+    </div>
+  );
+};
+
+export default Journals;
+
+const postingKeyCategoryTypes = {
+  Vendor: 1,
+  Customer: 2,
+  Bank: 3,
+  GL: 4
+};
+

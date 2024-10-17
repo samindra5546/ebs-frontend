@@ -708,7 +708,7 @@ const Supplier = () => {
                   show={showModal}
                   onClose={handleCloseModal}
                   size={'lg'}
-                  criteria={'p'}
+                  criteria={'c'}
                   getItemFromParentGlTable={(data) => {
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);

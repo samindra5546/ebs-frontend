@@ -2,26 +2,26 @@ import { lazy } from '@loadable/component';
 import {
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
+  CHEQUE_BANK_ACCOUNT,
+  CHEQUE_BANK_BRANCH,
+  CHEQUE_BANK_LIST,
+  CHEQUE_MODIFY_CREATE,
+  CHEQUE_MODIFY_UPDATE,
+  CHEQUE_QUEUE,
+  CUSTOMER_MASTER,
+  CUSTOMER_RECON_CONFIG,
+  INTEGRATED_DATA_LIST,
+  OPERATION,
+  PARTICULAR_W_GL_MAP,
+  PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  SUPPLIER_MASTER,
+  SUPPLIER_RECON_CONFIG,
   voucher_edit_route__path,
   voucher_entry_route__path,
   voucher_list_route__path,
-  CHEQUE_BANK_LIST,
-  CHEQUE_BANK_BRANCH,
-  CHEQUE_MODIFY_CREATE,
-  CHEQUE_MODIFY_UPDATE,
-  CHEQUE_BANK_ACCOUNT,
-  CHEQUE_QUEUE,
-  OPERATION,
-  VOUCHER_TYPE,
   VOUCHER_PARTICULAR,
-  VOUCHER_TYPE_PARTICULAR,
-  PARTICULAR_W_GL_MAP,
-  INTEGRATED_DATA_LIST,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP,
-  SUPPLIER_MASTER,
-  CUSTOMER_MASTER,
-  CUSTOMER_RECON_CONFIG,
-  SUPPLIER_RECON_CONFIG
+  VOUCHER_TYPE,
+  VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
 
 /**
@@ -60,6 +60,9 @@ const CashFlowStatement = lazy(
 );
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
+);
+const DataUpload = lazy(
+  () => import('./pages/centralconfiguration/DataUpload')
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 //#endregion
@@ -161,6 +164,7 @@ const SubsidiaryGL = lazy(
 const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
+const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -254,6 +258,10 @@ const AccountingRoutes = [
   {
     path: 'user-branch',
     element: <UserBranch />
+  },
+  {
+    path: 'data-upload',
+    element: <DataUpload />
   },
   {
     path: 'cfs-coa-map',
@@ -413,6 +421,10 @@ const AccountingRoutes = [
   {
     path: 'chart-of-account',
     element: <ChartOfAccounting />
+  },
+  {
+    path: 'JV-entry',
+    element: <JVentry />
   },
   //#endregion
 

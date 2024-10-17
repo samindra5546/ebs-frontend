@@ -151,33 +151,43 @@ const SupplierReconGLconfig = () => {
   //     downloadExcel(supplierDownload, searchValues, fileName);
   //   };
 
-  function splitArrayById(arr) {
-    const greaterThan2000 = [];
-    const lessThan2000 = [];
+  // function splitArrayById(arr) {
+  //   const greaterThan2000 = [];
+  //   const lessThan2000 = [];
 
-    arr?.forEach((item) => {
-      if (item.id > 2000) {
-        greaterThan2000.push({
-          label: item?.name,
-          value: item?.id
-        });
-      } else if (item.id < 2000) {
-        lessThan2000.push({
-          label: item?.name,
-          value: item?.id
-        });
-      }
-    });
+  //   arr?.forEach((item) => {
+  //     if (item.id > 2000) {
+  //       greaterThan2000.push({
+  //         label: item?.name,
+  //         value: item?.id
+  //       });
+  //     } else if (item.id < 2000) {
+  //       lessThan2000.push({
+  //         label: item?.name,
+  //         value: item?.id
+  //       });
+  //     }
+  //   });
 
-    return {
-      greaterThan2000,
-      lessThan2000
-    };
-  }
+  //   return {
+  //     greaterThan2000,
+  //     lessThan2000
+  //   };
+  // }
 
   // Get all SPGL info
-  const { data: SPGLdata } = useGET(API.SP_CODE_DD);
-  const { lessThan2000 } = splitArrayById(SPGLdata?.data);
+  const { data: SPGLdata } = useGET(
+    `${API.SP_CODE_DD}?spglTypeId=1`,
+    null,
+    isAdd || searchLayout ? true : false
+  );
+
+  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    name: `${data?.name} (${data?.spglIndicator})`,
+    code: data?.code
+  }));
+
+  // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
   //   const { data: BankDropDown } = useGET(
@@ -345,9 +355,9 @@ const SupplierReconGLconfig = () => {
         {
           type: 'radioGroup',
           name: 'spGlCode',
-          dataLabel: 'label',
-          dataValue: 'value',
-          options: lessThan2000
+          dataLabel: 'name',
+          dataValue: 'code',
+          options: SPGLdataList
         }
       ]
     },
@@ -425,9 +435,9 @@ const SupplierReconGLconfig = () => {
       name: 'spGlCode',
       type: 'dropdown',
       placeholder: 'Select One',
-      dataLabel: 'label',
-      dataValue: 'value',
-      options: lessThan2000
+      dataLabel: 'name',
+      dataValue: 'code',
+      options: SPGLdataList
     }
   ];
 
@@ -588,6 +598,7 @@ const SupplierReconGLconfig = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
+                  customQuery='&isReconGL=true&reconGLFor=vendor'
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'
