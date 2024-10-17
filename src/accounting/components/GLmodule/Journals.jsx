@@ -70,6 +70,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     bankAccountId: null
   };
 
+  //valid transaction date
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
+  //financial year info
+  const { data: yearInfo } = useGET(API.FinancialDateTransection);
+
   const {
     handleSubmit,
     control,
@@ -87,7 +92,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         { ...journalDetailSingleRow, serialNo: 1 },
         { ...journalDetailSingleRow, serialNo: 2 }
       ],
-      amountInWords: ''
+      amountInWords: '',
+      transDate: transDate?.data?.lastOpenDate
     }
   });
 
@@ -105,6 +111,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   // -------------------- All Dropdowns --------------------
   //#region
+
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
   useEffect(() => {
@@ -201,9 +208,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       //   _handleChangeTemplate();
     } else {
       reset({
-        // transDate: transDate?.data?.lastOpenDate
-        //   ? new Date(transDate?.data?.lastOpenDate)
-        //   : '',
+        transDate: transDate?.data?.lastOpenDate
+          ? new Date(transDate?.data?.lastOpenDate)
+          : '',
         // clearingDate: transDate?.data?.lastOpenDate
         //   ? new Date(transDate?.data?.lastOpenDate)
         //   : '',
@@ -700,6 +707,28 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   // -------------------- form management functions --------------------
   //#region
+  const fnMinValueDate = (transactionData) => {
+    const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
+
+    if (backdateTransAllowed) {
+      return new Date(activeYearFromDate);
+    } else if (activeYearFromDate) {
+      return new Date(getValues('transDate'));
+    } else {
+      return new Date();
+    }
+  };
+
+  const fnMaxValueDate = () => {
+    const transactionDate = getValues('transDate');
+
+    if (transactionDate) {
+      return new Date(transactionDate);
+    } else {
+      return new Date();
+    }
+  };
+
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) return;
 
@@ -1118,7 +1147,21 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                 label={field?.label}
                                 placeholder={field?.placeholder}
                                 disabled={field?.disabled}
-                                readOnly={field?.disabled} // only for date picker
+                                // readOnly={field?.disabled} // only for date picker
+                                {...(field?.type === 'datePicker' && {
+                                  readOnly: field?.disabled
+                                })}
+                                {...(field?.name === 'valueDate' && {
+                                  weekEnds: !yearInfo?.data?.weekendTransAllowed
+                                    ? yearInfo?.data?.weekends
+                                    : '',
+
+                                  holidays: !yearInfo?.data?.holidayTransAllowed
+                                    ? yearInfo?.data?.holidays
+                                    : '',
+                                  min: () => fnMinValueDate(yearInfo?.data),
+                                  max: () => fnMaxValueDate()
+                                })}
                                 required={field?.required}
                                 floatingLabel={field?.floatingLabel}
                                 noBottomMargin={field?.noBottomMargin}
