@@ -124,7 +124,7 @@ const VoidReport = () => {
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                         <td colSpan={3}>Refund Posting Date &amp; Time</td>
-                        <td colSpan={24}></td>
+                        <td colSpan={25}></td>
                       </tr>
                       <tr>
                         <th>SL</th>
@@ -163,11 +163,12 @@ const VoidReport = () => {
                         <th>Dynamic Discount</th>
                         <th>Coupon Discount</th>
                         <th>Special Coupon Discount</th>
+                        <th>EMI Customer Charge Amount</th>
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
                         <th>FirstTrip Service Charge for Refund</th>
-                        <th> Other Charges for Refund</th>
+                        <th>Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Ticket Status</th>
                       </tr>
@@ -250,6 +251,9 @@ const VoidReport = () => {
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.specialCouponDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.emiCustomerChargeAmount)}
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.publicNetFare)}

@@ -44,7 +44,6 @@
   }
   .search-area {
     width: 18.875rem;
-    //box-shadow: 0 0.875rem 0.5rem rgba(0,0,0,0.02);
     border-radius: 2.375rem;
     margin-left: 7rem;
     @include custommq($max: 100rem) {

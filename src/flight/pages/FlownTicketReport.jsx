@@ -128,7 +128,7 @@ const FlownTicketReport = () => {
                         <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
-                        <td colSpan={119}></td>
+                        <td colSpan={20}></td>
                       </tr>
                       <tr>
                         <th>SL</th>
@@ -164,6 +164,7 @@ const FlownTicketReport = () => {
                         <th>Dynamic Discount</th>
                         <th>Coupon Discount</th>
                         <th>Special Coupon Discount</th>
+                        <th>EMI Customer Charge Amount</th>
                         <th>Public Net Fare</th>
                         <th>Ticket Status</th>
                       </tr>
@@ -241,6 +242,9 @@ const FlownTicketReport = () => {
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.specialCouponDiscount)}
+                                </td>
+                                <td className="text-end">
+                                  {formatNum(data?.emiCustomerChargeAmount)}
                                 </td>
                                 <td className="text-end">
                                   {formatNum(data?.netFare)}

@@ -291,6 +291,7 @@ export const API = {
   DELETE_CUSTOMER: `${ApiPrefix}/Customer/Delete`,
   DOWNLOAD_CUSTOMER: `${ApiPrefix}/Customer/GetAgentsExportExcel`,
   CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
+  CUSTOMER_DD: `${ApiPrefix}/Customer/DropdownForCustomers`,
 
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
@@ -303,6 +304,7 @@ export const API = {
   DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
   DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSupplierExportExcel`,
   SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
+  SUPPLIER_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
 
   SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
   SUPPLIER_RECON_GL_MAP_LIST: `${ApiPrefix}/SupplierReconGlMap/GetAll`,
@@ -313,6 +315,9 @@ export const API = {
   TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
   TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`,
   SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForSpecialGLs`,
-  RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`
+  RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
+  PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
+  POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
+  DOCUMENT_TYPES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDocumentTypes`
 };
 

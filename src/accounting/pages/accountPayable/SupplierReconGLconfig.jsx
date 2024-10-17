@@ -1,29 +1,28 @@
 import React, { useState } from 'react';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import useIsSearching from '../../hooks/useIsSearching';
+import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { MdClose } from 'react-icons/md';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonModal from '../../components/common/CommonModal';
-import { Button, Col, Row } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
-import CommonTable from '../../components/common/CommonTable';
-import styles from '../chequeManagement/common.module.css';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { FORM_TEXTS } from '../../utils/formText';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import useIsSearching from '../../hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { FORM_TEXTS } from '../../utils/formText';
+import styles from '../chequeManagement/common.module.css';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -151,33 +150,43 @@ const SupplierReconGLconfig = () => {
   //     downloadExcel(supplierDownload, searchValues, fileName);
   //   };
 
-  function splitArrayById(arr) {
-    const greaterThan2000 = [];
-    const lessThan2000 = [];
+  // function splitArrayById(arr) {
+  //   const greaterThan2000 = [];
+  //   const lessThan2000 = [];
 
-    arr?.forEach((item) => {
-      if (item.id > 2000) {
-        greaterThan2000.push({
-          label: item?.name,
-          value: item?.id
-        });
-      } else if (item.id < 2000) {
-        lessThan2000.push({
-          label: item?.name,
-          value: item?.id
-        });
-      }
-    });
+  //   arr?.forEach((item) => {
+  //     if (item.id > 2000) {
+  //       greaterThan2000.push({
+  //         label: item?.name,
+  //         value: item?.id
+  //       });
+  //     } else if (item.id < 2000) {
+  //       lessThan2000.push({
+  //         label: item?.name,
+  //         value: item?.id
+  //       });
+  //     }
+  //   });
 
-    return {
-      greaterThan2000,
-      lessThan2000
-    };
-  }
+  //   return {
+  //     greaterThan2000,
+  //     lessThan2000
+  //   };
+  // }
 
   // Get all SPGL info
-  const { data: SPGLdata } = useGET(API.SP_CODE_DD);
-  const { lessThan2000 } = splitArrayById(SPGLdata?.data);
+  const { data: SPGLdata } = useGET(
+    `${API.SP_CODE_DD}?spglTypeId=1`,
+    null,
+    isAdd || searchLayout ? true : false
+  );
+
+  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    name: `${data?.name} (${data?.spglIndicator})`,
+    code: data?.code
+  }));
+
+  // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
   //   const { data: BankDropDown } = useGET(
@@ -345,9 +354,9 @@ const SupplierReconGLconfig = () => {
         {
           type: 'radioGroup',
           name: 'spGlCode',
-          dataLabel: 'label',
-          dataValue: 'value',
-          options: lessThan2000
+          dataLabel: 'name',
+          dataValue: 'code',
+          options: SPGLdataList
         }
       ]
     },
@@ -425,9 +434,9 @@ const SupplierReconGLconfig = () => {
       name: 'spGlCode',
       type: 'dropdown',
       placeholder: 'Select One',
-      dataLabel: 'label',
-      dataValue: 'value',
-      options: lessThan2000
+      dataLabel: 'name',
+      dataValue: 'code',
+      options: SPGLdataList
     }
   ];
 
@@ -588,6 +597,7 @@ const SupplierReconGLconfig = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
+                  customQuery='&isReconGL=true&reconGLFor=vendor'
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'

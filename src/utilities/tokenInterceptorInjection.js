@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { AUTH_ADMIN_BASE_URL } from '../constants/ServerEndpoints';
+import encryptedSecurityAPI from '../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
   getAccessToken,
@@ -55,8 +55,8 @@ const tokenInterceptorInjection = (axiosInstance) => {
       // Token refresh process
       if (!isRefreshingToken) {
         isRefreshingToken = true;
-        axios
-          .post(`${AUTH_ADMIN_BASE_URL}/api/Login/refresh-token`, {
+        encryptedSecurityAPI
+          .post(`/api/Login/refresh-token`, {
             refreshToken
           })
           .then(({ data = {} }) => {

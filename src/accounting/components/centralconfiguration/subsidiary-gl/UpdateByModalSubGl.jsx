@@ -1,17 +1,17 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonFormLayout from '../../common/CommonFormLayout';
 import CommonInputFields from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-gl-validation-schema';
-import useGET from '../../../hooks/use-get.hook';
 
 function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const [showModal, setShowModal] = useState(false);
@@ -222,7 +222,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       name: 'statementType',
       type: 'dropdown',
       placeholder: 'Select One',
-      // required: true,
+      required: true,
       // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'id',

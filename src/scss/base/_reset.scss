@@ -35,7 +35,6 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
   background-color: var(--rgba-primary-1);
-  //overflow-y: scroll;
 }
 
 *::-webkit-scrollbar {
@@ -473,18 +472,6 @@ h6,
   color: $cyan;
 }
 
-/* .bg-gray-dark{
-	background:$color_pallate_2 !important;
-}
-.bg-purpal{
-	background:$color_pallate_4 !important;
-}
-.bg-red{
-	background:$color_pallate_5 !important;
-}
-.bg-blue-dark{
-	background:$color_pallate_6 !important;
-} */
 .bg-blue {
   background: #496ecc !important;
 }
@@ -504,16 +491,6 @@ h6,
 .bg-dark-blue {
   background: #251e71 !important;
 }
-
-/* .bg-blue-light{
-	background:$color_pallate_8 !important;
-}
-.bg-green-light{
-	background:$color_pallate_9 !important;
-}
-.bg-green{
-	background:$color_pallate_10 !important;
-} */
 .bg-black {
   background: $black;
 }
@@ -580,10 +557,6 @@ h6,
   display: inline-block;
 }
 
-//   @keyframes crescendo {
-//     0%   {transform: scale(.8);}
-//     50% {transform: scale(1);}
-//   }
 @-webkit-keyframes crescendo {
   from {
     -webkit-transform: translateY(5px) scale(0.8);
