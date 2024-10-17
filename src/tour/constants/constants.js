@@ -44,3 +44,33 @@ export const VisaInquiryStatuses = [
     value: 5
   }
 ];
+
+export const bookingStatuses = [
+  {
+    value: 1,
+    label: 'Pending'
+  },
+  {
+    value: 2,
+    label: 'Confirmed'
+  },
+  {
+    value: 3,
+    label: 'Cancelled'
+  }
+];
+
+export const paymentStatuses = [
+  {
+    value: 1,
+    label: 'Unpaid'
+  },
+  {
+    value: 2,
+    label: 'Partially Paid'
+  },
+  {
+    value: 3,
+    label: 'Fully Paid'
+  }
+];
