@@ -25,8 +25,13 @@ import usePut from '../../hooks/use-put.hook';
 
 import ChequeQueueUpdate from './ChequeQueueUpdate';
 import formatDate from '../../utils/formatDate';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const ChequeQueue = () => {
+  const { hasViewPermission } = useAccessPermission();
+
   const { CHEQUE_LIST, MOTHER_MENU, CHEQUE } = BREADCRUMB_TEXT.chequeManagement;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -69,7 +74,8 @@ const ChequeQueue = () => {
   // Get all cheque list
   const { data, isLoading, isError, error, refetch } = useGET(
     API.CHEQUE_LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   // Get all bank dropdown list
@@ -271,13 +277,15 @@ const ChequeQueue = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleUpdate,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdBackHand color="white" size={16} />, // Action icon
       handler: handleAction,
       bgColor: 'btn-danger',
-      tooltip: 'Action'
+      tooltip: 'Action',
+      componentCode: AccountingComponentCode.Action
     }
   ];
   const getSearchValues = (data) => {
@@ -303,10 +311,11 @@ const ChequeQueue = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               handleExport={handleExport}
-              enableExport
+              // enableExport
               excelIsLoading={excelLoading}
               refetch={refetch}
               disabledAdd
+              disabledFilter={!hasViewPermission}
             />
             {/*...................... Modal Form For Action ......................*/}
             {/* {isAction && ( */}
@@ -435,7 +444,7 @@ const ChequeQueue = () => {
             </CommonModal>
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
@@ -445,58 +454,62 @@ const ChequeQueue = () => {
             )}
 
             <div className="card-body">
-              <Tabs
-                defaultActiveKey="receive"
-                id="uncontrolled-tab-example"
-                className="mb-3"
-                style={{ fontWeight: 'bold', fontSize: '15px' }}
-                onSelect={(key) => {
-                  setKey(key);
-                  // setVoucherInfo({});
-                  // setVoucherDetails([]);
-                  // setIsView(false);
-                }}>
-                <Tab eventKey="receive" title="Receive Queue">
-                  <CommonTable
-                    headings={headings}
-                    data={
-                      data?.data?.data?.length > 0
-                        ? data?.data?.data?.filter(
-                            (item) => item.chequeType === 1
-                          )
-                        : []
-                    }
-                    isLoading={isLoading}
-                    actionIcons={actionIcons}
-                    page={page}
-                    setPage={setPage}
-                    size={size}
-                    setSize={setSize}
-                    refetch={refetch}
-                    isActionSticky
-                  />
-                </Tab>
-                <Tab eventKey="payment" title="Payment Queue">
-                  <CommonTable
-                    headings={headings}
-                    data={
-                      data?.data?.data?.length > 0
-                        ? data?.data?.data?.filter(
-                            (item) => item.chequeType === 2
-                          )
-                        : []
-                    }
-                    isLoading={isLoading}
-                    actionIcons={actionIcons}
-                    page={page}
-                    setPage={setPage}
-                    size={size}
-                    setSize={setSize}
-                    refetch={refetch}
-                    isActionSticky
-                  />
-                </Tab>
-              </Tabs>
+              {hasViewPermission ? (
+                <Tabs
+                  defaultActiveKey="receive"
+                  id="uncontrolled-tab-example"
+                  className="mb-3"
+                  style={{ fontWeight: 'bold', fontSize: '15px' }}
+                  onSelect={(key) => {
+                    setKey(key);
+                    // setVoucherInfo({});
+                    // setVoucherDetails([]);
+                    // setIsView(false);
+                  }}>
+                  <Tab eventKey="receive" title="Receive Queue">
+                    <CommonTable
+                      headings={headings}
+                      data={
+                        data?.data?.data?.length > 0
+                          ? data?.data?.data?.filter(
+                              (item) => item.chequeType === 1
+                            )
+                          : []
+                      }
+                      isLoading={isLoading}
+                      actionIcons={actionIcons}
+                      page={page}
+                      setPage={setPage}
+                      size={size}
+                      setSize={setSize}
+                      refetch={refetch}
+                      isActionSticky
+                    />
+                  </Tab>
+                  <Tab eventKey="payment" title="Payment Queue">
+                    <CommonTable
+                      headings={headings}
+                      data={
+                        data?.data?.data?.length > 0
+                          ? data?.data?.data?.filter(
+                              (item) => item.chequeType === 2
+                            )
+                          : []
+                      }
+                      isLoading={isLoading}
+                      actionIcons={actionIcons}
+                      page={page}
+                      setPage={setPage}
+                      size={size}
+                      setSize={setSize}
+                      refetch={refetch}
+                      isActionSticky
+                    />
+                  </Tab>
+                </Tabs>
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

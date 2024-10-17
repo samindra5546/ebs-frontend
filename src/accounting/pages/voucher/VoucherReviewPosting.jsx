@@ -74,7 +74,7 @@
 //       render: (value) => formatDate(value),
 //     },
 //     {
-//       label: 'Value Date',
+//       label: 'Clearing Date',
 //       className: 'w-25',
 //       key: 'clearingDate',
 //       render: (value) => formatDate(value),
@@ -246,7 +246,7 @@
 //                   TXN Date - {formatDate(voucherInfo?.transDate)}
 //                 </Badge>
 //                 <Badge bg="primary" className="mb-2">
-//                   Value Date - {formatDate(voucherInfo?.clearingDate)}
+//                   Clearing Date - {formatDate(voucherInfo?.clearingDate)}
 //                 </Badge>
 //               </div>
 //             </fieldset>

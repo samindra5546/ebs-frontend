@@ -15,9 +15,6 @@ import { exportToExcel } from '../../utils/exportToExcel';
 // import TableDataLoader from '../../components/common/TableDataLoader';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
-
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
 
 //pdfMake
@@ -29,6 +26,10 @@ import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTa
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -118,8 +119,8 @@ const TrailBalanceReportPreview = ({ params }) => {
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
   const gtDrAmount = data?.data?.gtDrAmount || null;
   const gtCrAmount = data?.data?.gtCrAmount || null;
-  const gtClosingBalance = data?.data?.gtClosingBalance || null;
-  const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
+  // const gtClosingBalance = data?.data?.gtClosingBalance || null;
+  // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
@@ -127,15 +128,15 @@ const TrailBalanceReportPreview = ({ params }) => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'Dr. Amount':
-          obj?.parentAccountBalance > 0
-            ? obj?.parentAccountBalance
+          obj?.parentAccountBalance >= 0
+            ? amountFormatter(obj?.parentAccountBalance)
             : // ? amountFormatter(obj?.parentAccountBalance)
-              0,
+              amountFormatter(0),
         'Cr. Amount':
           obj?.parentAccountBalance < 0
-            ? Math.abs(obj?.parentAccountBalance)
+            ? amountFormatter(Math.abs(obj?.parentAccountBalance))
             : // ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-              0
+              amountFormatter(0)
       };
     };
 
@@ -143,11 +144,41 @@ const TrailBalanceReportPreview = ({ params }) => {
       return {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
-        'Opening Balance': obj?.openingBalance,
-        'Total Dr.': obj?.totalDrAmount,
-        'Total Cr.': obj?.totalCrAmount,
-        'Closing Balance': obj?.closingBalance
+        'Opening Balance': (() => {
+          const { amount } = formatTransaction(
+            obj?.accTypeId,
+            obj?.openingBalance
+          );
+          return `${amount}`;
+        })(),
+        'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount)),
+        'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount)),
+        'Closing Balance': (() => {
+          const { amount } = formatTransaction(
+            obj?.accTypeId,
+            obj?.closingBalance
+          );
+          return `${amount}`;
+        })()
       };
+    };
+
+    const grantTotalRow = {
+      'Account No': '',
+      'Account Name': 'Grand Total:',
+      'Dr. Amount': amountFormatter(Math.abs(data?.data?.drAmmount)),
+      'Cr. Amount': amountFormatter(Math.abs(data?.data?.crAmmount))
+    };
+
+    const detailsGrantTotalRow = {
+      'Account No': '',
+      'Account Name': 'Grand Total:',
+      'Opening Balance': amountFormatter(
+        Math.abs(data?.data?.gtOpeningBalance)
+      ),
+      'Total Dr.': amountFormatter(Math.abs(data?.data?.gtDrAmount)),
+      'Total Cr.': amountFormatter(Math.abs(data?.data?.gtCrAmount)),
+      'Closing Balance': amountFormatter(Math.abs(data?.data?.gtClosingBalance))
     };
 
     exportToExcel(
@@ -156,7 +187,11 @@ const TrailBalanceReportPreview = ({ params }) => {
         ? 'Trial Balance Detail Report'
         : 'Trial Balance Report',
       setIsLoading,
-      reportType === 'details' ? transformDetailProperties : transformProperties
+      reportType === 'details'
+        ? transformDetailProperties
+        : transformProperties,
+      false,
+      reportType === 'details' ? detailsGrantTotalRow : grantTotalRow
     );
   };
 
@@ -455,7 +490,8 @@ const TrailBalanceReportPreview = ({ params }) => {
     [
       { text: `Grand Total`, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
+        text: ``,
+        // text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
         alignment: 'right',
         bold: true
       },
@@ -470,7 +506,8 @@ const TrailBalanceReportPreview = ({ params }) => {
         bold: true
       },
       {
-        text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
+        text: ``,
+        // text: `${amountFormatter(Math.abs(gtClosingBalance)) || ''}`,
         alignment: 'right',
         bold: true
       }
@@ -692,8 +729,10 @@ const TrailBalanceReportPreview = ({ params }) => {
           summaryText: 'Grand Total',
           columns: detailColumns,
           data: detailTableData,
-          gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
-          gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
+          gtClosingBalance: '',
+          gtOpeningBalance: '',
+          // gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
+          // gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
           gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
           gtDrAmount: amountFormatter(Math.abs(gtDrAmount)),
           summaryTextColSpan: accType === 'c' ? 1 : 2

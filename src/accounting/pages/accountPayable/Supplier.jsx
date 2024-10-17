@@ -1,0 +1,783 @@
+import React, { useEffect, useState } from 'react';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import CommonTable from '../../components/common/CommonTable';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import styles from '../chequeManagement/common.module.css';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import { useForm } from 'react-hook-form';
+import { Button, Col, Row } from 'react-bootstrap';
+import { API } from '../../api/endpoints';
+import { BiSearch } from 'react-icons/bi';
+import SearchModal from '../../components/common/SearchModal';
+import { FORM_TEXTS } from '../../utils/formText';
+import useGET from '../../hooks/use-get.hook';
+import { yupResolver } from '@hookform/resolvers/yup';
+import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
+import useExcelDownload from '../../hooks/use-download-excel';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useIsSearching from '../../hooks/useIsSearching';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import useDelete from '../../hooks/use-delete';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+
+const Supplier = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
+  const { SUPPLIER_TITLE_TEXT, TITLE_TEXT, SUPPLIER_LIST } =
+    BREADCRUMB_TEXT.accPayable;
+
+  const [isAdd, setIsAdd] = useState(false);
+  const [editableItem, setEditableItem] = useState({});
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [showModal, setShowModal] = useState(false);
+
+  const isSearching = useIsSearching(searchValues);
+
+  const headings = [
+    { label: 'Supplier Code', className: '', key: 'code' },
+    { label: 'Supplier Name', className: '', key: 'name' },
+    { label: 'Mobile', className: '', key: 'mobileNumber' },
+    { label: 'Cheque Name', className: '', key: 'chequeName' }
+    // { label: 'Bank', className: '', key: 'bankName' },
+    // { label: 'Account Name', className: '', key: 'bankAccountName' },
+    // { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
+  ];
+
+  const handleAddBtn = () => {
+    setIsAdd(true);
+  };
+
+  const modalClose = () => {
+    setIsAdd(false);
+    setIsUpdating(false);
+    setEditableItem({});
+    resetFormHandler();
+  };
+
+  function handleCloseModal() {
+    setShowModal(false);
+  }
+
+  const resetFormHandler = () => {
+    reset();
+  };
+
+  const {
+    handleSubmit,
+    reset,
+    watch,
+    control,
+    setValue,
+    clearErrors,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(SupplierValidationSchema),
+    values: {
+      name: editableItem?.name ?? '',
+      code: editableItem?.code ?? '',
+      chequeName: editableItem?.chequeName ?? '',
+      groupId: editableItem?.groupId,
+
+      chartOfParentAccountId: editableItem?.reconGlId,
+      accName: editableItem?.reconGlName,
+      accountNo: editableItem?.reconGlNo,
+
+      address: editableItem?.address ?? '',
+      mobileNumber: editableItem?.mobileNumber ?? '',
+      emailAddress: editableItem?.emailAddress ?? '',
+      contactPerson: editableItem?.contactPerson ?? '',
+      tinNumber: editableItem?.tinNumber ?? '',
+
+      routingNumber: editableItem?.routingNumber ?? '',
+      bankId: editableItem?.bankId ?? '',
+      branchId: editableItem?.bankBranchId ?? '',
+      bankAccountId: editableItem?.bankAccountId ?? '',
+      bankAccountName: editableItem?.bankAccountName ?? '',
+
+      withHoldingTaxType: editableItem?.withHoldingTaxType ?? '',
+      withHoldingTaxCode: editableItem?.withHoldingTaxCode ?? '',
+      currencyInformationId: editableItem?.currencyInformationId,
+      binNumber: editableItem?.binNumber ?? ''
+    }
+  });
+
+  const onSuccess = (message) => {
+    modalClose();
+    notifySuccess(message);
+    refetch();
+  };
+
+  //add supplier
+  const supplierAdd = API.ADD_SUPPLIER;
+  const { mutate, isLoading: addInProgress } = usePost(supplierAdd, onSuccess);
+
+  //update supplier
+  const supplierUpdate = API.UPDATE_SUPPLIER;
+  const { mutate: SupplierUpdate, isLoading: isSupplierUpdating } = usePut(
+    supplierUpdate,
+    onSuccess
+  );
+
+  //delete supplier
+  const deleteSupplier = API.DELETE_SUPPLIER;
+  const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
+
+  const onSubmit = (data) => {
+    const formData = {
+      name: data?.name ?? '',
+      chequeName: data?.chequeName ?? '',
+      groupId: parseInt(data?.groupId),
+
+      reconGlId: parseInt(data?.chartOfParentAccountId),
+
+      bankAccountId: parseInt(data?.bankAccountId),
+      address: data?.address ?? '',
+      mobileNumber: data?.mobileNumber ?? '',
+      emailAddress: data?.emailAddress ?? '',
+      contactPerson: data?.contactPerson ?? '',
+      tinNumber: data?.tinNumber ?? '',
+      withHoldingTaxType: parseInt(data?.withHoldingTaxType),
+      withHoldingTaxCode: parseInt(data?.withHoldingTaxCode),
+      currencyInformationId: parseInt(data?.currencyInformationId),
+      paymentTerms: parseInt(data?.paymentTerms),
+      binNumber: data?.binNumber ?? ''
+    };
+    // console.log(formData);
+
+    if (isUpdating) {
+      SupplierUpdate({ id: editableItem?.id, ...formData });
+    } else mutate(formData);
+  };
+
+  const getSelectedValue = (data) => {
+    setValue('accName', data?.accName);
+    setValue('chartOfParentAccountId', data?.id);
+  };
+
+  //export supplier list
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const supplierDownload = API.DOWNLOAD_SUPPLIER;
+  const handleExport = () => {
+    const fileName = 'Suppliers';
+    downloadExcel(supplierDownload, searchValues, fileName);
+  };
+
+  // Get all supplier list
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.GET_LIST_SUPPLIER +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  //all drop downs
+
+  //----------------------------- groups -----------------------------
+  const { data: GrDropDown } = useGET(
+    API.SUPPLIER_GROUPS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const GroupsDropDown =
+    GrDropDown?.data?.length > 0
+      ? GrDropDown?.data?.map((gr) => ({
+          name: `${gr.name}`,
+          id: gr.id
+        }))
+      : [];
+  //----------------------------- payment terms -----------------------------
+  const { data: PaymentTerms } = useGET(
+    API.PAYMENT_TERMS_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TermsDropDown =
+    PaymentTerms?.data?.length > 0
+      ? PaymentTerms?.data?.map((paymentTerms) => ({
+          name: `${paymentTerms.name}`,
+          id: paymentTerms.id
+        }))
+      : [];
+  //----------------------------- tax codes -----------------------------
+  const { data: TaxCodes } = useGET(
+    API.TAX_CODE_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TaxCodesDropDown =
+    TaxCodes?.data?.length > 0
+      ? TaxCodes?.data?.map((taxCode) => ({
+          name: `${taxCode.name}`,
+          id: taxCode.id
+        }))
+      : [];
+  //----------------------------- tax types -----------------------------
+  const { data: TaxTypes } = useGET(
+    API.TAX_TYPE_DD,
+    null,
+    isAdd ? true : false
+  );
+  const TaxTypesDropDown =
+    TaxTypes?.data?.length > 0
+      ? TaxTypes?.data?.map((taxType) => ({
+          name: `${taxType.name}`,
+          id: taxType.id
+        }))
+      : [];
+  //----------------------------- banks -----------------------------
+  const { data: BankDropDown } = useGET(
+    API.DROPDOWN_BANK,
+    null,
+    isAdd ? true : false
+  );
+  const { data: BranchDropDown } = useGET(
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
+    null,
+    isAdd ? true : false
+  );
+  const { data: AccountDropDown } = useGET(
+    `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
+    null,
+    isAdd ? true : false
+  );
+
+  const BranchWiseAccountList =
+    AccountDropDown?.data?.length > 0
+      ? AccountDropDown?.data?.map((acc) => ({
+          name: `${acc.code} (${acc.name})`,
+          id: acc.id,
+          bankAccountName: acc.name
+        }))
+      : [];
+
+  const { data: BranchDetails } = useGET(
+    `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
+    null,
+    watch('branchId') ? true : false
+  );
+
+  const { data: CurrencyList } = useGET(
+    `${API.currencydropdownyear}`,
+    null,
+    isAdd ? true : false
+  );
+
+  const CurrencyDropDown =
+    CurrencyList?.data?.length > 0
+      ? CurrencyList?.data?.map((cur) => ({
+          name: `${cur.name} (${cur.code})`,
+          id: cur.id
+        }))
+      : [];
+
+  const getSelectedValueFromDropDown = (data, field) => {
+    // console.log(data);
+    // console.log(field);
+    if (field === 'branchId') setValue('bankAccountName', '');
+    if (field === 'bankAccountId')
+      setValue('bankAccountName', data?.bankAccountName);
+  };
+
+  const handleEdit = (data) => {
+    setIsAdd(true);
+    setIsUpdating(true);
+    setEditableItem(data);
+    setSearchLayout(false);
+  };
+
+  const handleDelete = (item) => {
+    console.log(item);
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          SupplierDelete(id);
+        }
+      });
+    }
+  };
+
+  useEffect(() => {
+    setValue('routingNumber', BranchDetails?.data?.routingNumber);
+  }, [BranchDetails]);
+
+  // useEffect(() => {
+  //   setValue('bankAccountName', '');
+  // }, [watch('branchId')]);
+
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    }
+  ];
+
+  const sections = [
+    {
+      id: 1,
+      name: 'supplierInfo',
+      title: 'Supplier Information',
+      fields: [
+        {
+          label: 'Group',
+          name: 'groupId',
+          type: 'dropdown',
+          placeholder: 'Select Group',
+          options: GroupsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: true
+        },
+        {
+          label: 'Code',
+          name: 'code',
+          type: 'text',
+          placeholder: 'Auto generated',
+          required: false,
+          disabled: true
+        },
+        {
+          label: 'Name',
+          name: 'name',
+          type: 'text',
+          placeholder: 'Enter Name',
+          required: true
+        },
+        {
+          label: 'Cheque Name',
+          name: 'chequeName',
+          type: 'text',
+          placeholder: 'Enter Cheque Name',
+          required: true
+        }
+        // {
+        //   label: 'TXN Date',
+        //   name: 'transDate',
+        //   type: 'date',
+        //   placeholder: 'Enter TXN Date',
+        //   disabled: true,
+        //   required: true
+        // },
+      ]
+    },
+    {
+      id: 2,
+      name: 'glInfo',
+      title: 'GL Information',
+      fields: [
+        {
+          label: 'Recon GL Code',
+          type: 'autocomplete',
+          name: 'accountNo'
+          // required: true
+          // isParentGl: true
+        },
+        {
+          label: 'GL Name',
+          name: 'accName',
+          type: 'text',
+          placeholder: 'GL Name',
+          disabled: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'contactInfo',
+      title: 'Contact Information',
+      fields: [
+        {
+          label: 'Address',
+          name: 'address',
+          type: 'textarea',
+          placeholder: 'Enter Address'
+        },
+        {
+          label: 'Mobile Number',
+          name: 'mobileNumber',
+          type: 'number',
+          placeholder: 'Enter Mobile Number'
+          // required: true
+        },
+        {
+          label: 'Contact Person',
+          name: 'contactPerson',
+          type: 'text',
+          placeholder: 'Enter Contact Name'
+        },
+        {
+          label: 'E-mail',
+          name: 'emailAddress',
+          type: 'text',
+          placeholder: 'Enter E-mail'
+          // required: true
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: 'bankInfo',
+      title: 'Bank Information',
+      fields: [
+        {
+          label: 'Bank',
+          name: 'bankId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: BankDropDown?.data,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Branch',
+          name: 'branchId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: BranchDropDown?.data,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Account',
+          name: 'bankAccountId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: BranchWiseAccountList,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Routing Number',
+          name: 'routingNumber',
+          type: 'text',
+          placeholder: 'Select Account',
+          disabled: true
+        },
+        {
+          label: 'Account Name',
+          name: 'bankAccountName',
+          type: 'text',
+          placeholder: 'Select Account',
+          disabled: true
+        }
+      ]
+    },
+    {
+      id: 5,
+      name: 'taxPaymentInfo',
+      title: 'Tax Payment Information',
+      fields: [
+        //   {
+        //     label: 'Amount In Words: ',
+        //     name: 'amountInWords',
+        //     type: 'labelText',
+        //     placeholder: 'Total Amount In Words',
+        //     disabled: true
+        //   },
+        // {
+        //   label: 'Attachments:',
+        //   name: 'files',
+        //   type: 'attachments'
+        // },
+        {
+          label: 'TIN Number',
+          name: 'tinNumber',
+          type: 'text',
+          placeholder: 'Enter TIN Number'
+          // required: true,
+        },
+        {
+          label: 'Withholding Tax Type',
+          name: 'withHoldingTaxType',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: TaxTypesDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Payment Terms',
+          name: 'paymentTerms',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: TermsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Withholding Tax Code',
+          name: 'withHoldingTaxCode',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: TaxCodesDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'BIN Number',
+          name: 'binNumber',
+          type: 'text',
+          placeholder: 'Enter BIN Number'
+          // required: true,
+        },
+        {
+          label: 'Currency',
+          name: 'currencyInformationId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: CurrencyDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        }
+      ]
+    }
+  ];
+
+  return (
+    <>
+      <PageTitle motherMenu={TITLE_TEXT} activeMenu={SUPPLIER_TITLE_TEXT} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={SUPPLIER_LIST}
+              handleAdd={handleAddBtn}
+              handleClose={modalClose}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
+            />
+            {/*...................... Modal Form ......................*/}
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
+              <>
+                <CommonModal show={true} size={'xl'}>
+                  <div className="form-validation">
+                    <form
+                      className="form-valide"
+                      action="#"
+                      method="post"
+                      onSubmit={handleSubmit(onSubmit)}>
+                      <div className="d-flex justify-content-between">
+                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Supplier`}</h3>
+                        <div
+                          onClick={modalClose}
+                          className={styles.hoverEffectPointer}>
+                          <MdClose size={20} />
+                        </div>
+                      </div>
+                      <div
+                      // style={{ border: '1px solid red' }}
+                      >
+                        {sections?.map((item, index) => (
+                          <fieldset
+                            key={item?.id}
+                            className="border rounded"
+                            style={{
+                              marginBottom: '2%',
+                              paddingLeft: '2%',
+                              paddingRight: '2%'
+                            }}>
+                            <legend className="float-none w-auto fs-4 fw-bold">
+                              {item?.title}
+                            </legend>
+
+                            <Row>
+                              {item?.fields?.map((field, filedIndex) => (
+                                <Col
+                                  xs={12}
+                                  sm={12}
+                                  md={12}
+                                  lg={6}
+                                  key={field?.name}>
+                                  <div
+                                    //   style={{ border: '1px solid red' }}
+                                    className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
+                                    <CommonInputFields
+                                      type={field?.type}
+                                      name={field?.name}
+                                      label={field?.label}
+                                      placeholder={field?.placeholder}
+                                      disabled={field?.disabled}
+                                      required={field?.required}
+                                      errors={errors}
+                                      control={control}
+                                      {...(field?.type === 'dropdown' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                        getSelectedValue: (data) =>
+                                          getSelectedValueFromDropDown(
+                                            data,
+                                            field?.name
+                                          )
+                                      })}
+                                      {...(field?.type === 'autocomplete' && {
+                                        placeholder: field?.isParentGl
+                                          ? 'Enter GL Code'
+                                          : 'Enter Recon GL Code',
+                                        asyncOptionsUrl:
+                                          (field?.isParentGl
+                                            ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                            : API.GlCode) +
+                                          `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
+                                        getSelectedValue: getSelectedValue,
+                                        inputDisable: true,
+                                        dataLabel: 'accountNo',
+                                        dataValue: 'accountNo'
+                                      })}
+                                      //   {...field}
+                                    />
+                                    {field?.type === 'autocomplete' && (
+                                      <Button
+                                        className="position-absolute top-0 p-2"
+                                        variant="outline-primary"
+                                        style={{ right: 0 }}
+                                        onClick={() => {
+                                          setShowModal(true);
+                                        }}>
+                                        <BiSearch size={25} />
+                                      </Button>
+                                    )}
+                                  </div>
+                                </Col>
+                              ))}
+                            </Row>
+                          </fieldset>
+                        ))}
+                      </div>
+                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          className="mt-2"
+                          disabled={addInProgress || isSupplierUpdating}>
+                          {FORM_TEXTS.SUBMIT}
+                        </Button>
+                        <button
+                          type="button"
+                          className="btn btn-danger mt-2"
+                          onClick={resetFormHandler}
+                          disabled={addInProgress || isSupplierUpdating}>
+                          {FORM_TEXTS.CLEAR}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </CommonModal>
+
+                <SearchModal
+                  show={showModal}
+                  onClose={handleCloseModal}
+                  size={'lg'}
+                  criteria={'p'}
+                  getItemFromParentGlTable={(data) => {
+                    setValue('accName', data?.accName);
+                    setValue('chartOfParentAccountId', data?.id);
+                    setValue('accountNo', data?.accountNo);
+                    clearErrors('accountNo');
+                  }}
+                  status={true}
+                  customQuery="&isReconGL=true&reconGLFor=vendor"
+                  //   {...(currentTab !== SUPPLIER_TAB_NAME && {
+                  //     allowedTransaction: 'A'
+                  //   })}
+                />
+              </>
+            )}
+
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Supplier;
+
+const searchFields = [
+  {
+    label: 'Supplier Name',
+    name: 'name',
+    type: 'text',
+    placeholder: 'Enter Name'
+  },
+  {
+    label: 'Email Address',
+    name: 'emailAddress',
+    type: 'text',
+    placeholder: 'Enter Email'
+  },
+  {
+    label: 'Supplier Mobile',
+    name: 'mobileNumber',
+    type: 'text',
+    placeholder: 'Enter Mobile Number'
+  }
+];
+

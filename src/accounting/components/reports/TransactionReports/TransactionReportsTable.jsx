@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import TransactionReportModal from './TransactionReportModal';
 import {
-  dateFormatter
+  dateFormatterUTC
   // formatDateWithTime12H
 } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
@@ -43,9 +43,9 @@ const TransactionReportsTable = ({
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Value Date',
+        header: 'Clearing Date',
         accessorKey: 'clearingDate',
-        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
         enableSorting: true
       },
       {

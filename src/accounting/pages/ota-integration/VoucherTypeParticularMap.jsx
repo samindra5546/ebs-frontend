@@ -22,8 +22,18 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const VoucherTypeParticularMap = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const {
     VOUCHER_TYPE_PARTICULAR,
     INTEGRATION_TITLE_TXT,
@@ -183,6 +193,7 @@ const VoucherTypeParticularMap = () => {
   const { data: voucherParticularDropdownList } = useGET(
     API.DROPDOWN_VOUCHER_PARTICULAR
   );
+
   const ParticularTypeOptions =
     voucherParticularDropdownList?.data?.map((item) => ({
       id: item.id,
@@ -288,13 +299,15 @@ const VoucherTypeParticularMap = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -305,7 +318,8 @@ const VoucherTypeParticularMap = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.VOUCHER_TYPE_PARTICULAR_LIST +
       `?ServiceId=1&ServiceId=2&ServiceId=3&ServiceId=4&ServiceId=5&ServiceId=6&ServiceId=7&ServiceId=8&ServiceId=9&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -324,14 +338,13 @@ const VoucherTypeParticularMap = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport
-              // excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -341,21 +354,25 @@ const VoucherTypeParticularMap = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                isActionSticky
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  isActionSticky
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
 
-            {isUpdating && (
+            {isUpdating && hasUpdatePermission && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">

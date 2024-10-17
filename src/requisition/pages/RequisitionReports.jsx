@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import RequisitionFilter from '../RequisitionFilter/RequisitionFilter';
@@ -11,14 +11,19 @@ import { useUserContext } from '../../context/UserProvider';
 import { API } from '../api/endpoints';
 // import useAccUrlPagination from '../../accounting/hooks/useAccUrlPagination';
 import RequisitionReportsTable from './RequisitionReportsTable';
-import { getMultipleDefinition } from '../helpers/pdfDocumentDefinition';
+import {
+  convertToString,
+  getMultipleDefinition
+} from '../helpers/pdfDocumentDefinition';
 
-//pdfMake
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
 import { getCurrentDate } from '../../utilities/dateFormatter';
 import formatDate from '../../accounting/utils/formatDate';
 
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../helpers/vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
   poppins: {
     normal: 'poppinsRegular',
@@ -39,6 +44,8 @@ const RequisitionReports = () => {
   const [searchStatus, setSearchStatus] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const [requisitionsFromAPI, setRequisitionsFromAPI] = useState([]);
+
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
@@ -62,21 +69,83 @@ const RequisitionReports = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const { data: allRequisitionData, isLoading: loadingRequisionData } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      // isSearching || searchStatus?.statusCode ? searchPage : page
-      page
-    }&PageSize=${size}${cParams(searchStatus, searchValues)}`,
-    queryParams: searchValues
+  const { data: allRequisitionData, isLoading: loadingRequisitionData } =
+    useGET({
+      apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
+        // isSearching || searchStatus?.statusCode ? searchPage : page
+        page
+      }&PageSize=${size}${cParams(searchStatus, searchValues)}`,
+      queryParams: searchValues
+    });
+
+  //get all approvers
+  const { data: approversData, isLoading: approversLoading } = useGET({
+    apiEndpoint: API.GET_APPROVER_USERS
   });
+
+  //get all notify to
+  const { data: notifyToData, isLoading: notifiersLoading } = useGET({
+    apiEndpoint: API.GET_NOTIFY_TO_USERS
+  });
+
+  const allApprovers = approversData?.data
+    ?.map((user) => ({
+      ...user,
+      label: `${user?.name} <${user?.email}>`,
+      value: user?.id
+    }))
+    ?.filter((item) => item?.value !== userData?.id);
+
+  const allNotifyTo = notifyToData?.data
+    ?.map((user) => ({
+      ...user,
+      label: `${user?.name} <${user?.email}>`,
+      value: user?.id
+    }))
+    ?.filter((item) => item?.value !== userData?.id);
+
+  useEffect(() => {
+    let temp = allRequisitionData?.data?.data ?? [];
+    if (temp?.length > 0) {
+      temp = temp?.map((requisition) => {
+        const _selectedNotifyList = allNotifyTo?.filter((user) => {
+          // if (selectedNotifyList?.includes(user?.email)) {
+          //   return user;
+          // }
+
+          if (
+            requisition?.requisitionNotifiers?.some(
+              (ap) => ap?.notifierId === user?.id
+            )
+          ) {
+            return user;
+          }
+        });
+
+        const selectedApprovedByList = allApprovers?.filter((user) => {
+          if (
+            requisition?.requisitionApproverRemarks?.some(
+              (ap) => ap?.approverId === user?.id
+            )
+          ) {
+            return user;
+          }
+        });
+
+        return {
+          ...requisition,
+          notifyTo: convertToString(_selectedNotifyList),
+          approvedBy: convertToString(selectedApprovedByList)
+        };
+      });
+      setRequisitionsFromAPI(temp);
+    }
+  }, [allRequisitionData]);
 
   const downloadMultiplePdf = (isSinglePagePerReport) => {
     pdfMake
       .createPdf(
-        getMultipleDefinition(
-          allRequisitionData?.data?.data ?? [],
-          isSinglePagePerReport
-        ),
+        getMultipleDefinition(requisitionsFromAPI ?? [], isSinglePagePerReport),
         undefined,
         undefined,
         vfs_fonts
@@ -111,7 +180,10 @@ const RequisitionReports = () => {
               <h4 className="card-title">Requisition Reports</h4>
             </div>
             <div className="card-body">
-              <RequisitionFilter setSearchValues={getSearchValues} />
+              <RequisitionFilter
+                setSearchValues={getSearchValues}
+                userApprovers={approversData}
+              />
             </div>
           </div>
         </div>
@@ -149,14 +221,18 @@ const RequisitionReports = () => {
             </div>
             <div className="card-body">
               {/* {allRequisitionData?.data ? ( */}
-                <RequisitionReportsTable
-                  data={allRequisitionData?.data ?? []}
-                  dataLoading={loadingRequisionData}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                />
+              <RequisitionReportsTable
+                data={allRequisitionData?.data ?? []}
+                dataLoading={loadingRequisitionData}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                allApprovers={allApprovers}
+                approversLoading={approversLoading}
+                notifiersLoading={notifiersLoading}
+                allNotifyTo={allNotifyTo}
+              />
               {/* // ) : (
               //   <div className="alert alert-info" role="alert">
               //     <p className="m-0 text-success text-center fs-5">

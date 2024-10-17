@@ -141,8 +141,12 @@ const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
-    if (!obj) return;
+    if (!obj) {
+      setValue('accountName', '');
+      return;
+    }
     setValue('accountName', obj?.accName);
+    clearErrors('accountName');
     setValue('accTypeId', obj?.accTypeId);
     // setValue('accountNumber', obj?.accountNo);
     setValue('chartOfAccountId', obj?.id);
