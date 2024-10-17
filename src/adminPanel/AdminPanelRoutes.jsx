@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import BankInfo from './pages/BankInfo.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -37,6 +38,7 @@ const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
+const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 const PaymentSummaryReport = lazy(
   () => import('./pages/PaymentSummaryReport.jsx')
 );
@@ -88,6 +90,10 @@ const AdminPanelRoutes = [
   {
     path: 'payment-method',
     element: <PaymentMethod />
+  },
+  {
+    path: 'bank-info',
+    element: <BankInfo />
   },
   {
     path: 'country',
@@ -168,6 +174,10 @@ const AdminPanelRoutes = [
   {
     path: 'general-configuration',
     element: <GeneralConfiguration />
+  },
+  {
+    path: 'emi-configuration',
+    element: <EmiConfigurationPage />
   },
   {
     path: 'to-be-refund-list',

@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import { validateAmount } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 
 const PaymentExpireTimeLimit = () => {
@@ -47,7 +48,10 @@ const PaymentExpireTimeLimit = () => {
       greetingExpireTimeLimit: paymentExpireTimeLimitSchema,
       insurancePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       tourPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
-      visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema
+      visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      minimumEligibleEMIAmount: validateAmount()
+        .min(1, "Minimum Eligible EMI Amount can't be zero")
+        .required('Minimum Eligible EMI Amount is required.')
     })
     .required();
 
@@ -176,6 +180,14 @@ const PaymentExpireTimeLimit = () => {
       ),
       inputProps: {
         placeholder: 'Enter your value',
+        type: 'number'
+      }
+    },
+    {
+      name: 'minimumEligibleEMIAmount',
+      label: 'Minimum EMI Amount',
+      inputProps: {
+        placeholder: 'Enter Minimum Eligible EMI Amount',
         type: 'number'
       }
     }

@@ -223,7 +223,6 @@
   thead th {
     border-bottom: 0.0625rem solid $border-color;
     text-transform: capitalize;
-    // color: $dark ;
     font-size: 1rem;
     white-space: nowrap;
     font-weight: 500;
@@ -235,8 +234,6 @@
   }
 
   tbody tr td {
-    // color: $l-ctd;
-    // line-height: 2.5rem;
     vertical-align: middle;
     border-color: $border;
     white-space: nowrap;
@@ -608,13 +605,6 @@ table.dataTable.display tbody td {
     border-collapse: collapse;
     width: 100%;
   }
-
-  // thead {
-  //   th {
-  //     text-transform: uppercase !important;
-  //     font-weight: 400 !important;
-  //   }
-  // }
 }
 
 .custom-tour-table-container {
@@ -630,7 +620,6 @@ table.dataTable.display tbody td {
     thead tr th {
       border-bottom: 0.0625rem solid $border-color;
       text-transform: capitalize;
-      // color: $dark ;
       font-size: 1rem;
       white-space: nowrap;
       font-weight: 500;
@@ -660,8 +649,6 @@ table.dataTable.display tbody td {
     }
 
     tbody tr td {
-      // color: $l-ctd;
-      // line-height: 2.5rem;
       vertical-align: middle;
       border-color: $border;
       white-space: nowrap;
@@ -719,7 +706,6 @@ table.dataTable.display tbody td {
     thead th {
       border-bottom: 0.0625rem solid $border-color;
       text-transform: capitalize;
-      // color: $dark ;
       font-size: 1rem;
       white-space: nowrap;
       font-weight: 500;
@@ -731,8 +717,6 @@ table.dataTable.display tbody td {
     }
 
     tbody tr td {
-      // color: $l-ctd;
-      // line-height: 2.5rem;
       vertical-align: middle;
       border-color: $border;
       white-space: nowrap;

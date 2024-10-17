@@ -83,7 +83,7 @@ const PaymentMethod = () => {
       gatewayChargeRate: yup
         .string()
         .test(
-          'chargeRate',
+          'chargeRateGateway',
           'Gateway charge rate must be greater then 0 or Equal to 0 ',
           (value) => {
             return parseInt(value) >= 0;
@@ -94,6 +94,20 @@ const PaymentMethod = () => {
           'Maximum number limit 0 to 100 and maximum decimal 2 digit'
         )
         .required('Gateway charge rate is required'),
+      convenienceChargeRate: yup
+        .string()
+        .test(
+          'chargeRateConvenience',
+          'Convenience charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        )
+        .required('Convenience charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isBank: yup.string().trim().required('Is Bank is required'),
       logo: yup
@@ -132,7 +146,7 @@ const PaymentMethod = () => {
       gatewayChargeRate: yup
         .string()
         .test(
-          'chargeRate',
+          'chargeRateGateway',
           'Gateway charge rate must be greater then 0 or Equal to 0 ',
           (value) => {
             return parseInt(value) >= 0;
@@ -143,6 +157,20 @@ const PaymentMethod = () => {
           'Maximum number limit 0 to 100 and maximum decimal 2 digit'
         )
         .required('Gateway charge rate is required'),
+      convenienceChargeRate: yup
+        .string()
+        .test(
+          'chargeRateConvenience',
+          'Convenience Charge Rate charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        )
+        .required('Convenience charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isApplicableForB2CUser: yup
         .string()
@@ -222,6 +250,7 @@ const PaymentMethod = () => {
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
     setValue('paymentGatewayCardType', `${data.paymentGatewayCardType}`);
     setValue('gatewayChargeRate', `${data.gatewayChargeRate}`);
+    setValue('convenienceChargeRate', `${data.convenienceChargeRate}`);
     setValue('isApplicableForB2CUser', data.isApplicableForB2CUser);
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
@@ -292,7 +321,11 @@ const PaymentMethod = () => {
         inactiveText: 'Inactive'
       }
     },
-
+    {
+      name: 'convenienceChargeRate',
+      label: 'Convenience Charge Rate(%)',
+      required: true
+    },
     {
       name: 'logo',
       label: 'Logo',

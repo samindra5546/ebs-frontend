@@ -79,7 +79,7 @@ const SimpleTableBuilder = ({
       {isValidColumns && isValidData ? (
         <MemorizedTableBody columns={columns} data={data} />
       ) : (
-        <TableEmptyMessage />
+        !tableLoading && <TableEmptyMessage />
       )}
     </Table>
   );

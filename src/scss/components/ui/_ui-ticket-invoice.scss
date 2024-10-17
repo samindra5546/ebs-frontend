@@ -123,8 +123,6 @@
     background-size: 18px 1.5px;
     background-repeat: repeat-x;
 
-    @media print {
-    }
 
     .ticket-header-text {
       position: absolute;
@@ -132,7 +130,6 @@
       background-color: $accent;
       color: $white;
       border-radius: 30px;
-      height: 35px;
       display: flex;
       align-items: center;
       font-size: 14px;
