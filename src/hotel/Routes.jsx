@@ -152,7 +152,7 @@ const HotelRoutes = [
     element: <HotelCouponSetupPage />
   },
   {
-    path: 'coupon-reports',
+    path: 'hotel-coupon-report',
     element: <CouponReport />
   }
 ];
