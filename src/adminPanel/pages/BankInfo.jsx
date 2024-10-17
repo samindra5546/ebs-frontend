@@ -281,7 +281,7 @@ const BankInfo = () => {
         )
     },
     {
-      field: 'country'
+      field: 'countryName'
     },
     {
       field: 'emiLogo',
