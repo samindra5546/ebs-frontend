@@ -155,8 +155,6 @@ const BankInfo = () => {
               }
             )
             .required('EMI Logo is required');
-        } else if (typeof value === 'string' && !value) {
-          return yup.string().required('EMI Logo is required');
         } else {
           return yup.string().notRequired();
         }
