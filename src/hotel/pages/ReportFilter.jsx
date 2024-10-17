@@ -4,18 +4,17 @@ import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
-import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
-  setApiUrl
+  setApiUrl,
+  postCouponReport
 }) => {
   const { setPage } = useUrlPagination();
 
@@ -52,23 +51,24 @@ const ReportFilter = ({
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
 
-    const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
+    // const searchQuery = Object.entries(data)
+    //   .filter((query = []) => Boolean(query[1]))
+    //   .map(([key, value]) => `${key}=${value}`)
+    //   .join('&');
 
-    if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
-      return;
-    }
+    // if (submitter?.name === 'excel') {
+    //   reportDonwloadhandler('excel', searchQuery);
+    //   return;
+    // }
 
-    if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
-      return;
-    }
+    // if (submitter?.name === 'csv') {
+    //   reportDonwloadhandler('csv', searchQuery);
+    //   return;
+    // }
 
-    setApiUrl(searchQuery);
-    setPage(1);
+    // // setApiUrl(searchQuery);
+    // setPage(1);
+    postCouponReport(data);
   };
 
   const onFormReset = () => {
@@ -110,23 +110,18 @@ const ReportFilter = ({
           )}
         </div>
         <div className="form-group me-2 d-flex gap-2">
-          <PermissionWrapper componentCode={FlightComponentCode?.View}>
-            <button type="submit" name="view" className="btn btn-primary px-3">
-              <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
-            </button>
-          </PermissionWrapper>
+          <button type="submit" name="view" className="btn btn-primary px-3">
+            <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
+          </button>
 
-          <PermissionWrapper componentCode={FlightComponentCode?.DownloadFile}>
-            <button type="submit" name="excel" className="btn btn-success px-3">
-              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
-              Excel
-            </button>
+          <button type="submit" name="excel" className="btn btn-success px-3">
+            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
+          </button>
 
-            <button type="submit" name="csv" className="btn btn-success px-3">
-              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-              CSV
-            </button>
-          </PermissionWrapper>
+          <button type="submit" name="csv" className="btn btn-success px-3">
+            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+            CSV
+          </button>
           <button
             type="button"
             onClick={onFormReset}

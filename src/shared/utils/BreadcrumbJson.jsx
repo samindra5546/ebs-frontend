@@ -167,7 +167,7 @@ export const BREADCRUMB_TEXT = {
       name: 'Hotel Coupon / Hotel Coupon List'
     },
     HOTEL_COUPON_REPORT: {
-      path: '/coupon-reports',
+      path: '/hotel-coupon-report',
       name: 'Hotel Coupon / Hotel Coupon Reports'
     },
     COUNTRY_WISE_VISA_SERVICE_SETUP: {

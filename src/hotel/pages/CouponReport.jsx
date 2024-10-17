@@ -37,11 +37,21 @@ const CouponReport = () => {
     });
   };
 
-  //getting report data
-  const { isLoading: allDataLoading, data: allData } = useGetQuery(
-    ['report-data'],
-    `/api/Report/GetCouponReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-  );
+  const {
+    mutate: postCouponReport,
+    isLoading: allDataLoading,
+    data: allData
+  } = usePostMutation(`api/v1/admin/generalReport/couponReport`, {
+    onSuccess: (response) => {
+      console.log('Data received:', response);
+      // Do something with the response, e.g., display success message
+    },
+    onError: (error) => {
+      console.error('Error occurred:', error);
+      // Handle the error, e.g., display an error message
+    }
+  });
+  console.log('All data----', allData);
 
   useEffect(() => {
     setClickedRowIndex(null);
@@ -69,6 +79,8 @@ const CouponReport = () => {
     }
   ];
 
+  console.log('All data---', allData);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon-Report'} motherMenu="Coupon-Reports" />
@@ -86,17 +98,18 @@ const CouponReport = () => {
                 reportDonwloadhandler={reportDonwloadhandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
+                postCouponReport={postCouponReport}
               />
             </div>
             {/* new filter end  */}
             {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
-            {allData?.data?.data && apiUrl && (
+            {allData?.data && (
               <div className="card-body">
                 <Table
                   responsive
                   className="primary-table-bordered table-bordered">
                   <thead className="thead-primary">
-                    <tr>
+                    {/* <tr>
                       <th colSpan={2}></th>
                       <th colSpan={3} className="text-center">
                         Booking
@@ -105,47 +118,46 @@ const CouponReport = () => {
                         Ticket
                       </th>
                       <th colSpan={4}></th>
-                    </tr>
+                    </tr> */}
                     <tr>
                       <th>SL No.</th>
-                      <th>Coupon Code</th>
-                      <th className="text-end">Domestic</th>
-                      <th className="text-end">International</th>
-                      <th className="text-end">Total</th>
-                      <th className="text-end">Domestic</th>
-                      <th className="text-end">International</th>
+                      <th>Coupon Type</th>
+                      <th className="text-end">Coupon Code</th>
+                      <th className="text-end">Booking Count</th>
+                      <th className="text-end">Coupon Discount Amount</th>
+                      <th className="text-end">
+                        Special Coupon Discount Amount
+                      </th>
+                      {/* <th className="text-end">International</th>
                       <th className="text-end">Total</th>
                       <th className="text-end">Total Discount</th>
                       <th className="text-end">GMV</th>
                       <th className="text-end">Total Received</th>
-                      <th className="text-end">Profit Or Loss</th>
+                      <th className="text-end">Profit Or Loss</th> */}
                     </tr>
                   </thead>
                   {allDataLoading ? (
                     <TableLoaderSkeleton />
                   ) : (
                     <>
-                      {allData?.data?.data?.length === 0 && (
-                        <TableEmptyMessage />
-                      )}
+                      {allData?.data?.length === 0 && <TableEmptyMessage />}
                       <tbody>
-                        {allData?.data?.data?.map((data, i) => (
+                        {allData?.data?.content?.map((data, i) => (
                           <Fragment key={i + 1}>
                             <tr
                               onClick={() => handleClick(i)}
                               className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                               <td>{(page - 1) * size + (i + 1)}</td>
-                              <td>{data?.couponCode}</td>
+                              <td>{data?.couponType}</td>
+                              <td className="text-end">{data?.code}</td>
+                              <td className="text-end">{data?.bookingCount}</td>
                               <td className="text-end">
-                                {data?.totalBookingDomestic}
+                                {data?.couponDiscountAmount}
                               </td>
                               <td className="text-end">
-                                {data?.totalBookingInternational}
+                                {data?.specialCouponDiscountAmount}
                               </td>
-                              <td className="text-end">{data?.totalBooking}</td>
-                              <td className="text-end">
-                                {data?.totalTicketDomestic}
-                              </td>
+                              {/*
                               <td className="text-end">
                                 {data?.totalTicketInternational}
                               </td>
@@ -161,7 +173,7 @@ const CouponReport = () => {
                               </td>
                               <td className="text-end">
                                 {formatNum(data?.profitOrLoss)}
-                              </td>
+                              </td> */}
                             </tr>
                           </Fragment>
                         ))}
