@@ -38,6 +38,12 @@ const EMIReport = () => {
     });
   };
 
+  const { data = [] } = useGetQuery([
+    '/api/CommonDropdown/DropdownForBankInfo'
+  ]);
+
+  console.log('bank info data-----', data);
+
   const {
     mutate: postCouponReport,
     isLoading: allDataLoading,
