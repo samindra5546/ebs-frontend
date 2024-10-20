@@ -261,7 +261,8 @@ const B2CService = () => {
       activeFeaturedIconImage:
         typeof data.activeFeaturedIconImage === 'object'
           ? data.activeFeaturedIconImage
-          : null
+          : null,
+      isactiveFeaturedIconDeleted: !data.activeFeaturedIconImage
     };
 
     if (b2cServiceId) {
