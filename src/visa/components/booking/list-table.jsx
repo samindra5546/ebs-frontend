@@ -33,11 +33,7 @@ export const nonActionableStatus = Object.freeze({
   Cancelled: 'Cancelled'
 });
 
-const VisaBookingActionColumn = (
-  props,
-  //  handleReset,
-  handleModalOpen
-) => {
+const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
   const navigate = useNavigate();
 
   const [showCancellationMailModal, setShowCancellationMailModal] =
@@ -56,7 +52,7 @@ const VisaBookingActionColumn = (
   const { mutate: sendMailMutate } = useVisaPost(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
-      // handleReset();
+      handleReset();
     }
   });
 
@@ -141,7 +137,7 @@ const VisaBookingActionColumn = (
               onClose={() => {
                 setShowCancellationMailModal(false);
                 setShouldGetCancellationEmail(false);
-                // handleReset();
+                handleReset();
               }}
             />
           )}
@@ -151,10 +147,7 @@ const VisaBookingActionColumn = (
   );
 };
 
-export const VisaBookingListColumns = (
-  // handleReset,
-  handleModalOpen
-) => [
+export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
@@ -323,10 +316,11 @@ export const VisaBookingListColumns = (
     header: () => <span>Action</span>,
     cell: ({ row }) => (
       <div className="d-flex justify-content-center">
-        {VisaBookingActionColumn(row,
-          //  handleReset,
-
-            handleModalOpen)}
+        {VisaBookingActionColumn(
+          row,
+          handleReset,
+          handleModalOpen
+        )}
       </div>
     )
   })
