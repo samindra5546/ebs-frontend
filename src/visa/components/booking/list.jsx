@@ -1,5 +1,4 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { CiFilter } from 'react-icons/ci';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import CustomModal from '../../../shared/components/CustomModal';
@@ -23,14 +22,10 @@ const dateType = [
 ];
 
 const VisaBookingList = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
 
   const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
-  const [bookingDateSelected, setBookingDateSelected] = useState(false);
-  const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
     useState(false);
@@ -40,7 +35,6 @@ const VisaBookingList = () => {
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
 
   const defaultParam = {
-    isAdvancedSearch: false,
     requestId: null,
     visaServiceName: null,
     visaModeId: null,
@@ -73,14 +67,6 @@ const VisaBookingList = () => {
       }
     }
   );
-
-  // const formattedDate = (date) => {
-  //   const offset = new Date().getTimezoneOffset();
-
-  //   const adjustedDate = moment.utc(date).add(offset, 'minutes');
-
-  //   return adjustedDate.format('YYYY-MM-DD');
-  // };
 
   const paymentStatuses = [
     {
@@ -122,7 +108,6 @@ const VisaBookingList = () => {
   );
 
   const onSubmit = (data) => {
-    console.log({ data });
     const params = {};
 
     params.requestId = data?.requestId ?? null;
@@ -161,17 +146,8 @@ const VisaBookingList = () => {
     setSearchParam(params);
     setPage(1);
     setSize(10);
-    mutate({ isAdvancedSearch: true, ...params });
+    mutate(params);
   };
-
-  // const handleReset = () => {
-  //   // reset();
-  //   setQueries(() => {
-  //     const data = { pageNumber: 1, pageSize: 10, isAdvancedSearch: false };
-  //     mutate(data);
-  //     return data;
-  //   });
-  // };
 
   // useEffect(() => {
   //   setQueries((prevState) => {
@@ -252,13 +228,6 @@ const VisaBookingList = () => {
           }
           handler(event);
           setIsDateTypeSelected(!!event?.target?.value);
-          if (event?.target?.value == 'false') {
-            setInquiryDateSelected(true);
-            setBookingDateSelected(false);
-          } else {
-            setInquiryDateSelected(false);
-            setBookingDateSelected(true);
-          }
         }
       }
     },
@@ -286,7 +255,7 @@ const VisaBookingList = () => {
   };
   useEffect(() => {
     refetchGeneralInquiryList();
-  }, [page, size, isSearchOn]);
+  }, [page, size]);
 
   return (
     <Fragment>
@@ -309,7 +278,10 @@ const VisaBookingList = () => {
 
       <CustomTable
         isLoading={isLoading}
-        columns={VisaBookingListColumns(handleModalOpen)}
+        columns={VisaBookingListColumns(
+          refetchGeneralInquiryList,
+          handleModalOpen
+        )}
         serverPagination
         fieldArray={advanceSearchFields}
         onSearch={onSubmit}

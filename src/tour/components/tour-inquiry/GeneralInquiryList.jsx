@@ -114,7 +114,7 @@ const GeneralInquiryList = () => {
   };
   useEffect(() => {
     refetchGeneralInquiryList();
-  }, [page, size, isSearchOn]);
+  }, [page, size]);
 
   //action function
   const generalInquiryActionFn = (row) => {

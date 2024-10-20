@@ -590,7 +590,7 @@ const BookedPackageListComponent = () => {
   };
   useEffect(() => {
     refetchBookingList();
-  }, [page, size, isSearchOn, hajjUmrahPackage]);
+  }, [page, size, hajjUmrahPackage]);
 
   useEffect(() => {
     state && handleHajjUmrahMode(state.isHajj);

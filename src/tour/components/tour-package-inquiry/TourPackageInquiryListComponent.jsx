@@ -110,7 +110,7 @@ const TourPackageInquiryListComponent = () => {
   };
   useEffect(() => {
     refetchTourPackageInquiryList();
-  }, [page, size, isSearchOn, hajjUmrahPackage]);
+  }, [page, size, hajjUmrahPackage]);
 
   // decline mutate
   const {

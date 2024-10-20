@@ -69,7 +69,6 @@ const VisaInquiryList = () => {
   );
 
   const defaultParam = {
-    isAllNull: true,
     requestId: null,
     countryName: null,
     visaModeId: null,
@@ -375,7 +374,7 @@ const VisaInquiryList = () => {
 
   useEffect(() => {
     refetchVisaInquiries();
-  }, [page, size, isSearchOn]);
+  }, [page, size]);
 
   return (
     <Fragment>
