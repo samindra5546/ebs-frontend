@@ -35,7 +35,7 @@ const MailInvoiceContainer = ({
     ['mailData', bookingPackageID, claimId],
     '/email/getEmailData',
     { enabled: !!bookingPackageID },
-    { id: bookingPackageID, area: notificationArea, claimId: claimId }
+    { id: bookingPackageID, area: notificationArea, claimId: show }
   );
 
   const [isDownloading, setIsDownloading] = useState(false);
