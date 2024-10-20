@@ -881,10 +881,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       setValue('code', savedTemplateData?.code);
       setValue('transDate', savedTemplateData?.transDate);
       setValue('valueDate', savedTemplateData?.valueDate);
-      setValue('periodId', savedTemplateData?.periodId);
-      setValue('purchaseOrderNumber', savedTemplateData?.purchaseOrderNumber);
-      setValue('referenceNumber', savedTemplateData?.referenceNumber);
-      setValue('paymentMode', savedTemplateData?.paymentMode);
+      // setValue('periodId', savedTemplateData?.periodId);
+      // setValue('purchaseOrderNumber', savedTemplateData?.purchaseOrderNumber);
+      // setValue('referenceNumber', savedTemplateData?.referenceNumber);
+      // setValue('paymentMode', savedTemplateData?.paymentMode);
       setValue(
         'currencyInformationId',
         savedTemplateData?.currencyInformationId
@@ -1062,10 +1062,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId,
-      periodId,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -1097,13 +1093,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      periodId: periodId ? parseInt(periodId) : null,
       currencyInformationId: currencyInformationId
         ? parseInt(currencyInformationId)
         : null,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       accountingTemplateDetails: detailsArr
     };
 
@@ -1158,10 +1150,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId,
-      periodId,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -1194,13 +1182,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      periodId: periodId ? parseInt(periodId) : null,
       currencyInformationId: currencyInformationId
         ? parseInt(currencyInformationId)
         : null,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       accountingTemplateDetails: detailsArr
     };
 
