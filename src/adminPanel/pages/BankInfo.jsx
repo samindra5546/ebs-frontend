@@ -97,8 +97,9 @@ const BankInfo = () => {
       phone: yup
         .string()
         .trim()
-        .max(200, 'Phone number should less than 200 characters'),
-      url: yup.string().url('This must be a valid url'),
+        .max(200, 'Phone number should less than 200 characters')
+        .notRequired(),
+      url: yup.string().url('This must be a valid url').notRequired(),
       countryId: validateNumber().required('Choose a country'),
       emiLogo: yup
         .mixed()
@@ -134,11 +135,12 @@ const BankInfo = () => {
       phone: yup
         .string()
         .trim()
-        .max(200, 'Phone number should less than 200 characters'),
-      url: yup.string().url('This must be a valid url'),
+        .max(200, 'Phone number should less than 200 characters')
+        .notRequired(),
+      url: yup.string().url('This must be a valid url').notRequired(),
       countryId: validateNumber().required('Choose a country'),
       emiLogo: yup.lazy((value) => {
-        if (typeof value === 'object') {
+        if (!!value && typeof value === 'object') {
           return yup
             .mixed()
             .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -154,7 +156,7 @@ const BankInfo = () => {
                 return true;
               }
             )
-            .required('EMI Logo is required');
+            .notRequired();
         } else {
           return yup.string().notRequired();
         }
@@ -171,9 +173,9 @@ const BankInfo = () => {
   const handleFormSubmit = (data) => {
     const payload = {
       ...data,
-      emiLogo: typeof data.emiLogo === 'object' ? data.emiLogo : null
+      emiLogo: typeof data.emiLogo === 'object' ? data.emiLogo : null,
+      isBankImageDeleted: !data.emiLogo
     };
-
     if (!bankInfoId) {
       addBankInfoMutate(payload);
     } else {
