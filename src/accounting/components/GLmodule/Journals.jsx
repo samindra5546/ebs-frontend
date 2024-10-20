@@ -1065,6 +1065,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
+
     const detailsArr = accountingTemplateDetails?.map(
       ({
         chartofAccountId,
@@ -1075,6 +1076,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         bankAccountId,
         serialNo,
         accParticular,
+        drAmount,
+        crAmount,
         cpc
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
@@ -1085,7 +1088,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc
+        cpc,
+        drCrAmount: parseFloat(drAmount) > 0
+          ? parseFloat(drAmount)
+          : parseFloat(crAmount) > 0
+            ? -crAmount
+            : null,
       })
     );
 
@@ -1098,8 +1106,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         : null,
       accountingTemplateDetails: detailsArr
     };
-
-    // console.log(formData);
 
     saveTemplate(formData);
   };
@@ -1163,7 +1169,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         bankAccountId,
         serialNo,
         accParticular,
-        cpc
+        cpc,
+        drAmount,
+        crAmount
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
@@ -1173,7 +1181,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc
+        cpc,
+        drCrAmount: parseFloat(drAmount) > 0
+          ? parseFloat(drAmount)
+          : parseFloat(crAmount) > 0
+            ? -crAmount
+            : null,
       })
     );
 
