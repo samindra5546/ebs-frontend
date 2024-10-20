@@ -8,7 +8,7 @@ import {
   EditAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
-
+import { TableLoaderSkeleton } from '../../../shared/components/table';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
@@ -122,27 +122,31 @@ const VisaServiceList = () => {
 
   //action function
   const countryWiseVisaListAction = (row) => {
-    <>
-      <div className="d-flex gap-1 justify-content-center">
-        <EditAction
-          onCLick={() => {
-            navigate('/visa-service-list/create', {
-              state: {
-                // inquiryId: row?.original?.inquiryId,
-                inheritFromId: row?.original?.id
-              }
-            });
-          }}
-        />
+    return searchDataLoading ? (
+      <TableLoaderSkeleton roleDeleteLoading />
+    ) : (
+      <>
+        <div className="d-flex gap-1 justify-content-center">
+          <EditAction
+            onCLick={() => {
+              navigate('/visa-service-list/create', {
+                state: {
+                  // inquiryId: row?.original?.inquiryId,
+                  inheritFromId: row?.original?.id
+                }
+              });
+            }}
+          />
 
-        <DeleteAction
-          title="Visa Service"
-          apiEndpoint={`/countryWiseVisaService`}
-          id={row?.original?.id}
-          refetch={refetchVisaServiceList}
-        />
-      </div>
-    </>;
+          <DeleteAction
+            title="Visa Service"
+            apiEndpoint={`/countryWiseVisaService`}
+            id={row?.original?.id}
+            refetch={refetchVisaServiceList}
+          />
+        </div>
+      </>
+    );
   };
 
   const columnsData = [
