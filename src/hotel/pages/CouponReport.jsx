@@ -21,7 +21,6 @@ import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
 const CouponReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
-  const title = 'Coupon Report';
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
@@ -139,7 +138,9 @@ const CouponReport = () => {
                     <TableLoaderSkeleton />
                   ) : (
                     <>
-                      {allData?.data?.length === 0 && <TableEmptyMessage />}
+                      {allData?.data?.content?.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
                       <tbody>
                         {allData?.data?.content?.map((data, i) => (
                           <Fragment key={i + 1}>

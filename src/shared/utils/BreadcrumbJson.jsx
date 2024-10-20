@@ -170,6 +170,10 @@ export const BREADCRUMB_TEXT = {
       path: '/hotel-coupon-report',
       name: 'Hotel Coupon / Hotel Coupon Reports'
     },
+    HOTEL_EMI_REPORT: {
+      path: '/hotel-emi-report',
+      name: 'Hotel EMI / Hotel EMI Reports'
+    },
     COUNTRY_WISE_VISA_SERVICE_SETUP: {
       path: '/hotel-coupon/create',
       name: 'Hotel Coupon / Hotel Coupon List / Hotel Coupon Setup',

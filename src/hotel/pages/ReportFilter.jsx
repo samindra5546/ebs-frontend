@@ -49,8 +49,6 @@ const ReportFilter = ({
   );
 
   const onFormSubmit = (data, e) => {
-    console.log('Data----', data);
-
     const submitter = e?.nativeEvent?.submitter;
 
     const searchQuery = Object.entries(data)
