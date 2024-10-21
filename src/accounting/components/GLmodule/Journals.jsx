@@ -43,7 +43,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const journalDetailSingleRow = {
     postingKeyId: null,
-    spglId: null,
+    spgl: null,
     cpc: null,
     drAmount: null,
     crAmount: null,
@@ -128,14 +128,14 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const CustomersListDD = CustomersList?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
-    id: `${item?.id}`
+    id: item?.id
   }));
 
   const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
   const SuppliersListDD = SuppliersList?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
-    id: `${item?.id}`
+    id: item?.id
   }));
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
@@ -159,7 +159,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
-    id: `${item?.id}`
+    id: item?.id
   }));
 
   //template
@@ -344,7 +344,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -361,7 +361,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -378,7 +378,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else
@@ -386,7 +386,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
     });
@@ -817,7 +817,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     setValue(`transactionDetailsGlobals.${index}.bankName`, null);
     setValue(`transactionDetailsGlobals.${index}.bankId`, null);
 
-    setValue(`transactionDetailsGlobals.${index}.spglId`, null);
+    setValue(`transactionDetailsGlobals.${index}.spgl`, null);
     setValue(`transactionDetailsGlobals.${index}.cpc`, null);
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
@@ -926,12 +926,20 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             chartofAccountId,
 
             postingKeyId: item?.postingKeyId,
-            spglId: item?.spglId,
+            spgl: item?.spgl,
             cpc: item?.cpc,
             accParticular: item?.accParticular,
             currentAccTypeId: item?.currentAccTypeId,
             isSPGL: item?.isSPGL,
-            isDebit: item?.isDebit
+            isDebit: item?.isDebit,
+            drAmount:
+            parseFloat(item?.drCrAmount) > 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
+            crAmount:
+            parseFloat(item?.drCrAmount) < 0
+              ? parseFloat(Math.abs(item?.drCrAmount))
+              : '',
           };
         });
 
@@ -975,11 +983,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     const hasInvalidField = templateDetails.some((item) => {
       // console.log(item)
       if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure spglId field is not null
+        // If isSPGL is true, ensure spgl field is not null
         return (
-          item?.spglId === '' ||
-          item?.spglId === null ||
-          item?.spglId === undefined
+          item?.spgl === '' ||
+          item?.spgl === null ||
+          item?.spgl === undefined
         );
       }
       return (
@@ -1048,7 +1056,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spglId',
+        'spgl',
         'SPGL cannot be empty',
         true
       )
@@ -1070,7 +1078,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       ({
         chartofAccountId,
         postingKeyId,
-        spglId,
+        spgl,
         customerId,
         supplierId,
         bankAccountId,
@@ -1082,7 +1090,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spglId: spglId ? parseInt(spglId) : null,
+        spgl: spgl ? parseInt(spgl) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -1143,7 +1151,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spglId',
+        'spgl',
         'SPGL cannot be empty',
         true
       )
@@ -1163,7 +1171,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       ({
         chartofAccountId,
         postingKeyId,
-        spglId,
+        spgl,
         customerId,
         supplierId,
         bankAccountId,
@@ -1175,7 +1183,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spglId: spglId ? parseInt(spglId) : null,
+        spgl: spgl ? parseInt(spgl) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -1506,7 +1514,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.accountNo`}
+                                name={`transactionDetailsGlobals.${index}.chartofAccountId`}
                                 errors={errors}
                                 noBottomMargin
                                 labelKey={'code'}
@@ -1573,12 +1581,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.spglId`}
+                              name={`transactionDetailsGlobals.${index}.spgl`}
                               errors={errors}
                               placeholder={'Any'}
                               options={SPGLlist?.data}
                               dataLabel="spglIndicator"
-                              dataValue="id"
+                              dataValue="code"
                               customMinWidth="5rem"
                               disabled={
                                 !watch(
