@@ -1,5 +1,7 @@
 import { lazy } from '@loadable/component';
 
+const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
+const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
 const DestinationListPage = lazy(() => import('./pages/DestinationListPage'));
 const DestinationSetupPage = lazy(() => import('./pages/DestinationSetupPage'));
 
@@ -27,7 +29,9 @@ const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 
 const FacilityType = lazy(() => import('./pages/FacilityType'));
-const FacilityTypeList = lazy(() => import('./components/FacilityType/FacilityTypeList'));
+const FacilityTypeList = lazy(
+  () => import('./components/FacilityType/FacilityTypeList')
+);
 
 const PropertyRating = lazy(() => import('./pages/PropertyRating'));
 
@@ -137,7 +141,15 @@ const HotelRoutes = [
   // {
   //   path: '/service-wise-supplier-setup',
   //   element: <ServiceWiseSupplierSetupPage />
-  // }
+  // },
+  {
+    path: 'hotel-coupon',
+    element: <HotelCouponListPage />
+  },
+  {
+    path: 'hotel-coupon/create',
+    element: <HotelCouponSetupPage />
+  }
 ];
 
 export default HotelRoutes;
