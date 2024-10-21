@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
 import TourInvoice from '../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsInvoiceCopy';
@@ -18,7 +18,7 @@ const MailInvoiceContainer = ({
   setShow,
   module = 'tour'
 }) => {
-  const invoiceRef = useRef();
+  const [invoiceElement, setInvoiceElement] = useState(null);
 
   const { data: tourBookingData, isLoading: tourLoading } = useGetQuery(
     ['bookingData', bookingPackageID],
@@ -43,25 +43,34 @@ const MailInvoiceContainer = ({
   const [invoice, setInvoice] = useState({});
 
   const handlePrint = useReactToPrint({
-    content: () => invoiceRef.current,
+    content: () => invoiceElement,
     bodyClass: 'mt-2'
   });
+
   const handleClose = () => setShow(false);
 
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
-    await exportPdfAndSaveAsync(invoiceRef, `Booking Details `);
-
+    if (invoiceElement) {
+      await exportPdfAndSaveAsync(
+        { current: invoiceElement },
+        `Booking Details`
+      );
+    }
     setIsDownloading(false);
   };
 
-  const convertToFile = async (invoiceRef) => {
-    const file = await exportPdfFile(invoiceRef);
-    setInvoice(file);
+  const convertToFile = async () => {
+    if (invoiceElement) {
+      const file = await exportPdfFile({ current: invoiceElement });
+      setInvoice(file);
+    }
   };
   useEffect(() => {
-    convertToFile(invoiceRef);
-  }, [invoiceRef.current, module]);
+    if (invoiceElement) {
+      convertToFile();
+    }
+  }, [invoiceElement, module]);
 
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
@@ -142,9 +151,15 @@ const MailInvoiceContainer = ({
                     selectedComponent === 'invoicePreview' ? 'd-flex' : 'd-none'
                   }>
                   {module === 'tour' ? (
-                    <TourInvoice ref={invoiceRef} data={tourBookingData} />
+                    <TourInvoice
+                      ref={setInvoiceElement}
+                      data={tourBookingData}
+                    />
                   ) : module === 'visa' ? (
-                    <VisaInvoice ref={invoiceRef} data={visaBookingData} />
+                    <VisaInvoice
+                      ref={setInvoiceElement}
+                      data={visaBookingData}
+                    />
                   ) : (
                     <></>
                   )}
