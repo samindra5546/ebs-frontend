@@ -77,6 +77,7 @@ const CouponReport = () => {
       name: 'couponCode'
     }
   ];
+
   const tableRef = useRef(null);
   return (
     <Fragment>
@@ -100,7 +101,7 @@ const CouponReport = () => {
             </div>
             {/* new filter end  */}
             {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
-            {allData?.data && (
+            {allData?.data && apiUrl && (
               <div className="card-body">
                 <Table
                   ref={tableRef}
@@ -184,7 +185,7 @@ const CouponReport = () => {
 
                 <TablePagination
                   totalPages={allData?.data?.totalPages}
-                  totalRecords={allData?.data?.totalRecords}
+                  totalRecords={allData?.data?.totalElements}
                 />
               </div>
             )}

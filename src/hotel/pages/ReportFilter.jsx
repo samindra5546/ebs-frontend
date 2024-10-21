@@ -14,29 +14,36 @@ const ReportFilter = ({
   searchFields = [],
   reportDonwloadhandler,
   setApiUrl,
-  postCouponReport
+  postCouponReport,
+  isBank = false
 }) => {
   const { setPage } = useUrlPagination();
 
-  const filter_schema = yup.object().shape({
-    fromDate: yup
-      .string()
-      .required('From date is required')
-      .test('minToday', 'From date can not greater than today', (value) =>
-        value ? moment(value).isSameOrBefore(moment(), 'day') : true
-      ),
-    toDate: yup
-      .string()
-      .required('To date is required')
-      .test(
-        'minFromDate',
-        'To date can not be less than from date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.fromDate
-            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-            : true
-      )
-  });
+  const createFilterSchema = (isBank) => {
+    return yup.object().shape({
+      fromDate: yup
+        .string()
+        .required('From date is required')
+        .test('minToday', 'From date cannot be greater than today', (value) =>
+          value ? moment(value).isSameOrBefore(moment(), 'day') : true
+        ),
+      toDate: yup
+        .string()
+        .required('To date is required')
+        .test(
+          'minFromDate',
+          'To date cannot be less than from date',
+          (value, schema) =>
+            !!value && !!schema?.parent?.fromDate
+              ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
+              : true
+        ),
+      bankInfoId: isBank
+        ? yup.string().required('Selecting a bank is required') // If isBank is true, apply required validation
+        : yup.string().notRequired() // If isBank is false, make it not required
+    });
+  };
+  const filterSchema = createFilterSchema(isBank);
 
   const defaultValues = {
     fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
@@ -44,7 +51,7 @@ const ReportFilter = ({
   };
 
   const { control, handleSubmit, reset } = useValidatedForm(
-    filter_schema,
+    filterSchema,
     defaultValues
   );
 
@@ -66,7 +73,7 @@ const ReportFilter = ({
       return;
     }
 
-    // // setApiUrl(searchQuery);
+    setApiUrl(searchQuery);
     setPage(1);
     postCouponReport(data);
   };

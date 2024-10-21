@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
-import ReactSelectInput from '../../common/components/CustomInputComponents/ReactSelectInput';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../../shared/components/table/CustomTablePaginations';
@@ -19,6 +19,17 @@ import {
   usePutMutation
 } from '../../shared/api/Mutations';
 import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+const exampleJSON = [
+  {
+    id: 1,
+    name: 'bank asia'
+  },
+  {
+    id: 2,
+    name: 'ab bank'
+  }
+];
 const EMIReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
@@ -41,8 +52,6 @@ const EMIReport = () => {
   const { data = [] } = useGetQuery([
     '/api/CommonDropdown/DropdownForBankInfo'
   ]);
-
-  console.log('bank info data-----', data);
 
   const {
     mutate: postCouponReport,
@@ -82,13 +91,16 @@ const EMIReport = () => {
     },
     {
       label: 'Bank',
-      name: 'bank',
-      controller: ReactSelectInput,
-      placeholder: 'Select',
-      required: true
+      name: 'bankInfoId',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: exampleJSON
+      }
     }
   ];
   const tableRef = useRef(null);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'EMI-Report'} motherMenu="General-Reports" />
@@ -107,6 +119,7 @@ const EMIReport = () => {
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
                 postCouponReport={postCouponReport}
+                isBank={true}
               />
             </div>
             {/* new filter end  */}
