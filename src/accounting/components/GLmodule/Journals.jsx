@@ -12,6 +12,7 @@ import {
 import { useFieldArray, useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
@@ -40,6 +41,18 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [allGlFiltered, setAllGlFiltered] = useState([]);
   const [modalName, setModalName] = useState('');
   const [tempName, setTempName] = useState('');
+
+  const postingKeyCategoryTypesMap = new Map([
+    ['/supplier-invoice', 1],
+    ['/customer-invoice', 2],
+    ['/bank-payment', 3],
+    ['/JV-entry', 4]
+  ]);
+
+  const location = useLocation();
+  const { pathname } = location || {};
+  
+  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname)
 
   const journalDetailSingleRow = {
     postingKeyId: null,
@@ -70,6 +83,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     bankAccountName: null,
     bankAccountId: null
   };
+
+  // const params = useSearchParams();
+  // console.log(params);
+  
 
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
@@ -140,7 +157,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
   const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category
+    API.get_dropdown_for_voucher_category, {typeId: currentPostingKeyCategoryId}
   );
 
   //bank dropdown
