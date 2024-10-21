@@ -19,9 +19,24 @@ function CustomFilter({
 
   const primaryField = [...fieldArray]?.at(0);
 
+  const sanitizeAndSubmit = (data) => {
+    const sanitizedData = sanitizePayload(data);
+    onSearchCallback(sanitizedData);
+  };
+
+  const sanitizePayload = (data) => {
+    Object.keys(data).forEach((key) => {
+      if (typeof data[key] === 'string') {
+        data[key] = data[key].trim();
+      }
+    });
+
+    return data;
+  };
+
   return (
     <>
-      <form onSubmit={handleSubmit(onSearchCallback)}>
+      <form onSubmit={handleSubmit(sanitizeAndSubmit)}>
         <section>
           <div className="card-header d-flex justify-content-between gap-2">
             <h4 className="card-title">{title}</h4>

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import * as yup from 'yup';
 import {
   usePatchMutation,
   usePostMutation
@@ -25,21 +24,22 @@ import {
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
+import CustomModal from '../../../shared/components/CustomModal';
 
 const GeneralInquiryList = () => {
   const navigate = useNavigate();
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [modalData, setModalData] = useState('');
 
   const { page, size, setPage, setSize, setPagination } = useUrlPagination();
 
   const defaultParam = {
-    isAllNull: true,
     inquiryId: null,
-    inquiryLocation: null,
-    mobileNumber: null,
+    location: null,
+    phone: null,
     name: null,
-    packageId: null,
     status: null,
     startDate: null,
     endDate: null
@@ -64,57 +64,6 @@ const GeneralInquiryList = () => {
       });
     }
   };
-
-  // const advanceSearchSchema = yup
-  //   .object({
-  //     inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
-  //     location: yup.array().of(yup.object()).optional().nullable(),
-  //     mobile: yup.array().of(yup.object()).optional().nullable(),
-  //     name: yup.array().of(yup.object()).optional().nullable(),
-  //     status: yup.array().of(yup.object()).optional().nullable(),
-  //     fromDate: yup.string().nullable().optional(),
-  //     toDate: yup.string().optional().nullable()
-  //   })
-  //   .test({
-  //     test: function (values, schema) {
-  //       const nonNullFields = Object.values(values).filter((value) => {
-  //         return (
-  //           value !== null &&
-  //           value !== undefined &&
-  //           Array.isArray(value) &&
-  //           value.length !== 0
-  //         );
-  //       });
-  //       if (values.fromDate && !values.toDate) {
-  //         return schema.createError({
-  //           path: 'toDate',
-  //           message: `'To Date' cannot be blank when 'From Date' is set`
-  //         });
-  //       } else if (values.toDate && !values.fromDate) {
-  //         if (!values.fromDate) {
-  //           return schema.createError({
-  //             path: 'fromDate',
-  //             message: `'From Date' cannot be blank when 'To Date' is set`
-  //           });
-  //         }
-  //       } else if (values.fromDate && values.toDate) {
-  //         let fromDate = new Date(values.fromDate);
-  //         let toDate = new Date(values.toDate);
-  //         if (fromDate > toDate) {
-  //           return schema.createError({
-  //             path: 'fromDate',
-  //             message: `'From Date' cannot be larger than 'To Date'`
-  //           });
-  //         }
-  //       } else if (nonNullFields.length === 0) {
-  //         return schema.createError({
-  //           path: 'search',
-  //           message: 'At least one field must be filled'
-  //         });
-  //       }
-  //       return true;
-  //     }
-  //   });
 
   const {
     mutate,
@@ -165,7 +114,7 @@ const GeneralInquiryList = () => {
   };
   useEffect(() => {
     refetchGeneralInquiryList();
-  }, [page, size, isSearchOn]);
+  }, [page, size]);
 
   //action function
   const generalInquiryActionFn = (row) => {
@@ -309,10 +258,10 @@ const GeneralInquiryList = () => {
           {row?.original?.requirement?.length > 0 && (
             <ViewAction
               label={'Requirement'}
-              // onCLick={() => {
-              //   setShowModal(true);
-              //   setModalData(row?.original.requirement);
-              // }}
+              onCLick={() => {
+                setShowModal(true);
+                setModalData(row?.original.requirement);
+              }}
             />
           )}
         </div>
@@ -399,6 +348,15 @@ const GeneralInquiryList = () => {
 
   return (
     <>
+      <CustomModal
+        showModal={showModal}
+        onClose={() => setShowModal(false)}
+        title="Requirements">
+        <div className="border border-2 rounded-3 p-2 modal-data-class">
+          {modalData}
+        </div>
+      </CustomModal>
+
       <PageTitle
         activeMenu="General Inquiries"
         motherMenu="Tour Inquiry"
