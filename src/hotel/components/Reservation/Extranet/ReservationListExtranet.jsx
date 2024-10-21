@@ -5,7 +5,7 @@ import { useGetQuery } from '../../../../shared/api/Mutations';
 import { useHotelQuery,useSearch } from '../../../api/hotelQueryClient';
 
 import PageTitle from '../../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { CustomTable } from '../../Common/TableComponents/CustomTable';
 import {
   EditAction,
   TableCellLargeText
@@ -472,7 +472,7 @@ const ReservationListAdmin = () => {
 
           <div className="col-lg-6">
             <div className="row ">
-              <div className="col-lg-6">
+              <div className="col-lg-6"  style={{zIndex:9}} >
                 <FormLabel title="From Date" />
                 <CustomDatePicker
                   control={searchControl}
@@ -481,7 +481,7 @@ const ReservationListAdmin = () => {
                   hideLabel
                 />
               </div>
-              <div className="col-lg-6">
+              <div className="col-lg-6" style={{zIndex:9}} >
                 <FormLabel title="To Date" />
                 <CustomDatePicker
                   control={searchControl}
