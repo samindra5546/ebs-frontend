@@ -35,6 +35,9 @@ const AdvanceFilter = ({
   const { data: { data: ticketTypesDropdown = [] } = {} } = useQuery([
     '/api/AllTicket/GetDropdownForFilterAllTicket'
   ]);
+  const { data: { data: addOnDropdown = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAddOnFilter'
+  ]);
 
   const filter_schema = yup.object().shape({
     BookingStartDate: yup.string().trim().notRequired(),
@@ -137,6 +140,15 @@ const AdvanceFilter = ({
       inputProps: {
         isClearable: true,
         options: bookingStatusData
+      },
+      isShow: show
+    },
+    {
+      name: 'AddOnFilter',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: addOnDropdown
       },
       isShow: show
     }
