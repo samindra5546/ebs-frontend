@@ -12,6 +12,7 @@ import {
 import { useFieldArray, useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
@@ -41,9 +42,21 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [modalName, setModalName] = useState('');
   const [tempName, setTempName] = useState('');
 
+  const postingKeyCategoryTypesMap = new Map([
+    ['/supplier-invoice', 1],
+    ['/customer-invoice', 2],
+    ['/bank-payment', 3],
+    ['/JV-entry', 4]
+  ]);
+
+  const location = useLocation();
+  const { pathname } = location || {};
+  
+  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname)
+
   const journalDetailSingleRow = {
     postingKeyId: null,
-    spglId: null,
+    spgl: null,
     cpc: null,
     drAmount: null,
     crAmount: null,
@@ -70,6 +83,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     bankAccountName: null,
     bankAccountId: null
   };
+
+  // const params = useSearchParams();
+  // console.log(params);
+  
 
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
@@ -128,19 +145,19 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const CustomersListDD = CustomersList?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
-    id: `${item?.id}`
+    id: item?.id
   }));
 
   const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
   const SuppliersListDD = SuppliersList?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
-    id: `${item?.id}`
+    id: item?.id
   }));
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
   const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category
+    API.get_dropdown_for_voucher_category, {typeId: currentPostingKeyCategoryId}
   );
 
   //bank dropdown
@@ -159,7 +176,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const BankAccountsListDD = accountDropOptions?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
-    id: `${item?.id}`
+    id: item?.id
   }));
 
   //template
@@ -344,7 +361,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -361,7 +378,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -378,7 +395,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else
@@ -386,7 +403,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          spglId: parseInt(row?.spglId),
+          spgl: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
     });
@@ -817,7 +834,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     setValue(`transactionDetailsGlobals.${index}.bankName`, null);
     setValue(`transactionDetailsGlobals.${index}.bankId`, null);
 
-    setValue(`transactionDetailsGlobals.${index}.spglId`, null);
+    setValue(`transactionDetailsGlobals.${index}.spgl`, null);
     setValue(`transactionDetailsGlobals.${index}.cpc`, null);
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
@@ -881,10 +898,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       setValue('code', savedTemplateData?.code);
       setValue('transDate', savedTemplateData?.transDate);
       setValue('valueDate', savedTemplateData?.valueDate);
-      setValue('periodId', savedTemplateData?.periodId);
-      setValue('purchaseOrderNumber', savedTemplateData?.purchaseOrderNumber);
-      setValue('referenceNumber', savedTemplateData?.referenceNumber);
-      setValue('paymentMode', savedTemplateData?.paymentMode);
+      // setValue('periodId', savedTemplateData?.periodId);
+      // setValue('purchaseOrderNumber', savedTemplateData?.purchaseOrderNumber);
+      // setValue('referenceNumber', savedTemplateData?.referenceNumber);
+      // setValue('paymentMode', savedTemplateData?.paymentMode);
       setValue(
         'currencyInformationId',
         savedTemplateData?.currencyInformationId
@@ -926,12 +943,20 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             chartofAccountId,
 
             postingKeyId: item?.postingKeyId,
-            spglId: item?.spglId,
+            spgl: item?.spgl,
             cpc: item?.cpc,
             accParticular: item?.accParticular,
             currentAccTypeId: item?.currentAccTypeId,
             isSPGL: item?.isSPGL,
-            isDebit: item?.isDebit
+            isDebit: item?.isDebit,
+            drAmount:
+            parseFloat(item?.drCrAmount) > 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
+            crAmount:
+            parseFloat(item?.drCrAmount) < 0
+              ? parseFloat(Math.abs(item?.drCrAmount))
+              : '',
           };
         });
 
@@ -975,11 +1000,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     const hasInvalidField = templateDetails.some((item) => {
       // console.log(item)
       if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure spglId field is not null
+        // If isSPGL is true, ensure spgl field is not null
         return (
-          item?.spglId === '' ||
-          item?.spglId === null ||
-          item?.spglId === undefined
+          item?.spgl === '' ||
+          item?.spgl === null ||
+          item?.spgl === undefined
         );
       }
       return (
@@ -1048,7 +1073,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spglId',
+        'spgl',
         'SPGL cannot be empty',
         true
       )
@@ -1062,34 +1087,38 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId,
-      periodId,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
+
     const detailsArr = accountingTemplateDetails?.map(
       ({
         chartofAccountId,
         postingKeyId,
-        spglId,
+        spgl,
         customerId,
         supplierId,
         bankAccountId,
         serialNo,
         accParticular,
+        drAmount,
+        crAmount,
         cpc
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spglId: spglId ? parseInt(spglId) : null,
+        spgl: spgl ? parseInt(spgl) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc
+        cpc,
+        drCrAmount: parseFloat(drAmount) > 0
+          ? parseFloat(drAmount)
+          : parseFloat(crAmount) > 0
+            ? -crAmount
+            : null,
       })
     );
 
@@ -1097,17 +1126,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      periodId: periodId ? parseInt(periodId) : null,
       currencyInformationId: currencyInformationId
         ? parseInt(currencyInformationId)
         : null,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       accountingTemplateDetails: detailsArr
     };
-
-    // console.log(formData);
 
     saveTemplate(formData);
   };
@@ -1145,7 +1168,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spglId',
+        'spgl',
         'SPGL cannot be empty',
         true
       )
@@ -1158,10 +1181,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId,
-      periodId,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       currencyInformationId,
       accountingTemplateDetails
     } = toSubmit;
@@ -1169,23 +1188,30 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       ({
         chartofAccountId,
         postingKeyId,
-        spglId,
+        spgl,
         customerId,
         supplierId,
         bankAccountId,
         serialNo,
         accParticular,
-        cpc
+        cpc,
+        drAmount,
+        crAmount
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spglId: spglId ? parseInt(spglId) : null,
+        spgl: spgl ? parseInt(spgl) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc
+        cpc,
+        drCrAmount: parseFloat(drAmount) > 0
+          ? parseFloat(drAmount)
+          : parseFloat(crAmount) > 0
+            ? -crAmount
+            : null,
       })
     );
 
@@ -1194,13 +1220,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      periodId: periodId ? parseInt(periodId) : null,
       currencyInformationId: currencyInformationId
         ? parseInt(currencyInformationId)
         : null,
-      purchaseOrderNumber,
-      referenceNumber,
-      paymentMode,
       accountingTemplateDetails: detailsArr
     };
 
@@ -1509,7 +1531,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.accountNo`}
+                                name={`transactionDetailsGlobals.${index}.chartofAccountId`}
                                 errors={errors}
                                 noBottomMargin
                                 labelKey={'code'}
@@ -1576,12 +1598,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.spglId`}
+                              name={`transactionDetailsGlobals.${index}.spgl`}
                               errors={errors}
                               placeholder={'Any'}
                               options={SPGLlist?.data}
                               dataLabel="spglIndicator"
-                              dataValue="id"
+                              dataValue="code"
                               customMinWidth="5rem"
                               disabled={
                                 !watch(
