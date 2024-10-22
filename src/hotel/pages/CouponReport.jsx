@@ -1,14 +1,13 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
-import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import { usePostMutation } from '../../shared/api/Mutations';
-import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
-import ReportFilter from './ReportFilter';
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
+import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
+import ReportFilter from './ReportFilter';
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
