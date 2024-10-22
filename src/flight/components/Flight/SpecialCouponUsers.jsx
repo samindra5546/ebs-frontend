@@ -82,9 +82,12 @@ const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
 
   const onSubmit = (userData, e) => {
     const submitter = e?.nativeEvent?.submitter;
-    const isDuplicate = data.some((item) => item.id === userData.id);
+    const isDuplicate = data.some((item) => item.userId === userData.userId);
+    const isDuplicateOnUpdate = specialCouponDetailsUpdate.some(
+      (item) => item.userId === userData.userId
+    );
 
-    if (isDuplicate) {
+    if (isDuplicate || isDuplicateOnUpdate) {
       toast.error('This entry already exists.');
       return;
     }
