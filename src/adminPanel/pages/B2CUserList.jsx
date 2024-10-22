@@ -285,12 +285,9 @@ export default function B2CUserList() {
     }
   }
 
-  async function statusMutationHandler({ userId, userName, currentStatus }) {
+  async function statusMutationHandler({ userId, currentStatus }) {
     if (userId) {
       const { isConfirmed } = await Swal.fire({
-        title: `Set Status ${currentStatus ? 'In-Active' : 'Active'} ${
-          isUser && 'for ' + userName
-        }?`,
         text: `Are you sure to change the status from ${
           currentStatus ? 'Active' : 'Inactive'
         } to ${currentStatus ? 'Inactive' : 'Active'} ?`,
