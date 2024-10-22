@@ -14,6 +14,7 @@ import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import SpecialCouponTable from '../components/Flight/SpecialCouponTable';
+import SpecialCouponUsers from '../components/Flight/SpecialCouponUsers';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { validAndActivationValidationSchemaInject } from '../helpers/commonValidationSchemas';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
@@ -22,8 +23,8 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
+  const [specialCouponUsers, setSpecialCouponUsers] = useState([]);
   const inputFormRef = useRef(null);
-
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
@@ -122,28 +123,19 @@ const SpecialCoupon = () => {
   );
 
   // coupon submit form
-  const {
-    control,
-
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    watch
-  } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
     mode: 'onChange',
     resolver: yupResolver(couponUpdateSchema),
     defaultValues: {
       isAllowWithCoupon: true
     }
   });
-
   const onSubmit = (data) => {
     if (specialCouponId) {
       data['id'] = specialCouponId;
-      couponUpdateMutate(data);
+      couponUpdateMutate({ ...data, specialCouponDetails: specialCouponUsers });
     } else {
-      couponAddMutate(data);
+      couponAddMutate({ ...data, specialCouponDetails: specialCouponUsers });
     }
   };
   // coupon update handler
@@ -268,61 +260,71 @@ const SpecialCoupon = () => {
       <PageTitle activeMenu="Special Coupon" motherMenu="Promotion" />
 
       <div className="row">
-        <FormPermissionWrapper addComponentCode={FlightComponentCode?.Add} updateComponentCode={FlightComponentCode?.Update} isUpdating={!!couponForUpdate?.id}>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {couponForUpdate?.id ? 'Update' : 'Create'} Special Coupon
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={formInputs}
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!couponForUpdate?.id}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {couponForUpdate?.id ? 'Update' : 'Create'} Special Coupon
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valide"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+
+                    <SimpleFormActions
+                      onFormReset={() => {
+                        reset();
+                        setSpecialCouponId('');
+                      }}
+                      onUpdateReset={() => singleDataFetch()}
+                      isUpdating={specialCouponId}
+                      isLoading={couponLoading || couponUpdateLoading}
+                    />
+                  </form>
+                  <SpecialCouponUsers
+                    setSpecialCouponUsers={setSpecialCouponUsers}
+                    couponForUpdate={couponForUpdate}
                   />
-                  <SimpleFormActions
-                    onFormReset={() => {
-                      reset();
-                      setSpecialCouponId('');
-                    }}
-                    onUpdateReset={() => singleDataFetch()}
-                    isUpdating={specialCouponId}
-                    isLoading={couponLoading || couponUpdateLoading}
-                  />
-                </form>
+                </div>
               </div>
             </div>
           </div>
-        </div>
         </FormPermissionWrapper>
 
         <PermissionWrapper componentCode={FlightComponentCode?.View}>
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Special Coupons List</h4>
-              <TableSearchBar />
-            </div>
-            <div className="card-body">
-              <SpecialCouponTable
-                data={allCoupons?.data}
-                dataLoading={allCouponsLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                couponUpdateHandler={couponUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                id={specialCouponId}
-                setId={setSpecialCouponId}
-              />
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+                <h4 className="card-title">Special Coupons List</h4>
+                <TableSearchBar />
+              </div>
+              <div className="card-body">
+                <SpecialCouponTable
+                  data={allCoupons?.data}
+                  dataLoading={allCouponsLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  couponUpdateHandler={couponUpdateHandler}
+                  refetch={refetch}
+                  reset={reset}
+                  id={specialCouponId}
+                  setId={setSpecialCouponId}
+                />
+              </div>
             </div>
           </div>
-        </div>
         </PermissionWrapper>
       </div>
     </Fragment>
