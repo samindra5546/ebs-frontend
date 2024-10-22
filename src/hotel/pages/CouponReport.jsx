@@ -15,7 +15,7 @@ const CouponReport = () => {
   //download exel/CSV file handler
   const reportDownloadhandler = (downloadType, searchQuery) => {
     exportToExcelCsv({
-      apiEndoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
+      apiEndpoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
       fileName: 'CouponReport',
       type: downloadType
     });
