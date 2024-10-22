@@ -35,7 +35,7 @@ const CustomTablePagination = ({
   return (
     <Fragment>
       {!!totalPages && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
+        <div className="d-flex gap-2 justify-content-between align-items-center " >
           <div className="mx-2">
             <select
               value={size}

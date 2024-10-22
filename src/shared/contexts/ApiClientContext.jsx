@@ -1,6 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import tourBackEnd from '../../tour/tour-api/tourAxiosInstance';
 import visaBackEnd from '../../visa/visa-api/visaAxiosInstance';
+import hotelBackEnd from '../../hotel/api/hotelAxiosInstance';
 import { createAxiosInstance } from '../api/AxiosInstance';
 
 export const ApiClientContext = React.createContext({
@@ -8,9 +9,13 @@ export const ApiClientContext = React.createContext({
 });
 
 const ApiProvider = ({ children, module }) => {
-  const axiosInstance = useMemo(() => {
-    return module === 'tour' ? tourBackEnd : visaBackEnd;
-  }, [module]);
+    const axiosInstance = useMemo(() => {
+      return module === 'tour'
+        ? tourBackEnd
+        : module === 'visa'
+          ? visaBackEnd
+          : hotelBackEnd;
+    }, [module]);
 
   return (
     <ApiClientContext.Provider value={{axiosInstance : axiosInstance}}>

@@ -43,7 +43,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const journalDetailSingleRow = {
     postingKeyId: null,
-    spgl: null,
+    spglId: null,
     cpc: null,
     drAmount: null,
     crAmount: null,
@@ -130,12 +130,14 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     name: `${item?.name}`,
     id: `${item?.id}`
   }));
+
   const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
   const SuppliersListDD = SuppliersList?.data?.map((item) => ({
     code: `${item?.code} ${item?.name}`,
     name: `${item?.name}`,
     id: `${item?.id}`
   }));
+
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
   const { data: documentTypeList } = useGET(
     API.get_dropdown_for_voucher_category
@@ -224,8 +226,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         // clearingDate: transDate?.data?.lastOpenDate
         //   ? new Date(transDate?.data?.lastOpenDate)
         //   : '',
-        accountNo: '',
-        accName: '',
+        // accountNo: '',
+        // accName: '',
         transactionDetailsGlobals: [
           {
             ...journalDetailSingleRow,
@@ -342,8 +344,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          spglId: parseInt(row?.spglId),
+          postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
         return {
@@ -359,8 +361,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          spglId: parseInt(row?.spglId),
+          postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
         return {
@@ -376,16 +378,16 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          spglId: parseInt(row?.spglId),
+          postingKeyTypeId: row?.type
         };
       } else
         return {
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
-          voucherCategoryType: row?.type
+          spglId: parseInt(row?.spglId),
+          postingKeyTypeId: row?.type
         };
     });
 
@@ -477,7 +479,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           placeholder: 'Select Period',
           options: periodsList?.data,
           dataLabel: 'name',
-          dataValue: 'financialYearId',
+          dataValue: 'id',
           required: true,
           disabled: false,
           floatingLabel: true
@@ -815,11 +817,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     setValue(`transactionDetailsGlobals.${index}.bankName`, null);
     setValue(`transactionDetailsGlobals.${index}.bankId`, null);
 
-    setValue(`transactionDetailsGlobals.${index}.spgl`, null);
+    setValue(`transactionDetailsGlobals.${index}.spglId`, null);
     setValue(`transactionDetailsGlobals.${index}.cpc`, null);
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
-    setValue(`transactionDetailsGlobals.${index}.accountParticular`, null);
+    setValue(`transactionDetailsGlobals.${index}.accParticular`, null);
     console.log(data);
   };
 
@@ -893,20 +895,18 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         savedTemplateData?.accountingTemplateDetails?.map((item, index) => {
           let accountNo, accName, chartofAccountId;
 
-          // Conditional assignment based on voucherCategoryType
-          if (item?.voucherCategoryType === postingKeyCategoryTypes.Vendor) {
+          // Conditional assignment based on postingKeyType
+          if (item?.postingKeyType === postingKeyCategoryTypes.Vendor) {
             accountNo = item?.supplierCode;
             accName = item?.supplierName;
             chartofAccountId = item?.supplierId;
           } else if (
-            item?.voucherCategoryType === postingKeyCategoryTypes.Customer
+            item?.postingKeyType === postingKeyCategoryTypes.Customer
           ) {
             accountNo = item?.customerNumber;
             accName = item?.customerName;
             chartofAccountId = item?.customerId;
-          } else if (
-            item?.voucherCategoryType === postingKeyCategoryTypes.Bank
-          ) {
+          } else if (item?.postingKeyType === postingKeyCategoryTypes.Bank) {
             accountNo = item?.bankAccountCode;
             accName = item?.bankAccountName;
             chartofAccountId = item?.bankAccountId;
@@ -918,7 +918,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           }
 
           return {
-            type: item?.voucherCategoryType,
+            type: item?.postingKeyType,
             serialNo: index + 1,
 
             accountNo,
@@ -926,14 +926,16 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             chartofAccountId,
 
             postingKeyId: item?.postingKeyId,
-            spgl: item?.spgl,
+            spglId: item?.spglId,
             cpc: item?.cpc,
-            accountParticular: item?.accParticular,
+            accParticular: item?.accParticular,
             currentAccTypeId: item?.currentAccTypeId,
             isSPGL: item?.isSPGL,
             isDebit: item?.isDebit
           };
         });
+
+      console.log(transformAccountingTemplateDetails);
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
     } catch (error) {
       throw new Error('Error fetching template data from API');
@@ -973,9 +975,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     const hasInvalidField = templateDetails.some((item) => {
       // console.log(item)
       if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure spgl field is not null
+        // If isSPGL is true, ensure spglId field is not null
         return (
-          item?.spgl === '' || item?.spgl === null || item?.spgl === undefined
+          item?.spglId === '' ||
+          item?.spglId === null ||
+          item?.spglId === undefined
         );
       }
       return (
@@ -1016,22 +1020,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     usePut(API.UpdateAccountingTemplate, onTemplateAddSuccess);
 
   const handleTemplateAdd = () => {
+    let toSubmit = prepareData(getValues());
+    toSubmit = { ...toSubmit, templateName: tempName };
+
     if (!tempName) {
       toast.error('Enter a template name!');
       return;
     }
-    // console.log(tempName);
-    // console.log(getValues());
-
-    let toSubmit = prepareData(getValues());
-    toSubmit = { ...toSubmit, templateName: tempName };
-    console.log(toSubmit);
-
-    // if (!toSubmit?.voucherCategoryId) {
-    //   toast.error('Template must have a Document Type!');
-    //   return;
-    // }
-
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1041,11 +1036,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     ) {
       return;
     }
-
-    // supplierId
-    // customerId
-    // chartofAccountId
-    // bankAccountId
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1055,11 +1045,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     ) {
       return;
     }
-
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spgl',
+        'spglId',
         'SPGL cannot be empty',
         true
       )
@@ -1067,7 +1056,60 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       return;
     }
 
-    saveTemplate(toSubmit);
+    // console.log(toSubmit);
+
+    const {
+      templateName,
+      genParticular,
+      voucherCategoryId,
+      periodId,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      currencyInformationId,
+      accountingTemplateDetails
+    } = toSubmit;
+    const detailsArr = accountingTemplateDetails?.map(
+      ({
+        chartofAccountId,
+        postingKeyId,
+        spglId,
+        customerId,
+        supplierId,
+        bankAccountId,
+        serialNo,
+        accParticular,
+        cpc
+      }) => ({
+        chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
+        postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
+        spglId: spglId ? parseInt(spglId) : null,
+        customerId: customerId ? parseInt(customerId) : null,
+        supplierId: supplierId ? parseInt(supplierId) : null,
+        bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
+        serialNo,
+        accParticular,
+        cpc
+      })
+    );
+
+    const formData = {
+      templateName,
+      genParticular,
+      voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      periodId: periodId ? parseInt(periodId) : null,
+      currencyInformationId: currencyInformationId
+        ? parseInt(currencyInformationId)
+        : null,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      accountingTemplateDetails: detailsArr
+    };
+
+    // console.log(formData);
+
+    saveTemplate(formData);
   };
 
   const handleTemplateUpdate = () => {
@@ -1077,17 +1119,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       id: toSubmit?.templateId,
       templateName: tempName
     };
-    // console.log(toSubmit);
 
     if (!toSubmit?.voucherCategoryId) {
       toast.error('Template must have a Document Type!');
       return;
     }
-
-    // if (!validatePostingKey(toSubmit?.accountingTemplateDetails)) {
-    //   return;
-    // }
-
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
@@ -1109,7 +1145,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spgl',
+        'spglId',
         'SPGL cannot be empty',
         true
       )
@@ -1117,7 +1153,58 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       return;
     }
 
-    updateTemplate(toSubmit);
+    const {
+      id,
+      templateName,
+      genParticular,
+      voucherCategoryId,
+      periodId,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      currencyInformationId,
+      accountingTemplateDetails
+    } = toSubmit;
+    const detailsArr = accountingTemplateDetails?.map(
+      ({
+        chartofAccountId,
+        postingKeyId,
+        spglId,
+        customerId,
+        supplierId,
+        bankAccountId,
+        serialNo,
+        accParticular,
+        cpc
+      }) => ({
+        chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
+        postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
+        spglId: spglId ? parseInt(spglId) : null,
+        customerId: customerId ? parseInt(customerId) : null,
+        supplierId: supplierId ? parseInt(supplierId) : null,
+        bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
+        serialNo,
+        accParticular,
+        cpc
+      })
+    );
+
+    const formData = {
+      templateName,
+      genParticular,
+      id: id ? parseInt(id) : null,
+      voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      periodId: periodId ? parseInt(periodId) : null,
+      currencyInformationId: currencyInformationId
+        ? parseInt(currencyInformationId)
+        : null,
+      purchaseOrderNumber,
+      referenceNumber,
+      paymentMode,
+      accountingTemplateDetails: detailsArr
+    };
+
+    updateTemplate(formData);
   };
 
   //#endregion
@@ -1418,6 +1505,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                 )}
                               </>
                             ) : (
+                              // ----- Customers / Suppliers / Bank Accounts information -----}
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
@@ -1488,12 +1576,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.spgl`}
+                              name={`transactionDetailsGlobals.${index}.spglId`}
                               errors={errors}
                               placeholder={'Any'}
                               options={SPGLlist?.data}
                               dataLabel="spglIndicator"
-                              dataValue="code"
+                              dataValue="id"
                               customMinWidth="5rem"
                               disabled={
                                 !watch(
@@ -1614,7 +1702,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                             <CommonInputFields
                               errors={errors}
                               type={'text'}
-                              name={`transactionDetailsGlobals.${index}.accountParticular`}
+                              name={`transactionDetailsGlobals.${index}.accParticular`}
                               control={control}
                               noBottomMargin
                             />
