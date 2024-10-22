@@ -24,6 +24,7 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
   const [specialCouponUsers, setSpecialCouponUsers] = useState([]);
+  const [data, setData] = useState([]);
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -102,6 +103,7 @@ const SpecialCoupon = () => {
       onSuccess: () => {
         reset();
         refetch();
+        setData([]);
       }
     }
   );
@@ -114,6 +116,7 @@ const SpecialCoupon = () => {
         refetch();
         reset();
         setSpecialCouponId('');
+        setData([]);
       }
     });
 
@@ -285,6 +288,7 @@ const SpecialCoupon = () => {
                       onFormReset={() => {
                         reset();
                         setSpecialCouponId('');
+                        setData([]);
                       }}
                       onUpdateReset={() => singleDataFetch()}
                       isUpdating={specialCouponId}
@@ -294,6 +298,8 @@ const SpecialCoupon = () => {
                   <SpecialCouponUsers
                     setSpecialCouponUsers={setSpecialCouponUsers}
                     couponForUpdate={couponForUpdate}
+                    data={data}
+                    setData={setData}
                   />
                 </div>
               </div>

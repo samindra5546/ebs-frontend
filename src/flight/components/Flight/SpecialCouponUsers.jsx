@@ -8,10 +8,14 @@ import PhoneNumberInputController from '../../../common/components/FormComponent
 import crmAPI from '../../../crm/utilities/crmAPI';
 import { notifyError } from '../SharedLayouts/Toaster';
 
-const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
+const SpecialCouponUsers = ({
+  setSpecialCouponUsers,
+  couponForUpdate,
+  data,
+  setData
+}) => {
   const [show, setShow] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [data, setData] = useState([]);
 
   const handleClose = () => {
     reset();
@@ -331,4 +335,3 @@ const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
 };
 
 export default SpecialCouponUsers;
-
