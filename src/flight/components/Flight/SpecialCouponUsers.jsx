@@ -8,10 +8,15 @@ import PhoneNumberInputController from '../../../common/components/FormComponent
 import crmAPI from '../../../crm/utilities/crmAPI';
 import { notifyError } from '../SharedLayouts/Toaster';
 
-const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
+const SpecialCouponUsers = ({
+  setSpecialCouponUsers,
+  couponForUpdate,
+  data,
+  setData,
+  triggerUpdate
+}) => {
   const [show, setShow] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [data, setData] = useState([]);
 
   const handleClose = () => {
     reset();
@@ -78,11 +83,11 @@ const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
       setData([]);
       setData((prev) => [...prev, ...specialCouponDetailsUpdate]);
     }
-  }, [couponForUpdate?.id]);
+  }, [couponForUpdate?.id, triggerUpdate]);
 
   const onSubmit = (userData, e) => {
     const submitter = e?.nativeEvent?.submitter;
-    const isDuplicate = data.some((item) => item.id === userData.id);
+    const isDuplicate = data.some((item) => item.userId === userData.userId);
 
     if (isDuplicate) {
       toast.error('This entry already exists.');
@@ -106,15 +111,8 @@ const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
 
   const userCode = watch('userCode');
 
-  const specialCouponDetails = data.reduce((accumulator, current) => {
-    if (!accumulator.some((item) => item?.userId === current?.userId)) {
-      accumulator.push({ userId: current?.userId });
-    }
-    return accumulator;
-  }, []);
-
   useEffect(() => {
-    setSpecialCouponUsers(specialCouponDetails);
+    setSpecialCouponUsers(data);
   }, [data, couponForUpdate?.id]);
 
   return (
@@ -328,4 +326,3 @@ const SpecialCouponUsers = ({ setSpecialCouponUsers, couponForUpdate }) => {
 };
 
 export default SpecialCouponUsers;
-
