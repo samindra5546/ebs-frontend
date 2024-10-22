@@ -37,6 +37,7 @@ export const TableView = ({ bookingId }) => {
           notificationArea="VISA_BOOKING_PAYMENT"
           module="visa"
           show={rowId}
+          claimId={rowId}
           setShow={setRowId}
         />
       )}
