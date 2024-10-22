@@ -441,6 +441,10 @@ const AccountingRoutes = [
     path: SUPPLIER_RECON_CONFIG,
     element: <SupplierReconGLconfig />
   },
+  {
+    path: 'supplier-invoice',
+    element: <JVentry/>
+  },
 
   //#endregion
 
@@ -456,6 +460,10 @@ const AccountingRoutes = [
   {
     path: CUSTOMER_RECON_CONFIG,
     element: <CustomerReconGLconfig />
+  },
+  {
+    path: 'customer-invoice',
+    element: <JVentry/>
   },
   //#endregion
 
@@ -495,7 +503,11 @@ const AccountingRoutes = [
   {
     path: CHEQUE_QUEUE,
     element: <ChequeQueue />
-  }
+  },
+  {
+    path: 'bank-payment',
+    element: <JVentry/>
+  },
   //#endregion
 ];
 
