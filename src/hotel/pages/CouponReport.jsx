@@ -13,7 +13,7 @@ const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadhandler = (downloadType, searchQuery) => {
     exportToExcelCsv({
       apiEndoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
       fileName: 'CouponReport',
@@ -25,14 +25,7 @@ const CouponReport = () => {
     mutate: postCouponReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`api/v1/admin/generalReport/couponReport`, {
-    onSuccess: (response) => {
-      // Do something with the response, e.g., display success message
-    },
-    onError: (error) => {
-      // Handle the error, e.g., display an error message
-    }
-  });
+  } = usePostMutation(`api/v1/admin/generalReport/couponReport`);
 
   const searchFields = [
     {
@@ -94,7 +87,7 @@ const CouponReport = () => {
             <div className="card-body">
               <ReportFilter
                 searchFields={searchFields}
-                reportDonwloadhandler={reportDonwloadhandler}
+                reportDownloadhandler={reportDownloadhandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
                 postCouponReport={postCouponReport}
@@ -107,7 +100,7 @@ const CouponReport = () => {
                 isLoading={allDataLoading}
                 columns={columnData}
                 data={allData?.data?.content}
-                title="Coupon List"
+                title="Coupon Report List"
               />
             )}
           </div>
