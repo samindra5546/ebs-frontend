@@ -88,11 +88,8 @@ const SpecialCouponUsers = ({
   const onSubmit = (userData, e) => {
     const submitter = e?.nativeEvent?.submitter;
     const isDuplicate = data.some((item) => item.userId === userData.userId);
-    const isDuplicateOnUpdate = specialCouponDetailsUpdate.some(
-      (item) => item.userId === userData.userId
-    );
 
-    if (isDuplicate || isDuplicateOnUpdate) {
+    if (isDuplicate) {
       toast.error('This entry already exists.');
       return;
     }
@@ -116,7 +113,7 @@ const SpecialCouponUsers = ({
 
   const specialCouponDetails = data.reduce((accumulator, current) => {
     if (!accumulator.some((item) => item?.userId === current?.userId)) {
-      accumulator.push({ userId: current?.userId });
+      accumulator.push({ id: current?.id, userId: current?.userId });
     }
     return accumulator;
   }, []);
