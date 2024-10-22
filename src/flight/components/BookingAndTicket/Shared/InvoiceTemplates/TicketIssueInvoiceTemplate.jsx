@@ -2,6 +2,7 @@ import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogoRed from '../../../../../images/logo/firsttrip-red-logo.png';
 import { invoiceDateFormatter } from '../../../../../utilities/dateFormatter';
+import AddOns from './Common/AddOns';
 import BaggageAllowence from './Common/BaggageAllowence';
 import ContactUser from './Common/ContactUser';
 import FlightItinenary from './Common/FlightItinenary';
@@ -114,6 +115,12 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         {!!ticketData?.itineraries?.length && (
           <BaggageAllowence flightSegmentData={ticketData?.itineraries} />
         )}
+
+        {/* Add-ons section */}
+        <div className="break-avoid">
+          <SectionHeader headerText="Add On's" />
+          <AddOns addOnsInfo={ticketData?.bookingAddOns} />
+        </div>
         
         {/* Order Details */}
         <div className="break-avoid">
