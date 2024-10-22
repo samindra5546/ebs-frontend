@@ -12,7 +12,7 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const ReportFilter = ({
   searchFields = [],
-  reportDonwloadhandler,
+  reportDownloadHandler,
   setApiUrl,
   postCouponReport,
   isBank = false
@@ -64,12 +64,12 @@ const ReportFilter = ({
       .join('&');
 
     if (submitter?.name === 'excel') {
-      reportDonwloadhandler('excel', searchQuery);
+      reportDownloadHandler('excel', searchQuery);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDonwloadhandler('csv', searchQuery);
+      reportDownloadHandler('csv', searchQuery);
       return;
     }
 
