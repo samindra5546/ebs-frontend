@@ -12,7 +12,8 @@ const SpecialCouponUsers = ({
   setSpecialCouponUsers,
   couponForUpdate,
   data,
-  setData
+  setData,
+  triggerUpdate
 }) => {
   const [show, setShow] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -82,7 +83,7 @@ const SpecialCouponUsers = ({
       setData([]);
       setData((prev) => [...prev, ...specialCouponDetailsUpdate]);
     }
-  }, [couponForUpdate?.id]);
+  }, [couponForUpdate?.id, triggerUpdate]);
 
   const onSubmit = (userData, e) => {
     const submitter = e?.nativeEvent?.submitter;

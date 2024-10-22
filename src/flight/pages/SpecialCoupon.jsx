@@ -25,6 +25,7 @@ const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
   const [specialCouponUsers, setSpecialCouponUsers] = useState([]);
   const [data, setData] = useState([]);
+  const [triggerUpdate, setTriggerUpdate] = useState(false);
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -290,7 +291,10 @@ const SpecialCoupon = () => {
                         setSpecialCouponId('');
                         setData([]);
                       }}
-                      onUpdateReset={() => singleDataFetch()}
+                      onUpdateReset={() => {
+                        singleDataFetch();
+                        setTriggerUpdate((prev) => !prev);
+                      }}
                       isUpdating={specialCouponId}
                       isLoading={couponLoading || couponUpdateLoading}
                     />
@@ -300,6 +304,7 @@ const SpecialCoupon = () => {
                     couponForUpdate={couponForUpdate}
                     data={data}
                     setData={setData}
+                    triggerUpdate={triggerUpdate}
                   />
                 </div>
               </div>
