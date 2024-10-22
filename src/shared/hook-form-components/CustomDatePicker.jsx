@@ -156,8 +156,7 @@ const CustomDatePicker = ({
       <div
         className={
           inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
-        }
-        >
+        }>
         <Controller
           name={name}
           control={control}
@@ -294,3 +293,4 @@ function range(start, end, step) {
   // Return the array
   return array;
 }
+
