@@ -111,15 +111,8 @@ const SpecialCouponUsers = ({
 
   const userCode = watch('userCode');
 
-  const specialCouponDetails = data.reduce((accumulator, current) => {
-    if (!accumulator.some((item) => item?.userId === current?.userId)) {
-      accumulator.push({ id: current?.id, userId: current?.userId });
-    }
-    return accumulator;
-  }, []);
-
   useEffect(() => {
-    setSpecialCouponUsers(specialCouponDetails);
+    setSpecialCouponUsers(data);
   }, [data, couponForUpdate?.id]);
 
   return (
