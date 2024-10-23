@@ -169,7 +169,7 @@ const TravelInsurance = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('Image is required');
+            .required('Mobile Image is required');
         } else {
           return yup.string().trim().notRequired();
         }
