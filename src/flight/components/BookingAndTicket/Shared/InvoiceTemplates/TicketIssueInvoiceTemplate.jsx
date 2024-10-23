@@ -18,10 +18,15 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         <div className="row">
           <div className="col-6 d-flex flex-column align-items-start">
             <div className="brand-logo-container">
-              <img height={43} width={197} src={FirstTripLogoRed} alt="brand-logo" />
+              <img
+                height={43}
+                width={197}
+                src={FirstTripLogoRed}
+                alt="brand-logo"
+              />
             </div>
             <table className="mt-3">
-              <thead className='d-none'>
+              <thead className="d-none">
                 <tr>
                   <th></th>
                 </tr>
@@ -63,8 +68,8 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
               />
 
               <div className="d-flex justify-content-end align-items-center gap-2">
-              <h6 className="fw-normal mb-0">PNR</h6>
-              <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
+                <h6 className="fw-normal mb-0">PNR</h6>
+                <h3 className="text-black mb-0">{ticketData?.pnr ?? 'N/A'}</h3>
               </div>
             </div>
             <h3 className="font-w600 text-accent">Flights</h3>
@@ -117,11 +122,13 @@ const TicketIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
         )}
 
         {/* Add-ons section */}
-        <div className="break-avoid">
-          <SectionHeader headerText="Add On's" />
-          <AddOns addOnsInfo={ticketData?.bookingAddOns} />
-        </div>
-        
+        {!!ticketData?.bookingAddOns?.length && (
+          <div className="break-avoid">
+            <SectionHeader headerText="Add On's" />
+            <AddOns addOnsInfo={ticketData?.bookingAddOns} />
+          </div>
+        )}
+
         {/* Order Details */}
         <div className="break-avoid">
           <SectionHeader headerText="Order Details" />
