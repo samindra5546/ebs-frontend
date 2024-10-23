@@ -12,7 +12,7 @@ const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
   //download exel/CSV file handler
-  const reportDownloadhandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     exportToExcelCsv({
       apiEndpoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
       fileName: 'CouponReport',
@@ -86,7 +86,7 @@ const CouponReport = () => {
             <div className="card-body">
               <ReportFilter
                 searchFields={searchFields}
-                reportDownloadhandler={reportDownloadhandler}
+                reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
                 postCouponReport={postCouponReport}

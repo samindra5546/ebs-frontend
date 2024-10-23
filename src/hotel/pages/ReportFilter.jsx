@@ -143,7 +143,7 @@ const ReportFilter = ({
 
 ReportFilter.propTypes = {
   searchFields: PropTypes.array,
-  reportDonwloadhandler: PropTypes.func,
+  reportDownloadHandler: PropTypes.func,
   setApiUrl: PropTypes.func
 };
 
