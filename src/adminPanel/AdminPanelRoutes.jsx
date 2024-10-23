@@ -1,5 +1,4 @@
 import { lazy } from '@loadable/component';
-import BankInfo from './pages/BankInfo.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -48,6 +47,8 @@ const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
+const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
+const BankBinInfo = lazy(() => import('./pages/BankBinInfo.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
 const JSONToXMLConversion = lazy(
   () => import('./pages/JSONToXMLConversion.jsx')
@@ -94,6 +95,10 @@ const AdminPanelRoutes = [
   {
     path: 'bank-info',
     element: <BankInfo />
+  },
+  {
+    path: 'bank-bin-info',
+    element: <BankBinInfo />
   },
   {
     path: 'country',
