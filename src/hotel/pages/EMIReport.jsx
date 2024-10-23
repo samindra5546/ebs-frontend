@@ -5,14 +5,17 @@ import PageTitle from '../../shared/components/Pagetitle';
 
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
-import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostFileMutation,
+  usePostMutation
+} from '../../shared/api/Mutations';
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
-import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
 import ReportFilter from './ReportFilter';
 const exampleJSON = [
   {
-    id: 1,
+    id: 4,
     name: 'bank asia'
   },
   {
@@ -23,13 +26,18 @@ const exampleJSON = [
 const EMIReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
+  const { mutate: cpCreateMutate } = usePostFileMutation(
+    '/api/v1/emi/report/',
+    {}
+  );
   //download exel/CSV file handler
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    exportToExcelCsv({
-      apiEndpoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'CouponReport',
-      type: downloadType
-    });
+    console.log('Download Type-----', downloadType, searchQuery);
+    const newSearchParam = {
+      ...searchQuery,
+      bankInfoId: Number(searchQuery.bankInfoId)
+    };
+    cpCreateMutate(newSearchParam);
   };
 
   const { data = [] } = useGetQuery([
@@ -37,10 +45,10 @@ const EMIReport = () => {
   ]);
 
   const {
-    mutate: postCouponReport,
+    mutate: postEMIReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`api/v1/admin/generalReport/couponReport`);
+  } = usePostMutation(`api/v1/emi/report/data`);
 
   const searchFields = [
     {
@@ -71,27 +79,43 @@ const EMIReport = () => {
   ];
   const columnsData = [
     {
-      key: 'couponType',
-      header: () => <span>Coupon Type</span>
+      key: 'transactionDate',
+      header: () => <span>Transaction Date</span>
     },
     {
-      key: 'code',
-      header: () => <span>Coupon Code</span>
+      key: 'cardNumber',
+      header: () => <span>Card Number</span>
     },
     {
-      key: 'bookingCount',
-      header: () => <span>Booking Count</span>
+      key: 'cardHolderName',
+      header: () => <span>Card Holder Name</span>
     },
     {
-      key: 'couponDiscountAmount',
-      header: () => <span>Coupon Discount Amount</span>
+      key: 'paymentAmount',
+      header: () => <span>Payment Amount</span>
     },
     {
-      key: 'specialCouponDiscountAmount',
-      header: () => <span>Special Coupon Discount Amount</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
+      key: 'bankApprovalCode',
+      header: () => <span>Bank Approval Code</span>
+    },
+    {
+      key: 'bookingId',
+      header: () => <span>Booking ID</span>
+    },
+    {
+      key: 'issuingBankName',
+      header: () => <span>Issuing Bank Name</span>
+    },
+    {
+      key: 'remarks',
+      header: () => <span>Remarks</span>
+    },
+    {
+      key: 'emimonth',
+      header: () => <span>EMI Month</span>
     }
   ];
+
   const { columnData } = useTableColumn({ columnsData });
 
   return (
@@ -111,7 +135,7 @@ const EMIReport = () => {
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
-                postCouponReport={postCouponReport}
+                postReport={postEMIReport}
                 isBank={true}
               />
             </div>
@@ -121,7 +145,7 @@ const EMIReport = () => {
               <CustomTable
                 isLoading={allDataLoading}
                 columns={columnData}
-                data={allData?.data?.content}
+                data={allData?.data}
                 title="EMI Report List"
               />
             )}

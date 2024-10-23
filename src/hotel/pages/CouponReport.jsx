@@ -89,7 +89,7 @@ const CouponReport = () => {
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
-                postCouponReport={postCouponReport}
+                postReport={postCouponReport}
               />
             </div>
             {/* new filter end  */}

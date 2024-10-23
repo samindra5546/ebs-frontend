@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { ChildPolicyMethod } from './ChildPolicyMethod';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { useGetQuery, , usePutMutation } from '../../../shared/api/Mutations';
 import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';

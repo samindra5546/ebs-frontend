@@ -14,7 +14,7 @@ const ReportFilter = ({
   searchFields = [],
   reportDownloadHandler,
   setApiUrl,
-  postCouponReport,
+  postReport,
   isBank = false
 }) => {
   const { setPage } = useUrlPagination();
@@ -46,8 +46,8 @@ const ReportFilter = ({
   const filterSchema = createFilterSchema(isBank);
 
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
-    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+    fromDate: moment().format('YYYY-MM-DD'),
+    toDate: moment().format('YYYY-MM-DD')
   };
 
   const { control, handleSubmit, reset } = useValidatedForm(
@@ -58,24 +58,28 @@ const ReportFilter = ({
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
 
-    const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
-
+    // const searchQuery = Object.entries(data)
+    //   .filter((query = []) => Boolean(query[1]))
+    //   .map(([key, value]) => `${key}=${value}`)
+    //   .join('&');
+    let newData = {
+      ...data,
+      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
+      toDate: moment(data?.toDate).format('YYYY-MM-DD')
+    };
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', searchQuery);
+      reportDownloadHandler('excel', newData);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', searchQuery);
+      reportDownloadHandler('csv', newData);
       return;
     }
 
-    setApiUrl(searchQuery);
+    setApiUrl(data);
     setPage(1);
-    postCouponReport(data);
+    postReport(newData);
   };
 
   const onFormReset = () => {
