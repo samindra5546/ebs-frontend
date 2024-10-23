@@ -61,3 +61,4 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
 };
 
 export default PageTitle;
+
