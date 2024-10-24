@@ -1,4 +1,6 @@
 import { lazy } from '@loadable/component';
+import CouponReport from './pages/CouponReport';
+import EMIReport from './pages/EMIReport';
 
 const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
 const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
@@ -149,6 +151,14 @@ const HotelRoutes = [
   {
     path: 'hotel-coupon/create',
     element: <HotelCouponSetupPage />
+  },
+  {
+    path: 'hotel-coupon-report',
+    element: <CouponReport />
+  },
+  {
+    path: 'hotel-emi-report',
+    element: <EMIReport />
   }
 ];
 
