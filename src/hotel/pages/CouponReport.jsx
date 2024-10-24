@@ -14,7 +14,7 @@ const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    'api/v1/admin/couponReport/exportReport',
+    'admin/couponReport/exportReport',
     {}
   );
 
@@ -27,7 +27,7 @@ const CouponReport = () => {
     mutate: postCouponReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`api/v1/admin/couponReport/couponReport`);
+  } = usePostMutation(`admin/couponReport/couponReport`);
 
   const searchFields = [
     {
