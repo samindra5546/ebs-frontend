@@ -6,13 +6,17 @@ import { useLocation } from 'react-router-dom';
 import { ChildPolicyMethod } from './ChildPolicyMethod';
 import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useGetQuery, , usePutMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 
 export const ChildPolicySetup = () => {
-  const {state} = useLocation();
+  const { state } = useLocation();
   const inputFormRef = useRef(null);
   const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState({});
 
@@ -22,18 +26,24 @@ export const ChildPolicySetup = () => {
     noPayId: 3
   });
 
-  const [formValues, setFormValues] = useState(state ? state : {
-    id: null,
-    name: '',
-    description: '',
-    isActive: true,
-    policyMethods: [{
-      policyTypeId: null,
-      fee: 0,
-      ageFrom: 0,
-      ageTo: 0
-    }]
-  });
+  const [formValues, setFormValues] = useState(
+    state
+      ? state
+      : {
+          id: null,
+          name: '',
+          description: '',
+          isActive: true,
+          policyMethods: [
+            {
+              policyTypeId: null,
+              fee: 0,
+              ageFrom: 0,
+              ageTo: 0
+            }
+          ]
+        }
+  );
 
   const cpSchema = yup
     .object({
@@ -48,36 +58,37 @@ export const ChildPolicySetup = () => {
         yup.object().shape({
           policyTypeId: yup
             .number()
-            .typeError("Must be a valid type")
-            .required("Policy type is required"),
+            .typeError('Must be a valid type')
+            .required('Policy type is required'),
           fee: yup
             .number()
-            .typeError("Must be a number")
-            .required("Fee is required")
+            .typeError('Must be a number')
+            .required('Fee is required')
             .test(
-              "full-or-partial-pay",
-              "Fee must be greater than 0 for Full and Partial Pay",
+              'full-or-partial-pay',
+              'Fee must be greater than 0 for Full and Partial Pay',
               function (value) {
                 const policyType = this.parent.policyTypeId;
-                return !(policyType === policyTypeIds.fullPayId || policyType === policyTypeIds.partialPayId) || value > 0;
+                return (
+                  !(
+                    policyType === policyTypeIds.fullPayId ||
+                    policyType === policyTypeIds.partialPayId
+                  ) || value > 0
+                );
               }
             )
-            .test(
-              "zero-pay",
-              "Fee must be 0 for Zero Pay",
-              function (value) {
-                const policyType = this.parent.policyTypeId;
-                return !(policyType === policyTypeIds.noPayId) || value <= 0;
-              }
-            ),
+            .test('zero-pay', 'Fee must be 0 for Zero Pay', function (value) {
+              const policyType = this.parent.policyTypeId;
+              return !(policyType === policyTypeIds.noPayId) || value <= 0;
+            }),
           ageFrom: yup
             .number()
-            .typeError("Must be a number")
-            .required("From age is required")
-            .min(0, "Age cannot be negative")
+            .typeError('Must be a number')
+            .required('From age is required')
+            .min(0, 'Age cannot be negative')
             .test(
-              "from-age-validation",
-              "From Age must less than To Age",
+              'from-age-validation',
+              'From Age must less than To Age',
               function (value, context) {
                 const ageTo = context?.parent?.ageTo;
                 return value < ageTo;
@@ -85,19 +96,19 @@ export const ChildPolicySetup = () => {
             ),
           ageTo: yup
             .number()
-            .typeError("Must be a number")
-            .required("To age is required")
-            .min(0, "Age cannot be negative")
+            .typeError('Must be a number')
+            .required('To age is required')
+            .min(0, 'Age cannot be negative')
             .test(
-              "to-age-validation",
-              "To Age must greater than From Age",
+              'to-age-validation',
+              'To Age must greater than From Age',
               function (value, context) {
                 const ageFrom = context?.parent?.ageFrom;
                 return value > ageFrom;
               }
-            ),
-        }),
-      ),
+            )
+        })
+      )
     })
     .required();
 
@@ -122,7 +133,7 @@ export const ChildPolicySetup = () => {
     remove: removePolicyMethod
   } = useFieldArray({
     control,
-    name: 'policyMethods',
+    name: 'policyMethods'
   });
 
   const { data: policyTypeList } = useGetQuery(
@@ -176,14 +187,14 @@ export const ChildPolicySetup = () => {
   const resetUsedPolicyIds = (data) => {
     const initialUsedPolicyIds = {};
     data?.policyMethods?.map((item, index) => {
-      initialUsedPolicyIds[index] = item.policyTypeId
+      initialUsedPolicyIds[index] = item.policyTypeId;
     });
     setUsedPolicyTypeIds(initialUsedPolicyIds);
-  }
+  };
 
   useEffect(() => {
     if (state) {
-      setFormValues(prevState => ({...prevState, ...state}));
+      setFormValues((prevState) => ({ ...prevState, ...state }));
       state?.policyMethods?.map((item, index) => {
         updateUsedPolicyIds(index, item.policyTypeId);
       });
@@ -201,18 +212,11 @@ export const ChildPolicySetup = () => {
       />
 
       <div className="d-flex justify-content-between align-items-center p-1 mb-2">
-        <h2>
-          Child Policy Setup
-        </h2>
-        <CreateOrBackToList
-          path={'/hotel-child-policy-list'}
-          type='list'
-        />
+        <h2>Child Policy Setup</h2>
+        <CreateOrBackToList path={'/hotel-child-policy-list'} type="list" />
       </div>
 
-      <form
-        className="form-valide"
-        onSubmit={handleSubmit(onSubmit)}>
+      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
           <div className="col-lg-12">
             <div className="card">
@@ -240,10 +244,7 @@ export const ChildPolicySetup = () => {
                   </div>
 
                   <div className="col-lg-8">
-                    <MyJoditEditor
-                      control={control}
-                      name="description"
-                    />
+                    <MyJoditEditor control={control} name="description" />
                     {errors && (
                       <p className="text-danger m-0">
                         {errors.description?.message}
@@ -305,16 +306,16 @@ export const ChildPolicySetup = () => {
           </div>
         </div>
 
-        <div className='mt-3 mb-5'>
-          <div className='row'>
-            <div className='form-group p-0'>
-              <div className='col-lg-12 p-0 text-end'>
-                <button type='submit' className='btn btn-secondary me-3'>
+        <div className="mt-3 mb-5">
+          <div className="row">
+            <div className="form-group p-0">
+              <div className="col-lg-12 p-0 text-end">
+                <button type="submit" className="btn btn-secondary me-3">
                   {!formValues.id ? 'Save Policy' : 'Update Policy'}
                 </button>
                 <button
-                  type='button'
-                  className='btn btn-outline-secondary me-3'
+                  type="button"
+                  className="btn btn-outline-secondary me-3"
                   onClick={() => {
                     reset(formValues);
                     resetUsedPolicyIds(formValues);
@@ -329,3 +330,4 @@ export const ChildPolicySetup = () => {
     </>
   );
 };
+
