@@ -55,7 +55,7 @@ const BankBinInfo = () => {
     isLoading: bankBinInfoDataLoading,
     refetch
   } = useQuery([
-    `/api/BankBinInfo/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/BankBinInfo/GetAll?bin=${searchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   //getting single bank info data
@@ -306,7 +306,7 @@ const BankBinInfo = () => {
                 <div className="d-flex justify-content-between gap-2">
                   <h4 className="card-title">Bank Info List</h4>
                   <div className="d-flex gap-2 align-items-center">
-                    <TableSearchBar placeholderText="Name" />
+                    <TableSearchBar placeholderText="Bin" />
                   </div>
                 </div>
               </div>
