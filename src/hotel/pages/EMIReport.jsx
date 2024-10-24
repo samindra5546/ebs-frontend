@@ -17,7 +17,7 @@ const EMIReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    'emi/report/',
+    '/emi/report/',
     {}
   );
   //download exel/CSV file handler
@@ -31,13 +31,13 @@ const EMIReport = () => {
 
   const { data: bankInfoList } = useGetQuery(
     ['bank-info'],
-    `bank/info/`
+    `/bank/info/`
   );
   const {
     mutate: postEMIReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`emi/report/data`);
+  } = usePostMutation(`/emi/report/data`);
 
   const searchFields = [
     {
