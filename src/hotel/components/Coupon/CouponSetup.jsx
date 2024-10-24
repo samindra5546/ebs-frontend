@@ -335,7 +335,7 @@ const CouponSetup = () => {
                     control={control}
                     showTimeInput
                     min={new Date()}
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
                 </div>
@@ -364,7 +364,7 @@ const CouponSetup = () => {
                         ? moment(activationStartDate).toDate()
                         : new Date()
                     }
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
                 </div>
@@ -390,7 +390,7 @@ const CouponSetup = () => {
                     control={control}
                     showTimeInput
                     min={new Date()}
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
               </div>
@@ -417,7 +417,7 @@ const CouponSetup = () => {
                         ? moment(validFromDate).toDate()
                         : new Date()
                     }
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
               </div>

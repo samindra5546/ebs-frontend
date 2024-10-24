@@ -71,7 +71,9 @@ const CustomDatePicker = ({
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <div className="w-100">
               {isRangePicker ? (
-                ''
+
+                //TODO:: Range Picker Need to be implemented
+                <></>
               ) : (
                 <DatePicker
                   name={name}
@@ -83,8 +85,8 @@ const CustomDatePicker = ({
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
                   onChange={onChange} // Pass the onChange handler
                   value={getInputValue(value)}
-                  // format={format}
-                  format="dd.MM.yyyy"
+                  format={format}
+                  // format="dd.MM.yyyy"
                 />
               )}
 
