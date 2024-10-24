@@ -46,7 +46,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const [allGlFiltered, setAllGlFiltered] = useState([]);
   const [modalName, setModalName] = useState('');
   const [tempName, setTempName] = useState('');
-  const [isMutationLoading, setIsMutationLoading] = useState(false);
 
   const postingKeyCategoryTypesMap = new Map([
     ['/supplier-invoice', 1],
@@ -456,9 +455,20 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     else if (_crAmount > 0) return -crAmount;
     else return null;
   }
+  // console.log('use-w', useWatch({control, name: ['bankId', 'bankBranchId', 'banKAccountId', 'party', 'chequeNo', 'chequeType']}));
+
   // bank info submission mutation
+  const {mutate: bankSubmissionMutation, isLoading: bankSubmissionLoading} = usePost(API.ADD_CHEQUE, () => {}, errorMessageHandler);
 
   // attachment upload mutation
+  const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
+    API.create_voucher_attachment__url,
+    () => {
+      return reset();
+    },
+    errorMessageHandler,
+    true
+  );
 
   // journal submission mutation
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
@@ -469,7 +479,44 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           title: msg,
           text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
-        }).then(() => alert('dd'));
+        }).then(() => {
+          console.log({res, msg});
+          if (res?.documentNumber && !!files) {
+            // common form-data
+            const formData = new FormData();
+
+            //-- files
+            for (let i = 0; i < files?.length; i++) {
+              formData.append('Files', files?.[i]);
+            }
+
+            //-- transaction no
+            formData.append('TransactionNo', String(res?.documentNumber));
+
+            attachmentMutation(formData);
+          } else if (
+            res?.documentNumber &&
+            !files &&
+            postingKeyCategoryTypesMap?.get(pathname) ===
+              postingKeyCategoryTypes?.Bank
+          ) {
+            const payload = {
+              bankId: "data?.bankId",
+              bankBranchId: "data?.bankBranchId",
+              banKAccountId: "data?.banKAccountId",
+              party: "data?.party",
+              chequeNo: "data?.chequeNo",
+              chequeType: "data?.chequeType",
+              passDate: "passDate",
+              expireDate: "expireDate",
+              transactionNo: res?.documentNumber,
+              chequeAmount: "totalAmount?.totalCrAmount"
+            }; 
+
+            bankSubmissionMutation(payload);
+            // reset();
+          } else reset();
+        });
       },
       errorMessageHandler
     );
@@ -481,18 +528,14 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const submitJournal = (data) => {
     function submitHandler(data) {
-      setIsMutationLoading(true);
-
       const total = totalDrCrAmount();
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error('Total of Dr. or Cr. amount must be greater than zero');
-        setIsMutationLoading(false);
         return;
       }
 
       if (total?.totalDrAmount !== total?.totalCrAmount) {
         toast.error('Error! Total amount must be same.');
-        setIsMutationLoading(false);
         return;
       }
 
@@ -2070,7 +2113,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
               type="button"
               className="btn btn-secondary mt-2"
               onClick={handleTemplateUpdate}
-              disabled={templateUpdateInProgress}>
+              disabled={
+                templateUpdateInProgress ||
+                journalSubmitLoading ||
+                attachmentLoading
+              }>
               Update Template
             </button>
           )}
@@ -2080,7 +2127,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
               type="button"
               className="btn btn-secondary mt-2"
               onClick={() => setSaveTempModal(true)}
-              disabled={templateUpdateInProgress}>
+              disabled={
+                templateUpdateInProgress ||
+                journalSubmitLoading ||
+                attachmentLoading
+              }>
               Save Template
             </button>
           )}
@@ -2089,7 +2140,11 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             type="button"
             className="btn btn-danger mt-2"
             onClick={clearForm}
-            disabled={templateUpdateInProgress}>
+            disabled={
+              templateUpdateInProgress ||
+              journalSubmitLoading ||
+              attachmentLoading
+            }>
             Clear
           </button>
 
