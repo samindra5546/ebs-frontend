@@ -57,7 +57,7 @@ export default function DataUpload() {
 
   const checkColumns = (header) => {
     const isValid = selectedExcelColumnHeader?.every((col, index) => {
-      return col.name === header[index];
+      return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
     });
     return isValid;
   };
