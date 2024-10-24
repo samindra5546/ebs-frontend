@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
 import {
   Accordion,
@@ -14,6 +15,7 @@ import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import * as yup from 'yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
@@ -25,6 +27,7 @@ import usePut from '../../hooks/use-put.hook';
 import formatTransaction from '../../pages/reports/transactionHelper';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { allowOnlyNumber } from '../../utils/commonFunc';
+import formatDate from '../../utils/formatDate';
 import toWords from '../../utils/numberToWordsBD';
 import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
@@ -51,8 +54,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const location = useLocation();
   const { pathname } = location || {};
-  
-  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname)
+
+  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname);
 
   const journalDetailSingleRow = {
     postingKeyId: null,
@@ -86,13 +89,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   // const params = useSearchParams();
   // console.log(params);
-  
 
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransection);
-
+  console.log('tdate: ', transDate);
+  
   const {
     handleSubmit,
     control,
@@ -105,16 +108,42 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     clearErrors,
     formState: { errors }
   } = useForm({
+    resolver: yupResolver(
+      yup
+        .object({
+          transDate: yup
+            .date()
+            .nullable()
+            .transform((value) => (isNaN(value) ? undefined : value))
+            .required('Document Date is required'),
+          clearingDate: yup
+            .date()
+            .nullable()
+            .transform((value) => (isNaN(value) ? undefined : value))
+            .required('Clearing Date is required'),
+          genParticular: yup.string().required('Narration is required')
+        })
+        .required()
+    ),
     defaultValues: {
       transactionDetailsGlobals: [
         { ...journalDetailSingleRow, serialNo: 1 },
         { ...journalDetailSingleRow, serialNo: 2 }
       ],
       amountInWords: '',
-      transDate: transDate?.data?.lastOpenDate
+      transDate:
+        !!transDate?.data?.lastOpenDate &&
+        new Date(transDate?.data?.lastOpenDate)
+    },
+    values: {
+      transDate:
+        !!transDate?.data?.lastOpenDate &&
+        new Date(transDate?.data?.lastOpenDate)
     }
   });
-
+  
+  console.log({errors});
+  
   const {
     fields: transactionRow,
     append,
@@ -126,7 +155,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
-
+  
+  console.log('uv: ', watch('transDate'));
   // -------------------- All Dropdowns --------------------
   //#region
 
@@ -157,7 +187,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
   const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category, {typeId: currentPostingKeyCategoryId}
+    API.get_dropdown_for_voucher_category,
+    { typeId: currentPostingKeyCategoryId }
   );
 
   //bank dropdown
@@ -411,21 +442,47 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     return { ...data, accountingTemplateDetails: detailsArr };
   };
 
-  const fileChecks = (data) => {
-    const total = totalDrCrAmount();
-    // if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-    //   toast.error('Total of Dr. or Cr. amount must be greater than zero');
-    //   // setIsMutationLoading(false);
-    //   return;
-    // }
+  function checkCrDrAmount({ drAmount, crAmount }) {
+    const _drAmount = parseFloat(drAmount);
+    const _crAmount = parseFloat(crAmount);
 
-    // if (total?.totalDrAmount !== total?.totalCrAmount) {
-    //   toast.error('Error! Total amount must be same.');
-    //   // setIsMutationLoading(false);
-    //   return;
-    // }
-    const toSubmit = prepareData(data);
-    console.log(toSubmit);
+    if (_drAmount > 0) return parseFloat(drAmount);
+    else if (_crAmount > 0) return -crAmount;
+    else return null;
+  }
+
+  const submitJournal = (data) => {
+    const payload = {
+      transDate: formatDate(data?.transDate),
+      clearingDate: formatDate(data?.valueDate),
+      genParticular: data?.genParticular,
+      purchaseOrderNumber: data?.purchaseOrderNumber,
+      voucherCategoryId: data?.voucherCategoryId,
+      currencyInformationId: data?.currencyInformationId,
+      requisitionNo: data?.requisitionNo,
+      moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
+        (details) => ({
+          serialNo: details?.serialNo,
+          postingKeyId: details?.postingKeyId,
+          chartofAccountId: details?.chartofAccountId,
+          customerId: details?.customerId,
+          supplierId: details?.supplierId,
+          bankAccountId: details?.bankAccountId,
+          reconGlId: null,
+          spGl: details?.spgl,
+          cpc: details?.cpc,
+          drCrAmount: checkCrDrAmount({
+            drAmount: details?.drAmount,
+            crAmount: details?.crAmount
+          }),
+          accountParticular: details?.dd,
+          conversionRate: details?.f
+        })
+      )
+    };
+
+    console.log('data: ', data);
+    console.log('payload: ', payload);
   };
 
   const handleCloseModal = () => {
@@ -884,7 +941,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   };
 
   const fetchTemplateData = async (id) => {
+    
     if (!id) return;
+    console.log('fetchTemplateData calling...');
 
     try {
       const response = await accountingAxiosInstance.get(
@@ -950,13 +1009,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             isSPGL: item?.isSPGL,
             isDebit: item?.isDebit,
             drAmount:
-            parseFloat(item?.drCrAmount) > 0
-              ? parseFloat(item?.drCrAmount)
-              : '',
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : '',
             crAmount:
-            parseFloat(item?.drCrAmount) < 0
-              ? parseFloat(Math.abs(item?.drCrAmount))
-              : '',
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(Math.abs(item?.drCrAmount))
+                : ''
           };
         });
 
@@ -1114,11 +1173,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         serialNo,
         accParticular,
         cpc,
-        drCrAmount: parseFloat(drAmount) > 0
-          ? parseFloat(drAmount)
-          : parseFloat(crAmount) > 0
-            ? -crAmount
-            : null,
+        drCrAmount:
+          parseFloat(drAmount) > 0
+            ? parseFloat(drAmount)
+            : parseFloat(crAmount) > 0
+              ? -crAmount
+              : null
       })
     );
 
@@ -1207,11 +1267,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         serialNo,
         accParticular,
         cpc,
-        drCrAmount: parseFloat(drAmount) > 0
-          ? parseFloat(drAmount)
-          : parseFloat(crAmount) > 0
-            ? -crAmount
-            : null,
+        drCrAmount:
+          parseFloat(drAmount) > 0
+            ? parseFloat(drAmount)
+            : parseFloat(crAmount) > 0
+              ? -crAmount
+              : null
       })
     );
 
@@ -1233,7 +1294,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
   return (
     <div className="p-3">
-      <form onSubmit={handleSubmit(fileChecks)}>
+      <form onSubmit={handleSubmit(submitJournal)}>
         {commonSections
           ?.filter((field) => {
             if (
@@ -1984,7 +2045,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                     <AccordionBody>
                       <Row>
                         <p className="text-center text-danger mb-5">
-                          <strong>Warning:</strong> If you don't fill up the
+                          <strong>Warning:</strong> If you don&apos;t fill up the
                           required(*) fields your cheque information will not be
                           saved, but voucher will be submitted
                         </p>
@@ -2133,4 +2194,7 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
+
+
+
 
