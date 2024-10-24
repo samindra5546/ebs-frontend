@@ -208,7 +208,7 @@ const JsonViewModal = ({
               null,
               2
             )}
-            compareMethod={DiffMethod.WORDS_WITH_SPACE}
+            compareMethod={DiffMethod.LINES}
             splitView={true}
             renderContent={(content) => <pre>{content}</pre>}
           />
