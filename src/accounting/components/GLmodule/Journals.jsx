@@ -124,7 +124,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             .nullable()
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Clearing Date is required'),
-          genParticular: yup.string().required('Narration is required')
+          genParticular: yup.string().required('Narration is required'),
+          moduleWiseTransactionDetails: yup.array().of(
+            yup.object().shape({
+              accountParticular: yup.string().required('Remarks is required.')
+            })
+          )
         })
         .required()
     ),
@@ -526,8 +531,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
               drAmount: details?.drAmount,
               crAmount: details?.crAmount
             }),
-            accountParticular: details?.dd,
-            conversionRate: details?.f
+            accountParticular: details?.accParticular,
+            conversionRate: 0
           })
         )
       };
