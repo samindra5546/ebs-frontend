@@ -32,7 +32,6 @@ const EMIReport = () => {
   );
   //download exel/CSV file handler
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    console.log('Download Type-----', downloadType, searchQuery);
     const newSearchParam = {
       ...searchQuery,
       bankInfoId: Number(searchQuery.bankInfoId)
@@ -40,10 +39,10 @@ const EMIReport = () => {
     cpCreateMutate(newSearchParam);
   };
 
-  const { data = [] } = useGetQuery([
-    '/api/CommonDropdown/DropdownForBankInfo'
-  ]);
-
+  const { data: bankInfoList } = useGetQuery(
+    ['bank-info'],
+    `/api/v1/bank/info/`
+  );
   const {
     mutate: postEMIReport,
     isLoading: allDataLoading,
@@ -73,7 +72,7 @@ const EMIReport = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: exampleJSON
+        options: bankInfoList
       }
     }
   ];
