@@ -125,9 +125,9 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Clearing Date is required'),
           genParticular: yup.string().required('Narration is required'),
-          moduleWiseTransactionDetails: yup.array().of(
+          transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
-              accountParticular: yup.string().required('Remarks is required.')
+              accParticular: yup.string().required('Remarks is required.')
             })
           )
         })
@@ -464,8 +464,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
-      (data) => {
-        console.log('data: ', data);
+      (msg, res) => {
+        Swal.fire({
+          title: msg,
+          text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+          icon: 'success'
+        }).then(() => alert('dd'));
       },
       errorMessageHandler
     );
@@ -1532,18 +1536,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                     ?.currentAccTypeId &&
                                     getCurrentBalance(index)}
                                 </div>
-
-                                {errors?.transactionDetailsGlobals && (
-                                  <div
-                                    className="text-danger"
-                                    // style={{ marginTop: -15 }}
-                                  >
-                                    {
-                                      errors?.transactionDetailsGlobals[index]
-                                        ?.accountNo?.message
-                                    }
-                                  </div>
-                                )}
                               </>
                             ) : (
                               // ----- Customers / Suppliers / Bank Accounts information -----}
@@ -1589,6 +1581,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                   handleAccountNumber(data, index)
                                 }
                               />
+                            )}
+                            {errors?.transactionDetailsGlobals && (
+                              <div
+                                className="text-danger"
+                                // style={{ marginTop: -15 }}
+                              >
+                                {
+                                  errors?.transactionDetailsGlobals?.[index]
+                                    ?.accountNo?.message
+                                }
+                              </div>
                             )}
 
                             {/* </div> */}
@@ -1747,6 +1750,18 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               control={control}
                               noBottomMargin
                             />
+
+                            {errors?.transactionDetailsGlobals && (
+                              <div
+                                className="text-danger"
+                                // style={{ marginTop: -15 }}
+                              >
+                                {
+                                  errors?.transactionDetailsGlobals?.[index]
+                                    ?.accParticular?.message
+                                }
+                              </div>
+                            )}
                           </td>
 
                           {/*------------- Action Button -------------*/}
@@ -1824,7 +1839,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                           Remaining Amount:
                         </div>
                       </td>
-
                       <td>
                         <CommonInputFields
                           errors={errors}
