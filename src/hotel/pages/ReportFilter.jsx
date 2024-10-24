@@ -57,11 +57,6 @@ const ReportFilter = ({
 
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
-
-    // const searchQuery = Object.entries(data)
-    //   .filter((query = []) => Boolean(query[1]))
-    //   .map(([key, value]) => `${key}=${value}`)
-    //   .join('&');
     let newData = {
       ...data,
       fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
