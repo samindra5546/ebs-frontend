@@ -13,16 +13,6 @@ import {
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
 import ReportFilter from './ReportFilter';
-const exampleJSON = [
-  {
-    id: 4,
-    name: 'bank asia'
-  },
-  {
-    id: 2,
-    name: 'ab bank'
-  }
-];
 const EMIReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
