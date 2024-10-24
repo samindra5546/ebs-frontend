@@ -173,7 +173,10 @@ export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
         const { data, headers } = res;
         // console.log({ headers });
         const hc = headers.get('Content-Disposition');
-        const filename = hc.match(/filename="(.+?)"/)[1];
+        let filename=null
+        if(hc){
+           filename = hc.match(/filename="(.+?)"/)[1];
+        }
         try {
           FileSaver.saveAs(data, filename);
         } catch (error) {
