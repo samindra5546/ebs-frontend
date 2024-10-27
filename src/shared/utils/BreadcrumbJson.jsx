@@ -175,5 +175,9 @@ export const BREADCRUMB_TEXT = {
       path: '/hotel-reservation-list',
       name: 'Reservation / Reservation List'
     },
+    HOTEL_BOOKING_REPORT: {
+      path: '/hotel-booking-report',
+      name: 'Booking / Booking Report'
+    },
   }
 };

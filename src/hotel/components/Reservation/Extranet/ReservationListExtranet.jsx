@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom'; 
-import { useHotelQuery,useHotelPost } from '../../../api/hotelQueryClient';
+import { useGetQuery,usePostMutation } from '../../../../shared/api/Mutations';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 
@@ -81,7 +81,7 @@ const ReservationListAdmin = () => {
     mutate: SearchMutation,
     isLoading:searchLoading ,
     refetch
-  } = useHotelPost(`/bookings/search?pageNumber=${page}&pageSize=${size}`, {
+  } = usePostMutation(`/bookings/search?pageNumber=${page}&pageSize=${size}`, {
     onSuccess: (res) => {
         const { content, ...rest } = res.data;
         setBookingData(content);  
@@ -114,12 +114,18 @@ const ReservationListAdmin = () => {
   }, []);
 
 
-  const { data: bookingStatusDropdown} = useHotelQuery( ['bookingStatusDropdown'],'/bookings/statuses',  {
-    enabled: SearchValues == null,  
+  const { data: bookingStatusDropdown} = useGetQuery( ['bookingStatusDropdown'],'/bookings/statuses',  {
+    enabled: SearchValues == null, 
+    select: (data) =>
+      data?.map((item) => ({
+        label: item?.name,
+        value: item?.id
+      })) 
   } );
 
  
 
+ 
   const columnsData = [
     {
       key: 'bookingNumber',
@@ -282,14 +288,6 @@ const ReservationListAdmin = () => {
 
   const { columnData } = useTableColumn({ columnsData })
 
-  const modify=(data)=> {
-    return data?.map(item => ({
-      id: item.id,
-      label: item.name
-    }));
-  }
-
- 
 
   function onSubmit(values) {
     onSubmitSearch(values)
@@ -307,7 +305,7 @@ const ReservationListAdmin = () => {
       name: 'bookingStatus',
       label: 'Reservation Status',
       placeholder: 'Select Reservation Status',
-      options: modify(bookingStatusDropdown),
+      options: bookingStatusDropdown,
       type: 'select',
       fieldProps: {
         isMultiSelect: true
