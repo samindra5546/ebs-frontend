@@ -118,7 +118,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
-          currencyInformationId: yup.string().required('Currency is required'),
+          // currencyInformationId: yup.string().required('Currency is required'),
           valueDate: yup
             .date()
             .nullable()
@@ -134,6 +134,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         .required()
     ),
     defaultValues: {
+      currencyInformationId: 1,
       transactionDetailsGlobals: [
         { ...journalDetailSingleRow, serialNo: 1 },
         { ...journalDetailSingleRow, serialNo: 2 }
@@ -144,6 +145,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         new Date(transDate?.data?.lastOpenDate)
     },
     values: {
+      currencyInformationId: 1,
       transDate:
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
@@ -615,7 +617,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
-        currencyInformationId: parseInt(data?.currencyInformationId),
+        currencyInformationId: 1,
         requisitionNo: data?.requisitionNo,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
@@ -777,12 +779,12 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         {
           label: 'Currency',
           name: 'currencyInformationId',
-          type: 'searchableDropdown',
+          type: 'dropdown',
           options: currencyList?.data,
           dataLabel: 'code',
           dataValue: 'id',
           required: true,
-          disabled: false,
+          disabled: true,
           floatingLabel: true
         }
       ]
@@ -1084,7 +1086,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       setValue('valueDate', savedTemplateData?.valueDate);
       setValue(
         'currencyInformationId',
-        savedTemplateData?.currencyInformationId
+        1
       );
       setValue('genParticular', savedTemplateData?.genParticular);
 
@@ -1281,9 +1283,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      currencyInformationId: currencyInformationId
-        ? parseInt(currencyInformationId)
-        : null,
+      currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
 
@@ -1371,9 +1371,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      currencyInformationId: currencyInformationId
-        ? parseInt(currencyInformationId)
-        : null,
+      currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
 
@@ -1545,7 +1543,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                       <th className="text-center">Account Number</th>
                       <th className="text-center">Account Name</th>
                       <th className="text-center">SPGL</th>
-                      <th className="text-center">CPC</th>
+                      <th className="text-center d-none">CPC</th>
                       <th className="text-center">Dr. Amount</th>
                       <th className="text-center">Cr. Amount</th>
                       <th className="text-center">Remarks / Note</th>
@@ -1742,7 +1740,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               name={`transactionDetailsGlobals.${index}.spgl`}
                               errors={errors}
                               placeholder={'Any'}
-                              options={SPGLlist?.data}
+                              options={SPGLlist?.data?.filter((item) => (item?.type === getValues(`transactionDetailsGlobals.${index}.type`)))}
                               dataLabel="spglIndicator"
                               dataValue="code"
                               customMinWidth="5rem"
@@ -1758,7 +1756,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                           </td>
 
                           {/*------------- CPC -------------*/}
-                          <td>
+                          <td className='d-none'>
                             {/* <div style={{ minWidth: '3rem' }}> */}
                             <CommonInputFields
                               errors={errors}

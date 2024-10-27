@@ -47,9 +47,11 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
+    { label: 'Number', className: '', key: 'supplierCode' },
     { label: 'Name', className: '', key: 'supplierName' },
-    { label: 'Recon GL Account', className: '', key: 'reconGlName' },
-    { label: 'Recon GL Number', className: '', key: 'reconGlNo' }
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    { label: 'SPGL', className: '', key: 'spGlName' }
   ];
 
   const handleAddBtn = () => {

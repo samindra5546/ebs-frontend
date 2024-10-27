@@ -48,10 +48,10 @@ const CustomerReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Name', className: '', key: 'customerName' },
     { label: 'Number', className: '', key: 'customerNumber' },
-    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    { label: 'Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
     { label: 'SPGL', className: '', key: 'spGlName' }
   ];
 
