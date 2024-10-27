@@ -1742,7 +1742,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               name={`transactionDetailsGlobals.${index}.spgl`}
                               errors={errors}
                               placeholder={'Any'}
-                              options={SPGLlist?.data}
+                              options={SPGLlist?.data?.filter((item) => (item?.type === getValues(`transactionDetailsGlobals.${index}.type`)))}
                               dataLabel="spglIndicator"
                               dataValue="code"
                               customMinWidth="5rem"
