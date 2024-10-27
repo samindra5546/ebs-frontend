@@ -17,7 +17,10 @@ import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import RequisitionUseGet from '../../../requisition/hooks/useGet';
@@ -100,8 +103,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     handleSubmit,
     control,
     reset,
-    // register,
-    // trigger,
     watch,
     setValue,
     getValues,
@@ -116,7 +117,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             .nullable()
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
-          voucherCategoryId: yup.string().required('Voucher type is required'),
+          voucherCategoryId: yup.string().required('Document type is required'),
           currencyInformationId: yup.string().required('Currency is required'),
           valueDate: yup
             .date()
@@ -507,6 +508,26 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
     API.create_voucher_attachment__url,
     () => {
+      const payload = {
+        ...bankInfoPayload,
+        transactionNo: getValues('submit-txno'),
+        chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+      };
+
+      if (
+        (payload?.bankId &&
+          payload?.bankBranchId &&
+          payload?.banKAccountId &&
+          payload?.party &&
+          payload?.chequeNo &&
+          payload?.passDate &&
+          payload?.expireDate,
+        payload?.chequeType)
+      ) {
+        bankSubmissionMutation(payload);
+      } else {
+        notifyError('Cheque not added - Missing Information !');
+      }
       return reset();
     },
     errorMessageHandler,
@@ -518,12 +539,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
       (msg, res) => {
+        setValue('submit-txno', res?.documentNumber);
+
         Swal.fire({
           title: msg,
           text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
-          console.log({ res, msg });
           if (res?.documentNumber && !!files) {
             // common form-data
             const formData = new FormData();
@@ -546,8 +568,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             const payload = {
               ...bankInfoPayload,
               transactionNo: res?.documentNumber,
-              chequeAmount:
-                parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
             };
 
             if (
@@ -560,13 +581,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                 payload?.expireDate,
               payload?.chequeType)
             ) {
-              console.log('bank payload', payload);
-              
               bankSubmissionMutation(payload);
             } else {
-              console.log('bank payload', payload);
-              
-              notifyError('Cheque not added - Missing Information !')}
+              notifyError('Cheque not added - Missing Information !');
+            }
           } else reset();
         });
       },
@@ -635,9 +653,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           })
         )
       };
-
-      console.log('data: ', data);
-      console.log('payload: ', payload);
 
       journalSubmitMutation(payload);
     }
@@ -913,6 +928,15 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   useEffect(() => {
     setReqAttachments(ReqAttachments?.data);
   }, [ReqAttachments]);
+
+  useEffect(() => {
+    if (errors && window) {
+      window.scrollTo({
+        behavior: 'smooth',
+        top: 120
+      });
+    }
+  }, [errors]);
 
   useEffect(() => {
     if (watch('requisitionId')) {
@@ -2273,5 +2297,3 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
-
-
