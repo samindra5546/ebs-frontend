@@ -17,7 +17,7 @@ import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import RequisitionUseGet from '../../../requisition/hooks/useGet';
@@ -455,10 +455,53 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     else if (_crAmount > 0) return -crAmount;
     else return null;
   }
-  // console.log('use-w', useWatch({control, name: ['bankId', 'bankBranchId', 'banKAccountId', 'party', 'chequeNo', 'chequeType']}));
+
+  const value = useWatch({
+    control,
+    name: [
+      'bankId',
+      'bankBranchId',
+      'banKAccountId',
+      'party',
+      'chequeNo',
+      'chequeType',
+      'passDate',
+      'expireDate'
+    ]
+  });
+  const keys = [
+    'bankId',
+    'bankBranchId',
+    'banKAccountId',
+    'party',
+    'chequeNo',
+    'chequeType',
+    'passDate',
+    'expireDate'
+  ];
+
+  const bankInfo = keys.reduce((acc, key, index) => {
+    acc[key] = value[index] ?? null;
+    return acc;
+  }, {});
+
+  const bankInfoPayload = {
+    ...bankInfo,
+    chequeType: parseInt(bankInfo?.chequeType),
+    passDate: formatDate(bankInfo?.passDate),
+    expireDate: formatDate(bankInfo?.expireDate)
+  };
 
   // bank info submission mutation
-  const {mutate: bankSubmissionMutation, isLoading: bankSubmissionLoading} = usePost(API.ADD_CHEQUE, () => {}, errorMessageHandler);
+  const { mutate: bankSubmissionMutation, isLoading: bankSubmissionLoading } =
+    usePost(
+      API.ADD_CHEQUE,
+      (msg) => {
+        notifySuccess(msg);
+        reset();
+      },
+      errorMessageHandler
+    );
 
   // attachment upload mutation
   const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
@@ -480,7 +523,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
-          console.log({res, msg});
+          console.log({ res, msg });
           if (res?.documentNumber && !!files) {
             // common form-data
             const formData = new FormData();
@@ -501,20 +544,29 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
               postingKeyCategoryTypes?.Bank
           ) {
             const payload = {
-              bankId: "data?.bankId",
-              bankBranchId: "data?.bankBranchId",
-              banKAccountId: "data?.banKAccountId",
-              party: "data?.party",
-              chequeNo: "data?.chequeNo",
-              chequeType: "data?.chequeType",
-              passDate: "passDate",
-              expireDate: "expireDate",
+              ...bankInfoPayload,
               transactionNo: res?.documentNumber,
-              chequeAmount: "totalAmount?.totalCrAmount"
-            }; 
+              chequeAmount:
+                parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+            };
 
-            bankSubmissionMutation(payload);
-            // reset();
+            if (
+              (payload?.bankId &&
+                payload?.bankBranchId &&
+                payload?.banKAccountId &&
+                payload?.party &&
+                payload?.chequeNo &&
+                payload?.passDate &&
+                payload?.expireDate,
+              payload?.chequeType)
+            ) {
+              console.log('bank payload', payload);
+              
+              bankSubmissionMutation(payload);
+            } else {
+              console.log('bank payload', payload);
+              
+              notifyError('Cheque not added - Missing Information !')}
           } else reset();
         });
       },
@@ -2221,3 +2273,5 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
+
+
