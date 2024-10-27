@@ -59,4 +59,3 @@ const handleOnKeyDown = (event, type = 'text') => {
 };
 
 export default TextInputController;
-

@@ -3,28 +3,31 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
-import { usePostMutation } from '../../shared/api/Mutations';
+import {
+  usePostFileMutation,
+  usePostMutation
+} from '../../shared/api/Mutations';
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
-import { exportToExcelCsv } from '../../utilities/exportPdfUtils';
 import ReportFilter from './ReportFilter';
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
+  const { mutate: cpCreateMutate } = usePostFileMutation(
+    '/admin/couponReport/exportReport',
+    {}
+  );
+
   //download exel/CSV file handler
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    exportToExcelCsv({
-      apiEndpoint: `/api/v1/admin/generalReport/couponReport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'CouponReport',
-      type: downloadType
-    });
+    cpCreateMutate(searchQuery);
   };
 
   const {
     mutate: postCouponReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`api/v1/admin/generalReport/couponReport`);
+  } = usePostMutation(`/admin/couponReport/couponReport`);
 
   const searchFields = [
     {
@@ -61,7 +64,7 @@ const CouponReport = () => {
       header: () => <span>Booking Count</span>
     },
     {
-      key: 'couponDiscountAmount',
+      key: 'discountAmount',
       header: () => <span>Coupon Discount Amount</span>
     },
     {
@@ -89,7 +92,7 @@ const CouponReport = () => {
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
-                postCouponReport={postCouponReport}
+                postReport={postCouponReport}
               />
             </div>
             {/* new filter end  */}

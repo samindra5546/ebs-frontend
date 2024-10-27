@@ -9,7 +9,7 @@ const DatePickerController = ({
   min = null,
   max = null,
   readOnly = false,
-  dateOnly = true
+  dateOnly = false
 }) => {
   return (
     <Controller
@@ -178,4 +178,3 @@ const handleMinuteDisable = (min, max, minute, date) => {
 //#endregion
 
 export default DatePickerController;
-

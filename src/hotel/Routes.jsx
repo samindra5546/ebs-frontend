@@ -1,11 +1,10 @@
 import { lazy } from '@loadable/component';
 
+const CouponReport = lazy(() => import('./pages/CouponReport'));
+const EMIReport = lazy(() => import('./pages/EMIReport'));
+
 const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
 const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
-
-const CouponReport = lazy(() => import('./pages/CouponReport'));
-
-const EMIReport = lazy(() => import('./pages/EMIReport'));
 
 const HotelRoutes = [
   {
