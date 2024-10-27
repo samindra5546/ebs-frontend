@@ -250,11 +250,11 @@ const VisaBookingList = () => {
     }
   ];
 
-  const refetchGeneralInquiryList = () => {
+  const refetchBookingList = () => {
     isSearchOn ? mutate(searchParam) : mutate(defaultParam);
   };
   useEffect(() => {
-    refetchGeneralInquiryList();
+    refetchBookingList();
   }, [page, size]);
 
   return (
@@ -279,7 +279,7 @@ const VisaBookingList = () => {
       <CustomTable
         isLoading={isLoading}
         columns={VisaBookingListColumns(
-          refetchGeneralInquiryList,
+          refetchBookingList,
           handleModalOpen
         )}
         serverPagination
