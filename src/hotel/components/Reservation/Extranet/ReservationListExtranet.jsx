@@ -1,37 +1,26 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom'; 
-import { useGetQuery } from '../../../../shared/api/Mutations';
-import { useHotelQuery,useSearch } from '../../../api/hotelQueryClient';
-
+import { useHotelQuery,useHotelPost } from '../../../api/hotelQueryClient';
 import PageTitle from '../../../../shared/components/Pagetitle';
-import { CustomTable } from '../../Common/TableComponents/CustomTable';
+import { CustomTable } from '../../../../shared/components/table/CustomTable';
+
 import {
   EditAction,
   TableCellLargeText
 } from '../../../../shared/components/table/CustomTableActions';
-import {
-  CustomAdvanceSelect,
-  CustomCheck,
-  CustomDatePicker,
-  CustomInput
-} from '../../../../shared/hook-form-components';
-import useHookForm from '../../../../shared/hooks/useHookForm';
+
+
 import useTableColumn from '../../../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
-import {
-  dateFormatter,
-  dateFormatterWithShortMonth
-} from '../../../../shared/utils/dateFormatter';
+import { dateFormatterWithShortMonth} from '../../../../shared/utils/dateFormatter';
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
 
-import { yupResolver } from '@hookform/resolvers/yup';
-import { validationSchema } from './ReservationValidation';
+//import { yupResolver } from '@hookform/resolvers/yup';
+//import { validationSchema } from './ReservationValidation';
 import { ReservationModal } from './ReservationModal';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
-import FormLabel from '../../../../shared/components/FormLabel';
 
 // Map each booking status to a specific color class
 const BOOKING_STATUS_COLOR = {
@@ -52,80 +41,24 @@ const ReservationListAdmin = () => {
   const { state } = useLocation();
   const [searchCriteria, setSearchCriteria] = useState(null);
 
-  const SearchValues = {
-    bookingNumber: null,
-    customerName: null,
-    customerPhone: null,
-    propertyId: [],
-    bookingStatus: [],
-    isAdvancedSearch: false,
-    fromDate: null,
-    toDate: null,
-    countryId: null,
-    cityId: null,
-    stateId: null,
-    dateType: null,
-    pageNumber: page,
-    pageSize: size
-  };
+  const [isDateSelected, setIsDateSelected] = useState(false);
+  const [bookingDateSelected, setBookingDateSelected] = useState(null);
+  const [inquiryDateSelected, setInquiryDateSelected] = useState(null);
+  const [SearchValues, setSearchValues] = useState(null);
 
-  const {
-    handleSubmit: handleSearchSubmit,
-    control: searchControl,
-    reset,
-    setValue
-  } = useHookForm({
-    defaultValues: SearchValues,
-    resolver: yupResolver(validationSchema)
-  });
 
-  const [countryId, stateId, dateType, fromDate] = useWatch({
-    control: searchControl,
-    name: ['countryId', 'stateId', 'dateType', 'fromDate']
-  });
+
+    /*const {
+      handleSubmit: handleSearchSubmit,
+      control: searchControl,
+      reset,
+      setValue
+    } = useHookForm({
+      defaultValues: SearchValues,
+      resolver: yupResolver(validationSchema)
+    });*/
  
-  const { data: bookingStatusDropdown } = useHotelQuery(
-    ['bookingStatusDropdown'],
-    location.pathname === '/admin-hotel-reservation-list'
-      ? '/bookings/statuses'
-      : '/bookings/statuses'
-  );
-
-  
-  const { data: propertyNameDropDown } = useGetQuery(
-    ['propertyNameDropDown'],
-    `/booking/propertyName/dropDown`
-  );
-
-
-  const { data: countriesData } = useHotelQuery(
-    ['country'],
-    '/countries'
-  );
-
-
-  const { data: divisionsData } = useHotelQuery(
-    ['divisions', countryId?.id],
-    '/countries/' + (countryId?.id) + '/states',
-    {
-      enabled: !!countryId?.id
-    },
-    {
-      countryId: countryId?.id
-    }
-  );
-
-  const { data: citiesData } = useHotelQuery(
-    ['cities', countryId?.id, stateId?.id],
-    '/countries/' + (countryId?.id) + '/states/' + (stateId?.id) + '/cities',
-    {
-      enabled: !!countryId?.id && !!stateId?.id
-    },
-    {
-      countryId: countryId?.id,
-      stateId: stateId?.id
-    }
-  );
+ 
 
   const bookingListAction = (row) => {
     const { bookingStatus } = row.original;
@@ -142,44 +75,50 @@ const ReservationListAdmin = () => {
       </div>
     );
   };
-
-
-  const endpoint =
-    location.pathname === '/admin-hotel-reservation-list'
-      ? '/bookings/search?includeProperties='
-      : '/bookings/search?includeProperties=';
-
-
-  const { 
-    data: searchData,
-    isLoading: searchLoading,
+ 
+  
+  const {
+    mutate: SearchMutation,
+    isLoading:searchLoading ,
     refetch
-  } = useSearch(
-    {
-      queryKey: ['searchData', searchCriteria, page, size],
-      apiEndPoint: endpoint + (searchCriteria || page!=1 ? 'false' : 'true'),
-      payload: searchCriteria
-        ? { ...searchCriteria, pageNumber: page, pageSize: size}
-        : { ...SearchValues, pageNumber: page, pageSize: size },
-      options: {
-        onSuccess: (res) => {
-          const { content, ...rest } = res.page;
-          setBookingData({content:content, ...res.properties?.length>0?{ properties:res.properties} : {properties:bookingData.properties}});
-          setPagination(rest);
-        },
-      }
+  } = useHotelPost(`/bookings/search?pageNumber=${page}&pageSize=${size}`, {
+    onSuccess: (res) => {
+        const { content, ...rest } = res.data;
+        setBookingData(content);  
+        setPagination({ pageNumber:rest.pageNumber+1 , pageSize: rest.pageSize, totalElements:rest.totalElements });
+        //console.log(rest);
     },
-    { pageNumber: page, pageSize: size, status: true }
-  );
-
-
-
+    isDisableToaster:true
+  });
 
   useEffect(() => {
-    if (searchCriteria) {
-   //   refetch();
-    }
-  }, [page, size, searchCriteria]);
+    if(page && size && SearchValues !=null){ 
+        if (searchCriteria) {
+          SearchMutation(searchCriteria)
+        }else{
+          SearchMutation(SearchValues);
+        }      
+     }
+  }, [page, size, searchCriteria, SearchValues]);
+
+  useEffect(() => {
+    setSearchValues ({bookingNumber: null,
+      customerName: null,
+      customerPhone: null,
+      propertyName: null,
+      bookingStatus: [],
+      fromDate: null,
+      toDate: null,
+      dateType: null,
+    })
+  }, []);
+
+
+  const { data: bookingStatusDropdown} = useHotelQuery( ['bookingStatusDropdown'],'/bookings/statuses',  {
+    enabled: SearchValues == null,  
+  } );
+
+ 
 
   const columnsData = [
     {
@@ -303,35 +242,27 @@ const ReservationListAdmin = () => {
   ];
 
   const onSubmitSearch = (formDataSearch) => {
+    console.log('call---onSubmitSearch')
     const {
       bookingNumber,
       customerName,
       customerPhone,
-      propertyId,
+      propertyName,
       bookingStatus,
       fromDate,
       toDate,
-      countryId,
-      cityId,
-      stateId,
       dateType
     } = formDataSearch;
-
+   
     const newSearchCriteria = {
       bookingNumber: bookingNumber,
       customerName: customerName,
       customerPhone: customerPhone,
-      propertyId: propertyId ? propertyId.map((item) => item?.id) : [],
+      propertyName: propertyName,
       bookingStatus: bookingStatus ? bookingStatus.map((item) => item?.id) : [],
-      isAdvancedSearch: true,
-      countryId: countryId ? countryId.id : null,
-      cityId: cityId ? cityId.id : null,
-      stateId: stateId ? stateId.id : null,
-      dateType: dateType,
+      dateType: dateType? parseInt(dateType) : null,
       fromDate: fromDate,
-      toDate: toDate === null ? fromDate : toDate,
-      pageNumber: 1,
-      pageSize: size
+      toDate: toDate === null ? fromDate : toDate
     };
     setSearchCriteria(newSearchCriteria);
     setPagination({ pageNumber: 1, pageSize: size });
@@ -349,172 +280,104 @@ const ReservationListAdmin = () => {
     setShowModal(false);
   };
 
-  const { columnData } = useTableColumn({ columnsData });
+  const { columnData } = useTableColumn({ columnsData })
 
-  useEffect(() => {
-    if (state?.id && propertyNameDropDown) {
-      setValue('propertyId', [
-        propertyNameDropDown?.find((property) => property?.id === state?.id)
-      ]);
-      handleSearchSubmit(onSubmitSearch)();
-    }
-  }, [state?.id, propertyNameDropDown]);
-
-
-  function FilterInputs({ control, reset, onSubmit }) {
-    return (
-      <form
-        className="form-validation"
-        onSubmit={handleSearchSubmit(onSubmitSearch)}>
-
-        <div className="row">
-          <div className="col-xl-3 mb-3">
-            <CustomInput
-              control={searchControl}
-              name="bookingNumber"
-              type="text"
-              label="Reservation Number"
-              placeholder="Enter Reservation Number"
-              inlineLabel={false}
-            />
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomAdvanceSelect
-              control={searchControl}
-              name="bookingStatus"
-              isMultiSelect={true}
-              options={bookingStatusDropdown}
-              placeholder="Select Reservation Status"
-              inlineLabel={false}
-              label="Reservation Status"
-            />
-
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomInput
-              control={searchControl}
-              name="customerName"
-              type="text"
-              label="Customer Name"
-              placeholder="Enter Customer Name"
-              inlineLabel={false}
-            />
-
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomInput
-              control={searchControl}
-              name="customerPhone"
-              type="text"
-              label="Customer Contact No"
-              placeholder="Enter Customer Contact No"
-              inlineLabel={false}
-            />
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomAdvanceSelect
-              control={searchControl}
-              name="countryId"
-              options={countriesData}
-              placeholder="Select Country"
-              label="Country"
-              inlineLabel={false}
-            />
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomAdvanceSelect
-              control={searchControl}
-              name="stateId"
-              options={divisionsData}
-              placeholder="Select Division/State/Province"
-              label="Division/State/Province"
-              inlineLabel={false}
-            />
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomAdvanceSelect
-              control={searchControl}
-              name="cityId"
-              options={citiesData}
-              placeholder="Select District/City"
-              label="District/City"
-              inlineLabel={false}
-            />
-          </div>
-          <div className="col-xl-3 mb-3">
-            <CustomAdvanceSelect
-              control={searchControl}
-              name="propertyId"
-              isMultiSelect={true}
-              options={bookingData?.properties}
-              placeholder="Select Property Name"
-              label="Property Name"
-              inlineLabel={false}
-            />
-          </div>
-          <div className="col-xl-7 mb-7">
-            <CustomCheck
-              name="dateType"
-              type="radio"
-              radioGap={4}
-              label="Date Range"
-              control={searchControl}
-              isSingleSelect={true}
-              options={[
-                { label: 'Reservation date', value: 1 },
-                { label: 'Check In', value: 2 },
-                { label: 'Check Out', value: 3 }
-              ]}
-            />
-          </div>
-
-
-
-          <div className="col-lg-6">
-            <div className="row ">
-              <div className="col-lg-6"  style={{zIndex:9}} >
-                <FormLabel title="From Date" />
-                <CustomDatePicker
-                  control={searchControl}
-                  name="fromDate"
-                  type="date"
-                  hideLabel
-                />
-              </div>
-              <div className="col-lg-6" style={{zIndex:9}} >
-                <FormLabel title="To Date" />
-                <CustomDatePicker
-                  control={searchControl}
-                  name="toDate"
-                  type="date"
-                  hideLabel
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="form-group mb-3 mt-3 row gap-2">
-            <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
-              <button type="submit" className="btn btn-primary px-3">
-                Filter
-              </button>
-              <button
-                type="reset"
-                className="btn btn-danger px-3"
-                onClick={() => {
-                  reset?.();
-                  onSubmit?.();
-                }}>
-                Reset
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    );
+  const modify=(data)=> {
+    return data?.map(item => ({
+      id: item.id,
+      label: item.name
+    }));
   }
 
+ 
 
+  function onSubmit(values) {
+    onSubmitSearch(values)
+  //  handleSearchSubmit(onSubmitSearch)
+  }
+
+  const advanceSearchFields = [
+    {
+      name: 'bookingNumber',
+      placeholder: 'Enter Reservation Number',
+      type: 'input',
+      label: 'Reservation Number'
+    },
+    {
+      name: 'bookingStatus',
+      label: 'Reservation Status',
+      placeholder: 'Select Reservation Status',
+      options: modify(bookingStatusDropdown),
+      type: 'select',
+      fieldProps: {
+        isMultiSelect: true
+      }
+    },
+    {
+      name: 'customerName',
+      placeholder: 'Enter Customer Name',
+      type: 'input',
+      label: 'Customer Name'
+    },
+    {
+      name: 'customerPhone',
+      placeholder: 'Enter Customer Contact No',
+      type: 'input',
+      label: 'Customer Contact No'
+    },
+    {
+      name: 'propertyName',
+      placeholder: 'Enter Property Name',
+      type: 'input',
+      label: 'Property Name'
+    },
+    {
+      name: 'dateType',
+      label: 'Date Type',
+      options: [
+        { label: 'Reservation date', value: 1 },
+        { label: 'Check In', value: 2 },
+        { label: 'Check Out', value: 3 }
+      ],
+      type: 'select', 
+      fieldProps: {
+        handleChange: (event, handler, action) => {
+          if (action?.action == 'clear') {
+            handler('');
+            setIsDateSelected(false);
+          }
+          handler(event);
+          setIsDateSelected(!!event?.target?.value);
+          if (event?.target?.value == 'false') {
+            setInquiryDateSelected(true);
+            setBookingDateSelected(false);
+          } else {
+            setInquiryDateSelected(false);
+            setBookingDateSelected(true);
+          }
+        }
+      }
+    },
+    {
+      name: 'fromDate',
+      label: 'From Date',
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
+    },
+    {
+      name: 'toDate',
+      label: 'To Date',
+      type: 'date',
+      fieldProps: {
+        disabled: !isDateSelected
+      }
+    }
+
+  ];
+
+  
   return (
     <Fragment>
       <PageTitle
@@ -522,21 +385,15 @@ const ReservationListAdmin = () => {
         motherMenu="Hotel Service"
         pageContent={'Reservation List : Reservation'}
       />
-      <CustomTable
-        columns={columnData}
-        data={bookingData?.content || []}
-        isLoading={searchLoading}
-        title="Reservation List"
-        filterProps={{
-          child: (
-            <FilterInputs
-              control={searchControl}
-              reset={reset}
-            />
-          ),
 
-        }}
-        serverPagination
+      <CustomTable
+        serverPagination        
+        fieldArray={advanceSearchFields}
+        isLoading={searchLoading}
+        onSearch={onSubmit}
+        columns={columnData}
+        data={bookingData || []}
+        title="Reservation List"
       />
 
       {showModal && (

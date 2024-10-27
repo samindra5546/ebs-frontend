@@ -45,31 +45,6 @@ customize the configuration options for the
 HTTP request made by the corresponding
 mutation function. */
 
-export const useSearch = async ({
-  queryKey,
-  apiEndPoint,
-  payload = {},
-  options = {},
-  axiosConfig = {}
-}) => {
-
-const methods = useQuery(
-  Array.isArray(queryKey)
-    ? [...queryKey, apiEndPoint]
-    : [queryKey, apiEndPoint],
-  async () => {
-    const { data } = await hotelBackEnd.post(apiEndPoint, payload, axiosConfig);
-    return data;
-  },
-  {
-    ...options,
-    enabled: options.enabled !== undefined ? options.enabled : true
-  }
-);
-
-return { ...methods, isLoading: options.enabled ? methods.isLoading : false };
-};
-
 
 export const useHotelPost = (apiEndPoint, options = {}, config) =>
   useMutation(
