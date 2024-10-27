@@ -41,7 +41,8 @@ const CustomDatePicker = ({
   format = 'dd.MM.yyyy', // You can update this based on rsuite format
   position = '4/8', // 4 columns for label & 8 columns for field
   separator = 'between',
-  readOnly = false, // Passing readOnly as a prop to DatePickerController
+  readOnly = false, // Passing readOnly as a prop to DatePickerController,
+  isOKEnabled = false,
   ...otherProps
 }) => {
   const positionValue = useMemo(() => {
@@ -71,7 +72,6 @@ const CustomDatePicker = ({
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <div className="w-100">
               {isRangePicker ? (
-
                 //TODO:: Range Picker Need to be implemented
                 <></>
               ) : (
@@ -86,7 +86,8 @@ const CustomDatePicker = ({
                   onChange={onChange} // Pass the onChange handler
                   value={getInputValue(value)}
                   format={format}
-                  // format="dd.MM.yyyy"
+                  placeholder={placeholder}
+                  oneTap={!isOKEnabled}
                 />
               )}
 
