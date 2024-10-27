@@ -86,7 +86,6 @@ const ReservationListAdmin = () => {
         const { content, ...rest } = res.data;
         setBookingData(content);  
         setPagination({ pageNumber:rest.pageNumber+1 , pageSize: rest.pageSize, totalElements:rest.totalElements });
-        //console.log(rest);
     },
     isDisableToaster:true
   });
@@ -248,7 +247,6 @@ const ReservationListAdmin = () => {
   ];
 
   const onSubmitSearch = (formDataSearch) => {
-    console.log('call---onSubmitSearch')
     const {
       bookingNumber,
       customerName,
