@@ -38,11 +38,12 @@ const CustomDatePicker = ({
   isRangePicker = false, // Keep this as false since DatePickerController does not support range picker
   placeholder = '',
   size = 'medium',
-  format = 'dd.MM.yyyy', // You can update this based on rsuite format
+  format = 'dd-MMM-yyyy - HH:mm',
+  // format = 'dd.MM.yyyy', // You can update this based on rsuite format
   position = '4/8', // 4 columns for label & 8 columns for field
   separator = 'between',
   readOnly = false, // Passing readOnly as a prop to DatePickerController,
-  isOKEnabled = false,
+  isOKEnabled = true,
   ...otherProps
 }) => {
   const positionValue = useMemo(() => {
