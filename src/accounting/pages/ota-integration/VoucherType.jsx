@@ -5,7 +5,7 @@ import CommonModal from '../../components/common/CommonModal';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import Select from 'react-select';
+// import Select from 'react-select';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm, Controller } from 'react-hook-form';
@@ -23,8 +23,18 @@ import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
 import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const VoucherType = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    // hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const voucherTypeAddSchema = yup
     .object({
       operationId: yup.string().trim().required('Operation name is required'),
@@ -189,13 +199,15 @@ const VoucherType = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -206,7 +218,8 @@ const VoucherType = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.VOUCHER_TYPE_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues
+    searchValues,
+    hasViewPermission
   );
 
   return (
@@ -222,13 +235,12 @@ const VoucherType = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport
-              // excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -370,7 +382,7 @@ const VoucherType = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -380,17 +392,21 @@ const VoucherType = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

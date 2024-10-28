@@ -27,10 +27,15 @@ import CustomFileUploader from '../../../shared/components/custom-file-uploader/
 
 export const LocationSetup = () => {
   const { state } = useLocation();
+
+  const { data: singleLocationData, refetch: singleLocationRefetch } =
+    useGetQuery(['individual_location'], `/locations/${state}`);
   const navigate = useNavigate();
   const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
-  const [countryId, setCountryId] = useState(state?.country?.id ?? '');
+  const [countryId, setCountryId] = useState(
+    singleLocationData?.country?.id ?? ''
+  );
   const [loadingState, setLoadingState] = useState({
     // locationContents: false,
     pointsOfInterestContents: false
@@ -46,7 +51,7 @@ export const LocationSetup = () => {
     locationImage: null
   };
   const [initialFormData, setInitialFormData] = useState(
-    state ? state : initialData
+    singleLocationData ? singleLocationData : initialData
   );
   const [locationTagSorts, setLocationTagSorts] = useState([]);
 
@@ -109,11 +114,11 @@ export const LocationSetup = () => {
     select: (res) =>
       res.map((item) => ({ label: item?.cityName, value: item?.id })),
     onSuccess: (res) => {
-      if (!state) return;
+      if (!singleLocationData) return;
 
       setValue(
         'cityId',
-        res?.find((i) => i.value === state?.city.id)
+        res?.find((i) => i.value === singleLocationData?.city.id)
       );
     }
   });
@@ -326,10 +331,10 @@ export const LocationSetup = () => {
   };
 
   useEffect(() => {
-    if (state) {
-      updateHandler(state);
+    if (singleLocationData) {
+      updateHandler(singleLocationData);
     }
-  }, [state, tagIdentifierResponse, countryResponse]);
+  }, [singleLocationData, tagIdentifierResponse, countryResponse]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -339,7 +344,11 @@ export const LocationSetup = () => {
   const poiToggleHandler = () => {
     setTogglePointOfInterest((addPoi) => !addPoi);
 
-    if (state ? state.pointsOfInterests.length === 0 : fields.length === 0) {
+    if (
+      singleLocationData
+        ? singleLocationData.pointsOfInterests.length === 0
+        : fields.length === 0
+    ) {
       append({
         poiName: '',
         description: '',

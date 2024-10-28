@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
@@ -61,23 +63,27 @@ const SubmoduleTable = ({
       field: 'actions',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => setSubmoduleIdFromParent(row?.id)}
-            disabled={submoduleIdFromParent === row?.id}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-edit"></i>
-          </button>
-          {submoduleDeleteLoading && submoduleId === row?.id ? (
-            <Loader roleDeleteLoading />
-          ) : (
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              onClick={() => {
-                submoduleDeleteHandler(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
+              onClick={() => setSubmoduleIdFromParent(row?.id)}
+              disabled={submoduleIdFromParent === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
             </button>
-          )}
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            {submoduleDeleteLoading && submoduleId === row?.id ? (
+              <Loader roleDeleteLoading />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  submoduleDeleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </PermissionWrapper>
         </div>
       )
     }

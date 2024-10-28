@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import PaymentReceivedDetails from '../components/AdminPanel/PaymentReceived/PaymentReceivedDetails';
@@ -30,39 +32,46 @@ const PaymentReceived = () => {
     <>
       <PageTitle activeMenu="Payment Received" motherMenu="Payment" />
 
-      <div className="card">
-        <div className="card-header flex-wrap gap-2 justify-content-between">
-          <h4 className="card-title">Payment Received</h4>
+      <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <div className="card">
+          <div className="card-header flex-wrap gap-2 justify-content-between">
+            <h4 className="card-title">Payment Received</h4>
+          </div>
+          <div className="card-body py-3">
+            <PaymentReceivedHeader
+              setServiceId={setServiceId}
+              setBookingId={setBookingId}
+              setQuery={setQuery}
+              customerInfoData={paymentReceivedInfoData}
+              customerInfoLoading={isLoading}
+            />
+          </div>
         </div>
-        <div className="card-body py-3">
-          <PaymentReceivedHeader
-            setServiceId={setServiceId}
-            setBookingId={setBookingId}
-            setQuery={setQuery}
-            customerInfoData={paymentReceivedInfoData}
-            customerInfoLoading={isLoading}
-          />
-        </div>
-      </div>
-      {isLoading ? (
-        <CustomLoading fullscreen={false} />
-      ) : (
-        Object.keys(paymentReceivedInfoData).length > 0 &&
-        query.length > 0 &&
-        bookingId.length > 0 &&
-        serviceId.length > 0 &&
-        paymentReceivedInfoData?.totalDueAmount > 0 && (
-          <PaymentReceivedDetails
-            serviceId={serviceId}
-            bookingOrRequestID={bookingId}
-            minPaymentDate={paymentReceivedInfoData?.bookingDate?.slice(0, 19)}
-            setServiceId={setServiceId}
-            setBookingId={setBookingId}
-            setQuery={setQuery}
-            refetch={paymentReceivedInfoRefetch}
-          />
-        )
-      )}
+        <PermissionWrapper componentCode={AdminComponentCode.Add}>
+          {isLoading ? (
+            <CustomLoading fullscreen={false} />
+          ) : (
+            Object.keys(paymentReceivedInfoData).length > 0 &&
+            query.length > 0 &&
+            bookingId.length > 0 &&
+            serviceId.length > 0 &&
+            paymentReceivedInfoData?.totalDueAmount > 0 && (
+              <PaymentReceivedDetails
+                serviceId={serviceId}
+                bookingOrRequestID={bookingId}
+                minPaymentDate={paymentReceivedInfoData?.bookingDate?.slice(
+                  0,
+                  19
+                )}
+                setServiceId={setServiceId}
+                setBookingId={setBookingId}
+                setQuery={setQuery}
+                refetch={paymentReceivedInfoRefetch}
+              />
+            )
+          )}
+        </PermissionWrapper>
+      </PermissionWrapper>
     </>
   );
 };

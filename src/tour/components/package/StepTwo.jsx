@@ -47,12 +47,12 @@ const StepTwo = ({
 
       if (isUpdateCall) {
         updateStateAndSubmit({ data: updatedData });
-      } else {
-        setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
       }
 
       return updatedData;
     });
+
+    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
 
     if (!isUpdateCall) {
       nextStep();

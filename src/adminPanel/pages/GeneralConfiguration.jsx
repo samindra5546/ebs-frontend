@@ -1,4 +1,6 @@
 import React, { Fragment } from 'react';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import PaymentExpireTimeLimit from '../components/AdminPanel/GeneralConfiguration/PaymentExpireTimeLimit';
 import RedisCacheClear from '../components/AdminPanel/GeneralConfiguration/RedisCacheClear';
@@ -11,8 +13,13 @@ const GeneralConfiguration = () => {
         motherMenu="Configuration"
       />
 
-      <PaymentExpireTimeLimit />
-      <RedisCacheClear />
+      <PermissionWrapper componentCode={AdminComponentCode.Update}>
+        <PaymentExpireTimeLimit />
+      </PermissionWrapper>
+
+      <PermissionWrapper componentCode={AdminComponentCode.Add}>
+        <RedisCacheClear />
+      </PermissionWrapper>
     </Fragment>
   );
 };

@@ -18,35 +18,45 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
-  BREADCRUMB_TEXT.config;
+  BREADCRUMB_TEXT.glModule;
 
 function ParentGL() {
   const [isLoading, setIsLoading] = useState(false);
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
   const [editData, setEditData] = useState();
+
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
 
   const {
     data,
     isLoading: ParentLoading,
     refetch
-  } = useGET(API.GetChartOfParentAccountTree);
+  } = useGET(API.GetChartOfParentAccountTree, null, hasViewPermission);
 
   const handleExport = () => {
     const transformProperties = (obj) => {
       return {
-        // AccountNo: obj?.accNo,
-        'Account Parent': obj?.accParent,
-        'Account Name': obj?.accName,
-        'Currency Code': obj?.currencyCode,
-        'Allow Auto Transaction':
-          obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
-        'Allow Manual Transaction':
-          obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
+        'GL Name': obj?.accName,
+        'GL Code': obj?.accountNo,
         'Acc Type Name': obj?.accTypeName,
-        'Acc Status': obj?.accStatus === true ? 'Active' : 'Inactive'
+        Currency: obj?.currencyCode,
+        'Parent GL Code': obj?.accParent,
+        // 'Allow Auto Transaction':
+        //   obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
+        // 'Allow Manual Transaction':
+        //   obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
+        Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
     exportToExcel(data?.data, 'Parent GL', setIsLoading, transformProperties);
@@ -126,7 +136,7 @@ function ParentGL() {
     ],
     []
   );
-  
+
   const tableData = useMemo(() => data?.data, [data?.data]);
 
   const onSuccess = (message) => {
@@ -150,7 +160,7 @@ function ParentGL() {
     const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-         console.log("Response---",response?.data.data);
+      //  console.log("Response---",response?.data.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');
@@ -177,13 +187,15 @@ function ParentGL() {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -199,33 +211,40 @@ function ParentGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? PARENT_CREATE_TXT : PARENT_LIST_TXT}
+              title={addBtn ? PARENT_CREATE_TXT : PARENT_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
+              searchlayout={searchLayout}
               setEdititem={setEditData}
-              addbtn={addbtn}
-              enableExport
+              addbtn={addBtn}
+              disabledAdd={!hasAddPermission}
+              disabledFilter={!hasViewPermission}
+              enableExport={hasDownloadPermission}
               handleExport={handleExport}
               excelIsLoading={isLoading}
             />
-            {addbtn === true ? (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateParentGL
                 closebtn={handleCloseForm}
                 editItem={editData}
                 setEditFn={setEditData}
                 refetch={refetch}
               />
-            ) : (
-              ''
             )}
+
             <div className="card-body">
-              <CustomTreeTable
-                columns={columns}
-                data={tableData}
-                showColumnFilters={searchlayout}
-              />
+              {hasViewPermission ? (
+                <CustomTreeTable
+                  columns={columns}
+                  data={tableData}
+                  showColumnFilters={searchLayout}
+                  isLoading={ParentLoading}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

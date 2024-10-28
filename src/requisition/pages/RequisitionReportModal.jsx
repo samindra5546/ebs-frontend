@@ -2,13 +2,16 @@ import React, { Fragment, useRef, useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
-import * as pdfMake from 'pdfmake/build/pdfmake';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+
 import getDefinition from '../helpers/pdfDocumentDefinition';
 import amountFormatter from '../../accounting/utils/other-text';
 
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../helpers/vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {

@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import { Modal } from 'react-bootstrap';
 import TicketImportByPNR from '../../../../pages/TicketImportByPNR';
 import TicketManualRefund from './Actions/TicketManualRefund';
@@ -38,7 +38,7 @@ const getModalActionComponent = (actionType) => {
       return TicketManualRefund;
 
     default:
-      return Fragment;
+      return null;
   }
 };
 

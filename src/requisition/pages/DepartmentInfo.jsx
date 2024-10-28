@@ -22,15 +22,24 @@ import {
   notifySuccess
 } from '../../flight/components/SharedLayouts/Toaster';
 import { API } from '../api/endpoints';
-import useExcelDownload from '../../accounting/hooks/use-download-excel';
+import useExcelDownload from '../hooks/useExcelDownload';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
-import usePut from '../../accounting/hooks/use-put.hook';
-import useDelete from '../../accounting/hooks/use-delete';
 import usePost from '../hooks/usePost';
 import useGET from '../hooks/useGet';
 import departmentInfoSchema from '../../accounting/components/centralconfiguration/validation/departmentInfoSchema';
 import requisitionAPI from '../helpers/requisitionAPI';
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
+
 const DepartmentInfo = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDownloadPermission
+  } = useAccessPermission();
+
   const { REQUISITION_DEPARTMENT, REQUISITION_TITLE__TXT } = BREADCRUMB_TEXT;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -65,8 +74,8 @@ const DepartmentInfo = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Department';
-    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
+    const fileName = 'Departments';
+    downloadExcel(API.DEPARTMENT_DOWNLOAD, searchValues, fileName);
   };
 
   const searchFields = [
@@ -162,6 +171,7 @@ const DepartmentInfo = () => {
       });
     }
   };
+
   const onSubmit = (data) => {
     const modifiedObject = { name: data.departmentName };
 
@@ -195,16 +205,18 @@ const DepartmentInfo = () => {
   //actions
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -216,7 +228,8 @@ const DepartmentInfo = () => {
     apiEndpoint:
       API.DEPARTMENT_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    queryParams: searchValues
+    queryParams: searchValues,
+    isEnable: hasViewPermission
   });
 
   return (
@@ -237,12 +250,14 @@ const DepartmentInfo = () => {
               searchlayout={searchLayout}
               // addbtn={addbtn}
               handleExport={handleExport}
-              enableExport
               excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -307,7 +322,7 @@ const DepartmentInfo = () => {
             )}
 
             {/*...................... Filter Component  ......................*/}
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
@@ -317,17 +332,21 @@ const DepartmentInfo = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

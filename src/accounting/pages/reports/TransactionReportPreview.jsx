@@ -57,7 +57,7 @@ const TransactionReportPreview = () => {
         'Branch Code': obj?.branchCode,
         'Transaction No.': obj?.transactionNo,
         'Transaction Date': dateFormatter(obj?.transDate),
-        'Value Date': dateFormatter(obj?.clearingDate)
+        'Clearing Date': dateFormatter(obj?.clearingDate)
       };
     };
     exportToExcel(
@@ -214,7 +214,7 @@ const TransactionReportPreview = () => {
                           </td>
                           <td className="p-2  text-end">
                             TXN Date : {' ' + dateFormatter(voucher?.transDate)}{' '}
-                            &emsp; Value Date :
+                            &emsp; Clearing Date :
                             {' ' + dateFormatter(voucher?.clearingDate)}
                           </td>
                         </tr>

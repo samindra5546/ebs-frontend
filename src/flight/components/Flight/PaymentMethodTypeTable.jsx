@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import PropTypes from 'prop-types';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import flightAPI from '../../helpers/flightAPI';
@@ -18,17 +19,17 @@ const PaymentMethodTypeTable = ({
   refetch
 }) => {
   const [open, setOpen] = useState(false);
-  const [PamentMethodTypeId, setPamentMethodTypeId] = useState('');
+  const [pamentMethodTypeId, setPamentMethodTypeId] = useState('');
 
   // payment Delete mutation
   const { mutate: paymentDeleteMutate, isLoading: paymentDeleteLoading } =
     useMutation(
       () =>
         flightAPI.delete(
-          `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`
+          `/api/PaymentMethodType/Delete?PamentMethodTypeId=${pamentMethodTypeId}`
         ),
       {
-        enabled: !!PamentMethodTypeId,
+        enabled: !!pamentMethodTypeId,
         onSuccess: (response) => {
           notifySuccess(response.data.message);
           refetch();
@@ -80,7 +81,7 @@ const PaymentMethodTypeTable = ({
             ) : (
               allPaymentMethodTypes?.data?.data?.map(
                 ({ roleName, roleId: role_id }, idx) => (
-                  <tr key={idx}>
+                  <tr key={idx + 1}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
@@ -93,7 +94,7 @@ const PaymentMethodTypeTable = ({
                           <i className="fas fa-edit"></i>
                         </button>
                         {paymentDeleteLoading &&
-                        PamentMethodTypeId === role_id ? (
+                        pamentMethodTypeId === role_id ? (
                           <Loader roleDeleteLoading />
                         ) : (
                           <button
@@ -121,4 +122,14 @@ const PaymentMethodTypeTable = ({
     </>
   );
 };
+
+PaymentMethodTypeTable.propTypes = {
+  allPaymentMethodTypes: PropTypes.object,
+  page: PropTypes.number,
+  size: PropTypes.number,
+  paymentUpdateHandler: PropTypes.func,
+  allPaymentMethodTypesLoading: PropTypes.bool,
+  refetch: PropTypes.func,
+};
+
 export default PaymentMethodTypeTable;

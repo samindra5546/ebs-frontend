@@ -23,7 +23,8 @@ const DEFAULT_FORM_DATA = {
         isActive: true
       }
     ],
-    noOfNights: null
+    noOfNights: null,
+    tourAudiences: null
   },
   stepTwo: {},
   stepThree: {
@@ -117,13 +118,14 @@ const CreateOrEditPackage = () => {
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
     {
-      enabled: !!packageId
+      enabled: !!packageId,
+      onSuccess: (res) => {
+        handleFormDataSet(res);
+      }
     }
   );
 
-  const handleFormDataSet = async () => {
-    const _data = packageDetails;
-
+  const handleFormDataSet = async (_data) => {
     setFormData((prevState) => ({
       ...prevState,
       isEditMode: true,
@@ -137,7 +139,7 @@ const CreateOrEditPackage = () => {
         cityName: _data?.city?.cityName,
         countryName: _data?.country?.name,
         countryId: _data?.country?.id,
-        suitableFor: _data?.tourAudience?.id,
+        tourAudiences: _data?.tourAudiences,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
         noOfNights: _data?.noOfNights,
@@ -272,12 +274,9 @@ const CreateOrEditPackage = () => {
 
   const handleFormSubmission = (data) => {
     data?.data?.data && setPackageId(data?.data?.data);
-    // TODO: redirect user to update package
-    setStep(1);
     if (packageId) {
       refetch();
     }
-    // scrollToForm();
   };
 
   const nextStep = () => {
@@ -353,13 +352,13 @@ const CreateOrEditPackage = () => {
     return stepForms(props)[step - 1];
   };
 
-  useEffect(() => {
-    if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
-    handleFormDataSet();
-    // updatePackageContents(packageDetails?.tourPackageContents)
-    // updateBrochure(packageDetails?.brochurePath)
-    // updateItineraryContent(packageDetails?.tourPackageItinerary)
-  }, [packageDetails?.id]);
+  // useEffect(() => {
+  //   if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
+  //   handleFormDataSet();
+  // updatePackageContents(packageDetails?.tourPackageContents)
+  // updateBrochure(packageDetails?.brochurePath)
+  // updateItineraryContent(packageDetails?.tourPackageItinerary)
+  // }, [packageDetails?.id]);
 
   useEffect(() => {
     if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
@@ -509,4 +508,3 @@ const StepCountComponent = ({
     </div>
   );
 };
-

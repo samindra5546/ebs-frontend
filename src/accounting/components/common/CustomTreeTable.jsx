@@ -5,9 +5,10 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
@@ -20,13 +21,14 @@ function Filter({ column, setExpandedAllRow }) {
     return (
       <select
         style={dropdownStyle}
+        value={columnFilterValue ?? ''}
         onChange={(e) => {
           setExpandedAllRow(true);
           column.setFilterValue(e.target.value ?? '');
         }}>
         <option value={''}>-- Select --</option>
-        <option value={true}>Active</option>
-        <option value={false}>In Active</option>
+        <option value={'true'}>Active</option>
+        <option value={'false'}>In Active</option>
       </select>
     );
   }
@@ -47,32 +49,34 @@ function Filter({ column, setExpandedAllRow }) {
 }
 
 // checkbox component
-function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
-  const ref = React.useRef(null);
+// function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
+//   const ref = React.useRef(null);
 
-  React.useEffect(() => {
-    if (typeof indeterminate === 'boolean') {
-      ref.current.indeterminate = !rest.checked && indeterminate;
-    }
-  }, [ref, indeterminate]);
+//   React.useEffect(() => {
+//     if (typeof indeterminate === 'boolean') {
+//       ref.current.indeterminate = !rest.checked && indeterminate;
+//     }
+//   }, [ref, indeterminate]);
 
-  return (
-    <input
-      type="checkbox"
-      ref={ref}
-      className={className + ' cursor-pointer'}
-      {...rest}
-    />
-  );
-}
+//   return (
+//     <input
+//       type="checkbox"
+//       ref={ref}
+//       className={className + ' cursor-pointer'}
+//       {...rest}
+//     />
+//   );
+// }
 
 // tree table component
 function CustomTreeTable({
   columns,
   data,
-  enableGlobalFilter = true,
+  // enableGlobalFilter = true,
   showColumnFilters = false,
-  isTree = true
+  isTree = true,
+  isLoading,
+  onFilteredDataChange
 }) {
   // use states
   const [globalFilter, setGlobalFilter] = useState('');
@@ -278,6 +282,14 @@ function CustomTreeTable({
     }
   };
 
+  useEffect(() => {
+    if (onFilteredDataChange) {
+      // Extract the original data from the filtered rows
+      const filteredData = table.getFilteredRowModel().rows.map(row => row.original);
+      onFilteredDataChange(filteredData);
+    }
+  }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
+
   // return table layout with data
   return (
     <div className="p-2">
@@ -337,40 +349,44 @@ function CustomTreeTable({
           ))}
         </thead>
 
-        <tbody>
-          {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
-            table.getRowModel().rows.map((row) => {
-              return (
-                <tr key={row.id}>
-                  {row.getVisibleCells().map((cell) => {
-                    return (
-                      <td key={cell.id}>
-                        <span
-                          className="d-inline-block"
-                          style={fnSelectedRowStyle({
-                            cellValue: cell.getValue(cell.column.id)
-                          })}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })
-          ) : (
-            <tr className="text-center">
-              <td
-                colSpan={columns?.length ?? '6'}
-                className="text-center text-danger">
-                Sorry! No Data Found.
-              </td>
-            </tr>
-          )}
-        </tbody>
+        {isLoading ? (
+          <TableLoaderSkeleton rowCount={10} />
+        ) : (
+          <tbody>
+            {table.getRowModel().rows && table.getRowModel().rows.length > 0 ? (
+              table.getRowModel().rows.map((row) => {
+                return (
+                  <tr key={row.id}>
+                    {row.getVisibleCells().map((cell) => {
+                      return (
+                        <td key={cell.id}>
+                          <span
+                            className="d-inline-block"
+                            style={fnSelectedRowStyle({
+                              cellValue: cell.getValue(cell.column.id)
+                            })}>
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })
+            ) : (
+              <tr className="text-center">
+                <td
+                  colSpan={columns?.length ?? '6'}
+                  className="text-center text-danger">
+                  Sorry! No Data Found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        )}
       </Table>
       {/* <div className="h-2" />
       <div className="flex items-center gap-2">

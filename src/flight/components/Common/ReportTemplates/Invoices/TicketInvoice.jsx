@@ -191,22 +191,6 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   </td>
                 </tr>
 
-                {/* {!!invoiceData?.totalGatewayCharge && (
-                  <tr>
-                    <td colSpan={3}></td>
-                    <td colSpan={2}>
-                      <p className="m-0">Gateway Charge</p>
-                    </td>
-                    <td colSpan={1}>
-                      <p className="m-0 text-center">
-                        {invoiceData?.totalGatewayCharge?.toLocaleString(
-                          'en-IN'
-                        ) ?? 0}
-                      </p>
-                    </td>
-                  </tr>
-                )} */}
-
                 <tr>
                   <td colSpan={3}></td>
                   <td colSpan={2}>

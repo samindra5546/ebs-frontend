@@ -38,9 +38,9 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'Subsidiary Ledger',
-    SUBGL_LIST_TXT: 'Subsidiary Ledger List',
-    SUBGL_CREATE_TXT: 'Subsidiary Ledger / Create',
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
@@ -72,7 +72,7 @@ export const BREADCRUMB_TEXT = {
 
     ALL_IN_ONE: 'All In One Map Directory',
     ALL_IN_ONE_LIST: 'All Map List',
-    
+
     CFS_COA_MAP: 'CFS-COA Map'
   },
 
@@ -103,13 +103,44 @@ export const BREADCRUMB_TEXT = {
     TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
   },
 
-  // periodical process
-  pprocess: {
-    PPROCESS_TITLE_TXT: 'Periodical Process',
+  //GL Module
+  glModule: {
+    CONFIG_TITLE_TXT: 'GL Module',
 
-    DAYOC_TXT: 'Day Open Close',
-    DAYOC_LIST_TXT: 'Day Open Close List',
-    DAYOC_CREATE_TXT: 'Day Open Close / Create',
+    PARENT_TXT: 'Parent GL',
+    PARENT_LIST_TXT: 'Parent GL List',
+    PARENT_CREATE_TXT: `Parent GL / Create`,
+
+    SUBGL_TXT: 'General Ledger',
+    SUBGL_LIST_TXT: 'General Ledger List',
+    SUBGL_CREATE_TXT: 'General Ledger / Create'
+  },
+
+  // account payable
+  accPayable: {
+    TITLE_TEXT: 'Account Payable',
+    SUPPLIER_TITLE_TEXT: 'Supplier',
+    SUPPLIER_LIST: 'Supplier List',
+    SUPPLIER_RECON_TITLE_TEXT: 'Supplier Recon GL Config',
+    SUPPLIER_RECON_LIST: 'Supplier Recon GL Config List'
+  },
+
+  // account receivable
+  accReceivable: {
+    TITLE_TEXT: 'Account Receivable',
+    CUSTOMER_TITLE_TEXT: 'Customer',
+    CUSTOMER_LIST: 'Customer List',
+    CUSTOMER_RECON_TITLE_TEXT: 'Customer Recon GL Config',
+    CUSTOMER_RECON_LIST: 'Customer Recon GL Config List'
+  },
+
+  // periodical process
+  process: {
+    PROCESS_TITLE_TXT: 'Periodical Process',
+
+    DAY_OC_TXT: 'Day Open Close',
+    DAY_OC_LIST_TXT: 'Day Open Close List',
+    DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
     FISCAL_TXT: 'Fiscal Year Close'
   },

@@ -14,7 +14,6 @@
       left: -85%;
       z-index: 2;
       display: block;
-      content: '';
       width: 50%;
       height: 100%;
       background: linear-gradient(
@@ -29,7 +28,7 @@
   &:hover {
     .new-arrivals-img-contnent {
       &:after {
-        webkit-animation: shine 0.75s;
+        -webkit-animation: shine 0.75s;
         animation: shine 0.75s;
       }
     }

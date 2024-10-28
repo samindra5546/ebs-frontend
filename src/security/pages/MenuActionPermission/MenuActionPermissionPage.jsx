@@ -105,6 +105,33 @@ const MenuActionPermissionPage = () => {
     mutateMenuPermission(data?.permissionList);
   };
 
+  const renderElement = () => {
+    if (!!roleId && !!moduleId && !!submoduleId && menuListLoadding) {
+      return <CustomLoading />;
+    }
+
+    if (menuList?.length) {
+      return (
+        <form onSubmit={handleSubmit(handleFormSubmit)}>
+          <MenuActionListForm control={control} />
+          <div className="mt-3 text-center">
+            <SimpleFormActions
+              isSingleColumn
+              isLoading={mutateMenuPermissionLoading}
+              disableActions={!isDirty}
+              onFormReset={handleReset}
+            />
+          </div>
+        </form>
+      );
+    }
+    return (
+      <div className="alert alert-warning mb-0" role="alert">
+        <p className="m-0 fs-5">No menu actions available.</p>
+      </div>
+    );
+  };
+
   return (
     <div>
       <PageTitle
@@ -120,8 +147,7 @@ const MenuActionPermissionPage = () => {
             <div className="col-xl-3">
               <div className="form-group mb-3 row">
                 <label className="col-form-label" htmlFor="input-roleId">
-                  Role
-                  <span className="text-danger">&nbsp;*</span>
+                  Role <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
                   <ReactSelectInput
@@ -140,8 +166,7 @@ const MenuActionPermissionPage = () => {
             <div className="col-xl-3">
               <div className="form-group mb-3">
                 <label className="col-form-label" htmlFor="input-moduleId">
-                  Module Name
-                  <span className="text-danger">&nbsp;*</span>
+                  Module Name <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
                   <ReactSelectInput
@@ -162,8 +187,7 @@ const MenuActionPermissionPage = () => {
             <div className="col-xl-3">
               <div className="form-group mb-3 ">
                 <label className="col-form-label" htmlFor="input-subModuleId">
-                  Submodule Name
-                  <span className="text-danger">&nbsp;*</span>
+                  Submodule Name <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
                   <ReactSelectInput
@@ -189,25 +213,7 @@ const MenuActionPermissionPage = () => {
         </div>
 
         <div className={`${menuList?.length ? 'py-2' : 'py-4'} card-body`}>
-          {!!roleId && !!moduleId && !!submoduleId && menuListLoadding ? (
-            <CustomLoading />
-          ) : menuList && menuList?.length ? (
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <MenuActionListForm control={control} />
-              <div className="mt-3 text-center">
-                <SimpleFormActions
-                  isSingleColumn
-                  isLoading={mutateMenuPermissionLoading}
-                  disableActions={!isDirty}
-                  onFormReset={handleReset}
-                />
-              </div>
-            </form>
-          ) : (
-            <div className="alert alert-warning mb-0" role="alert">
-              <p className="m-0 fs-5">No menu actions available.</p>
-            </div>
-          )}
+          {renderElement()}
         </div>
       </div>
     </div>

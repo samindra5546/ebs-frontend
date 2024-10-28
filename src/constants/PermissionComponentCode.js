@@ -5,8 +5,29 @@ class CommonComponentCode {
   static Delete = '0004';
 }
 
-export class AdminComponentCode extends CommonComponentCode {}
+export class AdminComponentCode extends CommonComponentCode {
+  static HeroBannerStatusUpdate = '0005';
+  static DownloadReport = '0006';
+  static UserResetPassword = '0007';
+  static B2CUserResetPassword = '0008';
+  static B2CUserUpdateStatus = '0009';
+  static B2CUserHistory = '0010';
+  static B2CUserTreeViewHistory = '0011'
+  static B2CUSerTreeHistoryDetail = '0012'
+  static GetApiKey = '0013'
+}
 export class FlightComponentCode extends CommonComponentCode {
+  static SendEmail = "0005";
+  static DownloadFile = "0006";
+  // admin
+  static TopAirlineReorder = "0007";
+  static InsuranceRequestDropdown = "0007";
+  static CodInqueryResponseList = "0007";
+  static CodInqueryDeclined = "0008";
+  static CodInqueryAssign = "0009"
+  static CodInqueryID = "0009"
+
+  // operations
   static ViewInvoiceRegistry = '1001';
 
   static EditEticket = '1002';
@@ -43,11 +64,57 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsRejected = '1027';
 }
 
-export class GroupFareComponentCode extends CommonComponentCode {}
+export class GroupFareComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static InquiryResponseEmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
 
-export class MeetAndGreetComponentCode extends CommonComponentCode {}
+export class MeetAndGreetComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static InquiryResponseEmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
 
-export class CrmComponentCode extends CommonComponentCode {}
+export class CrmComponentCode extends CommonComponentCode {
+  static SendEmail = "0005";
+  static DownloadFile = "0006";
+  
+  static ArchiveSupport = "0007";
+  static SupportTicketTo = "0008";
+  
+  static HoldOn = "0007";
+  static HandOver = "0008";
+  static Resoved = "0009";
+  static Archived = "0010";
+
+  static AllSupportTo = "0011";
+  static ChangeStatus = "0012";
+
+  static UploadLead = "0007";
+
+  static CustomerDetails = "0007";
+  static FlightBookingInfo = "0008";
+  static FlightBookingList = "0009";
+  static GroupFareBookingInfo = "0010";
+  static GroupFareBookingList = "0011";
+  static MeetGreetBookingInfo = "0012";
+  static MeetGreetBookingLilst = "0013";
+}
 
 export class TourComponentCode extends CommonComponentCode {}
 
@@ -55,6 +122,39 @@ export class VisaComponentCode extends CommonComponentCode {}
 
 export class HotelComponentCode extends CommonComponentCode {}
 
-export class AccountingComponentCode extends CommonComponentCode {}
+export class AccountingComponentCode extends CommonComponentCode {
+  static Add_Update = '0006';
+  static Download = '0005';
 
-export class RequisitionComponentCode extends CommonComponentCode {}
+  //CC-> fiscal year
+  static RetainedGL = '1000';
+
+  //OTA Integration
+  static CRUD_Operation = '6001';
+  static CRUD_VoucherType = '6002';
+  static CRUD_VoucherType_Particular = '6003';
+  static CRUD_COA_Particular = '6004';
+
+  //PP-> fiscal year closing
+  static GetPrePostingTransaction = '1100';
+  static PrePostingForYearClosing = '2100';
+
+  //Cheque Management-> cheque queue
+  static Action = '3100';
+
+  //voucher-> voucher entry list
+  static VoucherPosting = '2200';
+  static ExportAllTransactions = '5100';
+  static ExportPostedTransactions = '5200';
+}
+
+export class RequisitionComponentCode extends CommonComponentCode {
+  // Requisition-> dashboard
+  static Approve = '3200';
+  static ViewRequisition = '1200';
+
+  // approve /send back/ reject
+  static UpdateStatus = '3300';
+  static SendForApproval = '3400';
+}
+

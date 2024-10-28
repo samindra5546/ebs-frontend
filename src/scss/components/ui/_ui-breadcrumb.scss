@@ -39,8 +39,6 @@
     margin-top: 0;
   }
   @include respond('phone-land') {
-    // margin-left: -1.25rem;
-    // margin-right: -1.25rem;
     margin-bottom: 0.9375rem;
     padding: 0.9375rem 1.35rem;
   }
@@ -63,7 +61,6 @@
     margin-bottom: 0;
     padding: 0;
     background: transparent;
-    // font-size: 0.875rem;
     li {
       margin-top: 0;
       margin-bottom: 0;
@@ -86,11 +83,6 @@
 
     .breadcrumb-item + .breadcrumb-item {
       &:before {
-        //content: "\e606";
-        /* font-family: 'simple-line-icons';
-                font-weight: 400;
-				position:absolute;
-                font-size: 10px; */
         color: var(--primary);
       }
     }

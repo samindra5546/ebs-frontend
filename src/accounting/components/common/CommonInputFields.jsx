@@ -13,6 +13,7 @@ import formatDate from '../../utils/formatDate';
 
 import styles from './CommonInputFields.module.css';
 import './__datepicker__adjust.css';
+import AccDatePickerController from './AccDatePickerController';
 
 function CommonInputFields({
   label,
@@ -23,6 +24,7 @@ function CommonInputFields({
   placeholder,
   required,
   control,
+  noBottomMargin,
   ...rest
 }) {
   const _components = {
@@ -90,6 +92,7 @@ function CommonInputFields({
         {...rest}
       />
     ),
+    datePicker: <CustomDatePicker name={name} control={control} {...rest} />,
     dropdown: (
       <CustomDropdown
         name={name}
@@ -133,7 +136,8 @@ function CommonInputFields({
       required={required}
       helpingText={helpingText}
       errors={errors}
-      name={name}>
+      name={name}
+      noBottomMargin={noBottomMargin}>
       {_components[type]}
     </CustomFieldLayout>
   ) : null;
@@ -242,28 +246,32 @@ const CustomRadioGroup = ({
     value: option[dataValue] ?? ''
   }));
   return (
-    <div className=" d-flex gap-4 fs-5">
-      {_options?.map((option, index) => (
-        <label key={index}>
-          <Controller
-            {...rest}
-            name={name}
-            control={control}
-            render={({ field }) => {
-              return (
-                <input
-                  type="radio"
-                  {...field}
-                  value={option?.value}
-                  checked={field.value == option.value}
-                />
-              );
-            }}
-          />
-          <span> {option.label}</span>
-        </label>
-      ))}
-    </div>
+    <>
+      {_options?.length > 0 && (
+        <div className=" d-flex gap-4 fs-5">
+          {_options?.map((option, index) => (
+            <label key={index}>
+              <Controller
+                {...rest}
+                name={name}
+                control={control}
+                render={({ field }) => {
+                  return (
+                    <input
+                      type="radio"
+                      {...field}
+                      value={option?.value}
+                      checked={field.value == option.value}
+                    />
+                  );
+                }}
+              />
+              <span> {option.label}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </>
   );
 };
 
@@ -274,40 +282,56 @@ const CheckBoxGroup = ({
   control,
   dataLabel,
   dataValue,
+  emptyOptionMsg = 'No Options Available',
   ...rest
 }) => {
   const _options = options?.map((option) => ({
+    ...option,
     label: option[dataLabel] ?? '',
-    value: option[dataValue] ?? ''
+    value: option[dataValue] ?? false
   }));
-  return (
-    <div className=" d-flex gap-3 fs-4">
-      {_options?.map((option, index) => (
-        <label key={index}>
-          <Controller
-            name={name}
-            control={control}
-            defaultValue="false"
-            {...rest}
-            render={({ field }) => (
-              <input
-                type="checkbox"
-                id="val-isActive"
-                name="val-isActive"
-                {...field}
-                placeholder="Enter isActive "
-              />
-            )}
-          />
 
-          <span> {option.label}</span>
-        </label>
-      ))}
-    </div>
+  return (
+    <>
+      {_options?.length > 0 ? (
+        <Row>
+          {_options?.map((option, index) => (
+            <Col xl={6} lg={6} md={6} key={index}>
+              <label key={index} className="fs-4">
+                <Controller
+                  name={`${name}[${index}]`}
+                  control={control}
+                  defaultValue={option.value}
+                  {...rest}
+                  render={({ field: { value, onChange } }) => (
+                    <input
+                      type="checkbox"
+                      id={`val-${index}`}
+                      name={`val-${option.label}`}
+                      checked={value?.value ?? option.value}
+                      // defaultChecked={value?.value || option.value}
+                      onChange={(e) =>
+                        onChange({
+                          ...option,
+                          value: e.target.checked
+                        })
+                      }
+                    />
+                  )}
+                />
+                <span> {option.label}</span>
+              </label>
+            </Col>
+          ))}
+        </Row>
+      ) : (
+        <div className="text-center text-danger fs-4">{emptyOptionMsg}</div>
+      )}
+    </>
   );
 };
 
-export const CustomBooleanRadio = ({ name, control, ...props }) => {
+export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
   return (
     <Controller
       name={name}
@@ -322,6 +346,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={true}
               checked={value === true}
               onChange={() => onChange(true)}
+              disabled={disabled}
               {...rest}
             />
             <Form.Check
@@ -331,6 +356,7 @@ export const CustomBooleanRadio = ({ name, control, ...props }) => {
               value={false}
               checked={value === false}
               onChange={() => onChange(false)}
+              disabled={disabled}
               {...rest}
             />
           </div>
@@ -364,6 +390,17 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
           />
         </div>
       )}
+    />
+  );
+};
+
+export const CustomDatePicker = ({ name, control, ...props }) => {
+  return (
+    <AccDatePickerController
+      control={control}
+      name={name}
+      dateOnly
+      {...props}
     />
   );
 };
@@ -428,7 +465,10 @@ export const CustomDropdown = ({
             style={{
               opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
               color: props.disabled ? (value ? '#000' : '#333') : '#000',
-              transition: 'all .3s ease-in-out'
+              transition: 'all .3s ease-in-out',
+              marginBottom: props.customBottomMargin
+                ? props.customBottomMargin
+                : ''
             }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
@@ -759,10 +799,11 @@ export const CustomFieldLayout = ({
   helpingText,
   errors,
   name,
-  children
+  children,
+  noBottomMargin = false
 }) => {
   return (
-    <Form.Group className="mb-3">
+    <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
       <Row>
         {label && (
           <Col xs={4}>

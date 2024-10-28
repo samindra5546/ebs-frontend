@@ -119,7 +119,6 @@ td.text-ov {
       height: 48px;
       width: 48px;
       padding: 0;
-      margin-left: 0rem;
       margin: 0 0.125rem;
       line-height: 3.125rem;
       text-align: center;
@@ -399,7 +398,7 @@ table.dataTable thead .sorting:after,
 table.dataTable thead .sorting_desc:after,
 table.dataTable thead .sorting_asc:after {
   content: '';
-  font-family: 'Font Awesome 6 Free';
+  font-family: 'Font Awesome 6 Free', sans-serif;
   font-weight: 900;
   background-image: none;
   margin-left: 10px;

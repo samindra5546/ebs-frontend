@@ -14,26 +14,28 @@ import useGET from '../../hooks/use-get.hook';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+// import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import RetainedList from '../../components/centralconfiguration/fiscal/RetainedList';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import useDelete from '../../hooks/use-delete';
+// import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
-  // All Use State .......
   const [searchValues, setSearchValues] = useState({});
-  const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -42,6 +44,13 @@ const FiscalYearSetup = () => {
   const fiscalExport = API.FinancialExport;
   const [fiscalData, setFiscalData] = useState(null);
   const [isUpdateMode, setIsUpdateMode] = useState(false);
+
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
 
   const headings = [
     { label: 'Financial Year Name', className: 'w-25 ', key: 'name' },
@@ -97,7 +106,8 @@ const FiscalYearSetup = () => {
       ...searchValues,
       FromDate: formatDate(searchValues?.FromDate),
       ToDate: formatDate(searchValues?.ToDate)
-    }
+    },
+    hasViewPermission
   );
 
   // All Functionality
@@ -164,13 +174,15 @@ const FiscalYearSetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       tooltip: 'Edit',
       handler: handleEdit,
-      bgColor: 'btn-primary'
+      bgColor: 'btn-primary',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <BiSolidFoodMenu color="white" size={16} />, // Delete icon
       tooltip: 'List',
       handler: handleRetainedList,
-      bgColor: 'btn-primary'
+      bgColor: 'btn-primary',
+      componentCode: AccountingComponentCode.RetainedGL
     }
     // {
     //   icon: <MdDelete color="white" size={16} />, // Delete icon
@@ -245,19 +257,21 @@ const FiscalYearSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? FISCAL_CREATE_TXT : FISCAL_LIST_TXT}
+              title={addBtn ? FISCAL_CREATE_TXT : FISCAL_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
-              searchlayout={searchlayout}
-              showfilter
-              addbtn={addbtn}
+              searchlayout={searchLayout}
+              addbtn={addBtn}
               setEdititem={setFiscalData}
               handleExport={handleExport}
-              enableExport
               excelIsLoading={excelLoading}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
             />
-            {addbtn && (
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateorUpdateFiscal
                 id={isUpdateMode}
                 data={fiscalData}
@@ -265,8 +279,8 @@ const FiscalYearSetup = () => {
                 refetch={refetch}
               />
             )}
-            {/* Searching Component  ......................*/}
-            {searchlayout && (
+
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
@@ -276,18 +290,22 @@ const FiscalYearSetup = () => {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-                action
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                  action
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

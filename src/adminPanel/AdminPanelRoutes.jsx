@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import BankInfo from './pages/BankInfo.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -23,6 +24,7 @@ const NotificationSetup = lazy(() => import('./pages/NotificationSetup.jsx'));
 const PushNotificationPermission = lazy(
   () => import('./pages/PushNotificationPermission.jsx')
 );
+const APIConsumer = lazy(() => import('./pages/APIConsumer.jsx'));
 const Airlines = lazy(() => import('./pages/Airlines.jsx'));
 const Airports = lazy(() => import('./pages/Airport.jsx'));
 const Company = lazy(() => import('./pages/Company.jsx'));
@@ -36,13 +38,14 @@ const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
+const EmiConfigurationPage = lazy(() => import('./pages/EmiConfiguration.jsx'));
 const PaymentSummaryReport = lazy(
   () => import('./pages/PaymentSummaryReport.jsx')
 );
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-const Overview = lazy(() => import('./pages/Overview.jsx'));
+const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const SupplierType = lazy(() => import('./pages/SupplierTypes.jsx'));
@@ -89,6 +92,10 @@ const AdminPanelRoutes = [
     element: <PaymentMethod />
   },
   {
+    path: 'bank-info',
+    element: <BankInfo />
+  },
+  {
     path: 'country',
     element: <Country />
   },
@@ -99,6 +106,10 @@ const AdminPanelRoutes = [
   {
     path: 'push-notification-permission',
     element: <PushNotificationPermission />
+  },
+  {
+    path: 'api-consumer',
+    element: <APIConsumer />
   },
   {
     path: 'notification-setup',
@@ -163,6 +174,10 @@ const AdminPanelRoutes = [
   {
     path: 'general-configuration',
     element: <GeneralConfiguration />
+  },
+  {
+    path: 'emi-configuration',
+    element: <EmiConfigurationPage />
   },
   {
     path: 'to-be-refund-list',

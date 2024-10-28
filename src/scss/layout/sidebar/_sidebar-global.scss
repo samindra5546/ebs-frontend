@@ -31,7 +31,6 @@
   min-height: 100vh - 45;
   z-index: 0;
   transition: all 0.2s ease;
-  // padding-right: 5.425rem;
 
   @include respond('laptop') {
     margin-left: 17rem;
@@ -48,6 +47,7 @@
   -webkit-transform-origin: 50% 0.25rem;
   -moz-animation: ring 8s 0.7s ease-in-out infinite;
   -moz-transform-origin: 50% 0.25rem;
+  transform-origin: 50% 0.25rem;
   animation: ring 8s 0.7s ease-in-out infinite;
 }
 
@@ -356,7 +356,6 @@
   height: calc(100% - 5rem);
   position: absolute;
   top: 5rem;
-  // padding-top: 1.5rem;
   padding-top: 1rem;
   z-index: 6;
   background-color: var(--sidebar-bg);
@@ -377,17 +376,10 @@
     width: 18rem;
   }
 
-  // @include respond('big-desktop') {
-  //     left: 6rem;
-  // }
   .deznav-scroll {
     position: relative;
     height: 100%;
     overflow-y: scroll;
-
-    // overflow: visible!important;
-    // border-top-left-radius: 0.3125rem;
-    // border-top-right-radius: 0.3125rem;
   }
 
   @include respond('laptop') {
@@ -427,12 +419,12 @@
           width: auto;
           text-align: center;
           margin-right: 0.65rem;
-          border-radius: 0.125rem;
           line-height: 1;
           border-radius: $radius;
-          font-family: 'Material Icons';
+          font-family: 'Material Icons', sans-serif;
           font-style: normal;
           -webkit-font-feature-settings: 'liga';
+          font-feature-settings: 'liga';
           -webkit-font-smoothing: antialiased;
           font-weight: normal;
 
@@ -440,7 +432,6 @@
             display: block;
             padding: 0;
             background: rgba(0, 0, 0, 0.05);
-            /* background:rgba($light,0.2); */
             color: rgba($black, 0.3);
             width: 3.25rem;
             height: 3.25rem;
@@ -496,16 +487,11 @@
       &:hover,
       &:focus {
         & > a {
-          /*  background-color: lighten($color: $primary, $amount: 40%); */
           color: var(--primary);
 
           g [fill] {
             fill: var(--primary);
           }
-
-          // &::after {
-          //     border-color: blue;
-          // }
         }
       }
 
@@ -562,7 +548,6 @@
 
     //one step dropdown
     ul {
-      //background-color: darken($color: $white, $amount: 2%);
       transition: all 0.2s ease-in-out;
       position: relative;
       z-index: 1;
@@ -599,12 +584,6 @@
           }
 
           &:hover {
-            // padding-left: 4.2rem;
-
-            @include custommq($max: 78.125rem) {
-              // padding-left: 3.3rem;
-            }
-
             &:before {
               width: 1.25rem;
             }
@@ -623,7 +602,6 @@
           content: none;
           height: 0.125rem;
           width: 0.5rem;
-          //border:0.125rem solid #759791;
           top: 50%;
           left: 1.75rem;
           border-radius: 3.75rem;
@@ -681,7 +659,6 @@
     .mm-active > .has-arrow:after {
       -webkit-transform: rotate(-135deg) translateY(-50%);
       transform: rotate(-135deg) translateY(-50%);
-      /* margin-right: 2rem; */
     }
   }
 

@@ -2,7 +2,7 @@ import FlightDetails from './FlightDetails';
 
 export default function FlightSegmentDetails({ flights = [] }) {
   return flights.map((flight, index) => (
-    <div key={index} className=" table-responsive">
+    <div key={index + 1} className=" table-responsive">
       <table className="table table-bordered table-information flight-details-table">
         <thead>
           <tr className="title">

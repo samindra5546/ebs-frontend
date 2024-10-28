@@ -60,26 +60,25 @@ const CRMAllTravelersTable = ({ data, dataLoading, page, size }) => {
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
-            View image
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+            View image<i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         ) : (
-          'N/A'
+          <div>N/A</div>
         );
       }
     },
     {
-      field: 'customer',
+      field: 'isCustomer',
       headerName: <>Customer?</>,
       renderCell: ({ value }) => {
-        return value ? <>{value}</> : 'N/A';
+        return value ? 'Yes' : 'No';
       }
     },
     {
       field: 'associatedCustomers',
       headerName: <>Associated Customers?</>,
       renderCell: ({ value }) => {
-        return value ? <>{value}</> : 'N/A';
+        return value ? <>{value}</> : <>N/A</>;
       }
     }
   ];

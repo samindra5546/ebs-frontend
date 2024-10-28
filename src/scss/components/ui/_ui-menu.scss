@@ -1,6 +1,4 @@
 .vertical-card__menu {
-  // box-shadow: none;
-
   &:hover {
     box-shadow: none;
   }
@@ -31,10 +29,6 @@
   }
 
   &--desc {
-    // padding: 0.9375rem 1.25rem;
-    // border-left: 0.0625rem solid #e5e5e5;
-    // border-right: 0.0625rem solid #e5e5e5;
-
     p {
       margin-bottom: 0.625rem;
     }
@@ -51,7 +45,6 @@
   }
 
   &--title {
-    // margin-bottom: 0.625rem;
     font-weight: 700;
   }
 
@@ -61,14 +54,9 @@
     }
   }
 
-  &--location {
-    // font-size: 0.75rem;
-  }
-
   .card-footer {
     padding: 0.9375rem 1.25rem;
     background-color: $border;
-    // border: 0.0625rem solid #e5e5e5;
     border-top: none;
 
     @include custommq($min: 75rem, $max: 90rem) {
@@ -138,7 +126,6 @@
 
 .prev_price {
   text-decoration: line-through;
-  // color: $muted;
   font-size: 80%;
   opacity: 0.5;
 }

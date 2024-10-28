@@ -1,6 +1,7 @@
 import moment from 'moment';
 import React from 'react';
 import { Accordion, Alert } from 'react-bootstrap';
+import { BiSolidCopy, BiSolidCopyAlt } from 'react-icons/bi';
 import { JsonView } from 'react-json-view-lite';
 import XMLViewer from 'react-xml-viewer';
 import copyToClipboard from '../../../../flight/helpers/copyToClipboard';
@@ -113,41 +114,42 @@ const TransactionLogViewer = ({
                 eventKey={idx + 1}
                 key={log.FileName}
                 className={`log-accordion-item ${getBgColorClass(log?.FileName)}`}>
-                <Accordion.Header>
-                  <p className="m-0">{log?.FileName + '.' + log?.FileType}</p>
-                  <div className="d-flex">
-                    {!!log?.TotalUploadTimeInMilliseconds && (
-                      <p className="m-0 me-2">
-                        (<strong>{log?.TotalUploadTimeInMilliseconds}</strong>)
-                        -
+                <div className="d-flex align-items-center">
+                  <Accordion.Header style={{ width: '95%' }}>
+                    <p className="m-0">{log?.FileName + '.' + log?.FileType}</p>
+                    <div className="d-flex">
+                      {!!log?.TotalUploadTimeInMilliseconds && (
+                        <p className="m-0 me-2">
+                          (<strong>{log?.TotalUploadTimeInMilliseconds}</strong>) -
+                        </p>
+                      )}
+                      {!!log?.StatusCode && (
+                        <p className="m-0 me-2">
+                          Status Code: <strong>{log?.StatusCode}</strong> -
+                        </p>
+                      )}
+                      <p className="m-0">
+                        {!!log?.UploadTime &&
+                          moment(log?.UploadTime).format(
+                            'DD MMM YYYY - hh:mm:ss A'
+                          )}
                       </p>
-                    )}
-                    {!!log?.StatusCode && (
-                      <p className="m-0 me-2">
-                        Status Code: <strong>{log?.StatusCode}</strong> -
-                      </p>
-                    )}
-                    <p className="m-0">
-                      {!!log?.UploadTime &&
-                        moment(log?.UploadTime).format(
-                          'DD MMM YYYY - hh:mm:ss A'
-                        )}
-                    </p>
-                  </div>
-                </Accordion.Header>
-                <Accordion.Body>
-                  <div className="log-accordion-body">
-                    <div className="log-copy-container">
-                      <button
-                        title="Click to copy"
+                    </div>
+                  </Accordion.Header>
+                  <div className="ms-2 d-flex gap-2">
+                    <button className="bg-transparent">
+                      <BiSolidCopyAlt
+                        title="Copy log"
+                        className="fs-2 text-success"
                         onClick={() =>
                           copyJsonOrXml(parsedData, log?.FileType, false)
                         }
-                        className="btn btn-primary me-2">
-                        <i className="fa-solid fa-copy me-2"></i> Copy Log
-                      </button>
-                      <button
-                        title="Click to copy"
+                      />
+                    </button>
+                    <button className="bg-transparent">
+                      <BiSolidCopy
+                        title="Copy full log"
+                        className="fs-2 text-info"
                         onClick={() =>
                           log?.FileType === 'json'
                             ? copyJsonOrXml(
@@ -161,10 +163,12 @@ const TransactionLogViewer = ({
                                 true
                               )
                         }
-                        className="btn btn-primary me-2">
-                        <i className="fa-solid fa-copy me-2"></i> Copy full Log
-                      </button>
-                    </div>
+                      />
+                    </button>
+                  </div>
+                </div>
+                <Accordion.Body>
+                  <div className="log-accordion-body">
                     {activeAccordionTabs.includes(idx + 1) && (
                       <>{renderLogView(parsedData, log?.FileType)}</>
                     )}

@@ -20,6 +20,9 @@ import useIsSearching from '../../hooks/useIsSearching';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const {
   CONFIG_TITLE_TXT,
@@ -28,62 +31,20 @@ const {
   CASHFLOW_CREATE_TXT
 } = BREADCRUMB_TEXT.config;
 
-const viewList = [
-  {
-    id: 1,
-    caption: 'Cash Flows from Operating Activities',
-    level: 1,
-    parentId: null,
-    parentCaption: null,
-    order: 1,
-    isActive: true
-  },
-  {
-    id: 2,
-    caption: 'Cash Flows from Investing Activities',
-    level: 1,
-    parentId: null,
-    parentCaption: null,
-    order: 2,
-    isActive: false
-  },
-  {
-    id: 7,
-    caption: 'Net Income',
-    level: 2,
-    parentId: 1,
-    parentCaption: 'Cash Flows from Operating Activities',
-    order: 1,
-    isActive: true
-  },
-  {
-    id: 12,
-    caption: 'Net Cash Used in Investing Activities',
-    level: 2,
-    parentId: 2,
-    parentCaption: 'Cash Flows from Investing Activities',
-    order: 1,
-    isActive: true
-  },
-  {
-    id: 14,
-    caption: 'Depreciation Expense',
-    level: 3,
-    parentId: 8,
-    parentCaption: 'Adjustments for Non-Cash Items',
-    order: 1,
-    isActive: true
-  }
-];
-
 function CashFlowStatement() {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
   const [editData, setEditData] = useState(null);
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
   const [size, setSize] = useState(20);
-  // const [edititem, setEditItem] = useState(null)
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState('');
   const [searchValues, setSearchValues] = useState({ isActive: true });
@@ -149,7 +110,8 @@ function CashFlowStatement() {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllCaptions +
       `?PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
-    { ...searchValues }
+    { ...searchValues },
+    hasViewPermission
   );
 
   // Get Valid Caption Parent
@@ -198,13 +160,15 @@ function CashFlowStatement() {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -277,15 +241,15 @@ function CashFlowStatement() {
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // setEdititem={setEditData}
-              // showfilter
               addbtn={addBtn}
               handleExport={handleExport}
-              enableExport
               excelIsLoading={excelLoading}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
             />
 
-            {addBtn && (
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateCashFlow
                 closeBtn={handleCloseForm}
                 editItem={editData}
@@ -295,7 +259,7 @@ function CashFlowStatement() {
               />
             )}
 
-            {searchLayout && (
+            {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={fields
                   .filter(({ name }) => name !== 'order' && name !== 'level')
@@ -308,18 +272,21 @@ function CashFlowStatement() {
             )}
 
             <div className="card-body">
-              <CommonTable
-                headings={headings}
-                // data={viewList}
-                data={data?.data}
-                isLoading={isLoading}
-                actionIcons={actionIcons}
-                page={isSearching ? searchPage : page}
-                setPage={isSearching ? setSearchPage : setPage}
-                size={size}
-                setSize={setSize}
-                refetch={refetch}
-              />
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={isSearching ? searchPage : page}
+                  setPage={isSearching ? setSearchPage : setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
             </div>
           </div>
         </div>

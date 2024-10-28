@@ -1,3 +1,4 @@
+import FileSaver from 'file-saver';
 import html2pdf from 'html2pdf.js';
 
 const PDF_OPTIONS = {
@@ -92,4 +93,22 @@ export const exportPdfFile = async (printRef = null) => {
 
   const pdf = await html2pdf().set(PDF_OPTIONS).from(element).outputPdf('blob');
   return pdf;
+};
+
+export const exportToExcelCsv = async ({
+  data,
+  type,
+  contentType,
+  fileName
+}) => {
+  try {
+    let file_name = fileName + '.' + (type === 'excel' ? 'xlsx' : 'csv');
+
+    let file = new File([data], file_name, {
+      type: contentType
+    });
+    FileSaver.saveAs(file);
+  } catch (error) {
+    //
+  }
 };

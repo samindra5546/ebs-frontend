@@ -81,7 +81,7 @@ const SalesConversion = () => {
               <Form.Check
                 checked={selectedOption === i}
                 onChange={() => setSelectedOption(i)}
-                key={`default-${i}`}
+                key={`default-${i + 1}`}
                 type={'radio'}
                 id={`default-${i}`}
                 label={title}

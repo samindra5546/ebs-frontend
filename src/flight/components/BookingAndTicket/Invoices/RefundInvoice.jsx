@@ -42,17 +42,11 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
         .max(999999999999999)
         .test(
           'maximumPenalty',
-          'Totol refund amount cannot be negetive',
+          'Total refund amount cannot be negative',
           (value, context) => {
-            if (
-              value +
+            return value +
                 context.parent?.serviceCharge +
-                context.parent?.otherCharge >
-              totalCustomerReceivable
-            ) {
-              return false;
-            }
-            return true;
+                context.parent?.otherCharge <= totalCustomerReceivable;
           }
         ),
       serviceCharge: yup
@@ -110,6 +104,12 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
       className="table-responsive my-5"
       onSubmit={handleSubmit(handleFormSubmit)}>
       <table className="table table-information table-borderless">
+        <thead className='d-none'>
+          <tr>
+            <th></th>
+          </tr>
+        </thead>
+
         <tbody className="title">
           <tr className="text-center">
             <td style={{ width: '10%' }}>Item</td>

@@ -18,10 +18,7 @@ const EditRefundedInvoice = ({
   const {
     data: {
       data: {
-        basePurchasePrice = 0,
-        taxPurchasePrice = 0,
         websitePrice = 0,
-        supplierPrice = 0,
         bookingCode = '',
         invoiceCode = 0,
         invoiceId = 0
@@ -55,17 +52,14 @@ const EditRefundedInvoice = ({
         .max(999999999999999)
         .test(
           'maximumPenalty',
-          'Totol refund amount cannot be negetive',
+          'Total refund amount cannot be negative',
           (value, context) => {
-            if (
+            return (
               value +
                 context.parent?.serviceCharge +
-                context.parent?.otherCharge >
+                context.parent?.otherCharge <=
               websitePrice
-            ) {
-              return false;
-            }
-            return true;
+            );
           }
         ),
       serviceCharge: yup
@@ -119,166 +113,169 @@ const EditRefundedInvoice = ({
   };
 
   return (
-    <>
-      <Modal
-        show={open}
-        onHide={modalClose}
-        aria-labelledby="invoice-edit"
-        centered
-        backdrop="static"
-        size="xl">
-        <Modal.Header closeButton className="px-4">
-          <Modal.Title className="fs-5" id="invoice-edit">
-            <span className="text-primary">Re-fund: </span>
-            Invoice no. {invoiceCode ?? ''}
-          </Modal.Title>
-        </Modal.Header>
+    <Modal
+      show={open}
+      onHide={modalClose}
+      aria-labelledby="invoice-edit"
+      centered
+      backdrop="static"
+      size="xl">
+      <Modal.Header closeButton className="px-4">
+        <Modal.Title className="fs-5" id="invoice-edit">
+          <span className="text-primary">Re-fund: </span>
+          Invoice no. {invoiceCode ?? ''}
+        </Modal.Title>
+      </Modal.Header>
 
-        {invoiceDataLoading ? (
-          <CustomLoading fullscreen={false} />
-        ) : (
-          <Modal.Body className="px-4 py-3">
-            <form
-              className="table-responsive"
-              onSubmit={handleSubmit(handleFormSubmit)}>
-              <table className="table table-information table-borderless">
-                <tbody className="title">
-                  <tr className="text-center">
-                    <td style={{ width: '10%' }}>Item</td>
-                    <td>Description</td>
-                    <td></td>
-                    <td style={{ width: '10%' }}>Item Cost (BDT)</td>
-                  </tr>
-                </tbody>
-                <tbody>
-                  <tr>
-                    <td>Original Ticket Price</td>
-                    <td className="text-center">
-                      Booking ID <br /> {bookingCode}
-                    </td>
-                    <td></td>
-                    <td className="text-center">
-                      {websitePrice?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Refund Penalty</td>
-                    <td></td>
-                    <td></td>
-                    <td>
-                      <Controller
-                        control={control}
-                        name="airlineCharge"
-                        defaultValue={0}
-                        render={({ field, fieldState: { error } }) => {
-                          return (
-                            <input
-                              className={`form-control text-center table-input ${
-                                error ? 'border-danger' : ''
-                              }`}
-                              type="number"
-                              min={0}
-                              {...field}
-                            />
-                          );
-                        }}
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Service Charge</td>
-                    <td></td>
-                    <td></td>
-                    <td>
-                      <Controller
-                        control={control}
-                        name="serviceCharge"
-                        defaultValue={0}
-                        render={({ field, fieldState: { error } }) => {
-                          return (
-                            <input
-                              className={`form-control text-center table-input ${
-                                error ? 'border-danger' : ''
-                              }`}
-                              type="number"
-                              min={0}
-                              {...field}
-                            />
-                          );
-                        }}
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Others Charge</td>
-                    <td>
-                      <Controller
-                        control={control}
-                        name="remarks"
-                        defaultValue={''}
-                        render={({ field }) => {
-                          return (
-                            <input
-                              className="form-control rounded-0 table-input"
-                              type="text"
-                              placeholder="Provide charge information"
-                              {...field}
-                            />
-                          );
-                        }}
-                      />
-                    </td>
-                    <td></td>
-                    <td>
-                      <Controller
-                        control={control}
-                        name="otherCharge"
-                        defaultValue={0}
-                        render={({ field, fieldState: { error } }) => {
-                          return (
-                            <input
-                              className={`form-control text-center table-input ${
-                                error ? 'border-danger' : ''
-                              }`}
-                              type="number"
-                              min={0}
-                              {...field}
-                            />
-                          );
-                        }}
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td></td>
-                    <td></td>
-                    <td className="text-center">Grand Total</td>
-                    <td className="text-center">
-                      {grandTotal?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <div className="d-flex justify-content-between me-4">
-                <div className="fs-13">
-                  {!!errors &&
-                    Object.keys(errors).map((key) => (
-                      <span
-                        key={key}
-                        className="d-block text-danger text-capitalize fs-6">
-                        * {errors[key].message}
-                      </span>
-                    ))}
-                </div>
-                <button className="btn btn-primary" type="submit">
-                  {isLoadingRefundedInvoiceUpdate ? 'Updating...' : 'Update'}
-                </button>
+      {invoiceDataLoading ? (
+        <CustomLoading fullscreen={false} />
+      ) : (
+        <Modal.Body className="px-4 py-3">
+          <form
+            className="table-responsive"
+            onSubmit={handleSubmit(handleFormSubmit)}>
+            <table className="table table-information table-borderless">
+              <thead className='d-none'>
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody className="title">
+                <tr className="text-center">
+                  <td style={{ width: '10%' }}>Item</td>
+                  <td>Description</td>
+                  <td></td>
+                  <td style={{ width: '10%' }}>Item Cost (BDT)</td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr>
+                  <td>Original Ticket Price</td>
+                  <td className="text-center">
+                    Booking ID <br /> {bookingCode}
+                  </td>
+                  <td></td>
+                  <td className="text-center">
+                    {websitePrice?.toLocaleString('en-IN') ?? 0}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Refund Penalty</td>
+                  <td></td>
+                  <td></td>
+                  <td>
+                    <Controller
+                      control={control}
+                      name="airlineCharge"
+                      defaultValue={0}
+                      render={({ field, fieldState: { error } }) => {
+                        return (
+                          <input
+                            className={`form-control text-center table-input ${
+                              error ? 'border-danger' : ''
+                            }`}
+                            type="number"
+                            min={0}
+                            {...field}
+                          />
+                        );
+                      }}
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td>Service Charge</td>
+                  <td></td>
+                  <td></td>
+                  <td>
+                    <Controller
+                      control={control}
+                      name="serviceCharge"
+                      defaultValue={0}
+                      render={({ field, fieldState: { error } }) => {
+                        return (
+                          <input
+                            className={`form-control text-center table-input ${
+                              error ? 'border-danger' : ''
+                            }`}
+                            type="number"
+                            min={0}
+                            {...field}
+                          />
+                        );
+                      }}
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td>Others Charge</td>
+                  <td>
+                    <Controller
+                      control={control}
+                      name="remarks"
+                      defaultValue={''}
+                      render={({ field }) => {
+                        return (
+                          <input
+                            className="form-control rounded-0 table-input"
+                            type="text"
+                            placeholder="Provide charge information"
+                            {...field}
+                          />
+                        );
+                      }}
+                    />
+                  </td>
+                  <td></td>
+                  <td>
+                    <Controller
+                      control={control}
+                      name="otherCharge"
+                      defaultValue={0}
+                      render={({ field, fieldState: { error } }) => {
+                        return (
+                          <input
+                            className={`form-control text-center table-input ${
+                              error ? 'border-danger' : ''
+                            }`}
+                            type="number"
+                            min={0}
+                            {...field}
+                          />
+                        );
+                      }}
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td className="text-center">Grand Total</td>
+                  <td className="text-center">
+                    {grandTotal?.toLocaleString('en-IN') ?? 0}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="d-flex justify-content-between me-4">
+              <div className="fs-13">
+                {!!errors &&
+                  Object.keys(errors).map((key) => (
+                    <span
+                      key={key}
+                      className="d-block text-danger text-capitalize fs-6">
+                      * {errors[key].message}
+                    </span>
+                  ))}
               </div>
-            </form>
-          </Modal.Body>
-        )}
-      </Modal>
-    </>
+              <button className="btn btn-primary" type="submit">
+                {isLoadingRefundedInvoiceUpdate ? 'Updating...' : 'Update'}
+              </button>
+            </div>
+          </form>
+        </Modal.Body>
+      )}
+    </Modal>
   );
 };
 

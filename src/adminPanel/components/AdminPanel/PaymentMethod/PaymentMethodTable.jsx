@@ -85,83 +85,84 @@ const PaymentMethodTable = ({
   };
 
   return (
-    <>
-      <Table
-        responsive
-        className="primary-table-bordered table-bordered table-container">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              Move
-            </th>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
-            </th>
-            <th scope="col" className="w-50">
-              Name
-            </th>
-            <th scope="col" className="">
-              Logo
-            </th>
-            <th scope="col" className="">
-              Payment Gateway Channel
-            </th>
-            <th scope="col" className="">
-              Payment Gateway Card Type
-            </th>
-            <th scope="col" className="">
-              Gateway Charge Rate
-            </th>
-            <th scope="col" className="">
-              Priority
-            </th>
-            <th scope="col" className="">
-              Applicable For B2C
-            </th>
-            <th scope="col" className="">
-              Is Cash
-            </th>
-            <th scope="col" className="">
-              Is Bank
-            </th>
-            <th scope="col" className="">
-              Status
-            </th>
-            <th
-              scope="col"
-              className="text-center sticky-col-right"
-              style={{ width: '5%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
+    <Table
+      responsive
+      className="primary-table-bordered table-bordered table-container">
+      <thead className="thead-primary">
+        <tr>
+          <th scope="col" className="text-center" style={{ width: '3%' }}>
+            Move
+          </th>
+          <th scope="col" className="text-center" style={{ width: '3%' }}>
+            SL
+          </th>
+          <th scope="col" className="w-50">
+            Name
+          </th>
+          <th scope="col" className="">
+            Logo
+          </th>
+          <th scope="col" className="">
+            Payment Gateway Channel
+          </th>
+          <th scope="col" className="">
+            Payment Gateway Card Type
+          </th>
+          <th scope="col" className="">
+            Gateway Charge Rate
+          </th>
+          <th scope="col" className="">
+            Convenience Charge Rate
+          </th>
+          <th scope="col" className="">
+            Priority
+          </th>
+          <th scope="col" className="">
+            Applicable For B2C
+          </th>
+          <th scope="col" className="">
+            Is Cash
+          </th>
+          <th scope="col" className="">
+            Is Bank
+          </th>
+          <th scope="col" className="">
+            Status
+          </th>
+          <th
+            scope="col"
+            className="text-center sticky-col-right"
+            style={{ width: '5%' }}>
+            Action
+          </th>
+        </tr>
+      </thead>
 
-        {dataLoading || reorderLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            <DndContext
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}>
-              <SortableContext
-                items={data?.data ?? []}
-                strategy={verticalListSortingStrategy}>
-                {data?.data?.map((paymentMethod = {}, i) => (
-                  <PaymentMethodDraggableItem
-                    i={i}
-                    key={i}
-                    paymentMethod={paymentMethod}
-                    paymentMethodUpdateHandler={setId}
-                    paymentMethodDeleteHandler={paymentMethodDeleteHandler}
-                    paymentMethodIdFromParent={id}
-                  />
-                ))}
-              </SortableContext>
-            </DndContext>
-          </tbody>
-        )}
-      </Table>
-    </>
+      {dataLoading || reorderLoading ? (
+        <TableLoaderSkeleton rowCount={size} />
+      ) : (
+        <tbody>
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}>
+            <SortableContext
+              items={data?.data ?? []}
+              strategy={verticalListSortingStrategy}>
+              {data?.data?.map((paymentMethod, i) => (
+                <PaymentMethodDraggableItem
+                  i={i}
+                  key={i + 1}
+                  paymentMethod={paymentMethod}
+                  paymentMethodUpdateHandler={setId}
+                  paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                  paymentMethodIdFromParent={id}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+        </tbody>
+      )}
+    </Table>
   );
 };
 

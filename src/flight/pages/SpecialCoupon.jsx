@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { isBeforeCurrentDateTime } from '../../utilities/dateFormatter';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import SpecialCouponTable from '../components/Flight/SpecialCouponTable';
@@ -87,7 +90,7 @@ const SpecialCoupon = () => {
         .string()
         .trim()
         .required('Maximum use limit is required')
-        .matches(/^(?!0)[1-9][0-9]{0,8}$/, 'Must be min 1 digit, max 9 digits')
+        .matches(/^(?!0)[1-9]\d{0,8}$/, 'Must be min 1 digit, max 9 digits')
     })
     .required();
 
@@ -265,6 +268,7 @@ const SpecialCoupon = () => {
       <PageTitle activeMenu="Special Coupon" motherMenu="Promotion" />
 
       <div className="row">
+        <FormPermissionWrapper addComponentCode={FlightComponentCode?.Add} updateComponentCode={FlightComponentCode?.Update} isUpdating={!!couponForUpdate?.id}>
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
@@ -293,6 +297,9 @@ const SpecialCoupon = () => {
             </div>
           </div>
         </div>
+        </FormPermissionWrapper>
+
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
@@ -316,6 +323,7 @@ const SpecialCoupon = () => {
             </div>
           </div>
         </div>
+        </PermissionWrapper>
       </div>
     </Fragment>
   );

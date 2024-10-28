@@ -89,7 +89,6 @@ export const VisaInquirySetup = () => {
   const inquiryNumberRef = useRef(null);
   const countrySearchRef = useRef(null);
   const visaServiceSearchRef = useRef(null);
-
   // * states
   const [isCreate, setIsCreate] = useState(true);
   const [isReRequest, setIsReRequest] = useState(false);
@@ -134,7 +133,23 @@ export const VisaInquirySetup = () => {
     []
   );
 
+  const {
+    handleSubmit,
+    setValue,
+    setError,
+    clearErrors,
+    control,
+    reset,
+    formState: { errors }
+  } = useHookForm({
+    defaultValues: initialFormValues,
+    schema: viSchema
+  });
+
   const changeToReRequestType = (type) => {
+    reset();
+    countrySearchRef.current.setValue(null);
+    clearErrors();
     if (type === 1) {
       setIsReRequest(true);
       setValue('isReRequest', true);
@@ -143,18 +158,6 @@ export const VisaInquirySetup = () => {
       setValue('isReRequest', false);
     }
   };
-
-  const {
-    handleSubmit,
-    setValue,
-    setError,
-    clearErrors,
-    control,
-    formState: { errors }
-  } = useHookForm({
-    defaultValues: initialFormValues,
-    schema: viSchema
-  });
 
   const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useGetQuery(
     ['inquiry_number_search'],

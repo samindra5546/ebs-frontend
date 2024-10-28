@@ -15,8 +15,6 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-import * as pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from './vfs_fonts';
 import formatTransaction from './transactionHelper';
 import TransactionReportModal from '../../components/reports/TransactionReports/TransactionReportModal';
 // import { render } from 'nprogress';
@@ -34,6 +32,10 @@ import TransactionReportModal from '../../components/reports/TransactionReports/
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from './vfs_fonts';
+
+pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
 pdfMake.fonts = {
   poppins: {
@@ -42,8 +44,7 @@ pdfMake.fonts = {
   }
 };
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
-  BREADCRUMB_TEXT.report;
+const { LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const LedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -138,7 +139,7 @@ const LedgerReportPreview = ({ params }) => {
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'Value Date',
+      label: 'Clearing Date',
       className: 'w-auto',
       key: 'valueDate',
       render: (value) => dateFormatter(value)
@@ -200,27 +201,49 @@ const LedgerReportPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate),
-        'Value Date': dateFormatter(obj?.valueDate),
+        'TXN Date': dateFormatter(obj?.transactionDate)
+          ? dateFormatter(obj?.transactionDate)
+          : '',
+        'Clearing Date': dateFormatter(obj?.valueDate)
+          ? dateFormatter(obj?.valueDate)
+          : '',
         'TXN No.': obj?.transNo,
         'Account No.': obj?.accountNo,
         'Account Name': obj?.accName,
         'Dr. Amount':
           obj?.transactionAmount > 0
-            ? obj?.transactionAmount
+            ? amountFormatter(obj?.transactionAmount)
             : // ? amountFormatter(obj?.transactionAmount)
               0,
         'Cr. Amount':
           obj?.transactionAmount < 0
-            ? Math.abs(obj?.transactionAmount)
+            ? amountFormatter(Math.abs(obj?.transactionAmount))
             : // ? amountFormatter(Math.abs(obj?.transactionAmount))
               0,
-        Balance: obj?.runningBalance,
+        Balance: amountFormatter(obj?.runningBalance),
         // Balance: amount,
         '': transactionType
       };
     };
-    exportToExcel(dataArr, 'Ledger Report', setIsLoading, transformProperties);
+
+    const grandTotal = {
+      'TXN Date': '',
+      'Clearing Date': '',
+      'TXN No.': '',
+      'Account No.': '',
+      'Account Name': 'Total',
+      'Dr. Amount': amountFormatter(Math.abs(totalDr)),
+      'Cr. Amount': amountFormatter(Math.abs(totalCr))
+    };
+
+    exportToExcel(
+      dataArr,
+      'Ledger Report',
+      setIsLoading,
+      transformProperties,
+      true,
+      grandTotal
+    );
   };
 
   const tableColumns = [
@@ -233,7 +256,7 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Value Date',
+      text: 'Clearing Date',
       bold: true,
       alignment: 'center',
       color: '#fff',

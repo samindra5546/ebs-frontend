@@ -17,6 +17,7 @@ import {
   useUpdateCheapestFlightData
 } from '../components/Flight/CheapestFlight/useCheapestFlightData';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { showSubmitButtonText } from '../helpers/utilities';
 
 const CheapestFlight = () => {
   const inputFormRef = useRef(null);
@@ -187,13 +188,11 @@ const CheapestFlight = () => {
                               addCheapestFlightLoading ||
                               updateCheapestFlightLoading
                             }>
-                            {updateMode
-                              ? updateCheapestFlightLoading
-                                ? 'Updating...'
-                                : 'Update'
-                              : addCheapestFlightLoading
-                                ? 'Saving...'
-                                : 'Save'}
+                            {showSubmitButtonText({
+                              id: updateMode,
+                              createLoading: addCheapestFlightLoading,
+                              updateLoading: updateCheapestFlightLoading
+                            })}
                           </button>
 
                           {updateMode ? (
