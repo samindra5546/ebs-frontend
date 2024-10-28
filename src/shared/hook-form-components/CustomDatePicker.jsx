@@ -44,6 +44,7 @@ const CustomDatePicker = ({
   separator = 'between',
   readOnly = false, // Passing readOnly as a prop to DatePickerController,
   isOKEnabled = true,
+  customOnChange, // New custom onChange prop
   ...otherProps
 }) => {
   const positionValue = useMemo(() => {
@@ -84,7 +85,7 @@ const CustomDatePicker = ({
                   max={max}
                   readOnly={readOnly}
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
-                  onChange={onChange} // Pass the onChange handler
+                  onChange={customOnChange || onChange}
                   value={getInputValue(value)}
                   format={format}
                   placeholder={placeholder}

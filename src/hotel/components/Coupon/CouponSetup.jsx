@@ -24,7 +24,7 @@ import {
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
-
+  const [date, setDate] = useState('');
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -527,3 +527,4 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
+
