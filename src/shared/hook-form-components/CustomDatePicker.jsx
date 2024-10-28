@@ -38,7 +38,8 @@ const CustomDatePicker = ({
   isRangePicker = false, // Keep this as false since DatePickerController does not support range picker
   placeholder = '',
   size = 'medium',
-  format = 'dd-MMM-yyyy - HH:mm',
+  format = 'dd MMM, yyyy - HH:mm',
+
   // format = 'dd.MM.yyyy', // You can update this based on rsuite format
   position = '4/8', // 4 columns for label & 8 columns for field
   separator = 'between',
@@ -81,11 +82,16 @@ const CustomDatePicker = ({
                   name={name}
                   control={control}
                   defaultValue={defaultValue}
-                  min={min}
-                  max={max}
+                  shouldDisableDate={(date) => handleDateDisable(min, max, date)}
                   readOnly={readOnly}
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
-                  onChange={customOnChange || onChange}
+                  onChange={(value) => {
+                    if (customOnChange) {
+                      customOnChange(value);
+                    } else {
+                      onChange(handleInputValueChange(value));
+                    }
+                  }}
                   value={getInputValue(value)}
                   format={format}
                   placeholder={placeholder}
@@ -102,6 +108,15 @@ const CustomDatePicker = ({
   );
 };
 
+const handleInputValueChange = (value) => {
+  return value
+    ? new Date(value.getTime() - value.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 19)
+        .concat('Z')
+    : null;
+};
+
 const getInputValue = (fieldValue) => {
   if (!fieldValue) return null;
   if (fieldValue instanceof Date) return fieldValue;
@@ -111,8 +126,39 @@ const getInputValue = (fieldValue) => {
     ? new Date(currentValue.toISOString().slice(0, -1))
     : null;
 };
+const handleDateDisable = (min, max, date) => {
+  if (!min && !max) {
+    return false;
+  }
 
-export default CustomDatePicker;
+  let minDate, maxDate;
+  if (min) {
+    minDate = new Date(min);
+    minDate.setHours(0, 0, 0, 0);
+  }
+  if (max) {
+    maxDate = new Date(max);
+    maxDate.setHours(23, 59, 59, 999);
+  }
+
+  const selectedDate = new Date(date);
+  const isMinValid = !!minDate;
+  const isMaxValid = !!maxDate;
+
+  if (!isMinValid && !isMaxValid) {
+    return false;
+  }
+
+  if (isMinValid && isMaxValid) {
+    return selectedDate < minDate || selectedDate > maxDate;
+  } else if (isMinValid) {
+    return selectedDate < minDate;
+  } else if (isMaxValid) {
+    return selectedDate > maxDate;
+  }
+
+  return false;
+};
 
 // prettier-ignore
 CustomDatePicker.propTypes = {
@@ -134,4 +180,5 @@ CustomDatePicker.propTypes = {
   separator    : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   otherProps   : PropTypes.any
 };
+export default CustomDatePicker;
 
