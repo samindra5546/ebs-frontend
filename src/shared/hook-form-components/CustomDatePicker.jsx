@@ -44,7 +44,7 @@ const CustomDatePicker = ({
   separator = 'between',
   readOnly = false, // Passing readOnly as a prop to DatePickerController,
   isOKEnabled = true,
-  customOnChange, // New custom onChange prop
+  handleChange, // New custom onChange prop
   ...otherProps
 }) => {
   const positionValue = useMemo(() => {
@@ -71,7 +71,7 @@ const CustomDatePicker = ({
           name={name}
           control={control}
           defaultValue={defaultValue}
-          render={({ field: { value, onChange }, fieldState: { error } }) => (
+          render={({ field: { value, onChange}, fieldState: { error } }) => (
             <div className="w-100">
               {isRangePicker ? (
                 //TODO:: Range Picker Need to be implemented
@@ -85,8 +85,8 @@ const CustomDatePicker = ({
                   readOnly={readOnly}
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
                   onChange={(value) => {
-                    if (customOnChange) {
-                      customOnChange(value);
+                    if (handleChange) {
+                      (value) => handleChange(value,onChange)
                     } else {
                       onChange(handleInputValueChange(value));
                     }
