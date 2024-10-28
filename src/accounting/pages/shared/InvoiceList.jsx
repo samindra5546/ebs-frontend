@@ -511,6 +511,7 @@ export default function InvoiceList() {
                     style={{ fontWeight: 'bold', fontSize: '15px' }}
                     onSelect={(k) => {
                       setKey(k);
+                      setIsPosted(k !== "unpostedTab");
                       setVoucherInfo({});
                       setVoucherDetails([]);
                       // setIsView(false);
