@@ -11,9 +11,9 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
-import styles from './CommonInputFields.module.css';
 import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
+import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 
 function CommonInputFields({
@@ -93,7 +93,7 @@ function CommonInputFields({
         {...rest}
       />
     ),
-    datePicker: <CustomDatePicker name={name} control={control} {...rest} />,
+    datePicker: <CustomDatePicker showError={false} name={name} control={control} {...rest} />,
     dropdown: (
       <CustomDropdown
         name={name}
@@ -127,7 +127,7 @@ function CommonInputFields({
       />
     ),
     searchableDropdown: (
-      <AccReactSelectInputController control={control} name={name} {...rest} />
+      <AccReactSelectInputController control={control} name={name} hideErrorMessage={true} {...rest} />
     ),
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
