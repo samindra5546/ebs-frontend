@@ -65,7 +65,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   const journalDetailSingleRow = {
     postingKeyId: null,
     spgl: null,
-    cpc: null,
+    // cpc: null,
     drAmount: null,
     crAmount: null,
     accParticular: null,
@@ -1917,7 +1917,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
                     {/*------------- total amount -------------*/}
                     <tr>
-                      <td colSpan={6}>
+                      <td colSpan={5}>
                         <div className="text-end fs-4 fw-bold">
                           Total Amount:
                         </div>
@@ -1951,7 +1951,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
 
                     {/*------------- remaining amount -------------*/}
                     <tr>
-                      <td colSpan={6}>
+                      <td colSpan={5}>
                         <div className="text-end fs-4 fw-bold">
                           Remaining Amount:
                         </div>
