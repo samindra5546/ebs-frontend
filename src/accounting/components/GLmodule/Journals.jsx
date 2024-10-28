@@ -125,11 +125,16 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Clearing Date is required'),
           genParticular: yup.string().required('Narration is required'),
-          transactionDetailsGlobals: yup.array().of(
-            yup.object().shape({
-              accParticular: yup.string().required('Remarks is required.')
-            })
-          )
+          periodId: yup.string().required('Period Id is required.'),
+          purchaseOrderNumber: yup.string().when('voucherCategoryId', {
+            is: (val) =>
+              Boolean(val) &&
+              (currentPostingKeyCategoryId === 1 ||
+                currentPostingKeyCategoryId === 2),
+            then: (schema) =>
+              schema.required('Purchase order number is required.'),
+            otherwise: (schema) => schema.notRequired()
+          })
         })
         .required()
     ),
@@ -746,7 +751,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           dataLabel: 'name',
           dataValue: 'id',
           required: true,
-          disabled: false,
           floatingLabel: true
         },
         {
@@ -1456,6 +1460,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               xl={3}
                               xxl={2}>
                               <CommonInputFields
+                                errors={errors}
                                 control={control}
                                 type={field?.type}
                                 name={field?.name}
@@ -1740,7 +1745,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               name={`transactionDetailsGlobals.${index}.spgl`}
                               errors={errors}
                               placeholder={'Any'}
-                              options={SPGLlist?.data?.filter((item) => (item?.type === getValues(`transactionDetailsGlobals.${index}.type`)))}
+                              options={SPGLlist?.data?.filter(
+                                (item) =>
+                                  item?.type ===
+                                  getValues(
+                                    `transactionDetailsGlobals.${index}.type`
+                                  )
+                              )}
                               dataLabel="spglIndicator"
                               dataValue="code"
                               customMinWidth="5rem"
@@ -1756,7 +1767,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                           </td>
 
                           {/*------------- CPC -------------*/}
-                          <td className='d-none'>
+                          <td className="d-none">
                             {/* <div style={{ minWidth: '3rem' }}> */}
                             <CommonInputFields
                               errors={errors}
@@ -2040,10 +2051,13 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                     {/*------------- narration -------------*/}
                     <tr>
                       <td colSpan={2}>
-                        <div className="text-end fs-4 fw-bold">Narration:</div>
+                        <div className="text-end fs-4 fw-bold">
+                          Narration:<span className="text-danger">&nbsp;*</span>
+                        </div>
                       </td>
                       <td colSpan={7}>
                         <CommonInputFields
+                          required={true}
                           errors={errors}
                           type={'textarea'}
                           name={`genParticular`}
