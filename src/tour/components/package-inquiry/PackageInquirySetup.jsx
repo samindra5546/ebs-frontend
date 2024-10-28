@@ -747,7 +747,7 @@ export const PackageInquirySetup = () => {
                         min={new Date()}
                         control={control}
                         name="journeyDate"
-                        format="DD-MMM-yyyy"
+                        format="dd-MMM-yyyy"
                         isRequired
                         label="When you want to go"
                         otherProps={{ style: { width: '100%' } }}
