@@ -122,6 +122,8 @@ const getInputValue = (fieldValue) => {
   if (fieldValue instanceof Date) return fieldValue;
 
   const currentValue = new Date(fieldValue);
+
+  
   return currentValue.toString() !== 'Invalid Date'
     ? new Date(currentValue.toISOString().slice(0, -1))
     : null;
