@@ -38,8 +38,7 @@ const CustomDatePicker = ({
   isRangePicker = false, // Keep this as false since DatePickerController does not support range picker
   placeholder = '',
   size = 'medium',
-  format = 'dd MMM, yyyy - HH:mm',
-
+  format = 'dd MMM, yyyy',
   // format = 'dd.MM.yyyy', // You can update this based on rsuite format
   position = '4/8', // 4 columns for label & 8 columns for field
   separator = 'between',
