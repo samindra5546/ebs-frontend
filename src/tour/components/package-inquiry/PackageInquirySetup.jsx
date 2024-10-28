@@ -287,7 +287,7 @@ export const PackageInquirySetup = () => {
     setValue('journeySource', data.journeySource);
     setValue('journeyDestination', data.journeyDestination);
     if (data.journeyDate) {
-      setValue('journeyDate', moment(data.journeyDate).format('DD-MMM-YYYY'));
+      setValue('journeyDate', moment(data.journeyDate).format('dd-MMM-YYYY'));
     }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
