@@ -109,7 +109,7 @@ const EMIReport = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={'EMI-Report'} motherMenu="General-Reports" />
+      <PageTitle activeMenu={'/hotel-emi-report'} motherMenu="EMI Report" />
 
       <div className="row">
         <div className="col-lg-12">
