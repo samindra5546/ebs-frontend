@@ -86,7 +86,7 @@ const CustomDatePicker = ({
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
                   onChange={(value) => {
                     if (handleChange) {
-                      (value) => handleChange(value,onChange)
+                      handleChange(value,onChange)
                     } else {
                       onChange(handleInputValueChange(value));
                     }
