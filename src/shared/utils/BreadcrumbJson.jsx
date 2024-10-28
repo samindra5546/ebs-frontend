@@ -168,11 +168,11 @@ export const BREADCRUMB_TEXT = {
     },
     HOTEL_EMI_REPORT:{
       path:'/hotel-emi-report',
-      name:'Hotel EMI / Hotel EMI Report '
+      name:'General Reports / EMI Report '
     },
     HOTEL_COUPON_REPORT:{
       path:'/hotel-coupon-report',
-      name:'Hotel Coupon / Hotel Coupon Report'
+      name:'General Reports / Coupon Report'
     },
     COUNTRY_WISE_VISA_SERVICE_SETUP: {
       path: '/hotel-coupon/create',
