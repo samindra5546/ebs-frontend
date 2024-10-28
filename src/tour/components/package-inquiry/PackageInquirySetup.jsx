@@ -287,7 +287,7 @@ export const PackageInquirySetup = () => {
     setValue('journeySource', data.journeySource);
     setValue('journeyDestination', data.journeyDestination);
     if (data.journeyDate) {
-      setValue('journeyDate', moment(data.journeyDate).format('dd-MMM-YYYY'));
+      setValue('journeyDate', moment(data.journeyDate).format('dd-MMM-yyyy'));
     }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
@@ -331,7 +331,7 @@ export const PackageInquirySetup = () => {
     }
   };
 
-  const handleResetForm = () => {
+  const handleResetForm = () => {    
     setFormValues(updatedData || initialFormValues);
     clearErrors();
   };
