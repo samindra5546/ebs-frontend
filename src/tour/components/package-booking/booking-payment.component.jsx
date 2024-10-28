@@ -7,7 +7,7 @@ import { ClaimTable } from './claim-table.component';
 import { PaymentHistoryTable } from './payment-history-table.component';
 
 export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
-  const [rowId, setRowID] = useState(false);
+  const [rowId, setRowID] = useState(null);
   const [claimAmount, setClaimAmount] = useState(null);
 
   useEffect(() => {
