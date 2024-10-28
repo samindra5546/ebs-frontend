@@ -623,6 +623,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
         currencyInformationId: 1,
+        periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionNo,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({

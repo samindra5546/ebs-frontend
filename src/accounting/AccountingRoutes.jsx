@@ -92,7 +92,7 @@ const CreateSupplierParticularWiseGLCreateAndMap = lazy(
     import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
 );
 // const VoucherParticularGLSubGLMapCreate = lazy(
-//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+  //   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
 // );
 const CreateParticularWiseGLMap = lazy(
   () => import('./pages/ota-integration/CreateParticularWiseGLMap')
@@ -147,17 +147,17 @@ const CashFlowReportPreview = lazy(
   () => import('./pages/reports/CashFlowReportPreview')
 );
 // const TransactionReportPreview = lazy(
-//   () => import('./pages/reports/TransactionReportPreview')
-// );
-const LedgerReportPreview = lazy(
-  () => import('./pages/reports/LedgerReportPreview')
-);
-//#endregion
-
-//--------------------  GL Module --------------------
-
-//#region
-const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
+  //   () => import('./pages/reports/TransactionReportPreview')
+  // );
+  const LedgerReportPreview = lazy(
+    () => import('./pages/reports/LedgerReportPreview')
+  );
+  //#endregion
+  
+  //--------------------  GL Module --------------------
+  
+  //#region
+  const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
 const SubsidiaryGL = lazy(
   () => import('./pages/centralconfiguration/SubsidiaryGL')
 );
@@ -165,6 +165,7 @@ const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
+const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -426,6 +427,10 @@ const AccountingRoutes = [
     path: 'JV-entry',
     element: <JVentry />
   },
+  {
+    path: 'jv-invoice-list',
+    element: <InvoiceList />
+  },
   //#endregion
 
   /**
@@ -445,7 +450,10 @@ const AccountingRoutes = [
     path: 'supplier-invoice',
     element: <JVentry/>
   },
-
+  {
+    path: 'supplier-invoice-list',
+    element: <InvoiceList />
+  },
   //#endregion
 
   /**
@@ -464,6 +472,10 @@ const AccountingRoutes = [
   {
     path: 'customer-invoice',
     element: <JVentry/>
+  },
+  {
+    path: 'customer-invoice-list',
+    element: <InvoiceList />
   },
   //#endregion
 
@@ -508,8 +520,11 @@ const AccountingRoutes = [
     path: 'bank-payment',
     element: <JVentry/>
   },
+  {
+    path: 'bank-payment-list',
+    element: <InvoiceList />
+  },
   //#endregion
 ];
 
 export default AccountingRoutes;
-
