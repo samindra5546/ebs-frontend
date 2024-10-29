@@ -428,7 +428,7 @@ const AccountingRoutes = [
     element: <ChartOfAccounting />
   },
   {
-    path: 'JV-entry',
+    path: 'jv-entry',
     element: <JVentry />
   },
   {
