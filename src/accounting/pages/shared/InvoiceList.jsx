@@ -22,7 +22,7 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
-import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
+import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
@@ -55,7 +55,10 @@ export default function InvoiceList() {
       customer_invoice_list_path,
       { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
     ],
-    [bank_payment_list_path, { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }],
+    [
+      bank_payment_list_path,
+      { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
+    ],
     [
       journal_invoice_list_path,
       { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
@@ -218,18 +221,20 @@ export default function InvoiceList() {
   const voucherIdListParams = () => {
     if (!voucherIdList?.length > 0) return null;
 
-    let paramText = voucherIdList?.map((id) => `voucherCategoryIds=${id}`)?.join('&');
+    let paramText = voucherIdList
+      ?.map((id) => `voucherCategoryIds=${id}`)
+      ?.join('&');
 
     return `?${paramText}`;
   };
 
   const formatObjectParams = (obj) => {
     const filteredObj = Object.fromEntries(
-      Object.entries(obj).filter(([_, value]) => value != null && value !== "")
+      Object.entries(obj).filter(([_, value]) => value != null && value !== '')
     );
-  
+
     return Object.keys(filteredObj).length > 0 ? filteredObj : null;
-  }
+  };
 
   const { data, isLoading, isError, error, refetch } = useGET(
     `api/Transaction/GetModuleWiseTransaction${voucherIdListParams()}`,
@@ -313,30 +318,20 @@ export default function InvoiceList() {
 
       setAttachmentFiles(response?.data?.data?.voucherAttachments);
 
-      if (key === 'postedTab') {
-        setVoucherDetails(
-          response?.data?.data?.transactionDetails?.map((item) => ({
-            ...item,
-            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
-          }))
-        );
-      } else {
-        setVoucherDetails(
-          response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
-            ...item,
-            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
-          }))
-        );
-      }
+      setVoucherDetails(
+        response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
+          ...item,
+          drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+          crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+        }))
+      );
 
       setVoucherInfo({
         voucherType: response?.data?.data?.voucherCategory,
-        transNo: response?.data?.data?.transNo,
+        transNo: response?.data?.data?.documentNumber,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
-        voucherCategory: response?.data?.data?.voucherCategory,
+        voucherCategory: response?.data?.data?.voucherCategoryName,
         prePostingTransactionId: response?.data?.data?.id,
         genParticular: response?.data?.data?.genParticular
       });
@@ -381,16 +376,9 @@ export default function InvoiceList() {
     }
   };
 
-  const handleView = (item) => {
-    // setIsView(true);
+  const handleView = (id) => {
     setShow(true);
-    if (key === 'postedTab') {
-      const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
-      fetchShowInfo(path2);
-    } else {
-      const path = `${API.GetPrePostingTransactionById}/${item?.id}`;
-      fetchShowInfo(path);
-    }
+    fetchShowInfo(`${API.GetModuleWiseTransaction}/${id}`);
   };
 
   const actionIcons = [
@@ -430,7 +418,7 @@ export default function InvoiceList() {
     },
     {
       icon: <BsEye color="white" size={16} />,
-      handler: (item) => handleView(item),
+      handler: ({ id }) => handleView(id),
       bgColor: 'btn-primary',
       tooltip: 'View',
       isShow: () => true
@@ -563,20 +551,6 @@ export default function InvoiceList() {
                         isPosted={true}
                       />
                     </Tab>
-                    {/* <Tab eventKey="reviewlist" title="Review List">
-                    <CommonTable
-                      headings={reviewHeadings}
-                      data={data?.data}
-                      isLoading={isLoading}
-                      actionIcons={actionIcons}
-                      page={page}
-                      setPage={setPage}
-                      size={size}
-                      setSize={setSize}
-                      refetch={refetch}
-                      checkPermission={true}
-                    />
-                  </Tab> */}
                   </Tabs>
                 </div>
               ) : (
@@ -589,12 +563,12 @@ export default function InvoiceList() {
                 <Modal.Title>Voucher Details</Modal.Title>
               </Modal.Header>
               <Modal.Body>
-                <CreateVoucherReviewPost
+                <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
                   postData={postData}
                   refetch={refetch}
-                  // tabKey={key}
+                  tabKey={key}
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
@@ -610,7 +584,7 @@ export default function InvoiceList() {
                 <Modal.Title>Posted Voucher Details</Modal.Title>
               </Modal.Header>
               <Modal.Body>
-                <CreateVoucherReviewPost
+                <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
                   postData={postData}
@@ -624,19 +598,6 @@ export default function InvoiceList() {
                 />
               </Modal.Body>
             </CommonModal>
-
-            {/* {isView && (
-              <CreateVoucherReviewPost
-                voucherInfo={voucherInfo}
-                voucherDetails={voucherDetails}
-                postData={postData}
-                refetch={refetch}
-                tabKey={key}
-                createById={createdById}
-                userData={userData}
-                attachmentFiles={attachmentFiles}
-              />
-            )} */}
           </div>
         </div>
       </div>
