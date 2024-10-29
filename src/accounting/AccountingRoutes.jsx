@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import {
+  bank_payment_list_path,
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
   CHEQUE_BANK_ACCOUNT,
@@ -8,12 +9,15 @@ import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE,
   CHEQUE_QUEUE,
+  customer_invoice_list_path,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
   INTEGRATED_DATA_LIST,
+  journal_invoice_list_path,
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  supplier_invoice_list_path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_edit_route__path,
@@ -428,7 +432,7 @@ const AccountingRoutes = [
     element: <JVentry />
   },
   {
-    path: 'jv-invoice-list',
+    path: journal_invoice_list_path,
     element: <InvoiceList />
   },
   //#endregion
@@ -451,7 +455,7 @@ const AccountingRoutes = [
     element: <JVentry/>
   },
   {
-    path: 'supplier-invoice-list',
+    path: supplier_invoice_list_path,
     element: <InvoiceList />
   },
   //#endregion
@@ -474,7 +478,7 @@ const AccountingRoutes = [
     element: <JVentry/>
   },
   {
-    path: 'customer-invoice-list',
+    path: customer_invoice_list_path,
     element: <InvoiceList />
   },
   //#endregion
@@ -521,7 +525,7 @@ const AccountingRoutes = [
     element: <JVentry/>
   },
   {
-    path: 'bank-payment-list',
+    path: bank_payment_list_path,
     element: <InvoiceList />
   },
   //#endregion
