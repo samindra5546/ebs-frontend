@@ -218,14 +218,9 @@ export default function InvoiceList() {
   const voucherIdListParams = () => {
     if (!voucherIdList?.length > 0) return null;
 
-    let paramText = '?';
-    const lastItem = voucherIdList?.length - 1;
-    
-    voucherIdList?.map((id, index) => {
-      paramText += `voucherCategoryIds=${id}${lastItem === index ? '' : '&'}`;
-    });
+    let paramText = voucherIdList?.map((id) => `voucherCategoryIds=${id}`)?.join('&');
 
-    return paramText;
+    return `?${paramText}`;
   };
 
   const formatObjectParams = (obj) => {
