@@ -95,6 +95,7 @@ const CustomDatePicker = ({
                   format={format}
                   placeholder={placeholder}
                   oneTap={!isOKEnabled}
+                  {...otherProps}
                 />
               )}
 
@@ -122,7 +123,6 @@ const getInputValue = (fieldValue) => {
 
   const currentValue = new Date(fieldValue);
 
-  
   return currentValue.toString() !== 'Invalid Date'
     ? new Date(currentValue.toISOString().slice(0, -1))
     : null;
@@ -182,4 +182,3 @@ CustomDatePicker.propTypes = {
   otherProps   : PropTypes.any
 };
 export default CustomDatePicker;
-
