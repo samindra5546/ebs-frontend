@@ -115,13 +115,15 @@ function CustomFilter({
                           {...field?.fieldProps}
                         />
                       ) : field?.type === 'date' ? (
-                        <CustomDatePicker
-                          control={control}
-                          name={field?.name}
-                          label={field?.label}
-                          inlineLabel={false}
-                          {...field?.fieldProps}
-                        />
+                        <div className="mt-2">
+                          <CustomDatePicker
+                            control={control}
+                            name={field?.name}
+                            label={field?.label}
+                            inlineLabel={false}
+                            {...field?.fieldProps}
+                          />
+                        </div>
                       ) : (
                         <CustomInput
                           control={control}
@@ -161,3 +163,4 @@ function CustomFilter({
 }
 
 export default CustomFilter;
+
