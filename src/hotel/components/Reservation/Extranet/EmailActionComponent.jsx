@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Button, Container, Row, Col } from 'react-bootstrap';
-import moment from 'moment/moment';
+//import moment from 'moment/moment';
 import { MailAction } from '../../../../shared/components/table/CustomTableActions';
 import CustomModal from '../../../../shared/components/CustomModal';
-import useHookForm from '../../../../shared/hooks/useHookForm';
-import { schema } from './ReservationValidation';
-import { useHotelPost } from '../../../api/hotelQueryClient';
+//import useHookForm from '../../../../shared/hooks/useHookForm';
+//import { schema } from './ReservationValidation';
+import { usePostMutation } from '../../../../shared/api/Mutations';
 
 export const EmailActionComponent = ({ data, refetch }) => {
   const { id, isCustomerEmailFailed,isSupplierEmailFailed  } = data;
@@ -13,9 +13,9 @@ export const EmailActionComponent = ({ data, refetch }) => {
 
   const {
     mutate: PostCancelMutation,
-  } = useHotelPost(`/bookings/${id}/emails`, {
+  } = usePostMutation(`/bookings/${id}/emails`, {
     onSuccess: (response) => {
-      setShowModal(false);
+      setShowModal(false); 
     }
   });
 
@@ -99,8 +99,6 @@ export const EmailActionComponent = ({ data, refetch }) => {
 
               </div>
             </div>
-
-
           </Container>
         </form>
       </CustomModal>

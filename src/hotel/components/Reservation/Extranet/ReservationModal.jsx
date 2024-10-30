@@ -33,8 +33,6 @@ export const ReservationModal = ({
       //id: editDataId,
       hotelReference: formData?.hotelReference
     };
-
-    console.log(payload)
     PutBookingMutation({ 
       ...payload
     });

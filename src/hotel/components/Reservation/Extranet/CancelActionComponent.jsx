@@ -10,7 +10,6 @@ import {
 import useHookForm from '../../../../shared/hooks/useHookForm';
 import { schema } from './ReservationValidation';
 import { usePutMutation } from '../../../../shared/api/Mutations';
-import { useHotelPut } from '../../../api/hotelQueryClient';
 
 export const CancelActionComponent = ({ data, refetch }) => {
   const { id, cancellationReason } = data;
@@ -29,7 +28,7 @@ export const CancelActionComponent = ({ data, refetch }) => {
 
   const {
     mutate: PutCancelMutation,
-  } = useHotelPut(`/bookings/${id}/cancellation`, {
+  } = usePutMutation(`/bookings/${id}/cancellation`, {
     onSuccess: (response) => {
       setShowModal(false);
     }

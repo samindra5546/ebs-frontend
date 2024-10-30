@@ -12,11 +12,8 @@ export const validationSchema = yup.object().shape({
   bookingNumber: yup.string().nullable(),
   customerName: yup.string().nullable(),
   customerPhone: yup.string().nullable(),
-  propertyId: yup.array().nullable(), 
+  propertyName: yup.string().nullable(), 
   bookingStatus: yup.array().nullable(),
-  countryId: yup.object().nullable(),
-  cityId: yup.object().nullable(),
-  stateId: yup.object().nullable(),
   dateType: yup.number().nullable(),
   fromDate: yup
     .string()

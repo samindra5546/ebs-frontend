@@ -1,6 +1,5 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom'; 
-import { useGetQuery,usePostMutation } from '../../../../shared/api/Mutations';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../../shared/components/table/CustomTable';
 
@@ -15,6 +14,8 @@ import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
 import { dateFormatterWithShortMonth} from '../../../../shared/utils/dateFormatter';
 import { CancelActionComponent } from './CancelActionComponent';
 import { EmailActionComponent } from './EmailActionComponent';
+
+import { useGetQuery,usePostMutation } from '../../../../shared/api/Mutations';
 
 //import { yupResolver } from '@hookform/resolvers/yup';
 //import { validationSchema } from './ReservationValidation';
@@ -85,7 +86,7 @@ const ReservationListAdmin = () => {
     onSuccess: (res) => {
         const { content, ...rest } = res.data;
         setBookingData(content);  
-        setPagination({ pageNumber:rest.pageNumber+1 , pageSize: rest.pageSize, totalElements:rest.totalElements });
+        setPagination(rest);
     },
     isDisableToaster:true
   });
@@ -118,7 +119,7 @@ const ReservationListAdmin = () => {
     select: (data) =>
       data?.map((item) => ({
         label: item?.name,
-        value: item?.id
+        value: item?.id,
       })) 
   } );
 
@@ -263,7 +264,7 @@ const ReservationListAdmin = () => {
       customerName: customerName,
       customerPhone: customerPhone,
       propertyName: propertyName,
-      bookingStatus: bookingStatus ? bookingStatus.map((item) => item?.id) : [],
+      bookingStatus: bookingStatus ? bookingStatus.map((item) => item?.value) : [],
       dateType: dateType? parseInt(dateType) : null,
       fromDate: fromDate,
       toDate: toDate === null ? fromDate : toDate

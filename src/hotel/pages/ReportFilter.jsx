@@ -15,39 +15,72 @@ const ReportFilter = ({
   reportDownloadHandler,
   setApiUrl,
   postReport,
+  downloadOption=[] ,
   isBank = false
 }) => {
   const { setPage } = useUrlPagination();
 
+  const searchByName=(name)=> {
+    return searchFields.find(item => item.name === name) || null; // Return the object or null if not found
+  }
+
   const createFilterSchema = (isBank) => {
-    return yup.object().shape({
-      fromDate: yup
-        .string()
-        .required('From date is required')
-        .test('minToday', 'From date cannot be greater than today', (value) =>
-          value ? moment(value).isSameOrBefore(moment(), 'day') : true
-        ),
-      toDate: yup
-        .string()
-        .required('To date is required')
-        .test(
-          'minFromDate',
-          'To date cannot be less than from date',
-          (value, schema) =>
-            !!value && !!schema?.parent?.fromDate
-              ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-              : true
-        ),
+    return yup.object({
+      ...searchByName('fromDate') ? {
+        fromDate: yup
+          .string()
+          .required('From date is required')
+          .test('minToday', 'From date cannot be greater than today', (value) =>
+            value ? moment(value).isSameOrBefore(moment(), 'day') : true
+          ),
+      } : {},
+      ...searchByName('toDate') ? {
+        toDate: yup
+          .string()
+          .required('To date is required')
+          .test(
+            'minFromDate',
+            'To date cannot be less than from date',
+            (value, schema) =>
+              !!value && !!schema?.parent?.fromDate
+                ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
+                : true
+          ),
+      } : {},
+      ...searchByName('bookingDateFrom') ? {
+        bookingDateFrom: yup
+          .string()
+          .required('Booking Date From is required')
+          .test('minToday', 'From date cannot be greater than today', (value) =>
+            value ? moment(value).isSameOrBefore(moment(), 'day') : true
+          ),
+      } : {},
+      ...searchByName('bookingDateTo') ? {
+        bookingDateTo: yup
+          .string()
+          .required('Booking Date To is required')
+          .test(
+            'minBookingFromDate',
+            'To date cannot be less than from date',
+            (value, schema) =>
+              !!value && !!schema?.parent?.bookingDateFrom
+                ? moment(value).isSameOrAfter(moment(schema?.parent?.bookingDateFrom))
+                : true
+          ),
+      } : {},
       bankInfoId: isBank
         ? yup.string().required('Selecting a bank is required') // If isBank is true, apply required validation
         : yup.string().notRequired() // If isBank is false, make it not required
-    });
+    }).shape();
   };
+
   const filterSchema = createFilterSchema(isBank);
 
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DD'),
-    toDate: moment().format('YYYY-MM-DD')
+    ... searchByName('fromDate') ? {fromDate: moment().format('YYYY-MM-DD'), } : {},  
+    ... searchByName('toDate') ? {toDate: moment().format('YYYY-MM-DD'), } : {},  
+    ... searchByName('bookingDateFrom') ? {bookingDateFrom: moment().format('YYYY-MM-DD') } : {},  
+    ... searchByName('bookingDateTo') ? {bookingDateTo: moment().format('YYYY-MM-DD') } : {},  
   };
 
   const { control, handleSubmit, reset } = useValidatedForm(
@@ -59,8 +92,10 @@ const ReportFilter = ({
     const submitter = e?.nativeEvent?.submitter;
     let newData = {
       ...data,
-      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DD')
+      ...data?.fromDate?{fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),}:{},
+      ...data?.toDate?{toDate: moment(data?.toDate).format('YYYY-MM-DD'),}:{},
+      ...data?.bookingDateFrom?{bookingDateFrom: moment(data?.bookingDateFrom).format('YYYY-MM-DD'),}:{},
+      ...data?.bookingDateTo?{bookingDateTo: moment(data?.bookingDateTo).format('YYYY-MM-DD'),}:{},
     };
     if (submitter?.name === 'excel') {
       reportDownloadHandler('excel', newData);
@@ -72,13 +107,18 @@ const ReportFilter = ({
       return;
     }
 
+    if (submitter?.name === 'pdf') {
+      reportDownloadHandler('pdf', newData);
+      return;
+    }
+
     setApiUrl(data);
     setPage(1);
     postReport(newData);
   };
 
   const onFormReset = () => {
-    reset({ ...defaultValues });
+    reset(defaultValues);
     setApiUrl('');
   };
 
@@ -123,6 +163,13 @@ const ReportFilter = ({
           <button type="submit" name="excel" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
           </button>
+
+          {downloadOption.includes('pdf') &&
+            <button type="submit" name="pdf" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              PDF
+            </button>
+          }
 
           {/* <button type="submit" name="csv" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />

@@ -1,4 +1,5 @@
-import { Fragment, useState } from 'react';
+import moment from 'moment';
+import { Fragment, useState, useEffect } from 'react';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
@@ -10,24 +11,32 @@ import {
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
 import ReportFilter from './ReportFilter';
+import useUrlPagination from '../../shared/hooks/useUrlPagination';
 const BookingReport = () => {
   const [apiUrl, setApiUrl] = useState('');
+  const [filters, setFilters] = useState([]);
+  const { page, size, setPagination } = useUrlPagination();
 
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    '/admin/BookingReport/exportReport',
+    '/report/booking',
     {}
   );
 
   //download exel/CSV file handler
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    cpCreateMutate(searchQuery);
+    cpCreateMutate({...searchQuery,  ...searchQuery.email == "" ? {email:null}:{}, "reportFormat":downloadType.toUpperCase()});
   };
 
   const {
     mutate: postBookingReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/report/booking`);
+  } = usePostMutation(`/report/booking/view`, {
+    onSuccess: (res) => {
+      setPagination({ pageNumber:res?.data?.number+1 , pageSize:res?.data?.size, totalElements:res?.data?.numberOfElements});
+    },
+     isDisableToaster:(page!=1)
+  });
 
   const searchFields = [
     {
@@ -35,7 +44,8 @@ const BookingReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: new Date()
+        max: new Date(),
+        dateOnly:true,
       }
     },
     {
@@ -43,23 +53,26 @@ const BookingReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        max: new Date().setHours(23, 59, 59, 999),
+        dateOnly:true,
       }
     },  
     {
       name: 'checkInDate',
       controller: DatePickerController,
-      required: true,
+      required: false,
       inputProps: {
-        max: new Date()
+        max: new Date(),
+        dateOnly:true
       }
     },
     {
       name: 'checkOutDate',
       controller: DatePickerController,
-      required: true,
+      required: false,
       inputProps: {
-        max: new Date().setHours(23, 59, 59, 999)
+        max: new Date().setHours(23, 59, 59, 999),
+        dateOnly:true
       }
     },
     {
@@ -83,29 +96,64 @@ const BookingReport = () => {
 
   ];
 
-
-
-
-
   const columnsData = [
-    {
-      key: 'BookingNumber',
-      header: () => <span>Booking Number</span>
-    },
-    {
-      key: 'Supplier',
-      header: () => <span>Supplier</span>
-    },
-    {
-      key: 'Reference',
-      header: () => <span>Reference</span>
-    },
-    {
-      key: 'UserName',
-      header: () => <span>User Name</span>
-    }
+    { key: 'bookingNumber', header: () => <span>Booking Number</span> }, 
+    { key: 'userId', header: () => <span>User Id</span> }, 
+    { key: 'userName', header: () => <span>User Name</span> }, 
+    { key: 'email', header: () => <span>Email</span> }, 
+    { key: 'contactNo', header: () => <span>Contact No</span> }, 
+    { key: 'noOfGuest', header: () => <span>No Of Guest</span> }, 
+    { key: 'hotelName', header: () => <span>Hotel Name</span> }, 
+    { key: 'formattedBookingDate', header: () => <span>Booking Date</span> }, 
+    { key: 'formattedCheckInDate', header: () => <span>Check In Date</span> }, 
+    { key: 'formattedCheckOutDate', header: () => <span>Check Out Date</span> }, 
+    { key: 'nights', header: () => <span>Nights</span> }, 
+    { key: 'paxAdults', header: () => <span>Pax-Adults</span> }, 
+    { key: 'paxChild', header: () => <span>Pax-Child</span> }, 
+    { key: 'noOfRoom', header: () => <span>No of Room</span> }, 
+    { key: 'roomNameList', header: () => <span>Room Name</span> }, 
+    { key: 'roomNames', header: () => <span>Room Names</span> }, 
+    { key: 'rackRate', header: () => <span>Rack Rate</span> }, 
+    { key: 'hotelDiscount', header: () => <span>Hotel Discount</span> }, 
+    { key: 'barRate', header: () => <span>Bar Rate</span> }, 
+    { key: 'totalBar', header: () => <span>Total Bar</span> }, 
+    { key: 'commissionPercentage', header: () => <span>Commission Percentage</span> }, 
+    { key: 'commissionAmount', header: () => <span>Commission Amount</span> }, 
+    { key: 'markupPercentage', header: () => <span>Markup Percentage</span> }, 
+    { key: 'markupAmount', header: () => <span>Markup Amount</span> }, 
+    { key: 'totalAfterMarkup', header: () => <span>Total After Markup</span> }, 
+    { key: 'ftDiscountPercentage', header: () => <span>Ft Discount Percentage</span> }, 
+    { key: 'ftDiscountAmount', header: () => <span>Ft Discount Amount</span> }, 
+    { key: 'totalAfterFtDiscount', header: () => <span>Total After Ft Discount</span> }, 
+    { key: 'convenienceFeePercentage', header: () => <span>Convenience Fee Percentage</span> }, 
+    { key: 'convenienceFeeAmount', header: () => <span>Convenience Fee Amount</span> }, 
+    { key: 'totalReceivable', header: () => <span>Total Receivable</span> }, 
+    { key: 'totalPaidAmount', header: () => <span>Total Paid Amount</span> }, 
+    { key: 'totalDueAmount', header: () => <span>Total Due Amount</span> }, 
+    { key: 'supplierPenalty', header: () => <span>Supplier Penalty</span> }, 
+    { key: 'firstTripPenalty', header: () => <span>FirstTrip Penalty</span> }, 
+    { key: 'refundAmount', header: () => <span>Refund Amount</span> }, 
+    { key: 'totalRefundedAmount', header: () => <span>Total Refunded Amount</span> }, 
+    { key: 'totalReceivedAmount', header: () => <span>Total Received Amount</span> }, 
+    { key: 'supplierPayable', header: () => <span>Supplier Payable</span> }, 
+    { key: 'pgwName', header: () => <span>Pgw Name</span> }, 
+    { key: 'pgwChargePercentage', header: () => <span>Pgw Charge Percentage</span> }, 
+    { key: 'pgwChargeAmount', header: () => <span>Pgw Charge Amount</span> }, 
+    { key: 'profit', header: () => <span>Profit</span> }, 
+    { key: 'supplierReference', header: () => <span>Supplier Reference</span> }
   ];
+
+  useEffect(() => {
+    if(page && size && allData){ 
+      postBookingReport({...filters, "page":page-1,"size":size})
+     }
+  }, [page, size]);
+
+
+
   const { columnData } = useTableColumn({ columnsData });
+
+  const downloadOption=["pdf","excel"]
 
   return (
     <Fragment>
@@ -124,16 +172,23 @@ const BookingReport = () => {
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
-                postReport={postBookingReport}
+                postReport={(data)=> {   
+                  let newData={...data, ...data.email == "" ? {email:null}:{},}
+                  setFilters(newData); 
+                  postBookingReport({...newData, "page":0,"size":size})
+                }}
+                downloadOption={downloadOption}
+                additionalDefaultValues
               />
             </div>
             {/* new filter end  */}
             {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
             {allData?.data && apiUrl && (
               <CustomTable
+                serverPagination
                 isLoading={allDataLoading}
                 columns={columnData}
-                data={allData?.data?.content}
+                data={allData?.data?.content || []}
                 title="Booking Report List"
               />
             )}
