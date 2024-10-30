@@ -33,7 +33,7 @@ const BookingReport = () => {
     data: allData
   } = usePostMutation(`/report/booking/view`, {
     onSuccess: (res) => {
-      setPagination({ pageNumber:res?.data?.number+1 , pageSize:res?.data?.size, totalElements:res?.data?.numberOfElements});
+      setPagination({ pageNumber:res?.data?.number , pageSize:res?.data?.size, totalElements:res?.data?.totalElements});
     },
      isDisableToaster:(page!=1)
   });
@@ -145,7 +145,7 @@ const BookingReport = () => {
 
   useEffect(() => {
     if(page && size && allData){ 
-      postBookingReport({...filters, "page":page-1,"size":size})
+      postBookingReport({...filters, "page":page,"size":size})
      }
   }, [page, size]);
 
@@ -175,7 +175,7 @@ const BookingReport = () => {
                 postReport={(data)=> {   
                   let newData={...data, ...data.email == "" ? {email:null}:{},}
                   setFilters(newData); 
-                  postBookingReport({...newData, "page":0,"size":size})
+                  postBookingReport({...newData, "page":1,"size":size})
                 }}
                 downloadOption={downloadOption}
                 additionalDefaultValues
