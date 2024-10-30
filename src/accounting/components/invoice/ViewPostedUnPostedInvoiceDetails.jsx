@@ -32,9 +32,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
   refetch,
   tabKey,
   postData,
-  setPost,
-  createById,
-  userData,
   attachmentFiles,
   disabledNarration = true,
   setPostedEditModal = () => {}
@@ -67,13 +64,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
   const {
     handleSubmit,
-    control,
     register,
     reset,
-    watch,
-    setValue,
     formState: { errors },
-    setError
   } = useForm({
     defaultValues: {},
     values: {

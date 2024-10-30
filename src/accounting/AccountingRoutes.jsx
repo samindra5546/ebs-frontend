@@ -1,6 +1,7 @@
 import { lazy } from '@loadable/component';
 import {
-  bank_payment_list_path,
+  bank_payment_create__path,
+  bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
   CHEQUE_BANK_ACCOUNT,
@@ -9,15 +10,18 @@ import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE,
   CHEQUE_QUEUE,
-  customer_invoice_list_path,
+  customer_invoice_list__path,
+  customer_journal_create__path,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
+  gl_journal_create__path,
   INTEGRATED_DATA_LIST,
-  journal_invoice_list_path,
+  journal_invoice_list__path,
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
-  supplier_invoice_list_path,
+  supplier_invoice_list__path,
+  supplier_journal_create__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_edit_route__path,
@@ -428,11 +432,11 @@ const AccountingRoutes = [
     element: <ChartOfAccounting />
   },
   {
-    path: 'jv-entry',
+    path: gl_journal_create__path,
     element: <JVentry />
   },
   {
-    path: journal_invoice_list_path,
+    path: journal_invoice_list__path,
     element: <InvoiceList />
   },
   //#endregion
@@ -451,11 +455,11 @@ const AccountingRoutes = [
     element: <SupplierReconGLconfig />
   },
   {
-    path: 'supplier-invoice',
+    path: supplier_journal_create__path,
     element: <JVentry/>
   },
   {
-    path: supplier_invoice_list_path,
+    path: supplier_invoice_list__path,
     element: <InvoiceList />
   },
   //#endregion
@@ -474,11 +478,11 @@ const AccountingRoutes = [
     element: <CustomerReconGLconfig />
   },
   {
-    path: 'customer-invoice',
+    path: customer_journal_create__path,
     element: <JVentry/>
   },
   {
-    path: customer_invoice_list_path,
+    path: customer_invoice_list__path,
     element: <InvoiceList />
   },
   //#endregion
@@ -521,11 +525,11 @@ const AccountingRoutes = [
     element: <ChequeQueue />
   },
   {
-    path: 'bank-payment',
+    path: bank_payment_create__path,
     element: <JVentry/>
   },
   {
-    path: bank_payment_list_path,
+    path: bank_payment_list__path,
     element: <InvoiceList />
   },
   //#endregion

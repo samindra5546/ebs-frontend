@@ -514,28 +514,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
   // attachment upload mutation
   const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
     API.create_voucher_attachment__url,
-    () => {
-      const payload = {
-        ...bankInfoPayload,
-        transactionNo: getValues('submit-txno'),
-        chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
-      };
-
-      if (
-        (payload?.bankId &&
-          payload?.bankBranchId &&
-          payload?.banKAccountId &&
-          payload?.party &&
-          payload?.chequeNo &&
-          payload?.passDate &&
-          payload?.expireDate,
-        payload?.chequeType)
-      ) {
-        bankSubmissionMutation(payload);
-      } else {
-        notifyError('Cheque not added - Missing Information !');
-      }
-      return reset();
+    (msg) => {
+      notifySuccess(msg);
     },
     errorMessageHandler,
     true
@@ -553,46 +533,60 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
           text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
-          if (res?.documentNumber && !!files) {
-            // common form-data
-            const formData = new FormData();
+          if (res?.documentNumber) {
+            if (files?.length > 0) {
+              // common form-data
+              const formData = new FormData();
 
-            //-- files
-            for (let i = 0; i < files?.length; i++) {
-              formData.append('Files', files?.[i]);
+              //-- files
+              for (let i = 0; i < files?.length; i++) {
+                formData.append('Files', files?.[i]);
+              }
+
+              //-- transaction no
+              formData.append('TransactionNo', String(res?.documentNumber));
+
+              attachmentMutation(formData);
+
+              if (
+                postingKeyCategoryTypesMap?.get(pathname) !==
+                postingKeyCategoryTypes?.Bank
+              ) {
+                reset();
+              }
             }
-
-            //-- transaction no
-            formData.append('TransactionNo', String(res?.documentNumber));
-
-            attachmentMutation(formData);
-          } else if (
-            res?.documentNumber &&
-            !files &&
-            postingKeyCategoryTypesMap?.get(pathname) ===
-              postingKeyCategoryTypes?.Bank
-          ) {
-            const payload = {
-              ...bankInfoPayload,
-              transactionNo: res?.documentNumber,
-              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
-            };
 
             if (
-              (payload?.bankId &&
-                payload?.bankBranchId &&
-                payload?.banKAccountId &&
-                payload?.party &&
-                payload?.chequeNo &&
-                payload?.passDate &&
-                payload?.expireDate,
-              payload?.chequeType)
+              postingKeyCategoryTypesMap?.get(pathname) ===
+              postingKeyCategoryTypes?.Bank
             ) {
-              bankSubmissionMutation(payload);
-            } else {
-              notifyError('Cheque not added - Missing Information !');
+              const payload = {
+                ...bankInfoPayload,
+                transactionNo: res?.documentNumber,
+                chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+              };
+
+              if (
+                (payload?.bankId &&
+                  payload?.bankBranchId &&
+                  payload?.banKAccountId &&
+                  payload?.party &&
+                  payload?.chequeNo &&
+                  payload?.passDate &&
+                  payload?.expireDate,
+                payload?.chequeType)
+              ) {
+                bankSubmissionMutation(payload);
+                reset();
+              } else {
+                notifyError(
+                  "Please provide all Cheque Information, some information's are missing!"
+                );
+              }
             }
-          } else reset();
+
+            reset();
+          }
         });
       },
       errorMessageHandler
@@ -1089,10 +1083,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
       setValue('code', savedTemplateData?.code);
       setValue('transDate', savedTemplateData?.transDate);
       setValue('valueDate', savedTemplateData?.valueDate);
-      setValue(
-        'currencyInformationId',
-        1
-      );
+      setValue('currencyInformationId', 1);
       setValue('genParticular', savedTemplateData?.genParticular);
 
       const transformAccountingTemplateDetails =

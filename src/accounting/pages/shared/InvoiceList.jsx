@@ -28,39 +28,57 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
-  bank_payment_list_path,
-  customer_invoice_list_path,
-  journal_invoice_list_path,
-  supplier_invoice_list_path,
-  voucher_entry_route__path
+  bank_payment_list__path,
+  customer_invoice_list__path,
+  journal_invoice_list__path,
+  supplier_invoice_list__path,
+  voucher_entry_route__path,
+  bank_payment_create__path,
+  supplier_journal_create__path,
+  customer_journal_create__path,
+  gl_journal_create__path
 } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 export default function InvoiceList() {
+  const postingKeyCategoryTypes = {
+    Vendor: 1,
+    Customer: 2,
+    Bank: 3,
+    GL: 4
+  };
+
   const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list_path, 1],
-    [customer_invoice_list_path, 2],
-    [bank_payment_list_path, 3],
-    [journal_invoice_list_path, 4]
+    [supplier_invoice_list__path, postingKeyCategoryTypes?.Vendor],
+    [customer_invoice_list__path, postingKeyCategoryTypes?.Customer],
+    [bank_payment_list__path, postingKeyCategoryTypes?.Bank],
+    [journal_invoice_list__path, postingKeyCategoryTypes?.GL]
+  ]);
+
+  const routePostingKeyMap = new Map([
+    [postingKeyCategoryTypes?.Vendor, supplier_journal_create__path],
+    [postingKeyCategoryTypes?.Customer, customer_journal_create__path],
+    [postingKeyCategoryTypes?.Bank, bank_payment_create__path],
+    [postingKeyCategoryTypes?.GL, gl_journal_create__path]
   ]);
 
   const parentNActiveMenuTitleMap = new Map([
     [
-      supplier_invoice_list_path,
+      supplier_invoice_list__path,
       { parentMenu: 'Account Payable', activeMenu: 'Supplier Invoice List' }
     ],
     [
-      customer_invoice_list_path,
+      customer_invoice_list__path,
       { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
     ],
     [
-      bank_payment_list_path,
+      bank_payment_list__path,
       { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
     ],
     [
-      journal_invoice_list_path,
+      journal_invoice_list__path,
       { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
     ]
   ]);
@@ -87,20 +105,19 @@ export default function InvoiceList() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
     {
       label: 'TXN Date',
-      className: 'w-25',
-      key: 'transDate',
-      render: (value) => formatDatewithMonth(value)
-    },
-    {
-      label: 'Clearing Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Account Name', className: 'w-25', key: 'accountName' },
+    {
+      label: 'Document Date',
+      className: 'w-25',
+      key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
     {
       label: 'Amount',
       className: 'w-25',
@@ -308,7 +325,7 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    // navigate(voucher_entry_route__path);
+    navigate(routePostingKeyMap?.get(currentPostingKeyCategoryId));
   }
 
   // get and show view info
@@ -560,7 +577,7 @@ export default function InvoiceList() {
 
             <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
-                <Modal.Title>Voucher Details</Modal.Title>
+                <Modal.Title>{activeMenu} Details</Modal.Title>
               </Modal.Header>
               <Modal.Body>
                 <ViewPostedUnPostedInvoiceDetails
