@@ -33,7 +33,7 @@ export const PROD_TOUR_BASE_URL = 'http://192.168.61.26:2005/api/v1';
 
 export const PROD_VISA_BASE_URL = 'http://192.168.61.26:2006/api/v1';
 //
-export const PROD_HOTEL_BASE_URL = 'http://192.168.49.165:8082';
+export const PROD_HOTEL_BASE_URL = 'http://192.168.61.26:2001/api/v1';
 
 export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.61.26:5006';
 
