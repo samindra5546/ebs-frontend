@@ -96,6 +96,8 @@ const ReportFilter = ({
       ...data?.toDate?{toDate: moment(data?.toDate).format('YYYY-MM-DD'),}:{},
       ...data?.bookingDateFrom?{bookingDateFrom: moment(data?.bookingDateFrom).format('YYYY-MM-DD'),}:{},
       ...data?.bookingDateTo?{bookingDateTo: moment(data?.bookingDateTo).format('YYYY-MM-DD'),}:{},
+      ...data?.checkInDate?{checkInDate: moment(data?.checkInDate).format('YYYY-MM-DD'),}:{},
+      ...data?.checkOutDate?{checkOutDate: moment(data?.checkOutDate).format('YYYY-MM-DD'),}:{},
     };
     if (submitter?.name === 'excel') {
       reportDownloadHandler('excel', newData);
