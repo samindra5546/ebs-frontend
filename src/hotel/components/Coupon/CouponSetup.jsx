@@ -24,7 +24,7 @@ import {
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
-
+  const [date, setDate] = useState('');
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -335,7 +335,7 @@ const CouponSetup = () => {
                     control={control}
                     showTimeInput
                     min={new Date()}
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
                 </div>
@@ -364,7 +364,7 @@ const CouponSetup = () => {
                         ? moment(activationStartDate).toDate()
                         : new Date()
                     }
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
                 </div>
@@ -390,7 +390,7 @@ const CouponSetup = () => {
                     control={control}
                     showTimeInput
                     min={new Date()}
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
               </div>
@@ -417,7 +417,7 @@ const CouponSetup = () => {
                         ? moment(validFromDate).toDate()
                         : new Date()
                     }
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
               </div>
@@ -527,3 +527,4 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
+
