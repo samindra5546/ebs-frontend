@@ -32,18 +32,36 @@ import {
   customer_invoice_list__path,
   journal_invoice_list__path,
   supplier_invoice_list__path,
-  voucher_entry_route__path
+  voucher_entry_route__path,
+  bank_payment_create__path,
+  supplier_journal_create__path,
+  customer_journal_create__path,
+  gl_journal_create__path
 } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 export default function InvoiceList() {
+  const postingKeyCategoryTypes = {
+    Vendor: 1,
+    Customer: 2,
+    Bank: 3,
+    GL: 4
+  };
+
   const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list__path, 1],
-    [customer_invoice_list__path, 2],
-    [bank_payment_list__path, 3],
-    [journal_invoice_list__path, 4]
+    [supplier_invoice_list__path, postingKeyCategoryTypes?.Vendor],
+    [customer_invoice_list__path, postingKeyCategoryTypes?.Customer],
+    [bank_payment_list__path, postingKeyCategoryTypes?.Bank],
+    [journal_invoice_list__path, postingKeyCategoryTypes?.GL]
+  ]);
+
+  const routePostingKeyMap = new Map([
+    [postingKeyCategoryTypes?.Vendor, supplier_journal_create__path],
+    [postingKeyCategoryTypes?.Customer, customer_journal_create__path],
+    [postingKeyCategoryTypes?.Bank, bank_payment_create__path],
+    [postingKeyCategoryTypes?.GL, gl_journal_create__path]
   ]);
 
   const parentNActiveMenuTitleMap = new Map([
@@ -307,7 +325,7 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    // navigate(voucher_entry_route__path);
+    navigate(routePostingKeyMap?.get(currentPostingKeyCategoryId));
   }
 
   // get and show view info

@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import {
+  bank_payment_create__path,
   bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
@@ -10,14 +11,17 @@ import {
   CHEQUE_MODIFY_UPDATE,
   CHEQUE_QUEUE,
   customer_invoice_list__path,
+  customer_journal_create__path,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
+  gl_journal_create__path,
   INTEGRATED_DATA_LIST,
   journal_invoice_list__path,
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
   supplier_invoice_list__path,
+  supplier_journal_create__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_edit_route__path,
@@ -428,7 +432,7 @@ const AccountingRoutes = [
     element: <ChartOfAccounting />
   },
   {
-    path: 'jv-entry',
+    path: gl_journal_create__path,
     element: <JVentry />
   },
   {
@@ -451,7 +455,7 @@ const AccountingRoutes = [
     element: <SupplierReconGLconfig />
   },
   {
-    path: 'supplier-invoice',
+    path: supplier_journal_create__path,
     element: <JVentry/>
   },
   {
@@ -474,7 +478,7 @@ const AccountingRoutes = [
     element: <CustomerReconGLconfig />
   },
   {
-    path: 'customer-invoice',
+    path: customer_journal_create__path,
     element: <JVentry/>
   },
   {
@@ -521,7 +525,7 @@ const AccountingRoutes = [
     element: <ChequeQueue />
   },
   {
-    path: 'bank-payment',
+    path: bank_payment_create__path,
     element: <JVentry/>
   },
   {
