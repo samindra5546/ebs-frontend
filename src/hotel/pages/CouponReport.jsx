@@ -77,7 +77,7 @@ const CouponReport = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={'Coupon-Report'} motherMenu="Coupon-Reports" />
+      <PageTitle activeMenu={'/hotel-coupon-report'} motherMenu="General Reports" />
 
       <div className="row">
         <div className="col-lg-12">
