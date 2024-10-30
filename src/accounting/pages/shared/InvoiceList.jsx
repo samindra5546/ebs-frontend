@@ -28,10 +28,10 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
-  bank_payment_list_path,
-  customer_invoice_list_path,
-  journal_invoice_list_path,
-  supplier_invoice_list_path,
+  bank_payment_list__path,
+  customer_invoice_list__path,
+  journal_invoice_list__path,
+  supplier_invoice_list__path,
   voucher_entry_route__path
 } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
@@ -40,27 +40,27 @@ import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler'
 
 export default function InvoiceList() {
   const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list_path, 1],
-    [customer_invoice_list_path, 2],
-    [bank_payment_list_path, 3],
-    [journal_invoice_list_path, 4]
+    [supplier_invoice_list__path, 1],
+    [customer_invoice_list__path, 2],
+    [bank_payment_list__path, 3],
+    [journal_invoice_list__path, 4]
   ]);
 
   const parentNActiveMenuTitleMap = new Map([
     [
-      supplier_invoice_list_path,
+      supplier_invoice_list__path,
       { parentMenu: 'Account Payable', activeMenu: 'Supplier Invoice List' }
     ],
     [
-      customer_invoice_list_path,
+      customer_invoice_list__path,
       { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
     ],
     [
-      bank_payment_list_path,
+      bank_payment_list__path,
       { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
     ],
     [
-      journal_invoice_list_path,
+      journal_invoice_list__path,
       { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
     ]
   ]);
@@ -87,20 +87,19 @@ export default function InvoiceList() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
     {
       label: 'TXN Date',
-      className: 'w-25',
-      key: 'transDate',
-      render: (value) => formatDatewithMonth(value)
-    },
-    {
-      label: 'Clearing Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
-    { label: 'Account Name', className: 'w-25', key: 'accountName' },
+    {
+      label: 'Document Date',
+      className: 'w-25',
+      key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
     {
       label: 'Amount',
       className: 'w-25',

@@ -36,7 +36,7 @@ export const CHEQUE_BANK_ACCOUNT = 'cheque-bank-acc';
 export const CHEQUE_QUEUE = 'cheque-queue';
 
 // invoice list paths
-export const journal_invoice_list_path = '/jv-invoice-list'
-export const supplier_invoice_list_path = '/supplier-invoice-list'
-export const customer_invoice_list_path = '/customer-invoice-list'
-export const bank_payment_list_path = '/bank-payment-list'
+export const journal_invoice_list__path = '/jv-invoice-list'
+export const supplier_invoice_list__path = '/supplier-invoice-list'
+export const customer_invoice_list__path = '/customer-invoice-list'
+export const bank_payment_list__path = '/bank-payment-list'
