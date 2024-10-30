@@ -54,7 +54,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     ['/supplier-invoice', 1],
     ['/customer-invoice', 2],
     ['/bank-payment', 3],
-    ['/JV-entry', 4]
+    ['/jv-entry', 4]
   ]);
 
   const location = useLocation();

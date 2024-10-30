@@ -8,7 +8,7 @@ const JVentry = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.glModule;
 
   const locationMenuMap = new Map([
-    ['/JV-entry', 'JV Entry'],
+    ['/jv-entry', 'JV Entry'],
     ['/customer-invoice', 'Customer Invoice'],
     ['/supplier-invoice', 'Supplier Invoice'],
     ['/bank-payment', 'Bank Payment'],
