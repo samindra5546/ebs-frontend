@@ -87,7 +87,6 @@ export const CustomTable = ({
       : tableInstance?.getState().pagination.pageIndex + 1;
   }, [serverPagination, serverPage, tableInstance]);
 
-   
   return (
     <div className="row">
       <div className="col-lg-12">
