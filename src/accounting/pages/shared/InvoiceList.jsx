@@ -560,7 +560,7 @@ export default function InvoiceList() {
 
             <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
-                <Modal.Title>Voucher Details</Modal.Title>
+                <Modal.Title>{activeMenu} Details</Modal.Title>
               </Modal.Header>
               <Modal.Body>
                 <ViewPostedUnPostedInvoiceDetails
