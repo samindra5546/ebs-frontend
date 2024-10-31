@@ -12,7 +12,7 @@ import useTableColumn from '../../shared/hooks/useTableColumn';
 import ReportFilter from './ReportFilter';
 import moment from 'moment';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
-import yup from 'yup'
+import * as yup from 'yup'
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
