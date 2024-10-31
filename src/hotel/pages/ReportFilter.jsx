@@ -1,14 +1,11 @@
-import moment from 'moment';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
-import useUrlPagination from '../../common/hooks/useUrlPagination';
-import useHookForm from '../../shared/hooks/useHookForm';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-
+import useHookForm from '../../../src/shared/hooks/useHookForm';
 const ReportFilter = ({
   searchFields = [],
   schema,
@@ -20,61 +17,10 @@ const ReportFilter = ({
   downloadOption = [],
   isBank = false
 }) => {
-  const { setPage } = useUrlPagination();
-
   const { control, handleSubmit, reset } = useHookForm({
     defaultValues,
     schema
   });
-
-  const onFormSubmit = (data, e) => {
-    if (onSubmit) {
-      onSubmit(data, e);
-      return;
-    }
-    const submitter = e?.nativeEvent?.submitter;
-    let newData = {
-      ...data,
-      ...(data?.fromDate
-        ? { fromDate: moment(data?.fromDate).format('YYYY-MM-DD') }
-        : {}),
-      ...(data?.toDate
-        ? { toDate: moment(data?.toDate).format('YYYY-MM-DD') }
-        : {}),
-      ...(data?.bookingDateFrom
-        ? {
-            bookingDateFrom: moment(data?.bookingDateFrom).format('YYYY-MM-DD')
-          }
-        : {}),
-      ...(data?.bookingDateTo
-        ? { bookingDateTo: moment(data?.bookingDateTo).format('YYYY-MM-DD') }
-        : {}),
-      ...(data?.checkInDate
-        ? { checkInDate: moment(data?.checkInDate).format('YYYY-MM-DD') }
-        : {}),
-      ...(data?.checkOutDate
-        ? { checkOutDate: moment(data?.checkOutDate).format('YYYY-MM-DD') }
-        : {})
-    };
-    if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
-      return;
-    }
-
-    if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
-      return;
-    }
-
-    if (submitter?.name === 'pdf') {
-      reportDownloadHandler('pdf', newData);
-      return;
-    }
-
-    setApiUrl(data);
-    setPage(1);
-    postReport(newData);
-  };
 
   const onFormReset = () => {
     reset(defaultValues);
@@ -87,7 +33,7 @@ const ReportFilter = ({
 
   return (
     <div>
-      <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
+      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="form-group row">
           {searchFields?.map(
             ({
