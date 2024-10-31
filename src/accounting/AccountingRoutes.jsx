@@ -436,6 +436,10 @@ const AccountingRoutes = [
     element: <JVentry />
   },
   {
+    path: `${gl_journal_create__path}/:id`,
+    element: <JVentry />
+  },
+  {
     path: journal_invoice_list__path,
     element: <InvoiceList />
   },
@@ -459,6 +463,10 @@ const AccountingRoutes = [
     element: <JVentry/>
   },
   {
+    path: `${supplier_journal_create__path}/:id`,
+    element: <JVentry/>
+  },
+  {
     path: supplier_invoice_list__path,
     element: <InvoiceList />
   },
@@ -479,6 +487,10 @@ const AccountingRoutes = [
   },
   {
     path: customer_journal_create__path,
+    element: <JVentry/>
+  },
+  {
+    path: `${customer_journal_create__path}/:id`,
     element: <JVentry/>
   },
   {
@@ -526,6 +538,10 @@ const AccountingRoutes = [
   },
   {
     path: bank_payment_create__path,
+    element: <JVentry/>
+  },
+  {
+    path: `${bank_payment_create__path}/:id`,
     element: <JVentry/>
   },
   {
