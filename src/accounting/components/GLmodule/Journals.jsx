@@ -134,7 +134,37 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             then: (schema) =>
               schema.required('Purchase order number is required.'),
             otherwise: (schema) => schema.notRequired()
-          })
+          }),
+          transactionDetailsGlobals: yup.array().of(
+            yup.object().shape({
+              postingKeyId: yup.string().required('Required Field'),
+              accountNo: yup.string().when('type', {
+                is: (val) => parseInt(val) === postingKeyCategoryTypes?.GL,
+                then: (schema) => schema.required('Required Field'),
+                otherwise: (schema) => schema.notRequired()
+              }),
+              chartofAccountId: yup.string().when('type', {
+                is: (val) => parseInt(val) !== postingKeyCategoryTypes?.GL,
+                then: (schema) => schema.required('Required Field'),
+                otherwise: (schema) => schema.notRequired()
+              }),
+              spgl: yup.string().when('isSPGL', {
+                is: (val) => Boolean(val),
+                then: (schema) => schema.required('required field.'),
+                otherwise: (schema) => schema.notRequired()
+              }),
+              drAmount: yup.string().when('isDebit', {
+                is: (val) => Boolean(val),
+                then: (schema) => schema.required('required field.'),
+                otherwise: (schema) => schema.notRequired()
+              }),
+              crAmount: yup.string().when('isDebit', {
+                is: (val) => !val,
+                then: (schema) => schema.required('required field.'),
+                otherwise: (schema) => schema.notRequired()
+              })
+            })
+          )
         })
         .required()
     ),
@@ -156,6 +186,8 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         new Date(transDate?.data?.lastOpenDate)
     }
   });
+
+  console.log('errors; ', errors);
 
   const {
     fields: transactionRow,
@@ -1574,7 +1606,6 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               control={control}
                               type={'searchableDropdown'}
                               name={`transactionDetailsGlobals.${index}.postingKeyId`}
-                              errors={errors}
                               noBottomMargin
                               labelKey={'name'}
                               valueKey={'id'}
@@ -1583,6 +1614,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                 handlePostingKey(data, index)
                               }
                             />
+                            {errors?.transactionDetailsGlobals && (
+                              <div
+                                className="text-danger"
+                                // style={{ marginTop: -15 }}
+                              >
+                                {
+                                  errors?.transactionDetailsGlobals?.[index]
+                                    ?.postingKeyId?.message
+                                }
+                              </div>
+                            )}
                             {/* </div> */}
                           </td>
 
@@ -1650,62 +1692,76 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                     ?.currentAccTypeId &&
                                     getCurrentBalance(index)}
                                 </div>
+
+                                {errors?.transactionDetailsGlobals && (
+                                  <div
+                                    className="text-danger"
+                                    // style={{ marginTop: -15 }}
+                                  >
+                                    {
+                                      errors?.transactionDetailsGlobals?.[index]
+                                        ?.accountNo?.message
+                                    }
+                                  </div>
+                                )}
                               </>
                             ) : (
                               // ----- Customers / Suppliers / Bank Accounts information -----}
-                              <CommonInputFields
-                                control={control}
-                                type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.chartofAccountId`}
-                                errors={errors}
-                                noBottomMargin
-                                labelKey={'code'}
-                                valueKey={'id'}
-                                options={(() => {
-                                  const selectedCategoryType = watch(
-                                    `transactionDetailsGlobals.${index}.type`
-                                  );
+                              <>
+                                <CommonInputFields
+                                  control={control}
+                                  type={'searchableDropdown'}
+                                  name={`transactionDetailsGlobals.${index}.chartofAccountId`}
+                                  noBottomMargin
+                                  labelKey={'code'}
+                                  valueKey={'id'}
+                                  options={(() => {
+                                    const selectedCategoryType = watch(
+                                      `transactionDetailsGlobals.${index}.type`
+                                    );
 
-                                  if (
-                                    selectedCategoryType ===
-                                    postingKeyCategoryTypes.Vendor
-                                  ) {
-                                    return SuppliersList?.data?.length > 0
-                                      ? SuppliersListDD
-                                      : [];
-                                  } else if (
-                                    selectedCategoryType ===
-                                    postingKeyCategoryTypes.Customer
-                                  ) {
-                                    return CustomersList?.data?.length > 0
-                                      ? CustomersListDD
-                                      : [];
-                                  } else if (
-                                    selectedCategoryType ===
-                                    postingKeyCategoryTypes.Bank
-                                  ) {
-                                    return bankDropOptions?.data?.length > 0
-                                      ? BankAccountsListDD
-                                      : [];
-                                  } else {
-                                    return [];
+                                    if (
+                                      selectedCategoryType ===
+                                      postingKeyCategoryTypes.Vendor
+                                    ) {
+                                      return SuppliersList?.data?.length > 0
+                                        ? SuppliersListDD
+                                        : [];
+                                    } else if (
+                                      selectedCategoryType ===
+                                      postingKeyCategoryTypes.Customer
+                                    ) {
+                                      return CustomersList?.data?.length > 0
+                                        ? CustomersListDD
+                                        : [];
+                                    } else if (
+                                      selectedCategoryType ===
+                                      postingKeyCategoryTypes.Bank
+                                    ) {
+                                      return bankDropOptions?.data?.length > 0
+                                        ? BankAccountsListDD
+                                        : [];
+                                    } else {
+                                      return [];
+                                    }
+                                  })()}
+                                  onChangeHandler={(data) =>
+                                    handleAccountNumber(data, index)
                                   }
-                                })()}
-                                onChangeHandler={(data) =>
-                                  handleAccountNumber(data, index)
-                                }
-                              />
-                            )}
-                            {errors?.transactionDetailsGlobals && (
-                              <div
-                                className="text-danger"
-                                // style={{ marginTop: -15 }}
-                              >
-                                {
-                                  errors?.transactionDetailsGlobals?.[index]
-                                    ?.accountNo?.message
-                                }
-                              </div>
+                                />
+
+                                {errors?.transactionDetailsGlobals && (
+                                  <div
+                                    className="text-danger"
+                                    // style={{ marginTop: -15 }}
+                                  >
+                                    {
+                                      errors?.transactionDetailsGlobals?.[index]
+                                        ?.chartofAccountId?.message
+                                    }
+                                  </div>
+                                )}
+                              </>
                             )}
 
                             {/* </div> */}
@@ -1755,6 +1811,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               noBottomMargin
                               getSelectedValue={(data) => console.log(data)}
                             />
+                            {errors?.transactionDetailsGlobals && (
+                              <div
+                                className="text-danger"
+                                // style={{ marginTop: -15 }}
+                              >
+                                {
+                                  errors?.transactionDetailsGlobals?.[index]
+                                    ?.spgl?.message
+                                }
+                              </div>
+                            )}
                             {/* </div> */}
                           </td>
 
@@ -1816,6 +1883,17 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                 e.target.value = parts.join('.');
                               }}
                             />
+                            {errors?.transactionDetailsGlobals && (
+                              <div
+                                className="text-danger"
+                                // style={{ marginTop: -15 }}
+                              >
+                                {
+                                  errors?.transactionDetailsGlobals?.[index]
+                                    ?.drAmount?.message
+                                }
+                              </div>
+                            )}
                             {/* </div> */}
                           </td>
 
@@ -1858,6 +1936,18 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                 e.target.value = parts.join('.');
                               }}
                             />
+
+                            {errors?.transactionDetailsGlobals && (
+                              <div
+                                className="text-danger"
+                                // style={{ marginTop: -15 }}
+                              >
+                                {
+                                  errors?.transactionDetailsGlobals?.[index]
+                                    ?.crAmount?.message
+                                }
+                              </div>
+                            )}
                             {/* </div> */}
                           </td>
 
