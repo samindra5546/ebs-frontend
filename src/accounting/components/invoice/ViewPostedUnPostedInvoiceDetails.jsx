@@ -75,8 +75,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
   });
 
   const headingsVoucherDetails = [
-    { label: 'Account No', className: 'w-25', key: 'chartOfAccountNo' },
-    { label: 'Account Name', className: 'w-25', key: 'chartofAccountName' },
+    { label: 'Account No', className: 'w-25', key: 'accNo' },
+    { label: 'Account Name', className: 'w-25', key: 'accName' },
     {
       label: 'Dr. Amount',
       className: 'w-25 text-end',
@@ -188,9 +188,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
   ];
 
   const tableRows = voucherDetails?.map(
-    ({ accName, accountNo, accountParticular, crAmount, drAmount }) => {
+    ({ accName, accNo, accountParticular, crAmount, drAmount }) => {
       return {
-        accountNo: accountNo || '',
+        accNo: accNo || '',
         accName: accName || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
@@ -207,7 +207,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         alignment: ''
       },
       {
-        text: item['accountNo'],
+        text: item['accNo'],
         alignment: ''
       },
       {

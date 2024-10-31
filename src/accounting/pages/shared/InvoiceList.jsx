@@ -28,15 +28,15 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
+  bank_payment_create__path,
   bank_payment_list__path,
   customer_invoice_list__path,
+  customer_journal_create__path,
+  gl_journal_create__path,
   journal_invoice_list__path,
   supplier_invoice_list__path,
-  voucher_entry_route__path,
-  bank_payment_create__path,
   supplier_journal_create__path,
-  customer_journal_create__path,
-  gl_journal_create__path
+  voucher_entry_route__path
 } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
@@ -82,6 +82,13 @@ export default function InvoiceList() {
       { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
     ]
   ]);
+
+  const accountNameNumberMapOnView = new Map([
+    [postingKeyCategoryTypes?.Bank, {accNo: 'bankAccountNo', accName: 'bankAccountName'}],
+    [postingKeyCategoryTypes?.Customer, {accNo: 'customerCode', accName: 'customerName'}],
+    [postingKeyCategoryTypes?.GL, {accNo: 'chartOfAccountNo', accName: 'chartofAccountName'}],
+    [postingKeyCategoryTypes?.Vendor, {accNo: 'supplierCode', accName: 'supplierName'}],
+  ])
 
   const location = useLocation();
   const { pathname } = location || {};
@@ -338,6 +345,8 @@ export default function InvoiceList() {
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
+          accNo: item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName: item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName],
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
         }))
