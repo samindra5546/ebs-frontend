@@ -212,6 +212,7 @@ const CustomAdvanceSelect = ({
                       ...customStyles
                     })
                   }}
+                  menuPortalTarget={document.getElementById('modal-root')}
                   {...otherProps}
                 />
               ) : (
@@ -252,6 +253,7 @@ const CustomAdvanceSelect = ({
                       ...customStyles
                     })
                   }}
+                  menuPortalTarget={document.getElementById('modal-root')}
                   {...otherProps}
                 />
               )}
@@ -298,3 +300,4 @@ CustomAdvanceSelect.propTypes = {
   position      : PropTypes.string,
   ...PropTypes.any  // Other additional props supported by the Select component
 };
+

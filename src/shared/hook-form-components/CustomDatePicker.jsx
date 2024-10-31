@@ -43,7 +43,7 @@ const CustomDatePicker = ({
   position = '4/8', // 4 columns for label & 8 columns for field
   separator = 'between',
   readOnly = false, // Passing readOnly as a prop to DatePickerController,
-  isOKEnabled = true,
+  isOKEnabled = false,
   handleChange, // New custom onChange prop
   ...otherProps
 }) => {
@@ -71,7 +71,7 @@ const CustomDatePicker = ({
           name={name}
           control={control}
           defaultValue={defaultValue}
-          render={({ field: { value, onChange}, fieldState: { error } }) => (
+          render={({ field: { value, onChange }, fieldState: { error } }) => (
             <div className="w-100">
               {isRangePicker ? (
                 //TODO:: Range Picker Need to be implemented
@@ -81,12 +81,14 @@ const CustomDatePicker = ({
                   name={name}
                   control={control}
                   defaultValue={defaultValue}
-                  shouldDisableDate={(date) => handleDateDisable(min, max, date)}
+                  shouldDisableDate={(date) =>
+                    handleDateDisable(min, max, date)
+                  }
                   readOnly={readOnly}
                   dateOnly={!otherProps.showTimeInput} // Adjust dateOnly based on showTimeInput prop
                   onChange={(value) => {
                     if (handleChange) {
-                      handleChange(value,onChange)
+                      handleChange(value, onChange);
                     } else {
                       onChange(handleInputValueChange(value));
                     }
@@ -182,3 +184,4 @@ CustomDatePicker.propTypes = {
   otherProps   : PropTypes.any
 };
 export default CustomDatePicker;
+
