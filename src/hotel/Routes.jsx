@@ -6,6 +6,9 @@ const EMIReport = lazy(() => import('./pages/EMIReport'));
 const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
 const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
 
+const ReservationListPage = lazy(() => import('./pages/ReservationListPageExtranet'));
+const BookingReport = lazy(() => import('./pages/BookingReport'));
+
 const HotelRoutes = [
   {
     path: 'hotel-coupon',
@@ -22,8 +25,17 @@ const HotelRoutes = [
   {
     path: 'hotel-emi-report',
     element: <EMIReport />
-  }
+  },
+  {
+    path: '/hotel-reservation-list',
+    element: <ReservationListPage />
+  },
+  {
+    path: '/hotel-booking-report',
+    element: <BookingReport />
+  },
 ];
 
 export default HotelRoutes;
 
+ 

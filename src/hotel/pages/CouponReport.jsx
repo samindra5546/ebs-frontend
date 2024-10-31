@@ -10,6 +10,9 @@ import {
 import { CustomTable } from '../../shared/components/table/CustomTable';
 import useTableColumn from '../../shared/hooks/useTableColumn';
 import ReportFilter from './ReportFilter';
+import moment from 'moment';
+import useUrlPagination from '../../shared/hooks/useUrlPagination';
+import * as yup from 'yup'
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
@@ -19,7 +22,7 @@ const CouponReport = () => {
   );
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (searchQuery) => {
     cpCreateMutate(searchQuery);
   };
 
@@ -28,6 +31,7 @@ const CouponReport = () => {
     isLoading: allDataLoading,
     data: allData
   } = usePostMutation(`/admin/couponReport/couponReport`);
+  const { setPage } = useUrlPagination();
 
   const searchFields = [
     {
@@ -74,7 +78,52 @@ const CouponReport = () => {
     }
   ];
   const { columnData } = useTableColumn({ columnsData });
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DD'),
+    toDate: moment().format('YYYY-MM-DD')
+  };
+  const schema = yup.object({
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date cannot be greater than today', (value) =>
+        value ? moment(value).isSameOrBefore(moment(), 'day') : true
+      ),
+    toDate: yup
+      .string()
+      .required('To date is required')
+      .test(
+        'minFromDate',
+        'To date cannot be less than from date',
+        function(value) {
+          const { fromDate } = this.parent;
+          return value && fromDate
+            ? moment(value).isSameOrAfter(moment(fromDate))
+            : true;
+        }
+      ),
+  });
+  const onFormSubmit = (data, e) => {
+    const submitter = e?.nativeEvent?.submitter;
+    let newData = {
+      ...data,
+      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
+      toDate: moment(data?.toDate).format('YYYY-MM-DD')
+    };
+    if (submitter?.name === 'excel') {
+      reportDownloadHandler('excel', newData);
+      return;
+    }
 
+    if (submitter?.name === 'csv') {
+      reportDownloadHandler('csv', newData);
+      return;
+    }
+
+    setApiUrl(data);
+    setPage(1);
+    postCouponReport(newData);
+  };
   return (
     <Fragment>
       <PageTitle activeMenu={'/hotel-coupon-report'} motherMenu="General Reports" />
@@ -93,6 +142,9 @@ const CouponReport = () => {
                 apiUrl={apiUrl}
                 setApiUrl={setApiUrl}
                 postReport={postCouponReport}
+                defaultValues={defaultValues}
+                onSubmit={onFormSubmit} 
+                schema={schema}           
               />
             </div>
             {/* new filter end  */}
