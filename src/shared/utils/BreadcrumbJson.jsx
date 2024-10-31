@@ -178,6 +178,14 @@ export const BREADCRUMB_TEXT = {
       path: '/hotel-coupon/create',
       name: 'Hotel Coupon / Hotel Coupon List / Hotel Coupon Setup',
       listPath: 'hotel-coupon'
-    }
+    },
+    HOTEL_RESERVATION_LIST: {
+      path: '/hotel-reservation-list',
+      name: 'Reservation / Reservation List'
+    },
+    HOTEL_BOOKING_REPORT: {
+      path: '/hotel-booking-report',
+      name: 'Booking / Booking Report'
+    },
   }
 };
