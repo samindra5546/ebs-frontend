@@ -1,81 +1,25 @@
-import moment from 'moment';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
-import * as yup from 'yup';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
-import useUrlPagination from '../../common/hooks/useUrlPagination';
-import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-
+import useHookForm from '../../../src/shared/hooks/useHookForm'
 const ReportFilter = ({
   searchFields = [],
-  reportDownloadHandler,
   setApiUrl,
-  postReport,
-  isBank = false
+  defaultValues,
+  onSubmit,
+  schema
 }) => {
-  const { setPage } = useUrlPagination();
 
-  const createFilterSchema = (isBank) => {
-    return yup.object().shape({
-      fromDate: yup
-        .string()
-        .required('From date is required')
-        .test('minToday', 'From date cannot be greater than today', (value) =>
-          value ? moment(value).isSameOrBefore(moment(), 'day') : true
-        ),
-      toDate: yup
-        .string()
-        .required('To date is required')
-        .test(
-          'minFromDate',
-          'To date cannot be less than from date',
-          (value, schema) =>
-            !!value && !!schema?.parent?.fromDate
-              ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-              : true
-        ),
-      bankInfoId: isBank
-        ? yup.string().required('Selecting a bank is required') // If isBank is true, apply required validation
-        : yup.string().notRequired() // If isBank is false, make it not required
-    });
-  };
-  const filterSchema = createFilterSchema(isBank);
+  const { control, handleSubmit, reset } = useHookForm({
+    defaultValues,
+    schema
+  });
 
-  const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DD'),
-    toDate: moment().format('YYYY-MM-DD')
-  };
 
-  const { control, handleSubmit, reset } = useValidatedForm(
-    filterSchema,
-    defaultValues
-  );
-
-  const onFormSubmit = (data, e) => {
-    const submitter = e?.nativeEvent?.submitter;
-    let newData = {
-      ...data,
-      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DD')
-    };
-    if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
-      return;
-    }
-
-    if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
-      return;
-    }
-
-    setApiUrl(data);
-    setPage(1);
-    postReport(newData);
-  };
 
   const onFormReset = () => {
     reset({ ...defaultValues });
@@ -88,7 +32,7 @@ const ReportFilter = ({
 
   return (
     <div>
-      <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
+      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="form-group row">
           {searchFields?.map(
             ({
