@@ -17,99 +17,17 @@ const ReportFilter = ({
   reportDownloadHandler,
   setApiUrl,
   postReport,
-<<<<<<< Updated upstream
-  downloadOption=[] ,
-=======
-<<<<<<< Updated upstream
-=======
   downloadOption = [],
->>>>>>> Stashed changes
->>>>>>> Stashed changes
   isBank = false
 }) => {
   const { setPage } = useUrlPagination();
 
-<<<<<<< Updated upstream
-  const searchByName=(name)=> {
-    return searchFields.find(item => item.name === name) || null; // Return the object or null if not found
-  }
-
-=======
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-  const createFilterSchema = (isBank) => {
-    return yup.object({
-      ...searchByName('fromDate') ? {
-        fromDate: yup
-          .string()
-          .required('From date is required')
-          .test('minToday', 'From date cannot be greater than today', (value) =>
-            value ? moment(value).isSameOrBefore(moment(), 'day') : true
-          ),
-      } : {},
-      ...searchByName('toDate') ? {
-        toDate: yup
-          .string()
-          .required('To date is required')
-          .test(
-            'minFromDate',
-            'To date cannot be less than from date',
-            (value, schema) =>
-              !!value && !!schema?.parent?.fromDate
-                ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-                : true
-          ),
-      } : {},
-      ...searchByName('bookingDateFrom') ? {
-        bookingDateFrom: yup
-          .string()
-          .required('Booking Date From is required')
-          .test('minToday', 'From date cannot be greater than today', (value) =>
-            value ? moment(value).isSameOrBefore(moment(), 'day') : true
-          ),
-      } : {},
-      ...searchByName('bookingDateTo') ? {
-        bookingDateTo: yup
-          .string()
-          .required('Booking Date To is required')
-          .test(
-            'minBookingFromDate',
-            'To date cannot be less than from date',
-            (value, schema) =>
-              !!value && !!schema?.parent?.bookingDateFrom
-                ? moment(value).isSameOrAfter(moment(schema?.parent?.bookingDateFrom))
-                : true
-          ),
-      } : {},
-      bankInfoId: isBank
-        ? yup.string().required('Selecting a bank is required') // If isBank is true, apply required validation
-        : yup.string().notRequired() // If isBank is false, make it not required
-    }).shape();
-  };
-
-  const filterSchema = createFilterSchema(isBank);
-
-  const defaultValues = {
-    ... searchByName('fromDate') ? {fromDate: moment().format('YYYY-MM-DD'), } : {},  
-    ... searchByName('toDate') ? {toDate: moment().format('YYYY-MM-DD'), } : {},  
-    ... searchByName('bookingDateFrom') ? {bookingDateFrom: moment().format('YYYY-MM-DD') } : {},  
-    ... searchByName('bookingDateTo') ? {bookingDateTo: moment().format('YYYY-MM-DD') } : {},  
-  };
-
-  const { control, handleSubmit, reset } = useValidatedForm(
-    filterSchema,
-    defaultValues
-  );
-=======
   const { control, handleSubmit, reset } = useHookForm({
     defaultValues,
     schema
   });
->>>>>>> Stashed changes
 
   const onFormSubmit = (data, e) => {
-    console.log('reportFilter: ', { data, e });
-
     if (onSubmit) {
       onSubmit(data, e);
       return;
@@ -117,18 +35,6 @@ const ReportFilter = ({
     const submitter = e?.nativeEvent?.submitter;
     let newData = {
       ...data,
-<<<<<<< Updated upstream
-      ...data?.fromDate?{fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),}:{},
-      ...data?.toDate?{toDate: moment(data?.toDate).format('YYYY-MM-DD'),}:{},
-      ...data?.bookingDateFrom?{bookingDateFrom: moment(data?.bookingDateFrom).format('YYYY-MM-DD'),}:{},
-      ...data?.bookingDateTo?{bookingDateTo: moment(data?.bookingDateTo).format('YYYY-MM-DD'),}:{},
-      ...data?.checkInDate?{checkInDate: moment(data?.checkInDate).format('YYYY-MM-DD'),}:{},
-      ...data?.checkOutDate?{checkOutDate: moment(data?.checkOutDate).format('YYYY-MM-DD'),}:{},
-=======
-<<<<<<< Updated upstream
-      fromDate: moment(data?.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(data?.toDate).format('YYYY-MM-DD')
-=======
       ...(data?.fromDate
         ? { fromDate: moment(data?.fromDate).format('YYYY-MM-DD') }
         : {}),
@@ -149,8 +55,6 @@ const ReportFilter = ({
       ...(data?.checkOutDate
         ? { checkOutDate: moment(data?.checkOutDate).format('YYYY-MM-DD') }
         : {})
->>>>>>> Stashed changes
->>>>>>> Stashed changes
     };
     if (submitter?.name === 'excel') {
       reportDownloadHandler('excel', newData);
@@ -219,25 +123,13 @@ const ReportFilter = ({
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
           </button>
 
-<<<<<<< Updated upstream
-          {downloadOption.includes('pdf') &&
-=======
-<<<<<<< Updated upstream
-=======
           {downloadOption.includes('pdf') && (
->>>>>>> Stashed changes
             <button type="submit" name="pdf" className="btn btn-success px-3">
               <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
               PDF
             </button>
-<<<<<<< Updated upstream
-          }
-
-=======
           )}
 
->>>>>>> Stashed changes
->>>>>>> Stashed changes
           {/* <button type="submit" name="csv" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
             CSV
