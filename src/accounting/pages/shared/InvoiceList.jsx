@@ -35,8 +35,7 @@ import {
   gl_journal_create__path,
   journal_invoice_list__path,
   supplier_invoice_list__path,
-  supplier_journal_create__path,
-  voucher_entry_route__path
+  supplier_journal_create__path
 } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
@@ -57,7 +56,7 @@ export default function InvoiceList() {
     [journal_invoice_list__path, postingKeyCategoryTypes?.GL]
   ]);
 
-  const routePostingKeyMap = new Map([
+  const postingKeyInvoiceCreateMap = new Map([
     [postingKeyCategoryTypes?.Vendor, supplier_journal_create__path],
     [postingKeyCategoryTypes?.Customer, customer_journal_create__path],
     [postingKeyCategoryTypes?.Bank, bank_payment_create__path],
@@ -332,7 +331,7 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    navigate(routePostingKeyMap?.get(currentPostingKeyCategoryId));
+    navigate(postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId));
   }
 
   // get and show view info
@@ -369,15 +368,20 @@ export default function InvoiceList() {
   }
 
   function editHandler(item) {
-    if (key === 'unpostedTab') {
-      navigate(`${voucher_entry_route__path}/${item?.id}`, {
-        state: { id: item?.id, name: key }
-      });
-    } else {
-      setPostedEditModal(true);
-      const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
-      fetchShowInfo(path2);
-    }
+    
+    const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId)
+    return navigate(`${path}/${item?.id}`)
+    // return;
+    // navigate()
+    // if (key === 'unpostedTab') {
+    //   navigate(`${voucher_entry_route__path}/${item?.id}`, {
+    //     state: { id: item?.id, name: key }
+    //   });
+    // } else {
+    //   setPostedEditModal(true);
+    //   const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
+    //   fetchShowInfo(path2);
+    // }
   }
 
   const onSuccess = (message) => {

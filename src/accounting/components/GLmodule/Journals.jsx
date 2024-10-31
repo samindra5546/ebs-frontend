@@ -40,7 +40,7 @@ import SearchModal from '../common/SearchModal';
 import PreviewFiles from '../ui/PreviewFiles';
 
 //add more props to reuse this component in other places like in customer, vendor etc
-const Journals = ({ editItem, documentTypeFilter = '' }) => {
+const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,documentTypeFilter = '' }) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -179,7 +179,18 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
     },
-    values: {
+    values: hasInvoiceId ? {
+      ...invoiceEditData,
+      transactionDetailsGlobals: invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({...item, accountNo: item?.customerId, accName: item?.customerName, drAmount:
+        parseFloat(item?.drCrAmount) > 0
+          ? parseFloat(item?.drCrAmount)
+          : 0,
+      crAmount:
+        parseFloat(item?.drCrAmount) < 0
+          ? parseFloat(Math.abs(item?.drCrAmount))
+          : 0})),
+      valueDate: invoiceEditData?.clearingDate
+    } :  {
       currencyInformationId: 1,
       transDate:
         !!transDate?.data?.lastOpenDate &&
@@ -292,10 +303,10 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
-    if (editItem?.id) {
+    if (hasInvoiceId) {
       reset({
-        ...editItem,
-        transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
+        ...invoiceEditData,
+        transactionDetailsGlobals: invoiceEditData?.transactionDetailsGlobals?.map(
           (item) => ({
             ...item,
             drAmount:
@@ -1742,7 +1753,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                                         ? BankAccountsListDD
                                         : [];
                                     } else {
-                                      return [];
+                                      return CustomersListDD;
                                     }
                                   })()}
                                   onChangeHandler={(data) =>
@@ -2183,7 +2194,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
                               <PreviewFiles
                                 deletedIds={deletedIds}
                                 setDeletedIds={storeDeletedIds}
-                                files={editItem?.voucherAttachments}
+                                files={invoiceEditData?.voucherAttachments}
                               />
 
                               {reqAttachments?.length > 0 && (
@@ -2323,7 +2334,7 @@ const Journals = ({ editItem, documentTypeFilter = '' }) => {
             variant="primary"
             className="mt-2"
             disabled={templateUpdateInProgress}>
-            {editItem?.id ? 'Update' : 'Submit'}
+            {hasInvoiceId ? 'Update' : 'Submit'}
           </Button>
         </div>
       </form>

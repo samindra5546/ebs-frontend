@@ -1,7 +1,9 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { API } from '../../api/endpoints';
 import Journals from '../../components/GLmodule/Journals';
+import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const JVentry = () => {
@@ -11,11 +13,19 @@ const JVentry = () => {
     ['/jv-entry', 'JV Entry'],
     ['/customer-invoice', 'Customer Invoice'],
     ['/supplier-invoice', 'Supplier Invoice'],
-    ['/bank-payment', 'Bank Payment'],
+    ['/bank-payment', 'Bank Payment']
   ]);
 
   const location = useLocation();
+  const { id: invoiceId } = useParams();
+
   const { pathname } = location || {};
+
+  const { data: invoiceEditData, loading: invoiceEditDataLoading } = useGET(
+    `${API?.GetModuleWiseTransaction}/${invoiceId}`,
+    {},
+    !!invoiceId
+  );
 
   return (
     <>
@@ -26,7 +36,11 @@ const JVentry = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <Journals />
+            <Journals
+              hasInvoiceId={!!invoiceId}
+              invoiceEditDataLoading={invoiceEditDataLoading}
+              invoiceEditData={invoiceEditData?.data}
+            />
           </div>
         </div>
       </div>
