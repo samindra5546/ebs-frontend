@@ -5,24 +5,25 @@ import { MdFileDownload } from 'react-icons/md';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import useHookForm from '../../../src/shared/hooks/useHookForm'
+import useHookForm from '../../../src/shared/hooks/useHookForm';
 const ReportFilter = ({
   searchFields = [],
-  setApiUrl,
+  schema,
   defaultValues,
   onSubmit,
-  schema
+  reportDownloadHandler,
+  setApiUrl,
+  postReport,
+  downloadOption = [],
+  isBank = false
 }) => {
-
   const { control, handleSubmit, reset } = useHookForm({
     defaultValues,
     schema
   });
 
-
-
   const onFormReset = () => {
-    reset({ ...defaultValues });
+    reset(defaultValues);
     setApiUrl('');
   };
 
@@ -67,6 +68,13 @@ const ReportFilter = ({
           <button type="submit" name="excel" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
           </button>
+
+          {downloadOption.includes('pdf') && (
+            <button type="submit" name="pdf" className="btn btn-success px-3">
+              <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+              PDF
+            </button>
+          )}
 
           {/* <button type="submit" name="csv" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
