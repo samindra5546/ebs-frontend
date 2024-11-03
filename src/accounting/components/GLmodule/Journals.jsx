@@ -40,7 +40,13 @@ import SearchModal from '../common/SearchModal';
 import PreviewFiles from '../ui/PreviewFiles';
 
 //add more props to reuse this component in other places like in customer, vendor etc
-const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,documentTypeFilter = '' }) => {
+const Journals = ({
+  invoiceEditData = {},
+  invoiceEditDataLoading = false,
+  hasInvoiceId = false,
+  documentTypeFilter = '',
+  getMenuName = () => {}
+}) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -60,7 +66,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   const location = useLocation();
   const { pathname } = location || {};
 
-  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname);
+  const currentPostingKeyCategoryId = getMenuName({
+    pathname,
+    MapToCheck: postingKeyCategoryTypesMap
+  });
 
   const journalDetailSingleRow = {
     postingKeyId: null,
@@ -98,6 +107,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransection);
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   const {
     handleSubmit,
@@ -179,23 +189,40 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
     },
-    values: hasInvoiceId ? {
-      ...invoiceEditData,
-      transactionDetailsGlobals: invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({...item, accountNo: item?.customerId, accName: item?.customerName, drAmount:
-        parseFloat(item?.drCrAmount) > 0
-          ? parseFloat(item?.drCrAmount)
-          : 0,
-      crAmount:
-        parseFloat(item?.drCrAmount) < 0
-          ? parseFloat(Math.abs(item?.drCrAmount))
-          : 0})),
-      valueDate: invoiceEditData?.clearingDate
-    } :  {
-      currencyInformationId: 1,
-      transDate:
-        !!transDate?.data?.lastOpenDate &&
-        new Date(transDate?.data?.lastOpenDate)
-    }
+    values: hasInvoiceId
+      ? {
+          ...invoiceEditData,
+          transactionDetailsGlobals:
+            invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
+              ...item,
+              accountNo: item?.chartofAccountId,
+              accName:
+                item?.chartofAccountName ||
+                item?.customerName ||
+                item?.supplierName ||
+                item?.bankAccountName,
+              type: item?.postingKeyType,
+              isDebit: postingKeyList?.data?.filter((p) => p?.id === parseInt(item?.postingKeyId))?.[0]?.isDebit,
+              chartofAccountId:
+                item?.customerId || item?.supplierId || item?.bankAccountId,
+              drAmount:
+                parseFloat(item?.drCrAmount) > 0
+                  ? parseFloat(item?.drCrAmount)
+                  : 0,
+              crAmount:
+                parseFloat(item?.drCrAmount) < 0
+                  ? parseFloat(Math.abs(item?.drCrAmount))
+                  : 0,
+            })),
+          valueDate: invoiceEditData?.clearingDate,
+          requisitionId: invoiceEditData?.requisitionNo,
+        }
+      : {
+          currencyInformationId: 1,
+          transDate:
+            !!transDate?.data?.lastOpenDate &&
+            new Date(transDate?.data?.lastOpenDate)
+        }
   });
 
   console.log('errors; ', errors);
@@ -224,7 +251,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
 
   const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: periodsList } = useGET(API.PERIODS_DD);
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
   const CustomersListDD = CustomersList?.data?.map((item) => ({
@@ -299,6 +325,22 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   //#region
   const files = useWatch({ control, name: 'files' });
 
+  const accountNameListMap = new Map([
+    [1, SuppliersListDD],
+    [2, CustomersListDD],
+    [3, BankAccountsListDD]
+  ]);
+
+  function getAccountNameDropdown({fieldName, index}) {
+    const getCurrentTypeId = watch(fieldName);
+
+    if (hasInvoiceId) {
+      return accountNameListMap?.get(getCurrentTypeId || invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType);
+    } else {
+      return accountNameListMap?.get(getCurrentTypeId);
+    }
+  }
+
   const clearForm = () => {
     // setTemplateId(null);
     setReqAttachments([]);
@@ -306,8 +348,8 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     if (hasInvoiceId) {
       reset({
         ...invoiceEditData,
-        transactionDetailsGlobals: invoiceEditData?.transactionDetailsGlobals?.map(
-          (item) => ({
+        transactionDetailsGlobals:
+          invoiceEditData?.transactionDetailsGlobals?.map((item) => ({
             ...item,
             drAmount:
               parseFloat(item?.drCrAmount) > 0
@@ -317,8 +359,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
               parseFloat(item?.drCrAmount) < 0
                 ? parseFloat(Math.abs(item?.drCrAmount))
                 : ''
-          })
-        )
+          }))
       });
       // ,
       //   _handleChangeTemplate();
@@ -653,6 +694,42 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
         return;
       }
 
+      if (hasInvoiceId) {
+        
+        const payload = {
+          transDate: formatDate(data?.transDate),
+          clearingDate: formatDate(data?.valueDate),
+          genParticular: data?.genParticular,
+          purchaseOrderNumber: data?.purchaseOrderNumber,
+          voucherCategoryId: parseInt(data?.voucherCategoryId),
+          currencyInformationId: 1,
+          periodId: parseInt(data?.periodId),
+          requisitionNo: data?.requisitionNo,
+          moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
+            (details) => ({
+              serialNo: details?.serialNo,
+              postingKeyId: details?.postingKeyId,
+              chartofAccountId: details?.chartofAccountId,
+              customerId: details?.customerId,
+              supplierId: details?.supplierId,
+              bankAccountId: details?.bankAccountId,
+              reconGlId: null,
+              spGl: parseInt(details?.spgl),
+              cpc: details?.cpc,
+              drCrAmount: checkCrDrAmount({
+                drAmount: details?.drAmount,
+                crAmount: details?.crAmount
+              }),
+              accountParticular: details?.accParticular,
+              conversionRate: 0
+            })
+          )
+        };
+
+        console.log('payload: ', payload);
+        return;
+      }
+
       const payload = {
         transDate: formatDate(data?.transDate),
         clearingDate: formatDate(data?.valueDate),
@@ -698,11 +775,14 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
           })
         )
       };
-
       journalSubmitMutation(payload);
     }
 
-    if (!files) {
+
+    if (
+      (!hasInvoiceId && !files) ||
+      (hasInvoiceId && !invoiceEditData?.voucherAttachments?.length > 0)
+    ) {
       Swal.fire({
         title: 'Are you sure?',
         text: 'You have not uploaded any file yet',
@@ -972,15 +1052,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   useEffect(() => {
     setReqAttachments(ReqAttachments?.data);
   }, [ReqAttachments]);
-
-  useEffect(() => {
-    if (errors && window) {
-      window.scrollTo({
-        behavior: 'smooth',
-        top: 120
-      });
-    }
-  }, [errors]);
 
   useEffect(() => {
     if (watch('requisitionId')) {
@@ -1661,19 +1732,13 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                                     control={control}
                                     // inputDisable={true}
                                     getSelectedValue={(obj) => {
-                                      obj
-                                        ? getSelectedValueGlName(
-                                            obj,
-                                            `transactionDetailsGlobals.${index}`
-                                          )
-                                        : setValue(
-                                            `transactionDetailsGlobals.${index}.accName`,
-                                            ''
-                                          );
+                                      getSelectedValueGlName(
+                                        obj,
+                                        `transactionDetailsGlobals.${index}`
+                                      );
                                     }}
                                     onPasteAutoFill
                                     noBottomMargin
-                                    // helpingText={'Test'}
                                   />
                                   <Button
                                     className="position-absolute top-0 p-2"
@@ -1726,36 +1791,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                                   noBottomMargin
                                   labelKey={'code'}
                                   valueKey={'id'}
-                                  options={(() => {
-                                    const selectedCategoryType = watch(
-                                      `transactionDetailsGlobals.${index}.type`
-                                    );
-
-                                    if (
-                                      selectedCategoryType ===
-                                      postingKeyCategoryTypes.Vendor
-                                    ) {
-                                      return SuppliersList?.data?.length > 0
-                                        ? SuppliersListDD
-                                        : [];
-                                    } else if (
-                                      selectedCategoryType ===
-                                      postingKeyCategoryTypes.Customer
-                                    ) {
-                                      return CustomersList?.data?.length > 0
-                                        ? CustomersListDD
-                                        : [];
-                                    } else if (
-                                      selectedCategoryType ===
-                                      postingKeyCategoryTypes.Bank
-                                    ) {
-                                      return bankDropOptions?.data?.length > 0
-                                        ? BankAccountsListDD
-                                        : [];
-                                    } else {
-                                      return CustomersListDD;
-                                    }
-                                  })()}
+                                  options={getAccountNameDropdown({
+                                    fieldName: `transactionDetailsGlobals.${index}.type`,
+                                    index
+                                  })}
                                   onChangeHandler={(data) =>
                                     handleAccountNumber(data, index)
                                   }
@@ -1854,6 +1893,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                           </td>
 
                           {/*------------- Dr. amount -------------*/}
+                          {console.log(postingKeyList?.data?.filter((item) => item?.id === parseInt(invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyId)))}
                           <td>
                             {/* <div style={{ minWidth: '7rem' }}> */}
                             <CommonInputFields
@@ -1868,8 +1908,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               disabled={
                                 !watch(
                                   `transactionDetailsGlobals.${index}.isDebit`
-                                )
-                              }
+                                )}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {
@@ -2166,7 +2205,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
               )}
 
               {section?.name === 'attachmentInfo' && (
-                <Accordion>
+                <Accordion defaultActiveKey={hasInvoiceId && '1'}>
                   <AccordionItem eventKey="1">
                     <AccordionHeader>
                       <span className="fs-5">
@@ -2402,3 +2441,6 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
+
+
+

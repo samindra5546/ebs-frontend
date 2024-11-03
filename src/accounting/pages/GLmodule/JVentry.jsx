@@ -16,6 +16,13 @@ const JVentry = () => {
     ['/bank-payment', 'Bank Payment']
   ]);
 
+  function getMenuName({pathname, MapToCheck}) {
+    const basePath = pathname.replace(/\/\d+$/, '');
+  
+    return MapToCheck.get(basePath) || null;
+  }
+  
+
   const location = useLocation();
   const { id: invoiceId } = useParams();
 
@@ -30,13 +37,14 @@ const JVentry = () => {
   return (
     <>
       <PageTitle
-        activeMenu={locationMenuMap?.get(pathname)}
+        activeMenu={getMenuName({pathname, MapToCheck: locationMenuMap})}
         motherMenu={CONFIG_TITLE_TXT}
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <Journals
+              getMenuName={getMenuName}
               hasInvoiceId={!!invoiceId}
               invoiceEditDataLoading={invoiceEditDataLoading}
               invoiceEditData={invoiceEditData?.data}
