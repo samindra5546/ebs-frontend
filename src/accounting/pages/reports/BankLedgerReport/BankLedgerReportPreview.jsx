@@ -1,6 +1,6 @@
 import React from 'react'
 
-const BankLedgerReportPreview = () => {
+const BankLedgerReportPreview = ({ params }) => {
   return (
     <div>BankLedgerReportPreview</div>
   )

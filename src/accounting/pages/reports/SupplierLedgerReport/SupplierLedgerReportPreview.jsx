@@ -1,6 +1,6 @@
 import React from 'react'
 
-const SupplierLedgerReportPreview = () => {
+const SupplierLedgerReportPreview = ({ params }) => {
   return (
     <div>SupplierLedgerReportPreview</div>
   )
