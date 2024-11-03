@@ -167,7 +167,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
                           /> */}
                           <div className="form-group row mb-3">
                             <label
-                              className="col-lg-4 col-form-label"
+                              className="col-lg-4 col-form-label fs-5"
                               htmlFor="val-validFrom">
                               {field?.label}
                               <span className="text-danger">&nbsp;*</span>
