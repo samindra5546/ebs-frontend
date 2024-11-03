@@ -1,5 +1,7 @@
 import { lazy } from '@loadable/component';
 import {
+  bank_payment_create__path,
+  bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
   CHEQUE_BANK_ACCOUNT,
@@ -8,12 +10,18 @@ import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE,
   CHEQUE_QUEUE,
+  customer_invoice_list__path,
+  customer_journal_create__path,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
+  gl_journal_create__path,
   INTEGRATED_DATA_LIST,
+  journal_invoice_list__path,
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  supplier_invoice_list__path,
+  supplier_journal_create__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_edit_route__path,
@@ -136,6 +144,16 @@ const LedgerReportSummary = lazy(
 const TrailBalanceReport = lazy(
   () => import('./pages/reports/TrailBalanceReport')
 );
+const CustomerLedgerReport = lazy(
+  () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
+);
+const SupplierLedgerReport = lazy(
+  () => import('./pages/reports/SupplierLedgerReport/SupplierLedgerReport')
+);
+const BankLedgerReport = lazy(
+  () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
+);
+
 // reports preview
 const TrailBalanceReportPreview = lazy(
   () => import('./pages/reports/TrailBalanceReportPreview')
@@ -152,6 +170,7 @@ const CashFlowReportPreview = lazy(
 const LedgerReportPreview = lazy(
   () => import('./pages/reports/LedgerReportPreview')
 );
+
 //#endregion
 
 //--------------------  GL Module --------------------
@@ -165,6 +184,7 @@ const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
+const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -385,6 +405,19 @@ const AccountingRoutes = [
     path: 'financial-report',
     element: <FinancialReport />
   },
+  {
+    path: 'customer-ledger-report',
+    element: <CustomerLedgerReport />
+  },
+  {
+    path: 'supplier-ledger-report',
+    element: <SupplierLedgerReport />
+  },
+  {
+    path: 'bank-ledger-report',
+    element: <BankLedgerReport />
+  },
+
   // report preview
   {
     path: 'trail-balance-report/preview',
@@ -423,8 +456,16 @@ const AccountingRoutes = [
     element: <ChartOfAccounting />
   },
   {
-    path: 'JV-entry',
+    path: gl_journal_create__path,
     element: <JVentry />
+  },
+  {
+    path: `${gl_journal_create__path}/:id`,
+    element: <JVentry />
+  },
+  {
+    path: journal_invoice_list__path,
+    element: <InvoiceList />
   },
   //#endregion
 
@@ -442,10 +483,17 @@ const AccountingRoutes = [
     element: <SupplierReconGLconfig />
   },
   {
-    path: 'supplier-invoice',
+    path: supplier_journal_create__path,
+    element: <JVentry />
+  },
+  {
+    path: `${supplier_journal_create__path}/:id`,
     element: <JVentry/>
   },
-
+  {
+    path: supplier_invoice_list__path,
+    element: <InvoiceList />
+  },
   //#endregion
 
   /**
@@ -462,8 +510,16 @@ const AccountingRoutes = [
     element: <CustomerReconGLconfig />
   },
   {
-    path: 'customer-invoice',
+    path: customer_journal_create__path,
+    element: <JVentry />
+  },
+  {
+    path: `${customer_journal_create__path}/:id`,
     element: <JVentry/>
+  },
+  {
+    path: customer_invoice_list__path,
+    element: <InvoiceList />
   },
   //#endregion
 
@@ -505,9 +561,17 @@ const AccountingRoutes = [
     element: <ChequeQueue />
   },
   {
-    path: 'bank-payment',
+    path: bank_payment_create__path,
+    element: <JVentry />
+  },
+  {
+    path: `${bank_payment_create__path}/:id`,
     element: <JVentry/>
   },
+  {
+    path: bank_payment_list__path,
+    element: <InvoiceList />
+  }
   //#endregion
 ];
 
