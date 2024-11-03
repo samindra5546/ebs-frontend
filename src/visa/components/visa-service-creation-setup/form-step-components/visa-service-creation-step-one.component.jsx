@@ -146,6 +146,9 @@ export const VisaServiceCreationStepOne = ({
 
   const handleContryChange = (e) => {
     setValue('visaCountryId', e);
+    if (e) {
+      clearErrors('visaCountryId');
+    }
   };
 
   useEffect(() => {
