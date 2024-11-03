@@ -100,12 +100,18 @@ export const VisaServiceCreationStepOne = ({
     `/visaInquiries/active/countryNames/DropDown`,
     {
       onSuccess: (res) => {
-        if (!state) return;
-        inheritFromChanged &&
+        if (!state && !formData) return;
+        else if (!state && formData && !inheritedFromId) {
           setValue(
             'visaCountryId',
-            res?.find((i) => i.id == countryId)
+            res?.find((i) => i.id == formData?.visaCountryId)
           );
+        } else
+          inheritFromChanged &&
+            setValue(
+              'visaCountryId',
+              res?.find((i) => i.id == countryId)
+            );
       }
     }
   );
@@ -409,4 +415,3 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
-
