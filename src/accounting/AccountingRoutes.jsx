@@ -100,7 +100,7 @@ const CreateSupplierParticularWiseGLCreateAndMap = lazy(
     import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
 );
 // const VoucherParticularGLSubGLMapCreate = lazy(
-  //   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
 // );
 const CreateParticularWiseGLMap = lazy(
   () => import('./pages/ota-integration/CreateParticularWiseGLMap')
@@ -144,6 +144,16 @@ const LedgerReportSummary = lazy(
 const TrailBalanceReport = lazy(
   () => import('./pages/reports/TrailBalanceReport')
 );
+const CustomerLedgerReport = lazy(
+  () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
+);
+const SupplierLedgerReport = lazy(
+  () => import('./pages/reports/SupplierLedgerReport/SupplierLedgerReport')
+);
+const BankLedgerReport = lazy(
+  () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
+);
+
 // reports preview
 const TrailBalanceReportPreview = lazy(
   () => import('./pages/reports/TrailBalanceReportPreview')
@@ -155,17 +165,18 @@ const CashFlowReportPreview = lazy(
   () => import('./pages/reports/CashFlowReportPreview')
 );
 // const TransactionReportPreview = lazy(
-  //   () => import('./pages/reports/TransactionReportPreview')
-  // );
-  const LedgerReportPreview = lazy(
-    () => import('./pages/reports/LedgerReportPreview')
-  );
-  //#endregion
-  
-  //--------------------  GL Module --------------------
-  
-  //#region
-  const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
+//   () => import('./pages/reports/TransactionReportPreview')
+// );
+const LedgerReportPreview = lazy(
+  () => import('./pages/reports/LedgerReportPreview')
+);
+
+//#endregion
+
+//--------------------  GL Module --------------------
+
+//#region
+const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
 const SubsidiaryGL = lazy(
   () => import('./pages/centralconfiguration/SubsidiaryGL')
 );
@@ -394,6 +405,19 @@ const AccountingRoutes = [
     path: 'financial-report',
     element: <FinancialReport />
   },
+  {
+    path: 'customer-ledger-report',
+    element: <CustomerLedgerReport />
+  },
+  {
+    path: 'supplier-ledger-report',
+    element: <SupplierLedgerReport />
+  },
+  {
+    path: 'bank-ledger-report',
+    element: <BankLedgerReport />
+  },
+
   // report preview
   {
     path: 'trail-balance-report/preview',
@@ -456,7 +480,7 @@ const AccountingRoutes = [
   },
   {
     path: supplier_journal_create__path,
-    element: <JVentry/>
+    element: <JVentry />
   },
   {
     path: supplier_invoice_list__path,
@@ -479,7 +503,7 @@ const AccountingRoutes = [
   },
   {
     path: customer_journal_create__path,
-    element: <JVentry/>
+    element: <JVentry />
   },
   {
     path: customer_invoice_list__path,
@@ -526,13 +550,14 @@ const AccountingRoutes = [
   },
   {
     path: bank_payment_create__path,
-    element: <JVentry/>
+    element: <JVentry />
   },
   {
     path: bank_payment_list__path,
     element: <InvoiceList />
-  },
+  }
   //#endregion
 ];
 
 export default AccountingRoutes;
+
