@@ -93,7 +93,14 @@ function CommonInputFields({
         {...rest}
       />
     ),
-    datePicker: <CustomDatePicker showError={false} name={name} control={control} {...rest} />,
+    datePicker: (
+      <CustomDatePicker
+        showError={false}
+        name={name}
+        control={control}
+        {...rest}
+      />
+    ),
     dropdown: (
       <CustomDropdown
         name={name}
@@ -127,7 +134,12 @@ function CommonInputFields({
       />
     ),
     searchableDropdown: (
-      <AccReactSelectInputController control={control} name={name} hideErrorMessage={true} {...rest} />
+      <AccReactSelectInputController
+        control={control}
+        name={name}
+        hideErrorMessage={true}
+        {...rest}
+      />
     ),
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
@@ -226,10 +238,10 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
       control={control}
       render={({ field: { value, ...rest } }) => (
         <Form.Check
-          className="fw-none"
+          className="fw-none fs-5"
           label={text}
           checked={value || false}
-          style={{ fontSize: 16, fontWeight: 'normal', marginBottom: 0 }}
+          style={{ fontWeight: 'normal', marginBottom: 0 }}
           {...props}
           {...rest}
         />

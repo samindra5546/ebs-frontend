@@ -276,7 +276,7 @@ const CreateFinancialReport = ({
                             <div key={index} className="col-6">
                               <div className="form-group row mb-3">
                                 <label
-                                  className="col-lg-4 col-form-label"
+                                  className="col-lg-4 col-form-label fs-5"
                                   htmlFor="val-validFrom">
                                   {field?.label}
                                   {field?.name === 'currentToDate' && (
@@ -371,7 +371,7 @@ const CreateFinancialReport = ({
                             <div key={index}>
                               <div className="form-group row mb-3">
                                 <label
-                                  className="col-lg-4 col-form-label"
+                                  className="col-lg-4 col-form-label fs-5"
                                   htmlFor="val-validFrom">
                                   {field?.label}
                                   {(field?.name === 'currentToDate' ||

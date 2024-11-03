@@ -1,0 +1,180 @@
+import React, { useEffect, useState } from 'react';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
+import GeneralFilters from '../FilterComponents/GeneralFilters';
+import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
+
+const {
+  REPORT_TITLE_TXT,
+  SUP_LEDGER_TXT,
+  SUP_LEDGER_FILTER_TXT,
+  SUP_LEDGER_PREVIEW_TXT
+} = BREADCRUMB_TEXT.report;
+
+const SupplierLedgerReport = () => {
+  const [params, setParams] = useState({});
+  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  //   const navigate = useNavigate();
+  //   const location = useLocation();
+
+  //   const filteringData = location.state?.filtering;
+  //   const summaryPageFilter = location.state?.summaryPageFilter;
+  //   const financialReportPageFilter = location.state?.financialReportPageFilter;
+
+  //   useEffect(() => {
+  //     if (filteringData) {
+  //       setParams(filteringData);
+  //     }
+  //   }, [filteringData]);
+
+  useEffect(() => {
+    if (Object.keys(params).length > 0) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [params]);
+
+  const handleAccordion0Toggle = () => {
+    setIsAccordion0Open(!isAccordion0Open);
+  };
+
+  const handleAccordion1Toggle = () => {
+    setIsAccordion1Open(!isAccordion1Open);
+  };
+
+  return (
+    <div>
+      <PageTitle
+        activeMenu={SUP_LEDGER_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+        pageContent={SUP_LEDGER_TXT}
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion0Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion0Toggle}>
+                  <span className="fs-5 fw-bold">{SUP_LEDGER_FILTER_TXT}</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <GeneralFilters
+                    sections={filterSection}
+                    setFields={setParams}
+                  />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion1Open ? '1' : null}>
+              <AccordionItem eventKey="1">
+                <AccordionHeader onClick={handleAccordion1Toggle}>
+                  <span className="fs-5 fw-bold">{SUP_LEDGER_PREVIEW_TXT}</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <SupplierLedgerReportPreview params={params} />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SupplierLedgerReport;
+
+const filterSection = [
+  {
+    id: 1,
+    name: 'generalInfo',
+    title: 'General Information',
+    showLegend: false,
+    fields: [
+      {
+        label: 'Document Type',
+        name: 'documentTypeId',
+        type: 'searchableDropdown',
+        options: [{ name: 'Test Doc', id: 1 }],
+        required: false,
+        dataLabel: 'name',
+        dataValue: 'id',
+        floatingLabel: false,
+        noBottomMargin: true
+      },
+      {
+        type: 'checkbox',
+        name: 'isSPGL',
+        text: 'With SPGL',
+        noBottomMargin: true
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: 'supplierDetails',
+    title: 'Supplier Details',
+    showLegend: true,
+    fields: [
+      {
+        label: 'Supplier Code',
+        name: 'supplierId',
+        type: 'searchableDropdown',
+        options: [{ name: 'Test Supplier', id: 65465461 }],
+        required: true,
+        dataLabel: 'name',
+        dataValue: 'id',
+        floatingLabel: false,
+        noBottomMargin: true
+      },
+      {
+        label: 'Supplier Name',
+        name: 'supplierName',
+        type: 'text',
+        placeholder: 'Select code to autofill',
+        required: true,
+        disabled: true,
+        floatingLabel: false,
+        noBottomMargin: true
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: 'dateRange',
+    title: 'Date Range',
+    showLegend: true,
+    fields: [
+      {
+        label: 'From Date',
+        name: 'fromDate',
+        type: 'datePicker',
+        required: true,
+        floatingLabel: false,
+        noBottomMargin: true
+      },
+      {
+        label: 'To Date',
+        name: 'toDate',
+        type: 'datePicker',
+        required: true,
+        floatingLabel: false,
+        noBottomMargin: true
+      }
+    ]
+  }
+];
+
