@@ -1,12 +1,56 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import SearchModal from '../../../components/common/SearchModal';
 import { BiSearch } from 'react-icons/bi';
+import { API } from '../../../api/endpoints';
+import formatDate from '../../../utils/formatDate';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const GeneralFilters = ({ sections, setFields }) => {
   const [showModal, setShowModal] = useState(false);
+
+  const generateValidationSchema = (sections) => {
+    const schemaFields = {};
+
+    sections.forEach((section) => {
+      section?.fields?.forEach((field) => {
+        if (field?.required) {
+          switch (field.type) {
+            case 'text':
+              schemaFields[field.name] = yup
+                .string()
+                .required(`${field.label} is required`);
+              break;
+            case 'searchableDropdown':
+              schemaFields[field.name] = yup
+                .string()
+                .required(`${field.label} is required`);
+              break;
+            case 'datePicker':
+              schemaFields[field.name] = yup
+                .date()
+                .required(`${field.label} is required`);
+              break;
+            // case 'checkbox':
+            //   schemaFields[field.name] = yup.boolean().oneOf([true], `${field.text} must be checked`);
+            //   break;
+
+            default:
+              schemaFields[field.name] = yup.mixed();
+          }
+        } else {
+          schemaFields[field.name] = yup.mixed();
+        }
+      });
+    });
+
+    return yup.object().shape(schemaFields);
+  };
+
+  const validationSchema = generateValidationSchema(sections);
 
   const {
     handleSubmit,
@@ -14,57 +58,31 @@ const GeneralFilters = ({ sections, setFields }) => {
     reset,
     watch,
     setValue,
-    getValues,
+    // getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
-    // resolver: yupResolver(
-    //   yup
-    //     .object({
-    //       transDate: yup
-    //         .date()
-    //         .nullable()
-    //         .transform((value) => (isNaN(value) ? undefined : value))
-    //         .required('Document Date is required'),
-    //       voucherCategoryId: yup.string().required('Document type is required'),
-    //       // currencyInformationId: yup.string().required('Currency is required'),
-    //       valueDate: yup
-    //         .date()
-    //         .nullable()
-    //         .transform((value) => (isNaN(value) ? undefined : value))
-    //         .required('Clearing Date is required'),
-    //       genParticular: yup.string().required('Narration is required'),
-    //       periodId: yup.string().required('Period Id is required.'),
-    //       purchaseOrderNumber: yup.string().when('voucherCategoryId', {
-    //         is: (val) =>
-    //           Boolean(val) &&
-    //           (currentPostingKeyCategoryId === 1 ||
-    //             currentPostingKeyCategoryId === 2),
-    //         then: (schema) =>
-    //           schema.required('Purchase order number is required.'),
-    //         otherwise: (schema) => schema.notRequired()
-    //       })
-    //     })
-    //     .required()
-    // ),
-    // defaultValues: {
-    //   currencyInformationId: 1,
-    //   transactionDetailsGlobals: [
-    //     { ...journalDetailSingleRow, serialNo: 1 },
-    //     { ...journalDetailSingleRow, serialNo: 2 }
-    //   ],
-    //   amountInWords: '',
-    //   transDate:
-    //     !!transDate?.data?.lastOpenDate &&
-    //     new Date(transDate?.data?.lastOpenDate)
-    // },
-    // values: {
-    //   currencyInformationId: 1,
-    //   transDate:
-    //     !!transDate?.data?.lastOpenDate &&
-    //     new Date(transDate?.data?.lastOpenDate)
-    // }
+    resolver: yupResolver(validationSchema),
+    defaultValues: {
+      isSPGL: true,
+      fromDate: new Date(),
+      toDate: new Date()
+    }
   });
+
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate);
+      clearErrors('toDate');
+    }
+  }, [fromDate, toDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   const handleCloseModal = () => {
     setShowModal(false);
@@ -75,13 +93,37 @@ const GeneralFilters = ({ sections, setFields }) => {
   };
 
   const submitForm = (data) => {
-    console.log(data);
-    setFields(data);
+    const filterFields = {
+      ...data,
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
+    };
+    // console.log(filterFields);
+    setFields(filterFields);
   };
 
   const handleSearchableDropdown = (data, field) => {
-    console.log(data);
+    // console.log(data);
     // console.log(field);
+
+    if (field?.name === 'customerId') {
+      setValue('customerName', data?.name);
+      clearErrors('customerName');
+    }
+    if (field?.name === 'supplierId') {
+      setValue('supplierName', data?.name);
+      clearErrors('supplierName');
+    }
+  };
+
+  const getSelectedValue = (data) => {
+    // console.log(data);
+    // setTimeout(() => {
+    //   setValue('accName', data?.accName);
+    //   setValue('chartOfParentAccountId', data?.id);
+    // }, 0);
+    setValue('accountName', data?.accName);
+    // setValue('chartOfParentAccountId', data?.id);
   };
 
   const getItemFromParentGlTable = (data) => {
@@ -115,8 +157,6 @@ const GeneralFilters = ({ sections, setFields }) => {
                   {section?.title}
                 </legend>
               )}
-
-              {/* {section?.name === 'generalInfo' && ( */}
               <Row>
                 {section?.fields
                   // ?.filter((field) => {
@@ -155,10 +195,7 @@ const GeneralFilters = ({ sections, setFields }) => {
                       lg={6}
                       xl={6}
                       xxl={4}>
-                      <div
-                        className="position-relative"
-                        // style={{ border: '1px solid red' }}
-                      >
+                      <div className="position-relative">
                         <CommonInputFields
                           errors={errors}
                           control={control}
@@ -167,48 +204,50 @@ const GeneralFilters = ({ sections, setFields }) => {
                           label={field?.label}
                           placeholder={field?.placeholder}
                           disabled={field?.disabled}
+                          required={field?.required}
+                          floatingLabel={field?.floatingLabel}
+                          noBottomMargin={field?.noBottomMargin}
                           {...(field?.type === 'datePicker' && {
-                            readOnly: field?.disabled
+                            readOnly: field?.disabled,
+                            canEdit: true,
+                            min:
+                              field?.name === 'toDate' ? new Date(fromDate) : ''
                           })}
                           {...(field?.type === 'checkbox' && {
                             text: field?.text
                           })}
-                          //   {...(field?.name === 'valueDate' && {
-                          //     weekEnds: !yearInfo?.data?.weekendTransAllowed
-                          //       ? yearInfo?.data?.weekends
-                          //       : '',
-
-                          //     holidays: !yearInfo?.data?.holidayTransAllowed
-                          //       ? yearInfo?.data?.holidays
-                          //       : '',
-                          //     min: () => fnMinValueDate(yearInfo?.data),
-                          //     max: () => fnMaxValueDate()
-                          //   })}
-                          required={field?.required}
-                          floatingLabel={field?.floatingLabel}
-                          noBottomMargin={field?.noBottomMargin}
                           {...(field?.type === 'dropdown' && {
                             dataLabel: field?.dataLabel,
                             dataValue: field?.dataValue,
                             options: field?.options
                           })}
                           {...(field?.type === 'searchableDropdown' && {
+                            isClearable: field?.isClearable,
                             labelKey: field?.dataLabel,
                             valueKey: field?.dataValue,
                             options: field?.options,
                             onChangeHandler: (data) =>
                               handleSearchableDropdown(data, field)
                           })}
+                          // {...(field?.type === 'autocomplete' && {
+                          //   dataLabel: field?.dataLabel,
+                          //   dataValue: field?.dataValue,
+                          //   options: field?.options,
+                          //   getSelectedValue: (data) => {
+                          //     handleSearchableDropdown(data, field);
+                          //   },
+                          //   onPasteAutoFill: true
+                          // })}
                           {...(field?.type === 'autocomplete' && {
-                            dataLabel: field?.dataLabel,
-                            dataValue: field?.dataValue,
-                            options: field?.options,
-                            getSelectedValue: (data) => {
-                              // handleSearchableDropdown(data, field)
-                              console.log(data);
-                            },
-                            onPasteAutoFill: true,
-                            noBottomMargin: true
+                            asyncOptionsUrl:
+                              (field?.isParentGl
+                                ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                : API.GlCode) + `?isActive=true&glCode=`,
+                            getSelectedValue: getSelectedValue,
+                            // inputDisable: true,
+                            dataLabel: 'accountNo',
+                            dataValue: 'accountNo',
+                            onPasteAutoFill: true
                           })}
                         />
                         {field?.type === 'autocomplete' && (
@@ -231,7 +270,6 @@ const GeneralFilters = ({ sections, setFields }) => {
                     </Col>
                   ))}
               </Row>
-              {/* )} */}
             </fieldset>
           ))}
 

@@ -9,6 +9,8 @@ import {
 } from 'react-bootstrap';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
 
 const {
   REPORT_TITLE_TXT,
@@ -21,18 +23,6 @@ const SupplierLedgerReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-  //   const navigate = useNavigate();
-  //   const location = useLocation();
-
-  //   const filteringData = location.state?.filtering;
-  //   const summaryPageFilter = location.state?.summaryPageFilter;
-  //   const financialReportPageFilter = location.state?.financialReportPageFilter;
-
-  //   useEffect(() => {
-  //     if (filteringData) {
-  //       setParams(filteringData);
-  //     }
-  //   }, [filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -48,6 +38,102 @@ const SupplierLedgerReport = () => {
   const handleAccordion1Toggle = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
+
+  const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
+  const documentTypesList = documentTypes?.data?.map((item) => ({
+    name: `${item?.name} (${item?.code})`,
+    id: item?.id
+  }));
+
+  const { data: allSuppliers } = useGET(API.SUPPLIER_DD);
+  const allSuppliersList = allSuppliers?.data?.map((item) => ({
+    code: `(${item?.code}) ${item?.name}`,
+    name: `${item?.name}`,
+    id: item?.id
+  }));
+
+  const filterSection = [
+    {
+      id: 1,
+      name: 'generalInfo',
+      title: 'General Information',
+      showLegend: false,
+      fields: [
+        {
+          label: 'Document Type',
+          name: 'documentTypeId',
+          type: 'searchableDropdown',
+          options: documentTypesList,
+          required: false,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: false,
+          noBottomMargin: true,
+          isClearable: true
+        },
+        {
+          type: 'checkbox',
+          name: 'isSPGL',
+          text: 'With SPGL',
+          noBottomMargin: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'supplierDetails',
+      title: 'Supplier Details',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Supplier Code',
+          name: 'supplierId',
+          type: 'searchableDropdown',
+          options: allSuppliersList,
+          required: true,
+          dataLabel: 'code',
+          dataValue: 'id',
+          floatingLabel: false,
+          noBottomMargin: true,
+          isClearable: true
+        },
+        {
+          label: 'Supplier Name',
+          name: 'supplierName',
+          type: 'text',
+          placeholder: 'Select code to autofill',
+          required: true,
+          disabled: true,
+          floatingLabel: false,
+          noBottomMargin: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'dateRange',
+      title: 'Date Range',
+      showLegend: true,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: false,
+          noBottomMargin: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: false,
+          noBottomMargin: true
+        }
+      ]
+    }
+  ];
 
   return (
     <div>
@@ -96,85 +182,4 @@ const SupplierLedgerReport = () => {
 };
 
 export default SupplierLedgerReport;
-
-const filterSection = [
-  {
-    id: 1,
-    name: 'generalInfo',
-    title: 'General Information',
-    showLegend: false,
-    fields: [
-      {
-        label: 'Document Type',
-        name: 'documentTypeId',
-        type: 'searchableDropdown',
-        options: [{ name: 'Test Doc', id: 1 }],
-        required: false,
-        dataLabel: 'name',
-        dataValue: 'id',
-        floatingLabel: false,
-        noBottomMargin: true
-      },
-      {
-        type: 'checkbox',
-        name: 'isSPGL',
-        text: 'With SPGL',
-        noBottomMargin: true
-      }
-    ]
-  },
-  {
-    id: 2,
-    name: 'supplierDetails',
-    title: 'Supplier Details',
-    showLegend: true,
-    fields: [
-      {
-        label: 'Supplier Code',
-        name: 'supplierId',
-        type: 'searchableDropdown',
-        options: [{ name: 'Test Supplier', id: 65465461 }],
-        required: true,
-        dataLabel: 'name',
-        dataValue: 'id',
-        floatingLabel: false,
-        noBottomMargin: true
-      },
-      {
-        label: 'Supplier Name',
-        name: 'supplierName',
-        type: 'text',
-        placeholder: 'Select code to autofill',
-        required: true,
-        disabled: true,
-        floatingLabel: false,
-        noBottomMargin: true
-      }
-    ]
-  },
-  {
-    id: 3,
-    name: 'dateRange',
-    title: 'Date Range',
-    showLegend: true,
-    fields: [
-      {
-        label: 'From Date',
-        name: 'fromDate',
-        type: 'datePicker',
-        required: true,
-        floatingLabel: false,
-        noBottomMargin: true
-      },
-      {
-        label: 'To Date',
-        name: 'toDate',
-        type: 'datePicker',
-        required: true,
-        floatingLabel: false,
-        noBottomMargin: true
-      }
-    ]
-  }
-];
 
