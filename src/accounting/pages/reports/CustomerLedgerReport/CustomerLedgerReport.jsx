@@ -102,7 +102,7 @@ const CustomerLedgerReport = () => {
           name: 'customerName',
           type: 'text',
           placeholder: 'Select code to autofill',
-          required: false,
+          required: true,
           disabled: true,
           floatingLabel: false,
           noBottomMargin: true

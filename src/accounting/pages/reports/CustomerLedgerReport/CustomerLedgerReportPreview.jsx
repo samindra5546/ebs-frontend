@@ -274,13 +274,10 @@ const CustomerLedgerReportPreview = ({ params }) => {
         runningBalance
       );
       return {
-        // transactionDate: dateFormatter(transactionDate) || '',
         valueDate: dateFormatter(valueDate) || '',
         documentNumber: documentNumber || '',
         docTypeName: docTypeName || '',
         spgl: spgl || '',
-        // accountNo: accountNo || '',
-        // accName: accName || '',
         drAmount:
           transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
         crAmount:
@@ -519,8 +516,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
                   printPDFprint(docDef, CUST_LEDGER_TXT)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
-                // disabled={isLoading || ledgerDataLoading}
-              >
+                disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
             </CommonTooltip>
@@ -532,8 +528,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
                   printPDF(docDef, CUST_LEDGER_TXT)
                 }
                 className={`btn btn-success shadow sharp me-1`}
-                // disabled={isLoading || ledgerDataLoading}
-              >
+                disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>
             </CommonTooltip>
@@ -542,8 +537,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
               <button
                 onClick={handleExportExcel}
                 className={`btn btn-info shadow sharp me-1`}
-                // disabled={isLoading || ledgerDataLoading}
-              >
+                disabled={isLoading || ledgerDataLoading}>
                 <SiMicrosoftexcel className="fs-3" />
               </button>
             </CommonTooltip>

@@ -6,9 +6,51 @@ import SearchModal from '../../../components/common/SearchModal';
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../../api/endpoints';
 import formatDate from '../../../utils/formatDate';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const GeneralFilters = ({ sections, setFields }) => {
   const [showModal, setShowModal] = useState(false);
+
+  const generateValidationSchema = (sections) => {
+    const schemaFields = {};
+
+    sections.forEach((section) => {
+      section?.fields?.forEach((field) => {
+        if (field?.required) {
+          switch (field.type) {
+            case 'text':
+              schemaFields[field.name] = yup
+                .string()
+                .required(`${field.label} is required`);
+              break;
+            case 'searchableDropdown':
+              schemaFields[field.name] = yup
+                .string()
+                .required(`${field.label} is required`);
+              break;
+            case 'datePicker':
+              schemaFields[field.name] = yup
+                .date()
+                .required(`${field.label} is required`);
+              break;
+            // case 'checkbox':
+            //   schemaFields[field.name] = yup.boolean().oneOf([true], `${field.text} must be checked`);
+            //   break;
+
+            default:
+              schemaFields[field.name] = yup.mixed();
+          }
+        } else {
+          schemaFields[field.name] = yup.mixed();
+        }
+      });
+    });
+
+    return yup.object().shape(schemaFields);
+  };
+
+  const validationSchema = generateValidationSchema(sections);
 
   const {
     handleSubmit,
@@ -20,35 +62,7 @@ const GeneralFilters = ({ sections, setFields }) => {
     clearErrors,
     formState: { errors }
   } = useForm({
-    // resolver: yupResolver(
-    //   yup
-    //     .object({
-    //       transDate: yup
-    //         .date()
-    //         .nullable()
-    //         .transform((value) => (isNaN(value) ? undefined : value))
-    //         .required('Document Date is required'),
-    //       voucherCategoryId: yup.string().required('Document type is required'),
-    //       // currencyInformationId: yup.string().required('Currency is required'),
-    //       valueDate: yup
-    //         .date()
-    //         .nullable()
-    //         .transform((value) => (isNaN(value) ? undefined : value))
-    //         .required('Clearing Date is required'),
-    //       genParticular: yup.string().required('Narration is required'),
-    //       periodId: yup.string().required('Period Id is required.'),
-    //       purchaseOrderNumber: yup.string().when('voucherCategoryId', {
-    //         is: (val) =>
-    //           Boolean(val) &&
-    //           (currentPostingKeyCategoryId === 1 ||
-    //             currentPostingKeyCategoryId === 2),
-    //         then: (schema) =>
-    //           schema.required('Purchase order number is required.'),
-    //         otherwise: (schema) => schema.notRequired()
-    //       })
-    //     })
-    //     .required()
-    // ),
+    resolver: yupResolver(validationSchema),
     defaultValues: {
       isSPGL: true,
       fromDate: new Date(),
@@ -92,8 +106,14 @@ const GeneralFilters = ({ sections, setFields }) => {
     // console.log(data);
     // console.log(field);
 
-    if (field?.name === 'customerId') setValue('customerName', data?.name);
-    if (field?.name === 'supplierId') setValue('supplierName', data?.name);
+    if (field?.name === 'customerId') {
+      setValue('customerName', data?.name);
+      clearErrors('customerName');
+    }
+    if (field?.name === 'supplierId') {
+      setValue('supplierName', data?.name);
+      clearErrors('supplierName');
+    }
   };
 
   const getSelectedValue = (data) => {

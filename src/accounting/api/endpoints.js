@@ -178,6 +178,9 @@ export const API = {
   //Customer Ledger Report
   GetCustomerLedgerReport: `${ApiPrefix}/Report/CustomerPostedInvoiceLedger`,
 
+  //Supplier Ledger Report
+  GetSupplierLedgerReport: `${ApiPrefix}/Report/SupplierPostedInvoiceLedger`,
+
   //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
