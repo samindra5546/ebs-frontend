@@ -428,7 +428,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
               },
               {},
               {
-                text: `Supplier Name: ${queryParams?.['accountName'] || ''}`,
+                text: `Supplier Name: ${queryParams?.['supplierName'] || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },

@@ -428,7 +428,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
               },
               {},
               {
-                text: `Customer Name: ${queryParams?.['accountName'] || ''}`,
+                text: `Customer Name: ${queryParams?.['customerName'] || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },
