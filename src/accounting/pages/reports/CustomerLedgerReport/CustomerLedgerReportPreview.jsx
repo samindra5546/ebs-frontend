@@ -13,6 +13,8 @@ import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { API } from '../../../api/endpoints';
+import { exportToExcel } from '../../../utils/exportToExcel';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -35,222 +37,17 @@ const CustomerLedgerReportPreview = ({ params }) => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
 
-  // const location = useLocation();
   const reportRef = useRef();
-
-  // Access search parameters from the location object
-  // const searchParams = new URLSearchParams(location.search);
-  // const queryParams = {};
-  // for (const [key, value] of searchParams.entries()) {
-  //   queryParams[key] = value;
-  // }
 
   const queryParams = params;
 
-  // const {
-  //   data,
-  //   isLoading: ledgerDataLoading
-  //   // isError,
-  //   // error,
-  //   // refetch,
-  //   // isSuccess
-  // } = useGET(
-  //   API.GetLedgerReports,
-  //   queryParams,
-  //   Boolean(Object.values(queryParams).length)
-  // );
+  const { data, isLoading: ledgerDataLoading } = useGET(
+    API.GetCustomerLedgerReport,
+    queryParams,
+    Boolean(Object.values(queryParams).length)
+  );
 
-  const dataArr = [
-    {
-      documentNumber: '',
-      documentId: '',
-      transactionDate: '',
-      valueDate: '',
-      customerNo: '',
-      customerName: '',
-      customerId: null,
-      agencyCode: '',
-      docTypeId: null,
-      docTypeName: '',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Opening Balance',
-      transactionAmount: '',
-      runningBalance: '4506959.73'
-    },
-    {
-      documentNumber: 'JV-10020240630DZ0001',
-      documentId: 190, //(moduleWiseTransactionMasterId)
-      transactionDate: '2024-06-30T00:00:00',
-      valueDate: '2023-12-31T00:00:00',
-      customerNo: '200010005',
-      customerName: 'Paid-Up Capital',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12, //(voucherCategoryId)
-      docTypeName: 'Vendor Invoice (KA)', //(voucherCategoryName)
-      currency: 'BDT',
-      SPGL: 'Advance To Supplier (A)',
-      narration: 'Invoice payment',
-      transactionAmount: '4506959.73',
-      runningBalance: '4506959.73'
-    },
-    {
-      documentNumber: 'CR-10020240702XE0001',
-      documentId: 190,
-      transactionDate: '2024-07-02T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '200050261',
-      customerName: 'Air India Express',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '5881000.00',
-      runningBalance: '10387959.73'
-    },
-    {
-      documentNumber: 'CP-10020240701GY0001',
-      documentId: 211,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020137',
-      customerName: 'Mobile & Phone Bill',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-250.00',
-      runningBalance: '10387709.73'
-    },
-    {
-      documentNumber: 'CP-10020240701RJ0001',
-      documentId: 212,
-      docTypeName: 'Vendor Invoice (KA)',
-      narration: 'Invoice payment',
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020299',
-      customerName: 'Office Entertainment Cost',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-7980.00',
-      runningBalance: '10379729.73'
-    },
-    {
-      documentNumber: 'CP-10020240701XF0001',
-      documentId: 213,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020262',
-      customerName: 'Network & IT Maintenance',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-15960.00',
-      runningBalance: '10363769.73'
-    },
-    {
-      documentNumber: 'CP-10020240701HH0001',
-      documentId: 214,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020299',
-      customerName: 'Office Entertainment Cost',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-2000.00',
-      runningBalance: '10361769.73'
-    },
-    {
-      documentNumber: 'CP-10020240701NX0001',
-      documentId: 215,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020191',
-      customerName: 'Office Expense',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-200.00',
-      runningBalance: '10361569.73'
-    },
-    {
-      documentNumber: 'CP-10020240701HP0001',
-      documentId: 216,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020280',
-      customerName: 'Printing and stationary',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-395.00',
-      runningBalance: '10361174.73'
-    },
-    {
-      documentNumber: 'CP-10020240701IA0001',
-      documentId: 217,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020262',
-      customerName: 'Network & IT Maintenance',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-560.00',
-      runningBalance: '10360614.73'
-    },
-    {
-      documentNumber: 'CP-10020240701XY0001',
-      documentId: 218,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020271',
-      customerName: 'Deportee Charges',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-51398.00',
-      runningBalance: '10309216.73'
-    }
-  ];
+  const dataArr = data?.data?.length > 0 ? data?.data : [];
 
   const calculateTotals = (data) => {
     let totalDr = 0;
@@ -292,7 +89,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
     {
       label: 'SPGL',
       className: 'w-auto',
-      key: 'SPGL'
+      key: 'spgl'
     },
     {
       label: 'Document Type',
@@ -339,20 +136,16 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
-      const { transactionType, amount } = formatTransaction(
-        queryParams?.['accTypeId'],
-        obj?.runningBalance
-      );
+      // const { transactionType, amount } = formatTransaction(
+      //   queryParams?.['accTypeId'],
+      //   obj?.runningBalance
+      // );
+
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate)
-          ? dateFormatter(obj?.transactionDate)
-          : '',
-        'Clearing Date': dateFormatter(obj?.valueDate)
-          ? dateFormatter(obj?.valueDate)
-          : '',
-        'TXN No.': obj?.transNo,
-        'Account No.': obj?.accountNo,
-        'Account Name': obj?.accName,
+        'Doc. Date': dateFormatter(obj?.valueDate) ?? '',
+        'Document No': obj?.documentNumber ?? '',
+        SPGL: obj?.spgl ?? '',
+        'Document Type': obj?.docTypeName ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -365,16 +158,17 @@ const CustomerLedgerReportPreview = ({ params }) => {
               0,
         Balance: amountFormatter(obj?.runningBalance),
         // Balance: amount,
-        '': transactionType
+        // '': transactionType,
+        Currency: obj?.currency ?? '',
+        Narration: obj?.narration ?? ''
       };
     };
 
     const grandTotal = {
-      'TXN Date': '',
-      'Clearing Date': '',
-      'TXN No.': '',
-      'Account No.': '',
-      'Account Name': 'Total',
+      'Doc. Date': '',
+      'Document No': '',
+      SPGL: '',
+      'Document Type': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
       'Cr. Amount': amountFormatter(Math.abs(totalCr))
     };
@@ -422,22 +216,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    // {
-    //   text: 'Account No',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'Account Name',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
     {
       text: 'Dr Amount',
       bold: true,
@@ -484,7 +262,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
     ({
       valueDate,
       documentNumber,
-      SPGL,
+      spgl,
       docTypeName,
       transactionAmount,
       runningBalance,
@@ -496,13 +274,10 @@ const CustomerLedgerReportPreview = ({ params }) => {
         runningBalance
       );
       return {
-        // transactionDate: dateFormatter(transactionDate) || '',
         valueDate: dateFormatter(valueDate) || '',
         documentNumber: documentNumber || '',
         docTypeName: docTypeName || '',
-        SPGL: SPGL || '',
-        // accountNo: accountNo || '',
-        // accName: accName || '',
+        spgl: spgl || '',
         drAmount:
           transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
         crAmount:
@@ -517,11 +292,9 @@ const CustomerLedgerReportPreview = ({ params }) => {
     }
   );
 
-  // console.log(tableRows);
-
   const tableBody = [
     tableColumns,
-    ...tableRows.map((item) => [
+    ...tableRows?.map((item) => [
       {
         text: item['valueDate'],
         alignment: ''
@@ -531,17 +304,13 @@ const CustomerLedgerReportPreview = ({ params }) => {
         alignment: ''
       },
       {
-        text: item['SPGL'],
+        text: item['spgl'],
         alignment: ''
       },
       {
         text: item['docTypeName'],
         alignment: ''
       },
-      // {
-      //   text: item['accName'],
-      //   alignment: ''
-      // },
       {
         text: item['drAmount'],
         alignment: 'right'
@@ -588,8 +357,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
       {}
     ]
   ];
-
-  // console.log(tableBody);
 
   var docDef = {
     pageSize: 'A4',
@@ -692,33 +459,12 @@ const CustomerLedgerReportPreview = ({ params }) => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [50, 70, 100, 70, 70, 70, 70, 40, '*'],
-          // heights: [20, 50, 70],
-
+          widths: [50, 70, 20, 100, 70, 70, 70, 40, '*'],
           body: tableBody
         },
         layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
           hLineColor: 'gray',
           vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
     ],
@@ -770,8 +516,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
                   printPDFprint(docDef, CUST_LEDGER_TXT)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
-                // disabled={isLoading || ledgerDataLoading}
-              >
+                disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
             </CommonTooltip>
@@ -783,8 +528,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
                   printPDF(docDef, CUST_LEDGER_TXT)
                 }
                 className={`btn btn-success shadow sharp me-1`}
-                // disabled={isLoading || ledgerDataLoading}
-              >
+                disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>
             </CommonTooltip>
@@ -793,8 +537,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
               <button
                 onClick={handleExportExcel}
                 className={`btn btn-info shadow sharp me-1`}
-                // disabled={isLoading || ledgerDataLoading}
-              >
+                disabled={isLoading || ledgerDataLoading}>
                 <SiMicrosoftexcel className="fs-3" />
               </button>
             </CommonTooltip>
@@ -830,7 +573,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
                     Ledger No: {queryParams?.['accountNumber']}
                   </td>
                   <td className="p-2 text-center">
-                    Customer Name: {queryParams?.['accountName'] || ''}
+                    Customer Name: {queryParams?.['customerName'] || ''}
                   </td>
                   <td className="p-2 text-end">
                     Date Range:{' '}
@@ -841,7 +584,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
             </Table>
 
             <CommonTable
-              // isLoading={ledgerDataLoading}
+              isLoading={ledgerDataLoading}
               headings={headingsLedgerReports}
               data={dataArr}
               page={0}
