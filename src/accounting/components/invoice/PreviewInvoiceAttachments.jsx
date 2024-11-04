@@ -42,20 +42,7 @@ export default function PreviewInvoiceAttachments({
                 key={file?.id}
                 id="preview-img-container"
                 className="pdf-loading position-relative">
-                {file?.filePath?.endsWith('.pdf') ? (
-                  <button
-                    type="button"
-                    className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid fs-1 d-flex align-items-center justify-content-center text-danger`}
-                    // src={`${file?.baseUrl}/${file?.filePath}`}
-                    // alt={file?.createdDate}
-                    // type="application/pdf"
-                    onClick={() =>
-                      openModalHandler(`${file?.baseUrl}/${file?.filePath}`)
-                    }>
-                    {' '}
-                    .pdf
-                  </button>
-                ) : (
+                {(
                   <FilePreview
                     isValidFileType={validImageFileType?.some((ext) =>
                       file?.filePath?.endsWith(ext)
@@ -136,7 +123,10 @@ function FilePreview({
   return (
     <a
       className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
-      href={`${baseUrl}/${filePath}`}>
+      href={`${baseUrl}/${filePath}`}
+      target='_blank'
+      rel="noreferrer"
+      >
       There is no preview available. <br />
       Click To Download.
     </a>
