@@ -28,7 +28,7 @@ const JVentry = () => {
 
   const { pathname } = location || {};
 
-  const { data: invoiceEditData, loading: invoiceEditDataLoading } = useGET(
+  const { data: invoiceEditData, refetch: invoiceDataRefetch, loading: invoiceEditDataLoading } = useGET(
     `${API?.GetModuleWiseTransaction}/${invoiceId}`,
     {},
     !!invoiceId
@@ -44,6 +44,7 @@ const JVentry = () => {
         <div className="col-lg-12">
           <div className="card">
             <Journals
+            invoiceDataRefetch={invoiceDataRefetch}
               getMenuName={getMenuName}
               hasInvoiceId={!!invoiceId}
               invoiceEditDataLoading={invoiceEditDataLoading}

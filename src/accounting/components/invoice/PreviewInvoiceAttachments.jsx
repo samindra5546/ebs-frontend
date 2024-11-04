@@ -72,6 +72,7 @@ export default function PreviewInvoiceAttachments({
           <CommonModal onClose={closeModalHandler} show={openModal} size={'xl'}>
             <div className={styles['modal-view']}>
               <button
+              type='button'
                 className={styles['close-btn']}
                 onClick={closeModalHandler}>
                 X
@@ -109,6 +110,7 @@ function FilePreview({
   if (isValidFileType) {
     return (
       <button
+        type='button'
         className={`${styles['file-preview-style']} img-fluid p-1`}
         onClick={() => openModalHandler(`${baseUrl}/${filePath}`)}>
         <img
