@@ -13,6 +13,7 @@ import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { API } from '../../../api/endpoints';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -47,210 +48,20 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const queryParams = params;
 
-  // const {
-  //   data,
-  //   isLoading: ledgerDataLoading
-  //   // isError,
-  //   // error,
-  //   // refetch,
-  //   // isSuccess
-  // } = useGET(
-  //   API.GetLedgerReports,
-  //   queryParams,
-  //   Boolean(Object.values(queryParams).length)
-  // );
+  const {
+    data,
+    isLoading: ledgerDataLoading
+    // isError,
+    // error,
+    // refetch,
+    // isSuccess
+  } = useGET(
+    API.GetCustomerLedgerReport,
+    queryParams,
+    Boolean(Object.values(queryParams).length)
+  );
 
-  const dataArr = [
-    {
-      documentNumber: '',
-      documentId: '',
-      transactionDate: '',
-      valueDate: '',
-      customerNo: '',
-      customerName: '',
-      customerId: null,
-      agencyCode: '',
-      docTypeId: null,
-      docTypeName: '',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Opening Balance',
-      transactionAmount: '',
-      runningBalance: '4506959.73'
-    },
-    {
-      documentNumber: 'JV-10020240630DZ0001',
-      documentId: 190, //(moduleWiseTransactionMasterId)
-      transactionDate: '2024-06-30T00:00:00',
-      valueDate: '2023-12-31T00:00:00',
-      customerNo: '200010005',
-      customerName: 'Paid-Up Capital',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12, //(voucherCategoryId)
-      docTypeName: 'Vendor Invoice (KA)', //(voucherCategoryName)
-      currency: 'BDT',
-      SPGL: 'Advance To Supplier (A)',
-      narration: 'Invoice payment',
-      transactionAmount: '4506959.73',
-      runningBalance: '4506959.73'
-    },
-    {
-      documentNumber: 'CR-10020240702XE0001',
-      documentId: 190,
-      transactionDate: '2024-07-02T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '200050261',
-      customerName: 'Air India Express',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '5881000.00',
-      runningBalance: '10387959.73'
-    },
-    {
-      documentNumber: 'CP-10020240701GY0001',
-      documentId: 211,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020137',
-      customerName: 'Mobile & Phone Bill',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-250.00',
-      runningBalance: '10387709.73'
-    },
-    {
-      documentNumber: 'CP-10020240701RJ0001',
-      documentId: 212,
-      docTypeName: 'Vendor Invoice (KA)',
-      narration: 'Invoice payment',
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020299',
-      customerName: 'Office Entertainment Cost',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-7980.00',
-      runningBalance: '10379729.73'
-    },
-    {
-      documentNumber: 'CP-10020240701XF0001',
-      documentId: 213,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020262',
-      customerName: 'Network & IT Maintenance',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-15960.00',
-      runningBalance: '10363769.73'
-    },
-    {
-      documentNumber: 'CP-10020240701HH0001',
-      documentId: 214,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020299',
-      customerName: 'Office Entertainment Cost',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-2000.00',
-      runningBalance: '10361769.73'
-    },
-    {
-      documentNumber: 'CP-10020240701NX0001',
-      documentId: 215,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020191',
-      customerName: 'Office Expense',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-200.00',
-      runningBalance: '10361569.73'
-    },
-    {
-      documentNumber: 'CP-10020240701HP0001',
-      documentId: 216,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020280',
-      customerName: 'Printing and stationary',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-395.00',
-      runningBalance: '10361174.73'
-    },
-    {
-      documentNumber: 'CP-10020240701IA0001',
-      documentId: 217,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020262',
-      customerName: 'Network & IT Maintenance',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-560.00',
-      runningBalance: '10360614.73'
-    },
-    {
-      documentNumber: 'CP-10020240701XY0001',
-      documentId: 218,
-      transactionDate: '2024-07-01T00:00:00',
-      valueDate: '2024-01-01T00:00:00',
-      customerNo: '400020271',
-      customerName: 'Deportee Charges',
-      customerId: 1,
-      agencyCode: '100',
-      docTypeId: 12,
-      docTypeName: 'Vendor Invoice (KA)',
-      currency: 'BDT',
-      SPGL: '',
-      narration: 'Invoice payment',
-      transactionAmount: '-51398.00',
-      runningBalance: '10309216.73'
-    }
-  ];
+  const dataArr = data?.data?.length > 0 ? data?.data : [];
 
   const calculateTotals = (data) => {
     let totalDr = 0;
@@ -292,7 +103,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
     {
       label: 'SPGL',
       className: 'w-auto',
-      key: 'SPGL'
+      key: 'spgl'
     },
     {
       label: 'Document Type',
@@ -484,7 +295,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
     ({
       valueDate,
       documentNumber,
-      SPGL,
+      spgl,
       docTypeName,
       transactionAmount,
       runningBalance,
@@ -500,7 +311,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
         valueDate: dateFormatter(valueDate) || '',
         documentNumber: documentNumber || '',
         docTypeName: docTypeName || '',
-        SPGL: SPGL || '',
+        spgl: spgl || '',
         // accountNo: accountNo || '',
         // accName: accName || '',
         drAmount:
@@ -521,7 +332,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const tableBody = [
     tableColumns,
-    ...tableRows.map((item) => [
+    ...tableRows?.map((item) => [
       {
         text: item['valueDate'],
         alignment: ''
@@ -531,7 +342,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
         alignment: ''
       },
       {
-        text: item['SPGL'],
+        text: item['spgl'],
         alignment: ''
       },
       {
@@ -692,7 +503,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [50, 70, 100, 70, 70, 70, 70, 40, '*'],
+          widths: [50, 70, 20, 100, 70, 70, 70, 40, '*'],
           // heights: [20, 50, 70],
 
           body: tableBody
@@ -830,7 +641,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
                     Ledger No: {queryParams?.['accountNumber']}
                   </td>
                   <td className="p-2 text-center">
-                    Customer Name: {queryParams?.['accountName'] || ''}
+                    Customer Name: {queryParams?.['customerName'] || ''}
                   </td>
                   <td className="p-2 text-end">
                     Date Range:{' '}

@@ -4,6 +4,8 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import SearchModal from '../../../components/common/SearchModal';
 import { BiSearch } from 'react-icons/bi';
+import { API } from '../../../api/endpoints';
+import formatDate from '../../../utils/formatDate';
 
 const GeneralFilters = ({ sections, setFields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -47,17 +49,17 @@ const GeneralFilters = ({ sections, setFields }) => {
     //     })
     //     .required()
     // ),
-    // defaultValues: {
-    //   currencyInformationId: 1,
-    //   transactionDetailsGlobals: [
-    //     { ...journalDetailSingleRow, serialNo: 1 },
-    //     { ...journalDetailSingleRow, serialNo: 2 }
-    //   ],
-    //   amountInWords: '',
-    //   transDate:
-    //     !!transDate?.data?.lastOpenDate &&
-    //     new Date(transDate?.data?.lastOpenDate)
-    // },
+    defaultValues: {
+      isSPGL: true
+      // transactionDetailsGlobals: [
+      //   { ...journalDetailSingleRow, serialNo: 1 },
+      //   { ...journalDetailSingleRow, serialNo: 2 }
+      // ],
+      // amountInWords: '',
+      // transDate:
+      //   !!transDate?.data?.lastOpenDate &&
+      //   new Date(transDate?.data?.lastOpenDate)
+    }
     // values: {
     //   currencyInformationId: 1,
     //   transDate:
@@ -75,13 +77,31 @@ const GeneralFilters = ({ sections, setFields }) => {
   };
 
   const submitForm = (data) => {
-    console.log(data);
-    setFields(data);
+    const filterFields = {
+      ...data,
+      fromDate: formatDate(data?.fromDate),
+      toDate: formatDate(data?.toDate)
+    };
+    console.log(filterFields);
+    setFields(filterFields);
   };
 
   const handleSearchableDropdown = (data, field) => {
-    console.log(data);
+    // console.log(data);
     // console.log(field);
+
+    if (field?.name === 'customerId') setValue('customerName', data?.name);
+    if (field?.name === 'supplierId') setValue('supplierName', data?.name);
+  };
+
+  const getSelectedValue = (data) => {
+    // console.log(data);
+    // setTimeout(() => {
+    //   setValue('accName', data?.accName);
+    //   setValue('chartOfParentAccountId', data?.id);
+    // }, 0);
+    setValue('accountName', data?.accName);
+    // setValue('chartOfParentAccountId', data?.id);
   };
 
   const getItemFromParentGlTable = (data) => {
@@ -167,8 +187,12 @@ const GeneralFilters = ({ sections, setFields }) => {
                           label={field?.label}
                           placeholder={field?.placeholder}
                           disabled={field?.disabled}
+                          required={field?.required}
+                          floatingLabel={field?.floatingLabel}
+                          noBottomMargin={field?.noBottomMargin}
                           {...(field?.type === 'datePicker' && {
-                            readOnly: field?.disabled
+                            readOnly: field?.disabled,
+                            canEdit: true
                           })}
                           {...(field?.type === 'checkbox' && {
                             text: field?.text
@@ -184,31 +208,42 @@ const GeneralFilters = ({ sections, setFields }) => {
                           //     min: () => fnMinValueDate(yearInfo?.data),
                           //     max: () => fnMaxValueDate()
                           //   })}
-                          required={field?.required}
-                          floatingLabel={field?.floatingLabel}
-                          noBottomMargin={field?.noBottomMargin}
+
                           {...(field?.type === 'dropdown' && {
                             dataLabel: field?.dataLabel,
                             dataValue: field?.dataValue,
                             options: field?.options
                           })}
                           {...(field?.type === 'searchableDropdown' && {
+                            isClearable: field?.isClearable,
                             labelKey: field?.dataLabel,
                             valueKey: field?.dataValue,
                             options: field?.options,
                             onChangeHandler: (data) =>
                               handleSearchableDropdown(data, field)
                           })}
+                          // {...(field?.type === 'autocomplete' && {
+                          //   dataLabel: field?.dataLabel,
+                          //   dataValue: field?.dataValue,
+                          //   options: field?.options,
+                          //   getSelectedValue: (data) => {
+                          //     handleSearchableDropdown(data, field);
+                          //   },
+                          //   onPasteAutoFill: true
+                          // })}
                           {...(field?.type === 'autocomplete' && {
-                            dataLabel: field?.dataLabel,
-                            dataValue: field?.dataValue,
-                            options: field?.options,
-                            getSelectedValue: (data) => {
-                              // handleSearchableDropdown(data, field)
-                              console.log(data);
-                            },
-                            onPasteAutoFill: true,
-                            noBottomMargin: true
+                            // placeholder: field?.isParentGl
+                            //   ? 'Enter GL Code'
+                            //   : 'Enter Recon GL Code',
+                            asyncOptionsUrl:
+                              (field?.isParentGl
+                                ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                : API.GlCode) + `?isActive=true&glCode=`,
+                            getSelectedValue: getSelectedValue,
+                            // inputDisable: true,
+                            dataLabel: 'accountNo',
+                            dataValue: 'accountNo',
+                            onPasteAutoFill: true
                           })}
                         />
                         {field?.type === 'autocomplete' && (
