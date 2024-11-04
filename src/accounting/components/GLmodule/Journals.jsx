@@ -37,7 +37,7 @@ import toWords from '../../utils/numberToWordsBD';
 import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
-import PreviewFiles from '../ui/PreviewFiles';
+import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 
 //add more props to reuse this component in other places like in customer, vendor etc
 const Journals = ({
@@ -101,13 +101,13 @@ const Journals = ({
     bankAccountId: null
   };
 
-  // const params = useSearchParams();
 
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransection);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
 
   const {
     handleSubmit,
@@ -202,7 +202,13 @@ const Journals = ({
                 item?.supplierName ||
                 item?.bankAccountName,
               type: item?.postingKeyType,
-              isDebit: postingKeyList?.data?.filter((p) => p?.id === parseInt(item?.postingKeyId))?.[0]?.isDebit,
+              isSPGL: postingKeyList?.data?.filter(
+                (p) => p?.id === parseInt(item?.postingKeyId)
+              )?.[0]?.isSPGL,
+              spgl: item?.spGl,
+              isDebit: postingKeyList?.data?.filter(
+                (p) => p?.id === parseInt(item?.postingKeyId)
+              )?.[0]?.isDebit,
               chartofAccountId:
                 item?.customerId || item?.supplierId || item?.bankAccountId,
               drAmount:
@@ -213,9 +219,10 @@ const Journals = ({
                 parseFloat(item?.drCrAmount) < 0
                   ? parseFloat(Math.abs(item?.drCrAmount))
                   : 0,
+              accParticular: item?.accountParticular
             })),
           valueDate: invoiceEditData?.clearingDate,
-          requisitionId: invoiceEditData?.requisitionNo,
+          requisitionId: invoiceEditData?.requisitionNo
         }
       : {
           currencyInformationId: 1,
@@ -240,8 +247,6 @@ const Journals = ({
   const selectedDocumentType = watch('voucherCategoryCode');
 
   // -------------------- All Dropdowns --------------------
-  //#region
-
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
   useEffect(() => {
@@ -249,7 +254,6 @@ const Journals = ({
     setAllGlFiltered(temp);
   }, [coaLoaded]);
 
-  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: periodsList } = useGET(API.PERIODS_DD);
 
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
@@ -299,12 +303,6 @@ const Journals = ({
     true
   );
 
-  // const { data: templateData } = useGET(
-  //   `${API.GetAccountingTemplateById}Id=${watch('templateId')}`,
-  //   null,
-  //   !!watch('templateId')
-  // );
-
   //requisition
   const { data: requisitionList } = RequisitionUseGet({
     apiEndpoint: API.get_requisition_dropdown__url
@@ -319,10 +317,10 @@ const Journals = ({
     isEnable: reqID ? true : false
   });
 
-  //#endregion
+  // #endregion
 
   // -------------------- Helper Functions --------------------
-  //#region
+  // #region
   const files = useWatch({ control, name: 'files' });
 
   const accountNameListMap = new Map([
@@ -346,33 +344,27 @@ const Journals = ({
     setReqAttachments([]);
     setTempName('');
     if (hasInvoiceId) {
-      reset({
-        ...invoiceEditData,
-        transactionDetailsGlobals:
-          invoiceEditData?.transactionDetailsGlobals?.map((item) => ({
-            ...item,
-            drAmount:
-              parseFloat(item?.drCrAmount) > 0
-                ? parseFloat(item?.drCrAmount)
-                : '',
-            crAmount:
-              parseFloat(item?.drCrAmount) < 0
-                ? parseFloat(Math.abs(item?.drCrAmount))
-                : ''
-          }))
-      });
-      // ,
-      //   _handleChangeTemplate();
+      // reset({
+      //   ...invoiceEditData,
+      //   transactionDetailsGlobals:
+      //     invoiceEditData?.transactionDetailsGlobals?.map((item) => ({
+      //       ...item,
+      //       drAmount:
+      //         parseFloat(item?.drCrAmount) > 0
+      //           ? parseFloat(item?.drCrAmount)
+      //           : '',
+      //       crAmount:
+      //         parseFloat(item?.drCrAmount) < 0
+      //           ? parseFloat(Math.abs(item?.drCrAmount))
+      //           : ''
+      //     }))
+      // });
+      reset();
     } else {
       reset({
         transDate: transDate?.data?.lastOpenDate
           ? new Date(transDate?.data?.lastOpenDate)
           : '',
-        // clearingDate: transDate?.data?.lastOpenDate
-        //   ? new Date(transDate?.data?.lastOpenDate)
-        //   : '',
-        // accountNo: '',
-        // accName: '',
         transactionDetailsGlobals: [
           {
             ...journalDetailSingleRow,
@@ -605,7 +597,15 @@ const Journals = ({
     true
   );
 
-  // journal submission mutation
+  const { mutate: attachmentUpdateMutation, isLoading: attachmentUpdateLoading } = usePut(
+    API.update_voucher_attachment__url,
+    (msg) => {
+      notifySuccess(msg);
+    },
+    true
+  );
+
+  // create journal transaction
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
@@ -675,9 +675,80 @@ const Journals = ({
       },
       errorMessageHandler
     );
+    
+    // update journal transaction
+    const {mutate: journalUpdateMutation, loading: journalUpdateLoading} = usePost(API.ModuleWiseTransactionUpdate, (msg, res) => {
+      setValue('submit-txno', res?.documentNumber);
+
+      Swal.fire({
+        title: msg,
+        text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+        icon: 'success'
+      }).then(() => {
+        if (res?.documentNumber && (files?.length > 0 || _deletedIds?.length > 0)) {
+          // common form-data
+          const formData = new FormData();
+
+          //-- files
+          for (let i = 0; i < files?.length; i++) {
+            formData.append('Files', files?.[i]);
+          }
+
+          //-- deleted id's
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('DeletedId', String(_deletedIds[i]));
+          }
+
+          //-- transaction no
+          formData.append('TransactionNo', String(res?.documentNumber));
+
+          // update attachment mutation
+          attachmentUpdateMutation(formData);
+
+          // check if the page have bank info or not.
+          if (
+            postingKeyCategoryTypesMap?.get(pathname) !==
+            postingKeyCategoryTypes?.Bank
+          ) {
+            reset();
+          }
+        }
+
+          if (
+            postingKeyCategoryTypesMap?.get(pathname) ===
+            postingKeyCategoryTypes?.Bank
+          ) {
+            const payload = {
+              ...bankInfoPayload,
+              transactionNo: res?.documentNumber,
+              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+            };
+
+            if (
+              (payload?.bankId &&
+                payload?.bankBranchId &&
+                payload?.banKAccountId &&
+                payload?.party &&
+                payload?.chequeNo &&
+                payload?.passDate &&
+                payload?.expireDate,
+              payload?.chequeType)
+            ) {
+              bankSubmissionMutation(payload);
+              reset();
+            } else {
+              notifyError(
+                "Please provide all Cheque Information, some information's are missing!"
+              );
+            }
+          }
+
+          reset();
+      });
+    }, errorMessageHandler);
 
   function setActualId({ postKeyId, checkVal, actualId }) {
-    if (postKeyId === checkVal) return actualId;
+    if (postKeyId === checkVal) return parseInt(actualId);
     else return null;
   }
 
@@ -694,43 +765,8 @@ const Journals = ({
         return;
       }
 
-      if (hasInvoiceId) {
-        
-        const payload = {
-          transDate: formatDate(data?.transDate),
-          clearingDate: formatDate(data?.valueDate),
-          genParticular: data?.genParticular,
-          purchaseOrderNumber: data?.purchaseOrderNumber,
-          voucherCategoryId: parseInt(data?.voucherCategoryId),
-          currencyInformationId: 1,
-          periodId: parseInt(data?.periodId),
-          requisitionNo: data?.requisitionNo,
-          moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
-            (details) => ({
-              serialNo: details?.serialNo,
-              postingKeyId: details?.postingKeyId,
-              chartofAccountId: details?.chartofAccountId,
-              customerId: details?.customerId,
-              supplierId: details?.supplierId,
-              bankAccountId: details?.bankAccountId,
-              reconGlId: null,
-              spGl: parseInt(details?.spgl),
-              cpc: details?.cpc,
-              drCrAmount: checkCrDrAmount({
-                drAmount: details?.drAmount,
-                crAmount: details?.crAmount
-              }),
-              accountParticular: details?.accParticular,
-              conversionRate: 0
-            })
-          )
-        };
-
-        console.log('payload: ', payload);
-        return;
-      }
-
       const payload = {
+        id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
         clearingDate: formatDate(data?.valueDate),
         genParticular: data?.genParticular,
@@ -742,7 +778,7 @@ const Journals = ({
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
-            postingKeyId: details?.postingKeyId,
+            postingKeyId: parseInt(details?.postingKeyId),
             chartofAccountId: setActualId({
               postKeyId: details?.type,
               checkVal: postingKeyCategoryTypes?.GL,
@@ -775,7 +811,9 @@ const Journals = ({
           })
         )
       };
-      journalSubmitMutation(payload);
+
+      if (hasInvoiceId) return journalUpdateMutation(payload);
+      else return journalSubmitMutation(payload);
     }
 
 
@@ -813,6 +851,8 @@ const Journals = ({
     });
   };
 
+  const _deletedIds = deletedIds?.filter((id) => id !== '');
+
   //#endregion
 
   // -------------------- Page Configuration --------------------
@@ -836,10 +876,9 @@ const Journals = ({
         },
         {
           label: 'TNX Number',
-          name: 'code',
+          name: 'documentNumber',
           type: 'text',
           placeholder: 'Auto Generated',
-          required: true,
           disabled: true,
           floatingLabel: true
         },
@@ -1676,14 +1715,12 @@ const Journals = ({
                         <tr key={item.id}>
                           {/*------------- SL Number -------------*/}
                           <td>
-                            {/* <div style={{ maxWidth: '100px' }}> */}
                             {index + 1}
                             {/* </div> */}
                           </td>
 
                           {/*------------- Posting Key -------------*/}
                           <td>
-                            {/* <div style={{ minWidth: '140px' }}> */}
                             <CommonInputFields
                               control={control}
                               type={'searchableDropdown'}
@@ -1699,7 +1736,6 @@ const Journals = ({
                             {errors?.transactionDetailsGlobals && (
                               <div
                                 className="text-danger"
-                                // style={{ marginTop: -15 }}
                               >
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -1719,18 +1755,15 @@ const Journals = ({
                               <>
                                 <div
                                   className="position-relative"
-                                  // style={{ border: '1px solid red' }}
                                 >
                                   <CommonInputFields
                                     errors={errors}
                                     type={'autocomplete'}
                                     name={`transactionDetailsGlobals.${index}.accountNo`}
-                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
                                     options={allGlFiltered}
                                     dataLabel="accountNo"
                                     dataValue="accountNo"
                                     control={control}
-                                    // inputDisable={true}
                                     getSelectedValue={(obj) => {
                                       getSelectedValueGlName(
                                         obj,
@@ -1758,8 +1791,6 @@ const Journals = ({
 
                                 {/*----- current balance information -----*/}
                                 <div
-                                  // style={{ transform: 'translateY(-5px)' }}
-                                  // className=""
                                   style={{
                                     fontSize: '0.65rem',
                                     paddingLeft: '0.875rem'
@@ -1819,10 +1850,6 @@ const Journals = ({
 
                           {/*------------- Account Name -------------*/}
                           <td>
-                            {/* <div
-                            style={{
-                              minWidth: '16rem'
-                            }}> */}
                             <CommonInputFields
                               errors={errors}
                               type={'text'}
@@ -1831,12 +1858,10 @@ const Journals = ({
                               disabled={true}
                               noBottomMargin
                             />
-                            {/* </div> */}
                           </td>
 
                           {/*------------- SPGL -------------*/}
                           <td>
-                            {/* <div style={{ minWidth: '3rem' }}> */}
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
@@ -1864,7 +1889,6 @@ const Journals = ({
                             {errors?.transactionDetailsGlobals && (
                               <div
                                 className="text-danger"
-                                // style={{ marginTop: -15 }}
                               >
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -1877,7 +1901,6 @@ const Journals = ({
 
                           {/*------------- CPC -------------*/}
                           <td className="d-none">
-                            {/* <div style={{ minWidth: '3rem' }}> */}
                             <CommonInputFields
                               errors={errors}
                               type={'text'}
@@ -1893,18 +1916,13 @@ const Journals = ({
                           </td>
 
                           {/*------------- Dr. amount -------------*/}
-                          {console.log(postingKeyList?.data?.filter((item) => item?.id === parseInt(invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyId)))}
                           <td>
-                            {/* <div style={{ minWidth: '7rem' }}> */}
                             <CommonInputFields
                               noBottomMargin
                               errors={errors}
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.drAmount`}
-                              // disabled={watch(
-                              //   `transactionDetailsGlobals.${index}.crAmount`
-                              // )}
                               disabled={
                                 !watch(
                                   `transactionDetailsGlobals.${index}.isDebit`
@@ -1956,9 +1974,6 @@ const Journals = ({
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.crAmount`}
-                              // disabled={watch(
-                              //   `transactionDetailsGlobals.${index}.drAmount`
-                              // )}
                               disabled={watch(
                                 `transactionDetailsGlobals.${index}.isDebit`
                               )}
@@ -1990,7 +2005,6 @@ const Journals = ({
                             {errors?.transactionDetailsGlobals && (
                               <div
                                 className="text-danger"
-                                // style={{ marginTop: -15 }}
                               >
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -1998,7 +2012,6 @@ const Journals = ({
                                 }
                               </div>
                             )}
-                            {/* </div> */}
                           </td>
 
                           {/*------------- Remarks/Note -------------*/}
@@ -2014,7 +2027,6 @@ const Journals = ({
                             {errors?.transactionDetailsGlobals && (
                               <div
                                 className="text-danger"
-                                // style={{ marginTop: -15 }}
                               >
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
@@ -2033,9 +2045,6 @@ const Journals = ({
                               background: '#fff',
                               maxWidth: '100px'
                             }}>
-                            {/* <div className="position-relative">
-                                  <div
-                                    className={`${styles.removeBtnPositionStyle} position-absolute`}> */}
                             <Button
                               onClick={() => remove(index)}
                               style={{
@@ -2141,8 +2150,6 @@ const Journals = ({
                           }}
                           variant="none"
                           onClick={() => {
-                            // setTemplateId(null);
-
                             append({
                               ...journalDetailSingleRow,
                               serialNo: transactionRow?.length + 1
@@ -2194,7 +2201,6 @@ const Journals = ({
                           type={'textarea'}
                           name={`genParticular`}
                           control={control}
-                          //   disabled={true}
                           placeholder={'Narration'}
                           noBottomMargin
                         />
@@ -2226,18 +2232,17 @@ const Journals = ({
                                 lengthInfo={`(Width: 250px X Height: 250px)`}
                                 aspectRatioInfo={'100/100'}
                                 registerName={'files'}
-                                // registerpath={(v) => setValue(`files.path`, v?.path)}
                               />
 
                               {/* previews_files */}
-                              <PreviewFiles
+                              <PreviewInvoiceAttachments
                                 deletedIds={deletedIds}
                                 setDeletedIds={storeDeletedIds}
                                 files={invoiceEditData?.voucherAttachments}
                               />
 
                               {reqAttachments?.length > 0 && (
-                                <PreviewFiles
+                                <PreviewInvoiceAttachments
                                   deletedIds={deletedIds}
                                   setDeletedIds={storeDeletedIds}
                                   files={reqAttachments}
@@ -2441,6 +2446,3 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
-
-
-
