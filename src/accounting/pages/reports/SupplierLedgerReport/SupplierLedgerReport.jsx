@@ -106,7 +106,8 @@ const SupplierLedgerReport = () => {
           dataLabel: 'code',
           dataValue: 'id',
           floatingLabel: false,
-          noBottomMargin: true
+          noBottomMargin: true,
+          isClearable: true
         },
         {
           label: 'Supplier Name',

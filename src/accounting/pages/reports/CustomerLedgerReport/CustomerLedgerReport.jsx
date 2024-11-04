@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-// import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
@@ -24,18 +23,6 @@ const CustomerLedgerReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-  //   const navigate = useNavigate();
-  //   const location = useLocation();
-
-  //   const filteringData = location.state?.filtering;
-  //   const summaryPageFilter = location.state?.summaryPageFilter;
-  //   const financialReportPageFilter = location.state?.financialReportPageFilter;
-
-  //   useEffect(() => {
-  //     if (filteringData) {
-  //       setParams(filteringData);
-  //     }
-  //   }, [filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -107,7 +94,8 @@ const CustomerLedgerReport = () => {
           dataLabel: 'code',
           dataValue: 'id',
           floatingLabel: false,
-          noBottomMargin: true
+          noBottomMargin: true,
+          isClearable: true
         },
         {
           label: 'Customer Name',

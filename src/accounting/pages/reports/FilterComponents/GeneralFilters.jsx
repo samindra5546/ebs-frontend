@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
@@ -16,7 +16,7 @@ const GeneralFilters = ({ sections, setFields }) => {
     reset,
     watch,
     setValue,
-    getValues,
+    // getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
@@ -50,23 +50,25 @@ const GeneralFilters = ({ sections, setFields }) => {
     //     .required()
     // ),
     defaultValues: {
-      isSPGL: true
-      // transactionDetailsGlobals: [
-      //   { ...journalDetailSingleRow, serialNo: 1 },
-      //   { ...journalDetailSingleRow, serialNo: 2 }
-      // ],
-      // amountInWords: '',
-      // transDate:
-      //   !!transDate?.data?.lastOpenDate &&
-      //   new Date(transDate?.data?.lastOpenDate)
+      isSPGL: true,
+      fromDate: new Date(),
+      toDate: new Date()
     }
-    // values: {
-    //   currencyInformationId: 1,
-    //   transDate:
-    //     !!transDate?.data?.lastOpenDate &&
-    //     new Date(transDate?.data?.lastOpenDate)
-    // }
   });
+
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate);
+      clearErrors('toDate');
+    }
+  }, [fromDate, toDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   const handleCloseModal = () => {
     setShowModal(false);
@@ -82,7 +84,7 @@ const GeneralFilters = ({ sections, setFields }) => {
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate)
     };
-    console.log(filterFields);
+    // console.log(filterFields);
     setFields(filterFields);
   };
 
@@ -135,8 +137,6 @@ const GeneralFilters = ({ sections, setFields }) => {
                   {section?.title}
                 </legend>
               )}
-
-              {/* {section?.name === 'generalInfo' && ( */}
               <Row>
                 {section?.fields
                   // ?.filter((field) => {
@@ -175,10 +175,7 @@ const GeneralFilters = ({ sections, setFields }) => {
                       lg={6}
                       xl={6}
                       xxl={4}>
-                      <div
-                        className="position-relative"
-                        // style={{ border: '1px solid red' }}
-                      >
+                      <div className="position-relative">
                         <CommonInputFields
                           errors={errors}
                           control={control}
@@ -192,23 +189,13 @@ const GeneralFilters = ({ sections, setFields }) => {
                           noBottomMargin={field?.noBottomMargin}
                           {...(field?.type === 'datePicker' && {
                             readOnly: field?.disabled,
-                            canEdit: true
+                            canEdit: true,
+                            min:
+                              field?.name === 'toDate' ? new Date(fromDate) : ''
                           })}
                           {...(field?.type === 'checkbox' && {
                             text: field?.text
                           })}
-                          //   {...(field?.name === 'valueDate' && {
-                          //     weekEnds: !yearInfo?.data?.weekendTransAllowed
-                          //       ? yearInfo?.data?.weekends
-                          //       : '',
-
-                          //     holidays: !yearInfo?.data?.holidayTransAllowed
-                          //       ? yearInfo?.data?.holidays
-                          //       : '',
-                          //     min: () => fnMinValueDate(yearInfo?.data),
-                          //     max: () => fnMaxValueDate()
-                          //   })}
-
                           {...(field?.type === 'dropdown' && {
                             dataLabel: field?.dataLabel,
                             dataValue: field?.dataValue,
@@ -232,9 +219,6 @@ const GeneralFilters = ({ sections, setFields }) => {
                           //   onPasteAutoFill: true
                           // })}
                           {...(field?.type === 'autocomplete' && {
-                            // placeholder: field?.isParentGl
-                            //   ? 'Enter GL Code'
-                            //   : 'Enter Recon GL Code',
                             asyncOptionsUrl:
                               (field?.isParentGl
                                 ? API.ChartOfParentAccountGetByGLCodeAndTypeId
@@ -266,7 +250,6 @@ const GeneralFilters = ({ sections, setFields }) => {
                     </Col>
                   ))}
               </Row>
-              {/* )} */}
             </fieldset>
           ))}
 

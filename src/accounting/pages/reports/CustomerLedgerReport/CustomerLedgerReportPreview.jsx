@@ -14,6 +14,7 @@ import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { API } from '../../../api/endpoints';
+import { exportToExcel } from '../../../utils/exportToExcel';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -36,26 +37,11 @@ const CustomerLedgerReportPreview = ({ params }) => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
 
-  // const location = useLocation();
   const reportRef = useRef();
-
-  // Access search parameters from the location object
-  // const searchParams = new URLSearchParams(location.search);
-  // const queryParams = {};
-  // for (const [key, value] of searchParams.entries()) {
-  //   queryParams[key] = value;
-  // }
 
   const queryParams = params;
 
-  const {
-    data,
-    isLoading: ledgerDataLoading
-    // isError,
-    // error,
-    // refetch,
-    // isSuccess
-  } = useGET(
+  const { data, isLoading: ledgerDataLoading } = useGET(
     API.GetCustomerLedgerReport,
     queryParams,
     Boolean(Object.values(queryParams).length)
@@ -150,20 +136,16 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
-      const { transactionType, amount } = formatTransaction(
-        queryParams?.['accTypeId'],
-        obj?.runningBalance
-      );
+      // const { transactionType, amount } = formatTransaction(
+      //   queryParams?.['accTypeId'],
+      //   obj?.runningBalance
+      // );
+
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate)
-          ? dateFormatter(obj?.transactionDate)
-          : '',
-        'Clearing Date': dateFormatter(obj?.valueDate)
-          ? dateFormatter(obj?.valueDate)
-          : '',
-        'TXN No.': obj?.transNo,
-        'Account No.': obj?.accountNo,
-        'Account Name': obj?.accName,
+        'Doc. Date': dateFormatter(obj?.valueDate) ?? '',
+        'Document No': obj?.documentNumber ?? '',
+        SPGL: obj?.spgl ?? '',
+        'Document Type': obj?.docTypeName ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -176,16 +158,17 @@ const CustomerLedgerReportPreview = ({ params }) => {
               0,
         Balance: amountFormatter(obj?.runningBalance),
         // Balance: amount,
-        '': transactionType
+        // '': transactionType,
+        Currency: obj?.currency ?? '',
+        Narration: obj?.narration ?? ''
       };
     };
 
     const grandTotal = {
-      'TXN Date': '',
-      'Clearing Date': '',
-      'TXN No.': '',
-      'Account No.': '',
-      'Account Name': 'Total',
+      'Doc. Date': '',
+      'Document No': '',
+      SPGL: '',
+      'Document Type': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
       'Cr. Amount': amountFormatter(Math.abs(totalCr))
     };
@@ -233,22 +216,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
       fillColor: '#9568ff',
       border: [false, false, false, false]
     },
-    // {
-    //   text: 'Account No',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'Account Name',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#9568ff',
-    //   border: [false, false, false, false]
-    // },
     {
       text: 'Dr Amount',
       bold: true,
@@ -328,8 +295,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
     }
   );
 
-  // console.log(tableRows);
-
   const tableBody = [
     tableColumns,
     ...tableRows?.map((item) => [
@@ -349,10 +314,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
         text: item['docTypeName'],
         alignment: ''
       },
-      // {
-      //   text: item['accName'],
-      //   alignment: ''
-      // },
       {
         text: item['drAmount'],
         alignment: 'right'
@@ -399,8 +360,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
       {}
     ]
   ];
-
-  // console.log(tableBody);
 
   var docDef = {
     pageSize: 'A4',
@@ -504,32 +463,11 @@ const CustomerLedgerReportPreview = ({ params }) => {
         table: {
           headerRows: 1,
           widths: [50, 70, 20, 100, 70, 70, 70, 40, '*'],
-          // heights: [20, 50, 70],
-
           body: tableBody
         },
         layout: {
-          // hLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 2 : 1;
-          // },
-          // vLineWidth: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
-          // },
-          // hLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-          // },
-          // vLineColor: function (i, node) {
-          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
-          // },
           hLineColor: 'gray',
           vLineColor: 'gray'
-          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
-          // paddingLeft: function(i, node) { return 4; },
-          // paddingRight: function(i, node) { return 4; },
-          // paddingTop: function(i, node) { return 2; },
-          // paddingBottom: function(i, node) { return 2; },
-          // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       }
     ],
@@ -652,7 +590,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
             </Table>
 
             <CommonTable
-              // isLoading={ledgerDataLoading}
+              isLoading={ledgerDataLoading}
               headings={headingsLedgerReports}
               data={dataArr}
               page={0}
