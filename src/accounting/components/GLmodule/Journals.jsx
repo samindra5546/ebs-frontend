@@ -1504,7 +1504,8 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                                 disabled={field?.disabled}
                                 // readOnly={field?.disabled} // only for date picker
                                 {...(field?.type === 'datePicker' && {
-                                  readOnly: field?.disabled
+                                  readOnly: field?.disabled,
+                                  canEdit: true
                                 })}
                                 {...(field?.name === 'valueDate' && {
                                   weekEnds: !yearInfo?.data?.weekendTransAllowed
