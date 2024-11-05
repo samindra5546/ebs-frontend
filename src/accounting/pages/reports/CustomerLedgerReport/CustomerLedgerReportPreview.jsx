@@ -15,6 +15,7 @@ import { FaList } from 'react-icons/fa';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { API } from '../../../api/endpoints';
 import { exportToExcel } from '../../../utils/exportToExcel';
+import TransactionReportModal from '../../../components/reports/TransactionReports/TransactionReportModal';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -29,7 +30,7 @@ const { CUST_LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const CustomerLedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [transactionId, setTransactionId] = useState('');
+  const [documentId, setDocumentId] = useState('');
 
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
@@ -489,17 +490,16 @@ const CustomerLedgerReportPreview = ({ params }) => {
       icon: <FaList color="white" size={14} />, // Details icon
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
-        setTransactionId(item?.transactionId);
+        setDocumentId(item?.documentId);
         setShow(true);
       },
       bgColor: 'btn-primary',
       tooltip: 'Details',
       isShow: (item) => {
-        return true;
-        // if (Number(item?.transactionId)) {
-        //   return true;
-        // }
-        // return false;
+        if (Number(item?.documentId)) {
+          return true;
+        }
+        return false;
       }
     }
   ];
@@ -568,14 +568,14 @@ const CustomerLedgerReportPreview = ({ params }) => {
                       : 0}
                   </td> */}
 
-                <tr className=" ">
-                  <td className="p-2 text-start" style={{ width: '33.33%'}}>
+                <tr>
+                  <td className="p-2 text-start" style={{ width: '33.33%' }}>
                     Customer No: {queryParams?.['accountNumber']}
                   </td>
-                  <td className="p-2 text-center" style={{ width: '33.33%'}}>
+                  <td className="p-2 text-center" style={{ width: '33.33%' }}>
                     Customer Name: {queryParams?.['customerName'] || ''}
                   </td>
-                  <td className="p-2 text-end" style={{ width: '33.33%'}}>
+                  <td className="p-2 text-end" style={{ width: '33.33%' }}>
                     Date Range:{' '}
                     {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
                   </td>
@@ -616,14 +616,14 @@ const CustomerLedgerReportPreview = ({ params }) => {
           </p>
         </div>
       )}
-      {/* {!!transactionId && (
+      {!!documentId && (
         <TransactionReportModal
           show={show}
           handleClose={handleClose}
-          id={transactionId}
+          id={documentId}
           status={'both'}
         />
-      )} */}
+      )}
     </div>
   );
 };
