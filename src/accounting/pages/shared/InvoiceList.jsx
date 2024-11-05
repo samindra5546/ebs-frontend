@@ -23,9 +23,11 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
+import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
   bank_payment_create__path,
@@ -83,11 +85,23 @@ export default function InvoiceList() {
   ]);
 
   const accountNameNumberMapOnView = new Map([
-    [postingKeyCategoryTypes?.Bank, {accNo: 'bankAccountNo', accName: 'bankAccountName'}],
-    [postingKeyCategoryTypes?.Customer, {accNo: 'customerCode', accName: 'customerName'}],
-    [postingKeyCategoryTypes?.GL, {accNo: 'chartOfAccountNo', accName: 'chartofAccountName'}],
-    [postingKeyCategoryTypes?.Vendor, {accNo: 'supplierCode', accName: 'supplierName'}],
-  ])
+    [
+      postingKeyCategoryTypes?.Bank,
+      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+    ],
+    [
+      postingKeyCategoryTypes?.Customer,
+      { accNo: 'customerCode', accName: 'customerName' }
+    ],
+    [
+      postingKeyCategoryTypes?.GL,
+      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
+    ],
+    [
+      postingKeyCategoryTypes?.Vendor,
+      { accNo: 'supplierCode', accName: 'supplierName' }
+    ]
+  ]);
 
   const location = useLocation();
   const { pathname } = location || {};
@@ -138,7 +152,7 @@ export default function InvoiceList() {
             if (e.target.checked) {
               setPostDate(
                 data?.data?.data?.map((item) => ({
-                  transNo: item?.transNo.trim()
+                  transNo: item?.documentNumber?.trim()
                 }))
               );
             } else {
@@ -153,17 +167,19 @@ export default function InvoiceList() {
         return (
           <Form.Check
             checked={postData.some(
-              (post) => post?.transNo === item?.transNo?.trim()
+              (post) => post?.transNo === item?.documentNumber?.trim()
             )}
             onChange={(e) => {
               if (e.target.checked) {
                 // push new array
                 if (
-                  !postData?.some((post) => post?.transNo === item?.transNo)
+                  !postData?.some(
+                    (post) => post?.transNo === item?.documentNumber
+                  )
                 ) {
                   setPostDate((postData) => [
                     ...postData,
-                    { transNo: item?.transNo?.trim() }
+                    { transNo: item?.documentNumber?.trim() }
                   ]);
                 }
               } else {
@@ -171,7 +187,7 @@ export default function InvoiceList() {
                 setPostDate((postData) => {
                   const newPostData = [...postData];
                   return newPostData?.filter(
-                    (post) => post?.transNo !== item?.transNo?.trim()
+                    (post) => post?.transNo !== item?.documentNumber?.trim()
                   );
                 });
               }
@@ -344,8 +360,12 @@ export default function InvoiceList() {
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
-          accNo: item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
-          accName: item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName],
+          accNo:
+            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName:
+            item[
+              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
+            ],
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
         }))
@@ -368,9 +388,8 @@ export default function InvoiceList() {
   }
 
   function editHandler(item) {
-    
-    const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId)
-    return navigate(`${path}/${item?.id}`)
+    const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId);
+    return navigate(`${path}/${item?.id}`);
     // return;
     // navigate()
     // if (key === 'unpostedTab') {
@@ -389,18 +408,15 @@ export default function InvoiceList() {
     refetch();
   };
 
-  const deleteUnPostedVoucher = API.DeleteUnPostedVoucherById;
-  const { mutate: DeleteDetail, isLoading: Loading } = useDelete(
-    deleteUnPostedVoucher,
-    onSuccess
-  );
+  const { mutate: deleteInvoiceMutation, isLoading: deleteInvoiceLoading } =
+    useDelete(API.delete_transaction_by_id__url, onSuccess);
 
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          DeleteDetail(id);
+          deleteInvoiceMutation(id);
         }
       });
     }
@@ -455,22 +471,23 @@ export default function InvoiceList() {
     }
   ];
 
+  const { mutate: invoicePostMutate, loading: invoicePostLoading } = usePost(
+    API.PostTransaction,
+    (msg) => {
+      notifySuccess(msg);
+      setPostDate([]);
+      refetch();
+    },
+    errorMessageHandler
+  );
+
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
       notifyError('Must be select one transaction');
       return;
     }
-    try {
-      const response = await accountingAxiosInstance.post(
-        API.PostTransaction,
-        postData
-      );
-      notifySuccess(response?.data?.message);
-      setPostDate([]);
-      refetch();
-    } catch (error) {
-      axiosErrorHandler(error);
-    }
+
+    invoicePostMutate(postData);
   };
 
   const getSearchValues = (data) => {
@@ -529,6 +546,7 @@ export default function InvoiceList() {
                     <div className="position-relative">
                       {key === 'unpostedTab' && (
                         <Button
+                          disabled={invoicePostLoading}
                           variant="success"
                           className={'position-absolute'}
                           style={{ right: 2, top: -3 }}
