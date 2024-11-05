@@ -23,18 +23,6 @@ const BankLedgerReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-  //   const navigate = useNavigate();
-  //   const location = useLocation();
-
-  //   const filteringData = location.state?.filtering;
-  //   const summaryPageFilter = location.state?.summaryPageFilter;
-  //   const financialReportPageFilter = location.state?.financialReportPageFilter;
-
-  //   useEffect(() => {
-  //     if (filteringData) {
-  //       setParams(filteringData);
-  //     }
-  //   }, [filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -94,6 +82,36 @@ const BankLedgerReport = () => {
         }
       ]
     },
+    // {
+    //   id: 2,
+    //   name: 'bankDetails',
+    //   title: 'Bank Details',
+    //   showLegend: true,
+    //   fields: [
+    //     {
+    //       label: 'Account Number',
+    //       name: 'accountId',
+    //       type: 'autocomplete',
+    //       required: true,
+    //       // options: [{ name: 'Test Bank', id: 65465461 }],
+    //       // dataLabel: 'accountNo',
+    //       // dataValue: 'accountNo',
+    //       placeholder: 'Enter Account Number',
+    //       floatingLabel: false,
+    //       noBottomMargin: true
+    //     },
+    //     {
+    //       label: 'Account Name',
+    //       name: 'accountName',
+    //       type: 'text',
+    //       placeholder: 'Select account to autofill',
+    //       required: false,
+    //       disabled: true,
+    //       floatingLabel: false,
+    //       noBottomMargin: true
+    //     }
+    //   ]
+    // },
     {
       id: 2,
       name: 'bankDetails',
@@ -101,26 +119,40 @@ const BankLedgerReport = () => {
       showLegend: true,
       fields: [
         {
-          label: 'Account Number',
-          name: 'accountId',
-          type: 'autocomplete',
+          label: 'Bank',
+          name: 'bankId',
+          type: 'searchableDropdown',
+          options: [],
           required: true,
-          // options: [{ name: 'Test Bank', id: 65465461 }],
-          // dataLabel: 'accountNo',
-          // dataValue: 'accountNo',
-          placeholder: 'Enter Account Number',
+          dataLabel: 'name',
+          dataValue: 'id',
           floatingLabel: false,
-          noBottomMargin: true
+          noBottomMargin: false,
+          isClearable: true
         },
         {
-          label: 'Account Name',
-          name: 'accountName',
-          type: 'text',
-          placeholder: 'Select account to autofill',
-          required: false,
-          disabled: true,
+          label: 'Branch',
+          name: 'branchId',
+          type: 'searchableDropdown',
+          options: [],
+          required: true,
+          dataLabel: 'name',
+          dataValue: 'id',
           floatingLabel: false,
-          noBottomMargin: true
+          noBottomMargin: true,
+          isClearable: true
+        },
+        {
+          label: 'Account',
+          name: 'bankAccountId',
+          type: 'searchableDropdown',
+          options: [],
+          required: true,
+          dataLabel: 'name',
+          dataValue: 'id',
+          floatingLabel: false,
+          noBottomMargin: true,
+          isClearable: true
         }
       ]
     },
