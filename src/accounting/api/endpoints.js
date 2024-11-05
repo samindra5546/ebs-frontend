@@ -136,6 +136,8 @@ export const API = {
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   GetModuleWiseTransaction: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
+  ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
+  // All Export API - POST
 
   //-------------------------------- All Export API - POST --------------------------------
 

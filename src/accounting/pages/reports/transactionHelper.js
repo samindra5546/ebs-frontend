@@ -14,7 +14,7 @@ const formatTransaction = (accTypeID = 0, amount = 0) => {
     parseInt(accTypeID) === 5
   ) {
     accType = 'liability_income';
-  } else return { amount: amountFormatter(amount), transactionType: '-' };
+  } else return { amount: amountFormatter(amount), transactionType: '' };
 
   // Determine if the account is parent or child and get the type of account
   // if (accNoLength === 5) {

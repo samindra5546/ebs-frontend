@@ -49,7 +49,8 @@ const SupplierLedgerReport = () => {
   const allSuppliersList = allSuppliers?.data?.map((item) => ({
     code: `(${item?.code}) ${item?.name}`,
     name: `${item?.name}`,
-    id: item?.id
+    id: item?.id,
+    number: item?.code
   }));
 
   const filterSection = [

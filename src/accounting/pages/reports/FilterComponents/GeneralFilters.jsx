@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-import SearchModal from '../../../components/common/SearchModal';
-import { BiSearch } from 'react-icons/bi';
+// import SearchModal from '../../../components/common/SearchModal';
+// import { BiSearch } from 'react-icons/bi';
 import { API } from '../../../api/endpoints';
 import formatDate from '../../../utils/formatDate';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import useGET from '../../../hooks/use-get.hook';
 
 const GeneralFilters = ({ sections, setFields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -108,26 +109,71 @@ const GeneralFilters = ({ sections, setFields }) => {
 
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name);
+      setValue('accountNumber', data?.number);
       clearErrors('customerName');
     }
     if (field?.name === 'supplierId') {
       setValue('supplierName', data?.name);
+      setValue('accountNumber', data?.number);
       clearErrors('supplierName');
+    }
+
+    if (field?.name === 'bankId') {
+      setValue('branchId', '');
+      setValue('bankAccountId', '');
+    }
+    if (field?.name === 'branchId') {
+      setValue('bankAccountId', '');
     }
   };
 
-  const getSelectedValue = (data) => {
-    // console.log(data);
-    // setTimeout(() => {
-    //   setValue('accName', data?.accName);
-    //   setValue('chartOfParentAccountId', data?.id);
-    // }, 0);
-    setValue('accountName', data?.accName);
-    // setValue('chartOfParentAccountId', data?.id);
-  };
+  //   //deprecated
+  //   const getSelectedValue = (data) => {
+  //     // console.log(data);
+  //     // setTimeout(() => {
+  //     //   setValue('accName', data?.accName);
+  //     //   setValue('chartOfParentAccountId', data?.id);
+  //     // }, 0);
+  //     setValue('accountName', data?.accName);
+  //     // setValue('chartOfParentAccountId', data?.id);
+  //   };
+  //  //deprecated
+  //   const getItemFromParentGlTable = (data) => {
+  //     console.log(data);
+  //   };
 
-  const getItemFromParentGlTable = (data) => {
-    console.log(data);
+  const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
+  const { data: BranchDropDown } = useGET(
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
+    null,
+    !!watch('bankId')
+  );
+  const { data: AccountDropDown } = useGET(
+    `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
+    null,
+    !!watch('branchId')
+  );
+  const BranchWiseAccountList =
+    AccountDropDown?.data?.length > 0
+      ? AccountDropDown?.data?.map((acc) => ({
+          name: `${acc.code} (${acc.name})`,
+          id: acc.id,
+          bankAccountName: acc.name
+        }))
+      : [];
+
+  const optionsDecider = (fieldName) => {
+    switch (fieldName) {
+      case 'bankId':
+        return BankDropDown?.data;
+      case 'branchId':
+        return BranchDropDown?.data;
+      case 'bankAccountId':
+        return BranchWiseAccountList;
+
+      default:
+        return [];
+    }
   };
 
   return (
@@ -195,62 +241,57 @@ const GeneralFilters = ({ sections, setFields }) => {
                       lg={6}
                       xl={6}
                       xxl={4}>
-                      <div className="position-relative">
-                        <CommonInputFields
-                          errors={errors}
-                          control={control}
-                          type={field?.type}
-                          name={field?.name}
-                          label={field?.label}
-                          placeholder={field?.placeholder}
-                          disabled={field?.disabled}
-                          required={field?.required}
-                          floatingLabel={field?.floatingLabel}
-                          noBottomMargin={field?.noBottomMargin}
-                          {...(field?.type === 'datePicker' && {
-                            readOnly: field?.disabled,
-                            canEdit: true,
-                            min:
-                              field?.name === 'toDate' ? new Date(fromDate) : ''
-                          })}
-                          {...(field?.type === 'checkbox' && {
-                            text: field?.text
-                          })}
-                          {...(field?.type === 'dropdown' && {
-                            dataLabel: field?.dataLabel,
-                            dataValue: field?.dataValue,
-                            options: field?.options
-                          })}
-                          {...(field?.type === 'searchableDropdown' && {
-                            isClearable: field?.isClearable,
-                            labelKey: field?.dataLabel,
-                            valueKey: field?.dataValue,
-                            options: field?.options,
-                            onChangeHandler: (data) =>
-                              handleSearchableDropdown(data, field)
-                          })}
-                          // {...(field?.type === 'autocomplete' && {
-                          //   dataLabel: field?.dataLabel,
-                          //   dataValue: field?.dataValue,
-                          //   options: field?.options,
-                          //   getSelectedValue: (data) => {
-                          //     handleSearchableDropdown(data, field);
-                          //   },
-                          //   onPasteAutoFill: true
-                          // })}
-                          {...(field?.type === 'autocomplete' && {
-                            asyncOptionsUrl:
-                              (field?.isParentGl
-                                ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                : API.GlCode) + `?isActive=true&glCode=`,
-                            getSelectedValue: getSelectedValue,
-                            // inputDisable: true,
-                            dataLabel: 'accountNo',
-                            dataValue: 'accountNo',
-                            onPasteAutoFill: true
-                          })}
-                        />
-                        {field?.type === 'autocomplete' && (
+                      {/* <div className="position-relative"> */}
+                      <CommonInputFields
+                        errors={errors}
+                        control={control}
+                        type={field?.type}
+                        name={field?.name}
+                        label={field?.label}
+                        placeholder={field?.placeholder}
+                        disabled={field?.disabled}
+                        required={field?.required}
+                        floatingLabel={field?.floatingLabel}
+                        noBottomMargin={field?.noBottomMargin}
+                        {...(field?.type === 'datePicker' && {
+                          readOnly: field?.disabled,
+                          canEdit: true,
+                          min:
+                            field?.name === 'toDate' ? new Date(fromDate) : ''
+                        })}
+                        {...(field?.type === 'checkbox' && {
+                          text: field?.text
+                        })}
+                        {...(field?.type === 'dropdown' && {
+                          dataLabel: field?.dataLabel,
+                          dataValue: field?.dataValue,
+                          options: field?.options
+                        })}
+                        {...(field?.type === 'searchableDropdown' && {
+                          isClearable: field?.isClearable,
+                          labelKey: field?.dataLabel,
+                          valueKey: field?.dataValue,
+                          options:
+                            field?.options?.length > 0
+                              ? field?.options
+                              : optionsDecider(field?.name),
+                          onChangeHandler: (data) =>
+                            handleSearchableDropdown(data, field)
+                        })}
+
+                        // {...(field?.type === 'autocomplete' && {
+                        //   asyncOptionsUrl:
+                        //     (field?.isParentGl
+                        //       ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                        //       : API.GlCode) + `?isActive=true&glCode=`,
+                        //   getSelectedValue: getSelectedValue,
+                        //   // inputDisable: true,
+                        //   dataLabel: 'accountNo',
+                        //   dataValue: 'accountNo',
+                        //   onPasteAutoFill: true
+                        // })}
+                      />
+                      {/* {field?.type === 'autocomplete' && (
                           <Button
                             className="position-absolute top-0 p-2"
                             variant="outline-primary"
@@ -265,8 +306,8 @@ const GeneralFilters = ({ sections, setFields }) => {
                               }}
                             />
                           </Button>
-                        )}
-                      </div>
+                        )} */}
+                      {/* </div> */}
                     </Col>
                   ))}
               </Row>
@@ -298,7 +339,7 @@ const GeneralFilters = ({ sections, setFields }) => {
         </div>
       </form>
 
-      <SearchModal
+      {/* <SearchModal
         show={showModal}
         onClose={handleCloseModal}
         criteria={'c'}
@@ -307,7 +348,7 @@ const GeneralFilters = ({ sections, setFields }) => {
         status={true}
         hasScrollAnimation={false}
         allowedTransaction="M"
-      />
+      /> */}
     </div>
   );
 };

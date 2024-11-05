@@ -37,10 +37,17 @@ import toWords from '../../utils/numberToWordsBD';
 import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
-import PreviewFiles from '../ui/PreviewFiles';
+import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
 
 //add more props to reuse this component in other places like in customer, vendor etc
-const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,documentTypeFilter = '' }) => {
+const Journals = ({
+  invoiceDataRefetch = () => {},
+  invoiceEditData = {},
+  invoiceEditDataLoading = false,
+  hasInvoiceId = false,
+  documentTypeFilter = '',
+  getMenuName = () => {}
+}) => {
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -60,7 +67,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   const location = useLocation();
   const { pathname } = location || {};
 
-  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname);
+  const currentPostingKeyCategoryId = getMenuName({
+    pathname,
+    MapToCheck: postingKeyCategoryTypesMap
+  });
 
   const journalDetailSingleRow = {
     postingKeyId: null,
@@ -92,12 +102,17 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     bankAccountId: null
   };
 
-  // const params = useSearchParams();
 
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransection);
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
+  const { data: documentTypeList } = useGET(
+    API.get_dropdown_for_voucher_category,
+    { typeId: currentPostingKeyCategoryId }
+  );
 
   const {
     handleSubmit,
@@ -179,23 +194,46 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
     },
-    values: hasInvoiceId ? {
-      ...invoiceEditData,
-      transactionDetailsGlobals: invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({...item, accountNo: item?.customerId, accName: item?.customerName, drAmount:
-        parseFloat(item?.drCrAmount) > 0
-          ? parseFloat(item?.drCrAmount)
-          : 0,
-      crAmount:
-        parseFloat(item?.drCrAmount) < 0
-          ? parseFloat(Math.abs(item?.drCrAmount))
-          : 0})),
-      valueDate: invoiceEditData?.clearingDate
-    } :  {
-      currencyInformationId: 1,
-      transDate:
-        !!transDate?.data?.lastOpenDate &&
-        new Date(transDate?.data?.lastOpenDate)
-    }
+    values: hasInvoiceId
+      ? {
+          ...invoiceEditData,
+          voucherCategoryCode: documentTypeList?.data?.find((item) => item?.id === invoiceEditData?.voucherCategoryId)?.code,
+          transactionDetailsGlobals:
+            invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
+              ...item,
+              accountNo: item?.chartofAccountId,
+              accName:
+                item?.chartofAccountName ||
+                item?.customerName ||
+                item?.supplierName ||
+                item?.bankAccountName,
+              type: item?.postingKeyType,
+              isSPGL: false,
+              spgl: item?.spGl,
+              isDebit: postingKeyList?.data?.find(
+                (p) => p?.id === parseInt(item?.postingKeyId)
+              )?.isDebit,
+              chartofAccountId:
+                item?.customerId || item?.supplierId || item?.bankAccountId,
+              drAmount:
+                parseFloat(item?.drCrAmount) > 0
+                  ? parseFloat(item?.drCrAmount)
+                  : 0,
+              crAmount:
+                parseFloat(item?.drCrAmount) < 0
+                  ? parseFloat(Math.abs(item?.drCrAmount))
+                  : 0,
+              accParticular: item?.accountParticular
+            })),
+          valueDate: invoiceEditData?.clearingDate,
+          requisitionId: invoiceEditData?.requisitionNo
+        }
+      : {
+          currencyInformationId: 1,
+          transDate:
+            !!transDate?.data?.lastOpenDate &&
+            new Date(transDate?.data?.lastOpenDate)
+        }
   });
 
   console.log('errors; ', errors);
@@ -210,11 +248,9 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   });
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
-  const selectedDocumentType = watch('voucherCategoryCode');
+  const selectedDocumentType = useWatch({control, name: 'voucherCategoryCode'});
 
   // -------------------- All Dropdowns --------------------
-  //#region
-
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
   useEffect(() => {
@@ -222,9 +258,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     setAllGlFiltered(temp);
   }, [coaLoaded]);
 
-  const { data: SPGLlist } = useGET(API.SP_CODE_DD);
   const { data: periodsList } = useGET(API.PERIODS_DD);
-  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   const { data: CustomersList } = useGET(API.CUSTOMER_DD);
   const CustomersListDD = CustomersList?.data?.map((item) => ({
@@ -241,10 +275,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   }));
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
-  const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
@@ -273,12 +304,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     true
   );
 
-  // const { data: templateData } = useGET(
-  //   `${API.GetAccountingTemplateById}Id=${watch('templateId')}`,
-  //   null,
-  //   !!watch('templateId')
-  // );
-
   //requisition
   const { data: requisitionList } = RequisitionUseGet({
     apiEndpoint: API.get_requisition_dropdown__url
@@ -293,45 +318,39 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     isEnable: reqID ? true : false
   });
 
-  //#endregion
+  // #endregion
 
   // -------------------- Helper Functions --------------------
-  //#region
+  // #region
   const files = useWatch({ control, name: 'files' });
+
+  const accountNameListMap = new Map([
+    [1, SuppliersListDD],
+    [2, CustomersListDD],
+    [3, BankAccountsListDD]
+  ]);
+
+  function getAccountNameDropdown({fieldName, index}) {
+    const getCurrentTypeId = watch(fieldName);
+
+    if (hasInvoiceId) {
+      return accountNameListMap?.get(getCurrentTypeId || invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType);
+    } else {
+      return accountNameListMap?.get(getCurrentTypeId);
+    }
+  }
 
   const clearForm = () => {
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
     if (hasInvoiceId) {
-      reset({
-        ...invoiceEditData,
-        transactionDetailsGlobals: invoiceEditData?.transactionDetailsGlobals?.map(
-          (item) => ({
-            ...item,
-            drAmount:
-              parseFloat(item?.drCrAmount) > 0
-                ? parseFloat(item?.drCrAmount)
-                : '',
-            crAmount:
-              parseFloat(item?.drCrAmount) < 0
-                ? parseFloat(Math.abs(item?.drCrAmount))
-                : ''
-          })
-        )
-      });
-      // ,
-      //   _handleChangeTemplate();
+      reset();
     } else {
       reset({
         transDate: transDate?.data?.lastOpenDate
           ? new Date(transDate?.data?.lastOpenDate)
           : '',
-        // clearingDate: transDate?.data?.lastOpenDate
-        //   ? new Date(transDate?.data?.lastOpenDate)
-        //   : '',
-        // accountNo: '',
-        // accName: '',
         transactionDetailsGlobals: [
           {
             ...journalDetailSingleRow,
@@ -564,7 +583,20 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     true
   );
 
-  // journal submission mutation
+  const { mutate: attachmentUpdateMutation, isLoading: attachmentUpdateLoading } = usePost(
+    API.update_voucher_attachment__url,
+    (msg) => {
+      notifySuccess(msg);
+      invoiceDataRefetch();
+      setDeletedIds([]);
+    },
+    errorMessageHandler,
+    true
+  );
+
+  
+
+  // create journal transaction
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
@@ -634,9 +666,81 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
       },
       errorMessageHandler
     );
+    
+    // update journal transaction
+    const {mutate: journalUpdateMutation, loading: journalUpdateLoading} = usePost(API.ModuleWiseTransactionUpdate, (msg, res) => {
+      setValue('submit-txno', res?.documentNumber);
+      invoiceDataRefetch();
+      Swal.fire({
+        title: msg,
+        text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+        icon: 'success'
+      }).then(() => {
+        if (res?.documentNumber && (files?.length > 0 || _deletedIds?.length > 0)) {
+          // common form-data
+          const formData = new FormData();
+
+          //-- files
+          for (let i = 0; i < files?.length; i++) {
+            formData.append('Files', files?.[i]);
+          }
+
+          //-- deleted id's
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('DeletedId', String(_deletedIds[i]));
+          }
+
+          //-- transaction no
+          formData.append('TransactionNo', String(res?.documentNumber));
+
+          // update attachment mutation
+          attachmentUpdateMutation(formData);
+
+          // check if the page have bank info or not.
+          if (
+            postingKeyCategoryTypesMap?.get(pathname) !==
+            postingKeyCategoryTypes?.Bank
+          ) {
+            invoiceDataRefetch();
+            reset();
+          }
+        }
+
+          if (
+            postingKeyCategoryTypesMap?.get(pathname) ===
+            postingKeyCategoryTypes?.Bank
+          ) {
+            const payload = {
+              ...bankInfoPayload,
+              transactionNo: res?.documentNumber,
+              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+            };
+
+            if (
+              (payload?.bankId &&
+                payload?.bankBranchId &&
+                payload?.banKAccountId &&
+                payload?.party &&
+                payload?.chequeNo &&
+                payload?.passDate &&
+                payload?.expireDate,
+              payload?.chequeType)
+            ) {
+              bankSubmissionMutation(payload);
+              reset();
+            } else {
+              notifyError(
+                "Please provide all Cheque Information, some information's are missing!"
+              );
+            }
+          }
+
+          reset();
+      });
+    }, errorMessageHandler);
 
   function setActualId({ postKeyId, checkVal, actualId }) {
-    if (postKeyId === checkVal) return actualId;
+    if (postKeyId === checkVal) return parseInt(actualId);
     else return null;
   }
 
@@ -654,6 +758,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
       }
 
       const payload = {
+        id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
         clearingDate: formatDate(data?.valueDate),
         genParticular: data?.genParticular,
@@ -661,11 +766,11 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
         voucherCategoryId: parseInt(data?.voucherCategoryId),
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
-        requisitionNo: data?.requisitionNo,
+        requisitionNo: data?.requisitionId,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
-            postingKeyId: details?.postingKeyId,
+            postingKeyId: parseInt(details?.postingKeyId),
             chartofAccountId: setActualId({
               postKeyId: details?.type,
               checkVal: postingKeyCategoryTypes?.GL,
@@ -699,10 +804,15 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
         )
       };
 
-      journalSubmitMutation(payload);
+      if (hasInvoiceId) return journalUpdateMutation(payload);
+      else return journalSubmitMutation(payload);
     }
 
-    if (!files) {
+
+    if (
+      (!hasInvoiceId && !files) ||
+      (hasInvoiceId && !invoiceEditData?.voucherAttachments?.length > 0)
+    ) {
       Swal.fire({
         title: 'Are you sure?',
         text: 'You have not uploaded any file yet',
@@ -733,6 +843,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
     });
   };
 
+  const _deletedIds = deletedIds?.filter((id) => id !== '');
+
+  console.log(_deletedIds);
+
   //#endregion
 
   // -------------------- Page Configuration --------------------
@@ -756,10 +870,9 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
         },
         {
           label: 'TNX Number',
-          name: 'code',
+          name: 'documentNumber',
           type: 'text',
           placeholder: 'Auto Generated',
-          required: true,
           disabled: true,
           floatingLabel: true
         },
@@ -974,19 +1087,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
   }, [ReqAttachments]);
 
   useEffect(() => {
-    if (errors && window) {
-      window.scrollTo({
-        behavior: 'smooth',
-        top: 120
-      });
-    }
-  }, [errors]);
-
-  useEffect(() => {
     if (watch('requisitionId')) {
-      const ReqID = requisitionList?.data?.filter(
+      const ReqID = requisitionList?.data?.find(
         (item) => item.code === getValues('requisitionId')
-      )[0].id;
+      )?.id;
       setReqID(ReqID);
     }
   }, [watch('requisitionId')]);
@@ -1099,7 +1203,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
       setValue('voucherCategoryCode', data?.code);
       setValue('referenceNumber', null);
       setValue('paymentMode', null);
-      setValue('purchaseOrderNumber', null);
       setValue('templateId', null);
       setValue('transactionDetailsGlobals', [
         {
@@ -1452,7 +1555,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
                       <span className="fs-5">
-                        Collapse or Expand this section
+                        Collapse or Expand this section -{(selectedDocumentType)}
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
@@ -1467,7 +1570,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
-                              selectedDocumentType === 'KA' ||
+                              selectedDocumentType  === 'KA' ||
                               selectedDocumentType === 'KR'
                             ) {
                               // Show purchaseOrderNumber and common fields for KA or KR
@@ -1606,14 +1709,12 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                         <tr key={item.id}>
                           {/*------------- SL Number -------------*/}
                           <td>
-                            {/* <div style={{ maxWidth: '100px' }}> */}
                             {index + 1}
                             {/* </div> */}
                           </td>
 
                           {/*------------- Posting Key -------------*/}
                           <td>
-                            {/* <div style={{ minWidth: '140px' }}> */}
                             <CommonInputFields
                               control={control}
                               type={'searchableDropdown'}
@@ -1627,10 +1728,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               }
                             />
                             {errors?.transactionDetailsGlobals && (
-                              <div
-                                className="text-danger"
-                                // style={{ marginTop: -15 }}
-                              >
+                              <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
                                     ?.postingKeyId?.message
@@ -1647,34 +1745,23 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               `transactionDetailsGlobals.${index}.type`
                             ) === postingKeyCategoryTypes.GL ? (
                               <>
-                                <div
-                                  className="position-relative"
-                                  // style={{ border: '1px solid red' }}
-                                >
+                                <div className="position-relative">
                                   <CommonInputFields
                                     errors={errors}
                                     type={'autocomplete'}
                                     name={`transactionDetailsGlobals.${index}.accountNo`}
-                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
                                     options={allGlFiltered}
                                     dataLabel="accountNo"
                                     dataValue="accountNo"
                                     control={control}
-                                    // inputDisable={true}
                                     getSelectedValue={(obj) => {
-                                      obj
-                                        ? getSelectedValueGlName(
-                                            obj,
-                                            `transactionDetailsGlobals.${index}`
-                                          )
-                                        : setValue(
-                                            `transactionDetailsGlobals.${index}.accName`,
-                                            ''
-                                          );
+                                      getSelectedValueGlName(
+                                        obj,
+                                        `transactionDetailsGlobals.${index}`
+                                      );
                                     }}
                                     onPasteAutoFill
                                     noBottomMargin
-                                    // helpingText={'Test'}
                                   />
                                   <Button
                                     className="position-absolute top-0 p-2"
@@ -1694,8 +1781,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
 
                                 {/*----- current balance information -----*/}
                                 <div
-                                  // style={{ transform: 'translateY(-5px)' }}
-                                  // className=""
                                   style={{
                                     fontSize: '0.65rem',
                                     paddingLeft: '0.875rem'
@@ -1727,36 +1812,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                                   noBottomMargin
                                   labelKey={'code'}
                                   valueKey={'id'}
-                                  options={(() => {
-                                    const selectedCategoryType = watch(
-                                      `transactionDetailsGlobals.${index}.type`
-                                    );
-
-                                    if (
-                                      selectedCategoryType ===
-                                      postingKeyCategoryTypes.Vendor
-                                    ) {
-                                      return SuppliersList?.data?.length > 0
-                                        ? SuppliersListDD
-                                        : [];
-                                    } else if (
-                                      selectedCategoryType ===
-                                      postingKeyCategoryTypes.Customer
-                                    ) {
-                                      return CustomersList?.data?.length > 0
-                                        ? CustomersListDD
-                                        : [];
-                                    } else if (
-                                      selectedCategoryType ===
-                                      postingKeyCategoryTypes.Bank
-                                    ) {
-                                      return bankDropOptions?.data?.length > 0
-                                        ? BankAccountsListDD
-                                        : [];
-                                    } else {
-                                      return CustomersListDD;
-                                    }
-                                  })()}
+                                  options={getAccountNameDropdown({
+                                    fieldName: `transactionDetailsGlobals.${index}.type`,
+                                    index
+                                  })}
                                   onChangeHandler={(data) =>
                                     handleAccountNumber(data, index)
                                   }
@@ -1781,10 +1840,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
 
                           {/*------------- Account Name -------------*/}
                           <td>
-                            {/* <div
-                            style={{
-                              minWidth: '16rem'
-                            }}> */}
                             <CommonInputFields
                               errors={errors}
                               type={'text'}
@@ -1793,12 +1848,10 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               disabled={true}
                               noBottomMargin
                             />
-                            {/* </div> */}
                           </td>
 
                           {/*------------- SPGL -------------*/}
                           <td>
-                            {/* <div style={{ minWidth: '3rem' }}> */}
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
@@ -1824,10 +1877,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               getSelectedValue={(data) => console.log(data)}
                             />
                             {errors?.transactionDetailsGlobals && (
-                              <div
-                                className="text-danger"
-                                // style={{ marginTop: -15 }}
-                              >
+                              <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
                                     ?.spgl?.message
@@ -1839,7 +1889,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
 
                           {/*------------- CPC -------------*/}
                           <td className="d-none">
-                            {/* <div style={{ minWidth: '3rem' }}> */}
                             <CommonInputFields
                               errors={errors}
                               type={'text'}
@@ -1856,16 +1905,12 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
 
                           {/*------------- Dr. amount -------------*/}
                           <td>
-                            {/* <div style={{ minWidth: '7rem' }}> */}
                             <CommonInputFields
                               noBottomMargin
                               errors={errors}
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.drAmount`}
-                              // disabled={watch(
-                              //   `transactionDetailsGlobals.${index}.crAmount`
-                              // )}
                               disabled={
                                 !watch(
                                   `transactionDetailsGlobals.${index}.isDebit`
@@ -1918,9 +1963,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               type={'text'}
                               style={{ textAlign: 'right' }}
                               name={`transactionDetailsGlobals.${index}.crAmount`}
-                              // disabled={watch(
-                              //   `transactionDetailsGlobals.${index}.drAmount`
-                              // )}
                               disabled={watch(
                                 `transactionDetailsGlobals.${index}.isDebit`
                               )}
@@ -1950,17 +1992,13 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                             />
 
                             {errors?.transactionDetailsGlobals && (
-                              <div
-                                className="text-danger"
-                                // style={{ marginTop: -15 }}
-                              >
+                              <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
                                     ?.crAmount?.message
                                 }
                               </div>
                             )}
-                            {/* </div> */}
                           </td>
 
                           {/*------------- Remarks/Note -------------*/}
@@ -1974,10 +2012,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                             />
 
                             {errors?.transactionDetailsGlobals && (
-                              <div
-                                className="text-danger"
-                                // style={{ marginTop: -15 }}
-                              >
+                              <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
                                     ?.accParticular?.message
@@ -1995,9 +2030,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                               background: '#fff',
                               maxWidth: '100px'
                             }}>
-                            {/* <div className="position-relative">
-                                  <div
-                                    className={`${styles.removeBtnPositionStyle} position-absolute`}> */}
                             <Button
                               onClick={() => remove(index)}
                               style={{
@@ -2103,8 +2135,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                           }}
                           variant="none"
                           onClick={() => {
-                            // setTemplateId(null);
-
                             append({
                               ...journalDetailSingleRow,
                               serialNo: transactionRow?.length + 1
@@ -2156,7 +2186,6 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                           type={'textarea'}
                           name={`genParticular`}
                           control={control}
-                          //   disabled={true}
                           placeholder={'Narration'}
                           noBottomMargin
                         />
@@ -2167,7 +2196,7 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
               )}
 
               {section?.name === 'attachmentInfo' && (
-                <Accordion>
+                <Accordion defaultActiveKey={hasInvoiceId && '1'}>
                   <AccordionItem eventKey="1">
                     <AccordionHeader>
                       <span className="fs-5">
@@ -2188,18 +2217,17 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
                                 lengthInfo={`(Width: 250px X Height: 250px)`}
                                 aspectRatioInfo={'100/100'}
                                 registerName={'files'}
-                                // registerpath={(v) => setValue(`files.path`, v?.path)}
                               />
 
                               {/* previews_files */}
-                              <PreviewFiles
+                              <PreviewInvoiceAttachments
                                 deletedIds={deletedIds}
                                 setDeletedIds={storeDeletedIds}
                                 files={invoiceEditData?.voucherAttachments}
                               />
 
                               {reqAttachments?.length > 0 && (
-                                <PreviewFiles
+                                <PreviewInvoiceAttachments
                                   deletedIds={deletedIds}
                                   setDeletedIds={storeDeletedIds}
                                   files={reqAttachments}
@@ -2312,7 +2340,9 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
               disabled={
                 templateUpdateInProgress ||
                 journalSubmitLoading ||
-                attachmentLoading
+                attachmentLoading ||
+                attachmentUpdateLoading ||
+                journalUpdateLoading
               }>
               Save Template
             </button>
@@ -2325,7 +2355,9 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
             disabled={
               templateUpdateInProgress ||
               journalSubmitLoading ||
-              attachmentLoading
+              attachmentLoading ||
+              attachmentUpdateLoading ||
+              journalUpdateLoading
             }>
             Clear
           </button>
@@ -2334,7 +2366,13 @@ const Journals = ({ invoiceEditData, invoiceEditDataLoading, hasInvoiceId,docume
             type="submit"
             variant="primary"
             className="mt-2"
-            disabled={templateUpdateInProgress}>
+            disabled={
+              templateUpdateInProgress ||
+              journalSubmitLoading ||
+              attachmentLoading ||
+              attachmentUpdateLoading ||
+              journalUpdateLoading
+            }>
             {hasInvoiceId ? 'Update' : 'Submit'}
           </Button>
         </div>
