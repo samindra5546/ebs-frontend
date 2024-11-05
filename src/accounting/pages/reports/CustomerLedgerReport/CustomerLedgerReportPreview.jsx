@@ -112,14 +112,14 @@ const CustomerLedgerReportPreview = ({ params }) => {
     {
       label: 'Balance',
       className: 'w-auto text-end',
-      key: 'runningBalance'
-      // render: (value) => {
-      //   const { amount, transactionType } = formatTransaction(
-      //     queryParams?.['accTypeId'],
-      //     value
-      //   );
-      //   return `${amount} ${transactionType}`;
-      // }
+      key: 'runningBalance',
+      render: (value, item) => {
+        const { amount, transactionType } = formatTransaction(
+          item?.['accTypeId'],
+          value
+        );
+        return `${amount} ${transactionType}`;
+      }
       // render: (value) => amountFormatter(value)
     },
     {
@@ -136,10 +136,10 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
-      // const { transactionType, amount } = formatTransaction(
-      //   queryParams?.['accTypeId'],
-      //   obj?.runningBalance
-      // );
+      const { transactionType, amount } = formatTransaction(
+        obj?.['accTypeId'],
+        obj?.runningBalance
+      );
 
       return {
         'Doc. Date': dateFormatter(obj?.valueDate) ?? '',
@@ -156,9 +156,9 @@ const CustomerLedgerReportPreview = ({ params }) => {
             ? amountFormatter(Math.abs(obj?.transactionAmount))
             : // ? amountFormatter(Math.abs(obj?.transactionAmount))
               0,
-        Balance: amountFormatter(obj?.runningBalance),
-        // Balance: amount,
-        // '': transactionType,
+        // Balance: amountFormatter(obj?.runningBalance),
+        Balance: amount,
+        '': transactionType,
         Currency: obj?.currency ?? '',
         Narration: obj?.narration ?? ''
       };
@@ -266,11 +266,12 @@ const CustomerLedgerReportPreview = ({ params }) => {
       docTypeName,
       transactionAmount,
       runningBalance,
+      accTypeId,
       currency,
       narration
     }) => {
       const { transactionType, amount } = formatTransaction(
-        queryParams?.['accTypeId'],
+        accTypeId,
         runningBalance
       );
       return {
@@ -284,9 +285,9 @@ const CustomerLedgerReportPreview = ({ params }) => {
           transactionAmount < 0
             ? amountFormatter(Math.abs(transactionAmount))
             : 0,
-        runningBalance: amount || '',
+        runningBalance: amount ? `${amount} ${transactionType}` : '',
+        // runningBalance: amount || '',
         currency: currency || '',
-        // runningBalance: amountFormatter(Math.abs(runningBalance)) || '',
         narration: narration || ''
       };
     }
@@ -321,7 +322,6 @@ const CustomerLedgerReportPreview = ({ params }) => {
       },
       {
         text: `${item['runningBalance']}`,
-        // text: `${item['runningBalance']} ${item['transactionType']}`,
         alignment: 'right'
       },
       {
