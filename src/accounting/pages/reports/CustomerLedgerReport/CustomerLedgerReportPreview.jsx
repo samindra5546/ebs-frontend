@@ -16,6 +16,7 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { API } from '../../../api/endpoints';
 import { exportToExcel } from '../../../utils/exportToExcel';
 import TransactionReportModal from '../../../components/reports/TransactionReports/TransactionReportModal';
+import General from '../Details/General';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -617,11 +618,11 @@ const CustomerLedgerReportPreview = ({ params }) => {
         </div>
       )}
       {!!documentId && (
-        <TransactionReportModal
+        <General
           show={show}
           handleClose={handleClose}
           id={documentId}
-          status={'both'}
+          status={'Customer'}
         />
       )}
     </div>

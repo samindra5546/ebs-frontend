@@ -15,7 +15,7 @@ import { FaList } from 'react-icons/fa';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { API } from '../../../api/endpoints';
 import { exportToExcel } from '../../../utils/exportToExcel';
-import TransactionReportModal from '../../../components/reports/TransactionReports/TransactionReportModal';
+import General from '../Details/General';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -26,7 +26,7 @@ pdfMake.fonts = {
   }
 };
 
-const { CUST_LEDGER_TXT } = BREADCRUMB_TEXT.report;
+const { BANK_LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const BankLedgerReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -514,7 +514,7 @@ const BankLedgerReportPreview = ({ params }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                  printPDFprint(docDef, CUST_LEDGER_TXT)
+                  printPDFprint(docDef, BANK_LEDGER_TXT)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
@@ -525,8 +525,8 @@ const BankLedgerReportPreview = ({ params }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, CUST_LEDGER_TXT)
-                  printPDF(docDef, CUST_LEDGER_TXT)
+                  // exportPdfAndSaveAsync(reportRef, BANK_LEDGER_TXT)
+                  printPDF(docDef, BANK_LEDGER_TXT)
                 }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
@@ -618,11 +618,11 @@ const BankLedgerReportPreview = ({ params }) => {
         </div>
       )}
       {!!documentId && (
-        <TransactionReportModal
+        <General
           show={show}
           handleClose={handleClose}
           id={documentId}
-          status={'both'}
+          status={'Bank'}
         />
       )}
     </div>
