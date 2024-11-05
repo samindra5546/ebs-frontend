@@ -109,10 +109,12 @@ const GeneralFilters = ({ sections, setFields }) => {
 
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name);
+      setValue('accountNumber', data?.number);
       clearErrors('customerName');
     }
     if (field?.name === 'supplierId') {
       setValue('supplierName', data?.name);
+      setValue('accountNumber', data?.number);
       clearErrors('supplierName');
     }
 

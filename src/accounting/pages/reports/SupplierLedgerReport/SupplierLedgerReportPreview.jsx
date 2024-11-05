@@ -422,7 +422,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
             // ],
             [
               {
-                text: `Ledger No: ${queryParams?.['accountNumber'] || ''}`,
+                text: `Supplier No: ${queryParams?.['accountNumber'] || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
@@ -548,7 +548,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
               <thead className="thead-white "></thead>
               <thead>
                 <tr className="fs-4 fw-bold text-center">
-                  <td colSpan={6} className="text-center">
+                  <td colSpan={3} className="text-center">
                     Supplier Ledger Report Details
                   </td>
                 </tr>
@@ -569,13 +569,13 @@ const SupplierLedgerReportPreview = ({ params }) => {
                   </td> */}
 
                 <tr className=" ">
-                  <td className="p-2 text-start">
-                    Ledger No: {queryParams?.['accountNumber']}
+                  <td className="p-2 text-start" style={{ width: '33.33%'}}>
+                    Supplier No: {queryParams?.['accountNumber']}
                   </td>
-                  <td className="p-2 text-center">
+                  <td className="p-2 text-center" style={{ width: '33.33%'}}>
                     Supplier Name: {queryParams?.['supplierName'] || ''}
                   </td>
-                  <td className="p-2 text-end">
+                  <td className="p-2 text-end" style={{ width: '33.33%'}}>
                     Date Range:{' '}
                     {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
                   </td>

@@ -144,15 +144,6 @@ const LedgerReportSummary = lazy(
 const TrailBalanceReport = lazy(
   () => import('./pages/reports/TrailBalanceReport')
 );
-const CustomerLedgerReport = lazy(
-  () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
-);
-const SupplierLedgerReport = lazy(
-  () => import('./pages/reports/SupplierLedgerReport/SupplierLedgerReport')
-);
-const BankLedgerReport = lazy(
-  () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
-);
 
 // reports preview
 const TrailBalanceReportPreview = lazy(
@@ -194,6 +185,9 @@ const Supplier = lazy(() => import('./pages/accountPayable/Supplier'));
 const SupplierReconGLconfig = lazy(
   () => import('./pages/accountPayable/SupplierReconGLconfig')
 );
+const SupplierLedgerReport = lazy(
+  () => import('./pages/reports/SupplierLedgerReport/SupplierLedgerReport')
+);
 
 //#endregion
 
@@ -203,6 +197,9 @@ const SupplierReconGLconfig = lazy(
 const Customer = lazy(() => import('./pages/accountReceivable/Customer'));
 const CustomerReconGLconfig = lazy(
   () => import('./pages/accountReceivable/CustomerReconGLconfig')
+);
+const CustomerLedgerReport = lazy(
+  () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
 );
 //#endregion
 
@@ -223,6 +220,9 @@ const BankAccountModify = lazy(
   () => import('./pages/chequeManagement/BankAccountModify')
 );
 const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
+const BankLedgerReport = lazy(
+  () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
+);
 //#endregion
 
 const AccountingRoutes = [
@@ -405,18 +405,6 @@ const AccountingRoutes = [
     path: 'financial-report',
     element: <FinancialReport />
   },
-  {
-    path: 'customer-ledger-report',
-    element: <CustomerLedgerReport />
-  },
-  {
-    path: 'supplier-ledger-report',
-    element: <SupplierLedgerReport />
-  },
-  {
-    path: 'bank-ledger-report',
-    element: <BankLedgerReport />
-  },
 
   // report preview
   {
@@ -486,6 +474,10 @@ const AccountingRoutes = [
     path: supplier_invoice_list__path,
     element: <InvoiceList />
   },
+  {
+    path: 'supplier-ledger',
+    element: <SupplierLedgerReport />
+  },
   //#endregion
 
   /**
@@ -508,6 +500,10 @@ const AccountingRoutes = [
   {
     path: customer_invoice_list__path,
     element: <InvoiceList />
+  },
+  {
+    path: 'customer-ledger',
+    element: <CustomerLedgerReport />
   },
   //#endregion
 
@@ -555,6 +551,10 @@ const AccountingRoutes = [
   {
     path: bank_payment_list__path,
     element: <InvoiceList />
+  },
+  {
+    path: 'bank-ledger',
+    element: <BankLedgerReport />
   }
   //#endregion
 ];
