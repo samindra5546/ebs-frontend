@@ -125,6 +125,7 @@ export const API = {
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
   // pre-posting
   GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
+  delete_transaction_by_id__url: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
