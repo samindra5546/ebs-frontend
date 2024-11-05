@@ -226,7 +226,15 @@ const Journals = ({
               accParticular: item?.accountParticular
             })),
           valueDate: invoiceEditData?.clearingDate,
-          requisitionId: invoiceEditData?.requisitionNo
+          requisitionId: invoiceEditData?.requisitionNo,
+          bankId: invoiceEditData?.bankCheque?.bankId,
+          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
+          banKAccountId: invoiceEditData?.bankCheque?.banKAccountId,
+          party: invoiceEditData?.bankCheque?.party,
+          chequeNo: invoiceEditData?.bankCheque?.chequeNo,
+          chequeType: invoiceEditData?.bankCheque?.chequeType,
+          passDate: invoiceEditData?.bankCheque?.passDate,
+          expireDate: invoiceEditData?.bankCheque?.expireDate,
         }
       : {
           currencyInformationId: 1,
@@ -235,8 +243,6 @@ const Journals = ({
             new Date(transDate?.data?.lastOpenDate)
         }
   });
-
-  console.log('errors; ', errors);
 
   const {
     fields: transactionRow,
@@ -248,7 +254,8 @@ const Journals = ({
   });
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
-  const selectedDocumentType = useWatch({control, name: 'voucherCategoryCode'});
+  const selectedDocumentType = watch('voucherCategoryCode');
+  
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
@@ -767,6 +774,8 @@ const Journals = ({
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId,
+        paymentMode: data?.paymentMode,
+        referenceNumber: data?.referenceNumber,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
@@ -844,8 +853,6 @@ const Journals = ({
   };
 
   const _deletedIds = deletedIds?.filter((id) => id !== '');
-
-  console.log(_deletedIds);
 
   //#endregion
 
@@ -1555,7 +1562,7 @@ const Journals = ({
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
                       <span className="fs-5">
-                        Collapse or Expand this section -{(selectedDocumentType)}
+                        Collapse or Expand this section
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
@@ -2196,7 +2203,7 @@ const Journals = ({
               )}
 
               {section?.name === 'attachmentInfo' && (
-                <Accordion defaultActiveKey={hasInvoiceId && '1'}>
+                <Accordion has defaultActiveKey={hasInvoiceId && '1'}>
                   <AccordionItem eventKey="1">
                     <AccordionHeader>
                       <span className="fs-5">
@@ -2223,7 +2230,7 @@ const Journals = ({
                               <PreviewInvoiceAttachments
                                 deletedIds={deletedIds}
                                 setDeletedIds={storeDeletedIds}
-                                files={invoiceEditData?.voucherAttachments}
+                                files={invoiceEditData?.voucherAttachments?.filter((item) => !!item?.transactionNo)}
                               />
 
                               {reqAttachments?.length > 0 && (
@@ -2260,7 +2267,7 @@ const Journals = ({
               )}
 
               {section?.name === 'chequeInfo' && (
-                <Accordion>
+                <Accordion defaultActiveKey={hasInvoiceId && '3'}>
                   <AccordionItem eventKey="3">
                     <AccordionHeader>
                       <span className="fs-5 fw-bold">
