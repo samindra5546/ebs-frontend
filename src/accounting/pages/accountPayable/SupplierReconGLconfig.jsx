@@ -84,7 +84,7 @@ const SupplierReconGLconfig = () => {
   } = useForm({
     //   resolver: yupResolver(SupplierValidationSchema),
     values: {
-      spGlCode: '1200'
+      spGlCode: '1201'
       // code: editableItem?.code ?? '',
       // chequeName: editableItem?.chequeName ?? '',
       // groupId: editableItem?.groupId,

@@ -85,7 +85,7 @@ const CustomerReconGLconfig = () => {
   } = useForm({
     //   resolver: yupResolver(SupplierValidationSchema),
     values: {
-      spGlCode: '2001'
+      spGlCode: '2002'
       // code: editableItem?.code ?? '',
       // chequeName: editableItem?.chequeName ?? '',
       // groupId: editableItem?.groupId,
@@ -95,7 +95,7 @@ const CustomerReconGLconfig = () => {
   const onSuccess = (message) => {
     modalClose();
     notifySuccess(message);
-    // refetch();
+    refetch();
   };
 
   //add customer recon GL
