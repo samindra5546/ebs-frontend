@@ -561,11 +561,11 @@ const Customer = () => {
               </>
             )}
 
-            {/*...................... View Supplier ......................*/}
+            {/*...................... View Customer ......................*/}
             {isView && (
               <CommonModal show={true} size={'lg'}>
                 <div className="d-flex justify-content-between">
-                  <h3 className="mb-3">{`Supplier Details`}</h3>
+                  <h3 className="mb-3">{`Customer Details`}</h3>
                   <div
                     onClick={modalClose}
                     className={styles.hoverEffectPointer}>
