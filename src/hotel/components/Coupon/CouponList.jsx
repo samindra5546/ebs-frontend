@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -9,8 +11,6 @@ import {
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 // import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
@@ -79,22 +79,22 @@ const CouponList = () => {
     },
     {
       key: 'validFrom',
-      header: () => <span>Valid from</span>
+      header: () => <span>Reservation from</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {
       key: 'validTo',
-      header: () => <span>Valid to</span>
+      header: () => <span>Reservation to</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {
       key: 'activationStart',
-      header: () => <span>Activation start</span>
+      header: () => <span>Check In From</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {
       key: 'activationEnd',
-      header: () => <span>Activation end</span>
+      header: () => <span>Check In To</span>
       // cell: (p) => dateFormatterWithTime(p.getValue())
     },
     {

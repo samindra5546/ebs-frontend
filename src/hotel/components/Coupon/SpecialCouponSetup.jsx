@@ -1,0 +1,338 @@
+import { Fragment, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import * as yup from 'yup';
+import useHookForm from '../../../shared/hooks/useHookForm';
+
+import moment from 'moment';
+import { useWatch } from 'react-hook-form';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import {
+  CustomCheck,
+  CustomDatePicker,
+  CustomInput,
+  CustomSubmit
+} from '../../../shared/hook-form-components';
+
+const SpecialCouponSetup = () => {
+  const { state } = useLocation();
+  console.log('🚀 ~ SpecialCouponSetup ~ state:', state);
+  const [couponId, setCouponId] = useState(state?.id);
+  const defaultValue = {
+    code: '',
+    validFrom: '',
+    validTo: '',
+    maximumUseLimit: '',
+    isAllowWithCoupon: true,
+    discountRate: '',
+    maximumDiscountAmount: ''
+  };
+  const [currentValue, setCurrentValue] = useState(
+    state ? state : defaultValue
+  );
+
+  const couponSchema = yup
+    .object({
+      code: yup
+        .string()
+        .trim()
+        .required('Code is required')
+        .max(50, "Code shouldn't be larger than 50 characters"),
+      discountRate: yup
+        .number()
+        .required('Discount rate is required')
+        .typeError('Discount rate is required')
+        .max(100, 'Discount rate should be max 100')
+        .min(0, 'Discount rate must be positive'),
+      maximumDiscountAmount: yup
+        .number()
+        .required('Maximum discount amount is required')
+        .typeError('Maximum discount amount is required')
+        .min(0, 'Maximum discount amount must be positive')
+        .transform((val, orig) => (orig === '' ? undefined : val))
+        .test(
+          'maximumDiscountAmount',
+          'Total digits must not exceed 6',
+          (value) => {
+            if (!value) {
+              return true;
+            }
+            const stringValue = value.toString();
+            return /^(?:\d{1,6}|\d{1,5}\.\d{1}|\d{1,4}\.\d{1,2}|\d{1,3}\.\d{1,3}|\d{1,2}\.\d{1,4}|\d{1}\.\d{1,5})$/.test(
+              stringValue
+            );
+          }
+        ),
+      validFrom: yup
+        .date()
+        .required('Check In from date is required')
+        .typeError('Check In from date is required')
+        .test(
+          'is-before-or-equal',
+          'Check in From date can not be greater than check in to date',
+          function (validFrom) {
+            const { validTo } = this.parent;
+
+            // Ensure both validFrom and validTo are valid dates
+            const validFromDate = new Date(validFrom);
+            const validToDate = new Date(validTo);
+
+            // Check if validTo is defined and is a valid date
+            if (validTo && !isNaN(validToDate.getTime())) {
+              return validFromDate <= validToDate;
+            }
+
+            // If validTo is not provided or is an invalid date, pass the validation
+            return true;
+          }
+        ),
+      validTo: yup
+        .date()
+        .required('Check In to date is required')
+        .typeError('Check In to date is required'),
+      activationStart: yup
+        .date()
+        .nullable()
+        .test(
+          'activationStart-required',
+          'Reservation from is required if reservation in to is provided',
+          function (activationStart) {
+            const { activationEnd } = this.parent;
+            if (activationEnd && !activationStart) {
+              return false;
+            }
+            return true;
+          }
+        )
+        .test(
+          'activationStart',
+          'Reservation from can not be greater than reservation in to',
+          function (value) {
+            const activationEnd = this.resolve(yup.ref('activationEnd'));
+            return (
+              !activationEnd ||
+              !value ||
+              moment(value).isSameOrBefore(activationEnd)
+            );
+          }
+        ),
+      activationEnd: yup
+        .date()
+        .nullable()
+        .test(
+          'activationEnd-required',
+          'Reservation in to is required if reservation from is provided',
+          function (activationEnd) {
+            const { activationStart } = this.parent;
+            if (activationStart && !activationEnd) {
+              return false;
+            }
+            return true;
+          }
+        )
+    })
+    .required();
+
+  // hook form
+  const { handleSubmit, reset, control, getValues, trigger } = useHookForm({
+    schema: couponSchema,
+    defaultValues: currentValue
+  });
+
+  // coupon create mutation
+  const { mutate: createMutate, isLoading: couponSaveLoading } =
+    usePostMutation(`/specialCoupon`, {
+      onSuccess: (response) => {
+        setCouponId(response?.data?.data?.id);
+        setCurrentValue(getValues());
+      }
+    });
+
+  // coupon update mutation
+  const { mutate: updateMutate, isLoading: couponUpdateLoading } =
+    usePutMutation(`/specialCoupon`, {
+      onSuccess: (response) => {
+        setCouponId(response?.data?.data?.id);
+        setCurrentValue(getValues());
+      }
+    });
+
+  const handleFormSubmit = (data) => {
+    const { ...rest } = data;
+    const newData = {
+      ...rest,
+      activationStart: data?.activationStart ? data?.activationStart : null,
+      activationEnd: data?.activationEnd ? data?.activationEnd : null
+    };
+
+    if (couponId) {
+      updateMutate({ id: couponId, ...newData });
+    } else {
+      createMutate(newData);
+    }
+  };
+
+  const [validFromDate, activationStartDate] = useWatch({
+    name: ['validFrom', 'activationStart'],
+    control: control
+  });
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={'Special Coupon Setup'}
+        motherMenu="Special Coupon"
+      />
+      <CreateOrBackToList path="/hotel-special-coupon" type={'list'} />
+
+      <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Special Coupon Setup</h4>
+          </div>
+
+          <div className="card-body">
+            <div className="form-validation">
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    isRequired
+                    name="code"
+                    label="Code"
+                    placeholder="Enter coupon code"
+                    control={control}
+                  />
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomDatePicker
+                    name="activationStart"
+                    label="Reservation From"
+                    control={control}
+                    showTimeInput
+                    min={new Date()}
+                    format="dd-MMM-yyyy - HH:mm"
+                    isClearable
+                  />
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    name="discountRate"
+                    label="Discount Rate (%)"
+                    placeholder="Enter discount rate"
+                    isRequired
+                    control={control}
+                    type="number"
+                    isNumberLeftAlign
+                  />
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomDatePicker
+                    name="activationEnd"
+                    label="Reservation To"
+                    control={control}
+                    showTimeInput
+                    min={
+                      activationStartDate
+                        ? moment(activationStartDate).toDate()
+                        : new Date()
+                    }
+                    format="dd-MMM-yyyy - HH:mm"
+                    isClearable
+                  />
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    name="maximumDiscountAmount"
+                    label="Max Discount Amount"
+                    placeholder="Enter maximum discount amount"
+                    isRequired
+                    control={control}
+                    type="number"
+                    isNumberLeftAlign
+                  />
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomDatePicker
+                    name="validFrom"
+                    label="Check In From"
+                    isRequired
+                    control={control}
+                    showTimeInput
+                    min={new Date()}
+                    format="dd-MMM-yyyy - HH:mm"
+                  />
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomInput
+                    name="maximumUseLimit"
+                    label="Max Use Limit"
+                    placeholder="Enter maximum use limit"
+                    isRequired
+                    control={control}
+                    type="number"
+                    isNumberLeftAlign
+                  />
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <CustomDatePicker
+                    name="validTo"
+                    label="Check In To"
+                    isRequired
+                    control={control}
+                    showTimeInput
+                    min={
+                      validFromDate
+                        ? moment(validFromDate).toDate()
+                        : new Date()
+                    }
+                    format="dd-MMM-yyyy - HH:mm"
+                  />
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <CustomCheck
+                    type="switch"
+                    label="Coupon Allowed"
+                    name="isAllowWithCoupon"
+                    control={control}
+                    options={[
+                      { label: 'True', value: true },
+                      { label: 'False', value: false }
+                    ]}
+                    isSwitchSingleItem
+                    // inlineLabel
+                    isRequired
+                  />
+                </div>
+              </div>
+
+              <div className="">
+                <CustomSubmit
+                  isUpdateMood={!!couponId}
+                  isLoading={couponUpdateLoading || couponSaveLoading}
+                  onReset={() => {
+                    reset(currentValue);
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </Fragment>
+  );
+};
+
+export default SpecialCouponSetup;
