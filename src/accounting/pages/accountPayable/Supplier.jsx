@@ -27,6 +27,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import { FaEye } from 'react-icons/fa';
 
 const Supplier = () => {
   const {
@@ -47,6 +48,7 @@ const Supplier = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [showModal, setShowModal] = useState(false);
+  const [isView, setIsView] = useState(false);
 
   const isSearching = useIsSearching(searchValues);
 
@@ -67,6 +69,7 @@ const Supplier = () => {
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
+    setIsView(false);
     setEditableItem({});
     resetFormHandler();
   };
@@ -295,6 +298,45 @@ const Supplier = () => {
       setValue('bankAccountName', data?.bankAccountName);
   };
 
+  const handleView = (data) => {
+    // console.log(data);
+    setEditableItem(data);
+    setIsView(true);
+  };
+
+  const getValue = (key) => {
+    const propertyKey = detailsKeyValueMap.get(key);
+    return propertyKey ? editableItem[propertyKey] : 'N/A';
+  };
+
+  const detailsKeyValueMap = new Map([
+    ['Group', 'groupName'],
+    ['Code', 'code'],
+    ['Name', 'name'],
+    ['Cheque Name', 'chequeName'],
+
+    ['Recon GL Code', 'reconGlNo'],
+    ['GL Name', 'reconGlName'],
+
+    ['Address', 'address'],
+    ['Mobile Number', 'mobileNumber'],
+    ['Contact Person', 'contactPerson'],
+    ['E-mail', 'emailAddress'],
+
+    ['Bank', 'bankName'],
+    ['Branch', 'bankBranchName'],
+    ['Account', 'bankAccountNumber'],
+    ['Routing Number', 'routingNumber'],
+    ['Account Name', 'bankAccountName'],
+
+    ['TIN Number', 'tinNumber'],
+    ['Withholding Tax Type', 'withHoldingTaxTypeName'],
+    ['Payment Terms', 'paymentTermsName'],
+    ['Withholding Tax Code', 'withHoldingTaxCodeName'],
+    ['BIN Number', 'binNumber'],
+    ['Currency', 'currencyCode']
+  ]);
+
   const handleEdit = (data) => {
     setIsAdd(true);
     setIsUpdating(true);
@@ -323,6 +365,13 @@ const Supplier = () => {
   // }, [watch('branchId')]);
 
   const actionIcons = [
+    {
+      icon: <FaEye color="white" size={16} />, // View icon
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View
+    },
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
@@ -722,6 +771,54 @@ const Supplier = () => {
                   //   })}
                 />
               </>
+            )}
+
+            {/*...................... View Supplier ......................*/}
+            {isView && (
+              <CommonModal show={true} size={'lg'}>
+                <div className="d-flex justify-content-between">
+                  <h3 className="mb-3">{`Supplier Details`}</h3>
+                  <div
+                    onClick={modalClose}
+                    className={styles.hoverEffectPointer}>
+                    <MdClose size={20} />
+                  </div>
+                </div>
+                <div
+                // style={{ border: '1px solid red' }}
+                >
+                  {sections?.map((item, index) => (
+                    <fieldset
+                      key={item?.id}
+                      className="border rounded"
+                      style={{
+                        marginBottom: '2%',
+                        padding: '0 2% 2%'
+                      }}>
+                      <legend className="float-none w-auto fs-4 fw-bold">
+                        {item?.title}
+                      </legend>
+
+                      <Row>
+                        {item?.fields?.map((field, filedIndex) => (
+                          <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
+                            <div
+                              // style={{ border: '1px solid red' }}
+                              className="row">
+                              <div className="col-6 fw-bold">
+                                {field?.label}:
+                              </div>
+                              <div className="col-6">
+                                {getValue(field?.label)}
+                              </div>
+                            </div>
+                          </Col>
+                        ))}
+                      </Row>
+                    </fieldset>
+                  ))}
+                </div>
+              </CommonModal>
             )}
 
             {/*...................... Filter Component  ......................*/}
