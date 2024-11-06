@@ -10,9 +10,9 @@ import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CustomTreeTable from '../../components/common/CustomTreeTable';
 import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 function ChartOfAccounting() {
   const [isLoading, setIsLoading] = useState(false);
@@ -91,6 +91,25 @@ function ChartOfAccounting() {
         cell: (info) => info.getValue() ?? 'N/A',
         enableColumnFilter: true,
         filterFn: filterByColumn
+      },
+      {
+        header: 'Is ReconGL?',
+        accessorKey: 'isReconGL',
+        enableColumnFilter: true,
+        cell: (info) => {
+          let value = info.getValue();
+          if (value) {
+            return 'Yes';
+          } else {
+            return 'No';
+          }
+        },
+        filterFn: filterByColumn
+      },
+      {
+        header: 'Recon GL For',
+        accessorKey: 'reconGLFor',
+        filterFn: filterByColumn,
       },
       {
         accessorKey: 'accStatus',

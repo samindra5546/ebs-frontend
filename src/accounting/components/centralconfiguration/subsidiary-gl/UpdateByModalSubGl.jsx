@@ -177,7 +177,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       label: 'Recon For',
       name: 'reconGLFor',
       type: 'dropdown',
-      placeholder: 'Account Type',
+      placeholder: 'Recon For',
       // required: true,
       // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
