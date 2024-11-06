@@ -563,11 +563,6 @@ const Journals = ({
     return acc;
   }, {});
 
-  console.log('values: ', value);
-  
-  console.log({bankInfo});
-  
-
   const bankInfoPayload = {
     ...bankInfo,
     id: invoiceEditData?.bankCheque?.id,
