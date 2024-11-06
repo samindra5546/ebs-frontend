@@ -537,9 +537,7 @@ const Journals = ({
     else return null;
   }
 
-  const value = useWatch({
-    control,
-    name: [
+  const value = watch([
       'bankId',
       'bankBranchId',
       'banKAccountId',
@@ -548,8 +546,7 @@ const Journals = ({
       'chequeType',
       'passDate',
       'expireDate'
-    ]
-  });
+    ]);
   const keys = [
     'bankId',
     'bankBranchId',
@@ -568,6 +565,7 @@ const Journals = ({
 
   const bankInfoPayload = {
     ...bankInfo,
+    id: invoiceEditData?.bankCheque?.id,
     chequeType: parseInt(bankInfo?.chequeType),
     passDate: formatDate(bankInfo?.passDate),
     expireDate: formatDate(bankInfo?.expireDate)
@@ -772,7 +770,9 @@ const Journals = ({
 
     if (
       (!hasInvoiceId && !files) ||
-      (hasInvoiceId && !invoiceEditData?.voucherAttachments?.length > 0)
+      (hasInvoiceId &&
+        !(invoiceEditData?.voucherAttachments?.length > 0) &&
+        !files)
     ) {
       Swal.fire({
         title: 'Are you sure?',
@@ -2402,5 +2402,6 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
+
 
 
