@@ -125,6 +125,10 @@ const GeneralFilters = ({ sections, setFields }) => {
     if (field?.name === 'branchId') {
       setValue('bankAccountId', '');
     }
+    if (field?.name === 'bankAccountId') {
+      setValue('accName', data?.bankAccountName);
+      setValue('accNumber', data?.number);
+    }
   };
 
   //   //deprecated
@@ -158,7 +162,8 @@ const GeneralFilters = ({ sections, setFields }) => {
       ? AccountDropDown?.data?.map((acc) => ({
           name: `${acc.code} (${acc.name})`,
           id: acc.id,
-          bankAccountName: acc.name
+          bankAccountName: acc.name,
+          number: acc.code
         }))
       : [];
 
