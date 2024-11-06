@@ -5,7 +5,7 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState, useEffect } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
@@ -17,18 +17,21 @@ function Filter({ column, setExpandedAllRow }) {
   // status dropdown style
   const dropdownStyle = { height: '35px', color: 'black', borderRadius: '7px' };
 
-  if (column.id === 'accStatus') {
+  const isStatusColumnId = column.id === 'accStatus';
+  const isReconGLColumnId = column.id === 'isReconGL';
+
+  if (isStatusColumnId || isReconGLColumnId) {
     return (
       <select
         style={dropdownStyle}
-        value={columnFilterValue ?? ''}
+        value={columnFilterValue || ''}
         onChange={(e) => {
           setExpandedAllRow(true);
-          column.setFilterValue(e.target.value ?? '');
+          column.setFilterValue(e.target.value || '');
         }}>
         <option value={''}>-- Select --</option>
-        <option value={'true'}>Active</option>
-        <option value={'false'}>In Active</option>
+        <option value={true}>{isReconGLColumnId ? "Yes" : "Active"}</option>
+        <option value={false}>{isReconGLColumnId ? "No" : "In Active"}</option>
       </select>
     );
   }
@@ -37,10 +40,10 @@ function Filter({ column, setExpandedAllRow }) {
     <input
       style={{ color: 'black' }}
       type="text"
-      value={columnFilterValue ?? ''}
+      value={columnFilterValue || ''}
       onChange={(e) => {
         setExpandedAllRow(true);
-        column.setFilterValue(e.target.value ?? '');
+        column.setFilterValue(e.target.value || '');
       }}
       placeholder={`Search...`}
       className="form-control"
@@ -285,7 +288,9 @@ function CustomTreeTable({
   useEffect(() => {
     if (onFilteredDataChange) {
       // Extract the original data from the filtered rows
-      const filteredData = table.getFilteredRowModel().rows.map(row => row.original);
+      const filteredData = table
+        .getFilteredRowModel()
+        .rows.map((row) => row.original);
       onFilteredDataChange(filteredData);
     }
   }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
@@ -358,10 +363,18 @@ function CustomTreeTable({
                 return (
                   <tr key={row.id}>
                     {row.getVisibleCells().map((cell) => {
+                      const isReconGL = cell?.row?.original?.isReconGL;
+                      const isParent =
+                        cell?.row?.original?.isParent?.toLowerCase() === 'p';
+
                       return (
-                        <td key={cell.id}>
+                        <td
+                          key={cell.id}
+                          className={`${
+                            isReconGL ? 'fst-italic bg-light' : ''
+                          } ${isParent ? 'fw-bold' : ''}`}>
                           <span
-                            className="d-inline-block"
+                            className={`d-inline-block ${isReconGL ? 'bg-light' : ''}`}
                             style={fnSelectedRowStyle({
                               cellValue: cell.getValue(cell.column.id)
                             })}>

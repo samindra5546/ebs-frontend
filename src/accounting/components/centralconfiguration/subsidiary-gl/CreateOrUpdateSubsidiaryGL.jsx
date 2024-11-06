@@ -325,7 +325,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       label: 'Recon For',
       name: 'reconGLFor',
       type: 'dropdown',
-      placeholder: 'Account Type',
+      placeholder: 'Recon For',
       // required: true,
       // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
