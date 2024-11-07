@@ -99,20 +99,7 @@ export const VisaServiceCreationStepOne = ({
     [`country-name + ${countryId}`],
     `/visaInquiries/active/countryNames/DropDown`,
     {
-      onSuccess: (res) => {
-        if (!state && !formData) return;
-        else if (!state && formData && !inheritedFromId) {
-          setValue(
-            'visaCountryId',
-            res?.find((i) => i.id == formData?.visaCountryId)
-          );
-        } else
-          inheritFromChanged &&
-            setValue(
-              'visaCountryId',
-              res?.find((i) => i.id == countryId)
-            );
-      }
+      onSuccess: (res) => {}
     }
   );
 
@@ -187,7 +174,25 @@ export const VisaServiceCreationStepOne = ({
 
   useEffect(() => {
     setInheritedFromId(state?.inheritFromId);
-  }, []);
+  }, [state?.inheritFromId]);
+
+  useEffect(() => {
+    if (!countryList) return;
+
+    // state && !formData
+    if ((state && !formData?.visaCountryId) || !inheritFromChanged) {
+      setValue(
+        'visaCountryId',
+        countryList?.find((i) => i.id == countryId)
+      );
+    } else if ((state && formData) || (!state && formData)) {
+      // state && formData
+      setValue(
+        'visaCountryId',
+        countryList?.find((i) => i.id == formData?.visaCountryId)
+      );
+    }
+  }, [countryList, countryId, state, formData, inheritFromChanged]);
 
   return (
     <div>
@@ -418,3 +423,4 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
+
