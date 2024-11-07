@@ -122,7 +122,7 @@ const Customer = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'customerGroupName'],
-    ['Code', 'customerNumber'],
+    ['Customer Number', 'customerNumber'],
     ['Name', 'customerName'],
     ['Manager Name', 'accountManager'],
     ['Agency Code', 'agencyCode'],
@@ -366,7 +366,7 @@ const Customer = () => {
           required: true
         },
         {
-          label: 'Code',
+          label: 'Customer Number',
           name: 'customerNumber',
           type: 'text',
           placeholder: 'Auto generated',
