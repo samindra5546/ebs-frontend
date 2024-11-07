@@ -63,6 +63,21 @@ const SpecialCouponSetup = () => {
             );
           }
         ),
+      maximumUseLimit: yup
+        .number()
+        .required('Maximum use limit is required')
+        .typeError('Maximum use limit is required')
+        .min(0, 'Maximum use limit must be positive')
+        .transform((val, orig) => (orig === '' ? undefined : val))
+        .test('maximumUseLimit', 'Total digits must not exceed 6', (value) => {
+          if (!value) {
+            return true;
+          }
+          const stringValue = value.toString();
+          return /^(?:\d{1,6}|\d{1,5}\.\d{1}|\d{1,4}\.\d{1,2}|\d{1,3}\.\d{1,3}|\d{1,2}\.\d{1,4}|\d{1}\.\d{1,5})$/.test(
+            stringValue
+          );
+        }),
       validFrom: yup
         .date()
         .required('Check In from date is required')
