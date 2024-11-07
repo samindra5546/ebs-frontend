@@ -301,12 +301,13 @@ const CheckBoxGroup = ({
   dataLabel,
   dataValue,
   emptyOptionMsg = 'No Options Available',
+  isAllSelected = false,
   ...rest
 }) => {
   const _options = options?.map((option) => ({
     ...option,
     label: option[dataLabel] ?? '',
-    value: option[dataValue] ?? false
+    value: isAllSelected ? true : option[dataValue] ?? false
   }));
 
   return (

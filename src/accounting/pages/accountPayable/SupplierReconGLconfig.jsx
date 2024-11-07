@@ -278,24 +278,24 @@ const SupplierReconGLconfig = () => {
       setValue('bankAccountName', data?.bankAccountName);
   };
 
-  const handleEdit = (data) => {
-    setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(data);
-    setSearchLayout(false);
-  };
+  // const handleEdit = (data) => {
+  //   setIsAdd(true);
+  //   setIsUpdating(true);
+  //   setEditableItem(data);
+  //   setSearchLayout(false);
+  // };
 
-  const handleDelete = (item) => {
-    console.log(item);
-    // let id = item?.id;
-    // if (id) {
-    //   deleteConfirmation().then((result) => {
-    //     if (result.isConfirmed) {
-    //       SupplierDelete(id);
-    //     }
-    //   });
-    // }
-  };
+  // const handleDelete = (item) => {
+  //   console.log(item);
+  //   // let id = item?.id;
+  //   // if (id) {
+  //   //   deleteConfirmation().then((result) => {
+  //   //     if (result.isConfirmed) {
+  //   //       SupplierDelete(id);
+  //   //     }
+  //   //   });
+  //   // }
+  // };
 
   // const actionIcons = [
   //   {
