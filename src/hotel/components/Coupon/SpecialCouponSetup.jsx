@@ -17,7 +17,6 @@ import {
 
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
-  console.log('🚀 ~ SpecialCouponSetup ~ state:', state);
   const [couponId, setCouponId] = useState(state?.id);
   const defaultValue = {
     code: '',

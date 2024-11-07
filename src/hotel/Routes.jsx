@@ -1,12 +1,18 @@
 import { lazy } from '@loadable/component';
-import HotelSpecialCouponListPage from './pages/HotelSpecialCouponListPage';
-import HotelSpecialCouponSetupPage from './pages/HotelSpecialCouponSetupPage';
+// import HotelSpecialCouponListPage from './pages/HotelSpecialCouponListPage';
+// import HotelSpecialCouponSetupPage from './pages/HotelSpecialCouponSetupPage';
 
 const CouponReport = lazy(() => import('./pages/CouponReport'));
 const EMIReport = lazy(() => import('./pages/EMIReport'));
 
 const HotelCouponSetupPage = lazy(() => import('./pages/HotelCouponSetup'));
 const HotelCouponListPage = lazy(() => import('./pages/HotelCouponListPage'));
+const HotelSpecialCouponSetupPage = lazy(
+  () => import('./pages/HotelSpecialCouponSetupPage')
+);
+const HotelSpecialCouponListPage = lazy(
+  () => import('./pages/HotelSpecialCouponListPage')
+);
 
 const ReservationListPage = lazy(
   () => import('./pages/ReservationListPageExtranet')
