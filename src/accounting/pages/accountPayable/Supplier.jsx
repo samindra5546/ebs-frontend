@@ -53,13 +53,10 @@ const Supplier = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Supplier Code', className: '', key: 'code' },
+    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
     { label: 'Cheque Name', className: '', key: 'chequeName' }
-    // { label: 'Bank', className: '', key: 'bankName' },
-    // { label: 'Account Name', className: '', key: 'bankAccountName' },
-    // { label: 'Account Number', className: '', key: 'chartOfAccountNumber' }
   ];
 
   const handleAddBtn = () => {
@@ -94,7 +91,7 @@ const Supplier = () => {
     resolver: yupResolver(SupplierValidationSchema),
     values: {
       name: editableItem?.name ?? '',
-      code: editableItem?.code ?? '',
+      supplierNumber: editableItem?.supplierNumber ?? '',
       chequeName: editableItem?.chequeName ?? '',
       groupId: editableItem?.groupId,
 
@@ -117,7 +114,10 @@ const Supplier = () => {
       withHoldingTaxType: editableItem?.withHoldingTaxType ?? '',
       withHoldingTaxCode: editableItem?.withHoldingTaxCode ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
-      binNumber: editableItem?.binNumber ?? ''
+      binNumber: editableItem?.binNumber ?? '',
+
+      department: editableItem?.department ?? '',
+      designation: editableItem?.designation ?? ''
     }
   });
 
@@ -146,21 +146,37 @@ const Supplier = () => {
     const formData = {
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
-      groupId: parseInt(data?.groupId),
-
-      reconGlId: parseInt(data?.chartOfParentAccountId),
-
-      bankAccountId: parseInt(data?.bankAccountId),
+      groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
+      reconGlId:
+        parseInt(data?.chartOfParentAccountId) > 0
+          ? parseInt(data?.chartOfParentAccountId)
+          : null,
+      bankAccountId:
+        parseInt(data?.bankAccountId) > 0
+          ? parseInt(data?.bankAccountId)
+          : null,
       address: data?.address ?? '',
       mobileNumber: data?.mobileNumber ?? '',
       emailAddress: data?.emailAddress ?? '',
       contactPerson: data?.contactPerson ?? '',
       tinNumber: data?.tinNumber ?? '',
-      withHoldingTaxType: parseInt(data?.withHoldingTaxType),
-      withHoldingTaxCode: parseInt(data?.withHoldingTaxCode),
-      currencyInformationId: parseInt(data?.currencyInformationId),
-      paymentTerms: parseInt(data?.paymentTerms),
-      binNumber: data?.binNumber ?? ''
+      withHoldingTaxType:
+        parseInt(data?.withHoldingTaxType) > 0
+          ? parseInt(data?.withHoldingTaxType)
+          : null,
+      withHoldingTaxCode:
+        parseInt(data?.withHoldingTaxCode) > 0
+          ? parseInt(data?.withHoldingTaxCode)
+          : null,
+      currencyInformationId:
+        parseInt(data?.currencyInformationId) > 0
+          ? parseInt(data?.currencyInformationId)
+          : null,
+      paymentTerms:
+        parseInt(data?.paymentTerms) > 0 ? parseInt(data?.paymentTerms) : null,
+      binNumber: data?.binNumber ?? '',
+      designation: data?.designation ?? '',
+      department: data?.department ?? ''
     };
     // console.log(formData);
 
@@ -293,6 +309,10 @@ const Supplier = () => {
   const getSelectedValueFromDropDown = (data, field) => {
     // console.log(data);
     // console.log(field);
+
+    setValue('department', '');
+    setValue('designation', '');
+
     if (field === 'branchId') setValue('bankAccountName', '');
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
@@ -311,9 +331,11 @@ const Supplier = () => {
 
   const detailsKeyValueMap = new Map([
     ['Group', 'groupName'],
-    ['Code', 'code'],
+    ['Supplier Number', 'supplierNumber'],
     ['Name', 'name'],
     ['Cheque Name', 'chequeName'],
+    ['Designation', 'designation'],
+    ['Department', 'department'],
 
     ['Recon GL Code', 'reconGlNo'],
     ['GL Name', 'reconGlName'],
@@ -405,8 +427,8 @@ const Supplier = () => {
           required: true
         },
         {
-          label: 'Code',
-          name: 'code',
+          label: 'Supplier Number',
+          name: 'supplierNumber',
           type: 'text',
           placeholder: 'Auto generated',
           required: false,
@@ -425,6 +447,20 @@ const Supplier = () => {
           type: 'text',
           placeholder: 'Enter Cheque Name',
           required: true
+        },
+        {
+          label: 'Designation',
+          name: 'designation',
+          type: 'text',
+          placeholder: 'Enter Designation',
+          required: false
+        },
+        {
+          label: 'Department',
+          name: 'department',
+          type: 'text',
+          placeholder: 'Enter Department',
+          required: false
         }
         // {
         //   label: 'TXN Date',
@@ -670,65 +706,80 @@ const Supplier = () => {
                             </legend>
 
                             <Row>
-                              {item?.fields?.map((field, filedIndex) => (
-                                <Col
-                                  xs={12}
-                                  sm={12}
-                                  md={12}
-                                  lg={6}
-                                  key={field?.name}>
-                                  <div
-                                    //   style={{ border: '1px solid red' }}
-                                    className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
-                                    <CommonInputFields
-                                      type={field?.type}
-                                      name={field?.name}
-                                      label={field?.label}
-                                      placeholder={field?.placeholder}
-                                      disabled={field?.disabled}
-                                      required={field?.required}
-                                      errors={errors}
-                                      control={control}
-                                      {...(field?.type === 'dropdown' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        getSelectedValue: (data) =>
-                                          getSelectedValueFromDropDown(
-                                            data,
-                                            field?.name
-                                          )
-                                      })}
-                                      {...(field?.type === 'autocomplete' && {
-                                        placeholder: field?.isParentGl
-                                          ? 'Enter GL Code'
-                                          : 'Enter Recon GL Code',
-                                        asyncOptionsUrl:
-                                          (field?.isParentGl
-                                            ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                            : API.GlCode) +
-                                          `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
-                                        getSelectedValue: getSelectedValue,
-                                        inputDisable: true,
-                                        dataLabel: 'accountNo',
-                                        dataValue: 'accountNo'
-                                      })}
-                                      //   {...field}
-                                    />
-                                    {field?.type === 'autocomplete' && (
-                                      <Button
-                                        className="position-absolute top-0 p-2"
-                                        variant="outline-primary"
-                                        style={{ right: 0 }}
-                                        onClick={() => {
-                                          setShowModal(true);
-                                        }}>
-                                        <BiSearch size={25} />
-                                      </Button>
-                                    )}
-                                  </div>
-                                </Col>
-                              ))}
+                              {item?.fields
+                                ?.filter((field) => {
+                                  if (parseInt(watch('groupId')) === 3) {
+                                    return (
+                                      field?.name === 'department' ||
+                                      field?.name === 'designation' ||
+                                      true
+                                    );
+                                  } else {
+                                    return (
+                                      field?.name !== 'department' &&
+                                      field?.name !== 'designation'
+                                    );
+                                  }
+                                })
+                                ?.map((field, filedIndex) => (
+                                  <Col
+                                    xs={12}
+                                    sm={12}
+                                    md={12}
+                                    lg={6}
+                                    key={field?.name}>
+                                    <div
+                                      //   style={{ border: '1px solid red' }}
+                                      className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
+                                      <CommonInputFields
+                                        type={field?.type}
+                                        name={field?.name}
+                                        label={field?.label}
+                                        placeholder={field?.placeholder}
+                                        disabled={field?.disabled}
+                                        required={field?.required}
+                                        errors={errors}
+                                        control={control}
+                                        {...(field?.type === 'dropdown' && {
+                                          dataLabel: field?.dataLabel,
+                                          dataValue: field?.dataValue,
+                                          options: field?.options,
+                                          getSelectedValue: (data) =>
+                                            getSelectedValueFromDropDown(
+                                              data,
+                                              field?.name
+                                            )
+                                        })}
+                                        {...(field?.type === 'autocomplete' && {
+                                          placeholder: field?.isParentGl
+                                            ? 'Enter GL Code'
+                                            : 'Enter Recon GL Code',
+                                          asyncOptionsUrl:
+                                            (field?.isParentGl
+                                              ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                              : API.GlCode) +
+                                            `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
+                                          getSelectedValue: getSelectedValue,
+                                          inputDisable: true,
+                                          dataLabel: 'accountNo',
+                                          dataValue: 'accountNo'
+                                        })}
+                                        //   {...field}
+                                      />
+                                      {field?.type === 'autocomplete' && (
+                                        <Button
+                                          className="position-absolute top-0 p-2"
+                                          variant="outline-primary"
+                                          style={{ right: 0 }}
+                                          onClick={() => {
+                                            setShowModal(true);
+                                          }}>
+                                          <BiSearch size={25} />
+                                        </Button>
+                                      )}
+                                    </div>
+                                  </Col>
+                                ))}
                             </Row>
                           </fieldset>
                         ))}

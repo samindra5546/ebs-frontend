@@ -28,6 +28,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import { FaEye } from 'react-icons/fa';
+import CommonTooltip from '../../components/common/CommonTooltip';
 
 const Customer = () => {
   const {
@@ -53,16 +54,42 @@ const Customer = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Customer Number', className: '', key: 'customerNumber' },
+    {
+      label: 'Customer Number',
+      className: 'text-center',
+      key: 'customerNumber'
+    },
     { label: 'Customer Name', className: '', key: 'customerName' },
+    { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
+    { label: 'Manager', className: '', key: 'accountManager' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Zone', className: '', key: 'zoneName' },
-    { label: 'Zone Code', className: '', key: 'zoneCode' }
+    { label: 'Email', className: '', key: 'emailAddress' },
+    { label: 'Zone Code', className: '', key: 'zoneCode' },
+    {
+      label: 'Status',
+      className: 'text-center',
+      key: 'status',
+      render: (value) => {
+        if (value === false) {
+          return (
+            <CommonTooltip text="Inactive" placement="top">
+              ❌
+            </CommonTooltip>
+          );
+        } else {
+          return (
+            <CommonTooltip text="Active" placement="top">
+              ✔️
+            </CommonTooltip>
+          );
+        }
+      }
+    }
   ];
 
   //export customer list
   const { downloadExcel } = useExcelDownload();
-  const customerExport = API.DOWNLOAD_CUSTOMER;
+  const customerExport = API.CUSTOMER_EXPORT;
   const handleExport = () => {
     const fileName = 'Customers';
     downloadExcel(customerExport, searchValues, fileName);
@@ -84,18 +111,28 @@ const Customer = () => {
 
   const getValue = (key) => {
     const propertyKey = detailsKeyValueMap.get(key);
-    return propertyKey ? editableItem[propertyKey] : 'N/A';
+    return propertyKey
+      ? editableItem[propertyKey] === true
+        ? 'Active'
+        : editableItem[propertyKey] === false
+          ? 'Inactive'
+          : editableItem[propertyKey]
+      : 'N/A';
   };
 
   const detailsKeyValueMap = new Map([
     ['Group', 'customerGroupName'],
-    ['Code', 'customerNumber'],
+    ['Customer Number', 'customerNumber'],
     ['Name', 'customerName'],
+    ['Manager Name', 'accountManager'],
+    ['Agency Code', 'agencyCode'],
+    ['Status', 'status'],
 
     ['Recon GL Code', 'reconGlNo'],
     ['GL Name', 'reconGlName'],
 
     ['Address', 'address'],
+    ['City', 'city'],
     ['Mobile Number', 'mobileNumber'],
     ['Zone Code', 'zoneCode'],
     ['E-mail', 'emailAddress'],
@@ -153,7 +190,9 @@ const Customer = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
-
+    defaultValues: {
+      status: true
+    },
     values: {
       paymentTermId: editableItem?.paymentTermId ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
@@ -168,7 +207,12 @@ const Customer = () => {
 
       chartOfParentAccountId: editableItem?.reconGlId,
       accName: editableItem?.reconGlName,
-      accountNo: editableItem?.reconGlNo
+      accountNo: editableItem?.reconGlNo,
+
+      city: editableItem?.city ?? '',
+      accountManager: editableItem?.accountManager ?? '',
+      status: editableItem?.status ?? '',
+      agencyCode: editableItem?.agencyCode ?? ''
     }
   });
 
@@ -196,21 +240,37 @@ const Customer = () => {
   const onSubmit = (data) => {
     const formData = {
       customerName: data?.customerName ?? '',
-      reconGlId: parseInt(data?.chartOfParentAccountId),
-      paymentTermId: parseInt(data?.paymentTermId),
-      currencyInformationId: parseInt(data?.currencyInformationId),
-      customerGroupId: parseInt(data?.customerGroupId),
+      reconGlId:
+        parseInt(data?.chartOfParentAccountId) > 0
+          ? parseInt(data?.chartOfParentAccountId)
+          : null,
+      paymentTermId:
+        parseInt(data?.paymentTermId) > 0
+          ? parseInt(data?.paymentTermId)
+          : null,
+      currencyInformationId:
+        parseInt(data?.currencyInformationId) > 0
+          ? parseInt(data?.currencyInformationId)
+          : null,
+      customerGroupId:
+        parseInt(data?.customerGroupId) > 0
+          ? parseInt(data?.customerGroupId)
+          : null,
       zoneCode: data?.zoneCode ?? '',
       zoneName: data?.zoneName ?? '',
       mobileNumber: data?.mobileNumber ?? '',
       emailAddress: data?.emailAddress ?? '',
-      address: data?.address ?? ''
+      address: data?.address ?? '',
+      city: data?.city ?? '',
+      accountManager: data?.accountManager ?? '',
+      status: Boolean(data?.status),
+      agencyCode: data?.agencyCode ?? ''
     };
-    // console.log(formData);
+    console.log(formData);
 
-    if (isUpdating) {
-      CustomerUpdate({ id: editableItem?.id, ...formData });
-    } else mutate(formData);
+    // if (isUpdating) {
+    //   CustomerUpdate({ id: editableItem?.id, ...formData });
+    // } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -306,11 +366,10 @@ const Customer = () => {
           required: true
         },
         {
-          label: 'Code',
+          label: 'Customer Number',
           name: 'customerNumber',
           type: 'text',
           placeholder: 'Auto generated',
-
           disabled: true
         },
         {
@@ -319,6 +378,26 @@ const Customer = () => {
           type: 'text',
           placeholder: 'Enter Name',
           required: true
+        },
+        {
+          label: 'Manager Name',
+          name: 'accountManager',
+          type: 'text',
+          placeholder: 'Enter Name',
+          required: false
+        },
+        {
+          label: 'Agency Code',
+          name: 'agencyCode',
+          type: 'text',
+          placeholder: 'Enter Code',
+          required: false
+        },
+        {
+          label: 'Status',
+          name: 'status',
+          type: 'status',
+          required: false
         }
       ]
     },
@@ -352,6 +431,12 @@ const Customer = () => {
           name: 'address',
           type: 'textarea',
           placeholder: 'Enter Address'
+        },
+        {
+          label: 'City',
+          name: 'city',
+          type: 'text',
+          placeholder: 'Enter City'
         },
         {
           label: 'Mobile Number',
@@ -647,6 +732,12 @@ export default Customer;
 
 const searchFields = [
   {
+    label: 'Customer Number',
+    name: 'customerNumber',
+    type: 'text',
+    placeholder: 'Enter Number'
+  },
+  {
     label: 'Customer Name',
     name: 'name',
     type: 'text',
@@ -659,10 +750,28 @@ const searchFields = [
     placeholder: 'Enter Email'
   },
   {
-    label: 'Customer Mobile',
+    label: 'Mobile Number',
     name: 'mobileNumber',
     type: 'text',
     placeholder: 'Enter Mobile Number'
+  },
+  {
+    label: 'Agency Code',
+    name: 'agencyCode',
+    type: 'text',
+    placeholder: 'Enter Agency Code'
+  },
+  {
+    label: 'Zone Code',
+    name: 'zoneCode',
+    type: 'text',
+    placeholder: 'Enter Zone Code'
+  },
+  {
+    label: 'Manager',
+    name: 'accountManager',
+    type: 'text',
+    placeholder: 'Enter Name'
   }
 ];
 
