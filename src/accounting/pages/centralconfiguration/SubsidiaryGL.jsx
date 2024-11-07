@@ -101,7 +101,7 @@ function SubsidiaryGL() {
       filterFn: filterByColumn
     },
     {
-      header: 'Is ReconGL?',
+      header: 'Is ReconGL',
       accessorKey: 'isReconGL',
       enableColumnFilter: true,
       cell: (info) => {
