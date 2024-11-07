@@ -388,18 +388,18 @@ export default function InvoiceList() {
 
   function editHandler(item) {
     const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId);
-    return navigate(`${path}/${item?.id}`);
+    // return navigate(`${path}/${item?.id}`);
     // return;
     // navigate()
-    // if (key === 'unpostedTab') {
-    //   navigate(`${voucher_entry_route__path}/${item?.id}`, {
-    //     state: { id: item?.id, name: key }
-    //   });
-    // } else {
-    //   setPostedEditModal(true);
-    //   const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
-    //   fetchShowInfo(path2);
-    // }
+    if (key === 'unpostedTab') {
+      navigate(`${path}/${item?.id}`, {
+        state: { id: item?.id, name: key }
+      });
+    } else {
+      setPostedEditModal(true);
+      const path2 = `${API.GetModuleWiseTransaction}/${item?.id}`;
+      fetchShowInfo(path2);
+    }
   }
 
   const onSuccess = (message) => {
@@ -615,7 +615,7 @@ export default function InvoiceList() {
                   voucherDetails={voucherDetails}
                   postData={postData}
                   refetch={refetch}
-                  tabKey={key}
+                  // tabKey={key}
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
