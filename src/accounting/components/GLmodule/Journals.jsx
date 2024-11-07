@@ -72,6 +72,8 @@ const Journals = ({
     MapToCheck: postingKeyCategoryTypesMap
   });
 
+  const isBankPath = currentPostingKeyCategoryId === postingKeyCategoryTypes?.Bank;
+
   const journalDetailSingleRow = {
     postingKeyId: null,
     spgl: null,
@@ -101,7 +103,6 @@ const Journals = ({
     bankAccountName: null,
     bankAccountId: null
   };
-
 
   //valid transaction date
   const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
@@ -197,7 +198,9 @@ const Journals = ({
     values: hasInvoiceId
       ? {
           ...invoiceEditData,
-          voucherCategoryCode: documentTypeList?.data?.find((item) => item?.id === invoiceEditData?.voucherCategoryId)?.code,
+          voucherCategoryCode: documentTypeList?.data?.find(
+            (item) => item?.id === invoiceEditData?.voucherCategoryId
+          )?.code,
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
@@ -226,7 +229,15 @@ const Journals = ({
               accParticular: item?.accountParticular
             })),
           valueDate: invoiceEditData?.clearingDate,
-          requisitionId: invoiceEditData?.requisitionNo
+          requisitionId: invoiceEditData?.requisitionNo,
+          bankId: invoiceEditData?.bankCheque?.bankId,
+          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
+          banKAccountId: invoiceEditData?.bankCheque?.banKAccountId,
+          party: invoiceEditData?.bankCheque?.party,
+          chequeNo: invoiceEditData?.bankCheque?.chequeNo,
+          chequeType: invoiceEditData?.bankCheque?.chequeType,
+          passDate: invoiceEditData?.bankCheque?.passDate,
+          expireDate: invoiceEditData?.bankCheque?.expireDate
         }
       : {
           currencyInformationId: 1,
@@ -235,8 +246,6 @@ const Journals = ({
             new Date(transDate?.data?.lastOpenDate)
         }
   });
-
-  console.log('errors; ', errors);
 
   const {
     fields: transactionRow,
@@ -248,7 +257,7 @@ const Journals = ({
   });
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
-  const selectedDocumentType = useWatch({control, name: 'voucherCategoryCode'});
+  const selectedDocumentType = watch('voucherCategoryCode');
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
@@ -275,7 +284,6 @@ const Journals = ({
   }));
 
   const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
-
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK);
@@ -330,11 +338,14 @@ const Journals = ({
     [3, BankAccountsListDD]
   ]);
 
-  function getAccountNameDropdown({fieldName, index}) {
+  function getAccountNameDropdown({ fieldName, index }) {
     const getCurrentTypeId = watch(fieldName);
 
     if (hasInvoiceId) {
-      return accountNameListMap?.get(getCurrentTypeId || invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType);
+      return accountNameListMap?.get(
+        getCurrentTypeId ||
+          invoiceEditData?.moduleWiseTransactionDetails?.[index]?.postingKeyType
+      );
     } else {
       return accountNameListMap?.get(getCurrentTypeId);
     }
@@ -526,9 +537,7 @@ const Journals = ({
     else return null;
   }
 
-  const value = useWatch({
-    control,
-    name: [
+  const value = watch([
       'bankId',
       'bankBranchId',
       'banKAccountId',
@@ -537,8 +546,7 @@ const Journals = ({
       'chequeType',
       'passDate',
       'expireDate'
-    ]
-  });
+    ]);
   const keys = [
     'bankId',
     'bankBranchId',
@@ -557,21 +565,11 @@ const Journals = ({
 
   const bankInfoPayload = {
     ...bankInfo,
+    id: invoiceEditData?.bankCheque?.id,
     chequeType: parseInt(bankInfo?.chequeType),
     passDate: formatDate(bankInfo?.passDate),
     expireDate: formatDate(bankInfo?.expireDate)
   };
-
-  // bank info submission mutation
-  const { mutate: bankSubmissionMutation, isLoading: bankSubmissionLoading } =
-    usePost(
-      API.ADD_CHEQUE,
-      (msg) => {
-        notifySuccess(msg);
-        reset();
-      },
-      errorMessageHandler
-    );
 
   // attachment upload mutation
   const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
@@ -583,7 +581,10 @@ const Journals = ({
     true
   );
 
-  const { mutate: attachmentUpdateMutation, isLoading: attachmentUpdateLoading } = usePost(
+  const {
+    mutate: attachmentUpdateMutation,
+    isLoading: attachmentUpdateLoading
+  } = usePost(
     API.update_voucher_attachment__url,
     (msg) => {
       notifySuccess(msg);
@@ -593,8 +594,6 @@ const Journals = ({
     errorMessageHandler,
     true
   );
-
-  
 
   // create journal transaction
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
@@ -622,42 +621,6 @@ const Journals = ({
               formData.append('TransactionNo', String(res?.documentNumber));
 
               attachmentMutation(formData);
-
-              if (
-                postingKeyCategoryTypesMap?.get(pathname) !==
-                postingKeyCategoryTypes?.Bank
-              ) {
-                reset();
-              }
-            }
-
-            if (
-              postingKeyCategoryTypesMap?.get(pathname) ===
-              postingKeyCategoryTypes?.Bank
-            ) {
-              const payload = {
-                ...bankInfoPayload,
-                transactionNo: res?.documentNumber,
-                chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
-              };
-
-              if (
-                (payload?.bankId &&
-                  payload?.bankBranchId &&
-                  payload?.banKAccountId &&
-                  payload?.party &&
-                  payload?.chequeNo &&
-                  payload?.passDate &&
-                  payload?.expireDate,
-                payload?.chequeType)
-              ) {
-                bankSubmissionMutation(payload);
-                reset();
-              } else {
-                notifyError(
-                  "Please provide all Cheque Information, some information's are missing!"
-                );
-              }
             }
 
             reset();
@@ -666,78 +629,53 @@ const Journals = ({
       },
       errorMessageHandler
     );
-    
-    // update journal transaction
-    const {mutate: journalUpdateMutation, loading: journalUpdateLoading} = usePost(API.ModuleWiseTransactionUpdate, (msg, res) => {
-      setValue('submit-txno', res?.documentNumber);
-      invoiceDataRefetch();
-      Swal.fire({
-        title: msg,
-        text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
-        icon: 'success'
-      }).then(() => {
-        if (res?.documentNumber && (files?.length > 0 || _deletedIds?.length > 0)) {
-          // common form-data
-          const formData = new FormData();
 
-          //-- files
-          for (let i = 0; i < files?.length; i++) {
-            formData.append('Files', files?.[i]);
-          }
-
-          //-- deleted id's
-          for (let i = 0; i < _deletedIds?.length; i++) {
-            formData.append('DeletedId', String(_deletedIds[i]));
-          }
-
-          //-- transaction no
-          formData.append('TransactionNo', String(res?.documentNumber));
-
-          // update attachment mutation
-          attachmentUpdateMutation(formData);
-
-          // check if the page have bank info or not.
+  // update journal transaction
+  const { mutate: journalUpdateMutation, loading: journalUpdateLoading } =
+    usePost(
+      API.ModuleWiseTransactionUpdate,
+      (msg, res) => {
+        setValue('submit-txno', res?.documentNumber);
+        invoiceDataRefetch();
+        Swal.fire({
+          title: msg,
+          text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+          icon: 'success'
+        }).then(() => {
           if (
-            postingKeyCategoryTypesMap?.get(pathname) !==
-            postingKeyCategoryTypes?.Bank
+            res?.documentNumber &&
+            (files?.length > 0 || _deletedIds?.length > 0)
           ) {
-            invoiceDataRefetch();
-            reset();
-          }
-        }
+            // common form-data
+            const formData = new FormData();
 
-          if (
-            postingKeyCategoryTypesMap?.get(pathname) ===
-            postingKeyCategoryTypes?.Bank
-          ) {
-            const payload = {
-              ...bankInfoPayload,
-              transactionNo: res?.documentNumber,
-              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
-            };
+            //-- files
+            for (let i = 0; i < files?.length; i++) {
+              formData.append('Files', files?.[i]);
+            }
 
-            if (
-              (payload?.bankId &&
-                payload?.bankBranchId &&
-                payload?.banKAccountId &&
-                payload?.party &&
-                payload?.chequeNo &&
-                payload?.passDate &&
-                payload?.expireDate,
-              payload?.chequeType)
-            ) {
-              bankSubmissionMutation(payload);
+            //-- deleted id's
+            for (let i = 0; i < _deletedIds?.length; i++) {
+              formData.append('DeletedId', String(_deletedIds[i]));
+            }
+
+            //-- transaction no
+            formData.append('TransactionNo', String(res?.documentNumber));
+
+            // update attachment mutation
+            attachmentUpdateMutation(formData);
+
+            // check if the page have bank info or not.
+            if (isBankPath) {
+              invoiceDataRefetch();
               reset();
-            } else {
-              notifyError(
-                "Please provide all Cheque Information, some information's are missing!"
-              );
             }
           }
-
           reset();
-      });
-    }, errorMessageHandler);
+        });
+      },
+      errorMessageHandler
+    );
 
   function setActualId({ postKeyId, checkVal, actualId }) {
     if (postKeyId === checkVal) return parseInt(actualId);
@@ -767,6 +705,8 @@ const Journals = ({
         currencyInformationId: 1,
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId,
+        paymentMode: data?.paymentMode,
+        referenceNumber: data?.referenceNumber,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
@@ -801,17 +741,38 @@ const Journals = ({
             accountParticular: details?.accParticular,
             conversionRate: 0
           })
-        )
-      };
+        ),
+        bankCheque: isBankPath ? {
+          ...bankInfoPayload,
+          chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+        }
+       : null
+      }
 
       if (hasInvoiceId) return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
     }
 
+    if (
+      isBankPath &&
+      !(bankInfoPayload?.bankId &&
+        bankInfoPayload?.bankBranchId &&
+        bankInfoPayload?.banKAccountId &&
+        bankInfoPayload?.party &&
+        bankInfoPayload?.chequeNo &&
+        bankInfoPayload?.passDate &&
+        bankInfoPayload?.expireDate,
+      bankInfoPayload?.chequeType)
+    )
+      return notifyError(
+        "Please provide all Cheque Information, some information's are missing!"
+      );
 
     if (
       (!hasInvoiceId && !files) ||
-      (hasInvoiceId && !invoiceEditData?.voucherAttachments?.length > 0)
+      (hasInvoiceId &&
+        !(invoiceEditData?.voucherAttachments?.length > 0) &&
+        !files)
     ) {
       Swal.fire({
         title: 'Are you sure?',
@@ -844,8 +805,6 @@ const Journals = ({
   };
 
   const _deletedIds = deletedIds?.filter((id) => id !== '');
-
-  console.log(_deletedIds);
 
   //#endregion
 
@@ -1555,7 +1514,7 @@ const Journals = ({
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
                       <span className="fs-5">
-                        Collapse or Expand this section -{(selectedDocumentType)}
+                        Collapse or Expand this section
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
@@ -1570,7 +1529,7 @@ const Journals = ({
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
-                              selectedDocumentType  === 'KA' ||
+                              selectedDocumentType === 'KA' ||
                               selectedDocumentType === 'KR'
                             ) {
                               // Show purchaseOrderNumber and common fields for KA or KR
@@ -2223,7 +2182,9 @@ const Journals = ({
                               <PreviewInvoiceAttachments
                                 deletedIds={deletedIds}
                                 setDeletedIds={storeDeletedIds}
-                                files={invoiceEditData?.voucherAttachments}
+                                files={invoiceEditData?.voucherAttachments?.filter(
+                                  (item) => !!item?.transactionNo
+                                )}
                               />
 
                               {reqAttachments?.length > 0 && (
@@ -2260,7 +2221,7 @@ const Journals = ({
               )}
 
               {section?.name === 'chequeInfo' && (
-                <Accordion>
+                <Accordion defaultActiveKey={(hasInvoiceId || isBankPath) && '3'}>
                   <AccordionItem eventKey="3">
                     <AccordionHeader>
                       <span className="fs-5 fw-bold">
@@ -2441,3 +2402,6 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
+
+
+

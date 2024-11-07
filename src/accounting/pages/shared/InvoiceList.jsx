@@ -199,26 +199,25 @@ export default function InvoiceList() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
     {
       label: 'TXN Date',
+      className: 'w-25',
+      key: 'clearingDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
     {
-      label: 'Clearing Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
-    { label: 'Account Name', className: 'w-25', key: 'accountName' },
-    {
       label: 'Amount',
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
-    }
+    },
   ];
 
   const [key, setKey] = useState('unpostedTab');
