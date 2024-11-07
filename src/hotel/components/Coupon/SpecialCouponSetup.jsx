@@ -224,7 +224,7 @@ const SpecialCouponSetup = () => {
                     label="Reservation From"
                     control={control}
                     showTimeInput
-                    min={new Date()}
+                    min={couponId ? null : new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
@@ -279,7 +279,7 @@ const SpecialCouponSetup = () => {
                     isRequired
                     control={control}
                     showTimeInput
-                    min={new Date()}
+                    min={couponId ? null : new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
