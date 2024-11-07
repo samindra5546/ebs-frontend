@@ -310,8 +310,10 @@ const Supplier = () => {
     // console.log(data);
     // console.log(field);
 
-    setValue('department', '');
-    setValue('designation', '');
+    if (field === 'groupId') {
+      setValue('department', '');
+      setValue('designation', '');
+    }
 
     if (field === 'branchId') setValue('bankAccountName', '');
     if (field === 'bankAccountId')
