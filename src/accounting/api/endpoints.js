@@ -305,6 +305,7 @@ export const API = {
   DOWNLOAD_CUSTOMER: `${ApiPrefix}/Customer/GetAgentsExportExcel`,
   CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
   CUSTOMER_DD: `${ApiPrefix}/Customer/DropdownForCustomers`,
+  CUSTOMER_EXPORT: `${ApiPrefix}/Customer/GetCustomersExportExcel`,
 
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
