@@ -145,14 +145,25 @@ const CustomFileUploader = ({
                     </div>
                   ) : (
                     <div className="dropzone__preview">
-                      <img
-                        src={
-                          value instanceof File
-                            ? URL.createObjectURL(value)
-                            : URL.createObjectURL(value.file)
-                        }
-                        alt="image preview"
-                      />
+                      {value instanceof File ? (
+                        <img
+                          src={URL.createObjectURL(value)}
+                          alt="image preview"
+                          onLoad={(e) => {
+                            URL.revokeObjectURL(e.target.src);
+                          }}
+                        />
+                      ) : (
+                        value?.file && (
+                          <img
+                            src={URL.createObjectURL(value.file)}
+                            alt="image preview"
+                            onLoad={(e) => {
+                              URL.revokeObjectURL(e.target.src);
+                            }}
+                          />
+                        )
+                      )}
                       <button
                         className="dropzone__preview__remove"
                         onClick={() => onChange(null)}>
@@ -379,4 +390,3 @@ CustomFileUploader.propTypes = {
 };
 
 export default CustomFileUploader;
-

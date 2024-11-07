@@ -3,6 +3,7 @@ import { Controller } from 'react-hook-form';
 import FormLabel from '../../../shared/components/FormLabel';
 import { CustomSelect } from '../../../shared/hook-form-components';
 import PackageTourImageDropzone from './PackageTourImageDropzone';
+import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
 
 export const ImageItem = ({
   name,
@@ -33,7 +34,26 @@ export const ImageItem = ({
               />
             </div>
             <div className="col-lg-8">
-              <PackageTourImageDropzone
+              <CustomFileUploader
+                control={control}
+                name={
+                  isEditMode ? `${name}.${index}.path` : `${name}.${index}.file`
+                  }
+                isMultiple={false}
+                btnText="Browse Image"
+                maxSizeInMb={2}
+                acceptedFileTypes={{
+                  'image/jpeg': [],
+                  'image/png': [],
+                  'image/webp': [],
+                  'image/svg': ['.svg']
+                }}
+                // TODO: Doesn't work properly
+                maxFiles={3}
+                label={'Location Image'}
+                isRequired
+              />
+              {/* <PackageTourImageDropzone
                 control={control}
                 lengthInfo={'(Min Width:240px X Min Height:88px)'}
                 aspectRatioInfo={'450/200'}
@@ -44,7 +64,7 @@ export const ImageItem = ({
                 maxSize={2}
                 setValue={setValue}
                 trigger={trigger}
-              />
+              /> */}
             </div>
           </div>
         </div>
