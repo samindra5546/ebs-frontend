@@ -161,6 +161,7 @@ const Customer = () => {
   };
 
   const handleAddBtn = () => {
+    setValue('status', true);
     setIsAdd(true);
   };
 
@@ -190,9 +191,6 @@ const Customer = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
-    defaultValues: {
-      status: true
-    },
     values: {
       paymentTermId: editableItem?.paymentTermId ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
@@ -211,7 +209,7 @@ const Customer = () => {
 
       city: editableItem?.city ?? '',
       accountManager: editableItem?.accountManager ?? '',
-      status: editableItem?.status ?? '',
+      status: !!editableItem?.status,
       agencyCode: editableItem?.agencyCode ?? ''
     }
   });

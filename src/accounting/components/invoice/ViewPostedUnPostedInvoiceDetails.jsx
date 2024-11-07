@@ -26,7 +26,7 @@ pdfMake.fonts = {
 };
 
 export default function ViewPostedUnPostedInvoiceDetails({
-  closebtn,
+  closebtn = () => {},
   voucherInfo,
   voucherDetails,
   refetch,

@@ -93,23 +93,35 @@ function ChartOfAccounting() {
         filterFn: filterByColumn
       },
       {
-        header: 'Is ReconGL?',
+        header: 'Is ReconGL',
         accessorKey: 'isReconGL',
         enableColumnFilter: true,
-        cell: (info) => {
-          let value = info.getValue();
-          if (value) {
-            return 'Yes';
-          } else {
-            return 'No';
-          }
+        cell: ({ row }) => {
+          const value = row?.original?.isReconGL;
+          const isParent = row?.original?.isParent;
+
+          if (isParent?.toUpperCase() === 'C') {
+            if (value) {
+              return 'Yes';
+            } else {
+              return 'No';
+            }
+          } else '';
         },
+        // cell: (info) => {
+        //   let value = info.getValue();
+        //   if (value) {
+        //     return 'Yes';
+        //   } else {
+        //     return 'No';
+        //   }
+        // },
         filterFn: filterByColumn
       },
       {
         header: 'Recon GL For',
         accessorKey: 'reconGLFor',
-        filterFn: filterByColumn,
+        filterFn: filterByColumn
       },
       {
         accessorKey: 'accStatus',
