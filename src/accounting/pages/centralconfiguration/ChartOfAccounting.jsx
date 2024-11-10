@@ -21,9 +21,6 @@ function ChartOfAccounting() {
   const {
     data,
     isLoading: ChartDataLoading
-    // isError,
-    // error,
-    // refetch
   } = useGET(API.GetChartOfAccountTree);
 
   const handleExport = () => {
