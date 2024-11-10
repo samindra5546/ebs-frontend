@@ -24,7 +24,7 @@ import {
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
-  const [date, setDate] = useState('');
+  const [defaultPaymentOptions, setDefaultPaymentOptions] = useState(null);
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -305,6 +305,21 @@ const CouponSetup = () => {
     (paymentMethod) => paymentMethod.label === 'Debit/Credit'
   )?.value;
 
+  useEffect(() => {
+    const result = paymentOptionsValue
+      .map((option) => {
+        const matchingMethod = paymentMethodData?.find(
+          (method) => method.value == option.paymentMethodId
+        );
+        return matchingMethod
+          ? { name: matchingMethod.label, value: matchingMethod.value }
+          : null;
+      })
+      .filter(Boolean);
+
+    setDefaultPaymentOptions(result);
+  }, [paymentOptionsValue, paymentMethodData]);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
@@ -400,7 +415,7 @@ const CouponSetup = () => {
                   <CustomSelect
                     name="defaultPaymentMethod"
                     control={control}
-                    options={paymentMethodData}
+                    options={defaultPaymentOptions}
                     label="Default Payment Method"
                     isRequired
                   />
@@ -482,7 +497,7 @@ const CouponSetup = () => {
                               options={bankbinData}
                               isMultiSelect
                               isRequired={isDebitCredit}
-                              isLoading={!isDebitCredit}
+                              isDisabled={!isDebitCredit}
                             />
                           </div>
                           <div>
@@ -527,4 +542,3 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
-
