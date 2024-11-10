@@ -24,6 +24,11 @@ export const searchValueInColumn = (obj, key, value) => {
       return true;
     }
   }
+  if (obj[key] !== null && obj[key] !== undefined && key === 'isReconGL') {
+    if (obj[key].toString() === value) {
+      return true;
+    }
+  }
 
   if (
     obj[key] &&
