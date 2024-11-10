@@ -1,0 +1,653 @@
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, useEffect, useState } from 'react';
+import { Button, Form, Tab, Tabs } from 'react-bootstrap';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+
+import Modal from 'react-bootstrap/Modal';
+import { BsEye } from 'react-icons/bs';
+import { useLocation, useNavigate } from 'react-router-dom';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { useUserContext } from '../../../context/UserProvider';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
+import errorMessageHandler from '../../hooks/errorMessageHandler';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import {
+  bank_payment_create__path,
+  bank_payment_list__path,
+  customer_invoice_list__path,
+  customer_journal_create__path,
+  gl_journal_create__path,
+  journal_invoice_list__path,
+  supplier_invoice_list__path,
+  supplier_journal_create__path
+} from '../../utilities/pathName';
+import formatDate from '../../utils/formatDate';
+import amountFormatter from '../../utils/other-text';
+import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
+
+export default function InvoiceList() {
+  const postingKeyCategoryTypes = {
+    Vendor: 1,
+    Customer: 2,
+    Bank: 3,
+    GL: 4
+  };
+
+  const postingKeyCategoryTypesMap = new Map([
+    [supplier_invoice_list__path, postingKeyCategoryTypes?.Vendor],
+    [customer_invoice_list__path, postingKeyCategoryTypes?.Customer],
+    [bank_payment_list__path, postingKeyCategoryTypes?.Bank],
+    [journal_invoice_list__path, postingKeyCategoryTypes?.GL]
+  ]);
+
+  const postingKeyInvoiceCreateMap = new Map([
+    [postingKeyCategoryTypes?.Vendor, supplier_journal_create__path],
+    [postingKeyCategoryTypes?.Customer, customer_journal_create__path],
+    [postingKeyCategoryTypes?.Bank, bank_payment_create__path],
+    [postingKeyCategoryTypes?.GL, gl_journal_create__path]
+  ]);
+
+  const parentNActiveMenuTitleMap = new Map([
+    [
+      supplier_invoice_list__path,
+      { parentMenu: 'Account Payable', activeMenu: 'Supplier Invoice List' }
+    ],
+    [
+      customer_invoice_list__path,
+      { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
+    ],
+    [
+      bank_payment_list__path,
+      { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
+    ],
+    [
+      journal_invoice_list__path,
+      { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
+    ]
+  ]);
+
+  const accountNameNumberMapOnView = new Map([
+    [
+      postingKeyCategoryTypes?.Bank,
+      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+    ],
+    [
+      postingKeyCategoryTypes?.Customer,
+      { accNo: 'customerCode', accName: 'customerName' }
+    ],
+    [
+      postingKeyCategoryTypes?.GL,
+      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
+    ],
+    [
+      postingKeyCategoryTypes?.Vendor,
+      { accNo: 'supplierCode', accName: 'supplierName' }
+    ]
+  ]);
+
+  const location = useLocation();
+  const { pathname } = location || {};
+
+  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname);
+  const { parentMenu, activeMenu } =
+    parentNActiveMenuTitleMap?.get(pathname) || {};
+
+  const {
+    hasViewPermission,
+    hasPermission: hasPostingPermission,
+    hasAddPermission
+  } = useAccessPermission(AccountingComponentCode.VoucherPosting);
+
+  const { hasPermission: hasAllExportPermission } = useAccessPermission(
+    AccountingComponentCode.ExportAllTransactions
+  );
+  const { hasPermission: hasPostedExportPermission } = useAccessPermission(
+    AccountingComponentCode.ExportPostedTransactions
+  );
+
+  //table heading
+  const headings = [
+    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
+    {
+      label: 'TXN Date',
+      className: 'w-25',
+      key: 'clearingDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Document Date',
+      className: 'w-25',
+      key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Amount',
+      className: 'w-25',
+      key: 'total',
+      render: (value) => amountFormatter(value)
+    },
+    {
+      label: (
+        <Form.Check
+          label={'All'}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setPostDate(
+                data?.data?.data?.map((item) => ({
+                  transNo: item?.documentNumber?.trim()
+                }))
+              );
+            } else {
+              setPostDate([]);
+            }
+          }}
+        />
+      ),
+      className: 'w-25',
+      key: 'id',
+      render: (value, item) => {
+        return (
+          <Form.Check
+            checked={postData.some(
+              (post) => post?.transNo === item?.documentNumber?.trim()
+            )}
+            onChange={(e) => {
+              if (e.target.checked) {
+                // push new array
+                if (
+                  !postData?.some(
+                    (post) => post?.transNo === item?.documentNumber
+                  )
+                ) {
+                  setPostDate((postData) => [
+                    ...postData,
+                    { transNo: item?.documentNumber?.trim() }
+                  ]);
+                }
+              } else {
+                // pop from new array
+                setPostDate((postData) => {
+                  const newPostData = [...postData];
+                  return newPostData?.filter(
+                    (post) => post?.transNo !== item?.documentNumber?.trim()
+                  );
+                });
+              }
+            }}
+          />
+        );
+      }
+    }
+  ];
+
+  const reviewHeadings = [
+    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
+    {
+      label: 'TXN Date',
+      className: 'w-25',
+      key: 'clearingDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Document Date',
+      className: 'w-25',
+      key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Amount',
+      className: 'w-25',
+      key: 'total',
+      render: (value) => amountFormatter(value)
+    },
+  ];
+
+  const [key, setKey] = useState('unpostedTab');
+  // const [isView, setIsView] = useState(false);
+  const [isDownloadable, setIsDownloadable] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [postData, setPostDate] = useState([]);
+  const [voucherDetails, setVoucherDetails] = useState([]);
+  const [voucherInfo, setVoucherInfo] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [createdById, setCreatedById] = useState('');
+  const [attachmentFiles, setAttachmentFiles] = useState([]);
+  const [isPosted, setIsPosted] = useState(false);
+
+  const navigate = useNavigate();
+  const { userData } = useUserContext();
+  const [show, setShow] = useState(false);
+  const [postalEditModal, setPostedEditModal] = useState(false);
+  // const [postedInfo, setPostedInfo] = useState(false);
+  const handleClose = () => setShow(false);
+  const handlePostalEditModalClose = () => setPostedEditModal(false);
+  // const handleShow = () => setShow(true);
+
+  // get all voucher-ids keys
+  const { data: voucherIdsData } = useGET(
+    API.get_dropdown_for_voucher_category,
+    { typeId: currentPostingKeyCategoryId }
+  );
+
+  const voucherIdList = voucherIdsData?.data?.map((item) => item?.id);
+
+  const { data: PostedUnPostedData } = useGET(
+    API.get_dropdown_for_voucher_category,
+    { typeId: currentPostingKeyCategoryId }
+  );
+
+  const voucherIdListParams = () => {
+    if (!voucherIdList?.length > 0) return null;
+
+    let paramText = voucherIdList
+      ?.map((id) => `voucherCategoryIds=${id}`)
+      ?.join('&');
+
+    return `?${paramText}`;
+  };
+
+  const formatObjectParams = (obj) => {
+    const filteredObj = Object.fromEntries(
+      Object.entries(obj).filter(([_, value]) => value != null && value !== '')
+    );
+
+    return Object.keys(filteredObj).length > 0 ? filteredObj : null;
+  };
+
+  const { data, isLoading, isError, error, refetch } = useGET(
+    `api/Transaction/GetModuleWiseTransaction${voucherIdListParams()}`,
+    {
+      ...formatObjectParams(searchValues),
+      pageNumber: page,
+      pageSize: size,
+      isPosted
+    },
+    !!voucherIdListParams()
+  );
+
+  const { data: { data: usersData = [] } = {} } = useQuery([
+    '/api/User/DropdownForUsers'
+  ]);
+
+  const searchFields = [
+    {
+      label: 'Transaction Number',
+      name: 'TransactionNo',
+      type: 'text',
+      placeholder: 'Enter Transaction Number'
+    },
+    {
+      label: 'Transaction Date',
+      name: 'TransactionDate',
+      type: 'date',
+      placeholder: 'Enter Transaction Date'
+    },
+    {
+      label: 'Clearing  Date',
+      name: 'ClearingDate',
+      type: 'date',
+      placeholder: 'Enter Clearing Date'
+    },
+    {
+      label: 'User',
+      name: 'UserId',
+      type: 'reactInputDropDown',
+      options: usersData
+    }
+  ];
+
+  const allTransaction = API.AllTransactionExport;
+  const allReview = API.AllReviewExport;
+  const postedExport = API.PostedVoucherExport;
+
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  const handleExport = () => {
+    const apiEndpoint =
+      key === 'unpostedTab'
+        ? allTransaction
+        : key === 'postedTab'
+          ? postedExport
+          : allReview;
+
+    const fileName =
+      key === 'unpostedTab'
+        ? 'UnpostedData'
+        : key === 'postedTab'
+          ? 'PostedData'
+          : 'ReviewedData';
+
+    const searchValue = {
+      ...searchValues,
+      IsBranchWise: true,
+      IsUserWise: false
+    };
+    downloadExcel(apiEndpoint, searchValue, fileName);
+  };
+
+  function handleAddBtn() {
+    navigate(postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId));
+  }
+
+  // get and show view info
+  async function fetchShowInfo(apiEndpoint) {
+    try {
+      const response = await accountingAxiosInstance.get(apiEndpoint);
+
+      setAttachmentFiles(response?.data?.data?.voucherAttachments);
+
+      setVoucherDetails(
+        response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
+          ...item,
+          accNo:
+            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName:
+            item[
+              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
+            ],
+          drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+          crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+        }))
+      );
+
+      setVoucherInfo({
+        voucherType: response?.data?.data?.voucherCategory,
+        transNo: response?.data?.data?.documentNumber,
+        transDate: response?.data?.data?.transDate,
+        clearingDate: response?.data?.data?.clearingDate,
+        voucherCategory: response?.data?.data?.voucherCategoryName,
+        prePostingTransactionId: response?.data?.data?.id,
+        genParticular: response?.data?.data?.genParticular
+      });
+
+      setCreatedById(response?.data?.data?.createdBy);
+    } catch (error) {
+      axiosErrorHandler(error);
+    }
+  }
+
+  function editHandler(item) {
+    const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId);
+    // return navigate(`${path}/${item?.id}`);
+    // return;
+    // navigate()
+    if (key === 'unpostedTab') {
+      navigate(`${path}/${item?.id}`, {
+        state: { id: item?.id, name: key }
+      });
+    } else {
+      setPostedEditModal(true);
+      const path2 = `${API.GetModuleWiseTransaction}/${item?.id}`;
+      fetchShowInfo(path2);
+    }
+  }
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
+  const { mutate: deleteInvoiceMutation, isLoading: deleteInvoiceLoading } =
+    useDelete(API.delete_transaction_by_id__url, onSuccess);
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteInvoiceMutation(id);
+        }
+      });
+    }
+  };
+
+  const handleView = (id) => {
+    setShow(true);
+    fetchShowInfo(`${API.GetModuleWiseTransaction}/${id}`);
+  };
+
+  const actionIcons = [
+    {
+      // icon:
+      //   key === 'postedTab' ? null : (
+      //     <MdModeEditOutline color="white" size={16} />
+      //   ),
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: (item) => editHandler(item),
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      isShow: (item) => {
+        if (userData?.id === item?.createdBy) {
+          return true;
+        }
+        return false;
+      },
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      // icon:
+      //   key === 'postedTab' ? null : (
+      //     <MdModeEditOutline color="white" size={16} />
+      //   ),
+      icon: <MdDelete color="white" size={16} />,
+      handler: (item) => handleDelete(item),
+      bgColor: 'btn-primary',
+      tooltip: 'Delete',
+      isShow: (item) => {
+        if (key === 'unpostedTab' && userData?.id === item?.createdBy) {
+          return true;
+        }
+        return false;
+      },
+      componentCode: AccountingComponentCode.Delete
+    },
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: ({ id }) => handleView(id),
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      isShow: () => true
+    }
+  ];
+
+  const { mutate: invoicePostMutate, loading: invoicePostLoading } = usePost(
+    API.PostTransaction,
+    (msg) => {
+      notifySuccess(msg);
+      setPostDate([]);
+      refetch();
+    },
+    errorMessageHandler
+  );
+
+  const _handlePostTransaction = async () => {
+    if (!postData?.length) {
+      notifyError('Must be select one transaction');
+      return;
+    }
+
+    invoicePostMutate(postData);
+  };
+
+  const getSearchValues = (data) => {
+    const searchQuery = {
+      ...data,
+      TransDate: formatDate(data?.TransDate),
+      ClearingDate: formatDate(data?.ClearingDate)
+    };
+    setSearchValues(searchQuery);
+  };
+
+  const downloadPermissionResolver = () => {
+    if (key === 'unpostedTab' && hasAllExportPermission)
+      setIsDownloadable(true);
+    else if (key !== 'unpostedTab' && hasPostedExportPermission)
+      setIsDownloadable(true);
+    else setIsDownloadable(false);
+  };
+
+  useEffect(() => {
+    downloadPermissionResolver();
+  }, [key]);
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu={activeMenu} motherMenu={parentMenu} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={activeMenu}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              handleExport={handleExport}
+              enableExport={isDownloadable}
+              excelIsLoading={excelLoading}
+              handleAdd={handleAddBtn}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+            />
+
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={getSearchValues}
+                refetch={refetch}
+              />
+            )}
+
+            {/* posted-unposted-review--list */}
+            <div className="card-body">
+              {hasViewPermission ? (
+                <div>
+                  {hasPostingPermission && (
+                    <div className="position-relative">
+                      {key === 'unpostedTab' && (
+                        <Button
+                          disabled={invoicePostLoading}
+                          variant="success"
+                          className={'position-absolute'}
+                          style={{ right: 2, top: -3 }}
+                          onClick={_handlePostTransaction}>
+                          Post
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
+                  <Tabs
+                    defaultActiveKey="unpostedTab"
+                    id="uncontrolled-tab-example"
+                    className="mb-3"
+                    style={{ fontWeight: 'bold', fontSize: '15px' }}
+                    onSelect={(k) => {
+                      setKey(k);
+                      setIsPosted(k !== 'unpostedTab');
+                      setVoucherInfo({});
+                      setVoucherDetails([]);
+                      // setIsView(false);
+                    }}>
+                    <Tab eventKey="unpostedTab" title="Unposted List">
+                      <CommonTable
+                        headings={headings}
+                        customModal
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                        checkPermission={true}
+                      />
+                    </Tab>
+                    <Tab eventKey="postedTab" title="Posted List">
+                      <CommonTable
+                        headings={reviewHeadings}
+                        data={data?.data}
+                        isLoading={isLoading}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        refetch={refetch}
+                        checkPermission={true}
+                        isPosted={true}
+                      />
+                    </Tab>
+                  </Tabs>
+                </div>
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+
+            <CommonModal onClose={handleClose} show={show} size={'xl'}>
+              <Modal.Header closeButton>
+                <Modal.Title>{activeMenu} Details</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <ViewPostedUnPostedInvoiceDetails
+                  voucherInfo={voucherInfo}
+                  voucherDetails={voucherDetails}
+                  postData={postData}
+                  refetch={refetch}
+                  // tabKey={key}
+                  createById={createdById}
+                  userData={userData}
+                  attachmentFiles={attachmentFiles}
+                />
+              </Modal.Body>
+            </CommonModal>
+
+            <CommonModal
+              onClose={handlePostalEditModalClose}
+              show={postalEditModal}
+              size={'xl'}>
+              <Modal.Header closeButton>
+                <Modal.Title>Posted Voucher Details</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <ViewPostedUnPostedInvoiceDetails
+                  voucherInfo={voucherInfo}
+                  voucherDetails={voucherDetails}
+                  postData={postData}
+                  refetch={refetch}
+                  tabKey={key}
+                  createById={createdById}
+                  userData={userData}
+                  attachmentFiles={attachmentFiles}
+                  disabledNarration={false}
+                  setPostedEditModal={setPostedEditModal}
+                />
+              </Modal.Body>
+            </CommonModal>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+}

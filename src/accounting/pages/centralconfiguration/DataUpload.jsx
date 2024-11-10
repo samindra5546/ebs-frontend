@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useState } from 'react';
+import { Spinner } from 'react-bootstrap';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
 import Select from 'react-select';
@@ -27,12 +28,10 @@ export default function DataUpload() {
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(
-      yup
-        .object()
-        .shape({
-          excelTypeId: yup.number().required('Excel File Id required.'),
-          files: yup.mixed().required('File is required.')
-        })
+      yup.object().shape({
+        excelTypeId: yup.number().required('Excel File Id required.'),
+        files: yup.mixed().required('File is required.')
+      })
     ),
     defaultValues: {
       excelTypeId: null,
@@ -57,13 +56,13 @@ export default function DataUpload() {
 
   const checkColumns = (header) => {
     const isValid = selectedExcelColumnHeader?.every((col, index) => {
-      return col.name === header[index];
+      return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
     });
     return isValid;
   };
 
   function onSuccess(message) {
-    notifySuccess(message || "Operation Successfully Done!");
+    notifySuccess(message || 'Operation Successfully Done!');
     reset();
   }
 
@@ -71,12 +70,19 @@ export default function DataUpload() {
 
   const downloadUrl = `api/DataUpload/ExcelFormatDownload?fileId=${selectedExcelTypeId}`;
 
-  const fileName = excelTypes?.find((type) => type?.id === selectedExcelTypeId)?.name;
-  
-  const handleDownloadExcel = () => 
+  const fileName = excelTypes?.find(
+    (type) => type?.id === selectedExcelTypeId
+  )?.name;
+
+  const handleDownloadExcel = () =>
     downloadExcel(downloadUrl, {}, `${fileName}-file-format`);
 
-  const { mutate: dataUploadMutation, isLoading: dataUploadLoading } = usePost("api/ChartOfParentAccount/BulkParentEntry", onSuccess, errorMessageHandler, true);
+  const { mutate: dataUploadMutation, isLoading: dataUploadLoading } = usePost(
+    `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
+    onSuccess,
+    errorMessageHandler,
+    true
+  );
 
   function onSubmit(data) {
     const file = data?.files?.[0];
@@ -93,7 +99,7 @@ export default function DataUpload() {
 
       if (isValid) {
         setFileError(null);
-        dataUploadMutation({formFile: file});
+        dataUploadMutation({ formFile: file });
       } else {
         setFileError(
           'Invalid column structure. please check your local file column header with provided one.'
@@ -125,9 +131,21 @@ export default function DataUpload() {
                 <h4 className="card-title">Data Upload</h4>
               </div>
               <div className="card-body">
+                {dataUploadLoading && (
+                  <div className="d-flex justify-content-center align-items-center gap-2 mb-3">
+                    <Spinner
+                      animation="border"
+                      className="text-primary"
+                      role="output">
+                      <span className="visually-hidden">Loading...</span>
+                    </Spinner>
+
+                    <h4 className='mb-0'>Your data is uploading...</h4>
+                  </div>
+                )}
                 <div className="form-validation">
                   <form
-                  encType='multipart/form-data'
+                    encType="multipart/form-data"
                     className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
@@ -137,7 +155,8 @@ export default function DataUpload() {
                             <label
                               className="col-lg-12 col-form-label"
                               htmlFor="val-excelTypeId">
-                              Select Excel Type<span className="text-danger">&nbsp;*</span>
+                              Select Excel Type
+                              <span className="text-danger">&nbsp;*</span>
                             </label>
                             <div className="col-lg-12">
                               <Controller
@@ -182,12 +201,12 @@ export default function DataUpload() {
                           <div className="col-12 mt-3">
                             {!!selectedExcelTypeId && (
                               <button
-                                type='button'
+                                type="button"
                                 disabled={excelDownloading}
                                 onClick={handleDownloadExcel}
                                 className="text-decoration-underline text-primary px-3 py-2 rounded">
-                                <BsFileEarmarkExcel /> Download this [{fileName}]excel file
-                                to get the correct file format
+                                <BsFileEarmarkExcel /> Download this [{fileName}
+                                ]excel file to get the correct file format
                               </button>
                             )}
                           </div>
@@ -237,7 +256,7 @@ export default function DataUpload() {
                             type="submit"
                             className="btn btn-primary"
                             disabled={!isDirty || dataUploadLoading}>
-                            {dataUploadLoading ? "Saving..." : "Save"}
+                            {dataUploadLoading ? 'Saving...' : 'Save'}
                           </button>
                         </div>
                       </div>
