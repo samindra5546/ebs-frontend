@@ -35,6 +35,32 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
 
+  const accountTypeId = {
+    asset: 1,
+    liability: 2,
+    equity: 3,
+    income: 4,
+    expense: 5
+  };
+
+  function setAccountType(checkVal) {
+    const incomeStatementId = 1;
+    const balanceSheetId = 2;
+
+    if (
+      checkVal === accountTypeId?.asset ||
+      checkVal === accountTypeId?.liability ||
+      checkVal === accountTypeId?.equity
+    ) {
+      return balanceSheetId;
+    } else if (
+      checkVal === accountTypeId?.income ||
+      checkVal === accountTypeId?.expense
+    ) {
+      return incomeStatementId;
+    } else return null;
+  }
+
   const {
     data,
     isLoading: lastLoading,
@@ -57,11 +83,16 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchema),
     defaultValues: {
+      branchConsolidation: 'consolidate',
+      statementType: null,
       accStatus: true,
       allowManualTransaction: true,
       allowAutoTransaction: true,
       isReconGL: false,
       isOpenItem: true
+    },
+    values: {
+      branchConsolidation: 'consolidate',
     }
   });
 
@@ -89,6 +120,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
+    setValue('statementType', setAccountType(obj?.accTypeId))
     obj?.accountNo && setValue('accParent', obj?.accountNo);
 
     setValue('accTypeId', obj?.accTypeId);
@@ -151,6 +183,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
+    setValue('statementType', setAccountType(obj?.accTypeId));
     setValue('accTypeId', obj?.accTypeId);
     setValue('accCurrCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
@@ -292,7 +325,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       label: 'Recon For',
       name: 'reconGLFor',
       type: 'dropdown',
-      placeholder: 'Account Type',
+      placeholder: 'Recon For',
       // required: true,
       // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
@@ -347,6 +380,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'id',
+      disabled: true,
       options: [
         { name: 'Income Statement', id: 1 },
         { name: 'Balance Sheet', id: 2 }
@@ -356,6 +390,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       label: 'Branch Consolidation',
       name: 'branchConsolidation',
       type: 'dropdown',
+      disabled: true,
       placeholder: 'Select Consolidation',
       required: true,
       options: [
@@ -537,4 +572,3 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 };
 
 export default CreateOrUpdateSubsidiaryGL;
-

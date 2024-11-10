@@ -47,9 +47,11 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
+    { label: 'Number', className: '', key: 'supplierCode' },
     { label: 'Name', className: '', key: 'supplierName' },
-    { label: 'Recon GL Account', className: '', key: 'reconGlName' },
-    { label: 'Recon GL Number', className: '', key: 'reconGlNo' }
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    { label: 'SPGL', className: '', key: 'spGlName' }
   ];
 
   const handleAddBtn = () => {
@@ -82,7 +84,7 @@ const SupplierReconGLconfig = () => {
   } = useForm({
     //   resolver: yupResolver(SupplierValidationSchema),
     values: {
-      spGlCode: '1200'
+      spGlCode: '1201'
       // code: editableItem?.code ?? '',
       // chequeName: editableItem?.chequeName ?? '',
       // groupId: editableItem?.groupId,
@@ -276,24 +278,24 @@ const SupplierReconGLconfig = () => {
       setValue('bankAccountName', data?.bankAccountName);
   };
 
-  const handleEdit = (data) => {
-    setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(data);
-    setSearchLayout(false);
-  };
+  // const handleEdit = (data) => {
+  //   setIsAdd(true);
+  //   setIsUpdating(true);
+  //   setEditableItem(data);
+  //   setSearchLayout(false);
+  // };
 
-  const handleDelete = (item) => {
-    console.log(item);
-    // let id = item?.id;
-    // if (id) {
-    //   deleteConfirmation().then((result) => {
-    //     if (result.isConfirmed) {
-    //       SupplierDelete(id);
-    //     }
-    //   });
-    // }
-  };
+  // const handleDelete = (item) => {
+  //   console.log(item);
+  //   // let id = item?.id;
+  //   // if (id) {
+  //   //   deleteConfirmation().then((result) => {
+  //   //     if (result.isConfirmed) {
+  //   //       SupplierDelete(id);
+  //   //     }
+  //   //   });
+  //   // }
+  // };
 
   // const actionIcons = [
   //   {

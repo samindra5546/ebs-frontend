@@ -125,6 +125,7 @@ export const API = {
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
   // pre-posting
   GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
+  delete_transaction_by_id__url: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
@@ -135,34 +136,38 @@ export const API = {
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
+  GetModuleWiseTransaction: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
+  ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
   // All Export API - POST
 
-  //branch Export
+  //-------------------------------- All Export API - POST --------------------------------
+
   BranchExport: `${ApiPrefix}/Branch/ExportExcel`,
-  //currency Export
+
   CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
-  //CurrencyRate Export
+
   CurrencyRateExport: `${ApiPrefix}/CurrencyRateRateInformation/ExportExcel`,
-  //Financial Export
+
   FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
 
-  //Transaction Export
   AllTransactionExport: `${ApiPrefix}/Transaction/GetAllTransactionExportExcel`,
   AllReviewExport: `${ApiPrefix}/Transaction/GetAllReviewExportExcel`,
   PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
-  // WeekEnd Export
-  WeekendExport: `${ApiPrefix}/WeekEnd/ExportExcel`,
-  //YearlyHoliday Export
-  HolidayExport: `${ApiPrefix}/YearlyHoliday/ExportExcel`,
-  //policy Export
-  PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
-  //CashFlow Export
 
-  //reports API
+  WeekendExport: `${ApiPrefix}/WeekEnd/ExportExcel`,
+
+  HolidayExport: `${ApiPrefix}/YearlyHoliday/ExportExcel`,
+
+  PolicyExport: `${ApiPrefix}/PolicyRule/ExportExcel`,
+
   CashFlowExport: `${ApiPrefix}/CFSParentDetails/ExportExcel`,
+
+  //-------------------------------- Report --------------------------------
+
+  //cash flow report
   GetCashFlowReport: `${ApiPrefix}/Report/CashFlow`,
 
-  //trail balance report
+  // trail balance report
   GetTrailBalance: `${ApiPrefix}/Report/TrialBalance`,
   GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
@@ -173,7 +178,16 @@ export const API = {
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
   GetLedgerReportSummary: `${ApiPrefix}/Report/LedgerSummary`,
 
-  //Periodical Process
+  //Customer Ledger Report
+  GetCustomerLedgerReport: `${ApiPrefix}/Report/CustomerPostedInvoiceLedger`,
+
+  //Supplier Ledger Report
+  GetSupplierLedgerReport: `${ApiPrefix}/Report/SupplierPostedInvoiceLedger`,
+
+  //Bank Ledger Report
+  GetBankLedgerReport: `${ApiPrefix}/Report/BankPostedInvoiceLedger`,
+
+  //-------------------------------- Periodical Process --------------------------------
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
   GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
@@ -181,7 +195,7 @@ export const API = {
   CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
   CONF_YEAR_CLOSE: `${ApiPrefix}/Transaction/ConfirmYearClose`,
 
-  // ota integration
+  //-------------------------------- ota integration --------------------------------
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
   ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`,
   ADD_PARTICULAR_GL_CREATE_AND_MAP_API: `${ApiPrefix}/Mapping/Add`,
@@ -214,7 +228,7 @@ export const API = {
   DROPDOWN_BANK: `${ApiPrefix}/Bank/DropdownForBank`,
   EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`,
 
-  //Bank Account
+  //-------------------------------- Bank Account --------------------------------
   ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
   BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
   BANK_ACCOUNT_ID: `${ApiPrefix}/BankAccount/Get`,
@@ -224,7 +238,7 @@ export const API = {
   DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccount`,
   EXCEL_ACCOUNT: `${ApiPrefix}/BankAccount/ExportExcel`,
 
-  //Bank Branch
+  //-------------------------------- Bank Branch --------------------------------
   ADD_BANK_BRANCH: `${ApiPrefix}/BankBranch/Add`,
   BANK_BRANCH_LIST: `${ApiPrefix}/BankBranch/GetAll`,
   BANK_BRANCH_ID: `${ApiPrefix}/BankBranch/Get`,
@@ -233,7 +247,7 @@ export const API = {
   DROPDOWN_BANK_BRANCH: `${ApiPrefix}/BankBranch/DropdownForBankBranch`,
   EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
 
-  //Subsidiary GL
+  //-------------------------------- Subsidiary GL --------------------------------
   ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
   UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
   UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
@@ -256,20 +270,20 @@ export const API = {
   DEL_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Delete`,
   DROPDOWN_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/DropdownForVoucherTypes`,
 
-  //Voucher Particular
+  // Voucher Particular
   ADD_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Add`,
   VOUCHER_PARTICULAR_LIST: `${ApiPrefix}/VoucherParticular/GetAll`,
   UPDATE_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Update`,
   DEL_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Delete`,
   DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`,
 
-  //Voucher Type Particular Map
+  // Voucher Type Particular Map
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
   VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
 
-  //Particular wise GL Map
+  // Particular wise GL Map
   PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/GetChartOfAccountAndParticularMap`,
   ADD_PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/AddMap`,
 
@@ -292,6 +306,7 @@ export const API = {
   DOWNLOAD_CUSTOMER: `${ApiPrefix}/Customer/GetAgentsExportExcel`,
   CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
   CUSTOMER_DD: `${ApiPrefix}/Customer/DropdownForCustomers`,
+  CUSTOMER_EXPORT: `${ApiPrefix}/Customer/GetCustomersExportExcel`,
 
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
