@@ -223,6 +223,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       type: 'dropdown',
       placeholder: 'Select One',
       required: true,
+      disabled: true,
       // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'id',
@@ -242,7 +243,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   ];
 
   return (
-    <CommonFormLayout closebtn={onClose} title={'Update Subsidiary Ledger'}>
+    <CommonFormLayout closebtn={onClose} title={'Update General Ledger'}>
       <div className="card-body">
         <div className="form-validation">
           <form onSubmit={handleSubmit(_handleSubmit)}>
