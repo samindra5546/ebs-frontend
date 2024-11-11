@@ -23,8 +23,8 @@ export const SUPPLIER_MASTER = 'supplier-master';
 export const SUPPLIER_RECON_CONFIG = 'supplier-recon-gl-config';
 
 //account receivable
-export const CUSTOMER_MASTER = 'agent-master';
-export const CUSTOMER_RECON_CONFIG = 'agent-recon-gl-config';
+export const CUSTOMER_MASTER = 'customer-master';
+export const CUSTOMER_RECON_CONFIG = 'customer-recon-gl-config';
 
 //cheque management
 export const CHEQUE_MODIFY_CREATE = 'create';
