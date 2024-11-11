@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
+import { FaEye } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -16,6 +17,7 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
+import CommonTooltip from '../../components/common/CommonTooltip';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -27,8 +29,6 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import { FaEye } from 'react-icons/fa';
-import CommonTooltip from '../../components/common/CommonTooltip';
 
 const Customer = () => {
   const {
@@ -264,11 +264,9 @@ const Customer = () => {
       status: Boolean(data?.status),
       agencyCode: data?.agencyCode ?? ''
     };
-    console.log(formData);
-
-    // if (isUpdating) {
-    //   CustomerUpdate({ id: editableItem?.id, ...formData });
-    // } else mutate(formData);
+    if (isUpdating) {
+      CustomerUpdate({ id: editableItem?.id, ...formData });
+    } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
