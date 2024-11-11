@@ -306,10 +306,20 @@ const CheckBoxGroup = ({
   setValue = () => {},
   isLoading = false,
   showSearch = false,
+  isReset = false,
   ...rest
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [allSelected, setAllSelected] = useState(false);
+
+  const resetForm = () => {
+    setSearchQuery('');
+    setAllSelected('');
+  };
+
+  useEffect(() => {
+    resetForm();
+  }, [isReset]);
 
   // Map options to include `label`, `value`, and a `uniqueKey`
   const _options = useMemo(
@@ -325,26 +335,19 @@ const CheckBoxGroup = ({
 
   // Filter options based on search query while preserving `checked` state
   const filteredOptions = useMemo(() => {
-    const latestOptions = _options
-      ?.map((option) => ({
-        ...option,
-        checked: control._formValues[name]?.some(
-          (item) => item.id === option.value && item.value
-        )
-      }))
-      ?.filter((option) =>
-        option.label.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-
-     console.log(latestOptions)
-    return latestOptions;
-  }, [searchQuery, _options, control, name]);
+    return _options?.filter((option) =>
+      option.label.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, _options]);
 
   // Handle select/unselect all functionality
   const handleSelectAll = (isChecked) => {
     setAllSelected(isChecked);
     filteredOptions.forEach((option, index) => {
-      setValue(`${name}[${index}]`, { id: option.id, value: isChecked });
+      setValue(`${name}.${option.uniqueKey}`, {
+        id: option.id,
+        value: isChecked
+      });
     });
   };
 
@@ -401,7 +404,7 @@ const CheckBoxGroup = ({
                       <Col key={option.uniqueKey} xl={6} lg={6} md={6} sm={12}>
                         <label className="fs-4" style={{ width: '100%' }}>
                           <Controller
-                            name={`${name}[${optionIndex}]`}
+                            name={`${name}.${option.uniqueKey}`}
                             control={control}
                             defaultValue={{
                               id: option.id,
@@ -411,9 +414,9 @@ const CheckBoxGroup = ({
                             render={({ field: { value, onChange } }) => (
                               <input
                                 type="checkbox"
-                                id={`val-${optionIndex}`}
+                                id={`val-${option.uniqueKey}`}
                                 className="form-check-input"
-                                checked={value?.value}
+                                checked={Boolean(value?.value)}
                                 onChange={(e) =>
                                   onChange({
                                     id: option.id,

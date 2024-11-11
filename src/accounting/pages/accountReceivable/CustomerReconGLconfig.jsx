@@ -37,7 +37,7 @@ const CustomerReconGLconfig = () => {
     BREADCRUMB_TEXT.accReceivable;
 
   const [isAdd, setIsAdd] = useState(false);
-  const [selectAll, setSelectAll] = useState(false);
+  const [isReset, setIsReset] = useState(false);
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -56,11 +56,6 @@ const CustomerReconGLconfig = () => {
     { label: 'SPGL', className: '', key: 'spGlName' }
   ];
 
-  const handleSelection = (ev) => {
-    // console.log(ev.target.checked);
-    setSelectAll((prev) => !prev);
-  };
-
   const handleAddBtn = () => {
     setIsAdd(true);
   };
@@ -77,8 +72,8 @@ const CustomerReconGLconfig = () => {
   }
 
   const resetFormHandler = () => {
-    setSelectAll(false);
     reset();
+    setIsReset((prev) => !prev);
   };
 
   const {
@@ -113,8 +108,10 @@ const CustomerReconGLconfig = () => {
   );
 
   const onSubmit = (data) => {
-    console.log(data);
-    const formData = prepareData(customerGLlist, data?.customerGLlist, data);
+    const alteredList = Object.values(data?.customerGLlist);
+    const formData = prepareData(customerGLlist, alteredList, data);
+
+    // console.log(data);
     console.log(formData);
 
     // if (
@@ -429,6 +426,7 @@ const CustomerReconGLconfig = () => {
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         setValue: setValue,
+                                        isReset: isReset,
                                         showSearch: true,
                                         isLoading:
                                           customerGlLoading &&
