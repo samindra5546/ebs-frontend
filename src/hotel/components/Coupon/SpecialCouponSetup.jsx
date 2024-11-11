@@ -159,7 +159,7 @@ const SpecialCouponSetup = () => {
   const { mutate: createMutate, isLoading: couponSaveLoading } =
     usePostMutation(`/specialCoupon`, {
       onSuccess: (response) => {
-        setCouponId(response?.data?.data?.id);
+        setCouponId(response?.data?.data);
         setCurrentValue(getValues());
       }
     });
@@ -168,7 +168,7 @@ const SpecialCouponSetup = () => {
   const { mutate: updateMutate, isLoading: couponUpdateLoading } =
     usePutMutation(`/specialCoupon`, {
       onSuccess: (response) => {
-        setCouponId(response?.data?.data?.id);
+        setCouponId(response?.data?.data);
         setCurrentValue(getValues());
       }
     });
