@@ -47,7 +47,7 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Number', className: '', key: 'supplierCode' },
+    { label: 'Number', className: '', key: 'supplierNumber' },
     { label: 'Name', className: '', key: 'supplierName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
@@ -402,10 +402,10 @@ const SupplierReconGLconfig = () => {
 
   const searchFields = [
     {
-      label: 'Supplier Code',
-      name: 'supplierCode',
+      label: 'Supplier Number',
+      name: 'supplierNumber',
       type: 'text',
-      placeholder: 'Enter Code'
+      placeholder: 'Enter Number'
     },
     {
       label: 'Supplier Name',
