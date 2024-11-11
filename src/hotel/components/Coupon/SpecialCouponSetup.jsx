@@ -18,6 +18,7 @@ import {
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -173,6 +174,7 @@ const SpecialCouponSetup = () => {
     });
 
   const handleFormSubmit = (data) => {
+    setIsSubmitted(true);
     const { ...rest } = data;
     const newData = {
       ...rest,
@@ -224,7 +226,7 @@ const SpecialCouponSetup = () => {
                     label="Reservation From"
                     control={control}
                     showTimeInput
-                    min={couponId ? null : new Date()}
+                    min={couponId || isSubmitted ? null : new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
@@ -279,7 +281,7 @@ const SpecialCouponSetup = () => {
                     isRequired
                     control={control}
                     showTimeInput
-                    min={couponId ? null : new Date()}
+                    min={couponId || isSubmitted ? null : new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
