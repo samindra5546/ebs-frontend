@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -157,16 +157,18 @@ const CouponSetup = () => {
           bins: yup
             .array()
             .when('paymentMethodId', ([paymentMethodId], schema) => {
-              return paymentMethodId ===
-                paymentMethods?.filter(
-                  (paymentMethod) => paymentMethod.label === 'Debit/Credit'
-                )[0]?.value
-                ? schema.required('Bank bin is required')
+              const debitCreditId = paymentMethods?.find(
+                (method) => method.label === 'Debit/Credit'
+              )?.value;
+              return paymentMethodId === debitCreditId
+                ? schema
+                    .required('Bank bin is required')
+                    .min(1, 'Bank bin is required')
                 : schema.notRequired();
             })
             .of(
               yup.object().shape({
-                id: yup.number()
+                id: yup.number().required()
               })
             )
         })
@@ -175,10 +177,11 @@ const CouponSetup = () => {
     .required();
 
   // hook form
-  const { handleSubmit, reset, control, getValues, trigger } = useHookForm({
-    schema: couponSchema,
-    defaultValues: currentValue
-  });
+  const { handleSubmit, reset, control, getValues, setValue, trigger } =
+    useHookForm({
+      schema: couponSchema,
+      defaultValues: currentValue
+    });
 
   //payment method data
   const { data: paymentMethodData } = useGetQuery(
@@ -263,6 +266,8 @@ const CouponSetup = () => {
     control: control
   });
 
+  const previousPaymentOptionsRef = useRef(paymentOptionsValue);
+
   useEffect(() => {
     if (paymentMethodData) {
       setPaymentMethods(paymentMethodData);
@@ -318,6 +323,26 @@ const CouponSetup = () => {
       })
       .filter(Boolean);
   }, [paymentOptionsValue, paymentMethodData]);
+
+  useEffect(() => {
+    paymentOptionsValue?.forEach((item, index) => {
+      const isDebitCredit =
+        parseInt(item?.paymentMethodId) === debitCreditMethod;
+      const currentBinsValue = item?.bins;
+
+      const previousPaymentMethodId =
+        previousPaymentOptionsRef.current?.[index]?.paymentMethodId;
+
+      if (
+        previousPaymentMethodId === debitCreditMethod &&
+        !isDebitCredit &&
+        currentBinsValue
+      ) {
+        setValue(`paymentOptions.${index}.bins`, null);
+      }
+    });
+    previousPaymentOptionsRef.current = paymentOptionsValue;
+  }, [paymentOptionsValue, debitCreditMethod, setValue]);
 
   return (
     <Fragment>
