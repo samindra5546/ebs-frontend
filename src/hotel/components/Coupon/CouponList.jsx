@@ -91,12 +91,12 @@ const CouponList = () => {
     },
     {
       key: 'valid',
-      header: () => <span>Valid From/To</span>,
+      header: () => <span>Check-in from/ Check-in To</span>,
       cell: ({ row }) => {
         return (
           <div>
             <div>
-              <WithToolTip text="Valid From">
+              <WithToolTip text="Check-in from">
                 <div className="d-flex gap-2 align-items-center justify-content-center">
                   {row?.original?.validFrom && (
                     <>
@@ -110,7 +110,7 @@ const CouponList = () => {
               </WithToolTip>
             </div>
             <div className="mt-2">
-              <WithToolTip text="Valid To">
+              <WithToolTip text="Check-in To">
                 <div className="d-flex gap-2 align-items-center justify-content-center">
                   {row?.original?.validTo && (
                     <>
@@ -128,12 +128,12 @@ const CouponList = () => {
     },
     {
       key: 'activation',
-      header: () => <span>Activation Start/End</span>,
+      header: () => <span>Reservation From/ Reservation To</span>,
       cell: ({ row }) => {
         return (
           <div>
             <div>
-              <WithToolTip text="Activation start">
+              <WithToolTip text="Reservation From">
                 <div className="d-flex gap-2 align-items-center justify-content-center">
                   {row?.original?.activationStart && (
                     <>
@@ -147,7 +147,7 @@ const CouponList = () => {
               </WithToolTip>
             </div>
             <div className="mt-2">
-              <WithToolTip text="Activation end">
+              <WithToolTip text="Reservation To">
                 <div className="d-flex gap-2 align-items-center justify-content-center">
                   {row.original.activationEnd && (
                     <>

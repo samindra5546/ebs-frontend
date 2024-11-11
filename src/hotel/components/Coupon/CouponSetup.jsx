@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -24,7 +24,6 @@ import {
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
-  const [date, setDate] = useState('');
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -305,6 +304,21 @@ const CouponSetup = () => {
     (paymentMethod) => paymentMethod.label === 'Debit/Credit'
   )?.value;
 
+  const defaultPaymentOptions = useMemo(() => {
+    if (!paymentOptionsValue || !paymentMethodData) return null;
+
+    return paymentOptionsValue
+      .map((option) => {
+        const matchingMethod = paymentMethodData.find(
+          (method) => method.value === parseInt(option.paymentMethodId)
+        );
+        return matchingMethod
+          ? { name: matchingMethod.label, value: matchingMethod.value }
+          : null;
+      })
+      .filter(Boolean);
+  }, [paymentOptionsValue, paymentMethodData]);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
@@ -334,7 +348,7 @@ const CouponSetup = () => {
                     label="Reservation From"
                     control={control}
                     showTimeInput
-                    min={new Date()}
+                    min={currentValue?.activationStart || new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
@@ -389,7 +403,7 @@ const CouponSetup = () => {
                     isRequired
                     control={control}
                     showTimeInput
-                    min={new Date()}
+                    min={currentValue?.validFrom || new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
@@ -400,7 +414,7 @@ const CouponSetup = () => {
                   <CustomSelect
                     name="defaultPaymentMethod"
                     control={control}
-                    options={paymentMethodData}
+                    options={defaultPaymentOptions}
                     label="Default Payment Method"
                     isRequired
                   />
@@ -482,7 +496,7 @@ const CouponSetup = () => {
                               options={bankbinData}
                               isMultiSelect
                               isRequired={isDebitCredit}
-                              isLoading={!isDebitCredit}
+                              isDisabled={!isDebitCredit}
                             />
                           </div>
                           <div>
@@ -527,4 +541,3 @@ const CouponSetup = () => {
 };
 
 export default CouponSetup;
-
