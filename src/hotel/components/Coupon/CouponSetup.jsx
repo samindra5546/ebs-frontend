@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -24,7 +24,6 @@ import {
 const CouponSetup = () => {
   const { state } = useLocation();
   const [couponId, setCouponId] = useState(state?.id);
-  const [defaultPaymentOptions, setDefaultPaymentOptions] = useState(null);
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -305,19 +304,19 @@ const CouponSetup = () => {
     (paymentMethod) => paymentMethod.label === 'Debit/Credit'
   )?.value;
 
-  useEffect(() => {
-    const result = paymentOptionsValue
+  const defaultPaymentOptions = useMemo(() => {
+    if (!paymentOptionsValue || !paymentMethodData) return null;
+
+    return paymentOptionsValue
       .map((option) => {
-        const matchingMethod = paymentMethodData?.find(
-          (method) => method.value == option.paymentMethodId
+        const matchingMethod = paymentMethodData.find(
+          (method) => method.value === parseInt(option.paymentMethodId)
         );
         return matchingMethod
           ? { name: matchingMethod.label, value: matchingMethod.value }
           : null;
       })
       .filter(Boolean);
-
-    setDefaultPaymentOptions(result);
   }, [paymentOptionsValue, paymentMethodData]);
 
   return (
@@ -349,7 +348,7 @@ const CouponSetup = () => {
                     label="Reservation From"
                     control={control}
                     showTimeInput
-                    min={new Date()}
+                    min={currentValue?.activationStart || new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
@@ -404,7 +403,7 @@ const CouponSetup = () => {
                     isRequired
                     control={control}
                     showTimeInput
-                    min={new Date()}
+                    min={currentValue?.validFrom || new Date()}
                     format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
