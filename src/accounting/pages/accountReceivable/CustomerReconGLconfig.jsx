@@ -113,16 +113,16 @@ const CustomerReconGLconfig = () => {
   );
 
   const onSubmit = (data) => {
-    // console.log(data);
+    console.log(data);
     const formData = prepareData(customerGLlist, data?.customerGLlist, data);
-    // console.log(formData);
+    console.log(formData);
 
-    if (
-      formData?.addedItems?.length === 0 &&
-      formData?.deletedItems?.length === 0
-    ) {
-      notifyWarning('No changes to submit!');
-    } else mutate(formData);
+    // if (
+    //   formData?.addedItems?.length === 0 &&
+    //   formData?.deletedItems?.length === 0
+    // ) {
+    //   notifyWarning('No changes to submit!');
+    // } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -187,7 +187,7 @@ const CustomerReconGLconfig = () => {
 
   // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
-  const { data: CustomerReconData } = useGET(
+  const { data: CustomerReconData, isLoading: customerGlLoading } = useGET(
     `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
     null,
     watch('chartOfParentAccountId') ? true : false
@@ -231,42 +231,6 @@ const CustomerReconGLconfig = () => {
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
-
-  // const handleEdit = (data) => {
-  //   setIsAdd(true);
-  //   setIsUpdating(true);
-  //   setEditableItem(data);
-  //   setSearchLayout(false);
-  // };
-
-  // const handleDelete = (item) => {
-  //   console.log(item);
-  //   // let id = item?.id;
-  //   // if (id) {
-  //   //   deleteConfirmation().then((result) => {
-  //   //     if (result.isConfirmed) {
-  //   //       SupplierDelete(id);
-  //   //     }
-  //   //   });
-  //   // }
-  // };
-
-  // const actionIcons = [
-  //   {
-  //     icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-  //     handler: handleEdit,
-  //     bgColor: 'btn-primary',
-  //     tooltip: 'Edit',
-  //     componentCode: AccountingComponentCode.Update
-  //   },
-  //   {
-  //     icon: <MdDelete color="white" size={16} />, // Delete icon
-  //     handler: handleDelete,
-  //     bgColor: 'btn-danger',
-  //     tooltip: 'Delete',
-  //     componentCode: AccountingComponentCode.Delete
-  //   }
-  // ];
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -451,49 +415,28 @@ const CustomerReconGLconfig = () => {
                               {item?.fields?.map((field, filedIndex) => (
                                 <Col key={field?.name}>
                                   {field?.type === 'checkboxGroup' ? (
-                                    <div
-                                      style={{
-                                        // border: '1px solid red',
-                                        overflowY: 'auto',
-                                        overflowX: 'auto',
-                                        maxHeight: '200px',
-                                        padding: '0 20px'
-                                      }}>
-                                      {/* {field?.options?.length > 0 && (
-                                        <div className="d-flex pe-3 align-items-center justify-content-end">
-                                          <input
-                                            type="checkbox"
-                                            className="form-check-input"
-                                            id="val-selectAll"
-                                            name="val-selectAll"
-                                            checked={selectAll}
-                                            onChange={handleSelection}
-                                          />
-                                          <label
-                                            className="col-form-label ps-3"
-                                            htmlFor="val-selectAll">
-                                            Select All
-                                          </label>
-                                        </div>
-                                      )} */}
-                                      <CommonInputFields
-                                        type={field?.type}
-                                        name={field?.name}
-                                        label={field?.label}
-                                        placeholder={field?.placeholder}
-                                        disabled={field?.disabled}
-                                        //   required={field?.required}
-                                        errors={errors}
-                                        control={control}
-                                        {...(field?.type ===
-                                          'checkboxGroup' && {
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue,
-                                          options: field?.options,
-                                          isAllSelected: selectAll
-                                        })}
-                                      />
-                                    </div>
+                                    <CommonInputFields
+                                      type={field?.type}
+                                      name={field?.name}
+                                      label={field?.label}
+                                      placeholder={field?.placeholder}
+                                      disabled={field?.disabled}
+                                      //   required={field?.required}
+                                      errors={errors}
+                                      control={control}
+                                      {...(field?.type === 'checkboxGroup' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                        setValue: setValue,
+                                        showSearch: true,
+                                        isLoading:
+                                          customerGlLoading &&
+                                          !!watch('chartOfParentAccountId')
+                                            ? true
+                                            : false
+                                      })}
+                                    />
                                   ) : (
                                     <div
                                       //   style={{ border: '1px solid red' }}

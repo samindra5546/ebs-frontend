@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
+import { FixedSizeList as List } from 'react-window';
 
 //import component
 import { Col, Form, ListGroup, Row } from 'react-bootstrap';
@@ -15,6 +16,7 @@ import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
+import Loading from './Loading';
 
 function CommonInputFields({
   label,
@@ -301,50 +303,138 @@ const CheckBoxGroup = ({
   dataLabel,
   dataValue,
   emptyOptionMsg = 'No Options Available',
-  isAllSelected = false,
+  setValue = () => {},
+  isLoading = false,
+  showSearch = false,
   ...rest
 }) => {
-  const _options = options?.map((option) => ({
-    ...option,
-    label: option[dataLabel] ?? '',
-    value: isAllSelected ? true : option[dataValue] ?? false
-  }));
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allSelected, setAllSelected] = useState(false);
+
+  // Map options to include `label`, `value`, and a `uniqueKey`
+  const _options = useMemo(
+    () =>
+      options?.map((option, index) => ({
+        ...option,
+        label: option[dataLabel] ?? '',
+        value: option[dataValue] ?? false,
+        uniqueKey: `${option[dataValue] ?? false}-${index}`
+      })),
+    [options, dataLabel, dataValue]
+  );
+
+  // Filter options based on search query while preserving `checked` state
+  const filteredOptions = useMemo(() => {
+    const latestOptions = _options
+      ?.map((option) => ({
+        ...option,
+        checked: control._formValues[name]?.some(
+          (item) => item.id === option.value && item.value
+        )
+      }))
+      ?.filter((option) =>
+        option.label.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+     console.log(latestOptions)
+    return latestOptions;
+  }, [searchQuery, _options, control, name]);
+
+  // Handle select/unselect all functionality
+  const handleSelectAll = (isChecked) => {
+    setAllSelected(isChecked);
+    filteredOptions.forEach((option, index) => {
+      setValue(`${name}[${index}]`, { id: option.id, value: isChecked });
+    });
+  };
 
   return (
     <>
-      {_options?.length > 0 ? (
-        <Row>
-          {_options?.map((option, index) => (
-            <Col xl={6} lg={6} md={6} key={index}>
-              <label key={index} className="fs-4">
-                <Controller
-                  name={`${name}[${index}]`}
-                  control={control}
-                  defaultValue={option.value}
-                  {...rest}
-                  render={({ field: { value, onChange } }) => (
+      {isLoading ? (
+        <Loading />
+      ) : (
+        <>
+          {_options?.length > 0 && showSearch && (
+            <div className="mb-3">
+              <Row>
+                <Col xl={6} lg={6} md={6}>
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="form-control"
+                  />
+                </Col>
+                <Col xl={6} lg={6} md={6}>
+                  <div className="d-flex align-items-center">
                     <input
                       type="checkbox"
-                      id={`val-${index}`}
-                      name={`val-${option.label}`}
-                      checked={value?.value ?? option.value}
-                      // defaultChecked={value?.value || option.value}
-                      onChange={(e) =>
-                        onChange({
-                          ...option,
-                          value: e.target.checked
-                        })
-                      }
+                      checked={allSelected}
+                      onChange={(e) => handleSelectAll(e.target.checked)}
+                      id="selectAll"
+                      className="form-check-input"
                     />
-                  )}
-                />
-                <span> {option.label}</span>
-              </label>
-            </Col>
-          ))}
-        </Row>
-      ) : (
-        <div className="text-center text-danger fs-4">{emptyOptionMsg}</div>
+                    <label className="col-form-label ps-2" htmlFor="selectAll">
+                      Select All ({filteredOptions?.length})
+                    </label>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          )}
+
+          {filteredOptions?.length > 0 ? (
+            <List
+              height={400}
+              itemCount={Math.ceil(filteredOptions.length / 2)}
+              itemSize={35}
+              width="100%">
+              {({ index, style }) => (
+                <div style={{ ...style, display: 'flex' }}>
+                  {[0, 1].map((offset) => {
+                    const optionIndex = index * 2 + offset;
+                    if (optionIndex >= filteredOptions.length) return null;
+
+                    const option = filteredOptions[optionIndex];
+                    return (
+                      <Col key={option.uniqueKey} xl={6} lg={6} md={6} sm={12}>
+                        <label className="fs-4" style={{ width: '100%' }}>
+                          <Controller
+                            name={`${name}[${optionIndex}]`}
+                            control={control}
+                            defaultValue={{
+                              id: option.id,
+                              value: option.value
+                            }}
+                            {...rest}
+                            render={({ field: { value, onChange } }) => (
+                              <input
+                                type="checkbox"
+                                id={`val-${optionIndex}`}
+                                className="form-check-input"
+                                checked={value?.value}
+                                onChange={(e) =>
+                                  onChange({
+                                    id: option.id,
+                                    value: e.target.checked
+                                  })
+                                }
+                              />
+                            )}
+                          />
+                          <span> {option.label}</span>
+                        </label>
+                      </Col>
+                    );
+                  })}
+                </div>
+              )}
+            </List>
+          ) : (
+            <div className="text-center text-danger fs-4">{emptyOptionMsg}</div>
+          )}
+        </>
       )}
     </>
   );
