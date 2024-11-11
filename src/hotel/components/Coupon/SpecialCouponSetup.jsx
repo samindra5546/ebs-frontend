@@ -52,17 +52,10 @@ const SpecialCouponSetup = () => {
         .min(0, 'Maximum discount amount must be positive')
         .transform((val, orig) => (orig === '' ? undefined : val))
         .test(
-          'maximumDiscountAmount',
+          'maxDigits',
           'Total digits must not exceed 6',
-          (value) => {
-            if (!value) {
-              return true;
-            }
-            const stringValue = value.toString();
-            return /^(?:\d{1,6}|\d{1,5}\.\d{1}|\d{1,4}\.\d{1,2}|\d{1,3}\.\d{1,3}|\d{1,2}\.\d{1,4}|\d{1}\.\d{1,5})$/.test(
-              stringValue
-            );
-          }
+          (value) =>
+            value !== undefined && value.toString().replace('.', '').length <= 6
         ),
       maximumUseLimit: yup
         .number()
@@ -70,19 +63,20 @@ const SpecialCouponSetup = () => {
         .typeError('Maximum use limit is required')
         .min(0, 'Maximum use limit must be positive')
         .transform((val, orig) => (orig === '' ? undefined : val))
-        .test('maximumUseLimit', 'Total digits must not exceed 6', (value) => {
-          if (!value) {
-            return true;
-          }
-          const stringValue = value.toString();
-          return /^(?:\d{1,6}|\d{1,5}\.\d{1}|\d{1,4}\.\d{1,2}|\d{1,3}\.\d{1,3}|\d{1,2}\.\d{1,4}|\d{1}\.\d{1,5})$/.test(
-            stringValue
-          );
-        }),
+        .test(
+          'maxDigits',
+          'Total digits must not exceed 6',
+          (value) =>
+            value !== undefined && value.toString().replace('.', '').length <= 6
+        ),
       validFrom: yup
         .date()
         .required('Check In from date is required')
-        .typeError('Check In from date is required')
+        .typeError('Check In from date is required'),
+      validTo: yup
+        .date()
+        .required('Check In to date is required')
+        .typeError('Check In to date is required')
         .test(
           'is-before-or-equal',
           'Check in From date can not be greater than check in to date',
@@ -102,36 +96,28 @@ const SpecialCouponSetup = () => {
             return true;
           }
         ),
-      validTo: yup
-        .date()
-        .required('Check In to date is required')
-        .typeError('Check In to date is required'),
-      activationStart: yup
-        .date()
-        .nullable()
-        .test(
-          'activationStart-required',
-          'Reservation from is required if reservation in to is provided',
-          function (activationStart) {
-            const { activationEnd } = this.parent;
-            if (activationEnd && !activationStart) {
-              return false;
-            }
-            return true;
-          }
-        )
-        .test(
-          'activationStart',
-          'Reservation from can not be greater than reservation in to',
-          function (value) {
-            const activationEnd = this.resolve(yup.ref('activationEnd'));
-            return (
-              !activationEnd ||
-              !value ||
-              moment(value).isSameOrBefore(activationEnd)
-            );
-          }
-        ),
+      activationStart: yup.date().nullable(),
+      // .test(
+      //   'activationStart-required',
+      //   'Reservation from is required if reservation in to is provided',
+      //   function (activationStart) {
+      //     const { activationEnd } = this.parent;
+      //     if (activationEnd && !activationStart) {
+      //       return false;
+      //     }
+      //     return true;
+      //   }
+      // )
+      // .test(
+      //   'activationStart',
+      //   'Reservation from can not be greater than reservation in to',
+      //   function (value) {
+      //     const activationEnd = this.resolve(yup.ref('activationEnd'));
+      //     return (
+      //       !activationEnd || !value || moment(value).isBefore(activationEnd)
+      //     );
+      //   }
+      // ),
       activationEnd: yup
         .date()
         .nullable()
