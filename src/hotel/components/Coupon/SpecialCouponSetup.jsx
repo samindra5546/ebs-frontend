@@ -97,27 +97,6 @@ const SpecialCouponSetup = () => {
           }
         ),
       activationStart: yup.date().nullable(),
-      // .test(
-      //   'activationStart-required',
-      //   'Reservation from is required if reservation in to is provided',
-      //   function (activationStart) {
-      //     const { activationEnd } = this.parent;
-      //     if (activationEnd && !activationStart) {
-      //       return false;
-      //     }
-      //     return true;
-      //   }
-      // )
-      // .test(
-      //   'activationStart',
-      //   'Reservation from can not be greater than reservation in to',
-      //   function (value) {
-      //     const activationEnd = this.resolve(yup.ref('activationEnd'));
-      //     return (
-      //       !activationEnd || !value || moment(value).isBefore(activationEnd)
-      //     );
-      //   }
-      // ),
       activationEnd: yup
         .date()
         .nullable()
