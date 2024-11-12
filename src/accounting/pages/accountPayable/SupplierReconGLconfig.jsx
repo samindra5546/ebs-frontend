@@ -116,7 +116,12 @@ const SupplierReconGLconfig = () => {
   //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
-    const formData = prepareData(supplierGLlist, data?.supplierGLlist, data);
+    if (!data?.accName) {
+      notifyWarning('Provide GL Information');
+      return;
+    }
+    const alteredList = Object.values(data?.supplierGLlist);
+    const formData = prepareData(supplierGLlist, alteredList, data);
     // console.log(formData);
 
     if (
@@ -197,7 +202,7 @@ const SupplierReconGLconfig = () => {
   //     isAdd ? true : false
   //   );
 
-  const { data: SupplierReconData } = useGET(
+  const { data: SupplierReconData, isLoading: supplierGlLoading } = useGET(
     `${API.SUPPLIER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
     null,
     watch('chartOfParentAccountId') ? true : false
@@ -321,9 +326,7 @@ const SupplierReconGLconfig = () => {
     };
 
     initialData?.forEach((initialItem) => {
-      // Find the corresponding item in finalData by id
       const finalItem = finalData.find((item) => item.id === initialItem.id);
-      console.log(finalItem);
 
       if (finalItem) {
         // Check if the value changed from false (initial) to true (final)
@@ -531,8 +534,15 @@ const SupplierReconGLconfig = () => {
                                       {...(field?.type === 'checkboxGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options
-                                        // emptyOptionMsg: ''
+                                        options: field?.options,
+                                        setValue: setValue,
+                                        // isReset: isReset,
+                                        showSearch: true,
+                                        isLoading:
+                                          supplierGlLoading &&
+                                          !!watch('chartOfParentAccountId')
+                                            ? true
+                                            : false
                                       })}
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
@@ -599,7 +609,7 @@ const SupplierReconGLconfig = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
-                  customQuery='&isReconGL=true&reconGLFor=vendor'
+                  customQuery="&isReconGL=true&reconGLFor=vendor"
                   status={true}
                   //   {...(currentTab !== SUPPLIER_TAB_NAME && {
                   //     allowedTransaction: 'A'
