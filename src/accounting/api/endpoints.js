@@ -294,6 +294,15 @@ export const API = {
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
+  //-posting-key
+  get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
+  create_posting_key__api: `${ApiPrefix}/PostingKey/Add`,
+  update_posting_key__api: `${ApiPrefix}/PostingKey/Update`,
+  get_posting_key__api: `${ApiPrefix}/PostingKey/Get`,
+  delete_posting_key__api: `${ApiPrefix}/PostingKey/Delete`,
+  //-spgl
+  //-voucher-category
+  //-account-category
 
   //Get Subsidiary Digit Sum
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
