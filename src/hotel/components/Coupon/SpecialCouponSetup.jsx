@@ -301,6 +301,7 @@ const SpecialCouponSetup = () => {
 
               <div className="">
                 <CustomSubmit
+                  path="/hotel-special-coupon"
                   isUpdateMood={!!couponId}
                   isLoading={couponUpdateLoading || couponSaveLoading}
                   onReset={() => {
