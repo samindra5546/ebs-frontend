@@ -325,23 +325,25 @@ const CouponSetup = () => {
   }, [paymentOptionsValue, paymentMethodData]);
 
   useEffect(() => {
+    const previousPaymentOptions = previousPaymentOptionsRef.current;
+    previousPaymentOptionsRef.current = paymentOptionsValue;
+
     paymentOptionsValue?.forEach((item, index) => {
       const isDebitCredit =
         parseInt(item?.paymentMethodId) === debitCreditMethod;
       const currentBinsValue = item?.bins;
 
       const previousPaymentMethodId =
-        previousPaymentOptionsRef.current?.[index]?.paymentMethodId;
+        previousPaymentOptions?.[index]?.paymentMethodId;
 
       if (
-        previousPaymentMethodId === debitCreditMethod &&
+        parseInt(previousPaymentMethodId) === debitCreditMethod &&
         !isDebitCredit &&
         currentBinsValue
       ) {
         setValue(`paymentOptions.${index}.bins`, null);
       }
     });
-    previousPaymentOptionsRef.current = paymentOptionsValue;
   }, [paymentOptionsValue, debitCreditMethod, setValue]);
 
   return (
