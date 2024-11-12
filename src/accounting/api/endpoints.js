@@ -301,6 +301,11 @@ export const API = {
   get_posting_key__api: `${ApiPrefix}/PostingKey/Get`,
   delete_posting_key__api: `${ApiPrefix}/PostingKey/Delete`,
   //-spgl
+  get_all_spgl__api: `${ApiPrefix}/SPGL/GetAll`,
+  create_spgl__api: `${ApiPrefix}/SPGL/Add`,
+  update_spgl__api: `${ApiPrefix}/SPGL/Update`,
+  get_spgl__api: `${ApiPrefix}/SPGL/Get`,
+  delete_spgl__api: `${ApiPrefix}/SPGL/Delete`,
   //-voucher-category
   //-account-category
 

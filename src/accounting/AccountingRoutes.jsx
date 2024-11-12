@@ -21,6 +21,7 @@ import {
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
   posting_key_route__path,
+  spgl_route__path,
   supplier_invoice_list__path,
   supplier_journal_create__path,
   SUPPLIER_MASTER,
@@ -74,6 +75,7 @@ const DataUpload = lazy(
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
+const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
 
 //#endregion
 
@@ -292,6 +294,10 @@ const AccountingRoutes = [
   {
     path: posting_key_route__path,
     element: <PostingKey />
+  },
+  {
+    path: spgl_route__path,
+    element: <SPGL />
   },
   //#endregion
 
