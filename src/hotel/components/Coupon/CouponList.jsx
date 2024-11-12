@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -10,8 +12,6 @@ import {
   WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
 // import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
