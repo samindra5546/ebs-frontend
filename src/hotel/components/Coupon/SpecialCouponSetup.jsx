@@ -1,10 +1,8 @@
-import { Fragment, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import * as yup from 'yup';
-import useHookForm from '../../../shared/hooks/useHookForm';
-
 import moment from 'moment';
+import { Fragment, useState } from 'react';
 import { useWatch } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
 import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -14,9 +12,11 @@ import {
   CustomInput,
   CustomSubmit
 } from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const SpecialCouponSetup = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const [couponId, setCouponId] = useState(state?.id);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const defaultValue = {
@@ -301,6 +301,7 @@ const SpecialCouponSetup = () => {
 
               <div className="">
                 <CustomSubmit
+                  onUpdate={() => navigate(`/hotel-special-coupon`)}
                   path="/hotel-special-coupon"
                   isUpdateMood={!!couponId}
                   isLoading={couponUpdateLoading || couponSaveLoading}

@@ -25,7 +25,6 @@ import { useNavigate } from 'react-router-dom';
  */
 
 const CustomSubmit = ({
-  path = '',
   isLoading = false,
   isUpdateMood = false,
   onSubmit = () => {},
@@ -59,10 +58,7 @@ const CustomSubmit = ({
       )}
 
       {!isSubmitOnly && isCancelButton && isUpdateMood && (
-        <button
-          type="button"
-          onClick={() => navigate(path)}
-          className="btn btn-info">
+        <button type="button" onClick={onUpdate} className="btn btn-info">
           Cancel
         </button>
       )}
