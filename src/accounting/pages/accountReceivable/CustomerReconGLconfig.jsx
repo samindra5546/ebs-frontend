@@ -108,18 +108,21 @@ const CustomerReconGLconfig = () => {
   );
 
   const onSubmit = (data) => {
+    if (!data?.accName) {
+      notifyWarning('Provide GL Information');
+      return;
+    }
     const alteredList = Object.values(data?.customerGLlist);
     const formData = prepareData(customerGLlist, alteredList, data);
 
-    // console.log(data);
-    console.log(formData);
+    // console.log(formData);
 
-    // if (
-    //   formData?.addedItems?.length === 0 &&
-    //   formData?.deletedItems?.length === 0
-    // ) {
-    //   notifyWarning('No changes to submit!');
-    // } else mutate(formData);
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('No changes to submit!');
+    } else mutate(formData);
   };
 
   const getSelectedValue = (data) => {
@@ -236,7 +239,6 @@ const CustomerReconGLconfig = () => {
     };
 
     initialData?.forEach((initialItem) => {
-      // Find the corresponding item in finalData by id
       const finalItem = finalData.find((item) => item.id === initialItem.id);
 
       if (finalItem) {
@@ -411,7 +413,9 @@ const CustomerReconGLconfig = () => {
                             <Row>
                               {item?.fields?.map((field, filedIndex) => (
                                 <Col key={field?.name}>
-                                  {field?.type === 'checkboxGroup' ? (
+                                  <div
+                                    //   style={{ border: '1px solid red' }}
+                                    className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
                                     <CommonInputFields
                                       type={field?.type}
                                       name={field?.name}
@@ -421,6 +425,21 @@ const CustomerReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
+                                      {...(field?.type === 'dropdown' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                        getSelectedValue: (data) =>
+                                          getSelectedValueFromDropDown(
+                                            data,
+                                            field?.name
+                                          )
+                                      })}
+                                      {...(field?.type === 'radioGroup' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options
+                                      })}
                                       {...(field?.type === 'checkboxGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
@@ -434,63 +453,33 @@ const CustomerReconGLconfig = () => {
                                             ? true
                                             : false
                                       })}
+                                      {...(field?.type === 'autocomplete' && {
+                                        placeholder: field?.isParentGl
+                                          ? 'Enter GL Code'
+                                          : 'Enter Recon GL Code',
+                                        asyncOptionsUrl:
+                                          (field?.isParentGl
+                                            ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                            : API.GlCode) +
+                                          `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
+                                        getSelectedValue: getSelectedValue,
+                                        inputDisable: true,
+                                        dataLabel: 'accountNo',
+                                        dataValue: 'accountNo'
+                                      })}
                                     />
-                                  ) : (
-                                    <div
-                                      //   style={{ border: '1px solid red' }}
-                                      className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
-                                      <CommonInputFields
-                                        type={field?.type}
-                                        name={field?.name}
-                                        label={field?.label}
-                                        placeholder={field?.placeholder}
-                                        disabled={field?.disabled}
-                                        //   required={field?.required}
-                                        errors={errors}
-                                        control={control}
-                                        {...(field?.type === 'dropdown' && {
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue,
-                                          options: field?.options,
-                                          getSelectedValue: (data) =>
-                                            getSelectedValueFromDropDown(
-                                              data,
-                                              field?.name
-                                            )
-                                        })}
-                                        {...(field?.type === 'radioGroup' && {
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue,
-                                          options: field?.options
-                                        })}
-                                        {...(field?.type === 'autocomplete' && {
-                                          placeholder: field?.isParentGl
-                                            ? 'Enter GL Code'
-                                            : 'Enter Recon GL Code',
-                                          asyncOptionsUrl:
-                                            (field?.isParentGl
-                                              ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                              : API.GlCode) +
-                                            `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
-                                          getSelectedValue: getSelectedValue,
-                                          inputDisable: true,
-                                          dataLabel: 'accountNo',
-                                          dataValue: 'accountNo'
-                                        })}
-                                      />
-                                      {field?.type === 'autocomplete' && (
-                                        <Button
-                                          className="position-absolute top-0 p-2"
-                                          variant="outline-primary"
-                                          style={{ right: 0 }}
-                                          onClick={() => {
-                                            setShowModal(true);
-                                          }}>
-                                          <BiSearch size={25} />
-                                        </Button>
-                                      )}
-                                    </div>
-                                  )}
+                                    {field?.type === 'autocomplete' && (
+                                      <Button
+                                        className="position-absolute top-0 p-2"
+                                        variant="outline-primary"
+                                        style={{ right: 0 }}
+                                        onClick={() => {
+                                          setShowModal(true);
+                                        }}>
+                                        <BiSearch size={25} />
+                                      </Button>
+                                    )}
+                                  </div>
                                 </Col>
                               ))}
                             </Row>
