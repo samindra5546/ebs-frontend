@@ -125,7 +125,7 @@ const getInputValue = (fieldValue) => {
 
   const currentValue = new Date(fieldValue);
 
-  return currentValue;
+  return currentValue.toString() !== 'Invalid Date' ? currentValue : null;
 };
 const handleDateDisable = (min, max, date) => {
   if (!min && !max) {
