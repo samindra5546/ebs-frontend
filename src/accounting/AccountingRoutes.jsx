@@ -35,7 +35,6 @@ import {
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
-import AccountCategory from './pages/centralconfiguration/AccountCategory';
 /**
 
 Always convert imports to lazy imports
@@ -79,6 +78,8 @@ const DataUpload = lazy(
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
 const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
+const AccountCategory = lazy(() => import('./pages/centralconfiguration/AccountCategory'));
+const VoucherCategory = lazy(() => import('./pages/centralconfiguration/VoucherCategory'));
 
 //#endregion
 
@@ -308,7 +309,7 @@ const AccountingRoutes = [
   },
   {
     path: voucher_category_route__path,
-    element: <AccountCategory />
+    element: <VoucherCategory />
   },
   //#endregion
 
