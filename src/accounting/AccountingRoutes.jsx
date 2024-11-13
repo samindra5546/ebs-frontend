@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import {
+  account_category_route__path,
   bank_payment_create__path,
   bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
@@ -26,6 +27,7 @@ import {
   supplier_journal_create__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
+  voucher_category_route__path,
   voucher_edit_route__path,
   voucher_entry_route__path,
   voucher_list_route__path,
@@ -76,6 +78,8 @@ const DataUpload = lazy(
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
 const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
+const AccountCategory = lazy(() => import('./pages/centralconfiguration/AccountCategory'));
+const VoucherCategory = lazy(() => import('./pages/centralconfiguration/VoucherCategory'));
 
 //#endregion
 
@@ -298,6 +302,14 @@ const AccountingRoutes = [
   {
     path: spgl_route__path,
     element: <SPGL />
+  },
+  {
+    path: account_category_route__path,
+    element: <AccountCategory />
+  },
+  {
+    path: voucher_category_route__path,
+    element: <VoucherCategory />
   },
   //#endregion
 

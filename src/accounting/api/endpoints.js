@@ -307,7 +307,17 @@ export const API = {
   get_spgl__api: `${ApiPrefix}/SPGL/Get`,
   delete_spgl__api: `${ApiPrefix}/SPGL/Delete`,
   //-voucher-category
+  get_all_voucher_category__api: `${ApiPrefix}/VoucherCategory/GetAll`,
+  get_voucher_category__api: `${ApiPrefix}/VoucherCategory/Get`,
+  create_voucher_category__api: `${ApiPrefix}/VoucherCategory/Add`,
+  update_voucher_category__api: `${ApiPrefix}/VoucherCategory/Update`,
+  delete_voucher_category__api: `${ApiPrefix}/VoucherCategory/Delete`,
   //-account-category
+  get_all_account_category__api: `${ApiPrefix}/AccountCategory/GetAll`,
+  get_account_category__api: `${ApiPrefix}/AccountCategory/Get`,
+  create_account_category__api: `${ApiPrefix}/AccountCategory/Add`,
+  update_account_category__api: `${ApiPrefix}/AccountCategory/Update`,
+  delete_account_category__api: `${ApiPrefix}/AccountCategory/Delete`,
 
   //Get Subsidiary Digit Sum
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
