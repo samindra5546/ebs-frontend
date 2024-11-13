@@ -37,6 +37,7 @@ const SupplierReconGLconfig = () => {
 
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
+  const [isReset, setIsReset] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -71,6 +72,7 @@ const SupplierReconGLconfig = () => {
 
   const resetFormHandler = () => {
     reset();
+    setIsReset((prev) => !prev);
   };
 
   const {
@@ -536,7 +538,7 @@ const SupplierReconGLconfig = () => {
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         setValue: setValue,
-                                        // isReset: isReset,
+                                        isReset: isReset,
                                         showSearch: true,
                                         isLoading:
                                           supplierGlLoading &&
