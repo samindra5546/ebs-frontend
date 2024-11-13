@@ -73,13 +73,13 @@ const Customer = () => {
         if (value === false) {
           return (
             <CommonTooltip text="Inactive" placement="top">
-              ❌
+              🔴
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text="Active" placement="top">
-              ✔️
+              🟢
             </CommonTooltip>
           );
         }
