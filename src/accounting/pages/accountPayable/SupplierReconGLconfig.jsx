@@ -81,6 +81,7 @@ const SupplierReconGLconfig = () => {
     watch,
     control,
     setValue,
+    getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
@@ -132,6 +133,13 @@ const SupplierReconGLconfig = () => {
     ) {
       notifyWarning('No changes to submit!');
     } else mutate(formData);
+  };
+
+  const handleRadioChange = (val, option) => {
+    setValue('accName', '');
+    setValue('accountNo', '');
+    setValue('chartOfParentAccountId', '');
+    setValue('supplierGLlist', []);
   };
 
   const getSelectedValue = (data) => {
@@ -531,13 +539,15 @@ const SupplierReconGLconfig = () => {
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options
+                                        options: field?.options,
+                                        onChangeCallback: handleRadioChange
                                       })}
                                       {...(field?.type === 'checkboxGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         setValue: setValue,
+                                        getValue: getValues,
                                         isReset: isReset,
                                         showSearch: true,
                                         isLoading:
