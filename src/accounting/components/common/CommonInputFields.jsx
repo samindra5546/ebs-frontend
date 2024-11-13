@@ -259,6 +259,7 @@ const CustomRadioGroup = ({
   control,
   dataLabel,
   dataValue,
+  onChangeCallback,
   ...rest
 }) => {
   const _options = options?.map((option) => ({
@@ -282,6 +283,12 @@ const CustomRadioGroup = ({
                       {...field}
                       value={option?.value}
                       checked={field.value == option.value}
+                      onChange={(e) => {
+                        field.onChange(e);
+                        if (onChangeCallback) {
+                          onChangeCallback(e.target.value, option);
+                        }
+                      }}
                     />
                   );
                 }}
@@ -304,6 +311,7 @@ const CheckBoxGroup = ({
   dataValue,
   emptyOptionMsg = 'No Options Available',
   setValue = () => {},
+  getValue = () => {},
   isLoading = false,
   showSearch = false,
   isReset = false,
@@ -333,12 +341,26 @@ const CheckBoxGroup = ({
     [options, dataLabel, dataValue]
   );
 
+  const defSelectAll = () => {
+    const value = getValue(name);
+    if (value && typeof value === 'object') {
+      const allChecked =
+        // Object.values(value)?.length > 0 &&
+        Object.values(value).every((option) => !!option?.value === true);
+      setAllSelected(!!allChecked);
+    }
+  };
+
   // Filter options based on search query while preserving `checked` state
   const filteredOptions = useMemo(() => {
     return _options?.filter((option) =>
       option.label.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [searchQuery, _options]);
+
+  useEffect(() => {
+    defSelectAll();
+  }, [filteredOptions]);
 
   // Handle select/unselect all functionality
   const handleSelectAll = (isChecked) => {
@@ -417,12 +439,15 @@ const CheckBoxGroup = ({
                                 id={`val-${option.uniqueKey}`}
                                 className="form-check-input"
                                 checked={Boolean(value?.value)}
-                                onChange={(e) =>
+                                onChange={(e) => {
                                   onChange({
                                     id: option.id,
                                     value: e.target.checked
-                                  })
-                                }
+                                  });
+                                  setTimeout(() => {
+                                    defSelectAll();
+                                  }, 0);
+                                }}
                               />
                             )}
                           />
