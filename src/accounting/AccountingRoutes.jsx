@@ -20,6 +20,8 @@ import {
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  posting_key_route__path,
+  spgl_route__path,
   supplier_invoice_list__path,
   supplier_journal_create__path,
   SUPPLIER_MASTER,
@@ -31,9 +33,8 @@ import {
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
-
 /**
- 
+
 Always convert imports to lazy imports
 
 **/
@@ -73,6 +74,9 @@ const DataUpload = lazy(
   () => import('./pages/centralconfiguration/DataUpload')
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
+const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
+const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
+
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -286,6 +290,14 @@ const AccountingRoutes = [
   {
     path: 'cfs-coa-map',
     element: <CFScoaMap />
+  },
+  {
+    path: posting_key_route__path,
+    element: <PostingKey />
+  },
+  {
+    path: spgl_route__path,
+    element: <SPGL />
   },
   //#endregion
 

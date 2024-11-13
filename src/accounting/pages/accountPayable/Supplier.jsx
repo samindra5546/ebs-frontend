@@ -913,7 +913,7 @@ export default Supplier;
 const searchFields = [
   {
     label: 'Supplier Name',
-    name: 'name',
+    name: 'supplierName',
     type: 'text',
     placeholder: 'Enter Name'
   },
@@ -928,6 +928,12 @@ const searchFields = [
     name: 'mobileNumber',
     type: 'text',
     placeholder: 'Enter Mobile Number'
+  },
+  {
+    label: 'Cheque Name',
+    name: 'chequeName',
+    type: 'text',
+    placeholder: 'Enter Name'
   }
 ];
 

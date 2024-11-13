@@ -37,6 +37,7 @@ const SupplierReconGLconfig = () => {
 
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
+  const [isReset, setIsReset] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -71,6 +72,7 @@ const SupplierReconGLconfig = () => {
 
   const resetFormHandler = () => {
     reset();
+    setIsReset((prev) => !prev);
   };
 
   const {
@@ -79,6 +81,7 @@ const SupplierReconGLconfig = () => {
     watch,
     control,
     setValue,
+    getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
@@ -130,6 +133,13 @@ const SupplierReconGLconfig = () => {
     ) {
       notifyWarning('No changes to submit!');
     } else mutate(formData);
+  };
+
+  const handleRadioChange = (val, option) => {
+    setValue('accName', '');
+    setValue('accountNo', '');
+    setValue('chartOfParentAccountId', '');
+    setValue('supplierGLlist', []);
   };
 
   const getSelectedValue = (data) => {
@@ -529,14 +539,16 @@ const SupplierReconGLconfig = () => {
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options
+                                        options: field?.options,
+                                        onChangeCallback: handleRadioChange
                                       })}
                                       {...(field?.type === 'checkboxGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         setValue: setValue,
-                                        // isReset: isReset,
+                                        getValue: getValues,
+                                        isReset: isReset,
                                         showSearch: true,
                                         isLoading:
                                           supplierGlLoading &&
