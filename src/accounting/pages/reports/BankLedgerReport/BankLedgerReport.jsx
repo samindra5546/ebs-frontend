@@ -51,7 +51,7 @@ const BankLedgerReport = () => {
 
   const { data: documentTypes } = useGET(API.DOCUMENT_TYPES_DD);
   const documentTypesList = documentTypes?.data?.map((item) => ({
-    name: `${item?.name} (${item?.code})`,
+    name: `${item?.name}`,
     id: item?.id
   }));
 
