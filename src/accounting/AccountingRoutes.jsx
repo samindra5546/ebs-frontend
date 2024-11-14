@@ -16,6 +16,8 @@ import {
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
   gl_journal_create__path,
+  group_wise_customer_code_range_route__path,
+  group_wise_supplier_code_range_route__path,
   INTEGRATED_DATA_LIST,
   journal_invoice_list__path,
   OPERATION,
@@ -80,7 +82,8 @@ const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'))
 const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
 const AccountCategory = lazy(() => import('./pages/centralconfiguration/AccountCategory'));
 const VoucherCategory = lazy(() => import('./pages/centralconfiguration/VoucherCategory'));
-
+const GroupWiseCustomerCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange'));
+const GroupWiseSupplierCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange'));
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -310,6 +313,14 @@ const AccountingRoutes = [
   {
     path: voucher_category_route__path,
     element: <VoucherCategory />
+  },
+  {
+    path: group_wise_customer_code_range_route__path,
+    element: <GroupWiseCustomerCodeRange />
+  },
+  {
+    path: group_wise_supplier_code_range_route__path,
+    element: <GroupWiseSupplierCodeRange />
   },
   //#endregion
 
