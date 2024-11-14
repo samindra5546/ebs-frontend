@@ -11,3 +11,14 @@ export const postingKeyTypesMap = new Map([
   [3, 'Bank'],
   [4, 'GL']
 ]);
+
+export const booleanOptions = [
+  {
+    name: 'Yes',
+    code: true
+  },
+  {
+    name: 'No',
+    code: false
+  }
+];

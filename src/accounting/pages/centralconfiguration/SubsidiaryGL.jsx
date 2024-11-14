@@ -101,7 +101,7 @@ function SubsidiaryGL() {
       filterFn: filterByColumn
     },
     {
-      header: 'Is ReconGL',
+      header: 'Is Recon GL',
       accessorKey: 'isReconGL',
       enableColumnFilter: true,
       cell: (info) => {
@@ -197,6 +197,8 @@ function SubsidiaryGL() {
         Currency: obj?.currencyCode,
         ...(includeHeadOffice && { Branch: obj?.branchName }),
         'Parent GL Code': obj?.accParent,
+        'Is Recon GL': obj?.isReconGL === true ? 'Yes' : 'No',
+        'Recon GL For': obj?.reconGLFor,
         Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };

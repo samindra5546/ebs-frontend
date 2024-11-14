@@ -270,6 +270,11 @@ const Customer = () => {
   };
 
   const getSelectedValue = (data) => {
+    if (!data) {
+      setValue('accName', '');
+      setValue('chartOfParentAccountId', null);
+      return;
+    }
     setValue('accName', data?.accName);
     setValue('chartOfParentAccountId', data?.id);
   };
@@ -583,7 +588,9 @@ const Customer = () => {
                                         getSelectedValue: getSelectedValue,
                                         inputDisable: true,
                                         dataLabel: 'accountNo',
-                                        dataValue: 'accountNo'
+                                        dataValue: 'accountNo',
+                                        onPasteAutoFill: true,
+                                        inputDisable: false
                                       })}
                                       //   {...field}
                                     />
@@ -631,6 +638,10 @@ const Customer = () => {
                   size={'lg'}
                   criteria={'c'}
                   getItemFromParentGlTable={(data) => {
+                    if (!data) {
+                      setValue('accName', '');
+                      return;
+                    }
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
                     setValue('accountNo', data?.accountNo);

@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdClose } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifySuccess,
@@ -183,8 +182,11 @@ const CustomerReconGLconfig = () => {
 
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}?spglTypeId=2`,
-    null,
+    `${API.SP_CODE_DD}`,
+    {
+      ...(!searchLayout ? { spglTypeId: 2 } : {}),
+      withRegular: isAdd || searchLayout ? true : false
+    },
     isAdd || searchLayout ? true : false
   );
 

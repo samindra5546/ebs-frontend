@@ -99,7 +99,13 @@ const SPGL = () => {
       dataLabel: 'name',
       dataValue: 'code',
       placeholder: 'Select SPGL Type'
-    }
+    },
+    {
+      label: 'SPGL Indicator',
+      name: 'SPGLIndicator',
+      type: 'text',
+      placeholder: 'Enter SPGL Indicator'
+    },
   ];
 
   const {
@@ -150,22 +156,20 @@ const SPGL = () => {
   };
 
   //Create SPGL
-  const {
-    mutate: createSPGLMutate,
-    isLoading: isCreateSPGLLoading
-  } = usePost(API.create_spgl__api, onSuccess);
+  const { mutate: createSPGLMutate, isLoading: isCreateSPGLLoading } = usePost(
+    API.create_spgl__api,
+    onSuccess
+  );
 
   //Update SPGL
-  const {
-    mutate: updateSPGLMutate,
-    isLoading: isUpdateSPGLLoading
-  } = usePut(API.update_spgl__api, onSuccess);
+  const { mutate: updateSPGLMutate, isLoading: isUpdateSPGLLoading } = usePut(
+    API.update_spgl__api,
+    onSuccess
+  );
 
   //Delete SPGL
-  const {
-    mutate: deleteSPGLMutate,
-    isLoading: isDeleteSPGLLoading
-  } = useDelete(API.delete_spgl__api, onSuccess);
+  const { mutate: deleteSPGLMutate, isLoading: isDeleteSPGLLoading } =
+    useDelete(API.delete_spgl__api, onSuccess);
 
   const handleDelete = (item) => {
     let id = item?.id;
@@ -257,10 +261,8 @@ const SPGL = () => {
                 <div>
                   <div className="d-flex justify-content-between">
                     <h3>{isUpdating ? 'Update' : 'Add'} SPGL Info</h3>
-                    <div
-                      onClick={modalClose}
-                    >
-                      <MdClose size={16} />
+                    <div onClick={modalClose}>
+                      <MdClose style={{cursor: 'pointer'}} size={16} />
                     </div>
                   </div>
 

@@ -52,7 +52,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset({accParent: ''});
+    reset({ accParent: '', accountNo: '' });
     refetch();
     closebtn();
   };
@@ -137,7 +137,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
       setValue('currencyCode', editItem?.currencyCode);
       setValue('accStatus', editItem?.accStatus);
     } else {
-      reset({accParent: ''});
+      reset({ accParent: '', accountNo: '' });
     }
   };
 
@@ -344,3 +344,4 @@ const fields = [
   }
   // Add more field objects for other types (daterange, select, radio, checkbox) here
 ];
+
