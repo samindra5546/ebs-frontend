@@ -692,7 +692,7 @@ const Journals = ({
       }
 
       if (total?.totalDrAmount !== total?.totalCrAmount) {
-        toast.error('Error! Total amount must be same.');
+        toast.error('Error! Dr and Cr amount must be equal.');
         return;
       }
 
