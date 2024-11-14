@@ -66,7 +66,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     handleSubmit,
     register,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     defaultValues: {},
     values: {
@@ -75,8 +75,10 @@ export default function ViewPostedUnPostedInvoiceDetails({
   });
 
   const headingsVoucherDetails = [
+    { label: 'Posting Key', className: 'w-25', key: 'postingKeyName' },
     { label: 'Account No', className: 'w-25', key: 'accNo' },
     { label: 'Account Name', className: 'w-25', key: 'accName' },
+    { label: 'SPGL', className: '', key: 'spGlName' },
     {
       label: 'Dr. Amount',
       className: 'w-25 text-end',
@@ -146,6 +148,14 @@ export default function ViewPostedUnPostedInvoiceDetails({
       border: [false, false, false, false]
     },
     {
+      text: 'Posting Key',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
       text: 'Account No',
       bold: true,
       alignment: 'center',
@@ -155,6 +165,14 @@ export default function ViewPostedUnPostedInvoiceDetails({
     },
     {
       text: 'Account Name',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'SPGL',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -188,10 +206,20 @@ export default function ViewPostedUnPostedInvoiceDetails({
   ];
 
   const tableRows = voucherDetails?.map(
-    ({ accName, accNo, accountParticular, crAmount, drAmount }) => {
+    ({
+      accName,
+      accNo,
+      accountParticular,
+      crAmount,
+      drAmount,
+      postingKeyName,
+      spGlName
+    }) => {
       return {
+        postingKeyName: postingKeyName || '',
         accNo: accNo || '',
         accName: accName || '',
+        spGlName: spGlName || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
         crAmount: amountFormatter(Math.abs(crAmount) || 0)
@@ -207,11 +235,19 @@ export default function ViewPostedUnPostedInvoiceDetails({
         alignment: ''
       },
       {
+        text: item['postingKeyName'],
+        alignment: ''
+      },
+      {
         text: item['accNo'],
         alignment: ''
       },
       {
         text: item['accName'],
+        alignment: ''
+      },
+      {
+        text: item['spGlName'],
         alignment: ''
       },
       {
@@ -230,9 +266,11 @@ export default function ViewPostedUnPostedInvoiceDetails({
     [
       {
         text: 'Total Amount:',
-        colSpan: 3,
+        colSpan: 5,
         alignment: 'right'
       },
+      {},
+      {},
       {},
       {},
       {
@@ -322,7 +360,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         fontSize: 8,
         table: {
           headerRows: 1,
-          widths: [10, 70, '*', 80, 80, 'auto'],
+          widths: [10, '*', 70, '*', 20, 80, 80, 'auto'],
           body: tableBody
         },
         layout: {
@@ -439,7 +477,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
                 Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
               </Badge>
               <Badge bg="primary" className="flex-grow-1">
-              TXN Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                TXN Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
               </Badge>
               <Badge bg="secondary" className="flex-grow-1">
                 Document Type - {voucherInfo?.voucherCategory}
@@ -461,7 +499,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
             disablePagination={true}
             size={0}>
             <tr>
-              <td colSpan="2"></td>
+              <td colSpan="4"></td>
               <td className="text-end">Total Amount</td>
               <td className="text-end">
                 {amountFormatter(totalDrCrAmount()?.totalDrAmount)}
@@ -503,7 +541,10 @@ export default function ViewPostedUnPostedInvoiceDetails({
           </Col>
         </Row>
 
-        <PreviewInvoiceAttachments hideDeleteBtn={true} files={attachmentFiles} />
+        <PreviewInvoiceAttachments
+          hideDeleteBtn={true}
+          files={attachmentFiles}
+        />
 
         <div className="text-center mt-2">
           {tabKey === 'postedTab' && (
@@ -518,3 +559,4 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
+
