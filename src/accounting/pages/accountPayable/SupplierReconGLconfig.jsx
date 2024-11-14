@@ -193,8 +193,11 @@ const SupplierReconGLconfig = () => {
 
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}?spglTypeId=1`,
-    null,
+    `${API.SP_CODE_DD}`,
+    {
+      ...(!searchLayout ? { spglTypeId: 1 } : {}),
+      withRegular: isAdd || searchLayout ? true : false
+    },
     isAdd || searchLayout ? true : false
   );
 
@@ -438,14 +441,8 @@ const SupplierReconGLconfig = () => {
       type: 'text',
       placeholder: 'Enter Number'
     },
-    // {
-    //   label: 'SPGL Name',
-    //   name: 'spGLName',
-    //   type: 'text',
-    //   placeholder: 'Enter Name'
-    // },
     {
-      label: 'SPGL Information',
+      label: 'SPGL',
       name: 'spGlCode',
       type: 'dropdown',
       placeholder: 'Select One',
@@ -665,4 +662,5 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+
 
