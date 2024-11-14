@@ -72,7 +72,8 @@ const Journals = ({
     MapToCheck: postingKeyCategoryTypesMap
   });
 
-  const isBankPath = currentPostingKeyCategoryId === postingKeyCategoryTypes?.Bank;
+  const isBankPath =
+    currentPostingKeyCategoryId === postingKeyCategoryTypes?.Bank;
 
   const journalDetailSingleRow = {
     postingKeyId: null,
@@ -538,15 +539,15 @@ const Journals = ({
   }
 
   const value = watch([
-      'bankId',
-      'bankBranchId',
-      'banKAccountId',
-      'party',
-      'chequeNo',
-      'chequeType',
-      'passDate',
-      'expireDate'
-    ]);
+    'bankId',
+    'bankBranchId',
+    'banKAccountId',
+    'party',
+    'chequeNo',
+    'chequeType',
+    'passDate',
+    'expireDate'
+  ]);
   const keys = [
     'bankId',
     'bankBranchId',
@@ -742,12 +743,13 @@ const Journals = ({
             conversionRate: 0
           })
         ),
-        bankCheque: isBankPath ? {
-          ...bankInfoPayload,
-          chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
-        }
-       : null
-      }
+        bankCheque: isBankPath
+          ? {
+              ...bankInfoPayload,
+              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+            }
+          : null
+      };
 
       if (hasInvoiceId) return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
@@ -1641,20 +1643,37 @@ const Journals = ({
                 <Table responsive>
                   <thead className="thead-primary">
                     <tr>
-                      <th className="text-center">SL</th>
-                      <th className="text-center">Posting Key</th>
-                      <th className="text-center">Account Number</th>
-                      <th className="text-center">Account Name</th>
-                      <th className="text-center">SPGL</th>
+                      <th className="text-center" style={{ width: '2%' }}>
+                        SL
+                      </th>
+                      <th className="text-center" style={{ width: '15%' }}>
+                        Posting Key
+                      </th>
+                      <th className="text-center" style={{ width: '15%' }}>
+                        Account Number
+                      </th>
+                      <th className="text-center" style={{ width: '15%' }}>
+                        Account Name
+                      </th>
+                      <th className="text-center" style={{ width: '3%' }}>
+                        SPGL
+                      </th>
                       <th className="text-center d-none">CPC</th>
-                      <th className="text-center">Dr. Amount</th>
-                      <th className="text-center">Cr. Amount</th>
-                      <th className="text-center">Remarks / Note</th>
+                      <th className="text-center" style={{ width: '10%' }}>
+                        Dr. Amount
+                      </th>
+                      <th className="text-center" style={{ width: '10%' }}>
+                        Cr. Amount
+                      </th>
+                      <th className="text-center" style={{ width: '15%' }}>
+                        Remarks / Note
+                      </th>
                       <th
                         style={{
                           position: 'sticky',
                           right: '0',
-                          zIndex: '1'
+                          zIndex: '1',
+                          width: '5%'
                         }}
                         className="text-center">
                         Action
@@ -2221,7 +2240,8 @@ const Journals = ({
               )}
 
               {section?.name === 'chequeInfo' && (
-                <Accordion defaultActiveKey={(hasInvoiceId || isBankPath) && '3'}>
+                <Accordion
+                  defaultActiveKey={(hasInvoiceId || isBankPath) && '3'}>
                   <AccordionItem eventKey="3">
                     <AccordionHeader>
                       <span className="fs-5 fw-bold">
@@ -2402,6 +2422,4 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
-
-
 
