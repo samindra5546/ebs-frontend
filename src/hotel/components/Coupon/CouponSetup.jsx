@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
@@ -23,6 +23,7 @@ import {
 
 const CouponSetup = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const [couponId, setCouponId] = useState(state?.id);
   const defaultValue = {
     code: '',
@@ -556,6 +557,9 @@ const CouponSetup = () => {
                   isLoading={couponUpdateLoading || couponSaveLoading}
                   onReset={() => {
                     reset(currentValue);
+                  }}
+                  onUpdate={() => {
+                    navigate('/hotel-coupon');
                   }}
                 />
               </div>
