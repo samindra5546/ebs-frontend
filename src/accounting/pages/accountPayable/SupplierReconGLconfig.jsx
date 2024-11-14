@@ -438,12 +438,12 @@ const SupplierReconGLconfig = () => {
       type: 'text',
       placeholder: 'Enter Number'
     },
-    {
-      label: 'SPGL Name',
-      name: 'spGLName',
-      type: 'text',
-      placeholder: 'Enter Name'
-    },
+    // {
+    //   label: 'SPGL Name',
+    //   name: 'spGLName',
+    //   type: 'text',
+    //   placeholder: 'Enter Name'
+    // },
     {
       label: 'SPGL Information',
       name: 'spGlCode',

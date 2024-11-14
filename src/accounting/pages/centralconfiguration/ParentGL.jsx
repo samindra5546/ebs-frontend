@@ -21,6 +21,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -170,6 +171,7 @@ function ParentGL() {
   const handleEdit = (item) => {
     setAddBtn(true);
     fetchEditData(item?.id);
+    scrollToTopOnAction();
   };
 
   const handleDelete = (item) => {
