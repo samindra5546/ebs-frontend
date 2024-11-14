@@ -105,17 +105,20 @@ const BankAccountModify = () => {
     bankBranchUpdateEndpoint,
     onSuccess
   );
+
   const handleBankInfo = (e) => {
     const { value } = e.target;
-    const regex = /^[0-9]+$/;
+    const regex = /^[0-9]*$/;
+
     if (regex.test(value)) {
       setValue('bankAccountNo', value);
       clearErrors('bankAccountNo');
     } else {
-      setValue('bankAccountNo', value.slice(0, -1));
+      // setValue('bankAccountNo', value.slice(0, -1));
       clearErrors('bankAccountNo');
     }
   };
+
   return (
     <>
       <PageTitle
