@@ -532,7 +532,7 @@ const Supplier = () => {
         {
           label: 'Mobile Number',
           name: 'mobileNumber',
-          type: 'number',
+          type: 'text',
           placeholder: 'Enter Mobile Number'
           // required: true
         },
