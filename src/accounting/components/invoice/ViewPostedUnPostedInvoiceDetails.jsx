@@ -91,7 +91,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
       key: 'crAmount',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Remarks/Note', className: 'w-25', key: 'genParticular' }
+    { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
   ];
 
   const totalDrCrAmount = useCallback(() => {
