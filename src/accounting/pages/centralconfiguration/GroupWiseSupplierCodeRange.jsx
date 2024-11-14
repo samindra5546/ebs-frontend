@@ -25,7 +25,6 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
-import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
 
 const GroupWiseSupplierCodeRange = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -38,12 +37,6 @@ const GroupWiseSupplierCodeRange = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
-  const postingKeyTypeOptions =
-    Object.entries(postingKeyTypes || {})?.map((pk) => ({
-      name: pk?.[0],
-      code: pk?.[1]
-    })) || [];
-
   const {
     hasViewPermission,
     hasAddPermission,
@@ -52,16 +45,9 @@ const GroupWiseSupplierCodeRange = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Voucher Category Code', className: '', key: 'code' },
-    { label: 'Voucher Category Name', className: '', key: 'name' },
-    {
-      label: 'Voucher Category Type',
-      className: '',
-      key: 'type',
-      render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
-    },
-    { label: 'From Range', className: '', key: 'fromRange' },
-    { label: 'To Range', className: '', key: 'toRange' }
+    { label: 'Group', className: '', key: 'group' },
+    { label: 'From Range', className: '', key: 'from' },
+    { label: 'To Range', className: '', key: 'to' }
   ];
 
   const handleEdit = (data) => {
@@ -83,25 +69,10 @@ const GroupWiseSupplierCodeRange = () => {
 
   const searchFields = [
     {
-      label: 'Voucher Category Code',
-      name: 'code',
+      label: 'Group',
+      name: 'group',
       type: 'text',
-      placeholder: 'Enter Voucher Category Code'
-    },
-    {
-      label: 'Voucher Category Name',
-      name: 'name',
-      type: 'text',
-      placeholder: 'Enter Voucher Category Name'
-    },
-    {
-      label: 'Voucher Category Type',
-      name: 'type',
-      type: 'dropdown',
-      options: postingKeyTypeOptions,
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select Voucher Category Type'
+      placeholder: 'Enter Group'
     }
   ];
 
@@ -115,33 +86,28 @@ const GroupWiseSupplierCodeRange = () => {
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
-        code: yup
+        group: yup
           .string()
-          .required('Voucher Category Code is required.')
+          .required('Group is required.')
           .test(
-            'max-length-two',
-            'Category Code length cannot be greater than 2',
-            (value) => value?.length <= 2
+            'max-length-twoH',
+            'group length cannot be greater than 200 Character',
+            (value) => value?.length <= 200
           ),
-        name: yup.string().required('Voucher Category Name is required.'),
-        type: yup
-          .number()
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Voucher Category Type is required'),
-        fromRange: yup
+        from: yup
           .number()
           .positive("Can't be negative")
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('From Range is required.'),
-        toRange: yup
+        to: yup
           .number()
           .positive("Can't be negative")
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('To Range is required.')
-          .when('fromRange', (fromRange, schema) => {
-            return fromRange !== undefined
+          .when('from', (from, schema) => {
+            return from !== undefined
               ? schema.moreThan(
-                  fromRange,
+                  from,
                   'To Range must be greater than From Range'
                 )
               : schema;
@@ -149,61 +115,55 @@ const GroupWiseSupplierCodeRange = () => {
       })
     ),
     defaultValues: {
-      name: '',
-      code: '',
-      type: 1,
-      fromRange: '',
-      toRange: ''
+      group: '',
+      from: '',
+      to: ''
     },
     values:
       Object.keys(editableItem)?.length > 0
         ? {
-            name: editableItem?.name,
-            code: editableItem?.code,
-            type: editableItem?.type,
-            fromRange: editableItem?.fromRange,
-            toRange: editableItem?.toRange
+            group: editableItem?.group,
+            from: editableItem?.from,
+            to: editableItem?.to
           }
         : {
-            name: '',
-            code: '',
-            fromRange: '',
-            toRange: '',
-            type: 1
+            group: '',
+            from: '',
+            to: ''
           }
   });
 
   const onSuccess = (message) => {
     notifySuccess(message);
     modalClose();
-    allVoucherCategoryRefetch();
+    allSupplierCodeRangeRefetch();
     fnClear();
   };
 
-  //Create Voucher Category
+  //Create Supplier Code Range
   const {
-    mutate: createVoucherCategoryMutate,
-    isLoading: isCreateVoucherCategoryLoading
-  } = usePost(API.create_voucher_category__api, onSuccess);
+    mutate: createSupplierCodeRangeMutate,
+    isLoading: isCreateSupplierCodeRangeLoading
+  } = usePost(API.create_group_wise_supplier_code_range__api, onSuccess);
 
-  //Update Voucher Category
+  //Update Supplier Code Range
   const {
-    mutate: updateVoucherCategoryMutate,
-    isLoading: isUpdateVoucherCategoryLoading
-  } = usePut(API.update_voucher_category__api, onSuccess);
+    mutate: updateSupplierCodeRangeMutate,
+    isLoading: isUpdateSupplierCodeRangeLoading
+  } = usePut(API.update_group_wise_supplier_code_range__api, onSuccess);
 
-  //Delete Voucher Category
+  //Delete Supplier Code Range
   const {
-    mutate: deleteVoucherCategoryMutate,
-    isLoading: isDeleteVoucherCategoryLoading
-  } = useDelete(API.delete_voucher_category__api, onSuccess);
+    mutate: deleteSupplierCodeRangeMutate,
+    isLoading: isDeleteSupplierCodeRangeLoading
+  } = useDelete(API.delete_group_wise_supplier_code_range__api, onSuccess);
 
   const handleDelete = (item) => {
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          deleteVoucherCategoryMutate(id);
+          deleteSupplierCodeRangeMutate(id);
         }
       });
     }
@@ -212,20 +172,18 @@ const GroupWiseSupplierCodeRange = () => {
   const onSubmit = (data) => {
     if (isUpdating) {
       data.id = editableItem?.id;
-      updateVoucherCategoryMutate(data);
+      updateSupplierCodeRangeMutate(data);
     } else {
-      createVoucherCategoryMutate(data);
+      createSupplierCodeRangeMutate(data);
     }
   };
 
   // clear form data
   const fnClear = () => {
     if (isUpdating) {
-      setValue('name', editableItem?.name);
-      setValue('code', editableItem?.code);
-      setValue('type', editableItem?.type);
-      setValue('fromRange', editableItem?.fromRange);
-      setValue('toRange', editableItem?.toRange);
+      setValue('group', editableItem?.group);
+      setValue('from', editableItem?.from);
+      setValue('to', editableItem?.to);
     } else {
       reset();
     }
@@ -252,13 +210,13 @@ const GroupWiseSupplierCodeRange = () => {
   // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get all Voucher Category list
+  // Get all Supplier Code Range list
   const {
-    data: allVoucherCategory,
-    isLoading: isAllVoucherCategoryLoading,
-    refetch: allVoucherCategoryRefetch
+    data: allSupplierCodeRangeData,
+    isLoading: isAllSupplierCodeRangeLoading,
+    refetch: allSupplierCodeRangeRefetch
   } = useGET(
-    API.get_all_voucher_category__api +
+    API.get_all_group_wise_supplier_code_range__api +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -268,19 +226,19 @@ const GroupWiseSupplierCodeRange = () => {
     <>
       <PageTitle
         motherMenu={CONFIG_TITLE_TXT}
-        activeMenu={'Voucher Category'}
+        activeMenu={'Group Wise Supplier Code Range'}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Category'}
+              title={'Group Wise Supplier Code Range'}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              refetch={allVoucherCategoryRefetch}
+              refetch={allSupplierCodeRangeRefetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
               enableExport={hasDownloadPermission}
@@ -292,7 +250,8 @@ const GroupWiseSupplierCodeRange = () => {
                 <div>
                   <div className="d-flex justify-content-between">
                     <h3>
-                      {isUpdating ? 'Update' : 'Add'} Voucher Category Info
+                      {isUpdating ? 'Update' : 'Add'} Group Wise Supplier Code
+                      Range Info
                     </h3>
                     <div onClick={modalClose}>
                       <MdClose style={{ cursor: 'pointer' }} size={16} />
@@ -301,73 +260,24 @@ const GroupWiseSupplierCodeRange = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      {/* Voucher Category Name */}
+                      {/* Group */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          Voucher Category Name
+                          htmlFor="val-group">
+                          Group
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
                           <CommonInputFields
                             control={control}
-                            name={'name'}
+                            name={'group'}
                             type={'text'}
-                            placeholder={'Enter Voucher Category Name'}
+                            placeholder={'Enter Group'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Voucher Category Code */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Voucher Category Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'code'}
-                            type={'text'}
-                            placeholder={'Enter Voucher Category Code'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Voucher Category Type */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="type">
-                          Voucher Category Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'type'}
-                            type={'dropdown'}
-                            options={postingKeyTypeOptions}
-                            dataValue="code"
-                            dataLabel="name"
-                            placeholder={'Select a value'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.type?.message}
+                              {errors.group?.message}
                             </p>
                           )}
                         </div>
@@ -377,7 +287,7 @@ const GroupWiseSupplierCodeRange = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="val-fromRange">
+                          htmlFor="val-from">
                           From Range
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -385,13 +295,13 @@ const GroupWiseSupplierCodeRange = () => {
                           <CommonInputFields
                             onKeyPress={allowOnlyIntegerNumber}
                             control={control}
-                            name={'fromRange'}
+                            name={'from'}
                             type={'number'}
                             placeholder={'Enter From Range'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.fromRange?.message}
+                              {errors.from?.message}
                             </p>
                           )}
                         </div>
@@ -401,7 +311,7 @@ const GroupWiseSupplierCodeRange = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="val-toRange">
+                          htmlFor="val-to">
                           To Range
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -409,13 +319,13 @@ const GroupWiseSupplierCodeRange = () => {
                           <CommonInputFields
                             onKeyPress={allowOnlyIntegerNumber}
                             control={control}
-                            name={'toRange'}
+                            name={'to'}
                             type={'number'}
                             placeholder={'Enter To Range'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.toRange?.message}
+                              {errors.to?.message}
                             </p>
                           )}
                         </div>
@@ -427,9 +337,9 @@ const GroupWiseSupplierCodeRange = () => {
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
-                            isCreateVoucherCategoryLoading ||
-                            isUpdateVoucherCategoryLoading ||
-                            isDeleteVoucherCategoryLoading
+                            isCreateSupplierCodeRangeLoading ||
+                            isUpdateSupplierCodeRangeLoading ||
+                            isDeleteSupplierCodeRangeLoading
                           }>
                           Reset
                         </button>
@@ -438,9 +348,9 @@ const GroupWiseSupplierCodeRange = () => {
                           type="submit"
                           className="btn btn-primary"
                           disabled={
-                            isCreateVoucherCategoryLoading ||
-                            isUpdateVoucherCategoryLoading ||
-                            isDeleteVoucherCategoryLoading
+                            isCreateSupplierCodeRangeLoading ||
+                            isUpdateSupplierCodeRangeLoading ||
+                            isDeleteSupplierCodeRangeLoading
                           }>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
@@ -457,7 +367,7 @@ const GroupWiseSupplierCodeRange = () => {
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
-                refetch={allVoucherCategoryRefetch}
+                refetch={allSupplierCodeRangeRefetch}
               />
             )}
 
@@ -465,14 +375,14 @@ const GroupWiseSupplierCodeRange = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={allVoucherCategory?.data}
-                  isLoading={isAllVoucherCategoryLoading}
+                  data={allSupplierCodeRangeData?.data}
+                  isLoading={isAllSupplierCodeRangeLoading}
                   actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  refetch={allVoucherCategoryRefetch}
+                  refetch={allSupplierCodeRangeRefetch}
                 />
               ) : (
                 <UnauthorizedError />
