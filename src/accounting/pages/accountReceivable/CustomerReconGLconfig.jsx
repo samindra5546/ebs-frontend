@@ -21,6 +21,7 @@ import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -184,7 +185,7 @@ const CustomerReconGLconfig = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      ...(!searchLayout ? { spglTypeId: 2 } : {}),
+      spglTypeId: postingKeyTypes?.Customer,
       withRegular: isAdd || searchLayout ? true : false
     },
     isAdd || searchLayout ? true : false
@@ -301,7 +302,7 @@ const CustomerReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'SPGL Code',
+      label: 'SPGL',
       name: 'spGlCode',
       type: 'dropdown',
       dataLabel: 'name',
