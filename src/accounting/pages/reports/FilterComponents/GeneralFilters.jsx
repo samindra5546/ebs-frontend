@@ -320,15 +320,6 @@ const GeneralFilters = ({ sections, setFields }) => {
           ))}
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-          <Button
-            type="submit"
-            variant="primary"
-            className="mt-2"
-            // disabled={templateUpdateInProgress}
-          >
-            Preview
-          </Button>
-
           <button
             type="button"
             className="btn btn-danger mt-2"
@@ -341,6 +332,14 @@ const GeneralFilters = ({ sections, setFields }) => {
           >
             Clear
           </button>
+          <Button
+            type="submit"
+            variant="primary"
+            className="mt-2"
+            // disabled={templateUpdateInProgress}
+          >
+            Preview
+          </Button>
         </div>
       </form>
 

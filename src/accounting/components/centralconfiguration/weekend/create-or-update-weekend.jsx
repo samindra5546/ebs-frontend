@@ -183,17 +183,16 @@ export const CreateorUpdateWeekend = ({
           </fieldset>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button type="submit" className="btn btn-primary mt-2">
-              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
-                ? 'Update'
-                : 'Submit'}
-            </button>
-
             <button
               type="button"
               className="btn btn-danger mt-2"
               onClick={fnClear}>
               Clear
+            </button>
+            <button type="submit" className="btn btn-primary mt-2">
+              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
+                ? 'Update'
+                : 'Submit'}
             </button>
           </div>
         </form>
@@ -201,3 +200,4 @@ export const CreateorUpdateWeekend = ({
     </div>
   );
 };
+

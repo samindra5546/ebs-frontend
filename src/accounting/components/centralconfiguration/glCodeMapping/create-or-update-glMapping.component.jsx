@@ -74,7 +74,7 @@ export const CreateorUpdateGlMapping = () =>
       // refetch();
       // closebtn()
       setTableData([]);
-      setGLCodeId('')
+      setGLCodeId('');
     };
 
     //post GlCodeMapping
@@ -237,16 +237,16 @@ export const CreateorUpdateGlMapping = () =>
       }
     }
 
-  // side-effects
-  useEffect(() => {
-    const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
+    // side-effects
+    useEffect(() => {
+      const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
 
-    setTableData(cTableData);
-  }, []);
+      setTableData(cTableData);
+    }, []);
 
-  // useEffect(() => {
-  //   if (!watch('glCode')) setGLCodeId(null)
-  // }, [watch('glCode')]);
+    // useEffect(() => {
+    //   if (!watch('glCode')) setGLCodeId(null)
+    // }, [watch('glCode')]);
 
     return (
       <div className="card">
@@ -493,12 +493,6 @@ export const CreateorUpdateGlMapping = () =>
 
                 <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                   <button
-                    type="submit"
-                    className="btn btn-primary mt-2"
-                    disabled={isFieldEmpty === undefined}>
-                    {ADD}
-                  </button>
-                  <button
                     type="reset"
                     className="btn btn-danger mt-2"
                     onClick={() => {
@@ -513,6 +507,12 @@ export const CreateorUpdateGlMapping = () =>
                       setGLCodeId(null);
                     }}>
                     {CLEAR}
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary mt-2"
+                    disabled={isFieldEmpty === undefined}>
+                    {ADD}
                   </button>
                 </div>
 

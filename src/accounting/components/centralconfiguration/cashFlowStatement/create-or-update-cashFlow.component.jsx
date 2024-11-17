@@ -151,14 +151,14 @@ export const CreateOrUpdateCashFlow = ({
               ))}
 
             <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-              <button type="submit" className="btn btn-primary mt-2">
-                {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
-              </button>
               <button
                 type="button"
                 className="btn btn-danger mt-2"
                 onClick={fnClear}>
                 {CLEAR}
+              </button>
+              <button type="submit" className="btn btn-primary mt-2">
+                {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
               </button>
             </div>
           </div>

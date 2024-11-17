@@ -156,16 +156,16 @@ export const CreateorUpdateCurrency = ({
             ))}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button type="submit" className="btn btn-primary mt-2">
-                {title === CRUD_ACTION_TYPE.UPDATE
-                  ? FORM_TEXTS.UPDATE
-                  : FORM_TEXTS.SUBMIT}
-              </button>
               <button
                 type="button"
                 className="btn btn-danger mt-2"
                 onClick={fnClear}>
                 {FORM_TEXTS.CLEAR}
+              </button>
+              <button type="submit" className="btn btn-primary mt-2">
+                {title === CRUD_ACTION_TYPE.UPDATE
+                  ? FORM_TEXTS.UPDATE
+                  : FORM_TEXTS.SUBMIT}
               </button>
             </div>
           </div>
