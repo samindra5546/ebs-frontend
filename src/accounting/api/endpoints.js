@@ -294,6 +294,42 @@ export const API = {
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
+  //-posting-key
+  get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
+  create_posting_key__api: `${ApiPrefix}/PostingKey/Add`,
+  update_posting_key__api: `${ApiPrefix}/PostingKey/Update`,
+  get_posting_key__api: `${ApiPrefix}/PostingKey/Get`,
+  delete_posting_key__api: `${ApiPrefix}/PostingKey/Delete`,
+  //-spgl
+  get_all_spgl__api: `${ApiPrefix}/SPGL/GetAll`,
+  create_spgl__api: `${ApiPrefix}/SPGL/Add`,
+  update_spgl__api: `${ApiPrefix}/SPGL/Update`,
+  get_spgl__api: `${ApiPrefix}/SPGL/Get`,
+  delete_spgl__api: `${ApiPrefix}/SPGL/Delete`,
+  //-voucher-category
+  get_all_voucher_category__api: `${ApiPrefix}/VoucherCategory/GetAll`,
+  get_voucher_category__api: `${ApiPrefix}/VoucherCategory/Get`,
+  create_voucher_category__api: `${ApiPrefix}/VoucherCategory/Add`,
+  update_voucher_category__api: `${ApiPrefix}/VoucherCategory/Update`,
+  delete_voucher_category__api: `${ApiPrefix}/VoucherCategory/Delete`,
+  //-account-category
+  get_all_account_category__api: `${ApiPrefix}/AccountCategory/GetAll`,
+  get_account_category__api: `${ApiPrefix}/AccountCategory/Get`,
+  create_account_category__api: `${ApiPrefix}/AccountCategory/Add`,
+  update_account_category__api: `${ApiPrefix}/AccountCategory/Update`,
+  delete_account_category__api: `${ApiPrefix}/AccountCategory/Delete`,
+  //-group-wise-customer-code-range
+  get_all_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/GetAll`,
+  get_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Get`,
+  create_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Add`,
+  update_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Update`,
+  delete_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Delete`,
+  //-group-wise-supplier-code-range
+  get_all_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/GetAll`,
+  get_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Get`,
+  create_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Add`,
+  update_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Update`,
+  delete_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Delete`,
 
   //Get Subsidiary Digit Sum
   SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
@@ -333,6 +369,5 @@ export const API = {
   RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
-  DOCUMENT_TYPES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDocumentTypes`
+  DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`
 };
-

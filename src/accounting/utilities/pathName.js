@@ -1,3 +1,11 @@
+// central configuration
+export const posting_key_route__path = '/posting-key';
+export const spgl_route__path = '/spgl';
+export const voucher_category_route__path = '/voucher-category';
+export const account_category_route__path = '/account-category';
+export const group_wise_customer_code_range_route__path = '/group-wise-customer-code-range';
+export const group_wise_supplier_code_range_route__path = '/group-wise-supplier-code-range';
+
 // voucher
 const voucher_route_path__prefix = '/voucher-entry';
 export const voucher_entry_route__path = voucher_route_path__prefix;

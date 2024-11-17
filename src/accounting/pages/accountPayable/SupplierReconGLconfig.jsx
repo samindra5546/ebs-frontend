@@ -21,6 +21,7 @@ import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -37,6 +38,7 @@ const SupplierReconGLconfig = () => {
 
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
+  const [isReset, setIsReset] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -71,6 +73,7 @@ const SupplierReconGLconfig = () => {
 
   const resetFormHandler = () => {
     reset();
+    setIsReset((prev) => !prev);
   };
 
   const {
@@ -79,6 +82,7 @@ const SupplierReconGLconfig = () => {
     watch,
     control,
     setValue,
+    getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
@@ -132,6 +136,13 @@ const SupplierReconGLconfig = () => {
     } else mutate(formData);
   };
 
+  const handleRadioChange = (val, option) => {
+    setValue('accName', '');
+    setValue('accountNo', '');
+    setValue('chartOfParentAccountId', '');
+    setValue('supplierGLlist', []);
+  };
+
   const getSelectedValue = (data) => {
     setTimeout(() => {
       setValue('accName', data?.accName);
@@ -183,8 +194,11 @@ const SupplierReconGLconfig = () => {
 
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}?spglTypeId=1`,
-    null,
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Vendor,
+      withRegular: isAdd || searchLayout ? true : false
+    },
     isAdd || searchLayout ? true : false
   );
 
@@ -429,13 +443,7 @@ const SupplierReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'SPGL Name',
-      name: 'spGLName',
-      type: 'text',
-      placeholder: 'Enter Name'
-    },
-    {
-      label: 'SPGL Information',
+      label: 'SPGL',
       name: 'spGlCode',
       type: 'dropdown',
       placeholder: 'Select One',
@@ -529,14 +537,16 @@ const SupplierReconGLconfig = () => {
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options
+                                        options: field?.options,
+                                        onChangeCallback: handleRadioChange
                                       })}
                                       {...(field?.type === 'checkboxGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         setValue: setValue,
-                                        // isReset: isReset,
+                                        getValue: getValues,
+                                        isReset: isReset,
                                         showSearch: true,
                                         isLoading:
                                           supplierGlLoading &&
@@ -653,4 +663,5 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+
 

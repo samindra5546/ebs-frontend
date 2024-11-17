@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import {
+  account_category_route__path,
   bank_payment_create__path,
   bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
@@ -15,15 +16,20 @@ import {
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
   gl_journal_create__path,
+  group_wise_customer_code_range_route__path,
+  group_wise_supplier_code_range_route__path,
   INTEGRATED_DATA_LIST,
   journal_invoice_list__path,
   OPERATION,
   PARTICULAR_W_GL_MAP,
   PARTICULAR_WISE_GL_CREATE_AND_MAP,
+  posting_key_route__path,
+  spgl_route__path,
   supplier_invoice_list__path,
   supplier_journal_create__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
+  voucher_category_route__path,
   voucher_edit_route__path,
   voucher_entry_route__path,
   voucher_list_route__path,
@@ -31,9 +37,8 @@ import {
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
-
 /**
- 
+
 Always convert imports to lazy imports
 
 **/
@@ -73,6 +78,12 @@ const DataUpload = lazy(
   () => import('./pages/centralconfiguration/DataUpload')
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
+const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
+const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
+const AccountCategory = lazy(() => import('./pages/centralconfiguration/AccountCategory'));
+const VoucherCategory = lazy(() => import('./pages/centralconfiguration/VoucherCategory'));
+const GroupWiseCustomerCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange'));
+const GroupWiseSupplierCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange'));
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -286,6 +297,30 @@ const AccountingRoutes = [
   {
     path: 'cfs-coa-map',
     element: <CFScoaMap />
+  },
+  {
+    path: posting_key_route__path,
+    element: <PostingKey />
+  },
+  {
+    path: spgl_route__path,
+    element: <SPGL />
+  },
+  {
+    path: account_category_route__path,
+    element: <AccountCategory />
+  },
+  {
+    path: voucher_category_route__path,
+    element: <VoucherCategory />
+  },
+  {
+    path: group_wise_customer_code_range_route__path,
+    element: <GroupWiseCustomerCodeRange />
+  },
+  {
+    path: group_wise_supplier_code_range_route__path,
+    element: <GroupWiseSupplierCodeRange />
   },
   //#endregion
 

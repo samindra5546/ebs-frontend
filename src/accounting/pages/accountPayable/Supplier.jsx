@@ -7,7 +7,10 @@ import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
@@ -117,7 +120,8 @@ const Supplier = () => {
       binNumber: editableItem?.binNumber ?? '',
 
       department: editableItem?.department ?? '',
-      designation: editableItem?.designation ?? ''
+      designation: editableItem?.designation ?? '',
+      paymentTerms: editableItem?.paymentTerms ?? ''
     }
   });
 
@@ -143,6 +147,11 @@ const Supplier = () => {
   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
+    if (parseInt(data?.bankId) > 0 && !parseInt(data?.bankAccountId) > 0) {
+      notifyError('Bank Account Information is required');
+      return;
+    }
+
     const formData = {
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
@@ -186,6 +195,11 @@ const Supplier = () => {
   };
 
   const getSelectedValue = (data) => {
+    if (!data) {
+      setValue('accName', '');
+      setValue('chartOfParentAccountId', null);
+      return;
+    }
     setValue('accName', data?.accName);
     setValue('chartOfParentAccountId', data?.id);
   };
@@ -315,7 +329,16 @@ const Supplier = () => {
       setValue('designation', '');
     }
 
-    if (field === 'branchId') setValue('bankAccountName', '');
+    if (field === 'bankId') {
+      setValue('branchId', '');
+      setValue('bankAccountId', '');
+      setValue('bankAccountName', '');
+      setValue('routingNumber', '');
+    }
+    if (field === 'branchId') {
+      setValue('bankAccountId', '');
+      setValue('bankAccountName', '');
+    }
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
@@ -369,7 +392,7 @@ const Supplier = () => {
   };
 
   const handleDelete = (item) => {
-    console.log(item);
+    // console.log(item);
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
@@ -509,7 +532,7 @@ const Supplier = () => {
         {
           label: 'Mobile Number',
           name: 'mobileNumber',
-          type: 'number',
+          type: 'text',
           placeholder: 'Enter Mobile Number'
           // required: true
         },
@@ -764,7 +787,9 @@ const Supplier = () => {
                                           getSelectedValue: getSelectedValue,
                                           inputDisable: true,
                                           dataLabel: 'accountNo',
-                                          dataValue: 'accountNo'
+                                          dataValue: 'accountNo',
+                                          onPasteAutoFill: true,
+                                          inputDisable: false
                                         })}
                                         //   {...field}
                                       />
@@ -812,6 +837,10 @@ const Supplier = () => {
                   size={'lg'}
                   criteria={'c'}
                   getItemFromParentGlTable={(data) => {
+                    if (!data) {
+                      setValue('accName', '');
+                      return;
+                    }
                     setValue('accName', data?.accName);
                     setValue('chartOfParentAccountId', data?.id);
                     setValue('accountNo', data?.accountNo);
@@ -913,7 +942,7 @@ export default Supplier;
 const searchFields = [
   {
     label: 'Supplier Name',
-    name: 'name',
+    name: 'supplierName',
     type: 'text',
     placeholder: 'Enter Name'
   },
@@ -928,6 +957,12 @@ const searchFields = [
     name: 'mobileNumber',
     type: 'text',
     placeholder: 'Enter Mobile Number'
+  },
+  {
+    label: 'Cheque Name',
+    name: 'chequeName',
+    type: 'text',
+    placeholder: 'Enter Name'
   }
 ];
 

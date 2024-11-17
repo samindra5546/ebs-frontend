@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdClose } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifySuccess,
@@ -22,6 +21,7 @@ import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -82,6 +82,7 @@ const CustomerReconGLconfig = () => {
     watch,
     control,
     setValue,
+    getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
@@ -123,6 +124,13 @@ const CustomerReconGLconfig = () => {
     ) {
       notifyWarning('No changes to submit!');
     } else mutate(formData);
+  };
+
+  const handleRadioChange = (val, option) => {
+    setValue('accName', '');
+    setValue('accountNo', '');
+    setValue('chartOfParentAccountId', '');
+    setValue('customerGLlist', []);
   };
 
   const getSelectedValue = (data) => {
@@ -175,8 +183,11 @@ const CustomerReconGLconfig = () => {
 
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}?spglTypeId=2`,
-    null,
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Customer,
+      withRegular: isAdd || searchLayout ? true : false
+    },
     isAdd || searchLayout ? true : false
   );
 
@@ -291,7 +302,7 @@ const CustomerReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'SPGL Code',
+      label: 'SPGL',
       name: 'spGlCode',
       type: 'dropdown',
       dataLabel: 'name',
@@ -438,13 +449,15 @@ const CustomerReconGLconfig = () => {
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options
+                                        options: field?.options,
+                                        onChangeCallback: handleRadioChange
                                       })}
                                       {...(field?.type === 'checkboxGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
                                         setValue: setValue,
+                                        getValue: getValues,
                                         isReset: isReset,
                                         showSearch: true,
                                         isLoading:
