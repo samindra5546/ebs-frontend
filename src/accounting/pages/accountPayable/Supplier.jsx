@@ -283,12 +283,12 @@ const Supplier = () => {
   const { data: BranchDropDown } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
     null,
-    isAdd ? true : false
+    isAdd && watch('bankId') ? true : false
   );
   const { data: AccountDropDown } = useGET(
     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
     null,
-    isAdd ? true : false
+    isAdd && watch('branchId') ? true : false
   );
 
   const BranchWiseAccountList =
@@ -590,7 +590,7 @@ const Supplier = () => {
           label: 'Routing Number',
           name: 'routingNumber',
           type: 'text',
-          placeholder: 'Select Account',
+          placeholder: 'Routing Number',
           disabled: true
         },
         {

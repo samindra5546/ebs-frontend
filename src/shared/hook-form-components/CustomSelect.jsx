@@ -154,6 +154,7 @@ const CustomSelect = ({
                       borderRadius: 10
                     })
                   }}
+                  menuPortalTarget={document.getElementById('modal-root')}
                   {...conditions}
                 />
               ) : (
@@ -254,3 +255,4 @@ CustomSelect.propTypes = {
   separator       : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   position        : PropTypes.string
 };
+

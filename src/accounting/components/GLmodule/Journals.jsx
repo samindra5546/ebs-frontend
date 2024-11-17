@@ -143,15 +143,15 @@ const Journals = ({
             .required('Clearing Date is required'),
           genParticular: yup.string().required('Narration is required'),
           periodId: yup.string().required('Period Id is required.'),
-          purchaseOrderNumber: yup.string().when('voucherCategoryId', {
-            is: (val) =>
-              Boolean(val) &&
-              (currentPostingKeyCategoryId === 1 ||
-                currentPostingKeyCategoryId === 2),
-            then: (schema) =>
-              schema.required('Purchase order number is required.'),
-            otherwise: (schema) => schema.notRequired()
-          }),
+          // purchaseOrderNumber: yup.string().when('voucherCategoryId', {
+          //   is: (val) =>
+          //     Boolean(val) &&
+          //     (currentPostingKeyCategoryId === 1 ||
+          //       currentPostingKeyCategoryId === 2),
+          //   then: (schema) =>
+          //     schema.required('Purchase order number is required.'),
+          //   otherwise: (schema) => schema.notRequired()
+          // }),
           transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
               postingKeyId: yup.string().required('Required Field'),
@@ -870,7 +870,7 @@ const Journals = ({
           name: 'purchaseOrderNumber',
           type: 'text',
           placeholder: 'Enter Purchase Order',
-          required: true,
+          required: false,
           disabled: false,
           floatingLabel: true
         },
