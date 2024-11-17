@@ -6,12 +6,12 @@ const formatTransaction = (accTypeID = 0, amount = 0) => {
 
   let accType = '';
 
-  if (parseInt(accTypeID) === 1 || parseInt(accTypeID) === 4) {
+  if (parseInt(accTypeID) === 1 || parseInt(accTypeID) === 5) {
     accType = 'asset_expense';
   } else if (
     parseInt(accTypeID) === 2 ||
     parseInt(accTypeID) === 3 ||
-    parseInt(accTypeID) === 5
+    parseInt(accTypeID) === 4
   ) {
     accType = 'liability_income';
   } else return { amount: amountFormatter(amount), transactionType: '' };
