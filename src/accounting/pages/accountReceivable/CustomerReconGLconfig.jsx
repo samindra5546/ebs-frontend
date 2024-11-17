@@ -500,13 +500,6 @@ const CustomerReconGLconfig = () => {
                         ))}
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <Button
-                          type="submit"
-                          variant="primary"
-                          className="mt-2"
-                          disabled={addInProgress}>
-                          {FORM_TEXTS.SUBMIT}
-                        </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
@@ -514,6 +507,13 @@ const CustomerReconGLconfig = () => {
                           disabled={addInProgress}>
                           {FORM_TEXTS.CLEAR}
                         </button>
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          className="mt-2"
+                          disabled={addInProgress}>
+                          {FORM_TEXTS.SUBMIT}
+                        </Button>
                       </div>
                     </form>
                   </div>

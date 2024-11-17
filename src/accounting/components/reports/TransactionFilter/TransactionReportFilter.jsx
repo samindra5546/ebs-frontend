@@ -358,14 +358,14 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
         {/* action button  */}
         <div className="col-xl-12 form-group mb-3">
           <div className="d-flex align-items-center  flex-wrap gap-2 ">
-            <button type="submit" className="btn btn-primary px-3">
-              Filter
-            </button>
             <button
               type="button"
               className="btn btn-danger px-3"
               onClick={handleReset}>
               Reset
+            </button>
+            <button type="submit" className="btn btn-primary px-3">
+              Filter
             </button>
           </div>
         </div>

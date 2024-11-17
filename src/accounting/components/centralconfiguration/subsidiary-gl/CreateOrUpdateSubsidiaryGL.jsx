@@ -92,7 +92,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       isOpenItem: true
     },
     values: {
-      branchConsolidation: 'consolidate',
+      branchConsolidation: 'consolidate'
     }
   });
 
@@ -120,7 +120,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
-    setValue('statementType', setAccountType(obj?.accTypeId))
+    setValue('statementType', setAccountType(obj?.accTypeId));
     obj?.accountNo && setValue('accParent', obj?.accountNo);
 
     setValue('accTypeId', obj?.accTypeId);
@@ -529,10 +529,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              {/* {editItem?.id ? UPDATE : SUBMIT} */}
-              {SUBMIT}
-            </Button>
             <button
               type="button"
               // disabled={editItem?.id}
@@ -556,6 +552,10 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
               }>
               {CLEAR}
             </button>
+            <Button type="submit" variant="primary" className="mt-2">
+              {/* {editItem?.id ? UPDATE : SUBMIT} */}
+              {SUBMIT}
+            </Button>
           </div>
         </form>
         <SearchModal
@@ -572,3 +572,4 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 };
 
 export default CreateOrUpdateSubsidiaryGL;
+

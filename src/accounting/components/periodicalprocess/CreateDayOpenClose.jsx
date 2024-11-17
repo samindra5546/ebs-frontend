@@ -172,10 +172,6 @@ const CreateDayOpenClose = ({ refetch }) => {
               </Col>
             </Row>
             <div className="d-flex align-items-center  pt-1 gap-3">
-              <Button type="submit" variant="primary" className="mt-2">
-                {FORM_TEXTS.CONFIRM}
-              </Button>
-
               <button
                 type="button"
                 className="btn btn-danger mt-2"
@@ -185,6 +181,9 @@ const CreateDayOpenClose = ({ refetch }) => {
                 }}>
                 {FORM_TEXTS.CLEAR}
               </button>
+              <Button type="submit" variant="primary" className="mt-2">
+                {FORM_TEXTS.CONFIRM}
+              </Button>
             </div>
           </form>
         </div>
@@ -194,3 +193,4 @@ const CreateDayOpenClose = ({ refetch }) => {
 };
 
 export default CreateDayOpenClose;
+

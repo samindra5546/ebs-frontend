@@ -642,13 +642,6 @@ function CreateParticularWiseGLMap() {
                     </div>
 
                     <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        className="mt-2"
-                        disabled={isLoading}>
-                        {FORM_TEXTS.SUBMIT}
-                      </Button>
                       <button
                         type="button"
                         className="btn btn-danger mt-2"
@@ -656,6 +649,13 @@ function CreateParticularWiseGLMap() {
                         disabled={isLoading}>
                         {FORM_TEXTS.CLEAR}
                       </button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        className="mt-2"
+                        disabled={isLoading}>
+                        {FORM_TEXTS.SUBMIT}
+                      </Button>
                     </div>
                   </form>
 

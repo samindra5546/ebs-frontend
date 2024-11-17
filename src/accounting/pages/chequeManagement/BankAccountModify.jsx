@@ -348,7 +348,13 @@ const BankAccountModify = () => {
 
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                        <div className="col-lg-8 ms-auto d-flex gap-3">
+                          <button
+                            type="button"
+                            onClick={fnClear}
+                            className="btn btn-danger">
+                            Reset
+                          </button>
                           <button
                             type="submit"
                             className="btn btn-primary"
@@ -356,13 +362,6 @@ const BankAccountModify = () => {
                               addAccountInProgress || updateAccountInProgress
                             }>
                             {MODE === 'create' ? 'Save' : 'Update'}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={fnClear}
-                            className="btn btn-danger">
-                            Reset
                           </button>
                         </div>
                       </div>

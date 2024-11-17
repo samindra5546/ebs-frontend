@@ -323,15 +323,6 @@ const CreateFinancialReport = ({
             </Row>
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                // disabled={isDisable}
-              >
-                {PREVIEW}
-              </Button>
-
               <button
                 type="button"
                 className="btn btn-danger mt-2"
@@ -347,6 +338,14 @@ const CreateFinancialReport = ({
                 }}>
                 {CLEAR}
               </button>
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2"
+                // disabled={isDisable}
+              >
+                {PREVIEW}
+              </Button>
             </div>
           </form>
         </Tab>
@@ -422,15 +421,6 @@ const CreateFinancialReport = ({
               </Row>
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  className="mt-2"
-                  // disabled={isDisable}
-                >
-                  {PREVIEW}
-                </Button>
-
                 <button
                   type="button"
                   className="btn btn-danger mt-2"
@@ -446,6 +436,14 @@ const CreateFinancialReport = ({
                   }}>
                   {CLEAR}
                 </button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="mt-2"
+                  // disabled={isDisable}
+                >
+                  {PREVIEW}
+                </Button>
               </div>
             </form>
           </div>
