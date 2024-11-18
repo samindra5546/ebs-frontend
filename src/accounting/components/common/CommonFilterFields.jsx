@@ -27,7 +27,7 @@ const CommonFilterFields = ({
   const [showModal, setShowModal] = useState(false);
 
   const nonEmptySearchValues = Object.fromEntries(
-    Object.entries(searchValues || {}).filter(([_, value]) => value !== '')
+    Object.entries(searchValues || {})?.filter(([_, value]) => value !== '')
   );
   // All Function
   const {
