@@ -91,7 +91,7 @@ const Customer = () => {
   const { downloadExcel } = useExcelDownload();
   const customerExport = API.CUSTOMER_EXPORT;
   const handleExport = () => {
-    const fileName = 'Customers';
+    const fileName = 'Customer';
     downloadExcel(customerExport, searchValues, fileName);
   };
 
@@ -586,7 +586,6 @@ const Customer = () => {
                                             : API.GlCode) +
                                           `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
                                         getSelectedValue: getSelectedValue,
-                                        inputDisable: true,
                                         dataLabel: 'accountNo',
                                         dataValue: 'accountNo',
                                         onPasteAutoFill: true,
