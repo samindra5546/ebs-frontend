@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
+import { FaEye } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -30,7 +31,6 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import { FaEye } from 'react-icons/fa';
 
 const Supplier = () => {
   const {
@@ -785,7 +785,6 @@ const Supplier = () => {
                                               : API.GlCode) +
                                             `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
                                           getSelectedValue: getSelectedValue,
-                                          inputDisable: true,
                                           dataLabel: 'accountNo',
                                           dataValue: 'accountNo',
                                           onPasteAutoFill: true,
@@ -941,16 +940,16 @@ export default Supplier;
 
 const searchFields = [
   {
+    label: 'Supplier Number',
+    name: 'supplierNumber',
+    type: 'text',
+    placeholder: 'Enter Number'
+  },
+  {
     label: 'Supplier Name',
     name: 'supplierName',
     type: 'text',
     placeholder: 'Enter Name'
-  },
-  {
-    label: 'Email Address',
-    name: 'emailAddress',
-    type: 'text',
-    placeholder: 'Enter Email'
   },
   {
     label: 'Supplier Mobile',
