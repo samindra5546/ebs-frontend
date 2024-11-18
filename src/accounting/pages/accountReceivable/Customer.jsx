@@ -778,6 +778,23 @@ const searchFields = [
     name: 'accountManager',
     type: 'text',
     placeholder: 'Enter Name'
+  },
+  {
+    label: 'Status',
+    name: 'status',
+    dataLabel: 'name',
+    dataValue: 'code',
+    type: 'dropdown',
+    options: [
+      {
+        name: 'Active',
+        code: true
+      },
+      {
+        name: 'Inactive',
+        code: false
+      }
+    ],
+    placeholder: 'Select Status'
   }
 ];
-
