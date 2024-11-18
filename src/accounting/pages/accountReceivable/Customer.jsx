@@ -61,10 +61,7 @@ const Customer = () => {
     },
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
-    { label: 'Manager', className: '', key: 'accountManager' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Email', className: '', key: 'emailAddress' },
-    { label: 'Zone Code', className: '', key: 'zoneCode' },
     {
       label: 'Status',
       className: 'text-center',
