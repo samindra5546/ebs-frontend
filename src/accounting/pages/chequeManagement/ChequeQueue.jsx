@@ -95,6 +95,9 @@ const ChequeQueue = () => {
     searchLayout
   );
 
+  // Get all cheque statuses
+  const { data: chequeStatus } = useGET(API.DROPDOWN_CHEQUE_STATUS);
+
   const {
     register: regForAction,
     handleSubmit: submitForAction,
@@ -260,16 +263,24 @@ const ChequeQueue = () => {
       type: 'text',
       placeholder: 'Enter Party Name'
     },
+    // {
+    //   label: 'Cheque Type',
+    //   name: 'ChequeType',
+    //   type: 'text',
+    //   placeholder: 'Enter Cheque Type'
+    // },
     {
-      label: 'Cheque Type',
-      name: 'ChequeType',
-      type: 'text',
-      placeholder: 'Enter Cheque Type'
+      label: 'Status',
+      placeholder: 'Choose a Status',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'Status',
+      type: 'dropdown',
+      // asyncOptionsUrl: API.DROPDOWN_BANK,
+      options: chequeStatus?.data,
+      isSearchable: true
     }
   ];
-
-  // Get all cheque statuses
-  const { data: chequeStatus } = useGET(API.DROPDOWN_CHEQUE_STATUS);
 
   //actions
   const actionIcons = [
