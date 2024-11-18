@@ -44,7 +44,7 @@ const CommonFilterFields = ({
     setSearchPage && setSearchPage(1);
 
     const payload = Object.fromEntries(
-      Object.entries(data)?.filter(([_, value]) => value !== '')
+      Object.entries(data || {})?.filter(([_, value]) => value !== '')
     );
 
     getSearchFieldsValue(payload);
