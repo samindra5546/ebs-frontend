@@ -56,6 +56,7 @@ const Supplier = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
+    { label: 'Group', className: '', key: 'groupName' },
     { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
@@ -964,4 +965,3 @@ const searchFields = [
     placeholder: 'Enter Name'
   }
 ];
-
