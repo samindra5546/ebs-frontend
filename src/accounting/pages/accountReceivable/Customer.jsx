@@ -61,10 +61,7 @@ const Customer = () => {
     },
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
-    { label: 'Manager', className: '', key: 'accountManager' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Email', className: '', key: 'emailAddress' },
-    { label: 'Zone Code', className: '', key: 'zoneCode' },
     {
       label: 'Status',
       className: 'text-center',
@@ -91,7 +88,7 @@ const Customer = () => {
   const { downloadExcel } = useExcelDownload();
   const customerExport = API.CUSTOMER_EXPORT;
   const handleExport = () => {
-    const fileName = 'Customers';
+    const fileName = 'Customer';
     downloadExcel(customerExport, searchValues, fileName);
   };
 
@@ -586,7 +583,6 @@ const Customer = () => {
                                             : API.GlCode) +
                                           `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
                                         getSelectedValue: getSelectedValue,
-                                        inputDisable: true,
                                         dataLabel: 'accountNo',
                                         dataValue: 'accountNo',
                                         onPasteAutoFill: true,
@@ -779,6 +775,23 @@ const searchFields = [
     name: 'accountManager',
     type: 'text',
     placeholder: 'Enter Name'
+  },
+  {
+    label: 'Status',
+    name: 'status',
+    dataLabel: 'name',
+    dataValue: 'code',
+    type: 'dropdown',
+    options: [
+      {
+        name: 'Active',
+        code: true
+      },
+      {
+        name: 'Inactive',
+        code: false
+      }
+    ],
+    placeholder: 'Select Status'
   }
 ];
-
