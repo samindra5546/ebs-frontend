@@ -283,12 +283,12 @@ const Supplier = () => {
   const { data: BranchDropDown } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
     null,
-    isAdd ? true : false
+    isAdd && watch('bankId') ? true : false
   );
   const { data: AccountDropDown } = useGET(
     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
     null,
-    isAdd ? true : false
+    isAdd && watch('branchId') ? true : false
   );
 
   const BranchWiseAccountList =
@@ -590,7 +590,7 @@ const Supplier = () => {
           label: 'Routing Number',
           name: 'routingNumber',
           type: 'text',
-          placeholder: 'Select Account',
+          placeholder: 'Routing Number',
           disabled: true
         },
         {
@@ -812,13 +812,6 @@ const Supplier = () => {
                         ))}
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <Button
-                          type="submit"
-                          variant="primary"
-                          className="mt-2"
-                          disabled={addInProgress || isSupplierUpdating}>
-                          {FORM_TEXTS.SUBMIT}
-                        </Button>
                         <button
                           type="button"
                           className="btn btn-danger mt-2"
@@ -826,6 +819,13 @@ const Supplier = () => {
                           disabled={addInProgress || isSupplierUpdating}>
                           {FORM_TEXTS.CLEAR}
                         </button>
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          className="mt-2"
+                          disabled={addInProgress || isSupplierUpdating}>
+                          {FORM_TEXTS.SUBMIT}
+                        </Button>
                       </div>
                     </form>
                   </div>

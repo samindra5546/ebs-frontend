@@ -143,15 +143,15 @@ const Journals = ({
             .required('Clearing Date is required'),
           genParticular: yup.string().required('Narration is required'),
           periodId: yup.string().required('Period Id is required.'),
-          purchaseOrderNumber: yup.string().when('voucherCategoryId', {
-            is: (val) =>
-              Boolean(val) &&
-              (currentPostingKeyCategoryId === 1 ||
-                currentPostingKeyCategoryId === 2),
-            then: (schema) =>
-              schema.required('Purchase order number is required.'),
-            otherwise: (schema) => schema.notRequired()
-          }),
+          // purchaseOrderNumber: yup.string().when('voucherCategoryId', {
+          //   is: (val) =>
+          //     Boolean(val) &&
+          //     (currentPostingKeyCategoryId === 1 ||
+          //       currentPostingKeyCategoryId === 2),
+          //   then: (schema) =>
+          //     schema.required('Purchase order number is required.'),
+          //   otherwise: (schema) => schema.notRequired()
+          // }),
           transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
               postingKeyId: yup.string().required('Required Field'),
@@ -409,18 +409,18 @@ const Journals = ({
 
     if (remainingCrDrAmount === 0) {
       return {
-        remainingCrAmount: 0,
-        remainingDrAmount: 0
+        remainingCrAmount: '0.00',
+        remainingDrAmount: '0.00'
       };
     } else if (remainingCrDrAmount > 0) {
       return {
-        remainingCrAmount: remainingCrDrAmount,
-        remainingDrAmount: 0
+        remainingCrAmount: remainingCrDrAmount.toFixed(2),
+        remainingDrAmount: '0.00'
       };
     } else {
       return {
-        remainingCrAmount: 0,
-        remainingDrAmount: Math.abs(remainingCrDrAmount)
+        remainingCrAmount: '0.00',
+        remainingDrAmount: Math.abs(remainingCrDrAmount).toFixed(2)
       };
     }
   };
@@ -870,7 +870,7 @@ const Journals = ({
           name: 'purchaseOrderNumber',
           type: 'text',
           placeholder: 'Enter Purchase Order',
-          required: true,
+          required: false,
           disabled: false,
           floatingLabel: true
         },
