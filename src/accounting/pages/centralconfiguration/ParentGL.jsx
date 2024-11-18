@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useMemo, useState } from 'react';
 
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -10,18 +10,18 @@ import CustomTreeTable from '../../components/common/CustomTreeTable';
 import TreeTableActions from '../../components/common/TreeTableActions';
 
 //import hooks
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import { API } from '../../api/endpoints';
 import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -31,6 +31,7 @@ function ParentGL() {
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [editData, setEditData] = useState();
+  const [filteredData, setFilteredData] = useState([]);
 
   const {
     hasViewPermission,
@@ -44,6 +45,10 @@ function ParentGL() {
     isLoading: ParentLoading,
     refetch
   } = useGET(API.GetChartOfParentAccountTree, null, hasViewPermission);
+
+  const handleFilteredDataChange = useCallback((data) => {
+    setFilteredData(data);
+  }, []);
 
   const handleExport = () => {
     const transformProperties = (obj) => {
@@ -60,7 +65,7 @@ function ParentGL() {
         Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
-    exportToExcel(data?.data, 'Parent GL', setIsLoading, transformProperties);
+    exportToExcel(filteredData, 'Parent GL', setIsLoading, transformProperties);
   };
 
   const handleAddBtn = () => {
@@ -243,6 +248,7 @@ function ParentGL() {
                   data={tableData}
                   showColumnFilters={searchLayout}
                   isLoading={ParentLoading}
+                  onFilteredDataChange={handleFilteredDataChange}
                 />
               ) : (
                 <UnauthorizedError />
