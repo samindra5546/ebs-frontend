@@ -11,8 +11,8 @@ import { API } from '../../api/endpoints';
 
 //notification toast
 import { BiSearch } from 'react-icons/bi';
-import SearchModal from '../common/SearchModal';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 // import formatDate from '../../utils/formatDate';
@@ -26,6 +26,9 @@ const CommonFilterFields = ({
 }) => {
   const [showModal, setShowModal] = useState(false);
 
+  const nonEmptySearchValues = Object.fromEntries(
+    Object.entries(searchValues).filter(([_, value]) => value !== '')
+  );
   // All Function
   const {
     handleSubmit,
@@ -34,13 +37,17 @@ const CommonFilterFields = ({
     setValue,
     formState: { errors }
   } = useForm({
-    defaultValues: searchValues ? searchValues : null
+    defaultValues: nonEmptySearchValues ? nonEmptySearchValues : null
   });
 
   const _handleSubmit = (data) => {
     setSearchPage && setSearchPage(1);
 
-    getSearchFieldsValue(data);
+    const payload = Object.fromEntries(
+      Object.entries(data)?.filter(([_, value]) => value !== '')
+    );
+
+    getSearchFieldsValue(payload);
   };
 
   // Close Modal ...
@@ -167,9 +174,9 @@ const CommonFilterFields = ({
                 getSearchFieldsValue({});
                 refetch();
                 const emptyObject = {};
-                for (const key in searchValues) {
+                for (const key in nonEmptySearchValues) {
                   // eslint-disable-next-line no-prototype-builtins
-                  if (searchValues.hasOwnProperty(key)) {
+                  if (nonEmptySearchValues?.hasOwnProperty(key)) {
                     emptyObject[key] = '';
                   }
                 }
@@ -192,4 +199,3 @@ const CommonFilterFields = ({
 };
 
 export default CommonFilterFields;
-
