@@ -1,32 +1,32 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonTable from '../../components/common/CommonTable';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
-import CommonModal from '../../components/common/CommonModal';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { FaList } from 'react-icons/fa';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useIsSearching from '../../hooks/useIsSearching';
 import useDelete from '../../hooks/use-delete';
-import usePost from '../../hooks/use-post.hook';
+import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
-import styles from './common.module.css';
 import { useNavigate } from 'react-router-dom';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import styles from './common.module.css';
 
 const BankList = () => {
   const { BANK_LIST, MOTHER_MENU, BANK_INFO } =
@@ -74,7 +74,7 @@ const BankList = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Bank';
+    const fileName = 'Bank Info';
     downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
@@ -365,4 +365,3 @@ const BankList = () => {
 };
 
 export default BankList;
-
