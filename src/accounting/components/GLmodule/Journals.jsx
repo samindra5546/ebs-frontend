@@ -409,18 +409,18 @@ const Journals = ({
 
     if (remainingCrDrAmount === 0) {
       return {
-        remainingCrAmount: 0,
-        remainingDrAmount: 0
+        remainingCrAmount: '0.00',
+        remainingDrAmount: '0.00'
       };
     } else if (remainingCrDrAmount > 0) {
       return {
-        remainingCrAmount: remainingCrDrAmount,
-        remainingDrAmount: 0
+        remainingCrAmount: remainingCrDrAmount.toFixed(2),
+        remainingDrAmount: '0.00'
       };
     } else {
       return {
-        remainingCrAmount: 0,
-        remainingDrAmount: Math.abs(remainingCrDrAmount)
+        remainingCrAmount: '0.00',
+        remainingDrAmount: Math.abs(remainingCrDrAmount).toFixed(2)
       };
     }
   };
