@@ -17,12 +17,12 @@ const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
   const { mutate: cpCreateMutate } = usePostFileMutation(
-    '/admin/couponReport/exportReport',
+    '/couponReport/exportReport',
     {}
   );
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (searchQuery) => {
+  const reportDownloadHandler = (downloadType, searchQuery) => {
     cpCreateMutate(searchQuery);
   };
 
@@ -30,7 +30,7 @@ const CouponReport = () => {
     mutate: postCouponReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/admin/couponReport/couponReport`);
+  } = usePostMutation(`/couponReport`);
   const { setPage } = useUrlPagination();
 
   const searchFields = [
@@ -143,8 +143,8 @@ const CouponReport = () => {
                 setApiUrl={setApiUrl}
                 postReport={postCouponReport}
                 defaultValues={defaultValues}
-                onSubmit={onFormSubmit} 
-                schema={schema}           
+                onSubmit={onFormSubmit}
+                schema={schema}
               />
             </div>
             {/* new filter end  */}

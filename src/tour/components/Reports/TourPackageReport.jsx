@@ -119,6 +119,7 @@ const TourPackageReport = () => {
           }))
       }
     );
+    
   // detail report create mutation
   const { mutate: tourDetailReportMutate, isLoading: detailReportLoading } =
     usePostMutation(
@@ -130,6 +131,7 @@ const TourPackageReport = () => {
         }
       }
     );
+
   // summary report create mutation
   const { mutate: tourSummaryReportMutate, isLoading: summaryReportLoading } =
     usePostMutation(
@@ -141,11 +143,13 @@ const TourPackageReport = () => {
         }
       }
     );
+
   // Details Report Excel download
   const {
     mutate: detailReportExcelMutate,
     isLoading: detailReportExcelLoading
   } = usePostFileMutation(`/tourReports/detailsReport/exportExcel`);
+
   // Summary Report Excel Download
   const {
     mutate: summaryReportExcelMutate,

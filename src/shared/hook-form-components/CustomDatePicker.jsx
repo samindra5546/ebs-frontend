@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
+import React, { useMemo } from 'react';
 import { Controller } from 'react-hook-form';
-import FormLabel from '../components/FormLabel';
 import { DatePicker } from 'rsuite'; // Import your DatePickerController
+import FormLabel from '../components/FormLabel';
 
 /**
  * CustomDatePicker Component - A customizable date picker component using React Hook Form's Controller.
@@ -125,9 +125,7 @@ const getInputValue = (fieldValue) => {
 
   const currentValue = new Date(fieldValue);
 
-  return currentValue.toString() !== 'Invalid Date'
-    ? new Date(currentValue.toISOString().slice(0, -1))
-    : null;
+  return currentValue.toString() !== 'Invalid Date' ? currentValue : null;
 };
 const handleDateDisable = (min, max, date) => {
   if (!min && !max) {
@@ -184,4 +182,3 @@ CustomDatePicker.propTypes = {
   otherProps   : PropTypes.any
 };
 export default CustomDatePicker;
-
