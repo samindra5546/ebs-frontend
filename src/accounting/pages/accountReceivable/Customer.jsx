@@ -56,6 +56,10 @@ const Customer = () => {
 
   const headings = [
     {
+      label: 'Group',
+      key: 'customerGroupName'
+    },
+    {
       label: 'Customer Number',
       className: 'text-center',
       key: 'customerNumber'
@@ -264,6 +268,8 @@ const Customer = () => {
   };
 
   //all drop downs
+  const { data: customerGroupOptions } = useGET(API.CUSTOMER_GROUPS_DD);
+
   const { data: GrDropDown } = useGET(
     API.CUSTOMER_GROUPS_DD,
     null,
@@ -474,6 +480,62 @@ const Customer = () => {
           dataValue: 'id'
         }
       ]
+    }
+  ];
+
+  const searchFields = [
+    {
+      label: 'Group',
+      name: 'customerGroupId',
+      type: 'reactInputDropDown',
+      dataLabel: 'name',
+      dataCode: 'id',
+      options: customerGroupOptions?.data || []
+    },
+    {
+      label: 'Customer Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Email Address',
+      name: 'emailAddress',
+      type: 'text',
+      placeholder: 'Enter Email'
+    },
+    {
+      label: 'Mobile Number',
+      name: 'mobileNumber',
+      type: 'text',
+      placeholder: 'Enter Mobile Number'
+    },
+    {
+      label: 'Agency Code',
+      name: 'agencyCode',
+      type: 'text',
+      placeholder: 'Enter Agency Code'
+    },
+    {
+      label: 'Zone Code',
+      name: 'zoneCode',
+      type: 'text',
+      placeholder: 'Enter Zone Code'
+    },
+    {
+      label: 'Manager',
+      name: 'accountManager',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Status',
+      name: 'status',
+      dataLabel: 'name',
+      dataValue: 'code',
+      type: 'dropdown',
+      options: booleanOptions(true),
+      placeholder: 'Select Status'
     }
   ];
 
@@ -719,57 +781,3 @@ const Customer = () => {
 };
 
 export default Customer;
-
-const searchFields = [
-  {
-    label: 'Customer Number',
-    name: 'customerNumber',
-    type: 'text',
-    placeholder: 'Enter Number'
-  },
-  {
-    label: 'Customer Name',
-    name: 'name',
-    type: 'text',
-    placeholder: 'Enter Name'
-  },
-  {
-    label: 'Email Address',
-    name: 'emailAddress',
-    type: 'text',
-    placeholder: 'Enter Email'
-  },
-  {
-    label: 'Mobile Number',
-    name: 'mobileNumber',
-    type: 'text',
-    placeholder: 'Enter Mobile Number'
-  },
-  {
-    label: 'Agency Code',
-    name: 'agencyCode',
-    type: 'text',
-    placeholder: 'Enter Agency Code'
-  },
-  {
-    label: 'Zone Code',
-    name: 'zoneCode',
-    type: 'text',
-    placeholder: 'Enter Zone Code'
-  },
-  {
-    label: 'Manager',
-    name: 'accountManager',
-    type: 'text',
-    placeholder: 'Enter Name'
-  },
-  {
-    label: 'Status',
-    name: 'status',
-    dataLabel: 'name',
-    dataValue: 'code',
-    type: 'dropdown',
-    options: booleanOptions(true),
-    placeholder: 'Select Status'
-  }
-];
