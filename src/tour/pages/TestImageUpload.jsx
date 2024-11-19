@@ -14,12 +14,108 @@ export default function TestImageUpload() {
   );
 }
 
+const MAX_FILE_SIZE = 102400; // 100KB
+
+const validFileExtensions = {
+  image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
+};
+
+function isValidFileType(fileName, fileType) {
+  return (
+    fileName &&
+    validFileExtensions[fileType].indexOf(
+      fileName.split('.').pop().toLowerCase()
+    ) > -1
+  );
+}
+
 const testImageUploadFormSchema = yup.object({
   name: yup.string().required('Name is required'),
-  profileImage: yup.mixed(),
-  galleryImages: yup.mixed(),
-  coverImage: yup.mixed(),
-  otherImages: yup.mixed()
+  // profileImage: yup.mixed(),
+  profileImage: yup
+    .mixed()
+    .required('Required')
+    .test(
+      'is-valid-type-or-string',
+      'Not a valid image type or existing image string',
+      (value) => {
+        if (typeof value === 'string') {
+          return value.trim().length > 0; // Valid existing image URL
+        }
+        return value && isValidFileType(value.name, 'image'); // New image file
+      }
+    )
+    .test('is-valid-size-if-file', 'Max allowed size is 100KB', (value) => {
+      if (typeof value === 'string') return true; // Skip size check for strings
+      return value && value.size <= MAX_FILE_SIZE; // Check size for files
+    }),
+  // galleryImages: yup.mixed(),
+  galleryImages: yup
+    .array()
+    .of(
+      yup
+        .mixed()
+        .test(
+          'is-valid-type-or-string',
+          'Not a valid image type or existing image string',
+          (value) => {
+            if (typeof value === 'string') {
+              return value.trim().length > 0; // Valid existing image URL
+            }
+            return value && isValidFileType(value.name, 'image'); // New image file
+          }
+        )
+        .test('is-valid-size-if-file', 'Max allowed size is 100KB', (value) => {
+          if (typeof value === 'string') return true; // Skip size check for strings
+          return value && value.size <= MAX_FILE_SIZE; // Check size for files
+        })
+    )
+    .required('At least one image is required.')
+    .min(1, 'At least one image is required.')
+    .max(5, 'You can upload a maximum of 5 images.'),
+  // coverImage: yup.mixed(),
+  // otherImages: yup.mixed(),
+  coverImage: yup
+    .mixed()
+    .nullable()
+    .test(
+      'is-valid-type-or-string',
+      'Not a valid image type or existing image string',
+      (value) => {
+        if (!value) return true;
+        if (typeof value === 'string') {
+          return value.trim().length > 0; // Valid existing image URL
+        }
+        return value && isValidFileType(value.name, 'image'); // New image file
+      }
+    )
+    .test('is-valid-size-if-file', 'Max allowed size is 100KB', (value) => {
+      if (!value) return true;
+      if (typeof value === 'string') return true; // Skip size check for strings
+      return value && value.size <= MAX_FILE_SIZE; // Check size for files
+    }),
+  // galleryImages: yup.mixed(),
+  otherImages: yup.array().of(
+    yup
+      .mixed()
+      .nullable()
+      .test(
+        'is-valid-type-or-string',
+        'Not a valid image type or existing image string',
+        (value) => {
+          if (!value) return true;
+          if (typeof value === 'string') {
+            return value.trim().length > 0; // Valid existing image URL
+          }
+          return value && isValidFileType(value.name, 'image'); // New image file
+        }
+      )
+      .test('is-valid-size-if-file', 'Max allowed size is 100KB', (value) => {
+        if (!value) return true;
+        if (typeof value === 'string') return true; // Skip size check for strings
+        return value && value.size <= MAX_FILE_SIZE; // Check size for files
+      })
+  )
 });
 
 async function handleFileField(fieldData) {
@@ -50,16 +146,16 @@ function ImageUploader() {
 
   const { control, handleSubmit, reset } = useForm({
     resolver: yupResolver(testImageUploadFormSchema),
-    defaultValues: data ? data : {}
+    defaultValues: {}
   });
 
   //   TODO: For testing purpose
   // Update form values when the API call completes
-  useEffect(() => {
-    if (data) {
-      reset(data); // Populate the form with data from the API
-    }
-  }, [data, reset]);
+  // useEffect(() => {
+  //   if (data) {
+  //     reset(data); // Populate the form with data from the API
+  //   }
+  // }, [data, reset]);
 
   const onSubmitHandler = async (data) => {
     const formData = new FormData();
