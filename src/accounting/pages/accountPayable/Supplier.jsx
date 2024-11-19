@@ -15,6 +15,7 @@ import {
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';
+import { BooleanStatusFieldRender } from '../../components/common/CheapComponents';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
@@ -29,6 +30,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { booleanOptions } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -60,7 +62,12 @@ const Supplier = () => {
     { label: 'Supplier Number', className: '', key: 'supplierNumber' },
     { label: 'Supplier Name', className: '', key: 'name' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Cheque Name', className: '', key: 'chequeName' }
+    { label: 'Cheque Name', className: '', key: 'chequeName' },
+    {
+      label: 'Status',
+      key: 'status',
+      render: (val) => <BooleanStatusFieldRender value={val} />
+    }
   ];
 
   const handleAddBtn = () => {
@@ -93,6 +100,9 @@ const Supplier = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(SupplierValidationSchema),
+    defaultValues: {
+      status: true
+    },
     values: {
       name: editableItem?.name ?? '',
       supplierNumber: editableItem?.supplierNumber ?? '',
@@ -122,7 +132,8 @@ const Supplier = () => {
 
       department: editableItem?.department ?? '',
       designation: editableItem?.designation ?? '',
-      paymentTerms: editableItem?.paymentTerms ?? ''
+      paymentTerms: editableItem?.paymentTerms ?? '',
+      status: editableItem?.status || true
     }
   });
 
@@ -186,10 +197,9 @@ const Supplier = () => {
         parseInt(data?.paymentTerms) > 0 ? parseInt(data?.paymentTerms) : null,
       binNumber: data?.binNumber ?? '',
       designation: data?.designation ?? '',
-      department: data?.department ?? ''
+      department: data?.department ?? '',
+      status: JSON.parse(data?.status || null)
     };
-    // console.log(formData);
-
     if (isUpdating) {
       SupplierUpdate({ id: editableItem?.id, ...formData });
     } else mutate(formData);
@@ -222,6 +232,7 @@ const Supplier = () => {
   );
 
   //all drop downs
+  const { data: groupDropDown } = useGET(API.SUPPLIER_GROUPS_DD);
 
   //----------------------------- groups -----------------------------
   const { data: GrDropDown } = useGET(
@@ -487,15 +498,16 @@ const Supplier = () => {
           type: 'text',
           placeholder: 'Enter Department',
           required: false
+        },
+        {
+          label: 'Status',
+          name: 'status',
+          dataLabel: 'name',
+          dataValue: 'code',
+          type: 'dropdown',
+          options: booleanOptions(true),
+          placeholder: 'Select Status'
         }
-        // {
-        //   label: 'TXN Date',
-        //   name: 'transDate',
-        //   type: 'date',
-        //   placeholder: 'Enter TXN Date',
-        //   disabled: true,
-        //   required: true
-        // },
       ]
     },
     {
@@ -675,6 +687,50 @@ const Supplier = () => {
           // required: true
         }
       ]
+    }
+  ];
+
+  const searchFields = [
+    {
+      label: 'Group',
+      name: 'groupId',
+      type: 'reactInputDropDown',
+      dataLabel: 'name',
+      dataCode: 'id',
+      options: groupDropDown?.data || []
+    },
+    {
+      label: 'Supplier Number',
+      name: 'supplierNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
+      label: 'Supplier Name',
+      name: 'supplierName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Supplier Mobile',
+      name: 'mobileNumber',
+      type: 'text',
+      placeholder: 'Enter Mobile Number'
+    },
+    {
+      label: 'Cheque Name',
+      name: 'chequeName',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Status',
+      name: 'status',
+      dataLabel: 'name',
+      dataValue: 'code',
+      type: 'dropdown',
+      options: booleanOptions(true),
+      placeholder: 'Select Status'
     }
   ];
 
@@ -938,30 +994,3 @@ const Supplier = () => {
 };
 
 export default Supplier;
-
-const searchFields = [
-  {
-    label: 'Supplier Number',
-    name: 'supplierNumber',
-    type: 'text',
-    placeholder: 'Enter Number'
-  },
-  {
-    label: 'Supplier Name',
-    name: 'supplierName',
-    type: 'text',
-    placeholder: 'Enter Name'
-  },
-  {
-    label: 'Supplier Mobile',
-    name: 'mobileNumber',
-    type: 'text',
-    placeholder: 'Enter Mobile Number'
-  },
-  {
-    label: 'Cheque Name',
-    name: 'chequeName',
-    type: 'text',
-    placeholder: 'Enter Name'
-  }
-];
