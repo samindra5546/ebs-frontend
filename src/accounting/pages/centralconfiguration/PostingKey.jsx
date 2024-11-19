@@ -24,7 +24,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
+import { booleanOptions, postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
 // import styles from './common.module.css';
 
 const PostingKey = () => {
@@ -37,17 +37,6 @@ const PostingKey = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-
-  const booleanOptions = [
-    {
-      name: 'Yes',
-      code: true
-    },
-    {
-      name: 'No',
-      code: false
-    }
-  ];
 
   const postingKeyTypeOptions =
     Object.entries(postingKeyTypes || {})?.map((pk) => ({
@@ -118,7 +107,7 @@ const PostingKey = () => {
       label: 'Is SPGL',
       name: 'isSPGL',
       type: 'dropdown',
-      options: booleanOptions,
+      options: booleanOptions(),
       dataLabel: 'name',
       dataValue: 'code',
       placeholder: 'Select your value'
@@ -127,7 +116,7 @@ const PostingKey = () => {
       label: 'Is Debit',
       name: 'isDebit',
       type: 'dropdown',
-      options: booleanOptions,
+      options: booleanOptions(),
       dataLabel: 'name',
       dataValue: 'code',
       placeholder: 'Select your value'
@@ -388,7 +377,7 @@ const PostingKey = () => {
                             control={control}
                             name={'isSPGL'}
                             type={'dropdown'}
-                            options={booleanOptions}
+                            options={(booleanOptions())}
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
@@ -414,7 +403,7 @@ const PostingKey = () => {
                             control={control}
                             name={'isDebit'}
                             type={'dropdown'}
-                            options={booleanOptions}
+                            options={booleanOptions()}
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
