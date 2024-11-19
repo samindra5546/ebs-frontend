@@ -909,16 +909,16 @@ const TrailBalanceReportPreview = ({ params }) => {
               </thead>
             </Table>
 
-            {/* <ReportCustomTreeTable
+            <ReportCustomTreeTable
               isLoading={trialBalanceDataLoading}
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
-            /> */}
+            />
 
-            <ReportCustomTreeTableV2
+            {/* <ReportCustomTreeTableV2
               data={sampleData}
               columns={detailsGeneralColumns2}
-            />
+            /> */}
           </div>
         </div>
       ) : (
