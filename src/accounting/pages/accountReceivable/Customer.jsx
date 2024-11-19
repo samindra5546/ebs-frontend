@@ -12,12 +12,12 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import CustomerValidationSchema from '../../components/centralconfiguration/validation/CustomerValidationSchema';
+import { BooleanStatusFieldRender } from '../../components/common/CheapComponents';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -27,6 +27,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { booleanOptions } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -55,35 +56,22 @@ const Customer = () => {
 
   const headings = [
     {
+      label: 'Group',
+      key: 'customerGroupName'
+    },
+    {
       label: 'Customer Number',
       className: 'text-center',
       key: 'customerNumber'
     },
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Agency Code', className: 'text-center', key: 'agencyCode' },
-    { label: 'Manager', className: '', key: 'accountManager' },
     { label: 'Mobile', className: '', key: 'mobileNumber' },
-    { label: 'Email', className: '', key: 'emailAddress' },
-    { label: 'Zone Code', className: '', key: 'zoneCode' },
     {
       label: 'Status',
       className: 'text-center',
       key: 'status',
-      render: (value) => {
-        if (value === false) {
-          return (
-            <CommonTooltip text="Inactive" placement="top">
-              🔴
-            </CommonTooltip>
-          );
-        } else {
-          return (
-            <CommonTooltip text="Active" placement="top">
-              🟢
-            </CommonTooltip>
-          );
-        }
-      }
+      render: (value) => <BooleanStatusFieldRender value={value} />
     }
   ];
 
@@ -91,7 +79,7 @@ const Customer = () => {
   const { downloadExcel } = useExcelDownload();
   const customerExport = API.CUSTOMER_EXPORT;
   const handleExport = () => {
-    const fileName = 'Customers';
+    const fileName = 'Customer';
     downloadExcel(customerExport, searchValues, fileName);
   };
 
@@ -280,6 +268,8 @@ const Customer = () => {
   };
 
   //all drop downs
+  const { data: customerGroupOptions } = useGET(API.CUSTOMER_GROUPS_DD);
+
   const { data: GrDropDown } = useGET(
     API.CUSTOMER_GROUPS_DD,
     null,
@@ -493,6 +483,60 @@ const Customer = () => {
     }
   ];
 
+  const searchFields = [
+    {
+      label: 'Group',
+      name: 'customerGroupId',
+      type: 'reactInputDropDown',
+      dataLabel: 'name',
+      dataCode: 'id',
+      options: customerGroupOptions?.data || []
+    },
+    {
+      label: 'Customer Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Email Address',
+      name: 'emailAddress',
+      type: 'text',
+      placeholder: 'Enter Email'
+    },
+    {
+      label: 'Mobile Number',
+      name: 'mobileNumber',
+      type: 'text',
+      placeholder: 'Enter Mobile Number'
+    },
+    {
+      label: 'Agency Code',
+      name: 'agencyCode',
+      type: 'text',
+      placeholder: 'Enter Agency Code'
+    },
+    {
+      label: 'Zone Code',
+      name: 'zoneCode',
+      type: 'text',
+      placeholder: 'Enter Zone Code'
+    },
+    {
+      label: 'Manager',
+      name: 'accountManager',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Status',
+      name: 'status',
+      type: 'status',
+      options: booleanOptions(true),
+      placeholder: 'Select Status'
+    }
+  ];
+
   return (
     <>
       <PageTitle motherMenu={TITLE_TEXT} activeMenu={CUSTOMER_TITLE_TEXT} />
@@ -586,7 +630,6 @@ const Customer = () => {
                                             : API.GlCode) +
                                           `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
                                         getSelectedValue: getSelectedValue,
-                                        inputDisable: true,
                                         dataLabel: 'accountNo',
                                         dataValue: 'accountNo',
                                         onPasteAutoFill: true,
@@ -736,49 +779,3 @@ const Customer = () => {
 };
 
 export default Customer;
-
-const searchFields = [
-  {
-    label: 'Customer Number',
-    name: 'customerNumber',
-    type: 'text',
-    placeholder: 'Enter Number'
-  },
-  {
-    label: 'Customer Name',
-    name: 'name',
-    type: 'text',
-    placeholder: 'Enter Name'
-  },
-  {
-    label: 'Email Address',
-    name: 'emailAddress',
-    type: 'text',
-    placeholder: 'Enter Email'
-  },
-  {
-    label: 'Mobile Number',
-    name: 'mobileNumber',
-    type: 'text',
-    placeholder: 'Enter Mobile Number'
-  },
-  {
-    label: 'Agency Code',
-    name: 'agencyCode',
-    type: 'text',
-    placeholder: 'Enter Agency Code'
-  },
-  {
-    label: 'Zone Code',
-    name: 'zoneCode',
-    type: 'text',
-    placeholder: 'Enter Zone Code'
-  },
-  {
-    label: 'Manager',
-    name: 'accountManager',
-    type: 'text',
-    placeholder: 'Enter Name'
-  }
-];
-

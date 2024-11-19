@@ -71,6 +71,7 @@ export const PackageInquirySetup = () => {
   });
 
   const [updatedData, setUpdatedData] = useState(null);
+  const [inquiryNumber, setInquiryNumber] = useState(null);
   // TODO: set initially updated data for edit mode
 
   const customReactSelectStyles = {
@@ -202,6 +203,7 @@ export const PackageInquirySetup = () => {
       onSuccess: ({ data }) => {
         setShowZeroTravelerError(false);
         setInitialFormValues(data);
+        setInquiryNumber(data?.inquiryNumber);
         // setFormValues(data);
         setIsCreate(false);
         setSavedInquiryId(data?.id);
@@ -711,7 +713,7 @@ export const PackageInquirySetup = () => {
                           name="inquiryNumber"
                           type="text"
                           className="form-control"
-                          placeholder="---------------"
+                          placeholder={inquiryNumber ?? '---------------'}
                         />
                       </div>
                     </div>

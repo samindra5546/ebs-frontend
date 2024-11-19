@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useMemo, useState } from 'react';
 
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -10,18 +10,18 @@ import CustomTreeTable from '../../components/common/CustomTreeTable';
 import TreeTableActions from '../../components/common/TreeTableActions';
 
 //import hooks
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import { API } from '../../api/endpoints';
 import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -31,6 +31,8 @@ function ParentGL() {
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [editData, setEditData] = useState();
+  const [filteredData, setFilteredData] = useState([]);
+  const [filters, setFilters] = useState(null);
 
   const {
     hasViewPermission,
@@ -45,7 +47,15 @@ function ParentGL() {
     refetch
   } = useGET(API.GetChartOfParentAccountTree, null, hasViewPermission);
 
+  const handleFilteredDataChange = useCallback((data, filters) => {
+    setFilteredData(data);
+    setFilters(filters);
+  }, []);
+
   const handleExport = () => {
+    // console.log(filters);
+    // console.log(filterTree(filteredData, filters));
+
     const transformProperties = (obj) => {
       return {
         'GL Name': obj?.accName,
@@ -60,7 +70,12 @@ function ParentGL() {
         Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
-    exportToExcel(data?.data, 'Parent GL', setIsLoading, transformProperties);
+    exportToExcel(
+      filterTree(filteredData, filters),
+      'Parent GL',
+      setIsLoading,
+      transformProperties
+    );
   };
 
   const handleAddBtn = () => {
@@ -201,6 +216,50 @@ function ParentGL() {
     }
   ];
 
+  function filterTree(data, filters) {
+    function matchesFilter(item, filters) {
+      return filters.every((filter) => {
+        const itemValue = item[filter.id];
+        const filterValue = filter.value;
+
+        // Handle boolean comparison
+        if (typeof itemValue === 'boolean') {
+          return itemValue.toString() === filterValue.toLowerCase();
+        }
+
+        // Handle case-insensitive string matching
+        if (typeof itemValue === 'string') {
+          return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+        }
+
+        // Handle other types (e.g., numbers)
+        return itemValue == filterValue;
+      });
+    }
+
+    function filterNode(node, filters) {
+      const matchedChildren = (node.chartOfAccountTrees || [])
+        .map((child) => filterNode(child, filters))
+        .filter((child) => child !== null);
+
+      // If the node itself matches or any of its children match, include it
+      if (matchesFilter(node, filters) || matchedChildren.length > 0) {
+        return {
+          ...node,
+          chartOfAccountTrees:
+            matchedChildren.length > 0 ? matchedChildren : null
+        };
+      }
+
+      // If no match, return null
+      return null;
+    }
+
+    return data
+      .map((node) => filterNode(node, filters))
+      .filter((node) => node !== null);
+  }
+
   return (
     <Fragment>
       <PageTitle
@@ -243,6 +302,7 @@ function ParentGL() {
                   data={tableData}
                   showColumnFilters={searchLayout}
                   isLoading={ParentLoading}
+                  onFilteredDataChange={handleFilteredDataChange}
                 />
               ) : (
                 <UnauthorizedError />
