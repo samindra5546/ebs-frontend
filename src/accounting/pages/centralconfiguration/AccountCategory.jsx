@@ -338,7 +338,7 @@ const AccountCategory = () => {
                             control={control}
                             name={'isRequiredForManualSetup'}
                             type={'dropdown'}
-                            options={booleanOptions}
+                            options={booleanOptions()}
                             dataValue="code"
                             dataLabel="name"
                             placeholder={'Select a value'}
