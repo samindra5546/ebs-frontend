@@ -88,6 +88,7 @@ const CustomFileUploader = ({
           accept: acceptedFileTypes,
           onDrop: useCallback(
             (acceptedFiles) => {
+              // TODO: Need to work
               const existingFiles = value || [];
 
               const newFiles = acceptedFiles
@@ -98,12 +99,7 @@ const CustomFileUploader = ({
                     )
                 )
                 .map((newFile) => {
-                  return {
-                    file: newFile,
-                    path: newFile.path,
-                    id: '',
-                    position: 1
-                  };
+                  return newFile;
                 });
 
               onChange(
@@ -120,59 +116,53 @@ const CustomFileUploader = ({
           <Fragment>
             {/* Single  with preview  */}
             {!isMultiple && (
-              <>
-                <div
-                  className="dropzone"
-                  style={{
-                    aspectRatio: 16 / 9,
-                    maxWidth: '320px'
-                  }}>
-                  {!value ? (
-                    <div className="dropzone__selector gap-3 d-flex flex-column justify-content-center align-items-center">
-                      <p className="text-primary ">
-                        Select File from your Local Device
-                      </p>
+              <div
+                className="dropzone"
+                style={{
+                  aspectRatio: 16 / 9,
+                  maxWidth: '320px'
+                }}>
+                {!value ? (
+                  <div className="dropzone__selector gap-3 d-flex flex-column justify-content-center align-items-center">
+                    <p className="text-primary ">
+                      Select File from your Local Device
+                    </p>
 
-                      <div
-                        role="button"
-                        aria-disabled={isDisabled}
-                        className="btn btn-primary mt-1 choose-image-dzone-btn d-flex align-items-center">
-                        <div {...(!isDisabled ? getRootProps() : {})}>
-                          {!isDisabled && <input {...getInputProps()} />}
-                          {btnText}
-                        </div>
+                    <div
+                      role="button"
+                      aria-disabled={isDisabled}
+                      className="btn btn-primary mt-1 choose-image-dzone-btn d-flex align-items-center">
+                      <div {...(!isDisabled ? getRootProps() : {})}>
+                        {!isDisabled && <input {...getInputProps()} />}
+                        {btnText}
                       </div>
                     </div>
-                  ) : (
-                    <div className="dropzone__preview">
-                      {value instanceof File ? (
-                        <img
-                          src={URL.createObjectURL(value)}
-                          alt="image preview"
-                          onLoad={(e) => {
-                            URL.revokeObjectURL(e.target.src);
-                          }}
-                        />
-                      ) : (
-                        value?.file && (
-                          <img
-                            src={URL.createObjectURL(value.file)}
-                            alt="image preview"
-                            onLoad={(e) => {
-                              URL.revokeObjectURL(e.target.src);
-                            }}
-                          />
-                        )
-                      )}
-                      <button
-                        className="dropzone__preview__remove"
-                        onClick={() => onChange(null)}>
-                        <i className="material-icons">close</i>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </>
+                  </div>
+                ) : (
+                  <div className="dropzone__preview">
+                    {/* Image preview  */}
+                    {value instanceof File && (
+                      <img
+                        src={URL.createObjectURL(value)}
+                        alt="image preview"
+                        onLoad={(e) => {
+                          URL.revokeObjectURL(e.target.src);
+                        }}
+                      />
+                    )}
+
+                    {typeof value == 'string' && (
+                      <img src={value} alt="image preview" />
+                    )}
+
+                    <button
+                      className="dropzone__preview__remove"
+                      onClick={() => onChange(null)}>
+                      <i className="material-icons">close</i>
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Multiple  */}
@@ -191,7 +181,7 @@ const CustomFileUploader = ({
 
             {value && isMultiple && (
               <FileList
-                files={isMultiple ? value : [value]}
+                files={value}
                 handleDelete={(filePath) =>
                   handleDelete(filePath, value, onChange)
                 }
@@ -347,15 +337,24 @@ const ImageItem = ({ file, onDelete, onDragStart, onDrop }) => {
       className="position-relative border flex-shrink-0"
       style={{ height: '150px', width: '150px' }}>
       {/* Image preview */}
-      <img
-        src={
-          file instanceof File
-            ? URL.createObjectURL(file)
-            : URL.createObjectURL(file.file)
-        }
-        alt="uploaded preview"
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-      />
+      {file instanceof File && (
+        <img
+          src={URL.createObjectURL(file)}
+          alt="uploaded preview"
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          onLoad={(e) => {
+            URL.revokeObjectURL(e.target.src);
+          }}
+        />
+      )}
+
+      {typeof file == 'string' && (
+        <img
+          src={file}
+          alt="uploaded preview"
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      )}
 
       {/* Delete button */}
       <div
@@ -390,3 +389,4 @@ CustomFileUploader.propTypes = {
 };
 
 export default CustomFileUploader;
+
