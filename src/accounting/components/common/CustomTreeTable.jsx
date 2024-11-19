@@ -30,8 +30,8 @@ function Filter({ column, setExpandedAllRow }) {
           column.setFilterValue(e.target.value || '');
         }}>
         <option value={''}>-- Select --</option>
-        <option value={true}>{isReconGLColumnId ? "Yes" : "Active"}</option>
-        <option value={false}>{isReconGLColumnId ? "No" : "In Active"}</option>
+        <option value={true}>{isReconGLColumnId ? 'Yes' : 'Active'}</option>
+        <option value={false}>{isReconGLColumnId ? 'No' : 'In Active'}</option>
       </select>
     );
   }
@@ -291,7 +291,7 @@ function CustomTreeTable({
       const filteredData = table
         .getFilteredRowModel()
         .rows.map((row) => row.original);
-      onFilteredDataChange(filteredData);
+      onFilteredDataChange(filteredData, columnFilters);
     }
   }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
 
