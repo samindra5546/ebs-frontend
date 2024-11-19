@@ -12,12 +12,12 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import CustomerValidationSchema from '../../components/centralconfiguration/validation/CustomerValidationSchema';
+import { BooleanStatusFieldRender } from '../../components/common/CheapComponents';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
 import SearchModal from '../../components/common/SearchModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
@@ -27,6 +27,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { booleanOptions } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -66,21 +67,7 @@ const Customer = () => {
       label: 'Status',
       className: 'text-center',
       key: 'status',
-      render: (value) => {
-        if (value === false) {
-          return (
-            <CommonTooltip text="Inactive" placement="top">
-              🔴
-            </CommonTooltip>
-          );
-        } else {
-          return (
-            <CommonTooltip text="Active" placement="top">
-              🟢
-            </CommonTooltip>
-          );
-        }
-      }
+      render: (value) => <BooleanStatusFieldRender value={value} />
     }
   ];
 
@@ -782,16 +769,7 @@ const searchFields = [
     dataLabel: 'name',
     dataValue: 'code',
     type: 'dropdown',
-    options: [
-      {
-        name: 'Active',
-        code: true
-      },
-      {
-        name: 'Inactive',
-        code: false
-      }
-    ],
+    options: booleanOptions(true),
     placeholder: 'Select Status'
   }
 ];
