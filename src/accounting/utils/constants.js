@@ -1,3 +1,4 @@
+
 export const postingKeyTypes = {
   Vendor: 1,
   Customer: 2,
@@ -12,13 +13,13 @@ export const postingKeyTypesMap = new Map([
   [4, 'GL']
 ]);
 
-export const booleanOptions = [
+export const booleanOptions = (isStatus = false) => [
   {
-    name: 'Yes',
+    name: isStatus ? 'Active' : 'Yes',
     code: true
   },
   {
-    name: 'No',
+    name: isStatus ? 'Inactive' : 'No',
     code: false
   }
 ];
