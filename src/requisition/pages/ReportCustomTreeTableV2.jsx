@@ -9,7 +9,7 @@ import { Table } from 'react-bootstrap';
 import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
 import amountFormatter from '../../accounting/utils/other-text';
 
-const DemoReportTable = ({
+const ReportCustomTreeTableV2 = ({
   columns,
   data,
   totalCr = null,
@@ -29,8 +29,10 @@ const DemoReportTable = ({
   isTree = true
 }) => {
   const [expanded, setExpanded] = useState({});
+  const [maxDepth, setMaxDepth] = useState(1);
 
   const toggleLevelExpansion = (level) => {
+    console.log(level);
     const updatedExpanded = {};
     table.getRowModel().rows.forEach((row) => {
       if (row.depth < level && row.getCanExpand()) {
@@ -42,9 +44,90 @@ const DemoReportTable = ({
     setExpanded(updatedExpanded);
   };
 
-  const columnList = useMemo(() => columns, [columns]);
+  // const columnList = useMemo(() => columns, [columns]);
+  const columnList = useMemo(
+    () =>
+      columns?.length
+        ? columns?.map((column, index) => {
+            let newColumnList = { ...column };
+            if (index === 0 && isTree) {
+              return {
+                id: 'headerOfCustomTable' + column?.accessorKey,
+                accessorKey: column?.accessorKey,
+                header: ({ table }) => (
+                  <>
+                    <button
+                      {...{
+                        onClick: table.getToggleAllRowsExpandedHandler(),
+                        style: {
+                          cursor: 'pointer',
+                          border: 'none',
+                          background: 'none'
+                        }
+                      }}>
+                      {table.getIsAllRowsExpanded() ? (
+                        <BsChevronDown style={{ cursor: 'pointer' }} />
+                      ) : (
+                        <BsChevronRight style={{ cursor: 'pointer' }} />
+                      )}
+                    </button>
+                    {column?.header}
+                  </>
+                ),
+                cell: ({ row, getValue }) => (
+                  <div
+                    style={{
+                      paddingLeft: `${row.depth * 1}rem`
+                    }}>
+                    <>
+                      {row.getCanExpand() ? (
+                        <button
+                          {...{
+                            onClick: row.getToggleExpandedHandler(),
+                            style: {
+                              cursor: 'pointer',
+                              border: 'none',
+                              background: 'none'
+                            }
+                          }}>
+                          {row.getIsExpanded() ? (
+                            <BsChevronDown />
+                          ) : (
+                            <BsChevronRight />
+                          )}
+                        </button>
+                      ) : (
+                        '🔵'
+                      )}
+                      {getValue()}
+                    </>
+                  </div>
+                )
+              };
+            }
+            return newColumnList;
+          })
+        : [],
+    [columns, isTree]
+  );
 
   const dataList = useMemo(() => data, [data]);
+
+  const getMaxDepth = (data) => {
+    let maxDepth = 0;
+
+    function traverse(node, currentDepth) {
+      if (!node) return;
+      maxDepth = Math.max(maxDepth, currentDepth);
+
+      if (Array.isArray(node.subTrees)) {
+        node.subTrees.forEach((child) => traverse(child, currentDepth + 1));
+      }
+    }
+
+    data.forEach((item) => traverse(item, 1));
+    return maxDepth - 1;
+  };
 
   const table = useReactTable({
     data: dataList ?? [],
@@ -66,12 +149,14 @@ const DemoReportTable = ({
     if (isExpandedByDefault) {
       toggleLevelExpansion(1);
     }
+
+    setMaxDepth(getMaxDepth(data));
   }, [data]);
 
   return (
     <div>
       <div className="mb-3">
-        <button
+        {/* <button
           onClick={() => toggleLevelExpansion(1)}
           className="btn btn-primary me-2">
           Level 1
@@ -84,8 +169,16 @@ const DemoReportTable = ({
         <button
           onClick={() => toggleLevelExpansion(Infinity)}
           className="btn btn-primary">
-          Level 3
-        </button>
+          Up To {maxDepth}
+        </button> */}
+        {[...Array(maxDepth)].map((_, index) => (
+          <button
+            key={index + 1}
+            onClick={() => toggleLevelExpansion(index + 1)}
+            className="btn btn-primary me-2">
+            Level {index + 1}
+          </button>
+        ))}
       </div>
 
       <Table responsive className="primary-table-bordered table-bordered">
@@ -153,5 +246,5 @@ const DemoReportTable = ({
   );
 };
 
-export default DemoReportTable;
+export default ReportCustomTreeTableV2;
 
