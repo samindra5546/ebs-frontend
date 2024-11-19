@@ -17,11 +17,15 @@ import { exportToExcel } from '../../utils/exportToExcel';
 function ChartOfAccounting() {
   const [isLoading, setIsLoading] = useState(false);
   const [searchlayout, setSearchLayout] = useState(false);
+  const [filteredData, setFilteredData] = useState([]);
 
-  const {
-    data,
-    isLoading: ChartDataLoading
-  } = useGET(API.GetChartOfAccountTree);
+  const { data, isLoading: ChartDataLoading } = useGET(
+    API.GetChartOfAccountTree
+  );
+
+  const handleFilteredDataChange = useCallback((data) => {
+    setFilteredData(data);
+  }, []);
 
   const handleExport = () => {
     const transformProperties = (obj) => {
@@ -39,7 +43,7 @@ function ChartOfAccounting() {
       };
     };
     exportToExcel(
-      data?.data,
+      filteredData,
       'Chart Of Accounting',
       setIsLoading,
       transformProperties
@@ -167,6 +171,7 @@ function ChartOfAccounting() {
                   data={tableData}
                   showColumnFilters={searchlayout}
                   isLoading={ChartDataLoading}
+                  onFilteredDataChange={handleFilteredDataChange}
                 />
               </Suspense>
             </div>
@@ -178,4 +183,3 @@ function ChartOfAccounting() {
 }
 
 export default ChartOfAccounting;
-
