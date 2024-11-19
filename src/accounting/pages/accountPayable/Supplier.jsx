@@ -30,7 +30,6 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { booleanOptions } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -100,9 +99,6 @@ const Supplier = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(SupplierValidationSchema),
-    defaultValues: {
-      status: true
-    },
     values: {
       name: editableItem?.name ?? '',
       supplierNumber: editableItem?.supplierNumber ?? '',
@@ -133,7 +129,7 @@ const Supplier = () => {
       department: editableItem?.department ?? '',
       designation: editableItem?.designation ?? '',
       paymentTerms: editableItem?.paymentTerms ?? '',
-      status: editableItem?.status || true
+      status: editableItem?.status
     }
   });
 
@@ -198,7 +194,7 @@ const Supplier = () => {
       binNumber: data?.binNumber ?? '',
       designation: data?.designation ?? '',
       department: data?.department ?? '',
-      status: JSON.parse(data?.status || null)
+      status: Boolean(data?.status)
     };
     if (isUpdating) {
       SupplierUpdate({ id: editableItem?.id, ...formData });
@@ -502,11 +498,8 @@ const Supplier = () => {
         {
           label: 'Status',
           name: 'status',
-          dataLabel: 'name',
-          dataValue: 'code',
-          type: 'dropdown',
-          options: booleanOptions(true),
-          placeholder: 'Select Status'
+          type: 'status',
+          required: false
         }
       ]
     },
@@ -726,11 +719,8 @@ const Supplier = () => {
     {
       label: 'Status',
       name: 'status',
-      dataLabel: 'name',
-      dataValue: 'code',
-      type: 'dropdown',
-      options: booleanOptions(true),
-      placeholder: 'Select Status'
+      type: 'status',
+      required: false
     }
   ];
 

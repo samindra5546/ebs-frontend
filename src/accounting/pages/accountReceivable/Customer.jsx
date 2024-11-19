@@ -531,9 +531,7 @@ const Customer = () => {
     {
       label: 'Status',
       name: 'status',
-      dataLabel: 'name',
-      dataValue: 'code',
-      type: 'dropdown',
+      type: 'status',
       options: booleanOptions(true),
       placeholder: 'Select Status'
     }
