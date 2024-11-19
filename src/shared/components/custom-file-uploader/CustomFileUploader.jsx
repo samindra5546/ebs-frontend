@@ -55,6 +55,7 @@ const CustomFileUploader = ({
    * @param {Array} files - The current uploaded files
    * @param {Function} handler - The function to update the form value
    */
+  // TODO: Issue with existing files
   const handleDelete = (filePath, files, handler) => {
     handler(isMultiple ? files.filter((file) => file.path !== filePath) : null);
   };
