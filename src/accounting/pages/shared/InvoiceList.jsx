@@ -39,30 +39,24 @@ import {
   supplier_invoice_list__path,
   supplier_journal_create__path
 } from '../../utilities/pathName';
+import { postingKeyTypes } from '../../utils/constants';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 export default function InvoiceList() {
-  const postingKeyCategoryTypes = {
-    Vendor: 1,
-    Customer: 2,
-    Bank: 3,
-    GL: 4
-  };
-
   const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list__path, postingKeyCategoryTypes?.Vendor],
-    [customer_invoice_list__path, postingKeyCategoryTypes?.Customer],
-    [bank_payment_list__path, postingKeyCategoryTypes?.Bank],
-    [journal_invoice_list__path, postingKeyCategoryTypes?.GL]
+    [supplier_invoice_list__path, postingKeyTypes?.Vendor],
+    [customer_invoice_list__path, postingKeyTypes?.Customer],
+    [bank_payment_list__path, postingKeyTypes?.Bank],
+    [journal_invoice_list__path, postingKeyTypes?.GL]
   ]);
 
   const postingKeyInvoiceCreateMap = new Map([
-    [postingKeyCategoryTypes?.Vendor, supplier_journal_create__path],
-    [postingKeyCategoryTypes?.Customer, customer_journal_create__path],
-    [postingKeyCategoryTypes?.Bank, bank_payment_create__path],
-    [postingKeyCategoryTypes?.GL, gl_journal_create__path]
+    [postingKeyTypes?.Vendor, supplier_journal_create__path],
+    [postingKeyTypes?.Customer, customer_journal_create__path],
+    [postingKeyTypes?.Bank, bank_payment_create__path],
+    [postingKeyTypes?.GL, gl_journal_create__path]
   ]);
 
   const parentNActiveMenuTitleMap = new Map([
@@ -86,23 +80,31 @@ export default function InvoiceList() {
 
   const accountNameNumberMapOnView = new Map([
     [
-      postingKeyCategoryTypes?.Bank,
+      postingKeyTypes?.Bank,
       { accNo: 'bankAccountNo', accName: 'bankAccountName' }
     ],
     [
-      postingKeyCategoryTypes?.Customer,
+      postingKeyTypes?.Customer,
       { accNo: 'customerCode', accName: 'customerName' }
     ],
     [
-      postingKeyCategoryTypes?.GL,
+      postingKeyTypes?.GL,
       { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
     ],
     [
-      postingKeyCategoryTypes?.Vendor,
+      postingKeyTypes?.Vendor,
       { accNo: 'supplierCode', accName: 'supplierName' }
     ]
   ]);
 
+  const postingKeyWiseExcelFileNameMap = new Map([
+    [postingKeyTypes?.GL, "Journal Invoice List"],
+    [postingKeyTypes?.Vendor, "Supplier Invoice List"],
+    [postingKeyTypes?.Customer, "Customer Invoice List"],
+    [postingKeyTypes?.Bank, "Bank Invoice List"],
+  ])
+
+  
   const location = useLocation();
   const { pathname } = location || {};
 
@@ -217,7 +219,7 @@ export default function InvoiceList() {
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
-    },
+    }
   ];
 
   const [key, setKey] = useState('unpostedTab');
@@ -322,6 +324,17 @@ export default function InvoiceList() {
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
+const fileName = () => {
+  const baseFileArray = postingKeyWiseExcelFileNameMap
+    ?.get(currentPostingKeyCategoryId)
+    ?.split(' ');
+
+  baseFileArray?.splice(1, 0, key === 'unpostedTab' ? 'Unposted' : 'Posted');
+
+  const finalName = baseFileArray?.join(' ');
+  return finalName;
+};
+
   const handleExport = () => {
     const apiEndpoint =
       key === 'unpostedTab'
@@ -330,19 +343,12 @@ export default function InvoiceList() {
           ? postedExport
           : allReview;
 
-    const fileName =
-      key === 'unpostedTab'
-        ? 'UnpostedData'
-        : key === 'postedTab'
-          ? 'PostedData'
-          : 'ReviewedData';
-
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
       IsUserWise: false
     };
-    downloadExcel(apiEndpoint, searchValue, fileName);
+    downloadExcel(apiEndpoint, searchValue, fileName());
   };
 
   function handleAddBtn() {
