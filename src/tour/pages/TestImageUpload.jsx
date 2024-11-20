@@ -4,6 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
 import { validateImage } from '../../shared/utils/validation';
 import CustomImageUploader from '../../shared/components/custom-image-uploader/CustomImageUploader';
+import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
 
 // TODO: Must need remove before merge
 export default function TestImageUpload() {
@@ -37,7 +38,7 @@ const testImageUploadFormSchema = yup.object({
     .of(validateImage({ required: true, maxSizeInByte: MAX_FILE_SIZE_IN_BYTE }))
     .required('At least one image is required.')
     .min(1, 'At least one image is required.')
-    .max(5, 'You can upload a maximum of 5 images.'),
+    .max(4, 'You can upload a maximum of 4 images.'),
   coverImage: validateImage({
     required: false,
     maxSizeInByte: MAX_FILE_SIZE_IN_BYTE
@@ -49,6 +50,7 @@ const testImageUploadFormSchema = yup.object({
     )
 });
 
+// File input
 async function handleFileField(fieldData) {
   if (fieldData instanceof File) {
     // If the field is already a File object, return it directly
@@ -69,6 +71,41 @@ async function handleFileField(fieldData) {
   return null; // Return null if neither File nor string
 }
 
+// base64
+async function handleFileFieldToBase64(fieldData) {
+  if (fieldData instanceof File) {
+    // Convert File object to Base64
+    return await convertFileToBase64(fieldData);
+  } else if (typeof fieldData === 'string') {
+    // If the field is a string (URL), fetch, convert to File, and then Base64
+    try {
+      const response = await fetch(fieldData);
+      const blob = await response.blob();
+      const urlObj = new URL(fieldData);
+      const fileName = urlObj.pathname.split('/').pop() || 'downloadedFile';
+      const file = new File([blob], fileName);
+
+      // Convert the fetched File object to Base64
+      return await convertFileToBase64(file);
+    } catch (error) {
+      console.error(`Failed to load file from URL: ${fieldData}`, error);
+      return null; // Return null if the conversion fails
+    }
+  }
+  return null; // Return null if the input is neither a File nor a string
+}
+
+// Helper function to convert File object to Base64
+function convertFileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) =>
+      reject(`Failed to convert file to Base64: ${error}`);
+    reader.readAsDataURL(file);
+  });
+}
+
 const imageUrl1 =
   'https://otatestbucket1.s3.ap-south-1.amazonaws.com/tourUpload/tourImage/202411/1730972491325_1_aws_360_F_619000872_AxiwLsfQqRHMkNxAbN4l5wg1MsPgBsmo.jpg';
 const imageUrl2 =
@@ -77,7 +114,7 @@ const imageUrl2 =
 function ImageUploader() {
   // const { data } = useGetQuery(['file_list'], `/files/list`);
 
-  // const { mutate } = usePostMutation('/files');
+  const { mutate } = usePostMutation('/files');
 
   const { control, handleSubmit } = useForm({
     resolver: yupResolver(testImageUploadFormSchema),
@@ -105,12 +142,15 @@ function ImageUploader() {
     async function processField(key, value, isArray = false) {
       if (isArray && Array.isArray(value)) {
         for (const item of value) {
+          // const processedFile = await handleFileFieldToBase64(item);
           const processedFile = await handleFileField(item);
+
           if (processedFile) {
             formData.append(key, processedFile);
           }
         }
       } else {
+        // const processedFile = await handleFileFieldToBase64(value);
         const processedFile = await handleFileField(value);
         if (processedFile) {
           formData.append(key, processedFile);
@@ -124,7 +164,7 @@ function ImageUploader() {
     await processField('coverImage', data.coverImage);
     await processField('otherImages', data.otherImages, true);
 
-    // mutate(formData);
+    mutate(formData);
     // alert(formData);
   };
 
@@ -150,7 +190,7 @@ function ImageUploader() {
                 control={control}
                 name={`profileImage`}
                 btnText="Browse Image"
-                maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
@@ -165,14 +205,14 @@ function ImageUploader() {
                 control={control}
                 name={`galleryImages`}
                 btnText="Browse Images"
-                maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                maxFiles={4}
+                maxFiles={3}
                 label={'Gallery Images'}
                 isRequired
               />
@@ -183,7 +223,7 @@ function ImageUploader() {
                 control={control}
                 name={`coverImage`}
                 btnText="Browse Image"
-                maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
@@ -198,7 +238,7 @@ function ImageUploader() {
                 control={control}
                 name={`otherImages`}
                 btnText="Browse Images"
-                maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
