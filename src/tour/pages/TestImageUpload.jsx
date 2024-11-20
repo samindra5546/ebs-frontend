@@ -1,11 +1,11 @@
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { usePostMutation } from '../../shared/api/Mutations';
 import { CustomInput } from '../../shared/hook-form-components';
 import CustomFileUploader from '../../shared/components/custom-file-uploader/CustomFileUploader';
 import { validateImage } from '../../shared/utils/validation';
 
+// TODO: Must need remove before merge
 export default function TestImageUpload() {
   return (
     <div>
@@ -77,7 +77,7 @@ const imageUrl2 =
 function ImageUploader() {
   // const { data } = useGetQuery(['file_list'], `/files/list`);
 
-  const { mutate } = usePostMutation('/files');
+  // const { mutate } = usePostMutation('/files');
 
   const { control, handleSubmit } = useForm({
     resolver: yupResolver(testImageUploadFormSchema),
@@ -95,6 +95,8 @@ function ImageUploader() {
   // }, [data, reset]);
 
   const onSubmitHandler = async (data) => {
+    console.log(data, 'data from onSubmitHandler');
+
     const formData = new FormData();
 
     // Helper function to process individual fields
@@ -120,7 +122,8 @@ function ImageUploader() {
     await processField('coverImage', data.coverImage);
     await processField('otherImages', data.otherImages, true);
 
-    mutate(formData);
+    // mutate(formData);
+    alert(formData);
   };
 
   return (
