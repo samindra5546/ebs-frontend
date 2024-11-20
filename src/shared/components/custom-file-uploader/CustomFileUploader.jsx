@@ -23,18 +23,18 @@ import { Controller } from 'react-hook-form';
 /**
  * CustomFileUploader Component
  *
- * Provides file upload functionality with validation for file size, file type, and file count.
- * Integrates with react-hook-form for controlled form handling and react-dropzone for drag-and-drop support.
+ * This component provides file upload functionality with validation for file size, file type, and file count.
+ * It integrates `react-hook-form` for controlled form handling and `react-dropzone` for drag-and-drop support.
  *
- * @param {Object} props - The component props
- * @param {Object} props.control - The react-hook-form control object
- * @param {string} props.name - The form field name
- * @param {boolean} [props.isDisabled=false] - Whether the uploader is disabled
- * @param {boolean} [props.isMultiple=true] - Whether multiple files can be uploaded
- * @param {string} [props.btnText="Browse"] - The text for the uploader button
- * @param {number} [props.maxSizeInMb] - The maximum file size allowed (in MB)
- * @param {number} [props.maxFiles] - The maximum number of files allowed
- * @param {Array} [props.acceptedFileTypes=defaultAcceptedFileTypes] - The accepted file types
+ * @param {Object} props - Component props
+ * @param {Object} props.control - `react-hook-form` control object
+ * @param {string} props.name - Form field name
+ * @param {boolean} [props.isDisabled=false] - Disables the uploader if true
+ * @param {boolean} [props.isMultiple=true] - Allows multiple file uploads if true
+ * @param {string} [props.btnText="Browse"] - Text for the upload button
+ * @param {number} [props.maxSizeInMb] - Maximum allowed file size in MB
+ * @param {number} [props.maxFiles] - Maximum number of files allowed
+ * @param {Array} [props.acceptedFileTypes=defaultAcceptedFileTypes] - Allowed file types
  */
 const CustomFileUploader = ({
   control,
@@ -49,15 +49,21 @@ const CustomFileUploader = ({
   acceptedFileTypes
 }) => {
   /**
-   * Deletes a specific file from the list of uploaded files.
+   * Deletes a file from the uploaded list.
    *
-   * @param {string} filePath - The file path to be deleted
-   * @param {Array} files - The current uploaded files
-   * @param {Function} handler - The function to update the form value
+   * @param {string|File} file - File to be deleted
+   * @param {Array} files - List of uploaded files
+   * @param {Function} handler - Updates the form value
    */
-  // TODO: Issue with existing files
-  const handleDelete = (filePath, files, handler) => {
-    handler(isMultiple ? files.filter((file) => file.path !== filePath) : null);
+  const handleDelete = (file, files, handler) => {
+    const updatedFiles = files?.filter((mainFile) => {
+      if (mainFile instanceof File) {
+        return mainFile.path !== file.path;
+      }
+      return mainFile !== file;
+    });
+
+    handler(isMultiple ? updatedFiles : null);
   };
 
   /**
@@ -89,22 +95,31 @@ const CustomFileUploader = ({
           accept: acceptedFileTypes,
           onDrop: useCallback(
             (acceptedFiles) => {
-              // TODO: Need to work
-              const existingFiles = value || [];
+              // Ensure `value` is handled properly as an array
+              const existingFiles = Array.isArray(value) ? value : [];
 
-              const newFiles = acceptedFiles
-                .filter(
-                  (file) =>
-                    !existingFiles.some(
-                      (storedFile) => storedFile.path === file.path
-                    )
-                )
-                .map((newFile) => {
-                  return newFile;
+              // Filter out files that are already in the `existingFiles` array
+              const newFiles = acceptedFiles.filter((file) => {
+                return !existingFiles.some((storedFile) => {
+                  // Handle both string and File types
+                  if (typeof storedFile === 'string') {
+                    return storedFile === file; // Compare string with file
+                  }
+                  if (storedFile instanceof File) {
+                    return storedFile.path === file.path; // Compare File objects
+                  }
+                  return false;
                 });
+              });
 
+              // Map the new files if needed
+              const mappedNewFiles = newFiles.map((newFile) => newFile);
+
+              // Update the value based on `isMultiple`
               onChange(
-                isMultiple ? [...existingFiles, ...newFiles] : newFiles[0]
+                isMultiple
+                  ? [...existingFiles, ...mappedNewFiles]
+                  : mappedNewFiles[0]
               );
             },
             [value, onChange]
@@ -183,11 +198,8 @@ const CustomFileUploader = ({
             {value && isMultiple && (
               <FileList
                 files={value}
-                handleDelete={(filePath) =>
-                  handleDelete(filePath, value, onChange)
-                }
+                handleDelete={handleDelete}
                 handleFileSorting={handleFileSorting}
-                isMultiple={isMultiple}
                 onChange={onChange}
               />
             )}
@@ -285,13 +297,7 @@ const ImageInput = ({
  * @param {boolean} props.isMultiple - Whether multiple file uploads are allowed
  * @param {Function} props.onChange - Function to update the form value
  */
-const FileList = ({
-  files,
-  handleDelete,
-  handleFileSorting,
-  isMultiple,
-  onChange
-}) => (
+const FileList = ({ files, handleDelete, handleFileSorting, onChange }) => (
   <>
     {files && !!files?.length && (
       <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
@@ -300,7 +306,7 @@ const FileList = ({
             <MemoImageItem
               key={index}
               file={file}
-              onDelete={() => handleDelete(file.path)}
+              onDelete={() => handleDelete(file, files, onChange)}
               onDragStart={(event) =>
                 event.dataTransfer.setData('dragIndex', index)
               }
@@ -308,7 +314,6 @@ const FileList = ({
                 const dragIndex = event.dataTransfer.getData('dragIndex');
                 handleFileSorting(files, dragIndex, index, onChange);
               }}
-              isMultiple={isMultiple}
             />
           ))}
         </div>
