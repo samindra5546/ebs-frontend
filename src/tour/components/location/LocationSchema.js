@@ -1,6 +1,7 @@
 import { isValidFileType } from '../../tour-utils/validation';
 import * as yup from 'yup';
-export const POI_MAX_IMAGE_SIZE_IN_MB = 2;
+//location create schema
+const MAX_IMAGE_SIZE = 2097152;
 
 // const locationContentSchema = yup.object().shape({
 //   file: yup
@@ -30,13 +31,19 @@ const pointOfInterestSchema = yup.object({
         )
         .test(
           'is-valid-size',
-          `Max allowed size is ${POI_MAX_IMAGE_SIZE_IN_MB} MB`,
-          (value) => value && value.size <= (POI_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
+          `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+          (value) => value && value.size <= MAX_IMAGE_SIZE
         ),
-    })
-  ).min(1, 'Minimum length is 1').max(4, 'Maximum length is 4')
-});
 
+      // videoLink: yup.string().nullable(),
+      position: yup.string().when('file', {
+        is: (file) => file && file instanceof File,
+        then: () => yup.string().required('Position is required'),
+        otherwise: () => yup.string().notRequired()
+      })
+    })
+  )
+});
 const locationSetupSchema = yup
   .object({
     locationName: yup
@@ -81,22 +88,11 @@ const locationSetupSchema = yup
           .test('isFile', 'Location image must be a file', (value) => {
             return value instanceof File;
           })
-      }).required('Location image object is required'),
-    // locationImage:  yup.object().shape({
-    //   file: yup
-    //     .mixed()
-    //     .required('Image required')
-    //     .test('is-valid-type', 'Not valid image type', (value) =>
-    //       isValidFileType(value && value.name.toLowerCase(), 'image')
-    //     )
-    //     .test(
-    //       'is-valid-size',
-    //       `Max allowed size is ${POI_MAX_IMAGE_SIZE_IN_MB} MB`,
-    //       (value) => value && value.size <= (POI_MAX_IMAGE_SIZE_IN_MB * 1024 * 1024)
-    //     ),
-    // }).required('Location image object is required'),
+      })
+      .required('Location image object is required'),
     pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
 
 export default locationSetupSchema;
+

@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
 import { FaTrashAlt } from 'react-icons/fa';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
-import { POI_MAX_IMAGE_SIZE_IN_MB } from '../location/LocationSchema';
-
-const POI_ACCEPTED_FILE_TYPE = { 'image/*': [], 'image/svg': ['.svg'] };
+import ImageDropzone from '../../../shared/components/ImageDropzone';
 
 function PointsOfInterest({
   setAddPoi,
@@ -64,7 +62,13 @@ function PointsOfInterest({
               poiName: '',
               description: '',
               isActive: true,
-              pointsOfInterestContents: null
+              pointsOfInterestContents: [
+                {
+                  file: null,
+                  position: ''
+                  // videoLink: ''
+                }
+              ]
             });
           }}>
           + Add Points of Interest
@@ -73,15 +77,22 @@ function PointsOfInterest({
     </>
   );
 }
-
 function SinglePointOfInterest({
   setAddPoi,
+  addPoi,
   register,
+  errors,
+  setError,
+  clearErrors,
   index,
   disableDelete,
   control,
   remove,
-  getValues
+  watch,
+  setValue,
+  getValues,
+
+  pointsOfInterestContents
 }) {
   const [poiStatus, setPoiStatus] = useState(true);
 
@@ -157,6 +168,9 @@ function SinglePointOfInterest({
                       placeholder="Write Point of Interests Description Here"
                       {...register(`pointsOfInterests.${index}.description`)}
                     />
+                    {/* {errors && (
+              <p className="text-danger m-0">{errors?.latitude?.message}</p>
+            )} */}
                   </div>
                 </div>
               </div>
@@ -198,24 +212,268 @@ function SinglePointOfInterest({
               </div>
             </div>
 
-            <div>
-              <CustomFileUploader
-                control={control}
-                name={`pointsOfInterests.${index}.pointsOfInterestContents`}
-                isMultiple={true}
-                btnText="Browse Images"
-                maxSizeInMb={POI_MAX_IMAGE_SIZE_IN_MB}
-                acceptedFileTypes={POI_ACCEPTED_FILE_TYPE}
-                // TODO: Doesn't work properly
-                maxFiles={3}
-                label={'Upload images'}
-                isRequired
-              />
+            <div className="col-xl-12">
+              <div className="form-group row">
+                <ImageTable
+                  register={register}
+                  index={index}
+                  errors={errors}
+                  setError={setError}
+                  clearErrors={clearErrors}
+                  getValues={getValues}
+                  setValue={setValue}
+                  watch={watch}
+                  control={control}
+                  pointsOfInterestContents={pointsOfInterestContents}
+                />
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function ImageTable({
+  errors,
+  setError,
+  clearErrors,
+  control,
+  watch,
+  setValue,
+  getValues,
+  pointsOfInterestContents = [],
+  index: parentIndex,
+  register
+}) {
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `pointsOfInterests.${parentIndex}.pointsOfInterestContents`
+  });
+
+  //getting all image positions
+  const {
+    isLoading: allImagePositionsLoading,
+    data: allImagePosition = [],
+    refetch
+  } = useGetQuery(
+    [`/locations/position/dropDown`],
+    `/locations/position/dropDown`
+  );
+
+  return (
+    <div>
+      <AppCardHeader className="mb-2" title="Upload Image" isRequired />
+
+      <div className="px-3 mb-2">
+        {fields?.map((item, index, arr) => {
+          return (
+            <ImageTableRows
+              allImagePosition={allImagePosition}
+              disableDelete={arr.length === 1}
+              parentIndex={parentIndex}
+              key={item?.id}
+              errors={errors}
+              setError={setError}
+              clearErrors={clearErrors}
+              index={index}
+              register={register}
+              control={control}
+              remove={remove}
+              watch={watch}
+              setValue={setValue}
+              getValues={getValues}
+              image={pointsOfInterestContents}
+            />
+          );
+        })}
+      </div>
+
+      <div className="d-flex justify-content-end">
+        <button
+          type="button"
+          style={{ background: '#EAE0FF' }}
+          className="btn "
+          onClick={() => {
+            append({});
+          }}>
+          {fields?.length > 0 ? '+ Add More' : '+ Add Image'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ImageTableRows({
+  allImagePosition,
+  index,
+  disableDelete = true,
+  control,
+  remove,
+  getValues,
+  watch,
+  errors,
+  setError,
+  clearErrors,
+  setValue = () => {},
+  register,
+  parentIndex,
+  image = []
+}) {
+  // const [imageIndex, setImageIndex] = useState(0)
+  const [errorState, setErrorState] = useState('');
+
+  const positionWatch = watch(
+    `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`
+  );
+
+  const poiContentsWatch = watch(
+    `pointsOfInterests.${parentIndex}.pointsOfInterestContents`
+  );
+
+  useEffect(() => {
+    positionValidation();
+  }, [positionWatch]);
+
+  const positionValidation = () => {
+    if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length < 1 &&
+      positionWatch == 1
+    ) {
+      setError(
+        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
+        {
+          message: `At Least One Image Should be Cover`,
+          type: 'custom'
+        }
+      );
+    } else if (
+      poiContentsWatch
+        ?.map((item) => item?.position)
+        ?.filter((item) => item == '2').length > 1 &&
+      positionWatch == 2
+    ) {
+      setError(
+        `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.positionError`,
+        {
+          message: `Only One Image Should be Cover`,
+          type: 'custom'
+        }
+      );
+    } else {
+      clearErrors(`pointsOfInterests.${parentIndex}.pointsOfInterestContents`);
+    }
+  };
+
+  return (
+    <div key={index} className="mb-1">
+      <div className="row border border rounded">
+        <div className="form-group mb-5 col-lg-6">
+          <label className="col-lg-12 col-form-label" htmlFor="">
+            {`Select Image #${index + 1}`}
+          </label>
+          <div className="col-lg-12">
+            <ImageDropzone
+              accept={{
+                'image/jpeg': [],
+                'image/png': [],
+                'image/webp': [],
+                'image/svg': ['.svg']
+              }}
+              registerName={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.file`}
+              control={control}
+              aspectRatioInfo={'16/9'}
+              setValue={setValue}
+              filePathName={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`}
+            />
+          </div>
+        </div>
+        <div className="form-group mb-5 col-lg-6">
+          <div className="mb-2">
+            <label className="col-lg-12 col-form-label" htmlFor="position">
+              Select Position
+              <span className="text-danger mx-1">*</span>
+            </label>
+            <div className="col-lg-12">
+              <Controller
+                control={control}
+                name={`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`}
+                render={({ field, fieldState: { error } }) => (
+                  <>
+                    <select
+                      className={`form-select ${
+                        error?.message ? 'border-danger' : ''
+                      }`}
+                      id="imagePosition-id"
+                      {...field}>
+                      <option value={''} hidden>
+                        Select one
+                      </option>
+                      {allImagePosition?.map(({ name = '', id = '' }) => (
+                        <option value={id} key={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {error && (
+                      <p className="text-danger m-0"> {error?.message}</p>
+                    )}
+
+                    {errors && !error && (
+                      <p className="text-danger m-0">
+                        {errors.pointsOfInterests &&
+                          parentIndex in errors.pointsOfInterests &&
+                          errors.pointsOfInterests[parentIndex]
+                            .pointsOfInterestContents &&
+                          index in
+                            errors.pointsOfInterests[parentIndex]
+                              .pointsOfInterestContents &&
+                          errors?.pointsOfInterests[parentIndex]
+                            ?.pointsOfInterestContents[index]?.positionError
+                            ?.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </div>
+          </div>
+          {/* <div className="mb-3">
+            <label className="col-lg-12 col-form-label" htmlFor="videoLink">
+              Vlog Link
+            </label>
+            <div className="col-lg-12">
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Enter Vlog Link"
+                {...register(
+                  `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`
+                )}
+              />
+            </div>
+          </div> */}
+          <div className="d-flex justify-content-end">
+            <button
+              type="button"
+              className="btn btn-danger"
+              disabled={disableDelete}
+              onClick={() => {
+                remove(index);
+              }}>
+              <i className="fa fa-trash px-2"></i>
+              Image
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    //
   );
 }
 

@@ -23,7 +23,6 @@ import {
 import FormLabel from '../../../shared/components/FormLabel';
 import ImageDropzone from '../../../shared/components/ImageDropzone';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
-import CustomFileUploader from '../../../shared/components/custom-file-uploader/CustomFileUploader';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -147,6 +146,10 @@ export const LocationSetup = () => {
   const onSubmit = (data) => {
     const { pointsOfInterests = [] } = data;
 
+    // const filteredLocationContents = locationContents.filter(
+    //   (content) => content.position && content.path
+    // );
+
     const poiImages = pointsOfInterests.reduce((acc, item) => {
       const content = item?.pointsOfInterestContents || [];
       return acc.concat(content.map((contentItem) => contentItem?.file));
@@ -159,6 +162,7 @@ export const LocationSetup = () => {
 
     const filteredObject = {
       ...data,
+      // locationContents: filteredLocationContents,
       cityId: data?.cityId?.value
     };
 
@@ -197,7 +201,9 @@ export const LocationSetup = () => {
       pointsOfInterests: jsonData.pointsOfInterests?.map(
         removeFilePropertiesFromNestedJson
       ),
+      // locationImage: jsonData.locationImage
       //   ? removeFileProperties(jsonData.locationImage)
+      //   : null,
       countryId: jsonData.countryId,
       cityId: jsonData.cityId,
       isActive: jsonData.isActive,
@@ -245,7 +251,7 @@ export const LocationSetup = () => {
         const urlObj = new URL(data.path);
         const fileName = urlObj.pathname.split('/').pop();
         const existingFile = new File([blob], fileName);
-        setValue('locationImage', existingFile);
+        setValue('locationImage.file', existingFile);
       } catch (error) {
         console.error('Image Loading Failed', error);
       }
@@ -295,16 +301,12 @@ export const LocationSetup = () => {
                   );
                   setValue(
                     `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.position`,
-
-                    /**
-                     *
-                     *  Good to know:
-                     *  Previously, this field was used, but it is no longer present in the frontend.
-                     *  As of now, we assume that the first image (index 0) is the cover image,
-                     *  and all other images are considered gallery images.
-                     */
-                    index === 0 ? 2 : 1
+                    content?.position
                   );
+                  // setValue(
+                  //   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`,
+                  //   content?.videoLink
+                  // );
                 } catch (error) {
                   // toast.error('Image Loading Failed');
                 }
@@ -353,7 +355,13 @@ export const LocationSetup = () => {
         poiName: '',
         description: '',
         isActive: true,
-        pointsOfInterestContents: null
+        pointsOfInterestContents: [
+          {
+            file: null,
+            position: ''
+            // videoLink: ''
+          }
+        ]
       });
     }
   };
@@ -521,7 +529,7 @@ export const LocationSetup = () => {
                           <FormLabel required={true} title="Location Image" />
                         </div>
                         <div className="col-lg-8">
-                          {/* <ImageDropzone
+                          <ImageDropzone
                             control={control}
                             aspectRatioInfo={'16/9'}
                             registerName={`locationImage.file`}
@@ -534,24 +542,6 @@ export const LocationSetup = () => {
                             }}
                             filePathName={`locationImage.path`}
                             widthInfo={'300px'}
-                          /> */}
-
-                          <CustomFileUploader
-                            control={control}
-                            name={`locationImage`}
-                            isMultiple={false}
-                            btnText="Browse Image"
-                            maxSizeInMb={2}
-                            acceptedFileTypes={{
-                              'image/jpeg': [],
-                              'image/png': [],
-                              'image/webp': [],
-                              'image/svg': ['.svg']
-                            }}
-                            // TODO: Doesn't work properly
-                            maxFiles={3}
-                            label={'Location Image'}
-                            isRequired
                           />
                         </div>
                       </div>
