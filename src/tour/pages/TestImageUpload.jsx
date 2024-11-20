@@ -2,8 +2,8 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
-import CustomFileUploader from '../../shared/components/custom-file-uploader/CustomFileUploader';
 import { validateImage } from '../../shared/utils/validation';
+import CustomImageUploader from '../../shared/components/custom-image-uploader/CustomImageUploader';
 
 // TODO: Must need remove before merge
 export default function TestImageUpload() {
@@ -82,6 +82,7 @@ function ImageUploader() {
   const { control, handleSubmit } = useForm({
     resolver: yupResolver(testImageUploadFormSchema),
     defaultValues: {
+      profileImage: imageUrl1,
       galleryImages: [imageUrl1, imageUrl2]
     }
   });
@@ -94,6 +95,7 @@ function ImageUploader() {
   //   }
   // }, [data, reset]);
 
+  // TODO: Need to align submission process
   const onSubmitHandler = async (data) => {
     console.log(data, 'data from onSubmitHandler');
 
@@ -123,7 +125,7 @@ function ImageUploader() {
     await processField('otherImages', data.otherImages, true);
 
     // mutate(formData);
-    alert(formData);
+    // alert(formData);
   };
 
   return (
@@ -144,10 +146,9 @@ function ImageUploader() {
             </div>
 
             <div className="border py-2">
-              <CustomFileUploader
+              <CustomImageUploader.Single
                 control={control}
                 name={`profileImage`}
-                isMultiple={false}
                 btnText="Browse Image"
                 maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
@@ -156,18 +157,13 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                // TODO: Doesn't work properly
-                maxFiles={1}
-                label={'Profile Image'}
-                isRequired
               />
             </div>
 
             <div className="border py-2">
-              <CustomFileUploader
+              <CustomImageUploader.Multiple
                 control={control}
                 name={`galleryImages`}
-                isMultiple={true}
                 btnText="Browse Images"
                 maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
@@ -176,7 +172,6 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                // TODO: Doesn't work properly
                 maxFiles={4}
                 label={'Gallery Images'}
                 isRequired
@@ -184,10 +179,9 @@ function ImageUploader() {
             </div>
 
             <div className="border py-2">
-              <CustomFileUploader
+              <CustomImageUploader.Single
                 control={control}
                 name={`coverImage`}
-                isMultiple={false}
                 btnText="Browse Image"
                 maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
@@ -196,17 +190,13 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                // TODO: Doesn't work properly
-                maxFiles={1}
-                label={'Cover Image'}
               />
             </div>
 
             <div className="border py-2">
-              <CustomFileUploader
+              <CustomImageUploader.Multiple
                 control={control}
                 name={`otherImages`}
-                isMultiple={true}
                 btnText="Browse Images"
                 maxSizeInByteInMb={MAX_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
@@ -215,9 +205,9 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                // TODO: Doesn't work properly
                 maxFiles={4}
                 label={'Other Images'}
+                isRequired
               />
             </div>
 
