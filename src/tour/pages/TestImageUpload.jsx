@@ -2,9 +2,14 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
-import { MBToBytes, validateImage } from '../../shared/utils/validation';
+import {
+  MBToBytes,
+  validateFile,
+  validateImage
+} from '../../shared/utils/validation';
 import CustomImageUploader from '../../shared/components/custom-image-uploader/CustomImageUploader';
 import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
+import CustomFileUploader from '../../shared/components/custom-file-uploader/CustomFileUploader';
 
 // TODO: Must need remove before merge
 export default function TestImageUpload() {
@@ -15,30 +20,54 @@ export default function TestImageUpload() {
   );
 }
 
-const MAX_FILE_SIZE_IN_MB = 2;
+const MAX_IMAGE_FILE_SIZE_IN_MB = 2;
+const MAX_IMAGE_FILE_SIZE_IN_BYTE = MBToBytes(MAX_IMAGE_FILE_SIZE_IN_MB);
+
+const MAX_FILE_SIZE_IN_MB = 1;
 const MAX_FILE_SIZE_IN_BYTE = MBToBytes(MAX_FILE_SIZE_IN_MB);
 
 const testImageUploadFormSchema = yup.object({
   name: yup.string().required('Name is required'),
-  profileImage: validateImage({
+  singleFile1: validateFile({
     required: true,
     maxSizeInByte: MAX_FILE_SIZE_IN_BYTE
   }),
+  multipleFile1: yup
+    .array()
+    .of(
+      validateFile({
+        required: true,
+        maxSizeInByte: MAX_FILE_SIZE_IN_BYTE
+      })
+    )
+    .required('At least one file is required.')
+    .min(1, 'At least one file is required.')
+    .max(4, 'You can upload a maximum of 4 files.'),
+  profileImage: validateImage({
+    required: true,
+    maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
+  }),
   galleryImages: yup
     .array()
-    .of(validateImage({ required: true, maxSizeInByte: MAX_FILE_SIZE_IN_BYTE }))
+    .of(
+      validateImage({
+        required: true,
+        maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
+      })
+    )
     .required('At least one image is required.')
     .min(1, 'At least one image is required.')
     .max(4, 'You can upload a maximum of 4 images.'),
   coverImage: validateImage({
     required: false,
-    maxSizeInByte: MAX_FILE_SIZE_IN_BYTE
+    maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
   }),
-  otherImages: yup
-    .array()
-    .of(
-      validateImage({ required: false, maxSizeInByte: MAX_FILE_SIZE_IN_BYTE })
-    )
+  otherImages: yup.array().of(
+    validateImage({
+      required: false,
+      maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
+    })
+  )
 });
 
 // File input
@@ -102,18 +131,25 @@ const imageUrl1 =
 const imageUrl2 =
   'https://otatestbucket1.s3.ap-south-1.amazonaws.com/tourUpload/tourImage/202408/1715854292957_1_aws_8c4b87fe-c260-495a-8065-d52c66b0eb21.jpg';
 
+const pdfUrl1 = `https://pdfobject.com/pdf/sample.pdf`;
+const pdfUrl2 = `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf`;
+
 function ImageUploader() {
   // const { data } = useGetQuery(['file_list'], `/files/list`);
 
   const { mutate } = usePostMutation('/files');
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit, getValues } = useForm({
     resolver: yupResolver(testImageUploadFormSchema),
     defaultValues: {
+      singleFile1: pdfUrl1,
+      multipleFile1: [pdfUrl2, pdfUrl1],
       profileImage: imageUrl1,
       galleryImages: [imageUrl1, imageUrl2]
     }
   });
+
+  console.log(getValues(), `getValues()`);
 
   //   TODO: For testing purpose
   // Update form values when the API call completes
@@ -177,11 +213,37 @@ function ImageUploader() {
             </div>
 
             <div className="border py-2">
+              <CustomFileUploader.Single
+                control={control}
+                name={`singleFile1`}
+                btnText="Browse PDF file"
+                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                acceptedFileTypes={{
+                  'application/pdf': []
+                }}
+                maxFiles={1}
+              />
+            </div>
+
+            <div className="border py-2">
+              <CustomFileUploader.Multiple
+                control={control}
+                name={`multipleFile1`}
+                btnText="Browse PDF files"
+                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                acceptedFileTypes={{
+                  'application/pdf': []
+                }}
+                maxFiles={4}
+              />
+            </div>
+
+            <div className="border py-2">
               <CustomImageUploader.Single
                 control={control}
                 name={`profileImage`}
                 btnText="Browse Image"
-                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_IMAGE_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
@@ -197,7 +259,7 @@ function ImageUploader() {
                 control={control}
                 name={`galleryImages`}
                 btnText="Browse Images"
-                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_IMAGE_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
@@ -215,7 +277,7 @@ function ImageUploader() {
                 control={control}
                 name={`coverImage`}
                 btnText="Browse Image"
-                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_IMAGE_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
@@ -230,7 +292,7 @@ function ImageUploader() {
                 control={control}
                 name={`otherImages`}
                 btnText="Browse Images"
-                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_IMAGE_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'image/jpeg': [],
                   'image/png': [],
