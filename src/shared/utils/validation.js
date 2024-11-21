@@ -2,7 +2,8 @@ import * as yup from 'yup';
 import { imageDimensionChecker } from './helperUtils';
 
 export const validFileExtensions = {
-  image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
+  image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp'],
+  file: ['pdf']
 };
 export function isValidFileType(fileName, fileType) {
   return (
@@ -83,6 +84,47 @@ export function validateImage({ required, maxSizeInByte, dimension = {} }) {
   // Conditionally apply required or nullable based on the 'required' parameter
   if (required) {
     schema = schema.required('Image is required');
+  } else {
+    schema = schema.nullable();
+  }
+
+  return schema;
+}
+
+export function validateFile({ required, maxSizeInByte }) {
+  let schema = yup
+    .mixed()
+    .test(
+      'is-valid-type-or-string',
+      'Not a valid file type or existing file string',
+      (value) => {
+        // Skip validation for optional fields if value is null or undefined
+        if (!value) return true;
+        // Valid URL
+        if (typeof value === 'string') return value.trim().length > 0;
+        // Validate file type
+        return value && isValidFileType(value.name, 'file');
+      }
+    )
+    .test(
+      'is-valid-size-if-file',
+      `Max allowed size is ${bytesToMB(maxSizeInByte ?? 0)} MB`,
+      (value) => {
+        // Skip validation for optional fields
+        if (!value) return true;
+        // Skip size check for URLs
+        if (typeof value === 'string') return true;
+        if (maxSizeInByte) {
+          // Validate file size if maxSizeInByte is provided
+          return value && value.size <= maxSizeInByte;
+        }
+        return true;
+      }
+    );
+
+  // Conditionally apply required or nullable based on the 'required' parameter
+  if (required) {
+    schema = schema.required('File is required');
   } else {
     schema = schema.nullable();
   }
