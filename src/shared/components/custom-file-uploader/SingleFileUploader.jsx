@@ -2,6 +2,7 @@ import { Fragment, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { MBToBytes } from '../../utils/validation';
+import { getFileNameFromUrl } from '../custom-image-uploader/utils';
 
 /**
  * A React component for uploading a single image file.
@@ -91,7 +92,7 @@ export function SingleFileUploader({
                 {/* TODO: Need to update this  */}
                 {typeof value == 'string' && (
                   <a href={value} target="_blank" rel="noreferrer">
-                    {value}
+                    {getFileNameFromUrl(value)}
                   </a>
                 )}
 

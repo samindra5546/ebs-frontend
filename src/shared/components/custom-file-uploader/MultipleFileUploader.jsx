@@ -2,6 +2,7 @@ import { Fragment, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { MBToBytes } from '../../utils/validation';
+import { getFileNameFromUrl } from '../custom-image-uploader/utils';
 
 /**
  * MultipleFileUploader Component
@@ -153,7 +154,7 @@ const FilePreviewList = ({ files, onChange }) => (
               {/* TODO: Need to update this  */}
               {typeof file == 'string' && (
                 <a href={file} target="_blank" rel="noreferrer">
-                  {file}
+                  {getFileNameFromUrl(file)}
                 </a>
               )}
 
