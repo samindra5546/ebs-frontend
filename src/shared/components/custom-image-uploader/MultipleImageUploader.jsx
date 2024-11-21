@@ -1,6 +1,7 @@
 import { Fragment, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
+import { MBToBytes } from '../../utils/validation';
 
 /**
  * MultipleImageUploader Component
@@ -101,7 +102,7 @@ export function MultipleImageUploader({
             },
             [value, onChange]
           ),
-          maxSize: maxSizeInMb ? maxSizeInMb * 1024 * 1024 : Infinity,
+          maxSize: maxSizeInMb ? MBToBytes(maxSizeInMb) : Infinity,
           maxFiles: maxFiles || 0
         });
 
