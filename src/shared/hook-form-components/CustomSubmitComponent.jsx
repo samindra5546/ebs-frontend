@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * CustomSubmit component.
@@ -34,6 +35,7 @@ const CustomSubmit = ({
   disableButton = false,
   submitClassName = ''
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="d-flex justify-content-end gap-1">
       <button

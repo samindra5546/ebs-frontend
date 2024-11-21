@@ -1,16 +1,18 @@
 import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
   EditAction,
-  TableCellLargeText
+  TableCellLargeText,
+  WithToolTip
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
 // import { dateFormatterWithTime } from '../../../shared/utils/dateFormatter';
 
@@ -66,36 +68,102 @@ const CouponList = () => {
           paymentMethods?.length > 0 &&
           paymentMethods.reduce((prev, curr) => [prev, '', curr]);
 
-        return <TableCellLargeText cellValue={cellValue} />;
+        return (
+          <div className="d-flex justify-content-center">
+            <TableCellLargeText cellValue={cellValue} />
+          </div>
+        );
       }
     },
     {
       key: 'discountRate',
-      header: () => <span>Discount rate</span>
+      header: () => <span>Discount rate</span>,
+      cell: (p) => (
+        <div className="d-flex justify-content-center"> {p.getValue()} </div>
+      )
     },
     {
       key: 'maximumDiscountAmount',
-      header: () => <span>Max discount</span>
+      header: () => <span>Max discount</span>,
+      cell: (p) => (
+        <div className="d-flex justify-content-center"> {p.getValue()} </div>
+      )
     },
     {
-      key: 'validFrom',
-      header: () => <span>Valid from</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
+      key: 'valid',
+      header: () => <span>Check-in from/ Check-in To</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Check-in from">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.validFrom && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>
+                        {dateFormatterWithTime(row.original.validFrom)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Check-in To">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.validTo && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+
+                      <span>{dateFormatterWithTime(row.original.validTo)}</span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
     },
     {
-      key: 'validTo',
-      header: () => <span>Valid to</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
-    },
-    {
-      key: 'activationStart',
-      header: () => <span>Activation start</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
-    },
-    {
-      key: 'activationEnd',
-      header: () => <span>Activation end</span>
-      // cell: (p) => dateFormatterWithTime(p.getValue())
+      key: 'activation',
+      header: () => <span>Reservation From/ Reservation To</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <div>
+              <WithToolTip text="Reservation From">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row?.original?.activationStart && (
+                    <>
+                      <i className="fa-regular fa-calendar text-secondary"></i>
+                      <span>
+                        {dateFormatterWithTime(row.original.activationStart)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+            <div className="mt-2">
+              <WithToolTip text="Reservation To">
+                <div className="d-flex gap-2 align-items-center justify-content-center">
+                  {row.original.activationEnd && (
+                    <>
+                      <i className="text-secondary fa-solid fa-calendar"></i>
+
+                      <span>
+                        {dateFormatterWithTime(row.original.activationEnd)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </WithToolTip>
+            </div>
+          </div>
+        );
+      }
     },
     {
       key: 'description',
