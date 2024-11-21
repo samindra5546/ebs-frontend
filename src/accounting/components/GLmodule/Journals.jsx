@@ -1187,9 +1187,9 @@ const Journals = ({
       const savedTemplateData = response?.data?.data;
 
       setValue('templateId', id);
-      setValue('code', savedTemplateData?.code);
-      setValue('transDate', savedTemplateData?.transDate);
-      setValue('valueDate', savedTemplateData?.valueDate);
+      // setValue('code', savedTemplateData?.code);
+      // setValue('transDate', savedTemplateData?.transDate);
+      // setValue('valueDate', savedTemplateData?.valueDate);
       setValue('currencyInformationId', 1);
       setValue('genParticular', savedTemplateData?.genParticular);
 
