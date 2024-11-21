@@ -22,6 +22,15 @@ function bytesToMB(bytes) {
   return bytes / (1024 * 1024); // 1 MB = 1024 * 1024 bytes
 }
 
+// Convert MB to bytes
+export function MBToBytes(mb) {
+  if (typeof mb !== 'number' || mb < 0) {
+    return 0;
+  }
+  // 1 MB = 1024 * 1024 bytes
+  return mb * 1024 * 1024;
+}
+
 export function validateImage({ required, maxSizeInByte, dimension = {} }) {
   const { maxWidth, maxHeight } = dimension;
 
