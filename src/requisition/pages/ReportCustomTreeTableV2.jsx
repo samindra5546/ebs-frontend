@@ -25,14 +25,13 @@ const ReportCustomTreeTableV2 = ({
   isActionSticky = true,
   checkPermission = false,
   colSpan = 4,
-  isExpandedByDefault = true,
+  isExpandedByDefault = false,
   isTree = true
 }) => {
   const [expanded, setExpanded] = useState({});
   const [maxDepth, setMaxDepth] = useState(1);
 
   const toggleLevelExpansion = (level) => {
-    console.log(level);
     const updatedExpanded = {};
     table.getRowModel().rows.forEach((row) => {
       if (row.depth < level && row.getCanExpand()) {
@@ -42,6 +41,10 @@ const ReportCustomTreeTableV2 = ({
       }
     });
     setExpanded(updatedExpanded);
+    const nextButton = level + 1;
+    if (calculatedMaxDepth >= nextButton) {
+      setMaxDepth(level + 1);
+    } else table.toggleAllRowsExpanded(true);
   };
 
   // const columnList = useMemo(() => columns, [columns]);
@@ -113,7 +116,7 @@ const ReportCustomTreeTableV2 = ({
 
   const dataList = useMemo(() => data, [data]);
 
-  const getMaxDepth = (data) => {
+  const calculatedMaxDepth = useMemo(() => {
     let maxDepth = 0;
 
     function traverse(node, currentDepth) {
@@ -127,7 +130,7 @@ const ReportCustomTreeTableV2 = ({
 
     data.forEach((item) => traverse(item, 1));
     return maxDepth - 1;
-  };
+  }, [data]);
 
   const table = useReactTable({
     data: dataList ?? [],
@@ -147,30 +150,14 @@ const ReportCustomTreeTableV2 = ({
 
   useEffect(() => {
     if (isExpandedByDefault) {
-      toggleLevelExpansion(1);
+      setMaxDepth(calculatedMaxDepth);
+      table.toggleAllRowsExpanded(isExpandedByDefault);
     }
-
-    setMaxDepth(getMaxDepth(data));
-  }, [data]);
+  }, [table, isExpandedByDefault]);
 
   return (
     <div>
       <div className="mb-3">
-        {/* <button
-          onClick={() => toggleLevelExpansion(1)}
-          className="btn btn-primary me-2">
-          Level 1
-        </button>
-        <button
-          onClick={() => toggleLevelExpansion(2)}
-          className="btn btn-primary me-2">
-          Level 2
-        </button>
-        <button
-          onClick={() => toggleLevelExpansion(Infinity)}
-          className="btn btn-primary">
-          Up To {maxDepth}
-        </button> */}
         {[...Array(maxDepth)].map((_, index) => (
           <button
             key={index + 1}
