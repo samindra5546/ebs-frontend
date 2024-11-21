@@ -16,6 +16,7 @@ import { MBToBytes } from '../../utils/validation';
  * @param {string} [props.btnText="Browse"] - Text for the upload button
  * @param {number} [props.maxSizeInMb] - Maximum allowed file size in MB
  * @param {number} [props.maxFiles] - Maximum number of files allowed
+ * @ see https://react-dropzone.js.org/#section-accepting-specific-file-types
  * @param {Array} [props.acceptedFileTypes] - Allowed file types
  */
 // TODO: Need to update styling if needed

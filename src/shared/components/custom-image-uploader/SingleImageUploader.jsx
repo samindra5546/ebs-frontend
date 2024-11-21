@@ -20,6 +20,7 @@ import { convertFileToBase64 } from './utils';
  * @param {boolean} [props.isDisabled=false] - Disables the file upload functionality.
  * @param {string} [props.btnText='Browse'] - Text displayed on the file upload button.
  * @param {number} [props.maxSizeInMb] - Maximum allowed file size in megabytes.
+ * @ see https://react-dropzone.js.org/#section-accepting-specific-file-types
  * @param {string[]} [props.acceptedFileTypes] - List of accepted file MIME types.
  * @returns {JSX.Element} The rendered component.
  */
