@@ -197,6 +197,7 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
+                isReturnBase64
               />
             </div>
 
