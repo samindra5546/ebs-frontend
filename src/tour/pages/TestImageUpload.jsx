@@ -2,7 +2,7 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
-import { validateImage } from '../../shared/utils/validation';
+import { MBToBytes, validateImage } from '../../shared/utils/validation';
 import CustomImageUploader from '../../shared/components/custom-image-uploader/CustomImageUploader';
 import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
 
@@ -14,15 +14,6 @@ export default function TestImageUpload() {
     </div>
   );
 }
-
-// Convert MB to bytes
-const MBToBytes = (mb) => {
-  if (typeof mb !== 'number' || mb < 0) {
-    return 0;
-  }
-  // 1 MB = 1024 * 1024 bytes
-  return mb * 1024 * 1024;
-};
 
 const MAX_FILE_SIZE_IN_MB = 2;
 const MAX_FILE_SIZE_IN_BYTE = MBToBytes(MAX_FILE_SIZE_IN_MB);
