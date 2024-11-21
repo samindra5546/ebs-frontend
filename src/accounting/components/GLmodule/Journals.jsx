@@ -1894,6 +1894,7 @@ const Journals = ({
                                   `transactionDetailsGlobals.${index}.isDebit`
                                 )
                               }
+                              placeholder={'Max 13 digit'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {
@@ -1908,6 +1909,11 @@ const Journals = ({
 
                                 // Split the input by the decimal point
                                 const parts = input.split('.');
+
+                                // Limit the integer part to 13 digits
+                                if (parts[0].length > 13) {
+                                  parts[0] = parts[0].slice(0, 13);
+                                }
 
                                 // Limit the decimal part to two characters
                                 if (parts[1] && parts[1].length > 2) {
@@ -1944,6 +1950,7 @@ const Journals = ({
                               disabled={watch(
                                 `transactionDetailsGlobals.${index}.isDebit`
                               )}
+                              placeholder={'Max 13 digit'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {
@@ -1958,6 +1965,11 @@ const Journals = ({
 
                                 // Split the input by the decimal point
                                 const parts = input.split('.');
+
+                                // Limit the integer part to 13 digits
+                                if (parts[0].length > 13) {
+                                  parts[0] = parts[0].slice(0, 13);
+                                }
 
                                 // Limit the decimal part to two characters
                                 if (parts[1] && parts[1].length > 2) {
@@ -2139,7 +2151,7 @@ const Journals = ({
                       <td colSpan={7}>
                         <CommonInputFields
                           errors={errors}
-                          type={'text'}
+                          type={'textarea'}
                           name={`amountInWords`}
                           control={control}
                           disabled={true}
