@@ -1,6 +1,8 @@
 import { Fragment, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
+import { MBToBytes } from '../../utils/validation';
+import { convertFileToBase64 } from './utils';
 
 /**
  * A React component for uploading a single image file.
@@ -27,7 +29,9 @@ export function SingleImageUploader({
   isDisabled = false,
   btnText = 'Browse',
   maxSizeInMb,
-  acceptedFileTypes
+  acceptedFileTypes,
+  // TODO: Need discuss about validation process
+  isReturnBase64
 }) {
   return (
     <Controller
@@ -41,12 +45,25 @@ export function SingleImageUploader({
           noClick: isDisabled,
           accept: acceptedFileTypes,
           onDrop: useCallback(
-            (acceptedFiles) => {
-              onChange(acceptedFiles[0]);
+            async (acceptedFiles) => {
+              if (
+                acceptedFiles &&
+                Array.isArray(acceptedFiles) &&
+                !!acceptedFiles.length
+              ) {
+                let file = acceptedFiles[0];
+
+                if (isReturnBase64) {
+                  const base64 = await convertFileToBase64(file);
+                  onChange(base64);
+                } else {
+                  onChange(file);
+                }
+              }
             },
             [onChange]
           ),
-          maxSize: maxSizeInMb ? maxSizeInMb * 1024 * 1024 : Infinity,
+          maxSize: maxSizeInMb ? MBToBytes(maxSizeInMb) : Infinity,
           maxFiles: 1
         });
 
