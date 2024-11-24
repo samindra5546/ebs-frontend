@@ -1,6 +1,5 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
@@ -10,6 +9,7 @@ import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
+import { StepCountComponent } from './StepCountComponent';
 
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
@@ -249,17 +249,19 @@ const CreateOrEditPackage = () => {
       }
     }));
   };
-  const updateChildPolicyData = () => {
-    setFormData((prevState) => ({
-      ...prevState,
-      stepFour: {
-        ...prevState.stepFour,
-        childPolicyIds: dataChildPolicy?.filter((p) =>
-          packageDetails?.childPolicyIds?.includes(p?.value)
-        )
-      }
-    }));
-  };
+
+  // const updateChildPolicyData = () => {
+  //   setFormData((prevState) => ({
+  //     ...prevState,
+  //     stepFour: {
+  //       ...prevState.stepFour,
+  //       childPolicyIds: dataChildPolicy?.filter((p) =>
+  //         packageDetails?.childPolicyIds?.includes(p?.value)
+  //       )
+  //     }
+  //   }));
+  // };
+
   const updateTourDaysData = () => {
     setFormData((prevState) => ({
       ...prevState,
@@ -281,12 +283,10 @@ const CreateOrEditPackage = () => {
 
   const nextStep = () => {
     setStep((current) => current + 1);
-    // scrollToForm();
   };
 
   const prevStep = (step) => {
     setStep((current) => (typeof step === 'number' ? step : current - 1));
-    // scrollToForm();
   };
 
   const getFormStateValue = ({ step, key }) => {
@@ -434,77 +434,3 @@ const CreateOrEditPackage = () => {
 };
 
 export default CreateOrEditPackage;
-
-const StepCountComponent = ({
-  stepData,
-  step,
-  setStep,
-  COLOR_CODE,
-  isEnable = false,
-  triggerPrevious,
-  triggerSubmit
-}) => {
-  const handleStepChange = (id) => {
-    if (id === step) return;
-    if (id < step) {
-      triggerPrevious(id);
-    } else if (id > step) {
-      triggerSubmit();
-      setStep(id - 1);
-    }
-  };
-  return (
-    <div className="d-flex mt-2 gap-3">
-      {' '}
-      {stepData.map((item, index) => {
-        const isActive = item.id === step || isEnable;
-        return (
-          <div
-            key={index}
-            style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && handleStepChange(item?.id)}>
-            <span
-              key={index}
-              style={{
-                width: '20px',
-                aspectRatio: 1,
-                backgroundColor:
-                  (item.id <= step && isEnable) || item.id === step
-                    ? COLOR_CODE
-                    : 'white',
-                color:
-                  (item.id <= step && isEnable) || item.id === step
-                    ? 'white'
-                    : 'gray',
-                borderRadius: '50%',
-                padding: '8px 14px',
-                fontWeight: 'bold'
-              }}>
-              {item.id}
-            </span>
-
-            <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  {' '}
-                  {item.Description}
-                </Tooltip>
-              }>
-              <span
-                style={{
-                  marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
-                }}>
-                {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                  &gt;
-                </span>
-              </span>
-            </OverlayTrigger>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
