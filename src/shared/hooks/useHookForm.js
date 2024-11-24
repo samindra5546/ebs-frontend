@@ -15,7 +15,7 @@ const useHookForm = ({ schema, defaultValues, ...rest }) => {
       ...options
     });
 
-  const onSubmitWrapper = (data, fn) => {
+  const onSubmitWrapper = (data, fn, rest) => {
     // Customize the form data before passing it to the original onSubmit
     const customizedData = {
       ...data
@@ -23,13 +23,13 @@ const useHookForm = ({ schema, defaultValues, ...rest }) => {
     };
 
     // Call the original onSubmit with the customized data
-    fn(customizedData);
+    fn(customizedData, rest);
   };
 
   const customHandleSubmit = (fn) => {
     // Wrap the provided onSubmit function with the onSubmitWrapper
-    const wrappedSubmitFunction = () =>
-      onSubmitWrapper(methods.getValues(), fn);
+    const wrappedSubmitFunction = (_, event) =>
+      onSubmitWrapper(methods.getValues(), fn, event);
 
     // Use the original handleSubmit with the wrapped onSubmit
     return methods.handleSubmit(wrappedSubmitFunction);

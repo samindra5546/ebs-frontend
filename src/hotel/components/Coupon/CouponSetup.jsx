@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useHookForm from '../../../shared/hooks/useHookForm';
 
@@ -23,8 +23,8 @@ import {
 
 const CouponSetup = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const [couponId, setCouponId] = useState(state?.id);
-
   const defaultValue = {
     code: '',
     validFrom: '',
@@ -158,16 +158,18 @@ const CouponSetup = () => {
           bins: yup
             .array()
             .when('paymentMethodId', ([paymentMethodId], schema) => {
-              return paymentMethodId ===
-                paymentMethods?.filter(
-                  (paymentMethod) => paymentMethod.label === 'Debit/Credit'
-                )[0]?.value
-                ? schema.required('Bank bin is required')
+              const debitCreditId = paymentMethods?.find(
+                (method) => method.label === 'Debit/Credit'
+              )?.value;
+              return paymentMethodId === debitCreditId
+                ? schema
+                    .required('Bank bin is required')
+                    .min(1, 'Bank bin is required')
                 : schema.notRequired();
             })
             .of(
               yup.object().shape({
-                id: yup.number()
+                id: yup.number().required()
               })
             )
         })
@@ -176,10 +178,11 @@ const CouponSetup = () => {
     .required();
 
   // hook form
-  const { handleSubmit, reset, control, getValues, trigger } = useHookForm({
-    schema: couponSchema,
-    defaultValues: currentValue
-  });
+  const { handleSubmit, reset, control, getValues, setValue, trigger } =
+    useHookForm({
+      schema: couponSchema,
+      defaultValues: currentValue
+    });
 
   //payment method data
   const { data: paymentMethodData } = useGetQuery(
@@ -264,6 +267,8 @@ const CouponSetup = () => {
     control: control
   });
 
+  const previousPaymentOptionsRef = useRef(paymentOptionsValue);
+
   useEffect(() => {
     if (paymentMethodData) {
       setPaymentMethods(paymentMethodData);
@@ -305,6 +310,43 @@ const CouponSetup = () => {
     (paymentMethod) => paymentMethod.label === 'Debit/Credit'
   )?.value;
 
+  const defaultPaymentOptions = useMemo(() => {
+    if (!paymentOptionsValue || !paymentMethodData) return null;
+
+    return paymentOptionsValue
+      .map((option) => {
+        const matchingMethod = paymentMethodData.find(
+          (method) => method.value === parseInt(option.paymentMethodId)
+        );
+        return matchingMethod
+          ? { name: matchingMethod.label, value: matchingMethod.value }
+          : null;
+      })
+      .filter(Boolean);
+  }, [paymentOptionsValue, paymentMethodData]);
+
+  useEffect(() => {
+    const previousPaymentOptions = previousPaymentOptionsRef.current;
+    previousPaymentOptionsRef.current = paymentOptionsValue;
+
+    paymentOptionsValue?.forEach((item, index) => {
+      const isDebitCredit =
+        parseInt(item?.paymentMethodId) === debitCreditMethod;
+      const currentBinsValue = item?.bins;
+
+      const previousPaymentMethodId =
+        previousPaymentOptions?.[index]?.paymentMethodId;
+
+      if (
+        parseInt(previousPaymentMethodId) === debitCreditMethod &&
+        !isDebitCredit &&
+        currentBinsValue
+      ) {
+        setValue(`paymentOptions.${index}.bins`, null);
+      }
+    });
+  }, [paymentOptionsValue, debitCreditMethod, setValue]);
+
   return (
     <Fragment>
       <PageTitle activeMenu={'Coupon Setup'} motherMenu="Coupon" />
@@ -334,8 +376,8 @@ const CouponSetup = () => {
                     label="Reservation From"
                     control={control}
                     showTimeInput
-                    min={new Date()}
-                    format="DD-MMM-YYYY - HH:mm"
+                    min={currentValue?.activationStart || new Date()}
+                    format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
                 </div>
@@ -364,7 +406,7 @@ const CouponSetup = () => {
                         ? moment(activationStartDate).toDate()
                         : new Date()
                     }
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                     isClearable
                   />
                 </div>
@@ -389,8 +431,8 @@ const CouponSetup = () => {
                     isRequired
                     control={control}
                     showTimeInput
-                    min={new Date()}
-                    format="DD-MMM-YYYY - HH:mm"
+                    min={currentValue?.validFrom || new Date()}
+                    format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
               </div>
@@ -400,7 +442,7 @@ const CouponSetup = () => {
                   <CustomSelect
                     name="defaultPaymentMethod"
                     control={control}
-                    options={paymentMethodData}
+                    options={defaultPaymentOptions}
                     label="Default Payment Method"
                     isRequired
                   />
@@ -417,7 +459,7 @@ const CouponSetup = () => {
                         ? moment(validFromDate).toDate()
                         : new Date()
                     }
-                    format="DD-MMM-YYYY - HH:mm"
+                    format="dd-MMM-yyyy - HH:mm"
                   />
                 </div>
               </div>
@@ -482,7 +524,7 @@ const CouponSetup = () => {
                               options={bankbinData}
                               isMultiSelect
                               isRequired={isDebitCredit}
-                              isLoading={!isDebitCredit}
+                              isDisabled={!isDebitCredit}
                             />
                           </div>
                           <div>
@@ -515,6 +557,9 @@ const CouponSetup = () => {
                   isLoading={couponUpdateLoading || couponSaveLoading}
                   onReset={() => {
                     reset(currentValue);
+                  }}
+                  onUpdate={() => {
+                    navigate('/hotel-coupon');
                   }}
                 />
               </div>
