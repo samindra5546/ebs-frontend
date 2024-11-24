@@ -115,7 +115,7 @@ export function bytesToMB(bytes, precision = 2) {
   }
   const mb = bytes / (1024 * 1024);
 
-  return parseFloat(mb.toFixed(precision));
+  return parseFloat(mb).toFixed(precision);
 }
 
 /**
@@ -128,6 +128,6 @@ export function MBToBytes(mb) {
   if (typeof mb !== 'number' || mb < 0) {
     return 0;
   }
-  return Math.floor(mb * 1024 * 1024);
+  return Math.round(mb * 1024 * 1024);
 }
 
