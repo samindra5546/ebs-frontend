@@ -54,10 +54,7 @@ export function MultipleFileUploader({
                     })
                   : [];
 
-              // Map the new files if needed
-              const mappedNewFiles = newFiles.map((newFile) => newFile);
-
-              const files = [...existingFiles, ...mappedNewFiles];
+              const files = [...existingFiles, ...newFiles];
 
               onChange(files);
             },

@@ -1,25 +1,24 @@
-import { Fragment, useCallback } from 'react';
+import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { MBToBytes } from '../../utils/validation';
+import FileRejectionList from '../custom-uploader/common/FileRejectionList';
 
 /**
  * MultipleImageUploader Component
  *
- * This component provides file upload functionality with validation for file size, file type, and file count.
- * It integrates `react-hook-form` for controlled form handling and `react-dropzone` for drag-and-drop support.
+ * Provides a drag-and-drop or button-based file uploader with validations for file size, type, and count.
+ * Integrates `react-hook-form` for controlled form state and `react-dropzone` for file management.
  *
  * @param {Object} props - Component props
- * @param {Object} props.control - `react-hook-form` control object
- * @param {string} props.name - Form field name
- * @param {boolean} [props.isDisabled=false] - Disables the uploader if true
- * @param {string} [props.btnText="Browse"] - Text for the upload button
- * @param {number} [props.maxSizeInMb] - Maximum allowed file size in MB
- * @param {number} [props.maxFiles] - Maximum number of files allowed
- * @ see https://react-dropzone.js.org/#section-accepting-specific-file-types
- * @param {Array} [props.acceptedFileTypes] - Allowed file types
+ * @param {Object} props.control - `react-hook-form` control object for managing field state
+ * @param {string} props.name - Name of the form field
+ * @param {boolean} [props.isDisabled=false] - If true, disables the uploader
+ * @param {string} [props.btnText="Browse"] - Label for the upload button
+ * @param {number} [props.maxSizeInMb] - Maximum file size allowed (in MB)
+ * @param {number} [props.maxFiles] - Maximum number of files that can be uploaded
+ * @param {Array} [props.acceptedFileTypes] - Array of acceptable file MIME types
  */
-// TODO: Need to update styling if needed
 export function MultipleImageUploader({
   control,
   name,
@@ -32,30 +31,12 @@ export function MultipleImageUploader({
   acceptedFileTypes
 }) {
   /**
-   * Deletes a file from the uploaded list.
+   * Handles reordering of files during drag-and-drop operations.
    *
-   * @param {string|File} file - File to be deleted
-   * @param {Array} files - List of uploaded files
-   * @param {Function} handler - Updates the form value
-   */
-  const handleDelete = (file, files, handler) => {
-    const updatedFiles = files?.filter((mainFile) => {
-      if (mainFile instanceof File) {
-        return mainFile.path !== file.path;
-      }
-      return mainFile !== file;
-    });
-
-    handler(updatedFiles);
-  };
-
-  /**
-   * Handles file sorting when files are dragged and dropped within the list.
-   *
-   * @param {Array} files - The current list of files
-   * @param {number} fromIndex - The index of the dragged file
-   * @param {number} toIndex - The index where the file is dropped
-   * @param {Function} handler - The function to update the form value
+   * @param {Array} files - Current list of uploaded files
+   * @param {number} fromIndex - Original index of the dragged file
+   * @param {number} toIndex - Target index for the dropped file
+   * @param {Function} handler - Function to update the form field value
    */
   const handleFileSorting = (files, fromIndex, toIndex, handler) => {
     if (fromIndex === toIndex) return;
@@ -78,28 +59,17 @@ export function MultipleImageUploader({
           accept: acceptedFileTypes,
           onDrop: useCallback(
             (acceptedFiles) => {
-              // Ensure `value` is handled properly as an array
               const existingFiles = Array.isArray(value) ? value : [];
-
-              // Filter out files that are already in the `existingFiles` array
-              const newFiles = acceptedFiles.filter((file) => {
-                return !existingFiles.some((storedFile) => {
-                  // Handle both string and File types
-                  if (typeof storedFile === 'string') {
-                    return storedFile === file; // Compare string with file
-                  }
-                  if (storedFile instanceof File) {
-                    return storedFile.path === file.path; // Compare File objects
-                  }
-                  return false;
-                });
-              });
-
-              // Map the new files if needed
-              const mappedNewFiles = newFiles.map((newFile) => newFile);
-
-              // Update the value based on `isMultiple`
-              onChange([...existingFiles, ...mappedNewFiles]);
+              const newFiles = acceptedFiles?.filter(
+                (file) =>
+                  !existingFiles.some((storedFile) =>
+                    typeof storedFile === 'string'
+                      ? storedFile === file
+                      : storedFile instanceof File &&
+                        storedFile.path === file.path
+                  )
+              );
+              onChange([...existingFiles, ...newFiles]);
             },
             [value, onChange]
           ),
@@ -108,49 +78,61 @@ export function MultipleImageUploader({
         });
 
         return (
-          <Fragment>
-            <div className="gap-lg-0 gap-3 justify-content-center align-items-center">
-              <MultipleImageUploaderInput
-                isDisabled={isDisabled}
-                getRootProps={getRootProps}
-                getInputProps={getInputProps}
-                btnText={btnText}
-                label={label}
-                isRequired={isRequired}
-              />
+          <div className="multiple-image-uploader">
+            <div className="image-uploader-area">
+              {/* Label */}
+              {label && (
+                <p className="uploader-label">
+                  {label}
+                  {isRequired && <span className="text-danger"> *</span>}
+                </p>
+              )}
+
+              {/* Upload button */}
+              <div
+                role="button"
+                aria-disabled={isDisabled}
+                className={`multiple-image-uploader-button ${
+                  isDisabled && 'disabled'
+                }`}>
+                <div {...(!isDisabled ? getRootProps() : {})}>
+                  {!isDisabled && <input {...getInputProps()} />}
+                  {btnText}
+                </div>
+              </div>
             </div>
 
-            {value && Array.isArray(value) && !!value.length && (
-              <ImagePreviewList
-                files={value}
-                handleDelete={handleDelete}
-                handleFileSorting={handleFileSorting}
-                onChange={onChange}
-              />
+            {/* Preview of uploaded files */}
+            {value && Array.isArray(value) && value.length > 0 && (
+              <div className="multiple-image-preview-area">
+                <div className="multiple-image-preview-list">
+                  {value.map((file, index) => (
+                    <ImagePreviewItem
+                      key={index}
+                      file={file}
+                      onDelete={() =>
+                        onChange(value.filter((_, idx) => idx !== index))
+                      }
+                      onDragStart={(event) =>
+                        event.dataTransfer.setData('dragIndex', index)
+                      }
+                      onDrop={(event) => {
+                        const dragIndex =
+                          event.dataTransfer.getData('dragIndex');
+                        handleFileSorting(value, dragIndex, index, onChange);
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
             )}
 
-            {fileRejections?.length > 0 && (
-              <ul className="mt-3" style={{ marginLeft: '1.25rem' }}>
-                {fileRejections.map(({ file, errors }) => (
-                  <li key={file.path} style={{ listStyleType: 'disc' }}>
-                    {file.path} - {file.size} bytes
-                    <ul style={{ marginLeft: '1.25rem' }}>
-                      {errors.map((e) => (
-                        <li
-                          key={e.code}
-                          className="text-danger"
-                          style={{ listStyleType: 'circle' }}>
-                          {e.message}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {/* File rejection messages */}
+            <FileRejectionList fileRejections={fileRejections} />
 
-            {error && <p className="text-danger mt-2">{error.message}</p>}
-          </Fragment>
+            {/* Error message */}
+            {error && <p className="error-message">{error.message}</p>}
+          </div>
         );
       }}
     />
@@ -158,154 +140,40 @@ export function MultipleImageUploader({
 }
 
 /**
- * MultipleImageUploaderInput Component
- *
- * Renders the file input field with a button for browsing files.
- *
- * @param {Object} props - The component props
- * @param {Array} props.value - The current list of uploaded files
- * @param {boolean} props.isMultiple - Whether multiple files can be uploaded
- * @param {boolean} props.isDisabled - Whether the uploader is disabled
- * @param {Function} props.getRootProps - Dropzone root props
- * @param {Function} props.getInputProps - Dropzone input props
- * @param {string} props.btnText - The text displayed on the uploader button
- */
-const MultipleImageUploaderInput = ({
-  isDisabled,
-  getRootProps,
-  getInputProps,
-  btnText,
-  label,
-  isRequired
-}) => {
-  return (
-    <div className="row">
-      <div className="col-lg-6">
-        <div className="d-flex align-items-center justify-content-between gap-3">
-          {label && (
-            <p
-              style={{
-                fontSize: '1.25rem',
-                fontWeight: 500,
-                color: '#000',
-                margin: 0
-              }}>
-              {label}
-              {isRequired && <span className="text-danger"> *</span>}
-            </p>
-          )}
-
-          <div
-            role="button"
-            aria-disabled={isDisabled}
-            className={`btn btn-secondary d-flex align-items-center justify-content-between ${isDisabled && 'disabled'}`}>
-            <div {...(!isDisabled ? getRootProps() : {})}>
-              {!isDisabled && <input {...getInputProps()} />}
-              {btnText}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/**
- * ImagePreviewList Component
- *
- * Renders the list of uploaded files with sorting and delete functionality.
- *
- * @param {Object} props - The component props
- * @param {Array} props.files - The list of uploaded files
- * @param {Function} props.handleDelete - Handler to delete a file
- * @param {Function} props.handleFileSorting - Handler to sort files via drag-and-drop
- * @param {boolean} props.isMultiple - Whether multiple file uploads are allowed
- * @param {Function} props.onChange - Function to update the form value
- */
-const ImagePreviewList = ({
-  files,
-  handleDelete,
-  handleFileSorting,
-  onChange
-}) => (
-  <>
-    {files && Array.isArray(files) && !!files.length && (
-      <div className="rt-scrollbar border rounded py-2 px-4 pt-4 mt-3 overflow-auto">
-        <div className="d-flex align-items-center gap-3">
-          {files.map((file, index) => (
-            <ImagePreviewItem
-              key={index}
-              file={file}
-              onDelete={() => handleDelete(file, files, onChange)}
-              onDragStart={(event) =>
-                event.dataTransfer.setData('dragIndex', index)
-              }
-              onDrop={(event) => {
-                const dragIndex = event.dataTransfer.getData('dragIndex');
-                handleFileSorting(files, dragIndex, index, onChange);
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    )}
-  </>
-);
-
-/**
  * ImagePreviewItem Component
  *
- * Displays a single uploaded image with delete and drag-and-drop functionality.
+ * Renders an individual preview item for an uploaded file, with support for drag-and-drop reordering and file deletion.
  *
- * @param {Object} props - The component props
- * @param {Object} props.file - The file object
- * @param {Function} props.onDelete - Handler to delete the file
- * @param {Function} props.onDragStart - Handler for starting drag-and-drop
- * @param {Function} props.onDrop - Handler for dropping the file in a new position
+ * @param {Object} props - Component props
+ * @param {File|string} props.file - Uploaded file (File object or file path string)
+ * @param {Function} props.onDelete - Callback for deleting the file
+ * @param {Function} [props.onDragStart] - Callback triggered when drag starts
+ * @param {Function} [props.onDrop] - Callback triggered when file is dropped
  */
-const ImagePreviewItem = ({ file, onDelete, onDragStart, onDrop }) => {
-  return (
-    <div
-      draggable={!!onDragStart}
-      onDragStart={onDragStart}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={onDrop}
-      className="position-relative border flex-shrink-0"
-      style={{ height: '150px', width: '150px' }}>
-      {/* Image preview */}
-      {file instanceof File && (
-        <img
-          src={URL.createObjectURL(file)}
-          alt="uploaded preview"
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          onLoad={(e) => {
-            URL.revokeObjectURL(e.target.src);
-          }}
-        />
-      )}
+const ImagePreviewItem = ({ file, onDelete, onDragStart, onDrop }) => (
+  <div
+    draggable={!!onDragStart}
+    onDragStart={onDragStart}
+    onDragOver={(e) => e.preventDefault()}
+    onDrop={onDrop}
+    className="multiple-image-preview-item">
+    {/* Image preview */}
+    {file instanceof File && (
+      <img
+        src={URL.createObjectURL(file)}
+        alt="Uploaded file preview"
+        onLoad={(e) => URL.revokeObjectURL(e.target.src)}
+      />
+    )}
+    {typeof file === 'string' && <img src={file} alt="Uploaded file preview" />}
 
-      {typeof file == 'string' && (
-        <img
-          src={file}
-          alt="uploaded preview"
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-      )}
-
-      {/* Delete button */}
-      <div
-        className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
-        role="button"
-        onClick={onDelete}
-        style={{
-          width: '1.7rem',
-          height: '1.7rem',
-          top: '-0.7rem',
-          right: '-0.7rem'
-        }}>
-        <i className="fa-solid fa-x"></i>
-      </div>
-    </div>
-  );
-};
+    {/* Delete button */}
+    <button
+      className="uploader-preview-close-button"
+      role="button"
+      onClick={onDelete}>
+      <i className="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+);
 
