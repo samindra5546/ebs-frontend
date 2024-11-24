@@ -102,20 +102,32 @@ export function getFileNameFromUrl(url) {
   }
 }
 
-// Convert bytes to MB
-export function bytesToMB(bytes) {
+/**
+ * Convert bytes to megabytes (MB) with precision handling.
+ *
+ * @param {number} bytes - File size in bytes.
+ * @param {number} [precision=2] - Number of decimal places to round to.
+ * @returns {number} - File size in MB rounded to the specified precision.
+ */
+export function bytesToMB(bytes, precision = 2) {
   if (typeof bytes !== 'number' || bytes < 0) {
     return 0;
   }
-  return bytes / (1024 * 1024); // 1 MB = 1024 * 1024 bytes
+  const mb = bytes / (1024 * 1024);
+
+  return parseFloat(mb.toFixed(precision));
 }
 
-// Convert MB to bytes
+/**
+ * Convert megabytes (MB) to bytes.
+ *
+ * @param {number} mb - File size in megabytes.
+ * @returns {number} - File size in bytes.
+ */
 export function MBToBytes(mb) {
   if (typeof mb !== 'number' || mb < 0) {
     return 0;
   }
-  // 1 MB = 1024 * 1024 bytes
-  return mb * 1024 * 1024;
+  return Math.floor(mb * 1024 * 1024);
 }
 
