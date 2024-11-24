@@ -2,7 +2,13 @@ import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
-import { MBToBytes } from '../../../utils/helperUtils';
+import {
+  bytesToMB,
+  getFileNameFromUrl,
+  MBToBytes
+} from '../../../utils/helperUtils';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip from 'react-bootstrap/Tooltip';
 
 /**
  * TODO's:
@@ -163,6 +169,22 @@ const ImagePreviewItem = ({ file, onDelete, onDragStart, onDrop }) => (
     onDragOver={(e) => e.preventDefault()}
     onDrop={onDrop}
     className="multiple-image-preview-item">
+    <OverlayTrigger
+      placement="bottom"
+      delay={{ show: 250, hide: 400 }}
+      overlay={
+        <Tooltip className="file-preview-tooltip">
+          <p className="file-name">
+            Name: {file instanceof File ? file.name : getFileNameFromUrl(file)}
+          </p>
+          {file instanceof File && (
+            <p className="file-size"> Size: {bytesToMB(file.size)}MB</p>
+          )}
+        </Tooltip>
+      }>
+      <i className="info-icon fa-solid fa-info"></i>
+    </OverlayTrigger>
+
     {/* Image preview */}
     {file instanceof File && (
       <img

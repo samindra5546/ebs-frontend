@@ -2,7 +2,13 @@ import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
-import { MBToBytes } from '../../../utils/helperUtils';
+import {
+  bytesToMB,
+  getFileNameFromUrl,
+  MBToBytes
+} from '../../../utils/helperUtils';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip from 'react-bootstrap/Tooltip';
 
 /**
  * A React component for uploading a single image file using react-dropzone and react-hook-form.
@@ -70,6 +76,28 @@ export function SingleImageUploader({
                 </div>
               ) : (
                 <div className="image-dropzone-preview">
+                  <OverlayTrigger
+                    placement="bottom"
+                    delay={{ show: 250, hide: 400 }}
+                    overlay={
+                      <Tooltip className="file-preview-tooltip">
+                        <p className="file-name">
+                          Name:{' '}
+                          {value instanceof File
+                            ? value.name
+                            : getFileNameFromUrl(value)}
+                        </p>
+                        {value instanceof File && (
+                          <p className="file-size">
+                            {' '}
+                            Size: {bytesToMB(value.size)}MB
+                          </p>
+                        )}
+                      </Tooltip>
+                    }>
+                    <i className="info-icon fa-solid fa-info"></i>
+                  </OverlayTrigger>
+
                   {/* Display image preview */}
                   {value instanceof File && (
                     <img

@@ -44,14 +44,32 @@
     gap: .5rem;
     align-items: center;
 
+    background: var(--light);
+    padding: .75rem .75rem;
+    border-radius: .5rem;
+
     .file-preview-item-link {
         color: var(--primary);
         text-decoration: underline;
         transition: all ease .3s;
 
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;  
+        overflow: hidden;
+
         &:hover {
             color: var(--primary-hover);
         }
+    }
+
+    .info-icon {
+        font-size: 1.125rem;
+       
+    }
+
+    .uploader-preview-close-button, .info-icon {
+        flex:none;
     }
 }
 
@@ -68,4 +86,12 @@
     align-items: center;
     justify-content: center;
     text-align: center;
+}
+
+// file-preview-tooltip
+.file-preview-tooltip {
+    text-align: left;
+    p {
+        margin: 0;
+    }
 }
