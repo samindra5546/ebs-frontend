@@ -44,6 +44,9 @@ import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
+const unPostedTab = 'unPostedTab';
+const postedTab = 'postedTab';
+
 export default function InvoiceList() {
   const postingKeyCategoryTypesMap = new Map([
     [supplier_invoice_list__path, postingKeyTypes?.Vendor],
@@ -127,17 +130,17 @@ export default function InvoiceList() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
-    {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Transaction Date',
+      className: 'w-25',
+      key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
     {
@@ -201,17 +204,17 @@ export default function InvoiceList() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
-    {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Transaction Date',
+      className: 'w-25',
+      key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
     {
@@ -222,7 +225,7 @@ export default function InvoiceList() {
     }
   ];
 
-  const [key, setKey] = useState('unpostedTab');
+  const [key, setKey] = useState(unPostedTab);
   // const [isView, setIsView] = useState(false);
   const [isDownloadable, setIsDownloadable] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -293,25 +296,25 @@ export default function InvoiceList() {
 
   const searchFields = [
     {
-      label: 'Transaction Number',
+      label: 'Document Number',
       name: 'TransactionNo',
       type: 'text',
-      placeholder: 'Enter Transaction Number'
+      placeholder: 'Enter Document Number'
+    },
+    {
+      label: 'Document Date',
+      name: 'TransactionDate',
+      type: 'date',
+      placeholder: 'Enter Document Date'
     },
     {
       label: 'Transaction Date',
-      name: 'TransactionDate',
+      name: 'ClearingDate',
       type: 'date',
       placeholder: 'Enter Transaction Date'
     },
     {
-      label: 'Clearing  Date',
-      name: 'ClearingDate',
-      type: 'date',
-      placeholder: 'Enter Clearing Date'
-    },
-    {
-      label: 'User',
+      label: 'Entry User',
       name: 'UserId',
       type: 'reactInputDropDown',
       options: usersData
@@ -325,21 +328,21 @@ export default function InvoiceList() {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
 const fileName = () => {
-  const baseFileArray = postingKeyWiseExcelFileNameMap
+  const baseFileNameArray = postingKeyWiseExcelFileNameMap
     ?.get(currentPostingKeyCategoryId)
     ?.split(' ');
 
-  baseFileArray?.splice(1, 0, key === 'unpostedTab' ? 'Unposted' : 'Posted');
+  baseFileNameArray?.splice(1, 0, key === unPostedTab ? 'Unposted' : 'Posted');
 
-  const finalName = baseFileArray?.join(' ');
+  const finalName = baseFileNameArray?.join(' ');
   return finalName;
 };
 
   const handleExport = () => {
     const apiEndpoint =
-      key === 'unpostedTab'
+      key === unPostedTab
         ? allTransaction
-        : key === 'postedTab'
+        : key === postedTab
           ? postedExport
           : allReview;
 
@@ -397,7 +400,7 @@ const fileName = () => {
     // return navigate(`${path}/${item?.id}`);
     // return;
     // navigate()
-    if (key === 'unpostedTab') {
+    if (key === unPostedTab) {
       navigate(`${path}/${item?.id}`, {
         state: { id: item?.id, name: key }
       });
@@ -460,7 +463,7 @@ const fileName = () => {
       bgColor: 'btn-primary',
       tooltip: 'Delete',
       isShow: (item) => {
-        if (key === 'unpostedTab' && userData?.id === item?.createdBy) {
+        if (key === unPostedTab && userData?.id === item?.createdBy) {
           return true;
         }
         return false;
@@ -498,16 +501,17 @@ const fileName = () => {
   const getSearchValues = (data) => {
     const searchQuery = {
       ...data,
-      TransDate: formatDate(data?.TransDate),
+      TransactionDate: formatDate(data?.TransactionDate),
       ClearingDate: formatDate(data?.ClearingDate)
     };
+
     setSearchValues(searchQuery);
   };
 
   const downloadPermissionResolver = () => {
-    if (key === 'unpostedTab' && hasAllExportPermission)
+    if (key === unPostedTab && hasAllExportPermission)
       setIsDownloadable(true);
-    else if (key !== 'unpostedTab' && hasPostedExportPermission)
+    else if (key !== unPostedTab && hasPostedExportPermission)
       setIsDownloadable(true);
     else setIsDownloadable(false);
   };
@@ -549,7 +553,7 @@ const fileName = () => {
                 <div>
                   {hasPostingPermission && (
                     <div className="position-relative">
-                      {key === 'unpostedTab' && (
+                      {key === unPostedTab && (
                         <Button
                           disabled={invoicePostLoading}
                           variant="success"
@@ -563,18 +567,18 @@ const fileName = () => {
                   )}
 
                   <Tabs
-                    defaultActiveKey="unpostedTab"
+                    defaultActiveKey={unPostedTab}
                     id="uncontrolled-tab-example"
                     className="mb-3"
                     style={{ fontWeight: 'bold', fontSize: '15px' }}
                     onSelect={(k) => {
                       setKey(k);
-                      setIsPosted(k !== 'unpostedTab');
+                      setIsPosted(k !== unPostedTab);
                       setVoucherInfo({});
                       setVoucherDetails([]);
                       // setIsView(false);
                     }}>
-                    <Tab eventKey="unpostedTab" title="Unposted List">
+                    <Tab eventKey={unPostedTab} title="Unposted List">
                       <CommonTable
                         headings={headings}
                         customModal
@@ -589,7 +593,7 @@ const fileName = () => {
                         checkPermission={true}
                       />
                     </Tab>
-                    <Tab eventKey="postedTab" title="Posted List">
+                    <Tab eventKey={postedTab} title="Posted List">
                       <CommonTable
                         headings={reviewHeadings}
                         data={data?.data}
