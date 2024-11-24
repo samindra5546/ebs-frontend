@@ -88,8 +88,8 @@ export function SingleImageUploader({
 
                   {/* Remove file button */}
                   <button
+                    type="button"
                     className="uploader-preview-close-button"
-                    role="button"
                     onClick={() => onChange(null)}>
                     <i className="fa-solid fa-xmark"></i>
                   </button>

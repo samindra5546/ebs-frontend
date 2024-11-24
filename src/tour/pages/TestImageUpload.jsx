@@ -136,7 +136,7 @@ function ImageUploader() {
 
   const { mutate } = usePostMutation('/files');
 
-  const { control, handleSubmit, getValues } = useForm({
+  const { control, handleSubmit } = useForm({
     resolver: yupResolver(testImageUploadFormSchema),
     defaultValues: {
       singleFile1: pdfUrl1,
@@ -145,8 +145,6 @@ function ImageUploader() {
       galleryImages: [imageUrl1, imageUrl2]
     }
   });
-
-  console.log(getValues(), `getValues()`);
 
   const onSubmitHandler = async (data) => {
     console.log(data, 'data from onSubmitHandler');
@@ -186,7 +184,9 @@ function ImageUploader() {
     <div className="py-5">
       <div className="container">
         <div>
-          <form className="card p-5" onSubmit={handleSubmit(onSubmitHandler)}>
+          <form
+            className="card d-grid gap-3 p-5"
+            onSubmit={handleSubmit(onSubmitHandler)}>
             <div className="form-group">
               <CustomInput
                 isRequired
@@ -249,7 +249,7 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                maxFiles={10}
+                maxFiles={4}
                 label={'Gallery Images'}
                 isRequired
               />

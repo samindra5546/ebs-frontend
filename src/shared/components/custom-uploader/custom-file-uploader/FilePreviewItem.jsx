@@ -25,8 +25,8 @@ export function FilePreviewItem({ value, onDelete }) {
 
       {/* Close button */}
       <button
+        type="button"
         className="uploader-preview-close-button"
-        role="button"
         onClick={onDelete}>
         <i className="fa-solid fa-xmark"></i>
       </button>
