@@ -1,0 +1,59 @@
+.image-dropzone {
+    position: relative;
+    @include colorWithOpacity(border, 2px dashed, $primary, 0.69);
+    min-height: 80px;
+    border-radius: 0.625rem;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(128, 128, 128, 0.1),
+      rgba(128, 128, 128, 0.1) 10px,
+      rgba(128, 128, 128, 0.03) 10px,
+      rgba(128, 128, 128, 0.03) 20px
+    );
+    max-width: 320px;
+    aspect-ratio: 16/9;
+
+    img {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 16/9;
+        object-fit: contain;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    .image-dropzone-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: .75rem;
+        height: 100%;
+        position: relative;
+    }
+    .uploader-preview-close-button {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        z-index: 99;
+    }
+
+    .single-image-uploader-label {
+        color: var(--primary);
+    }
+
+    .single-image-uploader-button {
+        @extend .btn;
+        @extend .btn-primary;
+        display: inline-flex;
+        align-items: center;
+        text-align: center;
+
+        &:hover {
+            color: white;
+        }
+    }
+}
+  
