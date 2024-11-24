@@ -165,7 +165,7 @@ export const BREADCRUMB_TEXT = {
 
   //cheque management
   chequeManagement: {
-    MOTHER_MENU: 'Cheque Management',
+    MOTHER_MENU: 'Bank',
 
     BANK_INFO: 'Bank Info',
     BANK_LIST: 'Bank List',
