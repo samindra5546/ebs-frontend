@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
 import { validateFile, validateImage } from '../../shared/utils/validation';
-import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
+import { usePostMutation } from '../../shared/api/Mutations';
 import CustomFileUploader from '../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import CustomImageUploader from '../../shared/components/custom-uploader/custom-image-uploader/CustomImageUploader';
 import { MBToBytes } from '../../shared/utils/helperUtils';
@@ -17,7 +17,7 @@ export default function TestImageUpload() {
   );
 }
 
-const MAX_IMAGE_FILE_SIZE_IN_MB = 2;
+const MAX_IMAGE_FILE_SIZE_IN_MB = 3;
 const MAX_IMAGE_FILE_SIZE_IN_BYTE = MBToBytes(MAX_IMAGE_FILE_SIZE_IN_MB);
 
 const MAX_FILE_SIZE_IN_MB = 1;
@@ -148,15 +148,6 @@ function ImageUploader() {
 
   console.log(getValues(), `getValues()`);
 
-  //   TODO: For testing purpose
-  // Update form values when the API call completes
-  // useEffect(() => {
-  //   if (data) {
-  //     reset(data); // Populate the form with data from the API
-  //   }
-  // }, [data, reset]);
-
-  // TODO: Need to align submission process
   const onSubmitHandler = async (data) => {
     console.log(data, 'data from onSubmitHandler');
 
@@ -189,7 +180,6 @@ function ImageUploader() {
     await processField('otherImages', data.otherImages, true);
 
     mutate(formData);
-    // alert(formData);
   };
 
   return (
@@ -216,7 +206,6 @@ function ImageUploader() {
                 acceptedFileTypes={{
                   'application/pdf': []
                 }}
-                maxFiles={1}
               />
             </div>
 
@@ -295,7 +284,6 @@ function ImageUploader() {
                 }}
                 maxFiles={10}
                 label={'Other Images'}
-                isRequired
               />
             </div>
 
