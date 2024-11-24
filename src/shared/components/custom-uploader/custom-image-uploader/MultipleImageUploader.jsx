@@ -5,6 +5,12 @@ import { FileRejectionList } from '../common/FileRejectionList';
 import { MBToBytes } from '../../../utils/helperUtils';
 
 /**
+ * TODO's:
+ * 1. Improve drag-and-drop functionality for mobile devices.
+ *    - HTML5 drag-and-drop is currently unreliable on mobile.
+ */
+
+/**
  * MultipleImageUploader Component
  *
  * Provides a drag-and-drop or button-based file uploader with validations for file size, type, and count.
