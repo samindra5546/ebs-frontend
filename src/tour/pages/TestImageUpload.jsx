@@ -7,9 +7,9 @@ import {
   validateFile,
   validateImage
 } from '../../shared/utils/validation';
-import CustomImageUploader from '../../shared/components/custom-image-uploader/CustomImageUploader';
 import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
-import CustomFileUploader from '../../shared/components/custom-file-uploader/CustomFileUploader';
+import CustomFileUploader from '../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
+import CustomImageUploader from '../../shared/components/custom-uploader/custom-image-uploader/CustomImageUploader';
 
 // TODO: Must need remove before merge
 export default function TestImageUpload() {
@@ -199,9 +199,7 @@ function ImageUploader() {
     <div className="py-5">
       <div className="container">
         <div>
-          <form
-            className="card d-grid gap-4 p-5"
-            onSubmit={handleSubmit(onSubmitHandler)}>
+          <form className="card p-5" onSubmit={handleSubmit(onSubmitHandler)}>
             <div className="form-group mb-3  border py-2">
               <CustomInput
                 isRequired
@@ -238,7 +236,7 @@ function ImageUploader() {
               />
             </div>
 
-            <div className="border py-2">
+            <div>
               <CustomImageUploader.Single
                 control={control}
                 name={`profileImage`}
@@ -250,11 +248,10 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                isReturnBase64
               />
             </div>
 
-            <div className="border py-2">
+            <div>
               <CustomImageUploader.Multiple
                 control={control}
                 name={`galleryImages`}
@@ -266,13 +263,13 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                maxFiles={3}
+                maxFiles={10}
                 label={'Gallery Images'}
                 isRequired
               />
             </div>
 
-            <div className="border py-2">
+            <div>
               <CustomImageUploader.Single
                 control={control}
                 name={`coverImage`}
@@ -287,7 +284,7 @@ function ImageUploader() {
               />
             </div>
 
-            <div className="border py-2">
+            <div>
               <CustomImageUploader.Multiple
                 control={control}
                 name={`otherImages`}
@@ -299,7 +296,7 @@ function ImageUploader() {
                   'image/webp': [],
                   'image/svg': ['.svg']
                 }}
-                maxFiles={4}
+                maxFiles={10}
                 label={'Other Images'}
                 isRequired
               />
