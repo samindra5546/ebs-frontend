@@ -1,16 +1,23 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import FileRejectionList from '../common/FileRejectionList';
-import FilePreviewItem from './FilePreviewItem';
+import { FileRejectionList } from '../common/FileRejectionList';
+import { FilePreviewItem } from './FilePreviewItem';
 import { MBToBytes } from '../../../utils/helperUtils';
 
 /**
- * Uploads multiple files with validation and drag-and-drop support.
- * Uses react-hook-form and react-dropzone.
+ * A React component for uploading multiple files with support for file type validation, size limits,
+ * and preview functionality using `react-dropzone` and `react-hook-form`.
  *
- * @param {...SingleFileUploaderProps} props - Component props (same as SingleFileUploader)
- * @returns {JSX.Element} The rendered component.
+ * @param {Object} props - Component properties.
+ * @param {Object} props.control - React Hook Form's `control` object for form management.
+ * @param {string} props.name - Name of the form field associated with the file uploader.
+ * @param {boolean} [props.isDisabled=false] - Whether the file uploader is disabled.
+ * @param {string} [props.btnText='Browse'] - Text displayed on the upload button.
+ * @param {number} [props.maxSizeInMb] - Maximum file size allowed (in megabytes).
+ * @param {number} [props.maxFiles] - Maximum number of files allowed.
+ * @param {string|string[]} [props.acceptedFileTypes] - List of accepted file types (MIME types or extensions).
+ * @returns {JSX.Element} The multiple file uploader component.
  */
 export function MultipleFileUploader({
   control,
@@ -26,6 +33,7 @@ export function MultipleFileUploader({
       control={control}
       name={name}
       render={({ field: { onChange, value }, fieldState: { error } }) => {
+        // Configure dropzone hooks for file upload behavior
         const { getRootProps, getInputProps, fileRejections } = useDropzone({
           noDrag: true,
           multiple: true,
@@ -34,28 +42,24 @@ export function MultipleFileUploader({
           accept: acceptedFileTypes,
           onDrop: useCallback(
             (acceptedFiles) => {
-              // Ensure `value` is handled properly as an array
               const existingFiles = value && Array.isArray(value) ? value : [];
 
-              // Filter out duplicates
+              // Filter out duplicate files
               const newFiles =
-                acceptedFiles && Array.isArray(acceptedFiles)
-                  ? acceptedFiles?.filter((file) => {
-                      return !existingFiles.some((storedFile) => {
-                        // Handle both string and File types
-                        if (typeof storedFile === 'string') {
-                          return storedFile === file; // Compare string with file
-                        }
-                        if (storedFile instanceof File) {
-                          return storedFile.path === file.path; // Compare File objects
-                        }
-                        return false;
-                      });
-                    })
-                  : [];
+                acceptedFiles?.filter((file) => {
+                  return !existingFiles.some((storedFile) => {
+                    if (typeof storedFile === 'string') {
+                      return storedFile === file;
+                    }
+                    if (storedFile instanceof File) {
+                      return storedFile.path === file.path;
+                    }
+                    return false;
+                  });
+                }) || [];
 
+              // Update the value with the new and existing files
               const files = [...existingFiles, ...newFiles];
-
               onChange(files);
             },
             [value, onChange]
@@ -66,7 +70,7 @@ export function MultipleFileUploader({
 
         return (
           <div className="multiple-file-uploader">
-            {/* Uploader button  */}
+            {/* File upload button */}
             <div>
               <div
                 role="button"
@@ -79,6 +83,7 @@ export function MultipleFileUploader({
               </div>
             </div>
 
+            {/* File preview list */}
             {value && Array.isArray(value) && !!value.length && (
               <div className="file-preview-list">
                 {value.map((file, index) => (
@@ -86,6 +91,7 @@ export function MultipleFileUploader({
                     key={index}
                     value={file}
                     onDelete={() =>
+                      // Remove the file at the specified index
                       onChange(value.filter((_, idx) => idx !== index))
                     }
                   />
@@ -93,8 +99,10 @@ export function MultipleFileUploader({
               </div>
             )}
 
+            {/* Display file rejection messages */}
             <FileRejectionList fileRejections={fileRejections} />
 
+            {/* Display validation error */}
             {error && <p className="text-danger mt-2">{error.message}</p>}
           </div>
         );

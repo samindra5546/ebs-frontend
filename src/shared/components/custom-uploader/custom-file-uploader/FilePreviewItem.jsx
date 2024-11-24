@@ -1,7 +1,7 @@
 import React from 'react';
 import { getFileNameFromUrl } from '../../../utils/helperUtils';
 
-export default function FilePreviewItem({ value, onDelete }) {
+export function FilePreviewItem({ value, onDelete }) {
   return (
     <div className="file-preview-item">
       {value instanceof File && (

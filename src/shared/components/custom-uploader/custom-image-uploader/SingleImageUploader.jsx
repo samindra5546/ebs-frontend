@@ -1,12 +1,20 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import FileRejectionList from '../common/FileRejectionList';
+import { FileRejectionList } from '../common/FileRejectionList';
 import { MBToBytes } from '../../../utils/helperUtils';
 
 /**
- * Uploads a single image using react-hook-form and react-dropzone.
- * Supports file type, size validation, preview & removal.
+ * A React component for uploading a single image file using react-dropzone and react-hook-form.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Object} props.control - React Hook Form's `control` object for form management.
+ * @param {string} props.name - Name of the form field associated with the uploader.
+ * @param {boolean} [props.isDisabled=false] - Whether the uploader is disabled.
+ * @param {string} [props.btnText='Browse'] - Text to display on the upload button.
+ * @param {number} [props.maxSizeInMb] - Maximum allowed file size in megabytes.
+ * @param {string|string[]} [props.acceptedFileTypes] - Accepted file types (MIME types or extensions).
+ * @returns {JSX.Element} The single image uploader component.
  */
 export function SingleImageUploader({
   control,
@@ -21,6 +29,7 @@ export function SingleImageUploader({
       control={control}
       name={name}
       render={({ field: { onChange, value }, fieldState: { error } }) => {
+        // Setup react-dropzone hooks
         const { getRootProps, getInputProps, fileRejections } = useDropzone({
           noDrag: false,
           multiple: false,
@@ -29,6 +38,7 @@ export function SingleImageUploader({
           accept: acceptedFileTypes,
           onDrop: useCallback(
             (acceptedFiles) => {
+              // Set the uploaded file on successful drop
               acceptedFiles?.[0] && onChange(acceptedFiles[0]);
             },
             [onChange]
@@ -40,12 +50,14 @@ export function SingleImageUploader({
         return (
           <div className="single-image-uploader">
             <div className="image-dropzone">
+              {/* If no file is uploaded, show the placeholder */}
               {!value ? (
                 <div className="image-dropzone-placeholder">
                   <p className="single-image-uploader-label">
                     Select File from your Local Device
                   </p>
 
+                  {/* Upload button */}
                   <div
                     role="button"
                     aria-disabled={isDisabled}
@@ -58,22 +70,23 @@ export function SingleImageUploader({
                 </div>
               ) : (
                 <div className="image-dropzone-preview">
-                  {/* Image preview */}
+                  {/* Display image preview */}
                   {value instanceof File && (
                     <img
                       src={URL.createObjectURL(value)}
                       alt="image preview"
                       onLoad={(e) => {
+                        // Revoke the object URL after image loads to free memory
                         URL.revokeObjectURL(e.target.src);
                       }}
                     />
                   )}
 
-                  {typeof value == 'string' && (
+                  {typeof value === 'string' && (
                     <img src={value} alt="image preview" />
                   )}
 
-                  {/* Close button */}
+                  {/* Remove file button */}
                   <button
                     className="uploader-preview-close-button"
                     role="button"
@@ -84,8 +97,10 @@ export function SingleImageUploader({
               )}
             </div>
 
+            {/* Display file rejection messages */}
             <FileRejectionList fileRejections={fileRejections} />
 
+            {/* Display validation error */}
             {error && <p className="error-message">{error.message}</p>}
           </div>
         );

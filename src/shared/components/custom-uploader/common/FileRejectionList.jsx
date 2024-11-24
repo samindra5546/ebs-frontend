@@ -10,7 +10,7 @@ import { bytesToMB } from '../../../utils/helperUtils';
  * @param {Array} fileRejections - Array of file rejection objects.
  * @returns {JSX.Element} - Rendered file rejection list.
  */
-export default function FileRejectionList({ fileRejections }) {
+export function FileRejectionList({ fileRejections }) {
   return (
     <Fragment>
       {fileRejections &&

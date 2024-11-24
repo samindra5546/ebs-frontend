@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import FileRejectionList from '../common/FileRejectionList';
+import { FileRejectionList } from '../common/FileRejectionList';
 import { MBToBytes } from '../../../utils/helperUtils';
 
 /**
