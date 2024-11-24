@@ -59,12 +59,16 @@ const testImageUploadFormSchema = yup.object({
     required: false,
     maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
   }),
-  otherImages: yup.array().of(
-    validateImage({
-      required: false,
-      maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
-    })
-  )
+  otherImages: yup
+    .array()
+    .of(
+      validateImage({
+        required: false,
+        maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
+      })
+    )
+    .min(1, 'At least one image is required.')
+    .max(10, 'You can upload a maximum of 10 images.')
 });
 
 // File input
@@ -89,39 +93,39 @@ async function handleFileField(fieldData) {
 }
 
 // base64
-async function handleFileFieldToBase64(fieldData) {
-  if (fieldData instanceof File) {
-    // Convert File object to Base64
-    return await convertFileToBase64(fieldData);
-  } else if (typeof fieldData === 'string') {
-    // If the field is a string (URL), fetch, convert to File, and then Base64
-    try {
-      const response = await fetch(fieldData);
-      const blob = await response.blob();
-      const urlObj = new URL(fieldData);
-      const fileName = urlObj.pathname.split('/').pop() || 'downloadedFile';
-      const file = new File([blob], fileName);
+// async function handleFileFieldToBase64(fieldData) {
+//   if (fieldData instanceof File) {
+//     // Convert File object to Base64
+//     return await convertFileToBase64(fieldData);
+//   } else if (typeof fieldData === 'string') {
+//     // If the field is a string (URL), fetch, convert to File, and then Base64
+//     try {
+//       const response = await fetch(fieldData);
+//       const blob = await response.blob();
+//       const urlObj = new URL(fieldData);
+//       const fileName = urlObj.pathname.split('/').pop() || 'downloadedFile';
+//       const file = new File([blob], fileName);
 
-      // Convert the fetched File object to Base64
-      return await convertFileToBase64(file);
-    } catch (error) {
-      console.error(`Failed to load file from URL: ${fieldData}`, error);
-      return null; // Return null if the conversion fails
-    }
-  }
-  return null; // Return null if the input is neither a File nor a string
-}
+//       // Convert the fetched File object to Base64
+//       return await convertFileToBase64(file);
+//     } catch (error) {
+//       console.error(`Failed to load file from URL: ${fieldData}`, error);
+//       return null; // Return null if the conversion fails
+//     }
+//   }
+//   return null; // Return null if the input is neither a File nor a string
+// }
 
 // Helper function to convert File object to Base64
-function convertFileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = (error) =>
-      reject(`Failed to convert file to Base64: ${error}`);
-    reader.readAsDataURL(file);
-  });
-}
+// function convertFileToBase64(file) {
+//   return new Promise((resolve, reject) => {
+//     const reader = new FileReader();
+//     reader.onload = () => resolve(reader.result);
+//     reader.onerror = (error) =>
+//       reject(`Failed to convert file to Base64: ${error}`);
+//     reader.readAsDataURL(file);
+//   });
+// }
 
 const imageUrl1 =
   'https://otatestbucket1.s3.ap-south-1.amazonaws.com/tourUpload/tourImage/202411/1730972491325_1_aws_360_F_619000872_AxiwLsfQqRHMkNxAbN4l5wg1MsPgBsmo.jpg';
