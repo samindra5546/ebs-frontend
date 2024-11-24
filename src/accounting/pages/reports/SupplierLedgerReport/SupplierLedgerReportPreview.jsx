@@ -5,18 +5,17 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import CommonTable from '../../../components/common/CommonTable';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../vfs_fonts';
-import useGET from '../../../hooks/use-get.hook';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
-import amountFormatter from '../../../utils/other-text';
-import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { dateFormatter } from '../../../../utilities/dateFormatter';
 import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import useGET from '../../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { exportToExcel } from '../../../utils/exportToExcel';
-import TransactionReportModal from '../../../components/reports/TransactionReports/TransactionReportModal';
+import amountFormatter from '../../../utils/other-text';
 import General from '../Details/General';
+import formatTransaction from '../transactionHelper';
+import { vfs_fonts } from '../vfs_fonts';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -78,7 +77,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'Doc. Date',
+      label: 'TNX. Date',
       className: 'w-auto',
       key: 'valueDate',
       render: (value) => dateFormatter(value)
@@ -144,7 +143,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
       );
 
       return {
-        'Doc. Date': dateFormatter(obj?.valueDate) ?? '',
+        'TXN. Date': dateFormatter(obj?.valueDate) ?? '',
         'Document No': obj?.documentNumber ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',
@@ -160,14 +159,13 @@ const SupplierLedgerReportPreview = ({ params }) => {
               0,
         // Balance: amountFormatter(obj?.runningBalance),
         Balance: amount,
-        '': transactionType,
         Currency: obj?.currency ?? '',
         Narration: obj?.narration ?? ''
       };
     };
 
     const grandTotal = {
-      'Doc. Date': '',
+      'TXN. Date': '',
       'Document No': '',
       SPGL: '',
       'Document Type': 'Total',
@@ -177,7 +175,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
     exportToExcel(
       dataArr,
-      'Ledger Report',
+      SUP_LEDGER_TXT,
       setIsLoading,
       transformProperties,
       true,
@@ -187,7 +185,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
   const tableColumns = [
     {
-      text: 'Doc. Date',
+      text: 'TXN. Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -363,7 +361,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
   var docDef = {
     pageSize: 'A4',
     info: {
-      title: 'Ledger Report',
+      title: 'Supplier Ledger Report',
       author: 'Samindra Saha',
       subject: '',
       keywords: '',
@@ -483,7 +481,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${fileName}.pdf`);
   };
 
   const actionIcons = [
@@ -630,4 +628,3 @@ const SupplierLedgerReportPreview = ({ params }) => {
 };
 
 export default SupplierLedgerReportPreview;
-
