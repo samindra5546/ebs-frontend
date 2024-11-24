@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -25,6 +25,9 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
+import { Button } from 'react-bootstrap';
+import { BiSearch } from 'react-icons/bi';
+import SearchModal from '../../components/common/SearchModal';
 
 const SPGL = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -36,6 +39,7 @@ const SPGL = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [showModal, setShowModal] = useState(false);
 
   const postingKeyTypeOptions =
     Object.entries(postingKeyTypes || {})?.map((pk) => ({
@@ -51,15 +55,24 @@ const SPGL = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'SPGL Code', className: '', key: 'code' },
-    { label: 'SPGL Name', className: '', key: 'name' },
+    { label: 'Name', className: '', key: 'name' },
+    { label: 'Indicator', className: '', key: 'indicator' },
+    // { label: 'Code', className: '', key: 'code' },
     {
-      label: 'SPGL Type',
+      label: 'IS SPGL',
+      className: '',
+      key: 'isSpGl',
+      render: (value) => `${value ? 'Yes' : 'No'}`
+    },
+
+    {
+      label: 'Type',
       className: '',
       key: 'type',
       render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
     },
-    { label: 'SPGL Indicator', className: '', key: 'spglIndicator' }
+    { label: 'Recon GL Code', className: '', key: 'reconGlNo' },
+    { label: 'GL Name', className: '', key: 'reconGlName' }
   ];
 
   const handleEdit = (data) => {
@@ -71,6 +84,10 @@ const SPGL = () => {
   const handleAddBtn = () => {
     setIsAdd(true);
   };
+
+  function handleCloseModal() {
+    setShowModal(false);
+  }
 
   const modalClose = () => {
     setIsAdd(false);
@@ -105,7 +122,7 @@ const SPGL = () => {
       name: 'SPGLIndicator',
       type: 'text',
       placeholder: 'Enter SPGL Indicator'
-    },
+    }
   ];
 
   const {
@@ -113,38 +130,54 @@ const SPGL = () => {
     reset,
     control,
     setValue,
+    clearErrors,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(
       yup.object().shape({
-        code: yup.string().required('SPGL Code is required.'),
-        name: yup.string().required('SPGL Name is required.'),
+        // code: yup.string().required('SPGL Code is required.'),
+        name: yup.string().required('Name is required.'),
         type: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('SPGL Type is required'),
-        spglIndicator: yup.string().required('SPGL Name is required.')
+          .required('Type is required'),
+        indicator: yup.string().required('Indicator is required.'),
+        accountNo: yup.string().required('Recon GL Code is required.'),
+        glName: yup.string().required('GL Name is required.')
       })
     ),
     defaultValues: {
       name: '',
-      code: '',
+      // code: '',
       type: 1,
-      spglIndicator: ''
+      indicator: '',
+      isSpGl: true,
+      accountNo: '',
+      glName: '',
+      reconGlId: ''
     },
     values:
       Object.keys(editableItem)?.length > 0
         ? {
             name: editableItem?.name,
-            code: editableItem?.code,
+            // code: editableItem?.code,
             type: editableItem?.type,
-            spglIndicator: editableItem?.spglIndicator
+            indicator: editableItem?.indicator,
+            isSpGl: editableItem?.isSpGl,
+            accountNo: editableItem?.reconGlNo,
+            glName: editableItem?.reconGlName,
+            reconGlId: editableItem?.reconGlId
           }
         : {
             name: '',
-            code: '',
-            spglIndicator: '',
-            type: 1
+            // code: '',
+            indicator: '',
+            type: 1,
+            isSpGl: true,
+            accountNo: '',
+            glName: '',
+            reconGlId: ''
           }
   });
 
@@ -183,6 +216,7 @@ const SPGL = () => {
   };
 
   const onSubmit = (data) => {
+    // console.log(data);
     if (isUpdating) {
       data.id = editableItem?.id;
       updateSPGLMutate(data);
@@ -195,9 +229,9 @@ const SPGL = () => {
   const fnClear = () => {
     if (isUpdating) {
       setValue('name', editableItem?.name);
-      setValue('code', editableItem?.code);
+      // setValue('code', editableItem?.code);
       setValue('type', editableItem?.type);
-      setValue('spglIndicator', editableItem?.spglIndicator);
+      setValue('indicator', editableItem?.indicator);
     } else {
       reset();
     }
@@ -236,15 +270,109 @@ const SPGL = () => {
     hasViewPermission
   );
 
+  const fields = [
+    {
+      label: 'Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter name',
+      required: true,
+      disabled: false
+    },
+    {
+      label: 'Indicator',
+      name: 'indicator',
+      type: 'text',
+      placeholder: 'Enter Indicator',
+      required: true,
+      disabled: false
+    },
+    {
+      label: 'Type',
+      name: 'type',
+      type: 'dropdown',
+      options: postingKeyTypeOptions,
+      dataValue: 'code',
+      dataLabel: 'name',
+      placeholder: 'Select a value',
+      required: true,
+      disabled: false
+    },
+    {
+      label: 'Recon GL Code',
+      name: 'accountNo',
+      type: 'autocomplete',
+      placeholder: 'Enter Recon GL Code',
+      required: true,
+      disabled: false
+    },
+    {
+      label: 'GL Name',
+      name: 'glName',
+      type: 'text',
+      placeholder: 'Select Recon GL Code',
+      required: true,
+      disabled: true
+    },
+    {
+      text: 'Is SPGL',
+      name: 'isSpGl',
+      type: 'checkbox',
+      placeholder: 'Select Recon GL Code',
+      required: true,
+      disabled: false
+    }
+  ];
+
+  // const getSelectedValue = (data) => {
+  //   console.log(data);
+  //   // if (!data) {
+  //   //   setValue('accName', '');
+  //   //   setValue('chartOfParentAccountId', null);
+  //   //   return;
+  //   // }
+  //   // setValue('accName', data?.accName);
+  //   // setValue('chartOfParentAccountId', data?.id);
+  // };
+
+  const selectedAccountNumber = watch('accountNo');
+  useEffect(() => {
+    if (selectedAccountNumber?.toString().length < 8) {
+      setValue('reconGlId', null);
+      setValue('glName', null);
+    }
+  }, [selectedAccountNumber]);
+
+  const getItemFromParentGlTable = (data) => {
+    // console.log(data);
+    //this block will not work with asyncURL
+    // if (!data) {
+    //   setValue('reconGlId', null);
+    //   setValue('glName', null);
+    //   return;
+    // }
+
+    setValue('glName', data?.accName);
+    setValue('reconGlId', data?.id);
+    setValue('accountNo', data?.accountNo);
+    clearErrors('accountNo');
+  };
+
+  const getSelectedValueFromDropDown = (data, field) => {
+    // console.log(data);
+    // console.log(field);
+    setValue(field, data?.code);
+  };
+
   return (
     <>
-      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={'SPGL'} />
+      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={'GL Indicator'} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'SPGLs'}
+              title={'GL Indicator'}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -260,108 +388,81 @@ const SPGL = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>{isUpdating ? 'Update' : 'Add'} SPGL Info</h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} GL Indicator</h3>
                     <div onClick={modalClose}>
-                      <MdClose style={{cursor: 'pointer'}} size={16} />
+                      <MdClose style={{ cursor: 'pointer' }} size={16} />
                     </div>
                   </div>
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      {/* SPGL Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          SPGL Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'name'}
-                            type={'text'}
-                            placeholder={'Enter SPGL name'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
+                      {fields.map((field, index) => (
+                        <div
+                          className={`${field?.type === 'checkbox' ? 'form-group row mt-3' : 'form-group row'}`}
+                          key={index}>
+                          {field?.type !== 'checkbox' && (
+                            <label
+                              className="col-lg-12 col-form-label"
+                              htmlFor="val-name">
+                              {field?.label}
+                              {field?.required && (
+                                <span className="text-danger">&nbsp;*</span>
+                              )}
+                            </label>
                           )}
+                          <div
+                            className={`${field?.type === 'autocomplete' ? 'position-relative col-lg-12' : 'col-lg-12'}`}>
+                            <CommonInputFields
+                              control={control}
+                              name={field?.name}
+                              type={field?.type}
+                              placeholder={field?.placeholder}
+                              disabled={field?.disabled}
+                              noBottomMargin
+                              errors={errors}
+                              {...(field?.type === 'autocomplete' && {
+                                asyncOptionsUrl:
+                                  API.GlCode +
+                                  `?isActive=true&isReconGL=true&glCode=`,
+                                getSelectedValue: getItemFromParentGlTable,
+                                dataLabel: 'accountNo',
+                                dataValue: 'accountNo'
+                                // onPasteAutoFill: true,
+                                // inputDisable: false
+                              })}
+                              {...(field?.type === 'dropdown' && {
+                                dataLabel: field?.dataLabel,
+                                dataValue: field?.dataValue,
+                                options: field?.options,
+                                getSelectedValue: (data) =>
+                                  getSelectedValueFromDropDown(
+                                    data,
+                                    field?.name
+                                  )
+                              })}
+                              {...(field?.type === 'checkbox' && {
+                                text: field?.text
+                              })}
+                            />
+                            {field?.type === 'autocomplete' && (
+                              <Button
+                                className="position-absolute top-0 p-2"
+                                variant="outline-primary"
+                                style={{ right: 15 }}
+                                onClick={() => {
+                                  setShowModal(true);
+                                }}>
+                                <BiSearch size={25} />
+                              </Button>
+                            )}
+                            {/* {errors && (
+                              <p className="text-danger m-0">
+                                {errors.name?.message}
+                              </p>
+                            )} */}
+                          </div>
                         </div>
-                      </div>
-
-                      {/* SPGL Code */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          SPGL Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'code'}
-                            type={'text'}
-                            placeholder={'Enter SPGL code'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* SPGL Type */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="type">
-                          SPGL Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'type'}
-                            type={'dropdown'}
-                            options={postingKeyTypeOptions}
-                            dataValue="code"
-                            dataLabel="name"
-                            placeholder={'Select a value'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.type?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* SPGL Indicator */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          SPGL Indicator
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'spglIndicator'}
-                            type={'text'}
-                            placeholder={'Enter SPGL name'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.spglIndicator?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                      ))}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
@@ -392,6 +493,16 @@ const SPGL = () => {
                 </div>
               </CommonModal>
             )}
+
+            <SearchModal
+              show={showModal}
+              onClose={handleCloseModal}
+              size={'lg'}
+              criteria={'c'}
+              getItemFromParentGlTable={getItemFromParentGlTable}
+              status={true}
+              customQuery="&isReconGL=true"
+            />
 
             {/*...................... Filter Component  ......................*/}
             {searchLayout && hasViewPermission && (
@@ -428,3 +539,4 @@ const SPGL = () => {
 };
 
 export default SPGL;
+
