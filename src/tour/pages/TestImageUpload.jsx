@@ -212,7 +212,7 @@ function ImageUploader() {
               />
             </div>
 
-            <div className="border py-2">
+            <div>
               <CustomFileUploader.Single
                 control={control}
                 name={`singleFile1`}
@@ -225,7 +225,7 @@ function ImageUploader() {
               />
             </div>
 
-            <div className="border py-2">
+            <div>
               <CustomFileUploader.Multiple
                 control={control}
                 name={`multipleFile1`}

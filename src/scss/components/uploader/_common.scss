@@ -1,0 +1,71 @@
+
+// Rejection List 
+.file-rejection-list {
+   padding: 0;
+   margin: 0;
+   margin-left: 1rem;
+    .file-rejection-list-item {
+        list-style-type: disc;
+        margin: .25rem 0 ;
+    }
+
+    .file-rejection-list {
+        .file-rejection-list-item {
+            color: var(--danger);
+            list-style-type: circle;
+        } 
+    }
+}
+
+// uploader-preview-close-button
+.uploader-preview-close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 1.125rem;
+    color: white;
+    background: var(--danger);
+
+    width: 1.5rem;
+    height: 1.5rem;
+
+    border-radius: 100%;
+}
+
+.file-preview-list {
+    display: grid;
+    gap:.5rem;
+}
+
+// file-preview-item
+.file-preview-item {
+    display: inline-flex;
+    gap: .5rem;
+    align-items: center;
+
+    .file-preview-item-link {
+        color: var(--primary);
+        text-decoration: underline;
+        transition: all ease .3s;
+
+        &:hover {
+            color: var(--primary-hover);
+        }
+    }
+}
+
+// error-message
+.error-message {
+    color: var(--danger);
+}
+
+// file-upload-button
+.file-upload-button {
+    @extend .btn;
+    @extend .btn-secondary;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
