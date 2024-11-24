@@ -1,5 +1,5 @@
 import React from 'react';
-import { getFileNameFromUrl } from '../../custom-image-uploader/utils';
+import { getFileNameFromUrl } from '../../../utils/helperUtils';
 
 export default function FilePreviewItem({ value, onDelete }) {
   return (

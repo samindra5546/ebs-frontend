@@ -2,14 +2,11 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
-import {
-  MBToBytes,
-  validateFile,
-  validateImage
-} from '../../shared/utils/validation';
+import { validateFile, validateImage } from '../../shared/utils/validation';
 import { useGetQuery, usePostMutation } from '../../shared/api/Mutations';
 import CustomFileUploader from '../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import CustomImageUploader from '../../shared/components/custom-uploader/custom-image-uploader/CustomImageUploader';
+import { MBToBytes } from '../../shared/utils/helperUtils';
 
 // TODO: Must need remove before merge
 export default function TestImageUpload() {
@@ -200,7 +197,7 @@ function ImageUploader() {
       <div className="container">
         <div>
           <form className="card p-5" onSubmit={handleSubmit(onSubmitHandler)}>
-            <div className="form-group mb-3  border py-2">
+            <div className="form-group">
               <CustomInput
                 isRequired
                 name="name"

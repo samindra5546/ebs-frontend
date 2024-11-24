@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import { MBToBytes } from '../../../utils/validation';
 import FileRejectionList from '../common/FileRejectionList';
 import FilePreviewItem from './FilePreviewItem';
+import { MBToBytes } from '../../../utils/helperUtils';
 
 /**
  * Uploads multiple files with validation and drag-and-drop support.

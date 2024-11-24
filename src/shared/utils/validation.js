@@ -1,10 +1,11 @@
 import * as yup from 'yup';
-import { imageDimensionChecker } from './helperUtils';
+import { bytesToMB, imageDimensionChecker } from './helperUtils';
 
 export const validFileExtensions = {
   image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp'],
   file: ['pdf']
 };
+
 export function isValidFileType(fileName, fileType) {
   return (
     fileName &&
@@ -14,23 +15,6 @@ export function isValidFileType(fileName, fileType) {
 
 export const MAX_IMAGE_SIZE = 10485760; // 10 MB
 export const MAX_PDF_SIZE = 41943040; // 40 MB
-
-// Convert bytes to MB
-function bytesToMB(bytes) {
-  if (typeof bytes !== 'number' || bytes < 0) {
-    return 0;
-  }
-  return bytes / (1024 * 1024); // 1 MB = 1024 * 1024 bytes
-}
-
-// Convert MB to bytes
-export function MBToBytes(mb) {
-  if (typeof mb !== 'number' || mb < 0) {
-    return 0;
-  }
-  // 1 MB = 1024 * 1024 bytes
-  return mb * 1024 * 1024;
-}
 
 export function validateImage({ required, maxSizeInByte, dimension = {} }) {
   const { maxWidth, maxHeight } = dimension;
