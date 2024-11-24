@@ -167,19 +167,19 @@ const Journals = ({
               }),
               spgl: yup.string().when('isSPGL', {
                 is: (val) => Boolean(val),
-                then: (schema) => schema.required('required field.'),
-                otherwise: (schema) => schema.notRequired()
-              }),
-              drAmount: yup.string().when('isDebit', {
-                is: (val) => Boolean(val),
-                then: (schema) => schema.required('required field.'),
-                otherwise: (schema) => schema.notRequired()
-              }),
-              crAmount: yup.string().when('isDebit', {
-                is: (val) => !val,
-                then: (schema) => schema.required('required field.'),
+                then: (schema) => schema.required('Required field'),
                 otherwise: (schema) => schema.notRequired()
               })
+              // drAmount: yup.string().when('isDebit', {
+              //   is: (val) => Boolean(val),
+              //   then: (schema) => schema.required('Required field'),
+              //   otherwise: (schema) => schema.notRequired()
+              // }),
+              // crAmount: yup.string().when('isDebit', {
+              //   is: (val) => !val,
+              //   then: (schema) => schema.required('Required field'),
+              //   otherwise: (schema) => schema.notRequired()
+              // })
             })
           )
         })
@@ -205,7 +205,7 @@ const Journals = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              accountNo: item?.chartofAccountId,
+              accountNo: item?.chartOfAccountNo,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
@@ -683,8 +683,28 @@ const Journals = ({
     else return null;
   }
 
+  const checkAccountNames = (data) => {
+    const missingNames = [];
+
+    data?.transactionDetailsGlobals?.forEach((details, index) => {
+      if (details?.accName == null) {
+        missingNames.push(index + 1);
+      }
+    });
+
+    if (missingNames.length > 0) {
+      const message = `Select a valid Account at row(s): ${missingNames.join(', ')}`;
+      toast.error(message);
+      return false;
+    }
+
+    return true;
+  };
+
   const submitJournal = (data) => {
     function submitHandler(data) {
+      if (!checkAccountNames(data)) return;
+
       const total = totalDrCrAmount();
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error('Total of Dr. or Cr. amount must be greater than zero');
@@ -1079,7 +1099,14 @@ const Journals = ({
   };
 
   const getSelectedValueGlName = (obj, index) => {
-    if (!obj) return;
+    if (!obj) {
+      // setValue(`${index}.accountNo`, null);
+      setValue(`${index}.accName`, null);
+      setValue(`${index}.chartofAccountId`, null);
+      setValue(`${index}.currentBalance`, null);
+      setValue(`${index}.currentAccTypeId`, null);
+      return;
+    }
 
     setValue(`${index}.accountNo`, obj?.accountNo);
     setValue(`${index}.accName`, obj?.accName);
