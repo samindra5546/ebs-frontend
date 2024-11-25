@@ -4,16 +4,14 @@ import { useForm } from 'react-hook-form';
 
 //components
 import { Button, Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../common/CommonInputFields';
 
 // APIs
-import { API } from '../../api/endpoints';
 
 //notification toast
 import { BiSearch } from 'react-icons/bi';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
+import CommonInputFields from './CommonInputFields';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 // import formatDate from '../../utils/formatDate';
 
@@ -22,7 +20,8 @@ const CommonFilterFields = ({
   getSearchFieldsValue,
   refetch,
   searchValues,
-  setSearchPage
+  setSearchPage,
+  glType = 'c'
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -35,6 +34,7 @@ const CommonFilterFields = ({
     control,
     reset,
     setValue,
+    clearErrors,
     formState: { errors }
   } = useForm({
     defaultValues: nonEmptySearchValues ? nonEmptySearchValues : null
@@ -56,111 +56,47 @@ const CommonFilterFields = ({
   };
 
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue('accParent', obj?.accountNo);
+    if (!obj) return;
+    clearErrors('accountNo');
+    setValue('accountNo', obj?.accountNo);
+    setValue('accountName', obj?.accName);
+    setValue('chartOfAccountId', obj?.id);
   };
 
-  // console.log(fields)
+  const getSelectedValueParentGlName = (obj) => {
+    if (!obj) {
+      setValue('accountName', '');
+      return;
+    }
+    setValue('accountName', obj?.accName);
+    clearErrors('accountName');
+    setValue('accTypeId', obj?.accTypeId);
+    setValue('chartOfAccountId', obj?.id);
+  };
+
   return (
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields?.length > 0 &&
-              fields?.map((field) =>
-                field.isSearchable ? (
-                  <Col xs={12} sm={6} key={field?.name}>
-                    <div className="position-relative">
-                      <div className="mb-3 form-group row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor={`val-${field?.name}`}>
-                          {field?.label}
-                          {/* <span className="text-danger">&nbsp;*</span> */}
-                        </label>
-                        <div className="col-lg-8">
-                          <ReactSelectInputController
-                            control={control}
-                            name={field?.name}
-                            options={
-                              field?.options?.map((item) => ({
-                                id: item[field.dataValue],
-                                name: item[field.dataLabel]
-                              })) ?? []
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </Col> //reactInputDropDown
-                ) : field.type == 'date' ? (
-                  <Col xs={12} sm={6} key={field?.name}>
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-4 col-form-label "
-                        htmlFor="val-validFrom ">
-                        {field?.label}
-                      </label>
-                      <div className="col-lg-8">
-                        <AccDatePickerController
-                          control={control}
-                          name={field?.name}
-                          dateOnly
-                          canEdit
-                        />
-                      </div>
-                    </div>
-                  </Col>
-                ) : field.type == 'reactInputDropDown' ? (
-                  <Col xs={12} sm={6} key={field?.name}>
-                    <div className="form-group mb-3 row">
-                      <label
-                        className="col-lg-4 col-form-label "
-                        htmlFor="val-validFrom ">
-                        {field?.label}
-                      </label>
-                      <div className="col-lg-8">
-                        <AccReactSelectInputController
-                          control={control}
-                          options={field?.options}
-                          name={field?.name}
-                          isClearable
-                        />
-                      </div>
-                    </div>
-                  </Col>
-                ) : (
-                  <Col xs={12} sm={6} key={field?.name}>
-                    <div className="position-relative">
-                      <CommonInputFields
-                        label={field?.label}
-                        errors={errors}
-                        type={field?.type}
-                        name={field?.name}
-                        control={control}
-                        {...field}
-                        {...(field?.name === 'accParent' && {
-                          asyncOptionsUrl:
-                            API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                            `?isActive=true&glCode=`
-                        })}
-                      />
-                      {field?.name === 'accParent' && (
-                        <Button
-                          className="position-absolute top-0 "
-                          variant="outline-primary"
-                          style={{ padding: 6, left: '77%' }}>
-                          <BiSearch
-                            size={25}
-                            onClick={() => {
-                              setShowModal(true);
-                            }}
-                          />
-                        </Button>
-                      )}
-                    </div>
-                  </Col>
-                )
-              )}
+              fields?.map((field, index) => (
+                <FilterCommonInput
+                  key={index}
+                  type={field?.type}
+                  isSearchable={field?.isSearchable}
+                  name={field?.name}
+                  label={field?.label}
+                  control={control}
+                  options={field?.options}
+                  dataLabel={field?.dataLabel}
+                  dataValue={field?.dataValue}
+                  field={field}
+                  errors={errors}
+                  getSelectedValueParentGlName={getSelectedValueParentGlName}
+                  setShowModal={setShowModal}
+                />
+              ))}
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
@@ -186,16 +122,145 @@ const CommonFilterFields = ({
             </button>
           </div>
         </form>
+
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
           size={'lg'}
-          criteria={'p'}
+          criteria={glType}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
       </div>
     </div>
   );
 };
+
+function FilterCommonInput({
+  type = '',
+  isSearchable = false,
+  name = '',
+  label = '',
+  control = {},
+  options = [],
+  dataLabel = '',
+  dataValue = '',
+  field,
+  errors,
+  getSelectedValueParentGlName = () => {},
+  setShowModal = () => {}
+}) {
+  if (isSearchable) {
+    return (
+      <Col xs={12} sm={6} key={name}>
+        <div className="position-relative">
+          <div className="mb-3 form-group row">
+            <label className="col-lg-4 col-form-label" htmlFor={`val-${name}`}>
+              {label}
+              {/* <span className="text-danger">&nbsp;*</span> */}
+            </label>
+            <div className="col-lg-8">
+              <AccReactSelectInputController
+                control={control}
+                name={name}
+                options={
+                  options?.map((item) => ({
+                    id: item[dataValue],
+                    name: item[dataLabel]
+                  })) ?? []
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </Col>
+    );
+  }
+
+  if (type === 'date') {
+    return (
+      <Col xs={12} sm={6} key={name}>
+        <div className="form-group mb-3 row">
+          <label className="col-lg-4 col-form-label " htmlFor="val-validFrom ">
+            {label}
+          </label>
+          <div className="col-lg-8">
+            <AccDatePickerController
+              control={control}
+              name={name}
+              dateOnly
+              canEdit
+            />
+          </div>
+        </div>
+      </Col>
+    );
+  } else if (type === 'reactInputDropDown') {
+    return (
+      <Col xs={12} sm={6} key={name}>
+        <div className="form-group mb-3 row">
+          <label className="col-lg-4 col-form-label " htmlFor="val-validFrom ">
+            {label}
+          </label>
+          <div className="col-lg-8">
+            <AccReactSelectInputController
+              control={control}
+              options={options}
+              name={name}
+              isClearable
+            />
+          </div>
+        </div>
+      </Col>
+    );
+  } else if (type === 'autocomplete') {
+    return (
+      <Col xs={12} sm={6} key={field?.name}>
+        <div className="position-relative">
+          <CommonInputFields
+            label={field?.label}
+            errors={errors}
+            type={field?.type}
+            name={field?.name}
+            control={control}
+            getSelectedValue={getSelectedValueParentGlName}
+            asyncOptionsUrl={field?.asyncOptionsUrl}
+            dataLabel={field?.dataLabel}
+            dataValue={field?.dataValue}
+            placeholder={field?.placeholder}
+            onPasteAutoFill
+            required={field?.required}
+          />
+
+          <Button
+            className="position-absolute top-0 p-2"
+            variant="outline-primary"
+            style={{ right: 0 }}>
+            <BiSearch
+              size={25}
+              onClick={() => {
+                setShowModal(true);
+              }}
+            />
+          </Button>
+        </div>
+      </Col>
+    );
+  } else {
+    return (
+      <Col xs={12} sm={6} key={name}>
+        <div className="position-relative">
+          <CommonInputFields
+            label={label}
+            errors={errors}
+            type={type}
+            name={name}
+            control={control}
+            {...field}
+          />
+        </div>
+      </Col>
+    );
+  }
+}
 
 export default CommonFilterFields;
