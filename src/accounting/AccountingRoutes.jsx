@@ -79,7 +79,7 @@ const DataUpload = lazy(
 );
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(() => import('./pages/centralconfiguration/PostingKey'));
-const SPGL = lazy(() => import('./pages/centralconfiguration/SPGL'));
+const GLindicator = lazy(() => import('./pages/centralconfiguration/GLindicator'));
 const AccountCategory = lazy(() => import('./pages/centralconfiguration/AccountCategory'));
 const VoucherCategory = lazy(() => import('./pages/centralconfiguration/VoucherCategory'));
 const GroupWiseCustomerCodeRange = lazy(() => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange'));
@@ -304,7 +304,7 @@ const AccountingRoutes = [
   },
   {
     path: spgl_route__path,
-    element: <SPGL />
+    element: <GLindicator />
   },
   {
     path: account_category_route__path,

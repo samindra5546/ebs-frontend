@@ -29,7 +29,7 @@ import { Button } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../components/common/SearchModal';
 
-const SPGL = () => {
+const GLindicator = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
   const [isAdd, setIsAdd] = useState(false);
@@ -94,36 +94,6 @@ const SPGL = () => {
     setIsUpdating(false);
     setEditableItem({});
   };
-
-  const searchFields = [
-    {
-      label: 'SPGL Code',
-      name: 'code',
-      type: 'text',
-      placeholder: 'Enter SPGL Code'
-    },
-    {
-      label: 'SPGL Name',
-      name: 'name',
-      type: 'text',
-      placeholder: 'Enter SPGL Name'
-    },
-    {
-      label: 'SPGL Type',
-      name: 'type',
-      type: 'dropdown',
-      options: postingKeyTypeOptions,
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select SPGL Type'
-    },
-    {
-      label: 'SPGL Indicator',
-      name: 'SPGLIndicator',
-      type: 'text',
-      placeholder: 'Enter SPGL Indicator'
-    }
-  ];
 
   const {
     handleSubmit,
@@ -270,6 +240,82 @@ const SPGL = () => {
     hasViewPermission
   );
 
+  // -----------------------------------Get all ReconGL list
+  const { data: reconGLlist } = useGET(
+    API.GlCode + `?isActive=true&isReconGL=true&getAll=true`,
+    null,
+    searchLayout
+  );
+
+  const reconGLdropdown = reconGLlist?.data?.map((data) => ({
+    name: `${data?.accName} (${data?.accountNo})`,
+    id: data?.id
+  }));
+
+  const searchFields = [
+    {
+      label: 'Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Type',
+      name: 'type',
+      type: 'dropdown',
+      options: postingKeyTypeOptions,
+      dataLabel: 'name',
+      dataValue: 'code',
+      placeholder: 'Select Type'
+    },
+    {
+      label: 'Indicator',
+      name: 'indicator',
+      type: 'text',
+      placeholder: 'Enter Indicator'
+    },
+    {
+      label: 'Is SPGL',
+      name: 'isSpGl',
+      type: 'dropdown',
+      options: [
+        { name: 'All', code: null },
+        { name: 'Yes', code: true },
+        { name: 'No', code: false }
+      ],
+      dataLabel: 'name',
+      dataValue: 'code',
+      placeholder: 'Select One'
+    },
+    {
+      label: 'Recon GL',
+      name: 'reconGlId',
+      type: 'reactInputDropDown',
+      dataLabel: 'name',
+      dataCode: 'id',
+      options: reconGLdropdown || []
+    }
+    // {
+    //   label: 'Is SPGL',
+    //   name: 'isSpGl',
+    //   type: 'checkbox'
+    // },
+    // {
+    //   label: 'Recon GL Code',
+    //   name: 'accountNo',
+    //   type: 'autocomplete',
+    //   placeholder: 'Enter Recon GL Code',
+    //   disabled: false
+    // },
+    // {
+    //   label: 'GL Name',
+    //   name: 'glName',
+    //   type: 'text',
+    //   placeholder: 'Select Recon GL Code',
+    //   disabled: true
+    // }
+  ];
+
   const fields = [
     {
       label: 'Name',
@@ -318,7 +364,6 @@ const SPGL = () => {
       text: 'Is SPGL',
       name: 'isSpGl',
       type: 'checkbox',
-      placeholder: 'Select Recon GL Code',
       required: true,
       disabled: false
     }
@@ -538,5 +583,5 @@ const SPGL = () => {
   );
 };
 
-export default SPGL;
+export default GLindicator;
 
