@@ -39,30 +39,27 @@ import {
   supplier_invoice_list__path,
   supplier_journal_create__path
 } from '../../utilities/pathName';
+import { postingKeyTypes } from '../../utils/constants';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
-export default function InvoiceList() {
-  const postingKeyCategoryTypes = {
-    Vendor: 1,
-    Customer: 2,
-    Bank: 3,
-    GL: 4
-  };
+const unPostedTab = 'unPostedTab';
+const postedTab = 'postedTab';
 
+export default function InvoiceList() {
   const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list__path, postingKeyCategoryTypes?.Vendor],
-    [customer_invoice_list__path, postingKeyCategoryTypes?.Customer],
-    [bank_payment_list__path, postingKeyCategoryTypes?.Bank],
-    [journal_invoice_list__path, postingKeyCategoryTypes?.GL]
+    [supplier_invoice_list__path, postingKeyTypes?.Vendor],
+    [customer_invoice_list__path, postingKeyTypes?.Customer],
+    [bank_payment_list__path, postingKeyTypes?.Bank],
+    [journal_invoice_list__path, postingKeyTypes?.GL]
   ]);
 
   const postingKeyInvoiceCreateMap = new Map([
-    [postingKeyCategoryTypes?.Vendor, supplier_journal_create__path],
-    [postingKeyCategoryTypes?.Customer, customer_journal_create__path],
-    [postingKeyCategoryTypes?.Bank, bank_payment_create__path],
-    [postingKeyCategoryTypes?.GL, gl_journal_create__path]
+    [postingKeyTypes?.Vendor, supplier_journal_create__path],
+    [postingKeyTypes?.Customer, customer_journal_create__path],
+    [postingKeyTypes?.Bank, bank_payment_create__path],
+    [postingKeyTypes?.GL, gl_journal_create__path]
   ]);
 
   const parentNActiveMenuTitleMap = new Map([
@@ -86,23 +83,31 @@ export default function InvoiceList() {
 
   const accountNameNumberMapOnView = new Map([
     [
-      postingKeyCategoryTypes?.Bank,
+      postingKeyTypes?.Bank,
       { accNo: 'bankAccountNo', accName: 'bankAccountName' }
     ],
     [
-      postingKeyCategoryTypes?.Customer,
+      postingKeyTypes?.Customer,
       { accNo: 'customerCode', accName: 'customerName' }
     ],
     [
-      postingKeyCategoryTypes?.GL,
+      postingKeyTypes?.GL,
       { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
     ],
     [
-      postingKeyCategoryTypes?.Vendor,
+      postingKeyTypes?.Vendor,
       { accNo: 'supplierCode', accName: 'supplierName' }
     ]
   ]);
 
+  const postingKeyWiseExcelFileNameMap = new Map([
+    [postingKeyTypes?.GL, "Journal Invoice List"],
+    [postingKeyTypes?.Vendor, "Supplier Invoice List"],
+    [postingKeyTypes?.Customer, "Customer Invoice List"],
+    [postingKeyTypes?.Bank, "Bank Invoice List"],
+  ])
+
+  
   const location = useLocation();
   const { pathname } = location || {};
 
@@ -125,17 +130,17 @@ export default function InvoiceList() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
-    {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
+      label: 'Transaction Date',
+      className: 'w-25',
+      key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
     },
     {
@@ -199,13 +204,7 @@ export default function InvoiceList() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'documentNumber' },
-    {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
       className: 'w-25',
@@ -213,14 +212,20 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     {
+      label: 'Transaction Date',
+      className: 'w-25',
+      key: 'clearingDate',
+      render: (value) => formatDatewithMonth(value)
+    },
+    {
       label: 'Amount',
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
-    },
+    }
   ];
 
-  const [key, setKey] = useState('unpostedTab');
+  const [key, setKey] = useState(unPostedTab);
   // const [isView, setIsView] = useState(false);
   const [isDownloadable, setIsDownloadable] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -291,25 +296,25 @@ export default function InvoiceList() {
 
   const searchFields = [
     {
-      label: 'Transaction Number',
+      label: 'Document Number',
       name: 'TransactionNo',
       type: 'text',
-      placeholder: 'Enter Transaction Number'
+      placeholder: 'Enter Document Number'
+    },
+    {
+      label: 'Document Date',
+      name: 'TransactionDate',
+      type: 'date',
+      placeholder: 'Enter Document Date'
     },
     {
       label: 'Transaction Date',
-      name: 'TransactionDate',
+      name: 'ClearingDate',
       type: 'date',
       placeholder: 'Enter Transaction Date'
     },
     {
-      label: 'Clearing  Date',
-      name: 'ClearingDate',
-      type: 'date',
-      placeholder: 'Enter Clearing Date'
-    },
-    {
-      label: 'User',
+      label: 'Entry User',
       name: 'UserId',
       type: 'reactInputDropDown',
       options: usersData
@@ -322,27 +327,31 @@ export default function InvoiceList() {
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
+const fileName = () => {
+  const baseFileNameArray = postingKeyWiseExcelFileNameMap
+    ?.get(currentPostingKeyCategoryId)
+    ?.split(' ');
+
+  baseFileNameArray?.splice(1, 0, key === unPostedTab ? 'Unposted' : 'Posted');
+
+  const finalName = baseFileNameArray?.join(' ');
+  return finalName;
+};
+
   const handleExport = () => {
     const apiEndpoint =
-      key === 'unpostedTab'
+      key === unPostedTab
         ? allTransaction
-        : key === 'postedTab'
+        : key === postedTab
           ? postedExport
           : allReview;
-
-    const fileName =
-      key === 'unpostedTab'
-        ? 'UnpostedData'
-        : key === 'postedTab'
-          ? 'PostedData'
-          : 'ReviewedData';
 
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
       IsUserWise: false
     };
-    downloadExcel(apiEndpoint, searchValue, fileName);
+    downloadExcel(apiEndpoint, searchValue, fileName());
   };
 
   function handleAddBtn() {
@@ -391,7 +400,7 @@ export default function InvoiceList() {
     // return navigate(`${path}/${item?.id}`);
     // return;
     // navigate()
-    if (key === 'unpostedTab') {
+    if (key === unPostedTab) {
       navigate(`${path}/${item?.id}`, {
         state: { id: item?.id, name: key }
       });
@@ -454,7 +463,7 @@ export default function InvoiceList() {
       bgColor: 'btn-primary',
       tooltip: 'Delete',
       isShow: (item) => {
-        if (key === 'unpostedTab' && userData?.id === item?.createdBy) {
+        if (key === unPostedTab && userData?.id === item?.createdBy) {
           return true;
         }
         return false;
@@ -492,16 +501,17 @@ export default function InvoiceList() {
   const getSearchValues = (data) => {
     const searchQuery = {
       ...data,
-      TransDate: formatDate(data?.TransDate),
+      TransactionDate: formatDate(data?.TransactionDate),
       ClearingDate: formatDate(data?.ClearingDate)
     };
+
     setSearchValues(searchQuery);
   };
 
   const downloadPermissionResolver = () => {
-    if (key === 'unpostedTab' && hasAllExportPermission)
+    if (key === unPostedTab && hasAllExportPermission)
       setIsDownloadable(true);
-    else if (key !== 'unpostedTab' && hasPostedExportPermission)
+    else if (key !== unPostedTab && hasPostedExportPermission)
       setIsDownloadable(true);
     else setIsDownloadable(false);
   };
@@ -543,7 +553,7 @@ export default function InvoiceList() {
                 <div>
                   {hasPostingPermission && (
                     <div className="position-relative">
-                      {key === 'unpostedTab' && (
+                      {key === unPostedTab && (
                         <Button
                           disabled={invoicePostLoading}
                           variant="success"
@@ -557,18 +567,18 @@ export default function InvoiceList() {
                   )}
 
                   <Tabs
-                    defaultActiveKey="unpostedTab"
+                    defaultActiveKey={unPostedTab}
                     id="uncontrolled-tab-example"
                     className="mb-3"
                     style={{ fontWeight: 'bold', fontSize: '15px' }}
                     onSelect={(k) => {
                       setKey(k);
-                      setIsPosted(k !== 'unpostedTab');
+                      setIsPosted(k !== unPostedTab);
                       setVoucherInfo({});
                       setVoucherDetails([]);
                       // setIsView(false);
                     }}>
-                    <Tab eventKey="unpostedTab" title="Unposted List">
+                    <Tab eventKey={unPostedTab} title="Unposted List">
                       <CommonTable
                         headings={headings}
                         customModal
@@ -583,7 +593,7 @@ export default function InvoiceList() {
                         checkPermission={true}
                       />
                     </Tab>
-                    <Tab eventKey="postedTab" title="Posted List">
+                    <Tab eventKey={postedTab} title="Posted List">
                       <CommonTable
                         headings={reviewHeadings}
                         data={data?.data}

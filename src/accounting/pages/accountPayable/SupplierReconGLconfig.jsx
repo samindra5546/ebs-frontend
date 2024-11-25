@@ -49,8 +49,8 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Number', className: '', key: 'supplierNumber' },
-    { label: 'Name', className: '', key: 'supplierName' },
+    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
+    { label: 'Supplier Name', className: '', key: 'supplierName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
     { label: 'SPGL', className: '', key: 'spGlName' }
@@ -108,17 +108,6 @@ const SupplierReconGLconfig = () => {
     onSuccess
   );
 
-  //   //update supplier
-  //   const supplierUpdate = API.UPDATE_SUPPLIER;
-  //   const { mutate: SupplierUpdate, isLoading: isSupplierUpdating } = usePut(
-  //     supplierUpdate,
-  //     onSuccess
-  //   );
-
-  //   //delete supplier
-  //   const deleteSupplier = API.DELETE_SUPPLIER;
-  //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
-
   const onSubmit = (data) => {
     if (!data?.accName) {
       notifyWarning('Provide GL Information');
@@ -160,38 +149,6 @@ const SupplierReconGLconfig = () => {
     hasViewPermission
   );
 
-  //export supplier list
-  //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  //   const supplierDownload = API.DOWNLOAD_SUPPLIER;
-  //   const handleExport = () => {
-  //     const fileName = 'Suppliers';
-  //     downloadExcel(supplierDownload, searchValues, fileName);
-  //   };
-
-  // function splitArrayById(arr) {
-  //   const greaterThan2000 = [];
-  //   const lessThan2000 = [];
-
-  //   arr?.forEach((item) => {
-  //     if (item.id > 2000) {
-  //       greaterThan2000.push({
-  //         label: item?.name,
-  //         value: item?.id
-  //       });
-  //     } else if (item.id < 2000) {
-  //       lessThan2000.push({
-  //         label: item?.name,
-  //         value: item?.id
-  //       });
-  //     }
-  //   });
-
-  //   return {
-  //     greaterThan2000,
-  //     lessThan2000
-  //   };
-  // }
-
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
@@ -206,15 +163,6 @@ const SupplierReconGLconfig = () => {
     name: `${data?.name} (${data?.spglIndicator})`,
     code: data?.code
   }));
-
-  // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
-
-  //all drop downs
-  //   const { data: BankDropDown } = useGET(
-  //     API.DROPDOWN_BANK,
-  //     null,
-  //     isAdd ? true : false
-  //   );
 
   const { data: SupplierReconData, isLoading: supplierGlLoading } = useGET(
     `${API.SUPPLIER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
@@ -254,41 +202,6 @@ const SupplierReconGLconfig = () => {
     return option;
   });
 
-  //   const { data: AccountDropDown } = useGET(
-  //     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
-  //   const BranchWiseAccountList =
-  //     AccountDropDown?.data?.length > 0
-  //       ? AccountDropDown?.data?.map((acc) => ({
-  //           name: `${acc.code} (${acc.name})`,
-  //           id: acc.id,
-  //           bankAccountName: acc.name
-  //         }))
-  //       : [];
-
-  //   const { data: BranchDetails } = useGET(
-  //     `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
-  //     null,
-  //     watch('branchId') ? true : false
-  //   );
-
-  //   const { data: CurrencyList } = useGET(
-  //     `${API.currencydropdownyear}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
-  //   const CurrencyDropDown =
-  //     CurrencyList?.data?.length > 0
-  //       ? CurrencyList?.data?.map((cur) => ({
-  //           name: `${cur.name} (${cur.code})`,
-  //           id: cur.id
-  //         }))
-  //       : [];
-
   const getSelectedValueFromDropDown = (data, field) => {
     // console.log(data);
     // console.log(field);
@@ -296,42 +209,6 @@ const SupplierReconGLconfig = () => {
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
-
-  // const handleEdit = (data) => {
-  //   setIsAdd(true);
-  //   setIsUpdating(true);
-  //   setEditableItem(data);
-  //   setSearchLayout(false);
-  // };
-
-  // const handleDelete = (item) => {
-  //   console.log(item);
-  //   // let id = item?.id;
-  //   // if (id) {
-  //   //   deleteConfirmation().then((result) => {
-  //   //     if (result.isConfirmed) {
-  //   //       SupplierDelete(id);
-  //   //     }
-  //   //   });
-  //   // }
-  // };
-
-  // const actionIcons = [
-  //   {
-  //     icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-  //     handler: handleEdit,
-  //     bgColor: 'btn-primary',
-  //     tooltip: 'Edit',
-  //     componentCode: AccountingComponentCode.Update
-  //   },
-  //   {
-  //     icon: <MdDelete color="white" size={16} />, // Delete icon
-  //     handler: handleDelete,
-  //     bgColor: 'btn-danger',
-  //     tooltip: 'Delete',
-  //     componentCode: AccountingComponentCode.Delete
-  //   }
-  // ];
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -431,16 +308,22 @@ const SupplierReconGLconfig = () => {
       placeholder: 'Enter Name'
     },
     {
-      label: 'Recon GL Name',
-      name: 'reconGlName',
-      type: 'text',
-      placeholder: 'Enter Name'
+      label: 'ReconGL Number',
+      name: 'accountNo',
+      placeholder: 'Enter Account Number',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      required: true,
+      onPasteAutoFill: true,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
     },
     {
-      label: 'Recon GL Number',
-      name: 'reconGlNumber',
+      label: 'ReconGL Name',
+      name: 'accountName',
       type: 'text',
-      placeholder: 'Enter Number'
+      disabled: true
     },
     {
       label: 'SPGL',
@@ -663,4 +546,5 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+
 
