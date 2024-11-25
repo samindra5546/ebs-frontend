@@ -32,18 +32,13 @@
      border-radius: 100%;
  }
  
- .file-preview-list {
-     display: grid;
-     gap:.5rem;
- }
  
  .file-preview-item {
      display: inline-flex;
-     gap: .5rem;
+     gap: .75rem;
      align-items: center;
  
      background: var(--light);
-     padding: .75rem .75rem;
      border-radius: .5rem;
  
      .file-preview-item-link {
@@ -63,7 +58,9 @@
  
      .info-icon {
          font-size: 1.125rem;
-        
+         padding: .5rem .5rem;
+         color: var(--accent);
+         border-right: 1px solid var(--accent);
      }
  
      .uploader-preview-close-button, .info-icon {
@@ -156,11 +153,6 @@
 }
   
 
-.single-image-uploader {
-    display: grid;
-    gap: .5rem;
-}
-
 .image-dropzone-preview {
     .info-icon {
         position: absolute;
@@ -178,7 +170,8 @@
     }
 }
 
-
+.file-preview-list,
+.single-file-uploader, .multiple-file-uploader,
 .multiple-image-uploader {
     display: grid;
     gap: .5rem;
