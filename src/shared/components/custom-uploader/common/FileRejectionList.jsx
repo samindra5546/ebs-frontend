@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { bytesToMB } from '../../../utils/helperUtils';
+import { bytesToMB } from './utils';
 
 /**
  * FileRejectionList Component

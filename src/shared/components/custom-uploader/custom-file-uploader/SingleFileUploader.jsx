@@ -3,7 +3,7 @@ import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
 import { FilePreviewItem } from './FilePreviewItem';
-import { MBToBytes } from '../../../utils/helperUtils';
+import { MBToBytes } from '../common/utils';
 
 /**
  * A React component for uploading a single file with support for file type validation, size limits,

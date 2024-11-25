@@ -2,11 +2,17 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { CustomInput } from '../../shared/hook-form-components';
-import { validateFile, validateImage } from '../../shared/utils/validation';
 import { usePostMutation } from '../../shared/api/Mutations';
 import CustomFileUploader from '../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import CustomImageUploader from '../../shared/components/custom-uploader/custom-image-uploader/CustomImageUploader';
-import { MBToBytes } from '../../shared/utils/helperUtils';
+import {
+  MAX_IMAGE_FILE_SIZE_IN_BYTE,
+  MAX_PDF_FILE_SIZE_IN_MB,
+  MAX_PDF_FILE_SIZE_IN_BYTE,
+  MAX_IMAGE_FILE_SIZE_IN_MB,
+  validateFile,
+  validateImage
+} from '../../shared/components/custom-uploader/common/utils';
 
 // TODO: Must need remove before merge
 export default function TestImageUpload() {
@@ -17,53 +23,47 @@ export default function TestImageUpload() {
   );
 }
 
-const MAX_IMAGE_FILE_SIZE_IN_MB = 3;
-const MAX_IMAGE_FILE_SIZE_IN_BYTE = MBToBytes(MAX_IMAGE_FILE_SIZE_IN_MB);
-
-const MAX_FILE_SIZE_IN_MB = 1;
-const MAX_FILE_SIZE_IN_BYTE = MBToBytes(MAX_FILE_SIZE_IN_MB);
-
 const testImageUploadFormSchema = yup.object({
   name: yup.string().required('Name is required'),
   singleFile1: validateFile({
-    required: true,
-    maxSizeInByte: MAX_FILE_SIZE_IN_BYTE
+    isRequired: true,
+    maxSizeInByte: MAX_PDF_FILE_SIZE_IN_BYTE
   }),
   multipleFile1: yup
     .array()
     .of(
       validateFile({
-        required: true,
-        maxSizeInByte: MAX_FILE_SIZE_IN_BYTE
+        isRequired: true,
+        maxSizeInByte: MAX_PDF_FILE_SIZE_IN_BYTE
       })
     )
     .required('At least one file is required.')
     .min(1, 'At least one file is required.')
     .max(4, 'You can upload a maximum of 4 files.'),
   profileImage: validateImage({
-    required: true,
+    isRequired: true,
     maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
   }),
   galleryImages: yup
     .array()
     .of(
       validateImage({
-        required: true,
-        maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
+        isRequired: true,
+        maxSizeInByte: 200 * 1024
       })
     )
     .required('At least one image is required.')
     .min(1, 'At least one image is required.')
     .max(4, 'You can upload a maximum of 4 images.'),
   coverImage: validateImage({
-    required: false,
+    isRequired: false,
     maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
   }),
   otherImages: yup
     .array()
     .of(
       validateImage({
-        required: false,
+        isRequired: false,
         maxSizeInByte: MAX_IMAGE_FILE_SIZE_IN_BYTE
       })
     )
@@ -86,10 +86,10 @@ async function handleFileField(fieldData) {
       return new File([blob], fileName);
     } catch (error) {
       console.error(`Failed to load file from URL: ${fieldData}`, error);
-      return null; // Return null if the conversion fails
+      return null;
     }
   }
-  return null; // Return null if neither File nor string
+  return null;
 }
 
 // base64
@@ -206,7 +206,7 @@ function ImageUploader() {
                 control={control}
                 name={`singleFile1`}
                 btnText="Browse PDF file"
-                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_PDF_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'application/pdf': []
                 }}
@@ -218,7 +218,7 @@ function ImageUploader() {
                 control={control}
                 name={`multipleFile1`}
                 btnText="Browse PDF files"
-                maxSizeInMb={MAX_FILE_SIZE_IN_MB}
+                maxSizeInMb={MAX_PDF_FILE_SIZE_IN_MB}
                 acceptedFileTypes={{
                   'application/pdf': []
                 }}

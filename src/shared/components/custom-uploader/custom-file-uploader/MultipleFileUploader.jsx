@@ -3,7 +3,7 @@ import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
 import { FilePreviewItem } from './FilePreviewItem';
-import { MBToBytes } from '../../../utils/helperUtils';
+import { MBToBytes } from '../common/utils';
 
 /**
  * A React component for uploading multiple files with support for file type validation, size limits,
@@ -103,7 +103,7 @@ export function MultipleFileUploader({
             <FileRejectionList fileRejections={fileRejections} />
 
             {/* Display validation error */}
-            {error && <p className="text-danger mt-2">{error.message}</p>}
+            {error && <p className="error-message">{error.message}</p>}
           </div>
         );
       }}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { bytesToMB, getFileNameFromUrl } from '../../../utils/helperUtils';
+import { bytesToMB, getFileNameFromUrl } from '../common/utils';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 

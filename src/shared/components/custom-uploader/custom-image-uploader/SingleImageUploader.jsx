@@ -2,11 +2,7 @@ import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
-import {
-  bytesToMB,
-  getFileNameFromUrl,
-  MBToBytes
-} from '../../../utils/helperUtils';
+import { bytesToMB, getFileNameFromUrl, MBToBytes } from '../common/utils';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 
