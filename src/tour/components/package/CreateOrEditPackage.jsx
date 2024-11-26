@@ -421,7 +421,8 @@ const CreateOrEditPackage = () => {
                     step={step}
                     setStep={setStep}
                     COLOR_CODE={COLOR_CODE}
-                    isEnable={!!state?.packageId && isValid}
+                    // isEnable={!!state?.packageId && isValid}
+                    isEnable={packageId && isValid}
                     triggerPrevious={triggerPrevious}
                     triggerSubmit={triggerSubmit}
                   />
@@ -435,27 +436,12 @@ const CreateOrEditPackage = () => {
                       labelKeyName="packageName"
                       valueKeyName="id"
                       searchKeyName="packageName"
+                      onSelect={(newValue) => {
+                        if (newValue !== null) {
+                          setPackageId(newValue.value);
+                        }
+                      }}
                     />
-                    {/* <div className="form-group">
-                      <CustomConfirmationCheck
-                        control={control}
-                        name="isHajjUmrahPackage"
-                        label="Hajj/Umrah"
-                        type="switch"
-                        position="8/4"
-                        inlineLabel
-                        isSwitchSingleItem
-                        disabled={!!packageId}
-                        callback={({ value, handler }) => {
-                          handleIsHajjUmrahToggle(!value, handler);
-                        }}
-                        options={[
-                          { value: true, label: '' },
-                          { value: false, label: '' }
-                        ]}
-                        fieldName="Hajj/Umrah"
-                      />
-                    </div> */}
                   </AppCardHeader>
                 </div>
               </>

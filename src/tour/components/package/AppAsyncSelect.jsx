@@ -10,6 +10,7 @@ import { useApiContext } from '../../../shared/contexts/ApiClientContext';
  * @param {String} params.labelKeyName  the label key name from each of the response object
  * @param {String} params.valueKeyName  the value key name from each of the response object
  * @param {String} params.searchKeyName  the search key name that will show up as a query parameter
+ * @param {Function} params.onSelect  the callback to fire after selecting an option
  * @returns
  */
 const AppAsyncSelect = ({
@@ -17,7 +18,8 @@ const AppAsyncSelect = ({
   queryParam,
   labelKeyName,
   valueKeyName,
-  searchKeyName
+  searchKeyName,
+  onSelect
 }) => {
   const backend = useApiContext();
 
@@ -56,6 +58,7 @@ const AppAsyncSelect = ({
         })
       }}
       isClearable
+      onChange={(newValue, actionMeta) => onSelect(newValue, actionMeta)}
     />
   );
 };
