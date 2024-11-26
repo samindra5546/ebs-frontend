@@ -110,6 +110,13 @@ export default function InvoiceList() {
   const { parentMenu, activeMenu } =
     parentNActiveMenuTitleMap?.get(pathname) || {};
 
+  const stringListRemover = (input) => {
+    return input
+      .toString()
+      .replace(/\b[Ll]ist\b/g, '')
+      .trim();
+  };
+
   const {
     hasViewPermission,
     hasPermission: hasPostingPermission,
@@ -217,7 +224,7 @@ export default function InvoiceList() {
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
-    },
+    }
   ];
 
   const [key, setKey] = useState('unpostedTab');
@@ -607,7 +614,9 @@ export default function InvoiceList() {
 
             <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
-                <Modal.Title>{activeMenu} Details</Modal.Title>
+                <Modal.Title>
+                  {stringListRemover(activeMenu)} Details
+                </Modal.Title>
               </Modal.Header>
               <Modal.Body>
                 <ViewPostedUnPostedInvoiceDetails
@@ -651,3 +660,4 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
+
