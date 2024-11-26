@@ -1,21 +1,22 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 // import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
-import useGET from '../../hooks/use-get.hook';
 // import Swal from 'sweetalert2';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
+import { allowOnlyIntegerNumber, allowOnlyPhoneNumber } from '../../utils/commonFunc';
 
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
@@ -203,6 +204,7 @@ const BankBranchModify = () => {
                             id="val-routingNumber"
                             name="val-routingNumber"
                             placeholder="Enter Bank Routing Number"
+                            onKeyPress={allowOnlyIntegerNumber}
                             {...register('routingNumber')}
                           />
                           {errors && (
@@ -249,6 +251,7 @@ const BankBranchModify = () => {
                             id="val-mobileNo"
                             name="val-mobileNo"
                             placeholder="Enter Contact Mobile Number"
+                            onKeyPress={allowOnlyPhoneNumber}
                             {...register('mobileNo')}
                           />
                           {errors && (
@@ -368,6 +371,7 @@ const BankBranchModify = () => {
                             id="val-landPhoneNo"
                             name="val-landPhoneNo"
                             placeholder="Enter Landphone Number"
+                            onKeyPress={allowOnlyPhoneNumber}
                             {...register('landPhoneNo')}
                           />
                           {errors && (
