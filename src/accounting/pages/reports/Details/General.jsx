@@ -1,14 +1,14 @@
-import React, { Fragment, useRef } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../vfs_fonts';
-import amountFormatter from '../../../utils/other-text';
+import React, { Fragment, useRef } from 'react';
 import { Modal, Table } from 'react-bootstrap';
-import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import useGET from '../../../hooks/use-get.hook';
 import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 import TableNoDataFound from '../../../components/common/TableNoDataFound';
+import useGET from '../../../hooks/use-get.hook';
+import amountFormatter from '../../../utils/other-text';
+import { vfs_fonts } from '../vfs_fonts';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.vfs = vfs_fonts;
@@ -207,7 +207,7 @@ function transactionDetailsPDF({
     // pdfMake.createPdf(documentDefinition).download('Transaction Report');
     pdfMake
       .createPdf(documentDefinition, undefined, undefined, vfs_fonts)
-      .download(`Transaction Report ${Date.now()}`);
+      .download('Transaction Report');
   }
 }
 
@@ -506,4 +506,3 @@ const General = ({ show, handleClose, id, status }) => {
 };
 
 export default General;
-

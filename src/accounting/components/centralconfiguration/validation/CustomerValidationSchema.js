@@ -18,7 +18,13 @@ const CustomerValidationSchema = yup
     //     /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     //     'Invalid email format'
     //   ),
-    mobileNumber: yup.string().trim().max(15, 'Maximum 15 digits allowed'),
+    mobileNumber: yup
+    .string()
+    .trim()
+    .matches(/^(?:\+880|880|0)(13|15|16|17|18|19)\d{8}$/, {
+      message: 'Invalid phone number format',
+      excludeEmptyString: true
+    }),
     zoneCode: yup.string().trim().max(10, 'Maximum 10 digits allowed'),
     zoneName: yup.string().trim().max(100, 'Maximum 100 characters allowed')
   })
