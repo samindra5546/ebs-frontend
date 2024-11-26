@@ -21,7 +21,8 @@ const CommonFilterFields = ({
   refetch,
   searchValues,
   setSearchPage,
-  glType = 'c'
+  glType = 'c',
+  customQuery = ""
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -129,6 +130,7 @@ const CommonFilterFields = ({
           size={'lg'}
           criteria={glType}
           getItemFromParentGlTable={getItemFromParentGlTable}
+          customQuery={customQuery}
         />
       </div>
     </div>

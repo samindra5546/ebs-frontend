@@ -518,6 +518,7 @@ const SupplierReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                customQuery='&isReconGL=true&reconGLFor=vendor'
               />
             )}
 
@@ -546,5 +547,3 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
-
-

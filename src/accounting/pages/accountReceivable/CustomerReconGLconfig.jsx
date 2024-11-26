@@ -552,6 +552,7 @@ const CustomerReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                customQuery='&isReconGL=true&reconGLFor=customer'
               />
             )}
 
@@ -580,4 +581,3 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
-
