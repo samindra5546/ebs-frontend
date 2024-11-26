@@ -16,7 +16,7 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 // import Swal from 'sweetalert2';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-import { allowOnlyIntegerNumber, allowOnlyPhoneNumber } from '../../utils/commonFunc';
+import { allowOnlyIntegerNumber, allowOnlyPhoneNumber, allowOnlyFaxNumber } from '../../utils/commonFunc';
 
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
@@ -275,6 +275,7 @@ const BankBranchModify = () => {
                             id="val-fax"
                             name="val-fax"
                             placeholder="Enter Fax Number"
+                            onKeyPress={allowOnlyFaxNumber}
                             {...register('fax')}
                           />
                           {errors && (
@@ -390,7 +391,7 @@ const BankBranchModify = () => {
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="text"
+                            type="email"
                             className="form-control"
                             id="val-email"
                             name="val-email"
