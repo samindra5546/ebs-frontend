@@ -25,6 +25,15 @@ export const allowOnlyPhoneNumber = (e) => {
   }
 };
 
+export const allowOnlyFaxNumber = (e) => {
+  const isValidKey = /^[0-9+()\-\s]$/.test(e.key);
+
+  if (!isValidKey) {
+    e.preventDefault();
+  }
+};
+
+
 // filtering column value
 export const searchValueInColumn = (obj, key, value) => {
   if (obj[key] !== null && obj[key] !== undefined && key === 'accStatus') {

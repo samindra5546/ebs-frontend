@@ -19,8 +19,7 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       email: yup
         .string()
         .trim()
-        .matches(/^[a-zA-Z0-9@.]+$ || ""/, 'Invalid email format')
-        .max(200, 'Email can not be more than 200 characters'),
+        .email('Invalid email format'),
       mobileNo: yup
         .string()
         .trim()
