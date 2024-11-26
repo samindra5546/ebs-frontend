@@ -13,11 +13,9 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 
 const {
-  REPORT_TITLE_TXT,
-  CUST_LEDGER_TXT,
-  CUST_LEDGER_FILTER_TXT,
-  CUST_LEDGER_PREVIEW_TXT
-} = BREADCRUMB_TEXT.report;
+  report: { CUST_LEDGER_TXT, CUST_LEDGER_FILTER_TXT, CUST_LEDGER_PREVIEW_TXT },
+  accReceivable: { TITLE_TEXT }
+} = BREADCRUMB_TEXT;
 
 const CustomerLedgerReport = () => {
   const [params, setParams] = useState({});
@@ -140,7 +138,7 @@ const CustomerLedgerReport = () => {
     <div>
       <PageTitle
         activeMenu={CUST_LEDGER_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={TITLE_TEXT}
         pageContent={CUST_LEDGER_TXT}
       />
 

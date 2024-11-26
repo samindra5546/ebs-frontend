@@ -115,6 +115,13 @@ export default function InvoiceList() {
   const { parentMenu, activeMenu } =
     parentNActiveMenuTitleMap?.get(pathname) || {};
 
+  const stringListRemover = (input) => {
+    return input
+      .toString()
+      .replace(/\b[Ll]ist\b/g, '')
+      .trim();
+  };
+
   const {
     hasViewPermission,
     hasPermission: hasPostingPermission,
@@ -617,7 +624,9 @@ const fileName = () => {
 
             <CommonModal onClose={handleClose} show={show} size={'xl'}>
               <Modal.Header closeButton>
-                <Modal.Title>{activeMenu} Details</Modal.Title>
+                <Modal.Title>
+                  {stringListRemover(activeMenu)} Details
+                </Modal.Title>
               </Modal.Header>
               <Modal.Body>
                 <ViewPostedUnPostedInvoiceDetails
@@ -661,3 +670,4 @@ const fileName = () => {
     </Fragment>
   );
 }
+
