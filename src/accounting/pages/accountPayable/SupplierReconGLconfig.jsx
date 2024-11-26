@@ -49,8 +49,8 @@ const SupplierReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Number', className: '', key: 'supplierNumber' },
-    { label: 'Name', className: '', key: 'supplierName' },
+    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
+    { label: 'Supplier Name', className: '', key: 'supplierName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
     { label: 'Indicator', className: '', key: 'indicatorName' }
@@ -100,17 +100,6 @@ const SupplierReconGLconfig = () => {
     onSuccess
   );
 
-  //   //update supplier
-  //   const supplierUpdate = API.UPDATE_SUPPLIER;
-  //   const { mutate: SupplierUpdate, isLoading: isSupplierUpdating } = usePut(
-  //     supplierUpdate,
-  //     onSuccess
-  //   );
-
-  //   //delete supplier
-  //   const deleteSupplier = API.DELETE_SUPPLIER;
-  //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
-
   const onSubmit = (data) => {
     if (!data?.accName) {
       notifyWarning('Provide GL Information');
@@ -152,38 +141,6 @@ const SupplierReconGLconfig = () => {
     searchValues,
     hasViewPermission
   );
-
-  //export supplier list
-  //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  //   const supplierDownload = API.DOWNLOAD_SUPPLIER;
-  //   const handleExport = () => {
-  //     const fileName = 'Suppliers';
-  //     downloadExcel(supplierDownload, searchValues, fileName);
-  //   };
-
-  // function splitArrayById(arr) {
-  //   const greaterThan2000 = [];
-  //   const lessThan2000 = [];
-
-  //   arr?.forEach((item) => {
-  //     if (item.id > 2000) {
-  //       greaterThan2000.push({
-  //         label: item?.name,
-  //         value: item?.id
-  //       });
-  //     } else if (item.id < 2000) {
-  //       lessThan2000.push({
-  //         label: item?.name,
-  //         value: item?.id
-  //       });
-  //     }
-  //   });
-
-  //   return {
-  //     greaterThan2000,
-  //     lessThan2000
-  //   };
-  // }
 
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
@@ -303,42 +260,6 @@ const SupplierReconGLconfig = () => {
     if (field === 'bankAccountId')
       setValue('bankAccountName', data?.bankAccountName);
   };
-
-  // const handleEdit = (data) => {
-  //   setIsAdd(true);
-  //   setIsUpdating(true);
-  //   setEditableItem(data);
-  //   setSearchLayout(false);
-  // };
-
-  // const handleDelete = (item) => {
-  //   console.log(item);
-  //   // let id = item?.id;
-  //   // if (id) {
-  //   //   deleteConfirmation().then((result) => {
-  //   //     if (result.isConfirmed) {
-  //   //       SupplierDelete(id);
-  //   //     }
-  //   //   });
-  //   // }
-  // };
-
-  // const actionIcons = [
-  //   {
-  //     icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-  //     handler: handleEdit,
-  //     bgColor: 'btn-primary',
-  //     tooltip: 'Edit',
-  //     componentCode: AccountingComponentCode.Update
-  //   },
-  //   {
-  //     icon: <MdDelete color="white" size={16} />, // Delete icon
-  //     handler: handleDelete,
-  //     bgColor: 'btn-danger',
-  //     tooltip: 'Delete',
-  //     componentCode: AccountingComponentCode.Delete
-  //   }
-  // ];
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -666,4 +587,5 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+
 
