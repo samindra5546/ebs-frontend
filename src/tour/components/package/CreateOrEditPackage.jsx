@@ -3,12 +3,14 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
+import AppAsyncSelect from './AppAsyncSelect';
 import { StepCountComponent } from './StepCountComponent';
 
 const COLOR_CODE = 'var(--secondary)';
@@ -410,9 +412,9 @@ const CreateOrEditPackage = () => {
             <Loader />
           </div>
         ) : (
-          <>
-            <StepFormComponent
-              render={({ isValid, triggerSubmit, triggerPrevious }) => (
+          <StepFormComponent
+            render={({ isValid, triggerSubmit, triggerPrevious }) => (
+              <>
                 <div className="d-flex justify-content-end mb-5 gap-3">
                   <StepCountComponent
                     stepData={stepData}
@@ -424,9 +426,41 @@ const CreateOrEditPackage = () => {
                     triggerSubmit={triggerSubmit}
                   />
                 </div>
-              )}
-            />
-          </>
+                <div className="card">
+                  <AppCardHeader
+                    className="align-items-center"
+                    title="Search Package">
+                    <AppAsyncSelect
+                      apiEndPoint="/tourPackages/active/packageNames"
+                      labelKeyName="packageName"
+                      valueKeyName="id"
+                      searchKeyName="packageName"
+                    />
+                    {/* <div className="form-group">
+                      <CustomConfirmationCheck
+                        control={control}
+                        name="isHajjUmrahPackage"
+                        label="Hajj/Umrah"
+                        type="switch"
+                        position="8/4"
+                        inlineLabel
+                        isSwitchSingleItem
+                        disabled={!!packageId}
+                        callback={({ value, handler }) => {
+                          handleIsHajjUmrahToggle(!value, handler);
+                        }}
+                        options={[
+                          { value: true, label: '' },
+                          { value: false, label: '' }
+                        ]}
+                        fieldName="Hajj/Umrah"
+                      />
+                    </div> */}
+                  </AppCardHeader>
+                </div>
+              </>
+            )}
+          />
         )}
       </div>
     </Fragment>
@@ -434,3 +468,4 @@ const CreateOrEditPackage = () => {
 };
 
 export default CreateOrEditPackage;
+
