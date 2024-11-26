@@ -112,15 +112,15 @@ const BankAccountList = () => {
   const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH);
 
   const headings = [
-    { label: 'GL Name', className: '', key: 'glName' },
-    { label: 'Recon GL Code', className: '', key: 'reconGLCode' },
-    { label: 'Account Name', className: '', key: 'bankAccountName' },
-    { label: 'Account Number', className: '', key: 'bankAccountNo' },
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'bankBranchName' },
     { label: 'Account Type', className: '', key: 'bankAccountTypeName' },
-    { label: 'COA Account', className: '', key: 'chartofAccountName' },
-    { label: 'COA Acc No', className: '', key: 'accountNo' }
+    { label: 'Account Name', className: '', key: 'bankAccountName' },
+    { label: 'Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Recon GL Code', className: '', key: 'reconGLCode' },
+    { label: 'GL Name', className: '', key: 'glName' },
+    // { label: 'COA Account', className: '', key: 'chartofAccountName' },
+    // { label: 'COA Acc No', className: '', key: 'accountNo' }
   ];
 
   const actionIcons = [
