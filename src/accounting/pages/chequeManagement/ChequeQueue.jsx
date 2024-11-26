@@ -1,33 +1,31 @@
-import React, { useState } from 'react';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdModeEditOutline, MdClose, MdBackHand } from 'react-icons/md';
-import CommonModal from '../../components/common/CommonModal';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { Tabs, Tab } from 'react-bootstrap';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import chequeMgmtChequeAddSchema, {
-  chequeUpdateSchema
-} from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import styles from './common.module.css';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import useExcelDownload from '../../hooks/use-download-excel';
-import useIsSearching from '../../hooks/useIsSearching';
 import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
-import ChequeQueueUpdate from './ChequeQueueUpdate';
-import formatDate from '../../utils/formatDate';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import formatDate from '../../utils/formatDate';
+import ChequeQueueUpdate from './ChequeQueueUpdate';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -151,6 +149,15 @@ const ChequeQueue = () => {
   };
 
   const headings = [
+    
+    { label: 'Bank Name', className: '', key: 'bankName' },
+    { label: 'Branch Name', className: '', key: 'bankBranchName' },
+    { label: 'Bank Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Transaction Number', className: '', key: 'transactionNo' },
+    { label: 'Cheque Number', className: '', key: 'chequeNo' },
+    // { label: 'Cheque Type', className: '', key: 'chequeType' },
+    { label: 'Amount', className: '', key: 'chequeAmount' },
+    { label: 'Status', className: '', key: 'statusName' },
     {
       label: 'Action Date',
       className: 'w-20',
@@ -161,36 +168,28 @@ const ChequeQueue = () => {
         }
       }
     },
-    { label: 'Bank Name', className: '', key: 'bankName' },
-    { label: 'Branch Name', className: '', key: 'bankBranchName' },
-    { label: 'Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Transaction Number', className: '', key: 'transactionNo' },
-    { label: 'Cheque Number', className: '', key: 'chequeNo' },
-    // { label: 'Cheque Type', className: '', key: 'chequeType' },
-    { label: 'Status', className: '', key: 'statusName' },
-    { label: 'Amount', className: '', key: 'chequeAmount' },
-    {
-      label: 'Pass Date',
-      className: '',
-      key: 'passDate',
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      }
-    },
-    {
-      label: 'Expired Date',
-      className: '',
-      key: 'expireDate',
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      }
-    },
-    { label: 'Party', className: '', key: 'party' },
-    { label: 'Remarks', className: '', key: 'remarks' }
+    // {
+    //   label: 'Pass Date',
+    //   className: '',
+    //   key: 'passDate',
+    //   render: (value) => {
+    //     if (value) {
+    //       return formatDatewithMonth(value);
+    //     }
+    //   }
+    // },
+    // {
+    //   label: 'Expired Date',
+    //   className: '',
+    //   key: 'expireDate',
+    //   render: (value) => {
+    //     if (value) {
+    //       return formatDatewithMonth(value);
+    //     }
+    //   }
+    // },
+    // { label: 'Party', className: '', key: 'party' },
+    // { label: 'Remarks', className: '', key: 'remarks' }
   ];
 
   const searchFields = [
@@ -228,10 +227,10 @@ const ChequeQueue = () => {
       isSearchable: true
     },
     {
-      label: 'Transaction No.',
+      label: 'Document No.',
       name: 'TransactionNo',
       type: 'text',
-      placeholder: 'Enter Transaction Number '
+      placeholder: 'Enter Document Number '
     },
     {
       label: 'Cheque Number',

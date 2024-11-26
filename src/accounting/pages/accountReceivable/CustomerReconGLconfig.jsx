@@ -49,8 +49,8 @@ const CustomerReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Number', className: '', key: 'customerNumber' },
-    { label: 'Name', className: '', key: 'customerName' },
+    { label: 'Customer Number', className: '', key: 'customerNumber' },
+    { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
     { label: 'SPGL', className: '', key: 'spGlName' }
@@ -290,16 +290,22 @@ const CustomerReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'Recon GL Name',
-      name: 'reconGlName',
-      type: 'text',
-      placeholder: 'Enter Name'
+      label: 'ReconGL Number',
+      name: 'accountNo',
+      placeholder: 'Enter Account Number',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      required: true,
+      onPasteAutoFill: true,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
     },
     {
-      label: 'Recon GL Number',
-      name: 'reconGlNo',
+      label: 'ReconGL Name',
+      name: 'accountName',
       type: 'text',
-      placeholder: 'Enter Number'
+      disabled: true
     },
     {
       label: 'SPGL',
@@ -546,6 +552,7 @@ const CustomerReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                customQuery='&isReconGL=true&reconGLFor=customer'
               />
             )}
 
@@ -574,4 +581,3 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
-

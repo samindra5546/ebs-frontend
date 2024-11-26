@@ -15,6 +15,11 @@ import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
 function ChartOfAccounting() {
+  const {
+    config: { CHARTOA_TXT },
+    glModule: { CONFIG_TITLE_TXT }
+  } = BREADCRUMB_TEXT;
+
   const [isLoading, setIsLoading] = useState(false);
   const [searchlayout, setSearchLayout] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
@@ -146,13 +151,13 @@ function ChartOfAccounting() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={BREADCRUMB_TEXT?.config?.CHARTOA_TXT}
-        motherMenu={BREADCRUMB_TEXT?.config?.CONFIG_TITLE_TXT}
-        pageContent={BREADCRUMB_TEXT?.config?.CHARTOA_TXT}
+        activeMenu={CHARTOA_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={CHARTOA_TXT}
       />
 
       <CommonCardHeader
-        title={BREADCRUMB_TEXT?.config?.CHARTOA_TXT}
+        title={CHARTOA_TXT}
         enableExport
         disabledAdd
         handleExport={handleExport}
@@ -183,3 +188,4 @@ function ChartOfAccounting() {
 }
 
 export default ChartOfAccounting;
+
