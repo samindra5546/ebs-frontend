@@ -149,6 +149,15 @@ const ChequeQueue = () => {
   };
 
   const headings = [
+    
+    { label: 'Bank Name', className: '', key: 'bankName' },
+    { label: 'Branch Name', className: '', key: 'bankBranchName' },
+    { label: 'Bank Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Transaction Number', className: '', key: 'transactionNo' },
+    { label: 'Cheque Number', className: '', key: 'chequeNo' },
+    // { label: 'Cheque Type', className: '', key: 'chequeType' },
+    { label: 'Amount', className: '', key: 'chequeAmount' },
+    { label: 'Status', className: '', key: 'statusName' },
     {
       label: 'Action Date',
       className: 'w-20',
@@ -159,14 +168,6 @@ const ChequeQueue = () => {
         }
       }
     },
-    { label: 'Bank Name', className: '', key: 'bankName' },
-    { label: 'Branch Name', className: '', key: 'bankBranchName' },
-    { label: 'Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Document Number', className: '', key: 'transactionNo' },
-    { label: 'Cheque Number', className: '', key: 'chequeNo' },
-    // { label: 'Cheque Type', className: '', key: 'chequeType' },
-    { label: 'Status', className: '', key: 'statusName' },
-    { label: 'Amount', className: '', key: 'chequeAmount' },
     // {
     //   label: 'Pass Date',
     //   className: '',

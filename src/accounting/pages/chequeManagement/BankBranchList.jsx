@@ -116,15 +116,15 @@ const BankBranchList = () => {
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'branchName' },
-    { label: 'Routing No.', className: '', key: 'routingNumber' },
+    { label: 'Routing Number', className: '', key: 'routingNumber' },
     { label: 'Swift Code', className: '', key: 'swiftCode' },
-    { label: 'Mobile', className: '', key: 'mobileNo' },
+    // { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
     { label: 'Email', className: '', key: 'email' },
-    { label: 'Fax', className: '', key: 'fax' },
-    { label: 'Website', className: '', key: 'website' },
-    { label: 'Postal Code', className: '', key: 'postalCode' },
-    { label: 'Address', className: '', key: 'address' }
+    // { label: 'Fax', className: '', key: 'fax' },
+    // { label: 'Website', className: '', key: 'website' },
+    // { label: 'Postal Code', className: '', key: 'postalCode' },
+    // { label: 'Address', className: '', key: 'address' }
   ];
 
   const actionIcons = [
