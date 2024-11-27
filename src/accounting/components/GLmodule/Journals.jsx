@@ -1870,7 +1870,7 @@ const Journals = ({
                                     `transactionDetailsGlobals.${index}.type`
                                   )
                               )}
-                              dataLabel="spglIndicator"
+                              dataLabel="indicator"
                               dataValue="code"
                               customMinWidth="5rem"
                               disabled={
