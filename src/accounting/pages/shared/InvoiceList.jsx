@@ -145,7 +145,7 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     {
-      label: 'Transaction Date',
+      label: 'TXN Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
