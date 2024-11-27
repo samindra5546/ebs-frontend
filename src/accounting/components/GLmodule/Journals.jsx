@@ -850,7 +850,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'TNX Number',
+          label: 'Document Number',
           name: 'documentNumber',
           type: 'text',
           placeholder: 'Auto Generated',
@@ -858,7 +858,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'Document Date',
+          label: 'TNX Date',
           name: 'transDate',
           type: 'datePicker',
           disabled: true,
@@ -866,7 +866,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'TNX Date',
+          label: 'Document Date',
           name: 'valueDate',
           type: 'datePicker',
           // disabled: true,
@@ -1870,7 +1870,7 @@ const Journals = ({
                                     `transactionDetailsGlobals.${index}.type`
                                   )
                               )}
-                              dataLabel="spglIndicator"
+                              dataLabel="indicator"
                               dataValue="code"
                               customMinWidth="5rem"
                               disabled={

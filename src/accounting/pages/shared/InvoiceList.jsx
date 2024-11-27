@@ -145,7 +145,7 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     {
-      label: 'Transaction Date',
+      label: 'TXN Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
@@ -632,12 +632,13 @@ const fileName = () => {
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
-                  postData={postData}
                   refetch={refetch}
-                  // tabKey={key}
+                  tabKey={key}
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
+                  showPostBtn={(key === unPostedTab)}
+                  closebtn={handleClose}
                 />
               </Modal.Body>
             </CommonModal>
@@ -653,7 +654,6 @@ const fileName = () => {
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
-                  postData={postData}
                   refetch={refetch}
                   tabKey={key}
                   createById={createdById}
@@ -670,4 +670,3 @@ const fileName = () => {
     </Fragment>
   );
 }
-
