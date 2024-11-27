@@ -1,8 +1,8 @@
 import * as yup from 'yup';
 import { isValidFileType } from '../../tour-utils/validation';
 
-import { configs } from '../../tour-configs/config';
 import { MAX_IMAGE_SIZE } from '../../../shared/utils/validation';
+import { configs } from '../../tour-configs/config';
 
 export const calculateTourPackage = ({
   netVal,
@@ -62,9 +62,10 @@ const stepOneSchema = yup
     packageCode: yup
       .string()
       .trim()
-      .required('Tour code is required')
+      // .required('Tour code is required')
       .max(5, 'Tour code length must be less or equal to 5')
-      .matches(/^\S*$/, 'Tour code cannot contain spaces'),
+      .matches(/^\S*$/, 'Tour code cannot contain spaces')
+      .notRequired(),
     packageName: yup
       .string()
       .trim()
@@ -528,4 +529,5 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
     })
     .required();
 
-export { stepOneSchema, stepTwoSchema, stepThreeSchema, stepFourSchema };
+export { stepFourSchema, stepOneSchema, stepThreeSchema, stepTwoSchema };
+

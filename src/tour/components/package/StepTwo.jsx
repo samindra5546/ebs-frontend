@@ -1,16 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomEditor,
   CustomInput
 } from '../../../shared/hook-form-components';
-import { stepTwoSchema } from './packageSchema';
-import { toast } from 'react-toastify';
 import useTourPackage from '../../hooks/useTourPackage';
+import { stepTwoSchema } from './packageSchema';
 
 const StepTwo = ({
   nextStep,
@@ -84,7 +84,72 @@ const StepTwo = ({
           <AppCardHeader title="Package Details" />
 
           <div className="card-body">
-            <div className="row">
+            <Tabs defaultActiveKey="overview" className="custom-tab border-0">
+              <Tab title="Overview" eventKey="overview">
+                <CustomEditor
+                  value={formData?.packageOverview ?? ''}
+                  control={control}
+                  name="packageOverview"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.packageOverview?.message}
+                  </p>
+                )}
+              </Tab>
+
+              <Tab title="Hotel Details" eventKey="hotel_details">
+                <CustomEditor
+                  value={formData?.travelTips ?? ''}
+                  control={control}
+                  name="travelTips"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.travelTips?.message}
+                  </p>
+                )}
+              </Tab>
+
+              <Tab title="Inclusion" eventKey="inclusion">
+                <CustomEditor
+                  value={formData?.inclusion ?? ''}
+                  control={control}
+                  name="inclusion"
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.inclusion?.message}</p>
+                )}
+              </Tab>
+
+              <Tab title="Exclusion" eventKey="exclusion">
+                <CustomEditor
+                  value={formData?.exclusion ?? ''}
+                  control={control}
+                  name="exclusion"
+                />
+                {errors && (
+                  <p className="text-danger m-0">{errors.exclusion?.message}</p>
+                )}
+              </Tab>
+
+              <Tab title="Additional Note" eventKey="additional_note">
+                <CustomEditor
+                  value={formData?.inclusion ?? ''}
+                  control={control}
+                  name="additionalNote"
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.additionalNote?.message}
+                  </p>
+                )}
+              </Tab>
+            </Tabs>
+          </div>
+
+          <div className="card-body pt-0">
+            {/* <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
                   <FormLabel title="Overview" />
@@ -102,9 +167,9 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
-            <div className="row">
+            {/* <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
                   <FormLabel title="Hotel Details" />
@@ -122,9 +187,9 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
-            <div className="row">
+            {/* <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
                   <FormLabel title="Inclusion" />
@@ -142,9 +207,9 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
-            <div className="row">
+            {/* <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
                   <FormLabel title="Exclusion" />
@@ -162,9 +227,9 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
-            <div className="row">
+            {/* <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
                   <FormLabel title="Additional Note" />
@@ -182,7 +247,7 @@ const StepTwo = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             <div className="row">
               <div className="col-lg-6">

@@ -1,22 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
-  CustomCheck,
+  CustomAdvanceSelect,
+  CustomConfirmationCheck,
   CustomDatePicker,
   CustomInput,
-  CustomSelect,
-  CustomConfirmationCheck,
-  CustomAdvanceSelect
+  CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
 // import { defaultConfirmation } from '../../../shared/utils/swal';
+import { Button } from 'react-bootstrap';
+import useTourPackage from '../../hooks/useTourPackage';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { stepOneSchema } from './packageSchema';
-import { Button } from 'react-bootstrap';
-import useTourPackage from '../../hooks/useTourPackage';
 
 const StepOne = ({
   nextStep,
@@ -109,7 +108,7 @@ const StepOne = ({
     setFormData((prev) => {
       const updatedData = {
         ...prev,
-        stepOne: data,
+        stepOne: data
         // tourAudiences: data?.tourAudiences
       };
 
@@ -214,10 +213,12 @@ const StepOne = ({
                 <CustomInput
                   label="Tour Code"
                   defaultValue={stepOneData.packageCode}
-                  placeholder="Enter tour code"
+                  placeholder="Auto generated code"
                   name="packageCode"
                   control={control}
-                  isRequired
+                  conditions={{
+                    disabled: true
+                  }}
                 />
               </div>
 
@@ -665,3 +666,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

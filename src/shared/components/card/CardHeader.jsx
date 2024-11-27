@@ -13,6 +13,6 @@ export const AppCardHeader = ({ children, className, title, isRequired }) => {
 /**
  * Use as:
  * <AppCardHeader /> if there is no item to show on the right side
- * <AppCardHeader></AppCardHeader> if there is anything to show on the right side
+ * <AppCardHeader></AppCardHeader> and pass children if there is anything to show on the right side
  */
 
