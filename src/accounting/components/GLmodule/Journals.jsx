@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -428,11 +428,17 @@ const Journals = ({
   const totalDrCrAmountInWords = () => {
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
 
-    if (totalDrAmount || totalCrAmount) {
+    if (totalDrAmount === totalCrAmount) {
       return toWords.convert(
         totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
       );
     }
+
+    // if (totalDrAmount || totalCrAmount) {
+    //   return toWords.convert(
+    //     totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+    //   );
+    // }
 
     return '';
   };
@@ -1075,6 +1081,20 @@ const Journals = ({
       setReqID(ReqID);
     }
   }, [watch('requisitionId')]);
+
+  const passDate = watch('passDate');
+  const expireDate = watch('expireDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(passDate) > new Date(expireDate)) {
+      setValue('expireDate', passDate);
+      clearErrors('expireDate');
+    }
+  }, [passDate, expireDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [passDate, handleDateChange]);
 
   const fnMinValueDate = (transactionData) => {
     const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
@@ -2309,11 +2329,18 @@ const Journals = ({
                               label={field?.label}
                               placeholder={field?.placeholder}
                               disabled={field?.disabled}
-                              readOnly={field?.disabled} // only for date picker
                               required={field?.required}
                               floatingLabel={field?.floatingLabel}
                               noBottomMargin={field?.noBottomMargin}
                               errors={errors}
+                              {...(field?.type === 'datePicker' && {
+                                readOnly: field?.disabled,
+                                canEdit: true,
+                                min:
+                                  field?.name === 'expireDate'
+                                    ? new Date(passDate)
+                                    : ''
+                              })}
                               {...(field?.type === 'dropdown' && {
                                 dataLabel: field?.dataLabel,
                                 dataValue: field?.dataValue,
