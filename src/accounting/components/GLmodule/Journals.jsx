@@ -428,11 +428,17 @@ const Journals = ({
   const totalDrCrAmountInWords = () => {
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
 
-    if (totalDrAmount || totalCrAmount) {
+    if (totalDrAmount === totalCrAmount) {
       return toWords.convert(
         totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
       );
     }
+    
+    // if (totalDrAmount || totalCrAmount) {
+    //   return toWords.convert(
+    //     totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+    //   );
+    // }
 
     return '';
   };
