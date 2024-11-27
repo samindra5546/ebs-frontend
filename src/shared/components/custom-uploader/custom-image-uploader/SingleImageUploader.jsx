@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
-import { bytesToMB, getFileNameFromUrl, MBToBytes } from '../common/utils';
+import { bytesToMb, getFileNameFromUrl, mbToBytes } from '../common/utils';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 
@@ -45,7 +45,7 @@ export function SingleImageUploader({
             },
             [onChange]
           ),
-          maxSize: maxSizeInMb ? MBToBytes(maxSizeInMb) : Infinity,
+          maxSize: maxSizeInMb ? mbToBytes(maxSizeInMb) : Infinity,
           maxFiles: 1
         });
 
@@ -86,7 +86,7 @@ export function SingleImageUploader({
                         {value instanceof File && (
                           <p className="file-size">
                             {' '}
-                            Size: {bytesToMB(value.size)}MB
+                            Size: {bytesToMb(value.size)}MB
                           </p>
                         )}
                       </Tooltip>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { bytesToMB, getFileNameFromUrl } from '../common/utils';
+import { bytesToMb, getFileNameFromUrl } from '../common/utils';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 
@@ -16,7 +16,7 @@ export function FilePreviewItem({ value, onDelete }) {
               {value instanceof File ? value.name : getFileNameFromUrl(value)}
             </p>
             {value instanceof File && (
-              <p className="file-size"> Size: {bytesToMB(value.size)}MB</p>
+              <p className="file-size"> Size: {bytesToMb(value.size)}MB</p>
             )}
           </Tooltip>
         }>

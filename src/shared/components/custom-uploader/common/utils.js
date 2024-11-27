@@ -16,9 +16,9 @@ function isValidFileType(fileName, fileType) {
 
 // Maximum file size constants
 export const MAX_IMAGE_FILE_SIZE_IN_MB = 10;
-export const MAX_IMAGE_FILE_SIZE_IN_BYTE = MBToBytes(MAX_IMAGE_FILE_SIZE_IN_MB);
+export const MAX_IMAGE_FILE_SIZE_IN_BYTE = mbToBytes(MAX_IMAGE_FILE_SIZE_IN_MB);
 export const MAX_PDF_FILE_SIZE_IN_MB = 40;
-export const MAX_PDF_FILE_SIZE_IN_BYTE = MBToBytes(MAX_PDF_FILE_SIZE_IN_MB);
+export const MAX_PDF_FILE_SIZE_IN_BYTE = mbToBytes(MAX_PDF_FILE_SIZE_IN_MB);
 
 /**
  * Convert bytes to megabytes (MB) with precision handling.
@@ -27,7 +27,7 @@ export const MAX_PDF_FILE_SIZE_IN_BYTE = MBToBytes(MAX_PDF_FILE_SIZE_IN_MB);
  * @param {number} [precision=2] - Number of decimal places to round to.
  * @returns {number} - File size in MB rounded to the specified precision.
  */
-export function bytesToMB(bytes, precision = 2) {
+export function bytesToMb(bytes, precision = 2) {
   if (typeof bytes !== 'number' || bytes < 0) {
     return 0;
   }
@@ -42,7 +42,7 @@ export function bytesToMB(bytes, precision = 2) {
  * @param {number} mb - File size in megabytes.
  * @returns {number} - File size in bytes.
  */
-export function MBToBytes(mb) {
+export function mbToBytes(mb) {
   if (typeof mb !== 'number' || mb < 0) {
     return 0;
   }
@@ -106,7 +106,7 @@ export function validateImage({
     )
     .test(
       'is-valid-size-if-file',
-      `Max allowed size is ${bytesToMB(maxSizeInByte ?? 0)} MB`,
+      `Max allowed size is ${bytesToMb(maxSizeInByte ?? 0)} MB`,
       (value) => {
         // Skip validation for optional fields
         if (!value) return true;
@@ -184,7 +184,7 @@ export function validateFile({ isRequired, maxSizeInByte }) {
     )
     .test(
       'is-valid-size-if-file',
-      `Max allowed size is ${bytesToMB(maxSizeInByte ?? 0)} MB`,
+      `Max allowed size is ${bytesToMb(maxSizeInByte ?? 0)} MB`,
       (value) => {
         // Skip validation for optional fields
         if (!value) return true;

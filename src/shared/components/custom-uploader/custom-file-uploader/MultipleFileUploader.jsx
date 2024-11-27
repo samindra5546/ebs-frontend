@@ -3,7 +3,7 @@ import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
 import { FilePreviewItem } from './FilePreviewItem';
-import { MBToBytes } from '../common/utils';
+import { mbToBytes } from '../common/utils';
 
 /**
  * A React component for uploading multiple files with support for file type validation, size limits,
@@ -64,7 +64,7 @@ export function MultipleFileUploader({
             },
             [value, onChange]
           ),
-          maxSize: maxSizeInMb ? MBToBytes(maxSizeInMb) : Infinity,
+          maxSize: maxSizeInMb ? mbToBytes(maxSizeInMb) : Infinity,
           maxFiles: maxFiles || 0
         });
 

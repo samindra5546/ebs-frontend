@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { bytesToMB } from './utils';
+import { bytesToMb } from './utils';
 
 /**
  * FileRejectionList Component
@@ -19,13 +19,13 @@ export function FileRejectionList({ fileRejections }) {
           <ul className="file-rejection-list">
             {fileRejections.map(({ file, errors }, index) => (
               <li className="file-rejection-list-item" key={index}>
-                {file.path} - {bytesToMB(file.size)} MB
+                {file.path} - {bytesToMb(file.size)} MB
                 <ul className="file-rejection-list">
                   {errors.map((error, idx) => {
                     // Format message with MB conversion
                     const formattedMessage = error.message.replace(
                       /(\d+)(\s?bytes)/i,
-                      (_, byteSize) => `${bytesToMB(Number(byteSize))} MB`
+                      (_, byteSize) => `${bytesToMb(Number(byteSize))} MB`
                     );
 
                     return (

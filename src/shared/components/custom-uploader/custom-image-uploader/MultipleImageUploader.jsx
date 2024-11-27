@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { FileRejectionList } from '../common/FileRejectionList';
-import { bytesToMB, getFileNameFromUrl, MBToBytes } from '../common/utils';
+import { bytesToMb, getFileNameFromUrl, mbToBytes } from '../common/utils';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
 
@@ -81,7 +81,7 @@ export function MultipleImageUploader({
             },
             [value, onChange]
           ),
-          maxSize: maxSizeInMb ? MBToBytes(maxSizeInMb) : Infinity,
+          maxSize: maxSizeInMb ? mbToBytes(maxSizeInMb) : Infinity,
           maxFiles: maxFiles || 0
         });
 
@@ -174,7 +174,7 @@ const ImagePreviewItem = ({ file, onDelete, onDragStart, onDrop }) => (
             Name: {file instanceof File ? file.name : getFileNameFromUrl(file)}
           </p>
           {file instanceof File && (
-            <p className="file-size"> Size: {bytesToMB(file.size)}MB</p>
+            <p className="file-size"> Size: {bytesToMb(file.size)}MB</p>
           )}
         </Tooltip>
       }>
