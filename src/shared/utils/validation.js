@@ -1,6 +1,8 @@
 export const validFileExtensions = {
-  image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp']
+  image: ['jpg', 'gif', 'png', 'jpeg', 'svg', 'webp'],
+  file: ['pdf']
 };
+
 export function isValidFileType(fileName, fileType) {
   return (
     fileName &&

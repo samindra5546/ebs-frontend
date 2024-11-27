@@ -23,9 +23,7 @@ const RefundPolicySetup = lazy(() => import('./pages/RefundPolicySetup'));
 const PackageInquiry = lazy(() => import('./pages/PackageInquiry'));
 const Location = lazy(() => import('./pages/Location'));
 const InquiryResponse = lazy(() => import('./pages/InquiryResponse'));
-const GeneralInquiryList = lazy(() =>
-  import('./pages/GeneralInquiryList')
-);
+const GeneralInquiryList = lazy(() => import('./pages/GeneralInquiryList'));
 const PackageBooking = lazy(() => import('./pages/PackageBooking'));
 
 const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
@@ -133,3 +131,4 @@ const TourRoutes = [
 ];
 
 export default TourRoutes;
+

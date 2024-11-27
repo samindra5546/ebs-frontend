@@ -95,3 +95,4 @@ const locationSetupSchema = yup
   .required();
 
 export default locationSetupSchema;
+

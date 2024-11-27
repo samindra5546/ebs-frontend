@@ -72,3 +72,4 @@ export const getPassengerType = (passengerType) => {
       return passengerType?.toUpperCase();
   }
 };
+
