@@ -1891,7 +1891,7 @@ const Journals = ({
                                   )
                               )}
                               dataLabel="indicator"
-                              dataValue="code"
+                              dataValue="reconGlId"
                               customMinWidth="5rem"
                               disabled={
                                 !watch(
