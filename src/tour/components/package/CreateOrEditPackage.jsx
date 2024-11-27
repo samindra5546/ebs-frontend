@@ -4,13 +4,13 @@ import { useLocation } from 'react-router-dom';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import AppAsyncSelect from '../../../shared/components/inputs/AppAsyncSelect';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
-import AppAsyncSelect from './AppAsyncSelect';
 import { StepCountComponent } from './StepCountComponent';
 
 const COLOR_CODE = 'var(--secondary)';
