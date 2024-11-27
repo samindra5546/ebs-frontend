@@ -622,7 +622,11 @@ const fileName = () => {
               )}
             </div>
 
-            <CommonModal onClose={handleClose} show={show} size={'xl'}>
+            <CommonModal
+              onClose={handleClose}
+              size={'xl'}
+              show={show}
+              className={'modal-width-2xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>
                   {stringListRemover(activeMenu)} Details
@@ -637,7 +641,7 @@ const fileName = () => {
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
-                  showPostBtn={(key === unPostedTab)}
+                  showPostBtn={key === unPostedTab}
                   closebtn={handleClose}
                 />
               </Modal.Body>
@@ -646,7 +650,8 @@ const fileName = () => {
             <CommonModal
               onClose={handlePostalEditModalClose}
               show={postalEditModal}
-              size={'xl'}>
+              size={'xl'}
+              className={'modal-width-2xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>Posted Voucher Details</Modal.Title>
               </Modal.Header>
