@@ -9,6 +9,7 @@ import { Button, Col, Row } from 'react-bootstrap';
 
 //notification toast
 import { BiSearch } from 'react-icons/bi';
+import { API } from '../../api/endpoints';
 import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
 import CommonInputFields from './CommonInputFields';
@@ -58,21 +59,20 @@ const CommonFilterFields = ({
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
-    clearErrors('accountNo');
-    setValue('accountNo', obj?.accountNo);
-    setValue('accountName', obj?.accName);
-    setValue('chartOfAccountId', obj?.id);
+    clearErrors(['reconGlNo', 'reconGlName']);
+    setValue('accParent', obj?.accountNo);
+    setValue('reconGlNo', obj?.accountNo);
+    setValue('reconGlName', obj?.accName);
   };
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) {
-      setValue('accountName', '');
+      setValue('reconGlName', '');
       return;
     }
-    setValue('accountName', obj?.accName);
-    clearErrors('accountName');
-    setValue('accTypeId', obj?.accTypeId);
-    setValue('chartOfAccountId', obj?.id);
+    clearErrors(['reconGlNo', 'reconGlName']);
+    setValue('reconGlNo', obj?.accountNo);
+    setValue('reconGlName', obj?.accName);
   };
 
   return (
@@ -249,16 +249,34 @@ function FilterCommonInput({
     );
   } else {
     return (
-      <Col xs={12} sm={6} key={name}>
+      <Col xs={12} sm={6} key={field?.name}>
         <div className="position-relative">
           <CommonInputFields
-            label={label}
+            label={field?.label}
             errors={errors}
-            type={type}
-            name={name}
+            type={field?.type}
+            name={field?.name}
             control={control}
             {...field}
+            {...(field?.name === 'accParent' && {
+              asyncOptionsUrl:
+                API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                `?isActive=true&glCode=`
+            })}
           />
+          {field?.name === 'accParent' && (
+            <Button
+              className="position-absolute top-0 "
+              variant="outline-primary"
+              style={{ padding: 6, left: '77%' }}>
+              <BiSearch
+                size={25}
+                onClick={() => {
+                  setShowModal(true);
+                }}
+              />
+            </Button>
+          )}
         </div>
       </Col>
     );
