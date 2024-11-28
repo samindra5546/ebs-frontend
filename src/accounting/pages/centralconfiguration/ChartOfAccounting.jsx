@@ -49,7 +49,7 @@ function ChartOfAccounting() {
     };
     exportToExcel(
       filteredData,
-      'Chart Of Accounting',
+      'Chart Of Account',
       setIsLoading,
       transformProperties
     );
