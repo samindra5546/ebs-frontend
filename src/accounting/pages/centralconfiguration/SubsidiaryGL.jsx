@@ -246,7 +246,7 @@ function SubsidiaryGL() {
     const parentGlIdEndpoint = `${API.GetChartOfAccountById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-      console.log(response?.data?.data);
+      // console.log(response?.data?.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');
