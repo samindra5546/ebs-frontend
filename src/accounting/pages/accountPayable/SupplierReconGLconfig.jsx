@@ -570,7 +570,12 @@ const SupplierReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={data?.data}
+                  data={data?.data?.data?.map((item) => {
+                    return {
+                      ...item,
+                      indicatorName: `${item?.indicatorName} - (${item?.indicator || ''})`
+                    };
+                  })}
                   isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}

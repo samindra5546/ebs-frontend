@@ -262,7 +262,7 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ?? {};
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
