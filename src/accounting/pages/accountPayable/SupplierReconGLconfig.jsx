@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
 import { MdClose } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -15,7 +14,6 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
-import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -108,7 +106,6 @@ const SupplierReconGLconfig = () => {
 
     const alteredList = Object.values(data?.supplierGLlist);
     const formData = prepareData(supplierGLlist, alteredList, data);
-    console.log(formData);
 
     if (
       formData?.addedItems?.length === 0 &&
@@ -154,7 +151,7 @@ const SupplierReconGLconfig = () => {
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
     name: `${data?.name} (${data?.indicator})`,
-    code: data?.id
+    code: data?.reconGlId
   }));
 
   // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
@@ -357,18 +354,24 @@ const SupplierReconGLconfig = () => {
       type: 'text',
       placeholder: 'Enter Name'
     },
-    // {
-    //   label: 'Recon GL Name',
-    //   name: 'reconGlName',
-    //   type: 'text',
-    //   placeholder: 'Enter Name'
-    // },
-    // {
-    //   label: 'Recon GL Number',
-    //   name: 'reconGlNumber',
-    //   type: 'text',
-    //   placeholder: 'Enter Number'
-    // },
+    {
+      label: 'Recon-GL Number',
+      name: 'reconGlNo',
+      placeholder: 'Enter Account Number',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      required: true,
+      onPasteAutoFill: true,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
+    },
+    {
+      label: 'Recon-GL Name',
+      name: 'reconGlName',
+      type: 'text',
+      disabled: true
+    },
     {
       label: 'Indicator',
       name: 'indicatorId',

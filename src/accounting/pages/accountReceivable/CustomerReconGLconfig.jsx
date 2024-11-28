@@ -192,8 +192,8 @@ const CustomerReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
-    name: `${data?.name} (${data?.spglIndicator})`,
-    code: data?.code
+    name: `${data?.name} (${data?.indicator})`,
+    code: data?.reconGlId
   }));
 
   // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
@@ -290,8 +290,8 @@ const CustomerReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'ReconGL Number',
-      name: 'accountNo',
+      label: 'Recon-GL Number',
+      name: 'reconGlNo',
       placeholder: 'Enter Account Number',
       type: 'autocomplete',
       inputDisable: true,
@@ -302,8 +302,8 @@ const CustomerReconGLconfig = () => {
       asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
     },
     {
-      label: 'ReconGL Name',
-      name: 'accountName',
+      label: 'Recon-GL Name',
+      name: 'reconGlName',
       type: 'text',
       disabled: true
     },
