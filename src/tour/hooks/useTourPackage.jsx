@@ -1,5 +1,4 @@
 import moment from 'moment';
-import React from 'react';
 import { usePostMutation, usePutFormData } from '../../shared/api/Mutations';
 
 const useTourPackage = ({ packageId = null, handleFormSubmission }) => {
@@ -64,6 +63,7 @@ const useTourPackage = ({ packageId = null, handleFormSubmission }) => {
         itineraryContents: _content
       };
     });
+
     if (
       stepThree?.itineraries?.length &&
       stepThree?.itineraries[0]?.itineraryContents?.[0]?.file
@@ -87,21 +87,13 @@ const useTourPackage = ({ packageId = null, handleFormSubmission }) => {
       stepFour?.isDiscountInPercentage
     );
     if (stepFour.discount) {
-      // Update by Shourov - Discount can be a fraction number
       reqFormData.append('generalDiscount', parseFloat(stepFour.discount));
     }
     if (stepFour.refundPolicyId) {
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
     }
     reqFormData.append('otherPolicy', stepFour?.otherPolicy ?? '');
-    // if (stepFour.childPolicyIds?.length) {
-    //   stepFour.childPolicyIds?.map((item) =>
-    //     reqFormData.append('childPolicyIds', item?.value)
-    //   );
-    // } else {
-
     reqFormData.append('childPolicyIds', stepFour.childPolicyIds ?? '');
-    // }
 
     if (!reqFormData.has('files')) {
       const file = new File([], 'empty.jpg', { type: 'images/jpg' });
@@ -118,6 +110,7 @@ const useTourPackage = ({ packageId = null, handleFormSubmission }) => {
       submitForm(reqFormData);
     }
   };
+
   return {
     updateStateAndSubmit,
     isLoading: isCreateLoading || isUpdateLoading
@@ -240,3 +233,4 @@ const handleStepTwoData = (data, reqFormData) => {
     reqFormData.append(key, optionalCheckData?.[key] ?? '');
   }
 };
+

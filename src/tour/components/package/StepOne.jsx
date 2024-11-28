@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { useFieldArray } from 'react-hook-form';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -10,11 +12,7 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-// import { defaultConfirmation } from '../../../shared/utils/swal';
-import { Button } from 'react-bootstrap';
 import useTourPackage from '../../hooks/useTourPackage';
-import { BrochureUpload } from './BrochureUpload';
-import PackageImageTable from './PackageImageTable';
 import { stepOneSchema } from './packageSchema';
 
 const StepOne = ({
@@ -48,6 +46,15 @@ const StepOne = ({
   } = useHookForm({
     schema: stepOneSchema,
     defaultValues: stepOneData
+  });
+
+  const {
+    fields: videoLinkInputList,
+    append,
+    remove
+  } = useFieldArray({
+    control,
+    name: 'videoLinks'
   });
 
   const isHajjUmrahPackage = watch('isHajjUmrahPackage');
@@ -109,7 +116,6 @@ const StepOne = ({
       const updatedData = {
         ...prev,
         stepOne: data
-        // tourAudiences: data?.tourAudiences
       };
 
       if (isUpdateCall) {
@@ -150,8 +156,6 @@ const StepOne = ({
     );
 
     if (locationObj) {
-      // setValue('countryId', locationObj?.countryId);
-      // setValue('cityId', locationObj?.cityId);
       setValue('countryName', locationObj?.countryName);
       setValue('cityName', locationObj?.cityName);
     }
@@ -592,11 +596,23 @@ const StepOne = ({
         </div>
 
         <div className="card">
-          <AppCardHeader title="Brochure & Video" />
+          <AppCardHeader title="Video Links">
+            <Button
+              onClick={() => {
+                append({
+                  linkUrl: ''
+                });
+              }}
+              type="button"
+              variant="outline-primary"
+              className="d-flex justify-content-between align-items-center gap-3 px-4">
+              Add Video Link
+            </Button>
+          </AppCardHeader>
 
           <div className="card-body position-relative">
-            <div className="row align-items-center">
-              <div className="col-lg-6">
+            <div className="row align-items-center" style={{ rowGap: '1rem' }}>
+              {/* <div className="col-lg-6">
                 <div className="row justify-content-between">
                   <div className="col-lg-4">
                     <FormLabel title="Brochure Upload" />
@@ -609,22 +625,33 @@ const StepOne = ({
                     <BrochureUpload control={control} />
                   </div>
                 </div>
-              </div>
+              </div> */}
 
-              <div className="col-lg-6">
-                <CustomInput
-                  label="Video Link"
-                  defaultValue={stepOneData?.videoLink}
-                  placeholder="Enter video link"
-                  control={control}
-                  name="videoLink"
-                />
-              </div>
+              {videoLinkInputList.map((videoLinkInput, index) => (
+                <div key={videoLinkInput.id} className="col-lg-6">
+                  <div className="d-flex gap-2 align-items-center">
+                    <CustomInput
+                      label="Video Link"
+                      // defaultValue={stepOneData?.videoLink}
+                      placeholder="Enter video link"
+                      control={control}
+                      name={`videoLinks.${index}.linkUrl`}
+                    />
+
+                    <button
+                      type="button"
+                      className="btn btn-danger shadow btn-xs sharp"
+                      onClick={() => remove(index)}>
+                      <i className="fa fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        <>
+        {/* <>
           <PackageImageTable
             control={control}
             setValue={setValue}
@@ -639,7 +666,7 @@ const StepOne = ({
               {errors.image?.message || errors.image?.root?.message}
             </p>
           )}
-        </>
+        </> */}
 
         <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
           {!!packageId && (

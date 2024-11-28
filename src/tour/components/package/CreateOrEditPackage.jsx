@@ -20,13 +20,21 @@ const DEFAULT_FORM_DATA = {
     isHajjUmrahPackage: false,
     packageBookingMethod: 1,
     activityDuration: 0,
-    image: [
-      {
-        isActive: true
-      }
-    ],
+    // image: [
+    //   {
+    //     isActive: true
+    //   }
+    // ],
     noOfNights: null,
-    tourAudiences: null
+    tourAudiences: null,
+    videoLinks: [
+      {
+        linkUrl: ''
+      },
+      {
+        linkUrl: ''
+      }
+    ]
   },
   stepTwo: {},
   stepThree: {
