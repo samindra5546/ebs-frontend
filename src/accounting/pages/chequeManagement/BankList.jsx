@@ -28,6 +28,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import useAccessPermission from '../../hooks/useAccessPermission';
 import styles from './common.module.css';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import detectFormChange from '../../utils/detectFormChange';
 
 const BankList = () => {
   const { BANK_LIST, MOTHER_MENU, BANK_INFO } =
@@ -90,22 +91,19 @@ const BankList = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(chequeMgmtBankAddSchema),
-    // defaultValues: {
-    //   isActive: true
-    // },
     values: {
       bankName: editableItem?.bankName,
       bankShortName: editableItem?.bankShortName
     }
   });
 
-  const [isFormChanged, setIsFormChanged] = useState(false);
   const watchedValues = watch();
+  const [isFormChanged, setIsFormChanged] = useState(false);
 
   useEffect(() => {
     const { id, ...rest } = editableItem;
-    const isChanged = JSON.stringify(watchedValues) !== JSON.stringify(rest);
-    setIsFormChanged(isChanged);
+    const isValueChanged = detectFormChange(watchedValues, rest);
+    setIsFormChanged(isValueChanged);
   }, [watchedValues, editableItem]);
 
   const onSuccess = (message) => {
@@ -131,10 +129,7 @@ const BankList = () => {
 
   //Delete Bank
   const bankDeleteEndpoint = API.DEL_BANK;
-  const { mutate, isLoading: Loading } = useDelete(
-    bankDeleteEndpoint,
-    onSuccess
-  );
+  const { mutate } = useDelete(bankDeleteEndpoint, onSuccess);
 
   const handleDelete = (item) => {
     let id = item?.id;
@@ -166,14 +161,14 @@ const BankList = () => {
     }
   };
 
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
+  // const handleKeyPress = (event) => {
+  //   const inputChar = String.fromCharCode(event.charCode);
+  //   const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
 
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
+  //   if (!regex.test(inputChar)) {
+  //     event.preventDefault(); // Prevent input of other characters
+  //   }
+  // };
 
   const navigateWithFilter = (item) => {
     navigate('/cheque-bank-acc', {
@@ -214,7 +209,7 @@ const BankList = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get all bank list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.BANK_LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -266,27 +261,32 @@ const BankList = () => {
                           type={'text'}
                           errors={errors}
                           placeholder={field.placeholder}
+                          required
                         />
                       ))}
                       <div className="d-flex justify-content-end gap-3 mt-4">
-                        {true && (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-danger"
-                              onClick={fnClear}
-                              disabled={!isFormChanged}>
-                              Reset
-                            </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger"
+                          onClick={fnClear}
+                          disabled={
+                            !isFormChanged ||
+                            addBankInProgress ||
+                            updateBankInProgress
+                          }>
+                          Reset
+                        </button>
 
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={!isFormChanged}>
-                              {isUpdating ? `Update` : `Submit`}
-                            </button>
-                          </>
-                        )}
+                        <button
+                          type="submit"
+                          className="btn btn-primary"
+                          disabled={
+                            !isFormChanged ||
+                            addBankInProgress ||
+                            updateBankInProgress
+                          }>
+                          {isUpdating ? `Update` : `Submit`}
+                        </button>
                       </div>
                     </>
                   </form>

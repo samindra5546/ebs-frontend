@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
@@ -16,7 +16,13 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 // import Swal from 'sweetalert2';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-import { allowOnlyIntegerNumber, allowOnlyPhoneNumber, allowOnlyFaxNumber } from '../../utils/commonFunc';
+import {
+  // allowOnlyIntegerNumber,
+  allowOnlyPhoneNumber,
+  allowOnlyFaxNumber
+} from '../../utils/commonFunc';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import detectFormChange from '../../utils/detectFormChange';
 
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
@@ -30,29 +36,26 @@ const BankBranchModify = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    // modalClose();
-    // refetch();
     fnClear();
     navigate(-1);
   };
 
   const fnClear = () => {
-    if (MODE === 'update') {
-      setValue('bankName', BRANCH_INFO?.bankName);
-      setValue('branchName', BRANCH_INFO?.branchName);
-      setValue('email', BRANCH_INFO?.email);
-      setValue('fax', BRANCH_INFO?.fax);
-      setValue('landPhoneNo', BRANCH_INFO?.landPhoneNo);
-      setValue('mobileNo', BRANCH_INFO?.mobileNo);
-      setValue('postalCode', BRANCH_INFO?.postalCode);
-      setValue('swiftCode', BRANCH_INFO?.swiftCode);
-      setValue('routingNumber', BRANCH_INFO?.routingNumber);
-      setValue('website', BRANCH_INFO?.website);
-      setValue('bankId', BRANCH_INFO?.bankId);
-      setValue('address', BRANCH_INFO?.address);
-    } else {
-      reset();
-    }
+    // if (MODE === 'update') {
+    //   setValue('branchName', BRANCH_INFO?.branchName);
+    //   setValue('email', BRANCH_INFO?.email);
+    //   setValue('fax', BRANCH_INFO?.fax);
+    //   setValue('landPhoneNo', BRANCH_INFO?.landPhoneNo);
+    //   setValue('mobileNo', BRANCH_INFO?.mobileNo);
+    //   setValue('postalCode', BRANCH_INFO?.postalCode);
+    //   setValue('swiftCode', BRANCH_INFO?.swiftCode);
+    //   setValue('routingNumber', BRANCH_INFO?.routingNumber);
+    //   setValue('website', BRANCH_INFO?.website);
+    //   setValue('bankId', BRANCH_INFO?.bankId);
+    //   setValue('address', BRANCH_INFO?.address);
+    // } else {
+    reset();
+    // }
   };
 
   //Create Bank Branch
@@ -74,22 +77,15 @@ const BankBranchModify = () => {
   const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
 
   const {
-    register,
     handleSubmit,
-    setValue,
-    setFocus,
+    // setValue,
     reset,
-    clearErrors,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(chequeMgmtBankBranchAddSchema(BankDropDown)),
-    // defaultValues: {
-    //   isActive: true
-    // },
-
     values: {
-      bankName: BRANCH_INFO?.bankName,
       branchName: BRANCH_INFO?.branchName,
       email: BRANCH_INFO?.email,
       fax: BRANCH_INFO?.fax,
@@ -112,6 +108,103 @@ const BankBranchModify = () => {
     }
   };
 
+  const fields = [
+    {
+      name: 'branchName',
+      label: 'Branch Name',
+      placeholder: 'Enter Branch Name',
+      required: true,
+      type: 'text'
+    },
+    {
+      name: 'bankId',
+      label: 'Bank Name',
+      required: true,
+      type: 'searchableDropdown',
+      options: BankDropDown?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isClearable: true
+    },
+    {
+      name: 'swiftCode',
+      label: 'Bank Swift Code',
+      placeholder: 'Enter Bank Swift Code',
+      required: true,
+      type: 'text'
+    },
+    {
+      name: 'routingNumber',
+      label: 'Bank Routing Number',
+      placeholder: 'Enter Bank Routing Number',
+      required: true,
+      type: 'text'
+    },
+    {
+      name: 'postalCode',
+      label: 'Postal Code',
+      placeholder: 'Enter Postal Code',
+      required: false,
+      type: 'text'
+    },
+    {
+      name: 'mobileNo',
+      label: 'Mobile Number',
+      placeholder: 'Enter Contact Mobile Number',
+      required: false,
+      type: 'text'
+    },
+    {
+      name: 'fax',
+      label: 'Fax',
+      placeholder: 'Enter Fax Number',
+      required: false,
+      type: 'text'
+    },
+    {
+      name: 'landPhoneNo',
+      label: 'Land Phone',
+      placeholder: 'Land Phone Number',
+      required: false,
+      type: 'text'
+    },
+    {
+      name: 'email',
+      label: 'Email',
+      placeholder: 'Enter Contact Email',
+      required: false,
+      type: 'text'
+    },
+    {
+      name: 'website',
+      label: 'Web',
+      placeholder: 'Enter Website Address',
+      required: false,
+      type: 'text'
+    },
+    {
+      name: 'address',
+      label: 'Address',
+      placeholder: 'Enter Postal Address',
+      required: true,
+      type: 'textarea'
+    }
+  ];
+
+  // const handleSearchableDropdown = (data, field) => {
+  //   console.log(data);
+  //   console.log(field);
+  // };
+
+  const watchedValues = watch();
+  const { bankName, id, ...rest } = BRANCH_INFO;
+  const [isFormChanged, setIsFormChanged] = useState(false);
+
+  useEffect(() => {
+    const isValueChanged = detectFormChange(watchedValues, rest);
+    setIsFormChanged(isValueChanged);
+  }, [watchedValues, BRANCH_INFO]);
+
   return (
     <>
       <PageTitle
@@ -120,8 +213,6 @@ const BankBranchModify = () => {
         isBack
         subMenus={[MODE === 'update' ? BANK_MODIFY_UPDATE : BANK_MODIFY_CREATE]}
       />
-
-      {/* <div ref={inputFormRef} /> */}
 
       <div className="row">
         <div className="col-lg-12">
@@ -140,295 +231,35 @@ const BankBranchModify = () => {
                   method="post"
                   onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-branchName">
-                          Branch Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-branchName"
-                            name="val-branchName"
-                            placeholder="Enter Branch Name"
-                            autoComplete={'val-branchName'}
-                            {...register('branchName')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.branchName?.message}
-                            </p>
-                          )}
-                        </div>
+                    {fields.map((field, index) => (
+                      <div className="col-xl-6" key={index}>
+                        <CommonInputFields
+                          key={index}
+                          label={field?.label}
+                          name={field?.name}
+                          type={field?.type}
+                          placeholder={field?.placeholder}
+                          required={field?.required}
+                          // disabled={field?.disabled}
+                          control={control}
+                          errors={errors}
+                          {...(field?.name === 'mobileNo' && {
+                            onKeyPress: allowOnlyPhoneNumber
+                          })}
+                          {...(field?.name === 'fax' && {
+                            onKeyPress: allowOnlyFaxNumber
+                          })}
+                          {...(field?.type === 'searchableDropdown' && {
+                            isClearable: field?.isClearable,
+                            labelKey: field?.dataLabel,
+                            valueKey: field?.dataValue,
+                            options: field?.options
+                            // onChangeHandler: (data) =>
+                            //   handleSearchableDropdown(data, field)
+                          })}
+                        />
                       </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-swiftCode">
-                          Bank Swift Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-swiftCode"
-                            name="val-swiftCode"
-                            placeholder="Enter Bank Swift Code"
-                            {...register('swiftCode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.swiftCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-routingNumber">
-                          Bank Routing Number
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-routingNumber"
-                            name="val-routingNumber"
-                            placeholder="Enter Bank Routing Number"
-                            onKeyPress={allowOnlyIntegerNumber}
-                            {...register('routingNumber')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.routingNumber?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-postalCode">
-                          Postal Code
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-postalCode"
-                            name="val-postalCode"
-                            placeholder="Enter Postal Code "
-                            {...register('postalCode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.postalCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-mobileNo">
-                          Mobile Number
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-mobileNo"
-                            name="val-mobileNo"
-                            placeholder="Enter Contact Mobile Number"
-                            onKeyPress={allowOnlyPhoneNumber}
-                            {...register('mobileNo')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.mobileNo?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-fax">
-                          Fax
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-fax"
-                            name="val-fax"
-                            placeholder="Enter Fax Number"
-                            onKeyPress={allowOnlyFaxNumber}
-                            {...register('fax')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fax?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-bankId">
-                          Bank Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          {/* <select
-                            className="form-select"
-                            id="val-bankId"
-                            name="val-bankId"
-                            {...register('bankId')}
-                            onChange={(e) => {
-                              setOrgId(e.target.value);
-                              if (e?.target?.value) {
-                                clearErrors('bankId');
-                              }
-                            }}>
-                            <option value={''} hidden>
-                              Please Select Bank
-                            </option>
-                            {BankDropDown?.data?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select> 
-                           {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankId?.message}
-                            </p>
-                          )} */}
-
-                          <ReactSelectInputController
-                            control={control}
-                            name={'bankId'}
-                            options={
-                              BankDropDown?.data?.map((item) => ({
-                                id: item.id,
-                                name: item.name
-                              })) ?? []
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-address">
-                          Address
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-address"
-                            name="val-address"
-                            placeholder="Enter Postal Address"
-                            {...register('address')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.address?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-landPhoneNo">
-                          Land Phone
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-landPhoneNo"
-                            name="val-landPhoneNo"
-                            placeholder="Enter Landphone Number"
-                            onKeyPress={allowOnlyPhoneNumber}
-                            {...register('landPhoneNo')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.landPhoneNo?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-email">
-                          Email
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="email"
-                            className="form-control"
-                            id="val-email"
-                            name="val-email"
-                            placeholder="Enter Contact Email"
-                            {...register('email')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.email?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-website">
-                          Web
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-website"
-                            name="val-website"
-                            placeholder="Enter Website Address "
-                            {...register('website')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.website?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+                    ))}
 
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
@@ -436,14 +267,21 @@ const BankBranchModify = () => {
                           <button
                             type="button"
                             onClick={fnClear}
-                            className="btn btn-danger">
+                            className="btn btn-danger"
+                            disabled={
+                              !isFormChanged ||
+                              addBranchInProgress ||
+                              updateBranchInProgress
+                            }>
                             Reset
                           </button>
                           <button
                             type="submit"
                             className="btn btn-primary"
                             disabled={
-                              addBranchInProgress || updateBranchInProgress
+                              !isFormChanged ||
+                              addBranchInProgress ||
+                              updateBranchInProgress
                             }>
                             {MODE === 'create' ? 'Save' : 'Update'}
                           </button>
