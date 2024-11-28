@@ -63,8 +63,8 @@ const stepOneSchema = yup
       .string()
       .trim()
       // .required('Tour code is required')
-      .max(5, 'Tour code length must be less or equal to 5')
-      .matches(/^\S*$/, 'Tour code cannot contain spaces')
+      // .max(5, 'Tour code length must be less or equal to 5')
+      // .matches(/^\S*$/, 'Tour code cannot contain spaces')
       .notRequired(),
     packageName: yup
       .string()

@@ -1,7 +1,12 @@
+import moment from 'moment';
 import React, { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
@@ -23,17 +28,23 @@ const StepOne = ({
   tags,
   days,
   packageId,
+  setPackageId,
   handleFormSubmission,
   render
 }) => {
   const stepOneData = formData?.stepOne;
+
+  // This state saves the form data before saving/updating
+  // So that it can be used to update the central state (formData)
+  // Upon successful save/update
+  const [mutationDataBackup, setMutationDataBackup] = useState({});
 
   const { isLoading, updateStateAndSubmit } = useTourPackage({
     packageId,
     handleFormSubmission
   });
 
-  const [isUpdateCall, setIsUpdateCall] = useState(false);
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
 
   const {
     register,
@@ -111,22 +122,118 @@ const StepOne = ({
     `/locations/locationDropdown`
   );
 
-  const onSubmit = async (data) => {
-    setFormData((prev) => {
-      const updatedData = {
-        ...prev,
-        stepOne: data
-      };
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepOne: mutationDataBackup }));
+  }
 
-      if (isUpdateCall) {
-        updateStateAndSubmit({ data: updatedData });
+  const { mutate: saveStep, isLoading: isCreateLoading } = usePostMutation(
+    '/tourPackages/save/stepOne',
+    {
+      onSuccess: ({ data: saveResponse }) => {
+        updateCentralState();
+        setPackageId(saveResponse?.data?.packageId);
+        setValue('packageCode', saveResponse?.data?.packageCode);
+        nextStep();
+        // handleFormSubmission(data);
       }
-      return updatedData;
-    });
-
-    if (!isUpdateCall) {
-      nextStep();
     }
+  );
+
+  const { mutate: updateStep, isLoading: isUpdateLoading } = usePutMutation(
+    '/tourPackages/update/stepOne',
+    {
+      onSuccess: ({ data: updateResponse }) => {
+        // TODO - set the generated packageCode
+        updateCentralState();
+        setValue('packageCode', updateResponse?.data?.packageCode);
+        nextStep();
+        // handleFormSubmission(data);
+      }
+    }
+  );
+
+  const onSubmit = async (data) => {
+    console.log('🚀 ~ onSubmit ~ data:', data);
+
+    setMutationDataBackup(data);
+
+    const {
+      status,
+      isHajjUmrahPackage,
+      packageBookingMethod,
+      activityDuration,
+      noOfNights,
+      tourAudiences,
+      videoLinks,
+      packageCode,
+      packageName,
+      locationId,
+      tourDirection,
+      countryName,
+      cityName,
+      packageCategory,
+      packageTag,
+      travelMode,
+      packageMode,
+      packageStartDate,
+      packageEndDate,
+      selectionOfDays,
+      salesChannel,
+      noOfDays
+    } = data ?? {};
+
+    const payload = {
+      ...(isUpdateMode ? { id: packageId } : {}),
+      packageName,
+      // packageCode,
+      locationId: Number(locationId),
+      tourDirection,
+      packageTagIds: packageTag?.map((eachTag) => eachTag?.value),
+      packageCategoryIds: packageCategory?.map(
+        (eachCategory) => eachCategory?.value
+      ),
+      travelMode,
+      tourAudiences: JSON.stringify(
+        tourAudiences?.map((item) => ({
+          id: item.id,
+          name: item.name
+        }))
+      ),
+      packageMode,
+      activityDuration,
+      noOfNights: Number(noOfNights),
+      noOfDays,
+      packageStartDate: moment(packageStartDate).format('YYYY-MM-DD'),
+      packageEndDate: moment(packageEndDate).format('YYYY-MM-DD'),
+      tourDay: selectionOfDays?.map((i) => i?.label),
+      videoLinks: videoLinks?.map((eachLink) => eachLink?.linkUrl),
+      salesChannel: Number(salesChannel),
+      packageBookingMethod: Number(packageBookingMethod),
+      isHajjUmrahPackage
+    };
+    console.log('🚀 ~ onSubmit ~ payload:', payload);
+
+    if (isUpdateMode) {
+      updateStep(payload);
+    } else {
+      saveStep(payload);
+    }
+
+    // setFormData((prev) => {
+    //   const updatedData = {
+    //     ...prev,
+    //     stepOne: data
+    //   };
+
+    //   if (isUpdateCall) {
+    //     updateStateAndSubmit({ data: updatedData });
+    //   }
+    //   return updatedData;
+    // });
+
+    // if (!isUpdateCall) {
+    //   nextStep();
+    // }
   };
 
   const handleIsHajjUmrahToggle = (e, handler) => {
@@ -184,8 +291,10 @@ const StepOne = ({
 
   return (
     <div>
-      {render &&
-        render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })}
+      {render
+        ? render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })
+        : null}
+
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader className="align-items-center" title="Package Details">
@@ -675,16 +784,16 @@ const StepOne = ({
               variant="primary"
               className="px-5"
               disabled={isLoading}
-              onClick={() => setIsUpdateCall(true)}>
+              onClick={() => setIsUpdateMode(true)}>
               Update
             </Button>
           )}
+
           <Button
             type="submit"
             variant="outline-secondary"
             className="d-flex justify-content-between align-items-center gap-3 px-4">
-            Continue
-            <i className="fa-solid fa-angle-right"></i>
+            Continue<i className="fa-solid fa-angle-right"></i>
           </Button>
         </div>
       </form>

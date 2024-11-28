@@ -310,6 +310,7 @@ const CreateOrEditPackage = () => {
       tags={dataPackageTagList}
       days={dataTourDayList}
       packageId={packageId}
+      setPackageId={setPackageId}
       handleFormSubmission={handleFormSubmission}
       {...props}
     />,
@@ -403,7 +404,6 @@ const CreateOrEditPackage = () => {
             : 'Package List / Update Package '
         }
         motherMenu="Package"
-        pageContent={'Package'}
       />
       <CreateOrBackToList path="/package-list" type="list" />
 
@@ -432,6 +432,7 @@ const CreateOrEditPackage = () => {
                     triggerSubmit={triggerSubmit}
                   />
                 </div>
+
                 <div className="card">
                   <AppCardHeader
                     className="align-items-center"

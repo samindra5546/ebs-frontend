@@ -73,12 +73,14 @@ const StepTwo = ({
 
   return (
     <>
-      {render &&
-        render({
-          isValid,
-          triggerSubmit: () => handleSubmit(onSubmit)(),
-          triggerPrevious: handlePrevious
-        })}
+      {render
+        ? render({
+            isValid,
+            triggerSubmit: () => handleSubmit(onSubmit)(),
+            triggerPrevious: handlePrevious
+          })
+        : null}
+
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader title="Package Details" />

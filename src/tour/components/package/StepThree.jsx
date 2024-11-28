@@ -1,14 +1,14 @@
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import useTourPackage from '../../hooks/useTourPackage';
 import ItineraryItem from './ItineraryItem';
 import { stepThreeSchema } from './packageSchema';
-import { toast } from 'react-toastify';
-import useTourPackage from '../../hooks/useTourPackage';
 
 const StepThree = ({
   nextStep,
@@ -108,12 +108,14 @@ const StepThree = ({
 
   return (
     <>
-      {render &&
-        render({
-          isValid,
-          triggerSubmit: () => handleSubmit(onSubmit)(),
-          triggerPrevious: handlePrevious
-        })}
+      {render
+        ? render({
+            isValid,
+            triggerSubmit: () => handleSubmit(onSubmit)(),
+            triggerPrevious: handlePrevious
+          })
+        : null}
+
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <AppCardHeader

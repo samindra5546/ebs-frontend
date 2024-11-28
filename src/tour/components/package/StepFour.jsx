@@ -173,12 +173,14 @@ const StepFour = ({
 
   return (
     <>
-      {render &&
-        render({
-          isValid,
-          triggerSubmit: () => handleSubmit(onSubmit)(),
-          triggerPrevious: handlePrevious
-        })}
+      {render
+        ? render({
+            isValid,
+            triggerSubmit: () => handleSubmit(onSubmit)(),
+            triggerPrevious: handlePrevious
+          })
+        : null}
+
       <form
         className="form-valide"
         onSubmit={handleSubmit(onSubmit)}
