@@ -631,7 +631,7 @@ const StepOne = ({
                 <div key={videoLinkInput.id} className="col-lg-6">
                   <div className="d-flex gap-2 align-items-center">
                     <CustomInput
-                      label="Video Link"
+                      label={`Video Link ${index + 1}`}
                       // defaultValue={stepOneData?.videoLink}
                       placeholder="Enter video link"
                       control={control}

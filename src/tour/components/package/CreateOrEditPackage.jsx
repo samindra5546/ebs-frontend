@@ -30,9 +30,6 @@ const DEFAULT_FORM_DATA = {
     videoLinks: [
       {
         linkUrl: ''
-      },
-      {
-        linkUrl: ''
       }
     ]
   },
