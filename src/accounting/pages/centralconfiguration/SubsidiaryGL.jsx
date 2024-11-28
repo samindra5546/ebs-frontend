@@ -204,7 +204,7 @@ function SubsidiaryGL() {
     };
     exportToExcel(
       filteredData,
-      'Subsidiary Ledger',
+      'General Ledger',
       setIsLoading,
       transformProperties,
       true
