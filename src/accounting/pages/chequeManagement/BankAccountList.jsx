@@ -39,6 +39,7 @@ const BankAccountList = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const externalFilter = location.state?.filtering;
+  const callbackRoute = location.state?.route;
   // console.log(externalFilter);
 
   const [isAdd, setIsAdd] = useState(false);
@@ -118,7 +119,7 @@ const BankAccountList = () => {
     { label: 'Account Name', className: '', key: 'bankAccountName' },
     { label: 'Account Number', className: '', key: 'bankAccountNo' },
     { label: 'Recon GL Code', className: '', key: 'reconGLCode' },
-    { label: 'GL Name', className: '', key: 'glName' },
+    { label: 'GL Name', className: '', key: 'glName' }
     // { label: 'COA Account', className: '', key: 'chartofAccountName' },
     // { label: 'COA Acc No', className: '', key: 'accountNo' }
   ];
@@ -179,7 +180,14 @@ const BankAccountList = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_ACC} />
+      <PageTitle
+        motherMenu={MOTHER_MENU}
+        activeMenu={BANK_ACC}
+        isBack={!!callbackRoute}
+        isBackCallback={
+          !!callbackRoute ? () => navigate(`/${callbackRoute}`) : null
+        }
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -235,3 +243,4 @@ const BankAccountList = () => {
 };
 
 export default BankAccountList;
+

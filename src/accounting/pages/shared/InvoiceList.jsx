@@ -145,7 +145,7 @@ export default function InvoiceList() {
       render: (value) => formatDatewithMonth(value)
     },
     {
-      label: 'Transaction Date',
+      label: 'TXN Date',
       className: 'w-25',
       key: 'clearingDate',
       render: (value) => formatDatewithMonth(value)
@@ -622,7 +622,11 @@ const fileName = () => {
               )}
             </div>
 
-            <CommonModal onClose={handleClose} show={show} size={'xl'}>
+            <CommonModal
+              onClose={handleClose}
+              size={'xl'}
+              show={show}
+              className={'modal-width-2xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>
                   {stringListRemover(activeMenu)} Details
@@ -632,12 +636,13 @@ const fileName = () => {
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
-                  postData={postData}
                   refetch={refetch}
-                  // tabKey={key}
+                  tabKey={key}
                   createById={createdById}
                   userData={userData}
                   attachmentFiles={attachmentFiles}
+                  showPostBtn={key === unPostedTab}
+                  closebtn={handleClose}
                 />
               </Modal.Body>
             </CommonModal>
@@ -645,7 +650,8 @@ const fileName = () => {
             <CommonModal
               onClose={handlePostalEditModalClose}
               show={postalEditModal}
-              size={'xl'}>
+              size={'xl'}
+              className={'modal-width-2xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>Posted Voucher Details</Modal.Title>
               </Modal.Header>
@@ -653,7 +659,6 @@ const fileName = () => {
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   voucherDetails={voucherDetails}
-                  postData={postData}
                   refetch={refetch}
                   tabKey={key}
                   createById={createdById}
@@ -670,4 +675,3 @@ const fileName = () => {
     </Fragment>
   );
 }
-
