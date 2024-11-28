@@ -53,7 +53,7 @@ const CustomerReconGLconfig = () => {
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'SPGL', className: '', key: 'spGlName' }
+    { label: 'SPGL', className: '', key: 'glIndicatorName'}
   ];
 
   const handleAddBtn = () => {
@@ -552,7 +552,7 @@ const CustomerReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
-                customQuery='&isReconGL=true&reconGLFor=customer'
+                customQuery="&isReconGL=true&reconGLFor=customer"
               />
             )}
 
@@ -560,7 +560,12 @@ const CustomerReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={data?.data}
+                  data={data?.data?.data?.map((item) => {
+                    return {
+                      ...item,
+                      glIndicatorName: `${item?.glIndicatorName} - (${item?.indicator || ''})`
+                    };
+                  })}
                   isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}
