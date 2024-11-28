@@ -28,7 +28,7 @@ const BankBranchList = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    hasDownloadPermission
     // hasUpdatePermission
   } = useAccessPermission();
 
@@ -58,7 +58,8 @@ const BankBranchList = () => {
         filtering: {
           bankId: item?.bankId,
           bankBranchId: item?.id
-        }
+        },
+        route: 'cheque-bank-branch'
       }
     });
   };
@@ -120,7 +121,7 @@ const BankBranchList = () => {
     { label: 'Swift Code', className: '', key: 'swiftCode' },
     // { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
-    { label: 'Email', className: '', key: 'email' },
+    { label: 'Email', className: '', key: 'email' }
     // { label: 'Fax', className: '', key: 'fax' },
     // { label: 'Website', className: '', key: 'website' },
     // { label: 'Postal Code', className: '', key: 'postalCode' },
@@ -247,3 +248,4 @@ const BankBranchList = () => {
 };
 
 export default BankBranchList;
+

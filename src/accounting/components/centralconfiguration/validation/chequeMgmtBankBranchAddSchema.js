@@ -56,7 +56,7 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       address: yup
         .string()
         .trim()
-        .max(200, 'Youtube url can not be more than 200 characters')
+        .max(200, 'Address can not be more than 200 characters')
         .required('Address can not be empty')
     })
     .required();

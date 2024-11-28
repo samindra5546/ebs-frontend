@@ -53,7 +53,7 @@ const CustomerReconGLconfig = () => {
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'SPGL', className: '', key: 'spGlName' }
+    { label: 'SPGL', className: '', key: 'glIndicatorName'}
   ];
 
   const handleAddBtn = () => {
@@ -192,8 +192,8 @@ const CustomerReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
-    name: `${data?.name} (${data?.spglIndicator})`,
-    code: data?.code
+    name: `${data?.name} (${data?.indicator})`,
+    code: data?.reconGlId
   }));
 
   // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
@@ -290,8 +290,8 @@ const CustomerReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'ReconGL Number',
-      name: 'accountNo',
+      label: 'Recon-GL Number',
+      name: 'reconGlNo',
       placeholder: 'Enter Account Number',
       type: 'autocomplete',
       inputDisable: true,
@@ -302,8 +302,8 @@ const CustomerReconGLconfig = () => {
       asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
     },
     {
-      label: 'ReconGL Name',
-      name: 'accountName',
+      label: 'Recon-GL Name',
+      name: 'reconGlName',
       type: 'text',
       disabled: true
     },
@@ -552,7 +552,7 @@ const CustomerReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
-                customQuery='&isReconGL=true&reconGLFor=customer'
+                customQuery="&isReconGL=true&reconGLFor=customer"
               />
             )}
 
@@ -560,7 +560,12 @@ const CustomerReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={data?.data}
+                  data={data?.data?.data?.map((item) => {
+                    return {
+                      ...item,
+                      glIndicatorName: `${item?.glIndicatorName} - (${item?.indicator || ''})`
+                    };
+                  })}
                   isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}

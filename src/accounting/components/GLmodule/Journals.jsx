@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -262,7 +262,7 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ?? {};
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
@@ -428,11 +428,17 @@ const Journals = ({
   const totalDrCrAmountInWords = () => {
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
 
-    if (totalDrAmount || totalCrAmount) {
+    if (totalDrAmount === totalCrAmount) {
       return toWords.convert(
         totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
       );
     }
+
+    // if (totalDrAmount || totalCrAmount) {
+    //   return toWords.convert(
+    //     totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+    //   );
+    // }
 
     return '';
   };
@@ -850,7 +856,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'TNX Number',
+          label: 'Document Number',
           name: 'documentNumber',
           type: 'text',
           placeholder: 'Auto Generated',
@@ -858,7 +864,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'Document Date',
+          label: 'TNX Date',
           name: 'transDate',
           type: 'datePicker',
           disabled: true,
@@ -866,7 +872,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'TNX Date',
+          label: 'Document Date',
           name: 'valueDate',
           type: 'datePicker',
           // disabled: true,
@@ -1075,6 +1081,20 @@ const Journals = ({
       setReqID(ReqID);
     }
   }, [watch('requisitionId')]);
+
+  const passDate = watch('passDate');
+  const expireDate = watch('expireDate');
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(passDate) > new Date(expireDate)) {
+      setValue('expireDate', passDate);
+      clearErrors('expireDate');
+    }
+  }, [passDate, expireDate, setValue, clearErrors]);
+
+  useEffect(() => {
+    handleDateChange();
+  }, [passDate, handleDateChange]);
 
   const fnMinValueDate = (transactionData) => {
     const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
@@ -1870,8 +1890,8 @@ const Journals = ({
                                     `transactionDetailsGlobals.${index}.type`
                                   )
                               )}
-                              dataLabel="spglIndicator"
-                              dataValue="code"
+                              dataLabel="indicator"
+                              dataValue="reconGlId"
                               customMinWidth="5rem"
                               disabled={
                                 !watch(
@@ -2309,11 +2329,18 @@ const Journals = ({
                               label={field?.label}
                               placeholder={field?.placeholder}
                               disabled={field?.disabled}
-                              readOnly={field?.disabled} // only for date picker
                               required={field?.required}
                               floatingLabel={field?.floatingLabel}
                               noBottomMargin={field?.noBottomMargin}
                               errors={errors}
+                              {...(field?.type === 'datePicker' && {
+                                readOnly: field?.disabled,
+                                canEdit: true,
+                                min:
+                                  field?.name === 'expireDate'
+                                    ? new Date(passDate)
+                                    : ''
+                              })}
                               {...(field?.type === 'dropdown' && {
                                 dataLabel: field?.dataLabel,
                                 dataValue: field?.dataValue,

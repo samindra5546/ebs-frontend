@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
-import { Tab, Tabs } from 'react-bootstrap';
+import { Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -26,6 +26,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import useAccessPermission from '../../hooks/useAccessPermission';
 import formatDate from '../../utils/formatDate';
 import ChequeQueueUpdate from './ChequeQueueUpdate';
+import { BsEye } from 'react-icons/bs';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -36,6 +37,7 @@ const ChequeQueue = () => {
 
   const [isAction, setIsAction] = useState(false);
   const [isUpdate, setIsUpdate] = useState(false);
+  const [isView, setIsView] = useState(false);
 
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
@@ -52,12 +54,17 @@ const ChequeQueue = () => {
   const handleUpdate = (data) => {
     setIsUpdate(true);
     setEditableItem(data);
-    // console.log(data);
+  };
+
+  const handleView = (data) => {
+    setIsView(true);
+    setEditableItem(data);
   };
 
   const modalClose = () => {
     setIsAction(false);
     setIsUpdate(false);
+    setIsView(false);
     setEditableItem({});
   };
 
@@ -284,6 +291,13 @@ const ChequeQueue = () => {
   //actions
   const actionIcons = [
     {
+      icon: <BsEye color="white" size={16} />, // Edit icon
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.View
+    },
+    {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleUpdate,
       bgColor: 'btn-primary',
@@ -298,6 +312,93 @@ const ChequeQueue = () => {
       componentCode: AccountingComponentCode.Action
     }
   ];
+
+  const getValue = (key) => {
+    const propertyKey = detailsKeyValueMap.get(key);
+    return propertyKey ? editableItem[propertyKey] : 'N/A';
+  };
+
+  const detailsKeyValueMap = new Map([
+    ['Action Date', 'actionDate'],
+    ['Bank', 'bankName'],
+    ['Branch', 'bankBranchName'],
+    ['Account Number', 'bankAccountNo'],
+    ['Document Number', 'transactionNo'],
+    ['Cheque Number', 'chequeNo'],
+    ['Remarks', 'remarks'],
+    ['Status', 'statusName'],
+    ['Party Name', 'party'],
+    ['Cheque Type', 'chequeTypeName'],
+    ['Pass Date', 'passDate'],
+    ['Expired Date', 'expireDate'],
+    ['Amount', 'chequeAmount']
+  ]);
+
+  const sections = [
+    {
+      title: 'Party Information',
+      fields: [
+        {
+          label: 'Party Name'
+        }
+      ]
+    },
+    {
+      title: 'Bank Information',
+      fields: [
+        {
+          label: 'Bank'
+        },
+        {
+          label: 'Branch'
+        },
+        {
+          label: 'Account Number'
+        }
+      ]
+    },
+    {
+      title: 'Cheque Information',
+      fields: [
+        {
+          label: 'Cheque Number'
+        },
+        {
+          label: 'Cheque Type'
+        },
+        {
+          label: 'Amount'
+        },
+        {
+          label: 'Expired Date',
+          type: 'date'
+        },
+        {
+          label: 'Pass Date',
+          type: 'date'
+        },
+        {
+          label: 'Action Date',
+          type: 'date'
+        }
+      ]
+    },
+    {
+      title: 'Other Information',
+      fields: [
+        {
+          label: 'Document Number'
+        },
+        {
+          label: 'Status'
+        },
+        {
+          label: 'Remarks'
+        }
+      ]
+    }
+  ];
+
   const getSearchValues = (data) => {
     const queryData = {
       ...data,
@@ -327,6 +428,52 @@ const ChequeQueue = () => {
               disabledAdd
               disabledFilter={!hasViewPermission}
             />
+            {/*...................... View Modal ......................*/}
+            {isView && (
+              <CommonModal show={true} size={'lg'}>
+                <div className="d-flex justify-content-between">
+                  <h3 className="mb-3">{`Cheque Details`}</h3>
+                  <div
+                    onClick={modalClose}
+                    className={styles.hoverEffectPointer}>
+                    <MdClose size={20} />
+                  </div>
+                </div>
+                <div>
+                  {sections?.map((item, index) => (
+                    <fieldset
+                      key={index}
+                      className="border rounded"
+                      style={{
+                        marginBottom: '2%',
+                        padding: '0 2% 2%'
+                      }}>
+                      <legend className="float-none w-auto fs-4 fw-bold">
+                        {item?.title}
+                      </legend>
+
+                      <Row>
+                        {item?.fields?.map((field, fieldIndex) => (
+                          <Col xs={12} sm={12} md={12} lg={6} key={fieldIndex}>
+                            <div className="row">
+                              <div className="col-6 fw-bold">
+                                {field?.label}:
+                              </div>
+                              <div className="col-6">
+                                {field?.type === 'date'
+                                  ? formatDatewithMonth(getValue(field?.label))
+                                  : getValue(field?.label)}
+                              </div>
+                            </div>
+                          </Col>
+                        ))}
+                      </Row>
+                    </fieldset>
+                  ))}
+                </div>
+              </CommonModal>
+            )}
+
             {/*...................... Modal Form For Action ......................*/}
             {/* {isAction && ( */}
             <CommonModal show={isAction}>
@@ -424,7 +571,7 @@ const ChequeQueue = () => {
                 </form>
               </div>
             </CommonModal>
-
+            {/*...................... Modal Form For Update ......................*/}
             <CommonModal show={isUpdate} size={'lg'}>
               <div>
                 <div className="d-flex justify-content-between">
