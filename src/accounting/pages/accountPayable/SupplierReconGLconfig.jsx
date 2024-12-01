@@ -356,7 +356,7 @@ const SupplierReconGLconfig = () => {
     },
     {
       label: 'Recon-GL Number',
-      name: 'reconGlNo',
+      name: 'rId',
       placeholder: 'Enter Account Number',
       type: 'autocomplete',
       inputDisable: true,

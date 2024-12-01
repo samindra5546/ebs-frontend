@@ -45,6 +45,9 @@ const CommonFilterFields = ({
   const _handleSubmit = (data) => {
     setSearchPage && setSearchPage(1);
 
+    delete data?.reconGlName;
+    delete data?.rId;
+
     const payload = Object.fromEntries(
       Object.entries(data || {})?.filter(([_, value]) => value !== '')
     );
@@ -59,9 +62,10 @@ const CommonFilterFields = ({
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
-    clearErrors(['reconGlNo', 'reconGlName']);
-    setValue('accParent', obj?.accountNo);
-    setValue('reconGlNo', obj?.accountNo);
+
+    clearErrors('reconGlId');
+    setValue('reconGlId', obj?.id);
+    setValue('rId', obj?.accountNo);
     setValue('reconGlName', obj?.accName);
   };
 
@@ -70,8 +74,10 @@ const CommonFilterFields = ({
       setValue('reconGlName', '');
       return;
     }
-    clearErrors(['reconGlNo', 'reconGlName']);
-    setValue('reconGlNo', obj?.accountNo);
+
+    clearErrors('reconGlId');
+    setValue('reconGlId', obj?.id);
+    setValue('rId', obj?.accountNo);
     setValue('reconGlName', obj?.accName);
   };
 
