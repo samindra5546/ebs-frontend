@@ -150,6 +150,7 @@ const SupplierReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    ...data,
     name: `${data?.name} (${data?.indicator})`,
     code: data?.reconGlId
   }));
@@ -378,7 +379,7 @@ const SupplierReconGLconfig = () => {
       type: 'dropdown',
       placeholder: 'Select One',
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: SPGLdataList
     }
   ];
