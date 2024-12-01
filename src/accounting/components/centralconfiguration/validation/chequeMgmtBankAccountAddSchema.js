@@ -7,10 +7,7 @@ const chequeMgmtBankAccountAddSchema = yup
       .string()
       .trim()
       .required('Please select your account type'),
-    chartofAccountId: yup
-      .string()
-      .trim()
-      .required('Subsidiary Ledger is required'),
+    accountNo: yup.string().trim().required('Subsidiary Ledger is required'),
     bankAccountNo: yup
       .string()
       .trim()
