@@ -34,11 +34,6 @@ const StepOne = ({
 }) => {
   const stepOneData = formData?.stepOne;
 
-  // This state saves the form data before saving/updating
-  // So that it can be used to update the central state (formData)
-  // Upon successful save/update
-  const [mutationDataBackup, setMutationDataBackup] = useState({});
-
   const { isLoading, updateStateAndSubmit } = useTourPackage({
     packageId,
     handleFormSubmission
@@ -53,7 +48,8 @@ const StepOne = ({
     watch,
     control,
     formState: { errors, isValid, dirtyFields },
-    trigger
+    trigger,
+    getValues
   } = useHookForm({
     schema: stepOneSchema,
     defaultValues: stepOneData
@@ -123,18 +119,17 @@ const StepOne = ({
   );
 
   function updateCentralState() {
-    setFormData((prev) => ({ ...prev, stepOne: mutationDataBackup }));
+    setFormData((prev) => ({ ...prev, stepOne: getValues() }));
   }
 
   const { mutate: saveStep, isLoading: isCreateLoading } = usePostMutation(
     '/tourPackages/save/stepOne',
     {
       onSuccess: ({ data: saveResponse }) => {
-        updateCentralState();
         setPackageId(saveResponse?.data?.packageId);
         setValue('packageCode', saveResponse?.data?.packageCode);
+        updateCentralState();
         nextStep();
-        // handleFormSubmission(data);
       }
     }
   );
@@ -143,19 +138,15 @@ const StepOne = ({
     '/tourPackages/update/stepOne',
     {
       onSuccess: ({ data: updateResponse }) => {
-        // TODO - set the generated packageCode
-        updateCentralState();
         setValue('packageCode', updateResponse?.data?.packageCode);
+        updateCentralState();
         nextStep();
-        // handleFormSubmission(data);
       }
     }
   );
 
   const onSubmit = async (data) => {
     console.log('🚀 ~ onSubmit ~ data:', data);
-
-    setMutationDataBackup(data);
 
     const {
       status,
@@ -295,12 +286,14 @@ const StepOne = ({
         ? render({
             isValid,
             handleNext: () => {
-              if (Object.keys(dirtyFields).length === 0) {
-                // Form is not modified
-                console.log('Step1 Form is clean. Ready to move.');
-              } else {
+              if (Object.keys(dirtyFields).length) {
                 // Form is modified
-                console.log('Step1 Form is dirty. Can not move.');
+                updateCentralState();
+
+                // setFormData((prev) => ({
+                //   ...prev,
+                //   stepOne: getValues()
+                // }));
               }
             }
           })

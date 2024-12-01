@@ -76,6 +76,7 @@ const CreateOrEditPackage = () => {
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
+  console.log('🚀 ~ CreateOrEditPackage ~ formData:', formData);
   const [runtimeBackup, setRuntimeBackup] = useState({
     stepTwo: null,
     stepThree: null,
