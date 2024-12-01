@@ -444,7 +444,8 @@ const CreateOrEditPackage = () => {
                     setStep={setStep}
                     COLOR_CODE={COLOR_CODE}
                     // isEnable={!!state?.packageId && isValid}
-                    isEnable={packageId && isValid}
+                    // isEnable={packageId && isValid}
+                    isEnable={packageId}
                     handlePrevious={handlePrevious}
                     handleNext={handleNext}
                   />

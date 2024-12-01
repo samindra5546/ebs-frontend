@@ -68,7 +68,7 @@ export const StepCountComponent = ({
                 }}>
                 {item.name}
                 <span
-                  className={`${currentStep - 1 < index + 1 && 'invisible'} ms-1`}>
+                  className={`${currentStep < index + 1 && 'invisible'} ms-1`}>
                   &gt;
                 </span>
               </span>
