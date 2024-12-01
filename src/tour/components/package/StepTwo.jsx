@@ -32,7 +32,7 @@ const StepTwo = ({
   const {
     handleSubmit,
     getValues,
-    formState: { errors, isValid },
+    formState: { errors, isValid, dirtyFields },
     trigger,
     control
   } = useForm({
@@ -76,7 +76,17 @@ const StepTwo = ({
       {render
         ? render({
             isValid,
-            triggerSubmit: () => handleSubmit(onSubmit)(),
+            // triggerSubmit: () => handleSubmit(onSubmit)(),
+            triggerSubmit: () => {
+              // handleSubmit(onSubmit)()
+              if (Object.keys(dirtyFields).length === 0) {
+                // Form is not modified
+                console.log('Form is clean. Ready to move.');
+              } else {
+                // Form is modified
+                console.log('Form is dirty. Can not move.');
+              }
+            },
             triggerPrevious: handlePrevious
           })
         : null}

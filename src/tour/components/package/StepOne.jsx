@@ -52,7 +52,7 @@ const StepOne = ({
     setValue,
     watch,
     control,
-    formState: { errors, isValid },
+    formState: { errors, isValid, dirtyFields },
     trigger
   } = useHookForm({
     schema: stepOneSchema,
@@ -292,7 +292,19 @@ const StepOne = ({
   return (
     <div>
       {render
-        ? render({ isValid, triggerSubmit: () => handleSubmit(onSubmit)() })
+        ? render({
+            isValid,
+            triggerSubmit: () => {
+              // handleSubmit(onSubmit)()
+              if (Object.keys(dirtyFields).length === 0) {
+                // Form is not modified
+                console.log('Form is clean. Ready to move.');
+              } else {
+                // Form is modified
+                console.log('Form is dirty. Can not move.');
+              }
+            }
+          })
         : null}
 
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>

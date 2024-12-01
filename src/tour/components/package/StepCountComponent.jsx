@@ -59,9 +59,10 @@ export const StepCountComponent = ({
                 </Tooltip>
               }>
               <span
+                className="user-select-none"
                 style={{
-                  // marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
+                  fontWeight: isActive ? 'bold' : 'normal',
+                  cursor: isActive ? 'pointer' : 'default'
                 }}>
                 {item.name}
                 <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>

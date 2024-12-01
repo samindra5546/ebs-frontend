@@ -18,20 +18,36 @@ const DEFAULT_FORM_DATA = {
   stepOne: {
     // status: true,
     isHajjUmrahPackage: false,
-    packageBookingMethod: 1,
+    packageCode: '',
+    packageName: '',
+    locationId: '',
+    tourDirection: '',
+    countryName: '',
+    cityName: '',
+    packageCategory: '',
+    packageTag: '',
+    tourAudiences: '',
+    travelMode: '',
+    packageMode: '',
+    noOfNights: '',
+    noOfDays: '',
     activityDuration: 0,
-    // image: [
-    //   {
-    //     isActive: true
-    //   }
-    // ],
-    noOfNights: null,
-    tourAudiences: null,
+    packageStartDate: '',
+    packageEndDate: '',
+    selectionOfDays: '',
+    salesChannel: '',
+    packageBookingMethod: 1,
     videoLinks: [
       {
         linkUrl: ''
       }
     ]
+
+    // image: [
+    //   {
+    //     isActive: true
+    //   }
+    // ],
   },
   stepTwo: {},
   stepThree: {
