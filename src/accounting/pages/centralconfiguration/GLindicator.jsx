@@ -458,7 +458,7 @@ const GLindicator = () => {
                               {...(field?.type === 'autocomplete' && {
                                 asyncOptionsUrl:
                                   API.GlCode +
-                                  `?isActive=true&isReconGL=true&glCode=`,
+                                  `?isActive=true&isReconGL=true&reconGLFor=${postingKeyTypesMap?.get(watch('type'))?.toLowerCase()}&glCode=`,
                                 getSelectedValue: getItemFromParentGlTable,
                                 dataLabel: 'accountNo',
                                 dataValue: 'accountNo'
