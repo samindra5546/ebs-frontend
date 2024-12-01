@@ -445,11 +445,9 @@ const StepOne = ({
               <div className="col-lg-6">
                 <CustomAdvanceSelect
                   control={control}
-                  // defaultValue={stepOneData?.suitableFor}
                   name="tourAudiences"
                   label="Suitable For"
                   options={dataSuitableForList}
-                  // isRequired
                   isMultiSelect
                 />
               </div>
@@ -472,7 +470,7 @@ const StepOne = ({
 
         <div className="card">
           <AppCardHeader title="Validity Period">
-            <CustomConfirmationCheck
+            {/* <CustomConfirmationCheck
               control={control}
               name="status"
               label="Package Status"
@@ -487,7 +485,7 @@ const StepOne = ({
               ]}
               defaultValue={stepOneData.status}
               fieldName="package"
-            />
+            /> */}
           </AppCardHeader>
           <div className="card-body">
             <div className="row mb-3">
@@ -741,7 +739,6 @@ const StepOne = ({
                   <div className="d-flex gap-2 align-items-center">
                     <CustomInput
                       label={`Video Link ${index + 1}`}
-                      // defaultValue={stepOneData?.videoLink}
                       placeholder="Enter video link"
                       control={control}
                       name={`videoLinks.${index}.linkUrl`}

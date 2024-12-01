@@ -16,7 +16,7 @@ import { StepCountComponent } from './StepCountComponent';
 const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
-    status: true,
+    // status: true,
     isHajjUmrahPackage: false,
     packageBookingMethod: 1,
     activityDuration: 0,
@@ -142,10 +142,10 @@ const CreateOrEditPackage = () => {
         packageName: _data?.packageName ?? '',
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
-        cityId: _data?.city?.id,
+        // cityId: _data?.city?.id,
         cityName: _data?.city?.cityName,
         countryName: _data?.country?.name,
-        countryId: _data?.country?.id,
+        // countryId: _data?.country?.id,
         tourAudiences: _data?.tourAudiences,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
@@ -158,16 +158,16 @@ const CreateOrEditPackage = () => {
         salesChannel: _data?.salesChannel,
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
-        status: _data?.isActive,
-        image: _data?.tourPackageContents?.length
-          ? _data?.tourPackageContents?.map((item) => ({
-              isActive: item?.isActive,
-              position: item?.position,
-              file: item?.path
-            }))
-          : [{ isActive: true }],
-        brochurePath: _data?.brochurePath ?? '',
-        videoLink: _data?.videoLink ?? ''
+        // status: _data?.isActive,
+        // image: _data?.tourPackageContents?.length
+        //   ? _data?.tourPackageContents?.map((item) => ({
+        //       isActive: item?.isActive,
+        //       position: item?.position,
+        //       file: item?.path
+        //     }))
+        //   : [{ isActive: true }],
+        // brochurePath: _data?.brochurePath ?? '',
+        videoLinks: _data?.videoLinks ?? ''
       },
       stepTwo: {
         ...prevState.stepTwo,
