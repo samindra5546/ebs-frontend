@@ -64,17 +64,17 @@ const DEFAULT_FORM_DATA = {
   }
 };
 const stepData = [
-  { id: 1, name: 'Step One', Description: 'Basic Info' },
-  { id: 2, name: 'Step Two', Description: 'Additional Info' },
-  { id: 3, name: 'Step Three', Description: 'Itinerary' },
-  { id: 4, name: 'Step Four', Description: 'Payment & Travelers Info' }
+  { id: 0, name: 'Step One', Description: 'Basic Info' },
+  { id: 1, name: 'Step Two', Description: 'Additional Info' },
+  { id: 2, name: 'Step Three', Description: 'Itinerary' },
+  { id: 3, name: 'Step Four', Description: 'Payment & Travelers Info' }
 ];
 
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId);
   const inputFormRef = useRef(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
   const [runtimeBackup, setRuntimeBackup] = useState({
     stepTwo: null,
@@ -373,7 +373,7 @@ const CreateOrEditPackage = () => {
   ];
 
   const StepFormComponent = (props) => {
-    return stepForms(props)[step - 1];
+    return stepForms(props)[step];
   };
 
   // useEffect(() => {
@@ -434,7 +434,7 @@ const CreateOrEditPackage = () => {
           </div>
         ) : (
           <StepFormComponent
-            render={({ isValid, triggerSubmit, triggerPrevious }) => (
+            render={({ isValid, handleNext, handlePrevious }) => (
               <>
                 <div className="d-flex justify-content-end mb-5 gap-3">
                   <StepCountComponent
@@ -444,8 +444,8 @@ const CreateOrEditPackage = () => {
                     COLOR_CODE={COLOR_CODE}
                     // isEnable={!!state?.packageId && isValid}
                     isEnable={packageId && isValid}
-                    triggerPrevious={triggerPrevious}
-                    triggerSubmit={triggerSubmit}
+                    handlePrevious={handlePrevious}
+                    handleNext={handleNext}
                   />
                 </div>
 

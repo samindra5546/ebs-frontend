@@ -294,14 +294,13 @@ const StepOne = ({
       {render
         ? render({
             isValid,
-            triggerSubmit: () => {
-              // handleSubmit(onSubmit)()
+            handleNext: () => {
               if (Object.keys(dirtyFields).length === 0) {
                 // Form is not modified
-                console.log('Form is clean. Ready to move.');
+                console.log('Step1 Form is clean. Ready to move.');
               } else {
                 // Form is modified
-                console.log('Form is dirty. Can not move.');
+                console.log('Step1 Form is dirty. Can not move.');
               }
             }
           })

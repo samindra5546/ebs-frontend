@@ -76,18 +76,16 @@ const StepTwo = ({
       {render
         ? render({
             isValid,
-            // triggerSubmit: () => handleSubmit(onSubmit)(),
-            triggerSubmit: () => {
-              // handleSubmit(onSubmit)()
+            handleNext: () => {
               if (Object.keys(dirtyFields).length === 0) {
                 // Form is not modified
-                console.log('Form is clean. Ready to move.');
+                console.log('Step2 Form is clean. Ready to move.');
               } else {
                 // Form is modified
-                console.log('Form is dirty. Can not move.');
+                console.log('Step2 Form is dirty. Can not move.');
               }
             },
-            triggerPrevious: handlePrevious
+            handlePrevious
           })
         : null}
 

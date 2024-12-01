@@ -176,8 +176,8 @@ const StepFour = ({
       {render
         ? render({
             isValid,
-            triggerSubmit: () => handleSubmit(onSubmit)(),
-            triggerPrevious: handlePrevious
+            handleNext: () => handleSubmit(onSubmit)(),
+            handlePrevious
           })
         : null}
 

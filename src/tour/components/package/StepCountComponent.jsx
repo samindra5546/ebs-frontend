@@ -2,27 +2,27 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 export const StepCountComponent = ({
   stepData,
-  step,
+  step: currentStep,
   setStep,
   COLOR_CODE,
   isEnable = false,
-  triggerPrevious,
-  triggerSubmit
+  handlePrevious,
+  handleNext
 }) => {
-  const handleStepChange = (id) => {
-    if (id === step) return;
-    if (id < step) {
-      triggerPrevious(id);
-    } else if (id > step) {
-      triggerSubmit();
-      setStep(id - 1);
+  const handleStepChange = (nextStep) => {
+    if (nextStep < currentStep) {
+      handlePrevious(nextStep);
+    } else if (nextStep > currentStep) {
+      handleNext();
+      setStep(nextStep);
     }
   };
+
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        const isActive = item.id === step || isEnable;
+        const isActive = item.id === currentStep || isEnable;
         return (
           <div
             key={index}
@@ -37,17 +37,19 @@ export const StepCountComponent = ({
                 height: '35px',
                 aspectRatio: 1,
                 backgroundColor:
-                  (item.id <= step && isEnable) || item.id === step
+                  (item.id <= currentStep && isEnable) ||
+                  item.id === currentStep
                     ? COLOR_CODE
                     : 'white',
                 color:
-                  (item.id <= step && isEnable) || item.id === step
+                  (item.id <= currentStep && isEnable) ||
+                  item.id === currentStep
                     ? 'white'
                     : 'gray',
                 borderRadius: '50%',
                 fontWeight: 'bold'
               }}>
-              {item.id}
+              {item.id + 1}
             </div>
 
             <OverlayTrigger
@@ -65,7 +67,8 @@ export const StepCountComponent = ({
                   cursor: isActive ? 'pointer' : 'default'
                 }}>
                 {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
+                <span
+                  className={`${currentStep - 1 < index + 1 && 'invisible'} ms-1`}>
                   &gt;
                 </span>
               </span>
