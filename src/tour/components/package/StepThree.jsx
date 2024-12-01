@@ -48,7 +48,7 @@ const StepThree = ({
     handleSubmit,
     setValue,
     watch,
-    formState: { errors, isValid },
+    formState: { errors, isValid, dirtyFields },
     control,
     reset,
     trigger,
@@ -89,6 +89,10 @@ const StepThree = ({
     }
   };
 
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepThree: getValues() }));
+  }
+
   const handlePrevious = async (step) => {
     const isValid = await trigger();
 
@@ -111,7 +115,12 @@ const StepThree = ({
       {render
         ? render({
             isValid,
-            handleNext: () => handleSubmit(onSubmit)(),
+            handleNext: () => {
+              if (Object.keys(dirtyFields).length) {
+                // Form is modified
+                updateCentralState();
+              }
+            },
             handlePrevious
           })
         : null}

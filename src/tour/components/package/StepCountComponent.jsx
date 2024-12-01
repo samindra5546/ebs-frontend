@@ -9,18 +9,18 @@ export const StepCountComponent = ({
   handlePrevious,
   handleNext
 }) => {
-  const handleStepChange = (nextStep) => {
-    if (nextStep < currentStep) {
-      handlePrevious(nextStep);
-    } else if (nextStep > currentStep) {
+  const handleStepChange = (targetStep) => {
+    if (targetStep < currentStep) {
+      handlePrevious(targetStep);
+      setStep(targetStep);
+    } else if (targetStep > currentStep) {
       handleNext();
-      setStep(nextStep);
+      setStep(targetStep);
     }
   };
 
   return (
     <div className="d-flex mt-2 gap-3">
-      {' '}
       {stepData.map((item, index) => {
         const isActive = item.id === currentStep || isEnable;
         return (
@@ -67,8 +67,7 @@ export const StepCountComponent = ({
                   cursor: isActive ? 'pointer' : 'default'
                 }}>
                 {item.name}
-                <span
-                  className={`${currentStep < index + 1 && 'invisible'} ms-1`}>
+                <span className={`${currentStep <= index && 'invisible'} ms-1`}>
                   &gt;
                 </span>
               </span>

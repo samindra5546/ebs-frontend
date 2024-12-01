@@ -59,7 +59,7 @@ const StepFour = ({
     getValues,
     control,
     trigger,
-    formState: { errors, isValid }
+    formState: { errors, isValid, dirtyFields }
   } = useHookForm({
     schema: stepFourSchema({
       defaultMarkup: dataGeneralPolicy?.defaultMarkup,
@@ -138,6 +138,10 @@ const StepFour = ({
     }
   };
 
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepFour: getValues() }));
+  }
+
   useEffect(() => {
     setCalValue(
       calculateTourPackage({
@@ -176,7 +180,12 @@ const StepFour = ({
       {render
         ? render({
             isValid,
-            handleNext: () => handleSubmit(onSubmit)(),
+            handleNext: () => {
+              if (Object.keys(dirtyFields).length) {
+                // Form is modified
+                updateCentralState();
+              }
+            },
             handlePrevious
           })
         : null}

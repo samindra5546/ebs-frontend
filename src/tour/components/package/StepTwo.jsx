@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
@@ -59,16 +58,18 @@ const StepTwo = ({
     }
   };
 
-  const handlePrevious = async (step) => {
-    const isValid = await trigger();
+  function updateCentralState() {
+    setFormData((prev) => ({ ...prev, stepTwo: getValues() }));
+  }
 
-    if (!isValid) {
-      toast.warn('Please fix error to move to previous step');
-      return;
-    }
-
-    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
-    prevStep(step);
+  const handlePrevious = () => {
+    // const isValid = await trigger();
+    // if (!isValid) {
+    //   toast.warn('Please fix error to move to previous step');
+    //   return;
+    // }
+    // setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
+    // prevStep(step);
   };
 
   return (
@@ -77,12 +78,9 @@ const StepTwo = ({
         ? render({
             isValid,
             handleNext: () => {
-              if (Object.keys(dirtyFields).length === 0) {
-                // Form is not modified
-                console.log('Step2 Form is clean. Ready to move.');
-              } else {
+              if (Object.keys(dirtyFields).length) {
                 // Form is modified
-                console.log('Step2 Form is dirty. Can not move.');
+                updateCentralState();
               }
             },
             handlePrevious

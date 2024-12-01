@@ -289,11 +289,6 @@ const StepOne = ({
               if (Object.keys(dirtyFields).length) {
                 // Form is modified
                 updateCentralState();
-
-                // setFormData((prev) => ({
-                //   ...prev,
-                //   stepOne: getValues()
-                // }));
               }
             }
           })
