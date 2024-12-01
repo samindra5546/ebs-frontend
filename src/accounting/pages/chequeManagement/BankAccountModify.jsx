@@ -17,6 +17,7 @@ import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import detectFormChange from '../../utils/detectFormChange';
 
 const BankAccountModify = () => {
   const [showModal, setShowModal] = useState(false);
@@ -45,17 +46,18 @@ const BankAccountModify = () => {
     clearErrors,
     control,
     watch,
-    formState: { errors, isDirty }
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(chequeMgmtBankAccountAddSchema),
     defaultValues: {
       bankId: ACCOUNT_INFO?.bankId || null,
       bankBranchId: ACCOUNT_INFO?.bankBranchId || null,
-      bankAccountTypeId: ACCOUNT_INFO?.bankAccountTypeId || null,
-      chartofAccountId: ACCOUNT_INFO?.chartofAccountId || null,
-      bankAccountNo: ACCOUNT_INFO?.bankAccountNo || '',
       bankAccountName: ACCOUNT_INFO?.bankAccountName || '',
-      accountNo: ACCOUNT_INFO?.accountNo || ''
+      bankAccountNo: ACCOUNT_INFO?.bankAccountNo || '',
+      chartofAccountId: ACCOUNT_INFO?.chartofAccountId || null,
+      chartofAccountName: ACCOUNT_INFO?.chartofAccountName || '',
+      accountNo: ACCOUNT_INFO?.accountNo || '',
+      bankAccountTypeId: ACCOUNT_INFO?.bankAccountTypeId || null
     }
   });
 
@@ -85,23 +87,29 @@ const BankAccountModify = () => {
       bankAccountName
     };
 
-    console.log(formData);
-    // if (MODE === 'create') AddAccount(data);
-    // else {
-    //   data.id = ACCOUNT_INFO?.id;
-    //   UpdateAccount(data);
-    // }
+    if (MODE === 'create') AddAccount(data);
+    else {
+      data.id = ACCOUNT_INFO?.id;
+      UpdateAccount(data);
+    }
   };
 
+  const watchedValues = watch();
+  const { id, bankAccountTypeName, bankName, bankBranchName, ...rest } =
+    ACCOUNT_INFO;
+  const [isFormChanged, setIsFormChanged] = useState(false);
+
   useEffect(() => {
-    console.log(isDirty);
-  }, [isDirty]);
+    const isValueChanged = detectFormChange(watchedValues, rest);
+    setIsFormChanged(isValueChanged);
+  }, [watchedValues, ACCOUNT_INFO]);
 
   function handleCloseModal() {
     setShowModal(false);
   }
 
   const handleSearchableDropdown = (data, field) => {
+    if (field?.name === 'bankId' && !data) setValue('bankId', null);
     if (field?.name === 'bankId') setValue('bankBranchId', null);
   };
 
@@ -199,7 +207,7 @@ const BankAccountModify = () => {
     },
     {
       label: 'Subsidiary Ledger Name',
-      name: 'accName',
+      name: 'chartofAccountName',
       type: 'text',
       placeholder: 'Auto filled',
       required: true,
@@ -281,12 +289,12 @@ const BankAccountModify = () => {
                             getSelectedValue: (obj) => {
                               if (!obj) {
                                 setValue('chartofAccountId', '');
-                                setValue('accName', '');
+                                setValue('chartofAccountName', '');
                                 return;
                               }
 
                               setValue('chartofAccountId', obj?.id);
-                              setValue('accName', obj?.accName);
+                              setValue('chartofAccountName', obj?.accName);
                               clearErrors('chartofAccountId');
                             },
                             dataLabel: 'accountNo',
@@ -318,12 +326,12 @@ const BankAccountModify = () => {
                       getItemFromParentGlTable={(data) => {
                         if (!data) {
                           setValue('chartofAccountId', '');
-                          setValue('accName', '');
+                          setValue('chartofAccountName', '');
                           return;
                         }
                         setValue('accountNo', data?.accountNo);
                         setValue('chartofAccountId', data?.id);
-                        setValue('accName', data?.accName);
+                        setValue('chartofAccountName', data?.accName);
                         clearErrors('chartofAccountId');
                       }}
                       status={true}
@@ -336,14 +344,18 @@ const BankAccountModify = () => {
                             type="button"
                             onClick={fnClear}
                             className="btn btn-danger"
-                            disabled={!isDirty}>
+                            disabled={
+                              !isFormChanged ||
+                              addAccountInProgress ||
+                              updateAccountInProgress
+                            }>
                             Reset
                           </button>
                           <button
                             type="submit"
                             className="btn btn-primary"
                             disabled={
-                              !isDirty ||
+                              !isFormChanged ||
                               addAccountInProgress ||
                               updateAccountInProgress
                             }>

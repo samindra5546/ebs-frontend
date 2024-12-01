@@ -14,6 +14,9 @@ const detectFormChange = (watchedValues, actualValues) => {
     JSON.stringify(sortKeys(watchedValues)) !==
     JSON.stringify(sortKeys(actualValues));
 
+  // console.log(sortKeys(watchedValues));
+  // console.log(sortKeys(actualValues));
+
   // console.log(JSON.stringify(sortKeys(watchedValues)));
   // console.log(JSON.stringify(sortKeys(actualValues)));
 
