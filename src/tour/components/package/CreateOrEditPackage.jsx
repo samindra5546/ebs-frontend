@@ -184,7 +184,7 @@ const CreateOrEditPackage = () => {
         //     }))
         //   : [{ isActive: true }],
         // brochurePath: _data?.brochurePath ?? '',
-        videoLinks: _data?.videoLinks ?? ''
+        ...(_data?.videoLinks ? { videoLinks: _data.videoLinks } : {})
       },
       stepTwo: {
         ...prevState.stepTwo,
