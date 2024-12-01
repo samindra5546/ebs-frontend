@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaList } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -27,6 +27,8 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import styles from './common.module.css';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import detectFormChange from '../../utils/detectFormChange';
 
 const BankList = () => {
   const { BANK_LIST, MOTHER_MENU, BANK_INFO } =
@@ -71,6 +73,7 @@ const BankList = () => {
     setIsAdd(false);
     setIsUpdating(false);
     setEditableItem({});
+    reset();
   };
 
   const handleExport = () => {
@@ -78,39 +81,30 @@ const BankList = () => {
     downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
-  const searchFields = [
-    {
-      label: 'Bank Name',
-      name: 'bankName',
-      type: 'text',
-      placeholder: 'Enter Bank Name'
-    },
-    {
-      label: 'Bank Short Name',
-      name: 'bankShortName',
-      type: 'text',
-      placeholder: 'Enter Bank Short Name'
-    }
-  ];
-
   const {
-    register,
     handleSubmit,
     reset,
-    // control,
+    control,
     setValue,
     // clearErrors,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(chequeMgmtBankAddSchema),
-    // defaultValues: {
-    //   isActive: true
-    // },
     values: {
       bankName: editableItem?.bankName,
       bankShortName: editableItem?.bankShortName
     }
   });
+
+  const watchedValues = watch();
+  const [isFormChanged, setIsFormChanged] = useState(false);
+
+  useEffect(() => {
+    const { id, ...rest } = editableItem;
+    const isValueChanged = detectFormChange(watchedValues, rest);
+    setIsFormChanged(isValueChanged);
+  }, [watchedValues, editableItem]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -135,10 +129,7 @@ const BankList = () => {
 
   //Delete Bank
   const bankDeleteEndpoint = API.DEL_BANK;
-  const { mutate, isLoading: Loading } = useDelete(
-    bankDeleteEndpoint,
-    onSuccess
-  );
+  const { mutate } = useDelete(bankDeleteEndpoint, onSuccess);
 
   const handleDelete = (item) => {
     let id = item?.id;
@@ -170,21 +161,22 @@ const BankList = () => {
     }
   };
 
-  const handleKeyPress = (event) => {
-    const inputChar = String.fromCharCode(event.charCode);
-    const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
+  // const handleKeyPress = (event) => {
+  //   const inputChar = String.fromCharCode(event.charCode);
+  //   const regex = /^[A-Za-z\s]+$/; // Allow letters (A-Z, a-z) and space
 
-    if (!regex.test(inputChar)) {
-      event.preventDefault(); // Prevent input of other characters
-    }
-  };
+  //   if (!regex.test(inputChar)) {
+  //     event.preventDefault(); // Prevent input of other characters
+  //   }
+  // };
 
   const navigateWithFilter = (item) => {
     navigate('/cheque-bank-acc', {
       state: {
         filtering: {
           bankId: item?.id
-        }
+        },
+        route: 'cheque-bank-info'
       }
     });
   };
@@ -217,7 +209,7 @@ const BankList = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get all bank list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.BANK_LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -247,10 +239,10 @@ const BankList = () => {
 
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <CommonModal show={true}>
+              <CommonModal show={true} size={'lg'}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Bank Info</h3>
+                    <h3>{isUpdating ? `Update` : `Add`} Bank Info</h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>
@@ -260,71 +252,43 @@ const BankList = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-bankName">
-                          Bank Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankName"
-                            name="val-bankName"
-                            placeholder="New Bank"
-                            {...register('bankName')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-bankShortName">
-                          Bank Short Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankShortName"
-                            name="val-bankShortName"
-                            placeholder="Enter Bank Short Name"
-                            {...register('bankShortName')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankShortName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                      {fields.map((field, index) => (
+                        <CommonInputFields
+                          key={index}
+                          label={field.label}
+                          name={field.name}
+                          control={control}
+                          type={'text'}
+                          errors={errors}
+                          placeholder={field.placeholder}
+                          required
+                        />
+                      ))}
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
                           type="button"
                           className="btn btn-danger"
                           onClick={fnClear}
-                          disabled={addBankInProgress || updateBankInProgress}>
+                          disabled={
+                            !isFormChanged ||
+                            addBankInProgress ||
+                            updateBankInProgress
+                          }>
                           Reset
                         </button>
 
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={addBankInProgress || updateBankInProgress}>
-                          Save
+                          disabled={
+                            !isFormChanged ||
+                            addBankInProgress ||
+                            updateBankInProgress
+                          }>
+                          {isUpdating ? `Update` : `Submit`}
                         </button>
                       </div>
-                    </>{' '}
+                    </>
                   </form>
                 </div>
               </CommonModal>
@@ -365,3 +329,32 @@ const BankList = () => {
 };
 
 export default BankList;
+
+const fields = [
+  {
+    name: 'bankName',
+    label: 'Bank Name',
+    placeholder: 'Enter Bank Name'
+  },
+  {
+    name: 'bankShortName',
+    label: 'Short Name',
+    placeholder: 'Enter Bank Short Name'
+  }
+];
+
+const searchFields = [
+  {
+    label: 'Bank Name',
+    name: 'bankName',
+    type: 'text',
+    placeholder: 'Enter Bank Name'
+  },
+  {
+    label: 'Bank Short Name',
+    name: 'bankShortName',
+    type: 'text',
+    placeholder: 'Enter Bank Short Name'
+  }
+];
+

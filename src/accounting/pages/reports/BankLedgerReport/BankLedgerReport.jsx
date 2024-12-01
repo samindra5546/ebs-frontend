@@ -13,11 +13,9 @@ import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 
 const {
-  REPORT_TITLE_TXT,
-  BANK_LEDGER_TXT,
-  BANK_LEDGER_FILTER_TXT,
-  BANK_LEDGER_PREVIEW_TXT
-} = BREADCRUMB_TEXT.report;
+  report: { BANK_LEDGER_TXT, BANK_LEDGER_FILTER_TXT, BANK_LEDGER_PREVIEW_TXT },
+  chequeManagement: { MOTHER_MENU }
+} = BREADCRUMB_TEXT;
 
 const BankLedgerReport = () => {
   const [params, setParams] = useState({});
@@ -186,7 +184,7 @@ const BankLedgerReport = () => {
     <div>
       <PageTitle
         activeMenu={BANK_LEDGER_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={MOTHER_MENU}
         pageContent={BANK_LEDGER_TXT}
       />
 

@@ -27,6 +27,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
 import { booleanOptions } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
@@ -433,7 +434,8 @@ const Customer = () => {
           label: 'Mobile Number',
           name: 'mobileNumber',
           type: 'number',
-          placeholder: 'Enter Mobile Number'
+          placeholder: 'Enter Mobile Number',
+          isPhone: true,
         },
         {
           label: 'Zone Code',
@@ -620,6 +622,10 @@ const Customer = () => {
                                             field?.name
                                           )
                                       })}
+                                      {...(field?.type === 'number' && field?.isPhone && {
+                                          onKeyPress: (e) =>
+                                            allowOnlyPhoneNumber(e)
+                                        })}
                                       {...(field?.type === 'autocomplete' && {
                                         placeholder: field?.isParentGl
                                           ? 'Enter GL Code'

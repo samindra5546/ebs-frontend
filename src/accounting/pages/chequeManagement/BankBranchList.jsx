@@ -1,34 +1,34 @@
 import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdModeEditOutline, MdDelete } from 'react-icons/md';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
+import { FaList } from 'react-icons/fa';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
 import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE
 } from '../../utilities/pathName';
-import CommonTable from '../../components/common/CommonTable';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import { FaList } from 'react-icons/fa';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { API } from '../../api/endpoints';
+import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import useDelete from '../../hooks/use-delete';
 import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import useIsSearching from '../../hooks/useIsSearching';
 
 const BankBranchList = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    hasDownloadPermission
     // hasUpdatePermission
   } = useAccessPermission();
 
@@ -58,7 +58,8 @@ const BankBranchList = () => {
         filtering: {
           bankId: item?.bankId,
           bankBranchId: item?.id
-        }
+        },
+        route: 'cheque-bank-branch'
       }
     });
   };
@@ -116,15 +117,15 @@ const BankBranchList = () => {
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'branchName' },
-    { label: 'Routing No.', className: '', key: 'routingNumber' },
+    { label: 'Routing Number', className: '', key: 'routingNumber' },
     { label: 'Swift Code', className: '', key: 'swiftCode' },
-    { label: 'Mobile', className: '', key: 'mobileNo' },
+    // { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
-    { label: 'Email', className: '', key: 'email' },
-    { label: 'Fax', className: '', key: 'fax' },
-    { label: 'Website', className: '', key: 'website' },
-    { label: 'Postal Code', className: '', key: 'postalCode' },
-    { label: 'Address', className: '', key: 'address' }
+    { label: 'Email', className: '', key: 'email' }
+    // { label: 'Fax', className: '', key: 'fax' },
+    // { label: 'Website', className: '', key: 'website' },
+    // { label: 'Postal Code', className: '', key: 'postalCode' },
+    // { label: 'Address', className: '', key: 'address' }
   ];
 
   const actionIcons = [

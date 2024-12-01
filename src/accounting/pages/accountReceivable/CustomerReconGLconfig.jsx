@@ -49,11 +49,11 @@ const CustomerReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Number', className: '', key: 'customerNumber' },
-    { label: 'Name', className: '', key: 'customerName' },
+    { label: 'Customer Number', className: '', key: 'customerNumber' },
+    { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'SPGL', className: '', key: 'spGlName' }
+    { label: 'SPGL', className: '', key: 'glIndicatorName'}
   ];
 
   const handleAddBtn = () => {
@@ -192,8 +192,8 @@ const CustomerReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
-    name: `${data?.name} (${data?.spglIndicator})`,
-    code: data?.code
+    name: `${data?.name} (${data?.indicator})`,
+    code: data?.reconGlId
   }));
 
   // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
@@ -290,16 +290,22 @@ const CustomerReconGLconfig = () => {
       placeholder: 'Enter Number'
     },
     {
-      label: 'Recon GL Name',
-      name: 'reconGlName',
-      type: 'text',
-      placeholder: 'Enter Name'
+      label: 'Recon-GL Number',
+      name: 'reconGlNo',
+      placeholder: 'Enter Account Number',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      required: true,
+      onPasteAutoFill: true,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
     },
     {
-      label: 'Recon GL Number',
-      name: 'reconGlNo',
+      label: 'Recon-GL Name',
+      name: 'reconGlName',
       type: 'text',
-      placeholder: 'Enter Number'
+      disabled: true
     },
     {
       label: 'SPGL',
@@ -546,6 +552,7 @@ const CustomerReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                customQuery="&isReconGL=true&reconGLFor=customer"
               />
             )}
 
@@ -553,7 +560,12 @@ const CustomerReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={data?.data}
+                  data={data?.data?.data?.map((item) => {
+                    return {
+                      ...item,
+                      glIndicatorName: `${item?.glIndicatorName} - (${item?.indicator || ''})`
+                    };
+                  })}
                   isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}
@@ -574,4 +586,3 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
-

@@ -12,6 +12,7 @@ import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSke
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
+  const [rawInput, setRawInput] = useState('');
   const columnFilterValue = column.getFilterValue();
 
   // status dropdown style
@@ -40,10 +41,11 @@ function Filter({ column, setExpandedAllRow }) {
     <input
       style={{ color: 'black' }}
       type="text"
-      value={columnFilterValue || ''}
+      value={rawInput || ''}
       onChange={(e) => {
         setExpandedAllRow(true);
-        column.setFilterValue(e.target.value || '');
+        setRawInput(e.target.value);
+        column.setFilterValue(e.target.value.trim() || '');
       }}
       placeholder={`Search...`}
       className="form-control"

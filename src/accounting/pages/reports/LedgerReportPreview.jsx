@@ -238,7 +238,7 @@ const LedgerReportPreview = ({ params }) => {
 
     exportToExcel(
       dataArr,
-      'Ledger Report',
+      'General Ledger Details Report',
       setIsLoading,
       transformProperties,
       true,
@@ -426,7 +426,7 @@ const LedgerReportPreview = ({ params }) => {
   var docDef = {
     pageSize: 'A4',
     info: {
-      title: 'Ledger Report',
+      title: 'General Ledger Details Report',
       author: 'Samindra Saha',
       subject: '',
       keywords: '',
@@ -449,7 +449,7 @@ const LedgerReportPreview = ({ params }) => {
           body: [
             [
               {
-                text: 'Subsidiary Ledger Wise Details Ledger Report',
+                text: 'General Ledger Details Report',
                 colSpan: 8,
                 alignment: 'center',
                 style: 'header'
@@ -640,7 +640,7 @@ const LedgerReportPreview = ({ params }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Subsidiary Ledger Wise Details Ledger Report
+                    General Ledger Details Report
                   </td>
                 </tr>
 
@@ -703,7 +703,7 @@ const LedgerReportPreview = ({ params }) => {
       ) : (
         <div className="alert alert-info" role="alert">
           <p className="m-0 text-success text-center fs-5">
-            Please filter to view <strong>ledger</strong> data
+            Please filter to view <strong>GL</strong> data
           </p>
         </div>
       )}

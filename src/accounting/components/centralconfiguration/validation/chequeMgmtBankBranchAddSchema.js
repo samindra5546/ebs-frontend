@@ -19,13 +19,14 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       email: yup
         .string()
         .trim()
-        .matches(/^[a-zA-Z0-9@.]+$ || ""/, 'Invalid email format')
-        .max(200, 'Email can not be more than 200 characters'),
+        .email('Invalid email format'),
       mobileNo: yup
         .string()
         .trim()
-        .matches(/^[0-9]+$ || ""/, 'Mobile No must contain only numbers')
-        .max(20, 'Mobile number can not be more than 20 characters'),
+        .matches(/^(?:\+880|880|0)(13|15|16|17|18|19)\d{8}$/, {
+          message: 'Invalid phone number format',
+          excludeEmptyString: true
+        }),
       swiftCode: yup
         .string()
         .trim()
@@ -55,11 +56,10 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       address: yup
         .string()
         .trim()
-        .max(200, 'Youtube url can not be more than 200 characters')
+        .max(200, 'Address can not be more than 200 characters')
         .required('Address can not be empty')
     })
     .required();
 };
 
 export default chequeMgmtBankBranchAddSchema;
-

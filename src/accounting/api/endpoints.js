@@ -300,12 +300,12 @@ export const API = {
   update_posting_key__api: `${ApiPrefix}/PostingKey/Update`,
   get_posting_key__api: `${ApiPrefix}/PostingKey/Get`,
   delete_posting_key__api: `${ApiPrefix}/PostingKey/Delete`,
-  //-spgl
-  get_all_spgl__api: `${ApiPrefix}/SPGL/GetAll`,
-  create_spgl__api: `${ApiPrefix}/SPGL/Add`,
-  update_spgl__api: `${ApiPrefix}/SPGL/Update`,
-  get_spgl__api: `${ApiPrefix}/SPGL/Get`,
-  delete_spgl__api: `${ApiPrefix}/SPGL/Delete`,
+  //-GLIndicator
+  get_all_spgl__api: `${ApiPrefix}/GLIndicator/GetAll`,
+  create_spgl__api: `${ApiPrefix}/GLIndicator/Add`,
+  update_spgl__api: `${ApiPrefix}/GLIndicator/Update`,
+  get_spgl__api: `${ApiPrefix}/GLIndicator/Get`,
+  delete_spgl__api: `${ApiPrefix}/GLIndicator/Delete`,
   //-voucher-category
   get_all_voucher_category__api: `${ApiPrefix}/VoucherCategory/GetAll`,
   get_voucher_category__api: `${ApiPrefix}/VoucherCategory/Get`,

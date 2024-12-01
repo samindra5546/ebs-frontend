@@ -1,33 +1,32 @@
-import React, { useState } from 'react';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdModeEditOutline, MdClose, MdBackHand } from 'react-icons/md';
-import CommonModal from '../../components/common/CommonModal';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import { Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { Tabs, Tab } from 'react-bootstrap';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import chequeMgmtChequeAddSchema, {
-  chequeUpdateSchema
-} from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import styles from './common.module.css';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import useExcelDownload from '../../hooks/use-download-excel';
-import useIsSearching from '../../hooks/useIsSearching';
 import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
-import ChequeQueueUpdate from './ChequeQueueUpdate';
-import formatDate from '../../utils/formatDate';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import formatDate from '../../utils/formatDate';
+import ChequeQueueUpdate from './ChequeQueueUpdate';
+import { BsEye } from 'react-icons/bs';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -38,6 +37,7 @@ const ChequeQueue = () => {
 
   const [isAction, setIsAction] = useState(false);
   const [isUpdate, setIsUpdate] = useState(false);
+  const [isView, setIsView] = useState(false);
 
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
@@ -54,12 +54,17 @@ const ChequeQueue = () => {
   const handleUpdate = (data) => {
     setIsUpdate(true);
     setEditableItem(data);
-    // console.log(data);
+  };
+
+  const handleView = (data) => {
+    setIsView(true);
+    setEditableItem(data);
   };
 
   const modalClose = () => {
     setIsAction(false);
     setIsUpdate(false);
+    setIsView(false);
     setEditableItem({});
   };
 
@@ -151,6 +156,15 @@ const ChequeQueue = () => {
   };
 
   const headings = [
+    
+    { label: 'Bank Name', className: '', key: 'bankName' },
+    { label: 'Branch Name', className: '', key: 'bankBranchName' },
+    { label: 'Bank Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Transaction Number', className: '', key: 'transactionNo' },
+    { label: 'Cheque Number', className: '', key: 'chequeNo' },
+    // { label: 'Cheque Type', className: '', key: 'chequeType' },
+    { label: 'Amount', className: '', key: 'chequeAmount' },
+    { label: 'Status', className: '', key: 'statusName' },
     {
       label: 'Action Date',
       className: 'w-20',
@@ -161,36 +175,28 @@ const ChequeQueue = () => {
         }
       }
     },
-    { label: 'Bank Name', className: '', key: 'bankName' },
-    { label: 'Branch Name', className: '', key: 'bankBranchName' },
-    { label: 'Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Transaction Number', className: '', key: 'transactionNo' },
-    { label: 'Cheque Number', className: '', key: 'chequeNo' },
-    // { label: 'Cheque Type', className: '', key: 'chequeType' },
-    { label: 'Status', className: '', key: 'statusName' },
-    { label: 'Amount', className: '', key: 'chequeAmount' },
-    {
-      label: 'Pass Date',
-      className: '',
-      key: 'passDate',
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      }
-    },
-    {
-      label: 'Expired Date',
-      className: '',
-      key: 'expireDate',
-      render: (value) => {
-        if (value) {
-          return formatDatewithMonth(value);
-        }
-      }
-    },
-    { label: 'Party', className: '', key: 'party' },
-    { label: 'Remarks', className: '', key: 'remarks' }
+    // {
+    //   label: 'Pass Date',
+    //   className: '',
+    //   key: 'passDate',
+    //   render: (value) => {
+    //     if (value) {
+    //       return formatDatewithMonth(value);
+    //     }
+    //   }
+    // },
+    // {
+    //   label: 'Expired Date',
+    //   className: '',
+    //   key: 'expireDate',
+    //   render: (value) => {
+    //     if (value) {
+    //       return formatDatewithMonth(value);
+    //     }
+    //   }
+    // },
+    // { label: 'Party', className: '', key: 'party' },
+    // { label: 'Remarks', className: '', key: 'remarks' }
   ];
 
   const searchFields = [
@@ -228,10 +234,10 @@ const ChequeQueue = () => {
       isSearchable: true
     },
     {
-      label: 'Transaction No.',
+      label: 'Document No.',
       name: 'TransactionNo',
       type: 'text',
-      placeholder: 'Enter Transaction Number '
+      placeholder: 'Enter Document Number '
     },
     {
       label: 'Cheque Number',
@@ -285,6 +291,13 @@ const ChequeQueue = () => {
   //actions
   const actionIcons = [
     {
+      icon: <BsEye color="white" size={16} />, // Edit icon
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.View
+    },
+    {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleUpdate,
       bgColor: 'btn-primary',
@@ -299,6 +312,93 @@ const ChequeQueue = () => {
       componentCode: AccountingComponentCode.Action
     }
   ];
+
+  const getValue = (key) => {
+    const propertyKey = detailsKeyValueMap.get(key);
+    return propertyKey ? editableItem[propertyKey] : 'N/A';
+  };
+
+  const detailsKeyValueMap = new Map([
+    ['Action Date', 'actionDate'],
+    ['Bank', 'bankName'],
+    ['Branch', 'bankBranchName'],
+    ['Account Number', 'bankAccountNo'],
+    ['Document Number', 'transactionNo'],
+    ['Cheque Number', 'chequeNo'],
+    ['Remarks', 'remarks'],
+    ['Status', 'statusName'],
+    ['Party Name', 'party'],
+    ['Cheque Type', 'chequeTypeName'],
+    ['Pass Date', 'passDate'],
+    ['Expired Date', 'expireDate'],
+    ['Amount', 'chequeAmount']
+  ]);
+
+  const sections = [
+    {
+      title: 'Party Information',
+      fields: [
+        {
+          label: 'Party Name'
+        }
+      ]
+    },
+    {
+      title: 'Bank Information',
+      fields: [
+        {
+          label: 'Bank'
+        },
+        {
+          label: 'Branch'
+        },
+        {
+          label: 'Account Number'
+        }
+      ]
+    },
+    {
+      title: 'Cheque Information',
+      fields: [
+        {
+          label: 'Cheque Number'
+        },
+        {
+          label: 'Cheque Type'
+        },
+        {
+          label: 'Amount'
+        },
+        {
+          label: 'Expired Date',
+          type: 'date'
+        },
+        {
+          label: 'Pass Date',
+          type: 'date'
+        },
+        {
+          label: 'Action Date',
+          type: 'date'
+        }
+      ]
+    },
+    {
+      title: 'Other Information',
+      fields: [
+        {
+          label: 'Document Number'
+        },
+        {
+          label: 'Status'
+        },
+        {
+          label: 'Remarks'
+        }
+      ]
+    }
+  ];
+
   const getSearchValues = (data) => {
     const queryData = {
       ...data,
@@ -328,6 +428,52 @@ const ChequeQueue = () => {
               disabledAdd
               disabledFilter={!hasViewPermission}
             />
+            {/*...................... View Modal ......................*/}
+            {isView && (
+              <CommonModal show={true} size={'lg'}>
+                <div className="d-flex justify-content-between">
+                  <h3 className="mb-3">{`Cheque Details`}</h3>
+                  <div
+                    onClick={modalClose}
+                    className={styles.hoverEffectPointer}>
+                    <MdClose size={20} />
+                  </div>
+                </div>
+                <div>
+                  {sections?.map((item, index) => (
+                    <fieldset
+                      key={index}
+                      className="border rounded"
+                      style={{
+                        marginBottom: '2%',
+                        padding: '0 2% 2%'
+                      }}>
+                      <legend className="float-none w-auto fs-4 fw-bold">
+                        {item?.title}
+                      </legend>
+
+                      <Row>
+                        {item?.fields?.map((field, fieldIndex) => (
+                          <Col xs={12} sm={12} md={12} lg={6} key={fieldIndex}>
+                            <div className="row">
+                              <div className="col-6 fw-bold">
+                                {field?.label}:
+                              </div>
+                              <div className="col-6">
+                                {field?.type === 'date'
+                                  ? formatDatewithMonth(getValue(field?.label))
+                                  : getValue(field?.label)}
+                              </div>
+                            </div>
+                          </Col>
+                        ))}
+                      </Row>
+                    </fieldset>
+                  ))}
+                </div>
+              </CommonModal>
+            )}
+
             {/*...................... Modal Form For Action ......................*/}
             {/* {isAction && ( */}
             <CommonModal show={isAction}>
@@ -425,7 +571,7 @@ const ChequeQueue = () => {
                 </form>
               </div>
             </CommonModal>
-
+            {/*...................... Modal Form For Update ......................*/}
             <CommonModal show={isUpdate} size={'lg'}>
               <div>
                 <div className="d-flex justify-content-between">

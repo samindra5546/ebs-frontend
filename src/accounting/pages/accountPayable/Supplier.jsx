@@ -30,6 +30,7 @@ import usePut from '../../hooks/use-put.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -538,9 +539,10 @@ const Supplier = () => {
         {
           label: 'Mobile Number',
           name: 'mobileNumber',
-          type: 'text',
-          placeholder: 'Enter Mobile Number'
-          // required: true
+          type: 'number',
+          placeholder: 'Enter Mobile Number',
+          // required: true,
+          isPhone: true,
         },
         {
           label: 'Contact Person',
@@ -810,8 +812,8 @@ const Supplier = () => {
                                         placeholder={field?.placeholder}
                                         disabled={field?.disabled}
                                         required={field?.required}
-                                        errors={errors}
                                         control={control}
+                                        errors={errors}
                                         {...(field?.type === 'dropdown' && {
                                           dataLabel: field?.dataLabel,
                                           dataValue: field?.dataValue,
@@ -821,6 +823,10 @@ const Supplier = () => {
                                               data,
                                               field?.name
                                             )
+                                        })}
+                                        {...(field?.type === 'number' && field?.isPhone && {
+                                          onKeyPress: (e) =>
+                                            allowOnlyPhoneNumber(e)
                                         })}
                                         {...(field?.type === 'autocomplete' && {
                                           placeholder: field?.isParentGl

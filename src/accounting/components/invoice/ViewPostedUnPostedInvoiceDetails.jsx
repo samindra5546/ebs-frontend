@@ -7,6 +7,7 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
@@ -31,9 +32,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
   voucherDetails,
   refetch,
   tabKey,
-  postData,
   attachmentFiles,
   disabledNarration = true,
+  showPostBtn = false,
   setPostedEditModal = () => {}
 }) {
   function totalDrCrAmountInWords() {
@@ -110,12 +111,17 @@ export default function ViewPostedUnPostedInvoiceDetails({
     };
   }, [voucherDetails]);
 
-  const _handlePostTransaction = () => {
-    if (!postData?.length) {
+  const _handlePostTransaction = async () => {
+    if (!voucherInfo?.transNo) {
       toast.error('Must be select one transaction');
       return;
     }
-    mutate(postData);
+
+    saveConfirmation()?.then((output) => {
+      if(output?.isConfirmed) {
+        mutate([{transNo: voucherInfo?.transNo?.trim()?.toString()}]);
+      }
+    })
   };
 
   const _handleSubmit = (data) => {
@@ -547,7 +553,20 @@ export default function ViewPostedUnPostedInvoiceDetails({
         />
 
         <div className="text-center mt-2">
-          {tabKey === 'postedTab' && (
+          {tabKey !== 'postedTab' && showPostBtn && (
+            <form onSubmit={handleSubmit(_handlePostTransaction)}>
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2">
+              Post
+            </Button>
+            </form>
+          )}
+        </div>
+
+        <div className="text-center mt-2">
+          {tabKey === 'postedTab' && !disabledNarration && (
             <form onSubmit={handleSubmit(onSubmit)}>
               <Button type="submit" variant="primary" className="mt-2">
                 Update
@@ -559,4 +578,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
+
+
 
