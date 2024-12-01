@@ -10,13 +10,20 @@ export const StepCountComponent = ({
   handleNext
 }) => {
   const handleStepChange = (targetStep) => {
-    if (targetStep < currentStep) {
-      handlePrevious(targetStep);
-      setStep(targetStep);
-    } else if (targetStep > currentStep) {
+    if (targetStep === currentStep) {
+      return;
+    } else {
       handleNext();
       setStep(targetStep);
     }
+
+    // if (targetStep < currentStep) {
+    //   handlePrevious();
+    //   setStep(targetStep);
+    // } else if (targetStep > currentStep) {
+    //   handleNext();
+    //   setStep(targetStep);
+    // }
   };
 
   return (
@@ -39,7 +46,7 @@ export const StepCountComponent = ({
                 backgroundColor:
                   (item.id <= currentStep && isEnable) ||
                   item.id === currentStep
-                    ? COLOR_CODE
+                    ? 'var(--secondary)'
                     : 'white',
                 color:
                   (item.id <= currentStep && isEnable) ||

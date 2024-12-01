@@ -16,8 +16,8 @@ const StepTwo = ({
   prevStep,
   formData,
   setFormData,
-  runtimeBackup,
-  setRuntimeBackup,
+  // runtimeBackup,
+  // setRuntimeBackup,
   packageId,
   handleFormSubmission,
   render
@@ -37,25 +37,22 @@ const StepTwo = ({
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepTwoSchema),
-    defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
+    // defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
+    defaultValues: formData
   });
 
   const onSubmit = async (data) => {
-    setFormData((prev) => {
-      const updatedData = { ...prev, stepTwo: data };
-
-      if (isUpdateCall) {
-        updateStateAndSubmit({ data: updatedData });
-      }
-
-      return updatedData;
-    });
-
-    setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
-
-    if (!isUpdateCall) {
-      nextStep();
-    }
+    // setFormData((prev) => {
+    //   const updatedData = { ...prev, stepTwo: data };
+    //   if (isUpdateCall) {
+    //     updateStateAndSubmit({ data: updatedData });
+    //   }
+    //   return updatedData;
+    // });
+    // setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
+    // if (!isUpdateCall) {
+    //   nextStep();
+    // }
   };
 
   function updateCentralState() {

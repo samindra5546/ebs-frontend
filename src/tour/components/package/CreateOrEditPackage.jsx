@@ -13,7 +13,7 @@ import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { StepCountComponent } from './StepCountComponent';
 
-const COLOR_CODE = 'var(--secondary)';
+// const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
     // status: true,
@@ -442,7 +442,7 @@ const CreateOrEditPackage = () => {
                     stepData={stepData}
                     step={step}
                     setStep={setStep}
-                    COLOR_CODE={COLOR_CODE}
+                    // COLOR_CODE={COLOR_CODE}
                     // isEnable={!!state?.packageId && isValid}
                     // isEnable={packageId && isValid}
                     isEnable={packageId}
