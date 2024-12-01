@@ -192,6 +192,7 @@ const CustomerReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    ...data,
     name: `${data?.name} (${data?.indicator})`,
     code: data?.reconGlId
   }));
@@ -291,7 +292,7 @@ const CustomerReconGLconfig = () => {
     },
     {
       label: 'Recon-GL Number',
-      name: 'reconGlNo',
+      name: 'rId',
       placeholder: 'Enter Account Number',
       type: 'autocomplete',
       inputDisable: true,
@@ -308,11 +309,11 @@ const CustomerReconGLconfig = () => {
       disabled: true
     },
     {
-      label: 'SPGL',
-      name: 'spGlCode',
+      label: 'Indicator',
+      name: 'GLIndicatorId',
       type: 'dropdown',
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: SPGLdataList,
       placeholder: 'Select One'
     }
