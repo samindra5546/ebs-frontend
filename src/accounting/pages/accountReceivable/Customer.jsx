@@ -132,7 +132,6 @@ const Customer = () => {
   ]);
 
   const handleEdit = (data) => {
-    console.log(data);
     setIsAdd(true);
     setIsUpdating(true);
     setEditableItem(data);
@@ -341,7 +340,7 @@ const Customer = () => {
           editableItem?.customerMaps
             ?.map((item) => item.indicatorId)
             ?.includes(item?.id) || false,
-        label: item?.name,
+        label: `${item?.name} (${item?.indicator})`,
         id: item?.id
         // mapInfo: {}
       };
