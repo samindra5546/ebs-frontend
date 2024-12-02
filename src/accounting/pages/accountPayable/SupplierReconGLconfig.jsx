@@ -150,8 +150,9 @@ const SupplierReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    ...data,
     name: `${data?.name} (${data?.indicator})`,
-    code: data?.reconGlId
+    code: data?.id
   }));
 
   // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
@@ -214,49 +215,6 @@ const SupplierReconGLconfig = () => {
       // setValue('supplierGLlist', []);
     }
   }, [isSuccess, SupplierReconData]);
-
-  //   const { data: AccountDropDown } = useGET(
-  //     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
-  //   const BranchWiseAccountList =
-  //     AccountDropDown?.data?.length > 0
-  //       ? AccountDropDown?.data?.map((acc) => ({
-  //           name: `${acc.code} (${acc.name})`,
-  //           id: acc.id,
-  //           bankAccountName: acc.name
-  //         }))
-  //       : [];
-
-  //   const { data: BranchDetails } = useGET(
-  //     `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
-  //     null,
-  //     watch('branchId') ? true : false
-  //   );
-
-  //   const { data: CurrencyList } = useGET(
-  //     `${API.currencydropdownyear}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
-
-  //   const CurrencyDropDown =
-  //     CurrencyList?.data?.length > 0
-  //       ? CurrencyList?.data?.map((cur) => ({
-  //           name: `${cur.name} (${cur.code})`,
-  //           id: cur.id
-  //         }))
-  //       : [];
-
-  const getSelectedValueFromDropDown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
-    if (field === 'branchId') setValue('bankAccountName', '');
-    if (field === 'bankAccountId')
-      setValue('bankAccountName', data?.bankAccountName);
-  };
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -356,7 +314,7 @@ const SupplierReconGLconfig = () => {
     },
     {
       label: 'Recon-GL Number',
-      name: 'reconGlNo',
+      name: 'rId',
       placeholder: 'Enter Account Number',
       type: 'autocomplete',
       inputDisable: true,
@@ -378,7 +336,7 @@ const SupplierReconGLconfig = () => {
       type: 'dropdown',
       placeholder: 'Select One',
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: SPGLdataList
     }
   ];
@@ -454,16 +412,7 @@ const SupplierReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
-                                      {...(field?.type === 'dropdown' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        getSelectedValue: (data) =>
-                                          getSelectedValueFromDropDown(
-                                            data,
-                                            field?.name
-                                          )
-                                      })}
+                                     
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,

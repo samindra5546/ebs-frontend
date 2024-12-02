@@ -18,16 +18,16 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 
+import { Button } from 'react-bootstrap';
+import { BiSearch } from 'react-icons/bi';
 import * as yup from 'yup';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import SearchModal from '../../components/common/SearchModal';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
-import { Button } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
-import SearchModal from '../../components/common/SearchModal';
 
 const GLindicator = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -288,32 +288,22 @@ const GLindicator = () => {
       placeholder: 'Select One'
     },
     {
-      label: 'Recon GL',
-      name: 'reconGlId',
-      type: 'reactInputDropDown',
-      dataLabel: 'name',
-      dataCode: 'id',
-      options: reconGLdropdown || []
-    }
-    // {
-    //   label: 'Is SPGL',
-    //   name: 'isSpGl',
-    //   type: 'checkbox'
-    // },
-    // {
-    //   label: 'Recon GL Code',
-    //   name: 'accountNo',
-    //   type: 'autocomplete',
-    //   placeholder: 'Enter Recon GL Code',
-    //   disabled: false
-    // },
-    // {
-    //   label: 'GL Name',
-    //   name: 'glName',
-    //   type: 'text',
-    //   placeholder: 'Select Recon GL Code',
-    //   disabled: true
-    // }
+      label: 'Recon-GL Number',
+      name: 'rId',
+      placeholder: 'Enter Account Number',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      onPasteAutoFill: true,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&glCode=`,
+    },
+    {
+      label: 'Recon-GL Name',
+      name: 'reconGlName',
+      type: 'text',
+      disabled: true
+    },
   ];
 
   const fields = [
@@ -468,7 +458,7 @@ const GLindicator = () => {
                               {...(field?.type === 'autocomplete' && {
                                 asyncOptionsUrl:
                                   API.GlCode +
-                                  `?isActive=true&isReconGL=true&glCode=`,
+                                  `?isActive=true&isReconGL=true&reconGLFor=${postingKeyTypesMap?.get(watch('type'))?.toLowerCase()}&glCode=`,
                                 getSelectedValue: getItemFromParentGlTable,
                                 dataLabel: 'accountNo',
                                 dataValue: 'accountNo'
@@ -556,6 +546,7 @@ const GLindicator = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={allSPGLRefetch}
+                customQuery='&isReconGL=true'
               />
             )}
 

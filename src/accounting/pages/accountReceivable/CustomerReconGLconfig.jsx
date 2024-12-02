@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -53,7 +53,7 @@ const CustomerReconGLconfig = () => {
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'SPGL', className: '', key: 'glIndicatorName'}
+    { label: 'Indicator', className: '', key: 'glIndicatorName'}
   ];
 
   const handleAddBtn = () => {
@@ -85,15 +85,7 @@ const CustomerReconGLconfig = () => {
     getValues,
     clearErrors,
     formState: { errors }
-  } = useForm({
-    //   resolver: yupResolver(SupplierValidationSchema),
-    values: {
-      spGlCode: '2002'
-      // code: editableItem?.code ?? '',
-      // chequeName: editableItem?.chequeName ?? '',
-      // groupId: editableItem?.groupId,
-    }
-  });
+  } = useForm();
 
   const onSuccess = (message) => {
     modalClose();
@@ -192,20 +184,25 @@ const CustomerReconGLconfig = () => {
   );
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    ...data,
     name: `${data?.name} (${data?.indicator})`,
-    code: data?.reconGlId
+    code: data?.id
   }));
 
   // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
-  const { data: CustomerReconData, isLoading: customerGlLoading } = useGET(
-    `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
+  const {
+    data: CustomerReconData,
+    isLoading: customerGlLoading,
+    isSuccess
+  } = useGET(
+    `${API.CUSTOMER_RECON_GL_MAP}/?glIndicatorId=${watch('glIndicatorId')}`,
     null,
-    watch('chartOfParentAccountId') ? true : false
+    watch('glIndicatorId') ? true : false
   );
 
   //transformed data
-  const customerGLlist = CustomerReconData?.data?.map((item) => {
+  const customerGLlist = CustomerReconData?.data?.customers?.map((item) => {
     let option = {
       value: false,
       label: '',
@@ -214,14 +211,13 @@ const CustomerReconGLconfig = () => {
       mapInfo: {}
     };
 
-    if (item?.customerReconGlMapResponse?.id) {
+    if (item?.customerReconGlMap?.id) {
       option = {
         ...option,
         value: true,
         label: item?.name,
         id: item?.id,
-        chartOfAccountId: item?.chartOfAccountId,
-        mapInfo: item?.customerReconGlMapResponse
+        mapInfo: item?.customerReconGlMap
       };
     } else {
       option = {
@@ -229,19 +225,21 @@ const CustomerReconGLconfig = () => {
         value: false,
         label: item?.name,
         id: item?.id,
-        chartOfAccountId: item?.chartOfAccountId
+        mapInfo: {}
       };
     }
     return option;
   });
 
-  const getSelectedValueFromDropDown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
-    if (field === 'branchId') setValue('bankAccountName', '');
-    if (field === 'bankAccountId')
-      setValue('bankAccountName', data?.bankAccountName);
-  };
+  useEffect(() => {
+    if (isSuccess) {
+      console.log(CustomerReconData?.data);
+      setValue('accName', CustomerReconData?.data?.reconGlName);
+      setValue('accountNo', CustomerReconData?.data?.reconGlNo);
+      setValue('chartOfParentAccountId', CustomerReconData?.data?.reconGlId);
+      // setValue('supplierGLlist', []);
+    }
+  }, [isSuccess, CustomerReconData]);
 
   function prepareData(initialData, finalData, formData) {
     const result = {
@@ -260,7 +258,7 @@ const CustomerReconGLconfig = () => {
             // customerGlId: finalItem.chartOfAccountId,
             customerId: finalItem?.id,
             reconGlId: formData?.chartOfParentAccountId,
-            spGlCode: formData?.spGlCode
+            indicatorId: formData?.glIndicatorId
           });
         }
 
@@ -291,7 +289,7 @@ const CustomerReconGLconfig = () => {
     },
     {
       label: 'Recon-GL Number',
-      name: 'reconGlNo',
+      name: 'rId',
       placeholder: 'Enter Account Number',
       type: 'autocomplete',
       inputDisable: true,
@@ -299,7 +297,7 @@ const CustomerReconGLconfig = () => {
       dataValue: 'accountNo',
       required: true,
       onPasteAutoFill: true,
-      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`
     },
     {
       label: 'Recon-GL Name',
@@ -308,11 +306,11 @@ const CustomerReconGLconfig = () => {
       disabled: true
     },
     {
-      label: 'SPGL',
-      name: 'spGlCode',
+      label: 'Indicator',
+      name: 'GLIndicatorId',
       type: 'dropdown',
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: SPGLdataList,
       placeholder: 'Select One'
     }
@@ -326,7 +324,7 @@ const CustomerReconGLconfig = () => {
       fields: [
         {
           type: 'radioGroup',
-          name: 'spGlCode',
+          name: 'glIndicatorId',
           dataLabel: 'name',
           dataValue: 'code',
           options: SPGLdataList
@@ -338,12 +336,19 @@ const CustomerReconGLconfig = () => {
       name: 'glInfo',
       title: 'GL Information',
       fields: [
+        // {
+        //   label: 'Recon GL Code',
+        //   type: 'autocomplete',
+        //   name: 'accountNo'
+        //   //   required: true,
+        //   //   isParentGl: true
+        // },
         {
-          label: 'Recon GL Code',
-          type: 'autocomplete',
-          name: 'accountNo'
-          //   required: true,
-          //   isParentGl: true
+          //   label: 'GL Name',
+          name: 'accountNo',
+          type: 'text',
+          placeholder: 'Recon GL Code',
+          disabled: true
         },
         {
           //   label: 'GL Name',
@@ -442,16 +447,6 @@ const CustomerReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
-                                      {...(field?.type === 'dropdown' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        getSelectedValue: (data) =>
-                                          getSelectedValueFromDropDown(
-                                            data,
-                                            field?.name
-                                          )
-                                      })}
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
@@ -472,22 +467,22 @@ const CustomerReconGLconfig = () => {
                                             ? true
                                             : false
                                       })}
-                                      {...(field?.type === 'autocomplete' && {
-                                        placeholder: field?.isParentGl
-                                          ? 'Enter GL Code'
-                                          : 'Enter Recon GL Code',
-                                        asyncOptionsUrl:
-                                          (field?.isParentGl
-                                            ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                            : API.GlCode) +
-                                          `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
-                                        getSelectedValue: getSelectedValue,
-                                        inputDisable: true,
-                                        dataLabel: 'accountNo',
-                                        dataValue: 'accountNo'
-                                      })}
+                                      // {...(field?.type === 'autocomplete' && {
+                                      //   placeholder: field?.isParentGl
+                                      //     ? 'Enter GL Code'
+                                      //     : 'Enter Recon GL Code',
+                                      //   asyncOptionsUrl:
+                                      //     (field?.isParentGl
+                                      //       ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                      //       : API.GlCode) +
+                                      //     `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
+                                      //   getSelectedValue: getSelectedValue,
+                                      //   inputDisable: true,
+                                      //   dataLabel: 'accountNo',
+                                      //   dataValue: 'accountNo'
+                                      // })}
                                     />
-                                    {field?.type === 'autocomplete' && (
+                                    {/* {field?.type === 'autocomplete' && (
                                       <Button
                                         className="position-absolute top-0 p-2"
                                         variant="outline-primary"
@@ -497,7 +492,7 @@ const CustomerReconGLconfig = () => {
                                         }}>
                                         <BiSearch size={25} />
                                       </Button>
-                                    )}
+                                    )} */}
                                   </div>
                                 </Col>
                               ))}
@@ -525,7 +520,7 @@ const CustomerReconGLconfig = () => {
                   </div>
                 </CommonModal>
 
-                <SearchModal
+                {/* <SearchModal
                   show={showModal}
                   onClose={handleCloseModal}
                   size={'lg'}
@@ -538,10 +533,7 @@ const CustomerReconGLconfig = () => {
                   }}
                   customQuery="&isReconGL=true&reconGLFor=customer"
                   status={true}
-                  //   {...(currentTab !== SUPPLIER_TAB_NAME && {
-                  //     allowedTransaction: 'A'
-                  //   })}
-                />
+                /> */}
               </>
             )}
 
@@ -586,3 +578,4 @@ const CustomerReconGLconfig = () => {
 };
 
 export default CustomerReconGLconfig;
+
