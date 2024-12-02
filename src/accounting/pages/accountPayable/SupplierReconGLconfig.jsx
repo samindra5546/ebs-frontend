@@ -152,7 +152,7 @@ const SupplierReconGLconfig = () => {
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
     ...data,
     name: `${data?.name} (${data?.indicator})`,
-    code: data?.reconGlId
+    code: data?.id
   }));
 
   // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
