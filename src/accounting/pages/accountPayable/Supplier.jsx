@@ -312,7 +312,7 @@ const Supplier = () => {
   const { data: BranchDetails } = useGET(
     `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
     null,
-    watch('branchId') ? true : false
+    isAdd && watch('branchId') ? true : false
   );
 
   const { data: CurrencyList } = useGET(
@@ -354,6 +354,8 @@ const Supplier = () => {
 
   const handleView = (data) => {
     // console.log(data);
+    setIsAdd(false);
+    setIsUpdating(false);
     setEditableItem(data);
     setIsView(true);
   };
@@ -542,7 +544,7 @@ const Supplier = () => {
           type: 'number',
           placeholder: 'Enter Mobile Number',
           // required: true,
-          isPhone: true,
+          isPhone: true
         },
         {
           label: 'Contact Person',
@@ -824,10 +826,11 @@ const Supplier = () => {
                                               field?.name
                                             )
                                         })}
-                                        {...(field?.type === 'number' && field?.isPhone && {
-                                          onKeyPress: (e) =>
-                                            allowOnlyPhoneNumber(e)
-                                        })}
+                                        {...(field?.type === 'number' &&
+                                          field?.isPhone && {
+                                            onKeyPress: (e) =>
+                                              allowOnlyPhoneNumber(e)
+                                          })}
                                         {...(field?.type === 'autocomplete' && {
                                           placeholder: field?.isParentGl
                                             ? 'Enter GL Code'
@@ -990,3 +993,4 @@ const Supplier = () => {
 };
 
 export default Supplier;
+
