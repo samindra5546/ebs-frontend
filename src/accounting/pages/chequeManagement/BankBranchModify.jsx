@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 // import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
@@ -15,13 +15,14 @@ import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 // import Swal from 'sweetalert2';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import {
+  allowOnlyFaxNumber,
+  allowOnlyIntegerNumber,
   // allowOnlyIntegerNumber,
-  allowOnlyPhoneNumber,
-  allowOnlyFaxNumber
+  allowOnlyPhoneNumber
 } from '../../utils/commonFunc';
-import CommonInputFields from '../../components/common/CommonInputFields';
 import detectFormChange from '../../utils/detectFormChange';
 
 const BankBranchModify = () => {
@@ -48,7 +49,6 @@ const BankBranchModify = () => {
     //   setValue('landPhoneNo', BRANCH_INFO?.landPhoneNo);
     //   setValue('mobileNo', BRANCH_INFO?.mobileNo);
     //   setValue('postalCode', BRANCH_INFO?.postalCode);
-    //   setValue('swiftCode', BRANCH_INFO?.swiftCode);
     //   setValue('routingNumber', BRANCH_INFO?.routingNumber);
     //   setValue('website', BRANCH_INFO?.website);
     //   setValue('bankId', BRANCH_INFO?.bankId);
@@ -92,7 +92,6 @@ const BankBranchModify = () => {
       landPhoneNo: BRANCH_INFO?.landPhoneNo,
       mobileNo: BRANCH_INFO?.mobileNo,
       postalCode: BRANCH_INFO?.postalCode,
-      swiftCode: BRANCH_INFO?.swiftCode,
       routingNumber: BRANCH_INFO?.routingNumber,
       website: BRANCH_INFO?.website,
       bankId: BRANCH_INFO?.bankId,
@@ -125,13 +124,6 @@ const BankBranchModify = () => {
       dataLabel: 'name',
       dataValue: 'id',
       isClearable: true
-    },
-    {
-      name: 'swiftCode',
-      label: 'Bank Swift Code',
-      placeholder: 'Enter Bank Swift Code',
-      required: true,
-      type: 'text'
     },
     {
       name: 'routingNumber',
@@ -249,6 +241,12 @@ const BankBranchModify = () => {
                           {...(field?.name === 'fax' && {
                             onKeyPress: allowOnlyFaxNumber
                           })}
+                          {...(field?.name === 'routingNumber' && {
+                            onKeyPress: allowOnlyIntegerNumber
+                          })}
+                          {...(field?.name === 'landPhoneNo' && {
+                            onKeyPress: allowOnlyPhoneNumber
+                          })}
                           {...(field?.type === 'searchableDropdown' && {
                             isClearable: field?.isClearable,
                             labelKey: field?.dataLabel,
@@ -300,4 +298,6 @@ const BankBranchModify = () => {
 };
 
 export default BankBranchModify;
+
+
 

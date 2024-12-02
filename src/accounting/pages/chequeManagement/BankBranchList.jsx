@@ -23,6 +23,7 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
+import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 
 const BankBranchList = () => {
   const {
@@ -118,7 +119,6 @@ const BankBranchList = () => {
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'branchName' },
     { label: 'Routing Number', className: '', key: 'routingNumber' },
-    { label: 'Swift Code', className: '', key: 'swiftCode' },
     // { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
     { label: 'Email', className: '', key: 'email' }
@@ -177,16 +177,11 @@ const BankBranchList = () => {
       placeholder: 'Enter Postal Code'
     },
     {
-      label: 'Swift Code',
-      name: 'swiftCode',
-      type: 'text',
-      placeholder: 'Enter Bank Swift Code'
-    },
-    {
       label: 'Routing Number',
       name: 'routingNumber',
       type: 'text',
-      placeholder: 'Enter Bank Routing Number'
+      placeholder: 'Enter Bank Routing Number',
+      onKeyPress: allowOnlyIntegerNumber,
     }
   ];
 
