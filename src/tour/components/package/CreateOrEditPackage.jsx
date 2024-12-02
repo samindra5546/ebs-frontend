@@ -1,7 +1,6 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import AppAsyncSelect from '../../../shared/components/inputs/AppAsyncSelect';
@@ -175,6 +174,13 @@ const CreateOrEditPackage = () => {
         salesChannel: _data?.salesChannel,
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
+        ...(_data?.videoLinks
+          ? {
+              videoLinks: _data.videoLinks?.map((eachVideoLinkUrl) => ({
+                linkUrl: eachVideoLinkUrl
+              }))
+            }
+          : {})
         // status: _data?.isActive,
         // image: _data?.tourPackageContents?.length
         //   ? _data?.tourPackageContents?.map((item) => ({
@@ -184,7 +190,6 @@ const CreateOrEditPackage = () => {
         //     }))
         //   : [{ isActive: true }],
         // brochurePath: _data?.brochurePath ?? '',
-        ...(_data?.videoLinks ? { videoLinks: _data.videoLinks } : {})
       },
       stepTwo: {
         ...prevState.stepTwo,
@@ -426,7 +431,46 @@ const CreateOrEditPackage = () => {
 
       <div ref={inputFormRef} />
 
-      <div className="jodit-react-container">
+      <StepFormComponent
+        isDetailsLoading={isLoading}
+        render={({ isValid, handleNext, handlePrevious }) => (
+          <>
+            <div className="d-flex justify-content-end mb-5 gap-3">
+              <StepCountComponent
+                stepData={stepData}
+                step={step}
+                setStep={setStep}
+                // COLOR_CODE={COLOR_CODE}
+                // isEnable={!!state?.packageId && isValid}
+                // isEnable={packageId && isValid}
+                isEnable={packageId}
+                handlePrevious={handlePrevious}
+                handleNext={handleNext}
+              />
+            </div>
+
+            <div className="card">
+              <AppCardHeader
+                className="align-items-center"
+                title="Search Package">
+                <AppAsyncSelect
+                  apiEndPoint="/tourPackages/active/packageNames"
+                  labelKeyName="packageName"
+                  valueKeyName="id"
+                  searchKeyName="packageName"
+                  onSelect={(newValue) => {
+                    if (newValue !== null) {
+                      setPackageId(newValue.value);
+                    }
+                  }}
+                />
+              </AppCardHeader>
+            </div>
+          </>
+        )}
+      />
+
+      {/* <div className="jodit-react-container">
         {isLoading && !!packageId ? (
           <div
             className="w-100 h-100 d-flex justify-content-center align-items-center"
@@ -435,6 +479,7 @@ const CreateOrEditPackage = () => {
           </div>
         ) : (
           <StepFormComponent
+            isDetailsLoading={isLoading}
             render={({ isValid, handleNext, handlePrevious }) => (
               <>
                 <div className="d-flex justify-content-end mb-5 gap-3">
@@ -472,7 +517,7 @@ const CreateOrEditPackage = () => {
             )}
           />
         )}
-      </div>
+      </div> */}
     </Fragment>
   );
 };
