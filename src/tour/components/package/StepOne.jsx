@@ -140,8 +140,6 @@ const StepOne = ({
   );
 
   const onSubmit = async (data) => {
-    console.log('🚀 ~ onSubmit ~ data:', data);
-
     const {
       status,
       isHajjUmrahPackage,

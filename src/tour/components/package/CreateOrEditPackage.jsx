@@ -304,12 +304,12 @@ const CreateOrEditPackage = () => {
     }));
   };
 
-  const handleFormSubmission = (data) => {
-    data?.data?.data && setPackageId(data?.data?.data);
-    if (packageId) {
-      refetch();
-    }
-  };
+  // const handleFormSubmission = (data) => {
+  //   data?.data?.data && setPackageId(data?.data?.data);
+  //   if (packageId) {
+  //     refetch();
+  //   }
+  // };
 
   const nextStep = () => {
     setStep((current) => current + 1);
@@ -334,7 +334,7 @@ const CreateOrEditPackage = () => {
       days={dataTourDayList}
       packageId={packageId}
       setPackageId={setPackageId}
-      handleFormSubmission={handleFormSubmission}
+      // handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepTwo
@@ -343,11 +343,10 @@ const CreateOrEditPackage = () => {
       prevStep={prevStep}
       formData={formData.stepTwo}
       setFormData={setFormData}
-      getFormStateValue={getFormStateValue}
       // runtimeBackup={runtimeBackup}
       // setRuntimeBackup={setRuntimeBackup}
       packageId={packageId}
-      handleFormSubmission={handleFormSubmission}
+      // handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepThree
@@ -360,7 +359,7 @@ const CreateOrEditPackage = () => {
       // runtimeBackup={runtimeBackup}
       // setRuntimeBackup={setRuntimeBackup}
       packageId={packageId}
-      handleFormSubmission={handleFormSubmission}
+      // handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepFour
@@ -369,8 +368,7 @@ const CreateOrEditPackage = () => {
       prevStep={prevStep}
       formData={formData}
       setFormData={setFormData}
-      getFormStateValue={getFormStateValue}
-      handleFormSubmission={handleFormSubmission}
+      // handleFormSubmission={handleFormSubmission}
       packageId={packageId}
       // runtimeBackup={runtimeBackup}
       // setRuntimeBackup={setRuntimeBackup}
