@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -33,6 +33,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
+import { postingKeyTypes } from '../../utils/constants';
 
 const Supplier = () => {
   const {
@@ -71,6 +72,7 @@ const Supplier = () => {
   ];
 
   const handleAddBtn = () => {
+    setValue('status', true);
     setIsAdd(true);
   };
 
@@ -130,7 +132,7 @@ const Supplier = () => {
       department: editableItem?.department ?? '',
       designation: editableItem?.designation ?? '',
       paymentTerms: editableItem?.paymentTerms ?? '',
-      status: editableItem?.status
+      status: !!editableItem?.status
     }
   });
 
@@ -162,6 +164,9 @@ const Supplier = () => {
     }
 
     const formData = {
+      indicatorIds: Object.values(data?.indicatorIds)
+        ?.map((item) => (item?.value === true ? item?.id : null))
+        ?.filter((id) => id !== null),
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
@@ -329,6 +334,28 @@ const Supplier = () => {
         }))
       : [];
 
+  const { data: SPGLdata } = useGET(
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Vendor,
+      withRegular: isAdd || searchLayout ? true : false
+    },
+    isAdd || searchLayout ? true : false
+  );
+
+  const SPGLdataList = SPGLdata?.data?.map((item) => {
+    let option = {
+      value:
+        editableItem?.supplierMaps
+          ?.map((item) => item.indicatorId)
+          ?.includes(item?.id) || false,
+      label: `${item?.name} (${item?.indicator})`,
+      id: item?.id
+    };
+
+    return option;
+  });
+
   const getSelectedValueFromDropDown = (data, field) => {
     // console.log(data);
     // console.log(field);
@@ -362,7 +389,13 @@ const Supplier = () => {
 
   const getValue = (key) => {
     const propertyKey = detailsKeyValueMap.get(key);
-    return propertyKey ? editableItem[propertyKey] : 'N/A';
+    return propertyKey
+      ? editableItem[propertyKey] === true
+        ? 'Active'
+        : editableItem[propertyKey] === false
+          ? 'Inactive'
+          : editableItem[propertyKey]
+      : 'N/A';
   };
 
   const detailsKeyValueMap = new Map([
@@ -372,6 +405,7 @@ const Supplier = () => {
     ['Cheque Name', 'chequeName'],
     ['Designation', 'designation'],
     ['Department', 'department'],
+    ['Status', 'status'],
 
     ['Recon GL Code', 'reconGlNo'],
     ['GL Name', 'reconGlName'],
@@ -512,19 +546,26 @@ const Supplier = () => {
       title: 'GL Information',
       fields: [
         {
-          label: 'Recon GL Code',
-          type: 'autocomplete',
-          name: 'accountNo'
-          // required: true
-          // isParentGl: true
-        },
-        {
-          label: 'GL Name',
-          name: 'accName',
-          type: 'text',
-          placeholder: 'GL Name',
-          disabled: true
+          type: 'checkboxGroup',
+          name: 'indicatorIds',
+          dataLabel: 'label',
+          dataValue: 'value',
+          options: SPGLdataList
         }
+        // {
+        //   label: 'Recon GL Code',
+        //   type: 'autocomplete',
+        //   name: 'accountNo'
+        //   // required: true
+        //   // isParentGl: true
+        // },
+        // {
+        //   label: 'GL Name',
+        //   name: 'accName',
+        //   type: 'text',
+        //   placeholder: 'GL Name',
+        //   disabled: true
+        // }
       ]
     },
     {
@@ -802,7 +843,9 @@ const Supplier = () => {
                                     xs={12}
                                     sm={12}
                                     md={12}
-                                    lg={6}
+                                    lg={
+                                      field?.type === 'checkboxGroup' ? 12 : 6
+                                    }
                                     key={field?.name}>
                                     <div
                                       //   style={{ border: '1px solid red' }}
@@ -816,6 +859,22 @@ const Supplier = () => {
                                         required={field?.required}
                                         control={control}
                                         errors={errors}
+                                        {...(field?.type ===
+                                          'checkboxGroup' && {
+                                          dataLabel: field?.dataLabel,
+                                          dataValue: field?.dataValue,
+                                          options: field?.options,
+                                          height: 70
+                                          // setValue: setValue,
+                                          // getValue: getValues,
+                                          // isReset: isReset,
+                                          // showSearch: true,
+                                          // isLoading:
+                                          //   customerGlLoading &&
+                                          //   !!watch('chartOfParentAccountId')
+                                          //     ? true
+                                          //     : false
+                                        })}
                                         {...(field?.type === 'dropdown' && {
                                           dataLabel: field?.dataLabel,
                                           dataValue: field?.dataValue,
@@ -938,18 +997,67 @@ const Supplier = () => {
 
                       <Row>
                         {item?.fields?.map((field, filedIndex) => (
-                          <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
-                            <div
-                              // style={{ border: '1px solid red' }}
-                              className="row">
-                              <div className="col-6 fw-bold">
-                                {field?.label}:
-                              </div>
-                              <div className="col-6">
-                                {getValue(field?.label)}
-                              </div>
-                            </div>
-                          </Col>
+                          <Fragment key={filedIndex}>
+                            {field?.type === 'checkboxGroup' ? (
+                              <table
+                                className="table table-responsive table-hover"
+                                style={{ marginBottom: '-2px' }}>
+                                <thead className="text-center thead-primary">
+                                  <tr>
+                                    <th className="p-2 text-white text-wrap w-25">
+                                      Indicator
+                                    </th>
+                                    <th className="p-2 text-white text-wrap w-25">
+                                      Recon GL No
+                                    </th>
+                                    <th className="p-2 text-white w-50">
+                                      Recon GL Name
+                                    </th>
+                                  </tr>
+                                </thead>
+
+                                <tbody>
+                                  {editableItem?.supplierMaps?.length > 0 ? (
+                                    editableItem?.supplierMaps?.map(
+                                      (item, index) => (
+                                        <tr key={index}>
+                                          <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
+                                          <td>{`${item?.reconGlNo}`}</td>
+                                          <td>{`${item?.reconGlName}`}</td>
+                                        </tr>
+                                      )
+                                    )
+                                  ) : (
+                                    <tr>
+                                      <td
+                                        colSpan={3}
+                                        className="text-danger text-center">
+                                        No Information Found!
+                                      </td>{' '}
+                                    </tr>
+                                  )}
+                                </tbody>
+                              </table>
+                            ) : (
+                              <Col
+                                xs={12}
+                                sm={12}
+                                md={12}
+                                lg={6}
+                                key={field?.name}>
+                                <div
+                                  // style={{ border: '1px solid red' }}
+                                  className="row">
+                                  <div className="col-6 fw-bold">
+                                    {field?.label}:
+                                  </div>
+                                  <div className="col-6">
+                                    {getValue(field?.label)}
+                                  </div>
+                                </div>
+                              </Col>
+                            )}
+                          </Fragment>
                         ))}
                       </Row>
                     </fieldset>
