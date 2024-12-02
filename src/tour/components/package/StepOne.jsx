@@ -33,13 +33,6 @@ const StepOne = ({
   render,
   isDetailsLoading
 }) => {
-  const stepOneData = formData?.stepOne;
-
-  // const { isLoading, updateStateAndSubmit } = useTourPackage({
-  //   packageId,
-  //   handleFormSubmission
-  // });
-
   const [isUpdateMode, setIsUpdateMode] = useState(false);
 
   const {
@@ -53,7 +46,7 @@ const StepOne = ({
     getValues
   } = useHookForm({
     schema: stepOneSchema,
-    defaultValues: stepOneData
+    defaultValues: formData
   });
 
   const {
@@ -177,7 +170,6 @@ const StepOne = ({
     const payload = {
       ...(isUpdateMode ? { id: packageId } : {}),
       packageName,
-      // packageCode,
       locationId: Number(locationId),
       tourDirection,
       packageTagIds: packageTag?.map((eachTag) => eachTag?.value),
@@ -210,22 +202,6 @@ const StepOne = ({
     } else {
       saveStep(payload);
     }
-
-    // setFormData((prev) => {
-    //   const updatedData = {
-    //     ...prev,
-    //     stepOne: data
-    //   };
-
-    //   if (isUpdateCall) {
-    //     updateStateAndSubmit({ data: updatedData });
-    //   }
-    //   return updatedData;
-    // });
-
-    // if (!isUpdateCall) {
-    //   nextStep();
-    // }
   };
 
   const handleIsHajjUmrahToggle = (e, handler) => {
@@ -334,7 +310,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomInput
                     label="Tour Code"
-                    defaultValue={stepOneData.packageCode}
+                    defaultValue={formData.packageCode}
                     placeholder="Auto generated code"
                     name="packageCode"
                     control={control}
@@ -347,7 +323,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomInput
                     label="Package Name"
-                    defaultValue={stepOneData.packageName}
+                    defaultValue={formData.packageName}
                     placeholder="Enter package name"
                     name="packageName"
                     control={control}
@@ -360,7 +336,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.locationId}
+                    defaultValue={formData?.locationId}
                     name="locationId"
                     label="Location/Tour For"
                     options={dataLocationList}
@@ -372,7 +348,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.tourDirection}
+                    defaultValue={formData?.tourDirection}
                     name="tourDirection"
                     label="Tour Direction"
                     options={
@@ -392,7 +368,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomInput
                     label="Country"
-                    defaultValue={stepOneData.countryName}
+                    defaultValue={formData.countryName}
                     placeholder="Select Location"
                     name="countryName"
                     control={control}
@@ -403,7 +379,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomInput
                     label="City"
-                    defaultValue={stepOneData.cityName}
+                    defaultValue={formData.cityName}
                     placeholder="Select Location"
                     name="cityName"
                     control={control}
@@ -416,7 +392,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.packageCategory}
+                    defaultValue={formData?.packageCategory}
                     name="packageCategory"
                     label="Package Category"
                     options={categories?.filter((i) => {
@@ -434,7 +410,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.packageTag}
+                    defaultValue={formData?.packageTag}
                     name="packageTag"
                     label="Package Tag"
                     options={tags?.filter((i) => {
@@ -463,7 +439,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.travelMode}
+                    defaultValue={formData?.travelMode}
                     name="travelMode"
                     label="Travel Mode"
                     options={dataTravelModeList?.map((i) => ({
@@ -478,30 +454,13 @@ const StepOne = ({
           </div>
 
           <div className="card">
-            <AppCardHeader title="Validity Period">
-              {/* <CustomConfirmationCheck
-              control={control}
-              name="status"
-              label="Package Status"
-              type="switch"
-              position="9/3"
-              inlineLabel
-              isSwitchSingleItem
-              className="align-items-center me-1"
-              options={[
-                { value: true, label: '' },
-                { value: false, label: '' }
-              ]}
-              defaultValue={stepOneData.status}
-              fieldName="package"
-            /> */}
-            </AppCardHeader>
+            <AppCardHeader title="Validity Period" />
             <div className="card-body">
               <div className="row mb-3">
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.packageMode}
+                    defaultValue={formData?.packageMode}
                     name="packageMode"
                     label="Package Mode"
                     options={
@@ -529,7 +488,7 @@ const StepOne = ({
                               type="number"
                               min={0}
                               className="form-control"
-                              defaultValue={stepOneData.noOfNights}
+                              defaultValue={formData.noOfNights}
                               {...register('noOfNights', {
                                 onChange: (e) => {
                                   if (parseInt(e?.target?.value) < 0) {
@@ -557,7 +516,7 @@ const StepOne = ({
                               type="number"
                               min={0}
                               className="form-control"
-                              defaultValue={stepOneData.noOfDays}
+                              defaultValue={formData.noOfDays}
                               {...register('noOfDays', {
                                 onChange: (e) => {
                                   if (parseInt(e?.target?.value) < 0) {
@@ -581,7 +540,7 @@ const StepOne = ({
                   <div className="col-lg-6">
                     <CustomInput
                       label="Duration"
-                      defaultValue={stepOneData?.activityDuration}
+                      defaultValue={formData?.activityDuration}
                       placeholder="0"
                       control={control}
                       name="activityDuration"
@@ -629,7 +588,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.selectionOfDays}
+                    defaultValue={formData?.selectionOfDays}
                     name="selectionOfDays"
                     label="Tour Operation Days"
                     options={
@@ -647,7 +606,7 @@ const StepOne = ({
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
-                    defaultValue={stepOneData?.salesChannel ?? 6} // 6 for default selection of "ALL" option
+                    defaultValue={formData?.salesChannel ?? 6} // 6 for default selection of "ALL" option
                     name="salesChannel"
                     label="Sales Channel"
                     options={dataSalesChannelList}
@@ -670,7 +629,7 @@ const StepOne = ({
                             id="inlineRadio1"
                             value={1}
                             defaultChecked={
-                              stepOneData?.packageBookingMethod === 1
+                              formData?.packageBookingMethod === 1
                             }
                           />
                           <label
@@ -689,7 +648,7 @@ const StepOne = ({
                             disabled
                             readOnly
                             defaultChecked={
-                              stepOneData?.packageBookingMethod === 2
+                              formData?.packageBookingMethod === 2
                             }
                           />
                           <label
@@ -730,21 +689,6 @@ const StepOne = ({
               <div
                 className="row align-items-center"
                 style={{ rowGap: '1rem' }}>
-                {/* <div className="col-lg-6">
-                <div className="row justify-content-between">
-                  <div className="col-lg-4">
-                    <FormLabel title="Brochure Upload" />
-                  </div>
-                  <div
-                    className="col-lg-8"
-                    style={{
-                      maxHeight: 200
-                    }}>
-                    <BrochureUpload control={control} />
-                  </div>
-                </div>
-              </div> */}
-
                 {videoLinkInputList.map((videoLinkInput, index) => (
                   <div key={videoLinkInput.id} className="col-lg-6">
                     <div className="d-flex gap-2 align-items-center">
@@ -767,23 +711,6 @@ const StepOne = ({
               </div>
             </div>
           </div>
-
-          {/* <>
-          <PackageImageTable
-            control={control}
-            setValue={setValue}
-            watch={watch}
-            name="image"
-            errors={errors}
-            isEditMode={false}
-            trigger={trigger}
-          />
-          {errors && (
-            <p className="text-danger m-0">
-              {errors.image?.message || errors.image?.root?.message}
-            </p>
-          )}
-        </> */}
 
           <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
             <Button

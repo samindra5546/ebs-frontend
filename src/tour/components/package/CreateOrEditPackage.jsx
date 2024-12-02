@@ -71,16 +71,16 @@ const stepData = [
 
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
-  const [packageId, setPackageId] = useState(state?.packageId);
+  const [packageId, setPackageId] = useState(state?.packageId); // works as a non-boolean flag for the edit mode
+  const [selectedPackage, setSelectedPackage] = useState(null);
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
-  console.log('🚀 ~ CreateOrEditPackage ~ formData:', formData);
-  const [runtimeBackup, setRuntimeBackup] = useState({
-    stepTwo: null,
-    stepThree: null,
-    stepFour: null
-  });
+  // const [runtimeBackup, setRuntimeBackup] = useState({
+  //   stepTwo: null,
+  //   stepThree: null,
+  //   stepFour: null
+  // });
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
     useGetQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
@@ -136,7 +136,8 @@ const CreateOrEditPackage = () => {
   const {
     data: packageDetails = {},
     refetch,
-    isLoading
+    isLoading,
+    fetchStatus
   } = useGetQuery(
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
@@ -326,7 +327,7 @@ const CreateOrEditPackage = () => {
     <StepOne
       key={0}
       nextStep={nextStep}
-      formData={formData}
+      formData={formData.stepOne}
       setFormData={setFormData}
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
@@ -343,8 +344,8 @@ const CreateOrEditPackage = () => {
       formData={formData.stepTwo}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      runtimeBackup={runtimeBackup}
-      setRuntimeBackup={setRuntimeBackup}
+      // runtimeBackup={runtimeBackup}
+      // setRuntimeBackup={setRuntimeBackup}
       packageId={packageId}
       handleFormSubmission={handleFormSubmission}
       {...props}
@@ -356,8 +357,8 @@ const CreateOrEditPackage = () => {
       formData={formData.stepThree}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      runtimeBackup={runtimeBackup}
-      setRuntimeBackup={setRuntimeBackup}
+      // runtimeBackup={runtimeBackup}
+      // setRuntimeBackup={setRuntimeBackup}
       packageId={packageId}
       handleFormSubmission={handleFormSubmission}
       {...props}
@@ -371,8 +372,8 @@ const CreateOrEditPackage = () => {
       getFormStateValue={getFormStateValue}
       handleFormSubmission={handleFormSubmission}
       packageId={packageId}
-      runtimeBackup={runtimeBackup}
-      setRuntimeBackup={setRuntimeBackup}
+      // runtimeBackup={runtimeBackup}
+      // setRuntimeBackup={setRuntimeBackup}
       childPolicyData={dataChildPolicy}
       {...props}
     />
@@ -389,6 +390,12 @@ const CreateOrEditPackage = () => {
   // updateBrochure(packageDetails?.brochurePath)
   // updateItineraryContent(packageDetails?.tourPackageItinerary)
   // }, [packageDetails?.id]);
+
+  function handlePackageDropdownSelection(newValue) {
+    setPackageId(newValue !== null ? newValue.value : newValue);
+    setSelectedPackage(newValue);
+    newValue === null && setFormData(DEFAULT_FORM_DATA);
+  }
 
   useEffect(() => {
     if (!Object.hasOwn(packageDetails, 'id') || !packageId) return;
@@ -432,7 +439,7 @@ const CreateOrEditPackage = () => {
       <div ref={inputFormRef} />
 
       <StepFormComponent
-        isDetailsLoading={isLoading}
+        isDetailsLoading={isLoading && fetchStatus !== 'idle'}
         render={({ isValid, handleNext, handlePrevious }) => (
           <>
             <div className="d-flex justify-content-end mb-5 gap-3">
@@ -458,11 +465,8 @@ const CreateOrEditPackage = () => {
                   labelKeyName="packageName"
                   valueKeyName="id"
                   searchKeyName="packageName"
-                  onSelect={(newValue) => {
-                    if (newValue !== null) {
-                      setPackageId(newValue.value);
-                    }
-                  }}
+                  onSelect={handlePackageDropdownSelection}
+                  value={selectedPackage}
                 />
               </AppCardHeader>
             </div>
