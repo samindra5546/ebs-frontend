@@ -25,10 +25,10 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import styles from './common.module.css';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import detectFormChange from '../../utils/detectFormChange';
+import styles from './common.module.css';
 
 const BankList = () => {
   const { BANK_LIST, MOTHER_MENU, BANK_INFO } =
@@ -55,7 +55,8 @@ const BankList = () => {
 
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
-    { label: 'Bank Short Name', className: '', key: 'bankShortName' }
+    { label: 'Bank Short Name', className: '', key: 'bankShortName' },
+    { label: 'Swift Code', className: '', key: 'swiftCode' }
     // { label: 'Created Info', className: '', key: 'createdAt' }
   ];
 
@@ -93,7 +94,8 @@ const BankList = () => {
     resolver: yupResolver(chequeMgmtBankAddSchema),
     values: {
       bankName: editableItem?.bankName,
-      bankShortName: editableItem?.bankShortName
+      bankShortName: editableItem?.bankShortName,
+      swiftCode: editableItem?.swiftCode,
     }
   });
 
@@ -340,6 +342,11 @@ const fields = [
     name: 'bankShortName',
     label: 'Short Name',
     placeholder: 'Enter Bank Short Name'
+  },
+  {
+    name: 'swiftCode',
+    label: 'Swift Code',
+    placeholder: 'Enter Swift Code'
   }
 ];
 
@@ -355,6 +362,12 @@ const searchFields = [
     name: 'bankShortName',
     type: 'text',
     placeholder: 'Enter Bank Short Name'
+  },
+  {
+    label: 'Swift Code',
+    name: 'SwiftCode',
+    type: 'text',
+    placeholder: 'Enter Swift Code'
   }
 ];
 
