@@ -53,7 +53,7 @@ const CustomerReconGLconfig = () => {
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'SPGL', className: '', key: 'glIndicatorName'}
+    { label: 'Indicator', className: '', key: 'glIndicatorName'}
   ];
 
   const handleAddBtn = () => {
