@@ -1941,7 +1941,7 @@ const Journals = ({
                                   `transactionDetailsGlobals.${index}.isDebit`
                                 )
                               }
-                              placeholder={'Max 13 digit'}
+                              // placeholder={'Dr. amount'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {
@@ -1997,7 +1997,7 @@ const Journals = ({
                               disabled={watch(
                                 `transactionDetailsGlobals.${index}.isDebit`
                               )}
-                              placeholder={'Max 13 digit'}
+                              // placeholder={'Cr. amount'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {
