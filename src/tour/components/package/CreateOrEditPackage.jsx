@@ -175,7 +175,7 @@ const CreateOrEditPackage = () => {
         salesChannel: _data?.salesChannel,
         packageBookingMethod: _data?.packageBookingMethod,
         isHajjUmrahPackage: _data?.isHajjUmrahPackage,
-        ...(_data?.videoLinks
+        ...(_data?.videoLinks?.length
           ? {
               videoLinks: _data.videoLinks?.map((eachVideoLinkUrl) => ({
                 linkUrl: eachVideoLinkUrl
@@ -438,17 +438,14 @@ const CreateOrEditPackage = () => {
 
       <StepFormComponent
         isDetailsLoading={isLoading && fetchStatus !== 'idle'}
-        render={({ isValid, handleNext, handlePrevious }) => (
+        render={({ handleNext, handlePrevious }) => (
           <>
             <div className="d-flex justify-content-end mb-5 gap-3">
               <StepCountComponent
                 stepData={stepData}
                 step={step}
                 setStep={setStep}
-                // COLOR_CODE={COLOR_CODE}
-                // isEnable={!!state?.packageId && isValid}
-                // isEnable={packageId && isValid}
-                isEnable={packageId}
+                isUnlocked={!!packageId}
                 handlePrevious={handlePrevious}
                 handleNext={handleNext}
               />

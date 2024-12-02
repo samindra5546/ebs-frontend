@@ -4,38 +4,33 @@ export const StepCountComponent = ({
   stepData,
   step: currentStep,
   setStep,
-  COLOR_CODE,
-  isEnable = false,
-  handlePrevious,
+  isUnlocked = false, // flag that indicates wheather all the steps should be unlocked or not.
   handleNext
 }) => {
   const handleStepChange = (targetStep) => {
-    if (targetStep === currentStep) {
-      return;
-    } else {
-      handleNext();
-      setStep(targetStep);
-    }
-
-    // if (targetStep < currentStep) {
-    //   handlePrevious();
-    //   setStep(targetStep);
-    // } else if (targetStep > currentStep) {
-    //   handleNext();
-    //   setStep(targetStep);
-    // }
+    handleNext();
+    setStep(targetStep);
   };
 
   return (
     <div className="d-flex mt-2 gap-3">
       {stepData.map((item, index) => {
-        const isActive = item.id === currentStep || isEnable;
+        // const isActive = item.id === currentStep || isEnable;
         return (
           <div
             key={index}
             className="d-flex align-items-center gap-2"
-            style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && handleStepChange(item?.id)}>
+            {...(isUnlocked && currentStep !== item?.id
+              ? {
+                  style: {
+                    cursor:
+                      isUnlocked && currentStep !== item?.id
+                        ? 'pointer'
+                        : 'default'
+                  },
+                  onClick: () => isUnlocked && handleStepChange(item?.id)
+                }
+              : {})}>
             <div
               key={index}
               className="d-flex justify-content-center align-items-center"
@@ -44,12 +39,12 @@ export const StepCountComponent = ({
                 height: '35px',
                 aspectRatio: 1,
                 backgroundColor:
-                  (item.id <= currentStep && isEnable) ||
+                  (item.id <= currentStep && isUnlocked) ||
                   item.id === currentStep
                     ? 'var(--secondary)'
                     : 'white',
                 color:
-                  (item.id <= currentStep && isEnable) ||
+                  (item.id <= currentStep && isUnlocked) ||
                   item.id === currentStep
                     ? 'white'
                     : 'gray',
@@ -70,8 +65,8 @@ export const StepCountComponent = ({
               <span
                 className="user-select-none"
                 style={{
-                  fontWeight: isActive ? 'bold' : 'normal',
-                  cursor: isActive ? 'pointer' : 'default'
+                  fontWeight:
+                    isUnlocked || currentStep === item?.id ? 'bold' : 'normal'
                 }}>
                 {item.name}
                 <span className={`${currentStep <= index && 'invisible'} ms-1`}>
