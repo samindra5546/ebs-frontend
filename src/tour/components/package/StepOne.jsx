@@ -139,7 +139,7 @@ const StepOne = ({
     }
   );
 
-  const onSubmit = async (data) => {
+  const onSubmit = (data) => {
     const {
       status,
       isHajjUmrahPackage,
@@ -193,7 +193,6 @@ const StepOne = ({
       packageBookingMethod: Number(packageBookingMethod),
       isHajjUmrahPackage
     };
-    console.log('🚀 ~ onSubmit ~ payload:', payload);
 
     if (isUpdateMode) {
       updateStep(payload);
@@ -726,6 +725,7 @@ const StepOne = ({
                 updateCentralState();
                 nextStep();
               }}
+              disabled={!packageId}
               variant="outline-secondary"
               className="d-flex justify-content-between align-items-center gap-3 px-4">
               Continue <i className="fa-solid fa-angle-right" />

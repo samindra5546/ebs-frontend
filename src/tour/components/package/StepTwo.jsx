@@ -3,6 +3,7 @@ import React from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
@@ -43,7 +44,21 @@ const StepTwo = ({
     defaultValues: formData
   });
 
-  const onSubmit = async (data) => {
+  // This post/save is internally an update operation in the backend
+  const { mutate: updateStep, isLoading } = usePostMutation(
+    '/tourPackages/save/stepTwo',
+    {
+      onSuccess: () => {
+        updateCentralState();
+        nextStep();
+      }
+    }
+  );
+
+  const onSubmit = (data) => {
+    const payload = { packageId, ...data };
+    updateStep(payload);
+
     // setFormData((prev) => {
     //   const updatedData = { ...prev, stepTwo: data };
     //   if (isUpdateCall) {
@@ -61,15 +76,15 @@ const StepTwo = ({
     setFormData((prev) => ({ ...prev, stepTwo: getValues() }));
   }
 
-  const handlePrevious = () => {
-    // const isValid = await trigger();
-    // if (!isValid) {
-    //   toast.warn('Please fix error to move to previous step');
-    //   return;
-    // }
-    // setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
-    // prevStep(step);
-  };
+  // const handlePrevious = () => {
+  //   // const isValid = await trigger();
+  //   // if (!isValid) {
+  //   //   toast.warn('Please fix error to move to previous step');
+  //   //   return;
+  //   // }
+  //   // setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
+  //   // prevStep(step);
+  // };
 
   return (
     <>
@@ -81,8 +96,8 @@ const StepTwo = ({
                 // Form is modified
                 updateCentralState();
               }
-            },
-            handlePrevious
+            }
+            // handlePrevious
           })
         : null}
 
@@ -167,106 +182,6 @@ const StepTwo = ({
             </div>
 
             <div className="card-body pt-0">
-              {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Overview" />
-                  <div className="mb-5">
-                    <CustomEditor
-                      value={formData?.packageOverview ?? ''}
-                      control={control}
-                      name="packageOverview"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.packageOverview?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-              {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Hotel Details" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.travelTips ?? ''}
-                      control={control}
-                      name="travelTips"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.travelTips?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-              {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Inclusion" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.inclusion ?? ''}
-                      control={control}
-                      name="inclusion"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.inclusion?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-              {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Exclusion" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.exclusion ?? ''}
-                      control={control}
-                      name="exclusion"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.exclusion?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
-              {/* <div className="row">
-              <div className="col-lg-12">
-                <div className="form-group mb-3">
-                  <FormLabel title="Additional Note" />
-                  <div className="">
-                    <CustomEditor
-                      value={formData?.inclusion ?? ''}
-                      control={control}
-                      name="additionalNote"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.additionalNote?.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-
               <div className="row">
                 <div className="col-lg-6">
                   <div className="form-group mb-3">
@@ -434,8 +349,7 @@ const StepTwo = ({
               type="submit"
               variant="primary"
               className="px-5"
-              // disabled={isLoading}
-            >
+              disabled={isLoading}>
               Update
             </Button>
 

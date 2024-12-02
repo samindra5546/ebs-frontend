@@ -1,7 +1,6 @@
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
@@ -93,22 +92,22 @@ const StepThree = ({
     setFormData((prev) => ({ ...prev, stepThree: getValues() }));
   }
 
-  const handlePrevious = async (step) => {
-    const isValid = await trigger();
+  // const handlePrevious = async (step) => {
+  //   const isValid = await trigger();
 
-    if (!isValid) {
-      toast.warn('Please fix error to move to previous step');
-      return;
-    }
+  //   if (!isValid) {
+  //     toast.warn('Please fix error to move to previous step');
+  //     return;
+  //   }
 
-    if (isItineraryShown) {
-      setRuntimeBackup((prevState) => ({
-        ...prevState,
-        stepThree: getValues()
-      }));
-    }
-    prevStep(step);
-  };
+  //   if (isItineraryShown) {
+  //     setRuntimeBackup((prevState) => ({
+  //       ...prevState,
+  //       stepThree: getValues()
+  //     }));
+  //   }
+  //   prevStep(step);
+  // };
 
   return (
     <>
@@ -120,8 +119,8 @@ const StepThree = ({
                 // Form is modified
                 updateCentralState();
               }
-            },
-            handlePrevious
+            }
+            // handlePrevious
           })
         : null}
 
@@ -186,11 +185,11 @@ const StepThree = ({
           <Button
             type="button"
             variant="outline-secondary"
-            onClick={handlePrevious}
+            // onClick={handlePrevious}
             className="d-flex justify-content-between align-items-center gap-3 px-4">
-            <i className="fa-solid fa-angle-left"></i>
-            Previous
+            <i className="fa-solid fa-angle-left" /> Previous
           </Button>
+
           {!!packageId && (
             <Button
               type="submit"
@@ -201,12 +200,12 @@ const StepThree = ({
               Update
             </Button>
           )}
+
           <Button
             type="submit"
             variant="outline-secondary"
             className="d-flex justify-content-between align-items-center gap-3 px-4">
-            Continue
-            <i className="fa-solid fa-angle-right"></i>
+            Continue <i className="fa-solid fa-angle-right" />
           </Button>
         </div>
       </form>

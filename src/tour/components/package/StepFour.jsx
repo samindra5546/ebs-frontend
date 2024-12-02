@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -97,18 +96,18 @@ const StepFour = ({
     ]
   });
 
-  const handlePrevious = async (step) => {
-    const isValid = await trigger();
+  // const handlePrevious = async (step) => {
+  //   const isValid = await trigger();
 
-    if (!isValid) {
-      toast.warn('Please fix error to move to previous step');
-      return;
-    }
+  //   if (!isValid) {
+  //     toast.warn('Please fix error to move to previous step');
+  //     return;
+  //   }
 
-    const data = getValues();
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
-    prevStep(step);
-  };
+  //   const data = getValues();
+  //   setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
+  //   prevStep(step);
+  // };
 
   const checkRefundPolicy = () => {
     if (!stepFourDefaultData?.refundPolicyId) return;
@@ -185,8 +184,8 @@ const StepFour = ({
                 // Form is modified
                 updateCentralState();
               }
-            },
-            handlePrevious
+            }
+            // handlePrevious
           })
         : null}
 
@@ -456,7 +455,7 @@ const StepFour = ({
           <Button
             type="button"
             variant="outline-secondary"
-            onClick={handlePrevious}
+            // onClick={handlePrevious}
             className="d-flex justify-content-between align-items-center gap-3 px-4">
             <i className="fa-solid fa-angle-left"></i>
             Previous
