@@ -315,6 +315,7 @@ const CheckBoxGroup = ({
   isLoading = false,
   showSearch = false,
   isReset = false,
+  height,
   ...rest
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -411,7 +412,7 @@ const CheckBoxGroup = ({
 
           {filteredOptions?.length > 0 ? (
             <List
-              height={400}
+              height={height ? height : 400}
               itemCount={Math.ceil(filteredOptions.length / 2)}
               itemSize={35}
               width="100%">
