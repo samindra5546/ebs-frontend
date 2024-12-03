@@ -10,6 +10,7 @@ import TableNoDataFound from '../../common/TableNoDataFound';
 
 import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../pages/reports/vfs_fonts';
+import { API } from '../../../api/endpoints';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.vfs = vfs_fonts;
@@ -186,7 +187,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
 
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
     useGET(
-      `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+      `${API.GetModuleWiseTransaction}/${id}`,
       null,
       !!id
     );

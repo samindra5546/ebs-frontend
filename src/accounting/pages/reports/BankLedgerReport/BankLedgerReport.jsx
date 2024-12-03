@@ -11,6 +11,7 @@ import GeneralFilters from '../FilterComponents/GeneralFilters';
 import BankLedgerReportPreview from './BankLedgerReportPreview';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
+import { GlTypeOptions } from '../../../utils/constants';
 
 const {
   report: { BANK_LEDGER_TXT, BANK_LEDGER_FILTER_TXT, BANK_LEDGER_PREVIEW_TXT },
@@ -73,11 +74,20 @@ const BankLedgerReport = () => {
           isClearable: true
         },
         {
-          type: 'checkbox',
+          label: 'GL Type',
           name: 'isSPGL',
-          text: 'With SPGL',
-          noBottomMargin: true
+          type: 'dropdown',
+          placeholder: 'All',
+          options: GlTypeOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
         }
+        // {
+        //   type: 'checkbox',
+        //   name: 'isSPGL',
+        //   text: 'With SPGL',
+        //   noBottomMargin: true
+        // }
       ]
     },
     // {
