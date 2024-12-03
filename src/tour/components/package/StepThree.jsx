@@ -2,10 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import useTourPackage from '../../hooks/useTourPackage';
 import ItineraryItem from './ItineraryItem';
 import { stepThreeSchema } from './packageSchema';
 
@@ -15,21 +14,10 @@ const StepThree = ({
   formData,
   setFormData,
   getFormStateValue,
-  // runtimeBackup,
-  // setRuntimeBackup,
   packageId,
-  handleFormSubmission,
   render
 }) => {
-  const { isLoading, updateStateAndSubmit } = useTourPackage({
-    packageId,
-    handleFormSubmission
-  });
-
-  const [isUpdateCall, setIsUpdateCall] = useState(false);
-
   const [isItineraryShown, setIsItineraryShown] = useState(
-    // formData?.isItineraryShown || !!runtimeBackup.stepThree
     formData?.isItineraryShown
   );
 
@@ -38,24 +26,32 @@ const StepThree = ({
     '/tourPackages/itineraryElement'
   );
 
+  // This post/save is internally an update operation in the backend
+  const { mutate: updateStep, isLoading } = usePostMutation(
+    '/tourPackages/save/stepThree',
+    {
+      onSuccess: () => {
+        updateCentralState();
+        nextStep();
+      }
+    }
+  );
+
   const totalDays = useMemo(
     () => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
     []
   );
+  console.log('🚀 ~ totalDays:', totalDays);
+  console.log('totalDays = ', formData.stepOne);
 
   const {
     handleSubmit,
-    formState: { errors, isValid, dirtyFields },
+    formState: { isValid, dirtyFields },
     control,
     reset,
-    getValues,
-    register,
-    setValue,
-    watch,
-    trigger
+    getValues
   } = useHookForm({
     schema: isItineraryShown ? stepThreeSchema : yup.object(),
-    // defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
     defaultValues: formData
   });
 
@@ -74,43 +70,25 @@ const StepThree = ({
   });
 
   const onSubmit = (data) => {
-    console.log('🚀 ~ onSubmit ~ data:', data);
-    // setFormData((prev) => {
-    //   const updatedData = {
-    //     ...prev,
-    //     stepThree: { ...data, isItineraryShown }
-    //   };
-    //   if (isUpdateCall) {
-    //     updateStateAndSubmit({ data: updatedData });
-    //   }
-    //   return updatedData;
-    // });
-    // setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
-    // if (!isUpdateCall) {
-    //   nextStep();
-    // }
+    const payload = {
+      packageId,
+      itineraryRequests: data.itineraries?.map((eachItinerary) => {
+        const { itineraryElements, ...rest } = eachItinerary;
+        return {
+          ...rest,
+          itineraryElementIds: itineraryElements?.map(
+            (eachElement) => eachElement?.value
+          )
+        };
+      })
+    };
+
+    updateStep(payload);
   };
 
   function updateCentralState() {
     setFormData((prev) => ({ ...prev, stepThree: getValues() }));
   }
-
-  // const handlePrevious = async (step) => {
-  //   const isValid = await trigger();
-
-  //   if (!isValid) {
-  //     toast.warn('Please fix error to move to previous step');
-  //     return;
-  //   }
-
-  //   if (isItineraryShown) {
-  //     setRuntimeBackup((prevState) => ({
-  //       ...prevState,
-  //       stepThree: getValues()
-  //     }));
-  //   }
-  //   prevStep(step);
-  // };
 
   return (
     <>
@@ -123,7 +101,6 @@ const StepThree = ({
                 updateCentralState();
               }
             }
-            // handlePrevious
           })
         : null}
 
@@ -184,7 +161,6 @@ const StepThree = ({
                 <button
                   className="btn btn-primary"
                   type="button"
-                  // onClick={() => append({ itineraryContents: [{}] })}
                   onClick={() => append({}, { shouldFocus: false })}>
                   Add Itinerary
                 </button>
@@ -196,25 +172,29 @@ const StepThree = ({
         <div className="d-flex gap-3 float-end">
           <Button
             type="button"
+            onClick={() => {
+              updateCentralState();
+              prevStep();
+            }}
             variant="outline-secondary"
-            // onClick={handlePrevious}
             className="d-flex justify-content-between align-items-center gap-3 px-4">
             <i className="fa-solid fa-angle-left" /> Previous
           </Button>
 
-          {!!packageId && (
-            <Button
-              type="submit"
-              variant="primary"
-              className="px-5"
-              disabled={isLoading}
-              onClick={() => setIsUpdateCall(true)}>
-              Update
-            </Button>
-          )}
-
           <Button
             type="submit"
+            variant="primary"
+            className="px-5"
+            disabled={isLoading}>
+            Update
+          </Button>
+
+          <Button
+            type="button"
+            onClick={() => {
+              updateCentralState();
+              nextStep();
+            }}
             variant="outline-secondary"
             className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue <i className="fa-solid fa-angle-right" />
