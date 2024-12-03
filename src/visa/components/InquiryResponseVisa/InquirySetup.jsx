@@ -1,6 +1,5 @@
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import {
@@ -80,7 +79,6 @@ const InquirySetup = () => {
 
   // Location submit form
   const {
-    register,
     handleSubmit,
     setValue,
     reset,
@@ -318,7 +316,7 @@ const InquirySetup = () => {
                       Customer Name
                     </label>
                     <div className="col-lg-8 pt-1">
-                      <p type="text" {...register('name')} defaultValue={''}>
+                      <p type="text"  defaultValue={''}>
                         {inquiryResponseByIdData?.contactName}
                       </p>
                     </div>
@@ -334,10 +332,7 @@ const InquirySetup = () => {
                           Customer Email
                         </label>
                         <div className="col-lg-8 pt-1">
-                          <p
-                            type="text"
-                            placeholder="Enter description"
-                            {...register('email')}>
+                          <p type="text" placeholder="Enter description">
                             {inquiryResponseByIdData?.email}
                           </p>
                         </div>
@@ -357,7 +352,7 @@ const InquirySetup = () => {
                         <p
                           type="text"
                           placeholder="Enter description"
-                          {...register('inquiryNumber')}>
+                          >
                           {inquiryResponseByIdData?.phoneNumber}
                         </p>
                       </div>

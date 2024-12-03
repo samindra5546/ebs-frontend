@@ -70,7 +70,6 @@ const InquirySetup = () => {
 
   // Location submit form
   const {
-    register,
     handleSubmit,
     setValue,
     setFocus,
@@ -299,10 +298,7 @@ const InquirySetup = () => {
                     />
                   </div>
                   <div className="col-lg-8 pt-1">
-                    <p
-                      type="text"
-                      {...register('requirement')}
-                      defaultValue={''}>
+                    <p type="text" defaultValue={''}>
                       {inquiryResponseByIdData?.requirement}
                     </p>
                   </div>
@@ -313,7 +309,7 @@ const InquirySetup = () => {
                     <FormLabel xl title="Customer Name" id="name" />
                   </div>
                   <div className="col-lg-8 pt-1">
-                    <p type="text" {...register('name')} defaultValue={''}>
+                    <p type="text" defaultValue={''}>
                       {inquiryResponseByIdData?.name}
                     </p>
                   </div>
@@ -324,10 +320,7 @@ const InquirySetup = () => {
                     <FormLabel xl title="Customer Email" id="email" />
                   </div>
                   <div className="col-lg-8 pt-1 ">
-                    <p
-                      type="text"
-                      placeholder="Enter description"
-                      {...register('email')}>
+                    <p type="text" placeholder="Enter description">
                       {inquiryResponseByIdData?.email}
                     </p>
                   </div>
@@ -339,10 +332,7 @@ const InquirySetup = () => {
                   </div>
 
                   <div className="col-lg-8 pt-1">
-                    <p
-                      type="text"
-                      placeholder="Enter description"
-                      {...register('inquiryNumber')}>
+                    <p type="text" placeholder="Enter description">
                       {inquiryResponseByIdData?.mobileNumber}
                     </p>
                   </div>
@@ -353,10 +343,7 @@ const InquirySetup = () => {
                     <FormLabel xl title="Inquiry Date" id="dateOfInquiry" />
                   </div>
                   <div className="col-lg-8 pt-1">
-                    <p
-                      type="text"
-                      placeholder="Enter description"
-                      {...register('dateOfInquiry')}>
+                    <p type="text" placeholder="Enter description">
                       {dateFormatter(inquiryResponseByIdData?.dateOfInquiry)}
                     </p>
                   </div>
