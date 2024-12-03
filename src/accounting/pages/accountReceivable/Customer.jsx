@@ -180,6 +180,9 @@ const Customer = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
+    defaultValues: {
+      isReverseEntry: false,
+    },
     values: {
       paymentTermId: editableItem?.paymentTermId ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
@@ -249,7 +252,7 @@ const Customer = () => {
       zoneCode: data?.zoneCode ?? '',
       zoneName: data?.zoneName ?? '',
       mobileNumber: data?.mobileNumber ?? '',
-      emailAddress: data?.emailAddress ?? '',
+      emailAddress: data?.emailAddress || null,
       address: data?.address ?? '',
       city: data?.city ?? '',
       accountManager: data?.accountManager ?? '',
@@ -257,11 +260,10 @@ const Customer = () => {
       agencyCode: data?.agencyCode ?? ''
     };
 
-    // console.log(formData);
-
     if (isUpdating) {
       CustomerUpdate({ id: editableItem?.id, ...formData });
-    } else mutate(formData);
+    } else
+      mutate({ isReverseEntry: Boolean(data?.isReverseEntry), ...formData });
   };
 
   const getSelectedValue = (data) => {
@@ -341,6 +343,7 @@ const Customer = () => {
             ?.map((item) => item.indicatorId)
             ?.includes(item?.id) || false,
         label: `${item?.name} (${item?.indicator})`,
+        title: `${item?.reconGlNo} - ${item?.reconGlName}`,
         id: item?.id
         // mapInfo: {}
       };
@@ -446,13 +449,22 @@ const Customer = () => {
           name: 'status',
           type: 'status',
           required: false
-        }
+        },
+        {},
+        isUpdating
+          ? {}
+          : {
+              label: 'Create Customer',
+              name: 'isReverseEntry',
+              type: 'checkbox',
+              text: 'Yes'
+            }
       ]
     },
     {
       id: 2,
       name: 'glInfo',
-      title: 'GL Information',
+      title: 'Recon GL Map',
       fields: [
         {
           type: 'checkboxGroup',
@@ -719,6 +731,9 @@ const Customer = () => {
                                         onPasteAutoFill: true,
                                         inputDisable: false
                                       })}
+                                      {...(field?.type === 'checkbox' && {
+                                        text: field?.text
+                                      })}
                                       //   {...field}
                                     />
                                     {field?.type === 'autocomplete' && (
@@ -912,4 +927,3 @@ const Customer = () => {
 };
 
 export default Customer;
-
