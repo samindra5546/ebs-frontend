@@ -12,7 +12,8 @@ function CustomFilter({
   title = 'Table Title',
   onSearchCallback,
   fieldArray = [],
-  isPrimarySearch = false
+  isPrimarySearch = false,
+  setIsDateSelected = () => {}
 }) {
   const { control, handleSubmit, reset } = useForm();
   const [isOpen, setIsOpen] = useState(false);
@@ -149,6 +150,7 @@ function CustomFilter({
                     onClick={() => {
                       reset();
                       onSearchCallback();
+                      setIsDateSelected(false);
                     }}>
                     Reset
                   </button>
@@ -163,4 +165,3 @@ function CustomFilter({
 }
 
 export default CustomFilter;
-
