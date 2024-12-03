@@ -59,8 +59,6 @@ const StepThree = ({
     defaultValues: formData
   });
 
-  console.log(watch('itineraries'));
-
   const checkboxHandler = () => {
     setIsItineraryShown((prev) => !prev);
     reset();
@@ -187,7 +185,7 @@ const StepThree = ({
                   className="btn btn-primary"
                   type="button"
                   // onClick={() => append({ itineraryContents: [{}] })}
-                  onClick={() => append({})}>
+                  onClick={() => append({}, { shouldFocus: false })}>
                   Add Itinerary
                 </button>
               </div>

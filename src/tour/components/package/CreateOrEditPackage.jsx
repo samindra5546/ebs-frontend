@@ -213,32 +213,26 @@ const CreateOrEditPackage = () => {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
         itineraries: Array.isArray(_data?.tourPackageItinerary)
-          ? _data?.tourPackageItinerary?.map((item) => {
-              console.log(
-                '🚀 ~ ?_data?.tourPackageItinerary?.map ~ item:',
-                item
-              );
-              return {
-                ...item,
-                startTime: item?.startTime
-                  ? moment(item?.startTime, 'h:mm A').format('HH:mm')
-                  : '',
-                endTime: item?.endTime
-                  ? moment(item?.endTime, 'h:mm A').format('HH:mm')
-                  : '',
-                itineraryElements: item?.itineraryElements?.map(
-                  (eachElement) => ({
-                    label: eachElement?.iconName,
-                    value: eachElement?.id
-                  })
-                )
-                // itineraryContents: item?.itineraryContents?.map((item) => ({
-                //   ...item,
-                //   isActive: true,
-                //   file: item?.path
-                // }))
-              };
-            })
+          ? _data?.tourPackageItinerary?.map((item) => ({
+              ...item,
+              startTime: item?.startTime
+                ? moment(item?.startTime, 'h:mm A').format('HH:mm')
+                : '',
+              endTime: item?.endTime
+                ? moment(item?.endTime, 'h:mm A').format('HH:mm')
+                : '',
+              itineraryElements: item?.itineraryElements?.map(
+                (eachElement) => ({
+                  label: eachElement?.iconName,
+                  value: eachElement?.id
+                })
+              )
+              // itineraryContents: item?.itineraryContents?.map((item) => ({
+              //   ...item,
+              //   isActive: true,
+              //   file: item?.path
+              // }))
+            }))
           : [
               {
                 // itineraryContents: [{}]
