@@ -16,17 +16,15 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
         .string()
         .min(1, 'Choose a Bank')
         .required(),
-      email: yup
-        .string()
-        .trim()
-        .email('Invalid email format'),
+      email: yup.string().trim().email('Invalid email format').nullable(),
       mobileNo: yup
         .string()
         .trim()
         .matches(/^(?:\+880|880|0)(13|15|16|17|18|19)\d{8}$/, {
           message: 'Invalid phone number format',
           excludeEmptyString: true
-        }),
+        })
+        .nullable(),
       routingNumber: yup
         .string()
         .trim()
@@ -35,19 +33,23 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       landPhoneNo: yup
         .string()
         .trim()
-        .max(20, 'Land phone number can not be more than 20 characters'),
+        .max(20, 'Land phone number can not be more than 20 characters')
+        .nullable(),
       fax: yup
         .string()
         .trim()
-        .max(20, 'Fax number can not be more than 20 characters'),
+        .max(20, 'Fax number can not be more than 20 characters')
+        .nullable(),
       website: yup
         .string()
         .trim()
-        .max(200, 'Website address can not be more than 200 characters'),
+        .max(200, 'Website address can not be more than 200 characters')
+        .nullable(),
       postalCode: yup
         .string()
         .trim()
-        .max(10, 'Postal Code can not be more than 10 characters'),
+        .max(10, 'Postal Code can not be more than 10 characters')
+        .nullable(),
       address: yup
         .string()
         .trim()
