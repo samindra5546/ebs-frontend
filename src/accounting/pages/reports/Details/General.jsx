@@ -105,7 +105,7 @@ function transactionDetailsPDF({
   ];
 
   const transformedData = moduleWiseTransactionDetails?.map((item) => ({
-    postingKey: { text: item?.postingKeyName ?? 'N/A', style: 'tableData' },
+    postingKey: { text: item?.postingKeyName ?? '', style: 'tableData' },
     accNo: {
       text:
         postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
@@ -114,7 +114,7 @@ function transactionDetailsPDF({
             ? item?.customerCode
             : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierCode
-              : 'N/A',
+              : '',
       style: 'tableData'
     },
     accName: {
@@ -125,14 +125,14 @@ function transactionDetailsPDF({
             ? item?.customerName
             : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierName
-              : 'N/A',
+              : '',
       style: 'tableData'
     },
     spgl: {
       text:
         item?.spGlName && item?.spGl
           ? `${item?.spGlName}(${item?.spGl})  `
-          : 'N/A',
+          : '',
       style: 'tableData'
     },
     drAmount: {
@@ -143,7 +143,7 @@ function transactionDetailsPDF({
       text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
       style: 'number'
     },
-    accountParticular: item?.accountParticular ?? 'N/A'
+    accountParticular: item?.accountParticular ?? ''
   }));
 
   const tableBody = transformedData.map((obj) => Object.values(obj));
@@ -212,7 +212,7 @@ function transactionDetailsPDF({
                     ? ' Un Posted'
                     : transactionMasterId > 0
                       ? ' Posted'
-                      : ' N/A'
+                      : ''
                 }`,
                 alignment: 'right',
                 colSpan: 2
@@ -269,7 +269,7 @@ function transactionDetailsPDF({
           body: [
             [
               {
-                text: `Narration: ${genParticular ?? 'N/A'}`,
+                text: `Narration: ${genParticular ?? ''}`,
                 colSpan: 6
               },
               {},
@@ -280,13 +280,13 @@ function transactionDetailsPDF({
             ],
             [
               {
-                text: `Entry User: ${entryBy ?? 'N/A'}`,
+                text: `Entry User: ${entryBy ?? ''}`,
                 colSpan: 3
               },
               {},
               {},
               {
-                text: `Posting User: ${postingBy ?? 'N/A'}`,
+                text: `Posting User: ${postingBy ?? ''}`,
                 colSpan: 3
               },
               {},
@@ -294,13 +294,13 @@ function transactionDetailsPDF({
             ],
             [
               {
-                text: `Entry Date: ${dateFormatterUTC(entryDate) ?? 'N/A'}`,
+                text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`,
                 colSpan: 3
               },
               {},
               {},
               {
-                text: `Posting Date: ${dateFormatterUTC(postedDate) ?? 'N/A'}`,
+                text: `Posting Date: ${postedDate ? dateFormatterUTC(postedDate) : ''}`,
                 colSpan: 3
               },
               {},
@@ -309,7 +309,7 @@ function transactionDetailsPDF({
             // [
             //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
             //   `Entry User: ${entryBy}`,
-            //   `Posting User: ${postingBy ?? 'N/A'}`
+            //   `Posting User: ${postingBy ?? ''}`
             // ],
             // [
             //   `Print Date: ${dateFormatterUTC(new Date())}`,
@@ -495,7 +495,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                       ? ' Un Posted'
                       : transactionMasterId > 0
                         ? ' Posted'
-                        : ' N/A'}
+                        : ''}
                   </td>
                 </tr>
               </thead>
@@ -535,7 +535,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     return (
                       <Fragment key={index}>
                         <tr key={item.id}>
-                          <td className="">{item?.postingKeyName ?? 'N/A'}</td>
+                          <td className="">{item?.postingKeyName ?? ''}</td>
                           <td className="">
                             {postingKeyTypesMap?.get(item?.postingKeyType) ===
                             'Bank'
@@ -548,7 +548,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                       item?.postingKeyType
                                     ) === 'Vendor'
                                   ? item?.supplierCode
-                                  : 'N/A'}
+                                  : ''}
                           </td>
                           <td className="">
                             {postingKeyTypesMap?.get(item?.postingKeyType) ===
@@ -562,12 +562,12 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                       item?.postingKeyType
                                     ) === 'Vendor'
                                   ? item?.supplierName
-                                  : 'N/A'}
+                                  : ''}
                           </td>
                           <td className="">
                             {item?.spGlName && item?.spGl
                               ? `${item?.spGlName}(${item?.spGl})  `
-                              : 'N/A'}
+                              : ''}
                           </td>
                           <td className="text-end">
                             {item?.drCrAmount > 0
@@ -579,9 +579,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                               ? amountFormatter(-item?.drCrAmount)
                               : 0}
                           </td>
-                          <td className="">
-                            {item?.accountParticular ?? 'N/A'}
-                          </td>
+                          <td className="">{item?.accountParticular ?? ''}</td>
                         </tr>
                       </Fragment>
                     );
@@ -597,10 +595,10 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     </td>
                     <td className="text-end">
                       {' '}
-                      <strong>{total ?? 'N/A'}</strong>
+                      <strong>{total ?? ''}</strong>
                     </td>
                     <td className="text-end">
-                      <strong> {total ?? 'N/A'}</strong>
+                      <strong> {total ?? ''}</strong>
                     </td>
                   </tr>
                 )} */}
@@ -613,23 +611,24 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
               <thead>
                 <tr>
                   <td className="p-2" colSpan={4}>
-                    Narration : {genParticular ?? 'N/A'}
+                    Narration : {genParticular ?? ''}
                   </td>
                 </tr>
                 <tr>
                   <td className="p-2" colSpan={2}>
-                    Entry User : {entryBy ?? 'N/A'}
+                    Entry User : {entryBy ?? ''}
                   </td>
                   <td className="p-2" colSpan={2}>
-                    Posting User : {postingBy ?? 'N/A'}
+                    Posting User : {postingBy ?? ''}
                   </td>
                 </tr>
                 <tr>
                   <td className="p-2" colSpan={2}>
-                    Entry Date : {dateFormatterUTC(entryDate) ?? 'N/A'}
+                    Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
                   </td>
                   <td className="p-2" colSpan={2}>
-                    Posting Date : {dateFormatterUTC(postedDate) ?? 'N/A'}
+                    Posting Date :{' '}
+                    {postedDate ? dateFormatterUTC(postedDate) : ''}
                   </td>
                 </tr>
 
@@ -639,7 +638,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                   </td>
                   <td className="p-2 text-center">Entry User: {entryBy}</td>
                   <td className="p-2 text-end">
-                    Posting User: {postingBy ?? 'N/A'}
+                    Posting User: {postingBy ?? ''}
                   </td>
                 </tr>
                 <tr>
