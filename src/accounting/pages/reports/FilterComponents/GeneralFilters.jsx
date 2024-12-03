@@ -93,11 +93,24 @@ const GeneralFilters = ({ sections, setFields }) => {
     reset();
   };
 
+  const convertStringToBoolean = (val) => {
+    switch (val) {
+      case 'yes':
+        return true;
+      case 'no':
+        return false;
+
+      default:
+        return null;
+    }
+  };
+
   const submitForm = (data) => {
     const filterFields = {
       ...data,
       fromDate: formatDate(data?.fromDate),
-      toDate: formatDate(data?.toDate)
+      toDate: formatDate(data?.toDate),
+      isSPGL: convertStringToBoolean(data?.isSPGL)
     };
     // console.log(filterFields);
     setFields(filterFields);
@@ -129,6 +142,10 @@ const GeneralFilters = ({ sections, setFields }) => {
       setValue('accName', data?.bankAccountName);
       setValue('accNumber', data?.number);
     }
+  };
+
+  const handleSelectedDropdown = (data, field) => {
+    return;
   };
 
   //   //deprecated
@@ -270,7 +287,9 @@ const GeneralFilters = ({ sections, setFields }) => {
                         {...(field?.type === 'dropdown' && {
                           dataLabel: field?.dataLabel,
                           dataValue: field?.dataValue,
-                          options: field?.options
+                          options: field?.options,
+                          getSelectedValue: (data) =>
+                            handleSelectedDropdown(data, field)
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: field?.isClearable,

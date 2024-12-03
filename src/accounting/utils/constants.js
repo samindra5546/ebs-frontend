@@ -1,4 +1,3 @@
-
 export const postingKeyTypes = {
   Vendor: 1,
   Customer: 2,
@@ -23,3 +22,15 @@ export const booleanOptions = (isStatus = false) => [
     code: false
   }
 ];
+
+export const GlTypeOptions = [
+  {
+    name: 'Only SPGL',
+    id: 'yes'
+  },
+  {
+    name: 'Only Regular GL',
+    id: 'no'
+  }
+];
+

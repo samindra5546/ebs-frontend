@@ -14,10 +14,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-
 import formatTransaction from './transactionHelper';
-import TransactionReportModal from '../../components/reports/TransactionReports/TransactionReportModal';
-// import { render } from 'nprogress';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -34,6 +31,7 @@ import TransactionReportModal from '../../components/reports/TransactionReports/
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import General from './Details/General';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -575,7 +573,7 @@ const LedgerReportPreview = ({ params }) => {
       icon: <FaList color="white" size={14} />, // Edit icon
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
-        setTransactionId(item?.transactionId);
+        setTransactionId(item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
@@ -708,7 +706,14 @@ const LedgerReportPreview = ({ params }) => {
         </div>
       )}
       {!!transactionId && (
-        <TransactionReportModal
+        // <TransactionReportModal
+        //   show={show}
+        //   handleClose={handleClose}
+        //   id={transactionId}
+        //   status={'both'}
+        // />
+
+        <General
           show={show}
           handleClose={handleClose}
           id={transactionId}
