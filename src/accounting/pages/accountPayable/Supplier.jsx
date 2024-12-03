@@ -31,9 +31,9 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
+import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import { postingKeyTypes } from '../../utils/constants';
 
 const Supplier = () => {
   const {
@@ -202,9 +202,11 @@ const Supplier = () => {
       department: data?.department ?? '',
       status: Boolean(data?.status)
     };
+
     if (isUpdating) {
       SupplierUpdate({ id: editableItem?.id, ...formData });
-    } else mutate(formData);
+    } else
+      mutate({ ...formData, isReverseEntry: Boolean(data?.isReverseEntry) });
   };
 
   const getSelectedValue = (data) => {
@@ -350,6 +352,7 @@ const Supplier = () => {
           ?.map((item) => item.indicatorId)
           ?.includes(item?.id) || false,
       label: `${item?.name} (${item?.indicator})`,
+      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
       id: item?.id
     };
 
@@ -535,15 +538,22 @@ const Supplier = () => {
         {
           label: 'Status',
           name: 'status',
-          type: 'status',
-          required: false
-        }
+          type: 'status'
+        },
+        isUpdating
+          ? {}
+          : {
+              label: 'Create Customer',
+              name: 'isReverseEntry',
+              type: 'checkbox',
+              text: 'Yes'
+            }
       ]
     },
     {
       id: 2,
       name: 'glInfo',
-      title: 'GL Information',
+      title: 'Recon GL Map',
       fields: [
         {
           type: 'checkboxGroup',
@@ -905,6 +915,9 @@ const Supplier = () => {
                                           onPasteAutoFill: true,
                                           inputDisable: false
                                         })}
+                                        {...(field?.type === 'checkbox' && {
+                                          text: field?.text
+                                        })}
                                         //   {...field}
                                       />
                                       {field?.type === 'autocomplete' && (
@@ -1101,4 +1114,3 @@ const Supplier = () => {
 };
 
 export default Supplier;
-
