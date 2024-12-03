@@ -421,7 +421,7 @@ const PostingKey = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="type">
-                          Is Debit
+                          Key For
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
