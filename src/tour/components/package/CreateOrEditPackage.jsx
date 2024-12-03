@@ -50,12 +50,12 @@ const DEFAULT_FORM_DATA = {
   },
   stepTwo: {},
   stepThree: {
-    isItineraryShown: false,
-    itineraries: [
-      {
-        itineraryContents: [{}]
-      }
-    ]
+    // isItineraryShown: false,
+    // itineraries: [
+    //   {
+    //     itineraryContents: [{}]
+    //   }
+    // ]
   },
   stepFour: {
     isDiscountInPercentage: true,
@@ -195,25 +195,29 @@ const CreateOrEditPackage = () => {
       stepTwo: {
         ...prevState.stepTwo,
         packageOverview: _data?.packageOverview ?? '',
+        travelTips: _data?.travelTips ?? '', // Hotel Details
         inclusion: _data?.inclusion ?? '',
         exclusion: _data?.exclusion ?? '',
-        travelTips: _data?.travelTips ?? '',
         additionalNote: _data?.additionalNote ?? '',
         disclaimer: _data?.disclaimer ?? '',
-        tourShortDescription: _data?.tourShortDescription ?? '',
-        adultMax: _data?.adultMax,
+        tourShortDescription: _data?.tourShortDescription ?? '', // Tour Highlights
         adultMin: _data?.adultMin,
-        childMax: _data?.childMax,
+        adultMax: _data?.adultMax,
         childMin: _data?.childMin,
-        infantMax: _data?.infantMax,
+        childMax: _data?.childMax,
         infantMin: _data?.infantMin,
-        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? ''
+        infantMax: _data?.infantMax,
+        noOfPeopleForDisplay: _data?.noOfPeopleForDisplay ?? '' // Suitable Customer Number
       },
       stepThree: {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
-        itineraries: _data?.tourPackageItinerary?.length
+        itineraries: Array.isArray(_data?.tourPackageItinerary)
           ? _data?.tourPackageItinerary?.map((item) => {
+              console.log(
+                '🚀 ~ ?_data?.tourPackageItinerary?.map ~ item:',
+                item
+              );
               return {
                 ...item,
                 startTime: item?.startTime
@@ -222,17 +226,22 @@ const CreateOrEditPackage = () => {
                 endTime: item?.endTime
                   ? moment(item?.endTime, 'h:mm A').format('HH:mm')
                   : '',
-                itineraryElementId: item?.itineraryElement?.id,
-                itineraryContents: item?.itineraryContents?.map((item) => ({
-                  ...item,
-                  isActive: true,
-                  file: item?.path
-                }))
+                itineraryElements: item?.itineraryElements?.map(
+                  (eachElement) => ({
+                    label: eachElement?.iconName,
+                    value: eachElement?.id
+                  })
+                )
+                // itineraryContents: item?.itineraryContents?.map((item) => ({
+                //   ...item,
+                //   isActive: true,
+                //   file: item?.path
+                // }))
               };
             })
           : [
               {
-                itineraryContents: [{}]
+                // itineraryContents: [{}]
               }
             ]
       },

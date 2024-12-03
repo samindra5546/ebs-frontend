@@ -1,37 +1,35 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
-import PackageImageTable from './PackageImageTable';
+import FormLabel from '../../../shared/components/FormLabel';
 import {
+  CustomAdvanceSelect,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import FormLabel from '../../../shared/components/FormLabel';
 
 const ItineraryItem = ({
   control,
-  register,
-  setValue,
-  watch,
   totalDays,
   itineraryElements,
   index,
-  remove,
-  fieldsLength
+  remove
+  // register,
+  // setValue,
+  // watch,
+  // fieldsLength
 }) => {
-  useEffect(() => {
-    if (!itineraryElements?.length) return;
-    const defaultData = watch(`itineraries.${index}.itineraryElementId`);
-    setValue(`itineraries.${index}.itineraryElementId`, defaultData);
-  }, [itineraryElements]);
+  // useEffect(() => {
+  //   if (!itineraryElements?.length) return;
+  //   const defaultData = watch(`itineraries.${index}.itineraryElementId`);
+  //   setValue(`itineraries.${index}.itineraryElementId`, defaultData);
+  // }, [itineraryElements]);
+
   return (
     <section className={`card shadow-sm rounded ${index ? 'my-5' : 'mb-5'}`}>
       <AppCardHeader
         className="p-3"
-        title={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}>
-        <button
-          className="btn btn-danger"
-          // disabled={fieldsLength === 1}
-          onClick={() => remove(index)}>
+        title={`Itinerary ${index + 1 < 10 ? '0' + (index + 1) : index + 1}`}>
+        <button className="btn btn-danger" onClick={() => remove(index)}>
           <i className="fa fa-trash"></i>
         </button>
       </AppCardHeader>
@@ -61,9 +59,10 @@ const ItineraryItem = ({
             />
           </div>
         </div>
+
         <div className="row mb-3">
           <div className="col-lg-6">
-            <CustomSelect
+            {/* <CustomSelect
               name={`itineraries.${index}.itineraryElementId`}
               control={control}
               options={
@@ -75,6 +74,21 @@ const ItineraryItem = ({
                   : []
               }
               label="Element"
+              isRequired
+            /> */}
+            <CustomAdvanceSelect
+              name={`itineraries.${index}.itineraryElements`}
+              control={control}
+              options={
+                Array.isArray(itineraryElements)
+                  ? itineraryElements.map((item) => ({
+                      value: item?.id,
+                      label: item?.displayName
+                    }))
+                  : []
+              }
+              label="Elements"
+              isMultiSelect
               isRequired
             />
           </div>
@@ -95,6 +109,7 @@ const ItineraryItem = ({
                       isClearable
                     />
                   </div>
+
                   <div className="col-lg-6">
                     <CustomInput
                       control={control}
@@ -119,20 +134,9 @@ const ItineraryItem = ({
           conditions={{ rows: 4 }}
         />
       </div>
-      <div className="mt-4 relative">
-        <PackageImageTable
-          name={`itineraries.${index}.itineraryContents`}
-          control={control}
-          register={register}
-          setValue={setValue}
-          watch={watch}
-          packageContent={{}}
-          sectionTitle="Itinerary Image Upload"
-          isHideImageStatus
-        />
-      </div>
     </section>
   );
 };
 
 export default ItineraryItem;
+

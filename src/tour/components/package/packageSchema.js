@@ -1,7 +1,5 @@
 import * as yup from 'yup';
-import { isValidFileType } from '../../tour-utils/validation';
 
-import { MAX_IMAGE_SIZE } from '../../../shared/utils/validation';
 import { configs } from '../../tour-configs/config';
 
 export const calculateTourPackage = ({
@@ -370,80 +368,79 @@ const stepThreeSchema = yup.object().shape({
           `Maximum character should be ${configs.MAX_INPUT_TEXT}`
         )
         .required('Itinerary title required'),
-      itineraryElementId: yup
-        .number()
-        .typeError('Element required')
-        .required('Element required'),
-      startTime: yup.string().optional().nullable(),
-      endTime: yup.string().optional().nullable(),
+      itineraryElements: yup
+        .array()
+        .of(yup.object())
+        .min(1, 'Elements required'),
+      startTime: yup.string().notRequired(),
+      endTime: yup.string().notRequired(),
       description: yup
         .string()
         .max(5000, 'Itinerary description must be at most 5000 characters')
-        .optional()
-        .nullable(),
-      itineraryContents: yup
-        .array()
-        .of(
-          yup.object().shape({
-            file: yup
-              .mixed()
-              .test('is-valid-type', 'Not valid image type', (value) => {
-                if (typeof value === 'string') return true;
-                return isValidFileType(
-                  value && value.name.toLowerCase(),
-                  'image'
-                );
-              })
-              .test(
-                'is-valid-size',
-                `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-                (value) => {
-                  if (typeof value === 'string') return true;
-                  return value && value.size <= MAX_IMAGE_SIZE;
-                }
-              )
-              .test(
-                'imageDimensions',
-                'Image dimensions must be at least 240x88 px',
-                async (file) => {
-                  if (!file) return true; // If no file is provided, don't perform the validation.
-                  if (typeof file === 'string') return true;
-                  const img = new Image();
-                  img.src = URL.createObjectURL(file);
-                  return new Promise((resolve) => {
-                    img.onload = () => {
-                      if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
+        .notRequired()
+      // itineraryContents: yup
+      //   .array()
+      //   .of(
+      //     yup.object().shape({
+      //       file: yup
+      //         .mixed()
+      //         .test('is-valid-type', 'Not valid image type', (value) => {
+      //           if (typeof value === 'string') return true;
+      //           return isValidFileType(
+      //             value && value.name.toLowerCase(),
+      //             'image'
+      //           );
+      //         })
+      //         .test(
+      //           'is-valid-size',
+      //           `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+      //           (value) => {
+      //             if (typeof value === 'string') return true;
+      //             return value && value.size <= MAX_IMAGE_SIZE;
+      //           }
+      //         )
+      //         .test(
+      //           'imageDimensions',
+      //           'Image dimensions must be at least 240x88 px',
+      //           async (file) => {
+      //             if (!file) return true; // If no file is provided, don't perform the validation.
+      //             if (typeof file === 'string') return true;
+      //             const img = new Image();
+      //             img.src = URL.createObjectURL(file);
+      //             return new Promise((resolve) => {
+      //               img.onload = () => {
+      //                 if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
 
-                      // Define your criteria for width and height here.
-                      const minWidth = 240;
-                      const minHeight = 88;
+      //                 // Define your criteria for width and height here.
+      //                 const minWidth = 240;
+      //                 const minHeight = 88;
 
-                      resolve(img.width >= minWidth && img.height >= minHeight);
-                    };
-                  });
-                }
-              )
-              .required('Image required'),
-            position: yup
-              .number()
-              .required('Image Position required')
-              .transform((val, org) => (org === '' ? undefined : val)),
-            isActive: yup
-              .boolean()
-              .transform((val, orig) => (!orig ? true : val))
-              .optional()
-          })
-        )
-        .test(
-          'unique-cover-position',
-          '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
-          (value) => {
-            const coverCount = value.filter(
-              (item) => item.position === 2
-            ).length;
-            return coverCount === 1;
-          }
-        )
+      //                 resolve(img.width >= minWidth && img.height >= minHeight);
+      //               };
+      //             });
+      //           }
+      //         )
+      //         .required('Image required'),
+      //       position: yup
+      //         .number()
+      //         .required('Image Position required')
+      //         .transform((val, org) => (org === '' ? undefined : val)),
+      //       isActive: yup
+      //         .boolean()
+      //         .transform((val, orig) => (!orig ? true : val))
+      //         .optional()
+      //     })
+      //   )
+      //   .test(
+      //     'unique-cover-position',
+      //     '* only one item can have the "COVER" position, and at least one item must have the "COVER" position',
+      //     (value) => {
+      //       const coverCount = value.filter(
+      //         (item) => item.position === 2
+      //       ).length;
+      //       return coverCount === 1;
+      //     }
+      //   )
     })
   )
 });
