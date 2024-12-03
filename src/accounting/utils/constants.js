@@ -34,6 +34,3 @@ export const GlTypeOptions = [
   }
 ];
 
-// Transaction/GetModuleWiseTransactionById
-// moduleWiseTransactionId
-
