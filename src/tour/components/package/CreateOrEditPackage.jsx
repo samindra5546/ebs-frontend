@@ -12,10 +12,8 @@ import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { StepCountComponent } from './StepCountComponent';
 
-// const COLOR_CODE = 'var(--secondary)';
 const DEFAULT_FORM_DATA = {
   stepOne: {
-    // status: true,
     isHajjUmrahPackage: false,
     packageCode: '',
     packageName: '',
@@ -57,10 +55,7 @@ const DEFAULT_FORM_DATA = {
     //   }
     // ]
   },
-  stepFour: {
-    isDiscountInPercentage: true,
-    isCurrentMarkupInPercentage: true
-  }
+  stepFour: {}
 };
 const stepData = [
   { id: 0, name: 'Step One', Description: 'Basic Info' },
@@ -131,7 +126,6 @@ const CreateOrEditPackage = () => {
 
   const {
     data: packageDetails = {},
-    refetch,
     isLoading,
     fetchStatus
   } = useGetQuery(
@@ -155,10 +149,8 @@ const CreateOrEditPackage = () => {
         packageName: _data?.packageName ?? '',
         locationId: _data?.location?.id,
         tourDirection: _data?.tourDirection,
-        // cityId: _data?.city?.id,
         cityName: _data?.city?.cityName,
         countryName: _data?.country?.name,
-        // countryId: _data?.country?.id,
         tourAudiences: _data?.tourAudiences,
         travelMode: _data?.travelMode,
         packageMode: _data?.packageMode,
@@ -279,18 +271,6 @@ const CreateOrEditPackage = () => {
     }));
   };
 
-  // const updateChildPolicyData = () => {
-  //   setFormData((prevState) => ({
-  //     ...prevState,
-  //     stepFour: {
-  //       ...prevState.stepFour,
-  //       childPolicyIds: dataChildPolicy?.filter((p) =>
-  //         packageDetails?.childPolicyIds?.includes(p?.value)
-  //       )
-  //     }
-  //   }));
-  // };
-
   const updateTourDaysData = () => {
     setFormData((prevState) => ({
       ...prevState,
@@ -302,13 +282,6 @@ const CreateOrEditPackage = () => {
       }
     }));
   };
-
-  // const handleFormSubmission = (data) => {
-  //   data?.data?.data && setPackageId(data?.data?.data);
-  //   if (packageId) {
-  //     refetch();
-  //   }
-  // };
 
   const nextStep = () => {
     setStep((current) => current + 1);
@@ -333,7 +306,6 @@ const CreateOrEditPackage = () => {
       days={dataTourDayList}
       packageId={packageId}
       setPackageId={setPackageId}
-      // handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepTwo
@@ -342,10 +314,7 @@ const CreateOrEditPackage = () => {
       prevStep={prevStep}
       formData={formData.stepTwo}
       setFormData={setFormData}
-      // runtimeBackup={runtimeBackup}
-      // setRuntimeBackup={setRuntimeBackup}
       packageId={packageId}
-      // handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepThree
@@ -355,10 +324,7 @@ const CreateOrEditPackage = () => {
       formData={formData.stepThree}
       setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      // runtimeBackup={runtimeBackup}
-      // setRuntimeBackup={setRuntimeBackup}
       packageId={packageId}
-      // handleFormSubmission={handleFormSubmission}
       {...props}
     />,
     <StepFour
@@ -367,10 +333,7 @@ const CreateOrEditPackage = () => {
       prevStep={prevStep}
       formData={formData.stepFour}
       setFormData={setFormData}
-      // handleFormSubmission={handleFormSubmission}
       packageId={packageId}
-      // runtimeBackup={runtimeBackup}
-      // setRuntimeBackup={setRuntimeBackup}
       childPolicyData={dataChildPolicy}
       {...props}
     />
@@ -403,9 +366,6 @@ const CreateOrEditPackage = () => {
     if (Array.isArray(dataPackageTagList)) {
       updateTagsData();
     }
-    // if (Array.isArray(dataChildPolicy)) {
-    //   updateChildPolicyData();
-    // }
     if (Array.isArray(dataTourDayList)) {
       updateTourDaysData();
     }
@@ -468,55 +428,6 @@ const CreateOrEditPackage = () => {
           </>
         )}
       />
-
-      {/* <div className="jodit-react-container">
-        {isLoading && !!packageId ? (
-          <div
-            className="w-100 h-100 d-flex justify-content-center align-items-center"
-            style={{ minHeight: '40vh' }}>
-            <Loader />
-          </div>
-        ) : (
-          <StepFormComponent
-            isDetailsLoading={isLoading}
-            render={({ isValid, handleNext, handlePrevious }) => (
-              <>
-                <div className="d-flex justify-content-end mb-5 gap-3">
-                  <StepCountComponent
-                    stepData={stepData}
-                    step={step}
-                    setStep={setStep}
-                    // COLOR_CODE={COLOR_CODE}
-                    // isEnable={!!state?.packageId && isValid}
-                    // isEnable={packageId && isValid}
-                    isEnable={packageId}
-                    handlePrevious={handlePrevious}
-                    handleNext={handleNext}
-                  />
-                </div>
-
-                <div className="card">
-                  <AppCardHeader
-                    className="align-items-center"
-                    title="Search Package">
-                    <AppAsyncSelect
-                      apiEndPoint="/tourPackages/active/packageNames"
-                      labelKeyName="packageName"
-                      valueKeyName="id"
-                      searchKeyName="packageName"
-                      onSelect={(newValue) => {
-                        if (newValue !== null) {
-                          setPackageId(newValue.value);
-                        }
-                      }}
-                    />
-                  </AppCardHeader>
-                </div>
-              </>
-            )}
-          />
-        )}
-      </div> */}
     </Fragment>
   );
 };
