@@ -235,13 +235,11 @@ const CreateOrEditPackage = () => {
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp:
-          typeof _data?.currentMarkUp === 'number'
-            ? _data?.currentMarkUp
-            : undefined,
+          typeof _data?.currentMarkUp === 'number' ? _data?.currentMarkUp : '',
         discount:
           typeof _data?.generalDiscount === 'number'
             ? _data?.generalDiscount
-            : undefined,
+            : '',
         isDiscountInPercentage: !!_data?.isDiscountInPercentage,
         isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
       }

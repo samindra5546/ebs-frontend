@@ -216,8 +216,8 @@ const StepOne = ({
           ) ?? [])
         : dataPackageModeList)[0]?.value
     );
-    setValue('noOfNights', undefined);
-    setValue('noOfDays', undefined);
+    setValue('noOfNights', '');
+    setValue('noOfDays', '');
     setValue('activityDuration', 0);
 
     handler(e);
@@ -242,8 +242,8 @@ const StepOne = ({
   const handlePackageModeChange = (event, handler) => {
     const value = event.target.value;
 
-    setValue('noOfNights', undefined);
-    setValue('noOfDays', undefined);
+    setValue('noOfNights', '');
+    setValue('noOfDays', '');
     setValue('activityDuration', 0);
     handler(value);
   };
