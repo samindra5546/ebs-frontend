@@ -91,6 +91,7 @@ const stepOneSchema = yup
             .required('Package category must have at least 1 item')
         })
       )
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .required('Package category is required')
       .min(1, 'Package category must have at least 1 item'),
     packageTag: yup
@@ -100,17 +101,14 @@ const stepOneSchema = yup
           value: yup.number().required('Package tag must have at least 1 item')
         })
       )
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .required('Package tag is required')
       .min(1, 'Package tag must have at least 1 item'),
-    // tourAudiences: yup
-    //   .array()
-    //   .of(
-    //     yup.object().shape({
-    //       value: yup.number().required('Must have at least 1 item')
-    //     })
-    //   )
-    //   .notRequired(),
-    // .min(1, 'Must have at least 1 item'),
+    tourAudiences: yup
+      .array()
+      .of(yup.object())
+      .transform((val, orig) => (orig == '' ? undefined : val))
+      .notRequired(),
     travelMode: yup.string().trim().required('Travel mode is required'),
     packageMode: yup.string().trim().required('Package mode is required'),
     noOfNights: yup
@@ -181,6 +179,7 @@ const stepOneSchema = yup
           value: yup.string()
         })
       )
+      .transform((val, orig) => (orig == '' ? undefined : val))
       .min(1, 'Select at least one day')
       .required('Tour operation days is required'),
     salesChannel: yup
@@ -191,6 +190,17 @@ const stepOneSchema = yup
       .number()
       .typeError('Package booking method is required')
       .required(),
+    videoLinks: yup.array().of(
+      yup.object({
+        linkUrl: yup
+          .string()
+          .max(
+            configs.MAX_INPUT_TEXT,
+            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
+          )
+          .notRequired()
+      })
+    )
     // image: yup
     //   .array()
     //   .of(
@@ -269,17 +279,6 @@ const stepOneSchema = yup
     //       return value && value.size <= configs.MAX_PDF_SIZE;
     //     }
     //   ),
-    videoLinks: yup.array().of(
-      yup.object({
-        linkUrl: yup
-          .string()
-          .max(
-            configs.MAX_INPUT_TEXT,
-            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
-          )
-          .notRequired()
-      })
-    )
   })
   .required();
 
