@@ -625,6 +625,7 @@ const BookedPackageListComponent = () => {
           data={bookedPackages?.data?.content}
           title="Booked Package List"
           isPrimarySearch
+          setIsDateSelected={setIsDateSelected}
         />
       </div>
 

@@ -49,7 +49,8 @@ export const CustomTable = ({
   onSearch,
   isLoading = false,
   fieldArray,
-  isPrimarySearch
+  isPrimarySearch,
+  setIsDateSelected = () => {}
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
   const {
@@ -100,6 +101,7 @@ export const CustomTable = ({
             title={title}
             fieldArray={fieldArray}
             isPrimarySearch={isPrimarySearch}
+            setIsDateSelected={setIsDateSelected}
           />
 
           <section className="card-body py-2 ">
@@ -121,7 +123,7 @@ export const CustomTable = ({
 
             <CustomTablePagination
               tableInstance={tableInstance}
-              dataLength={serverPagination ? serverTotal : data?.length ?? 0}
+              dataLength={serverPagination ? serverTotal : (data?.length ?? 0)}
               serverPagination={serverPagination}
             />
           </section>
@@ -214,7 +216,8 @@ function TitleWithFilter({
   filter,
   setFilter,
   fieldArray,
-  isPrimarySearch
+  isPrimarySearch,
+  setIsDateSelected = () => {}
 }) {
   return (
     <section>
@@ -224,6 +227,7 @@ function TitleWithFilter({
           onSearchCallback={onSearch}
           title={title}
           isPrimarySearch={isPrimarySearch}
+          setIsDateSelected={setIsDateSelected}
         />
       ) : (
         <section>

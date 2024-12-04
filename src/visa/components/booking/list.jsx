@@ -25,7 +25,8 @@ const VisaBookingList = () => {
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
 
-  const [isDateTypeSelected, setIsDateTypeSelected] = useState(false);
+  const [isDateSelected, setIsDateSelected] = useState(false);
+  
   const [bookingId, setBookingId] = useState('');
   const [showPaymentHistoryTableModal, setShowPaymentHistoryTableModal] =
     useState(false);
@@ -132,7 +133,7 @@ const VisaBookingList = () => {
     } else if (data?.isBookingDate == 'true') {
       params.isBookingDate = true;
     }
-    if (isDateTypeSelected) {
+    if (isDateSelected) {
       params.fromDate = data?.fromDate
         ? new Date(data.fromDate).toISOString().split('T')[0]
         : null;
@@ -224,10 +225,10 @@ const VisaBookingList = () => {
         handleChange: (event, handler, action) => {
           if (action?.action == 'clear') {
             handler('');
-            setIsDateTypeSelected(false);
+            setIsDateSelected(false);
           }
           handler(event);
-          setIsDateTypeSelected(!!event?.target?.value);
+          setIsDateSelected(!!event?.target?.value);
         }
       }
     },
@@ -237,7 +238,7 @@ const VisaBookingList = () => {
       label: 'From Date',
       type: 'date',
       fieldProps: {
-        disabled: !isDateTypeSelected
+        disabled: !isDateSelected
       }
     },
     {
@@ -245,7 +246,7 @@ const VisaBookingList = () => {
       label: 'To Date',
       type: 'date',
       fieldProps: {
-        disabled: !isDateTypeSelected
+        disabled: !isDateSelected
       }
     }
   ];
@@ -278,15 +279,13 @@ const VisaBookingList = () => {
 
       <CustomTable
         isLoading={isLoading}
-        columns={VisaBookingListColumns(
-          refetchBookingList,
-          handleModalOpen
-        )}
+        columns={VisaBookingListColumns(refetchBookingList, handleModalOpen)}
         serverPagination
         fieldArray={advanceSearchFields}
         onSearch={onSubmit}
         data={data?.data?.content}
         title="Visa Service Booking List"
+        setIsDateSelected={setIsDateSelected}
       />
 
       <CustomModal
