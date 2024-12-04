@@ -118,10 +118,10 @@ export default function ViewPostedUnPostedInvoiceDetails({
     }
 
     saveConfirmation()?.then((output) => {
-      if(output?.isConfirmed) {
-        mutate([{transNo: voucherInfo?.transNo?.trim()?.toString()}]);
+      if (output?.isConfirmed) {
+        mutate([{ transNo: voucherInfo?.transNo?.trim()?.toString() }]);
       }
-    })
+    });
   };
 
   const _handleSubmit = (data) => {
@@ -140,9 +140,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
     };
     updateVoucherPosting(payload);
   };
-
-  // console.log(voucherInfo);
-  // console.log(voucherDetails);
 
   const tableColumns = [
     {
@@ -477,6 +474,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
             </legend>
             <div className="d-flex gap-3 flex-wrap m-3 fs-3">
               <Badge bg="info" className="flex-grow-1">
+                Entry User - {voucherInfo?.entryUser}
+              </Badge>
+              <Badge bg="info" className="flex-grow-1">
                 Document No - {voucherInfo?.transNo}
               </Badge>
               <Badge bg="success" className="flex-grow-1">
@@ -555,12 +555,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
         <div className="text-center mt-2">
           {tabKey !== 'postedTab' && showPostBtn && (
             <form onSubmit={handleSubmit(_handlePostTransaction)}>
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2">
-              Post
-            </Button>
+              <Button type="submit" variant="primary" className="mt-2">
+                Post
+              </Button>
             </form>
           )}
         </div>
@@ -578,6 +575,3 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
-
-
-
