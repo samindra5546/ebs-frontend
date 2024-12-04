@@ -181,7 +181,7 @@ const Customer = () => {
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
     defaultValues: {
-      isReverseEntry: false,
+      isReverseEntry: false
     },
     values: {
       paymentTermId: editableItem?.paymentTermId ?? '',
@@ -454,7 +454,7 @@ const Customer = () => {
         isUpdating
           ? {}
           : {
-              label: 'Create Customer',
+              label: 'Create Supplier',
               name: 'isReverseEntry',
               type: 'checkbox',
               text: 'Yes'
@@ -822,69 +822,75 @@ const Customer = () => {
                       </legend>
 
                       <Row>
-                        {item?.fields?.map((field, ind) => (
-                          <Fragment key={ind}>
-                            {field?.type === 'checkboxGroup' ? (
-                              <table
-                                className="table table-responsive table-hover"
-                                style={{ marginBottom: '-2px' }}>
-                                <thead className="text-center thead-primary">
-                                  <tr>
-                                    <th className="p-2 text-white text-wrap w-25">
-                                      Indicator
-                                    </th>
-                                    <th className="p-2 text-white text-wrap w-25">
-                                      Recon GL No
-                                    </th>
-                                    <th className="p-2 text-white w-50">
-                                      Recon GL Name
-                                    </th>
-                                  </tr>
-                                </thead>
-
-                                <tbody>
-                                  {editableItem?.customerMaps?.length > 0 ? (
-                                    editableItem?.customerMaps?.map(
-                                      (item, index) => (
-                                        <tr key={index}>
-                                          <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
-                                          <td>{`${item?.reconGlNo}`}</td>
-                                          <td>{`${item?.reconGlName}`}</td>
-                                        </tr>
-                                      )
-                                    )
-                                  ) : (
+                        {item?.fields
+                          ?.filter(
+                            (f) =>
+                              f?.name !== 'isReverseEntry' &&
+                              Object.keys(f || {}).length > 0
+                          )
+                          ?.map((field, ind) => (
+                            <Fragment key={ind}>
+                              {field?.type === 'checkboxGroup' ? (
+                                <table
+                                  className="table table-responsive table-hover"
+                                  style={{ marginBottom: '-2px' }}>
+                                  <thead className="text-center thead-primary">
                                     <tr>
-                                      <td
-                                        colSpan={3}
-                                        className="text-danger text-center">
-                                        No Information Found!
-                                      </td>{' '}
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Indicator
+                                      </th>
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Recon GL No
+                                      </th>
+                                      <th className="p-2 text-white w-50">
+                                        Recon GL Name
+                                      </th>
                                     </tr>
-                                  )}
-                                </tbody>
-                              </table>
-                            ) : (
-                              <Col
-                                xs={12}
-                                sm={12}
-                                md={12}
-                                lg={6}
-                                key={field?.name}>
-                                <div
-                                  // style={{ border: '1px solid red' }}
-                                  className="row">
-                                  <div className="col-6 fw-bold">
-                                    {field?.label}:
+                                  </thead>
+
+                                  <tbody>
+                                    {editableItem?.customerMaps?.length > 0 ? (
+                                      editableItem?.customerMaps?.map(
+                                        (item, index) => (
+                                          <tr key={index}>
+                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
+                                            <td>{`${item?.reconGlNo}`}</td>
+                                            <td>{`${item?.reconGlName}`}</td>
+                                          </tr>
+                                        )
+                                      )
+                                    ) : (
+                                      <tr>
+                                        <td
+                                          colSpan={3}
+                                          className="text-danger text-center">
+                                          No Information Found!
+                                        </td>{' '}
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              ) : (
+                                <Col
+                                  xs={12}
+                                  sm={12}
+                                  md={12}
+                                  lg={6}
+                                  key={field?.name}>
+                                  <div
+                                    // style={{ border: '1px solid red' }}
+                                    className="row">
+                                    <div className="col-6 fw-bold">
+                                      {field?.label}:
+                                    </div>
+                                    <div className="col-6">
+                                      {getValue(field?.label)}
+                                    </div>
                                   </div>
-                                  <div className="col-6">
-                                    {getValue(field?.label)}
-                                  </div>
-                                </div>
-                              </Col>
-                            )}
-                          </Fragment>
-                        ))}
+                                </Col>
+                              )}
+                            </Fragment>
+                          ))}
                       </Row>
                     </fieldset>
                   ))}

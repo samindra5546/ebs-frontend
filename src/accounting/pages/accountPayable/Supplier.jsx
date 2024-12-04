@@ -132,6 +132,7 @@ const Supplier = () => {
       department: editableItem?.department ?? '',
       designation: editableItem?.designation ?? '',
       paymentTerms: editableItem?.paymentTerms ?? '',
+      agencyCode: editableItem?.agencyCode || '',
       status: !!editableItem?.status
     }
   });
@@ -200,6 +201,7 @@ const Supplier = () => {
       binNumber: data?.binNumber ?? '',
       designation: data?.designation ?? '',
       department: data?.department ?? '',
+      agencyCode: data?.agencyCode || '',
       status: Boolean(data?.status)
     };
 
@@ -536,6 +538,13 @@ const Supplier = () => {
           required: false
         },
         {
+          label: 'Agency Code',
+          name: 'agencyCode',
+          type: 'text',
+          placeholder: 'Enter Code',
+          required: false
+        },
+        {
           label: 'Status',
           name: 'status',
           type: 'status'
@@ -835,16 +844,27 @@ const Supplier = () => {
                             <Row>
                               {item?.fields
                                 ?.filter((field) => {
-                                  if (parseInt(watch('groupId')) === 3) {
+                                  const selectedGroupId = parseInt(
+                                    watch('groupId')
+                                  );
+                                  
+                                  if (selectedGroupId === 3) {
                                     return (
                                       field?.name === 'department' ||
                                       field?.name === 'designation' ||
-                                      true
+                                      field?.name !== 'agencyCode'
+                                    );
+                                  } else if (selectedGroupId === 2) {
+                                    return (
+                                      field?.name === 'agencyCode' ||
+                                      (field?.name !== 'department' &&
+                                        field?.name !== 'designation')
                                     );
                                   } else {
                                     return (
                                       field?.name !== 'department' &&
-                                      field?.name !== 'designation'
+                                      field?.name !== 'designation' &&
+                                      field?.name !== 'agencyCode'
                                     );
                                   }
                                 })
@@ -1009,69 +1029,71 @@ const Supplier = () => {
                       </legend>
 
                       <Row>
-                        {item?.fields?.map((field, filedIndex) => (
-                          <Fragment key={filedIndex}>
-                            {field?.type === 'checkboxGroup' ? (
-                              <table
-                                className="table table-responsive table-hover"
-                                style={{ marginBottom: '-2px' }}>
-                                <thead className="text-center thead-primary">
-                                  <tr>
-                                    <th className="p-2 text-white text-wrap w-25">
-                                      Indicator
-                                    </th>
-                                    <th className="p-2 text-white text-wrap w-25">
-                                      Recon GL No
-                                    </th>
-                                    <th className="p-2 text-white w-50">
-                                      Recon GL Name
-                                    </th>
-                                  </tr>
-                                </thead>
-
-                                <tbody>
-                                  {editableItem?.supplierMaps?.length > 0 ? (
-                                    editableItem?.supplierMaps?.map(
-                                      (item, index) => (
-                                        <tr key={index}>
-                                          <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
-                                          <td>{`${item?.reconGlNo}`}</td>
-                                          <td>{`${item?.reconGlName}`}</td>
-                                        </tr>
-                                      )
-                                    )
-                                  ) : (
+                        {item?.fields
+                          ?.filter((f) => f?.name !== 'isReverseEntry')
+                          ?.map((field, filedIndex) => (
+                            <Fragment key={filedIndex}>
+                              {field?.type === 'checkboxGroup' ? (
+                                <table
+                                  className="table table-responsive table-hover"
+                                  style={{ marginBottom: '-2px' }}>
+                                  <thead className="text-center thead-primary">
                                     <tr>
-                                      <td
-                                        colSpan={3}
-                                        className="text-danger text-center">
-                                        No Information Found!
-                                      </td>{' '}
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Indicator
+                                      </th>
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Recon GL No
+                                      </th>
+                                      <th className="p-2 text-white w-50">
+                                        Recon GL Name
+                                      </th>
                                     </tr>
-                                  )}
-                                </tbody>
-                              </table>
-                            ) : (
-                              <Col
-                                xs={12}
-                                sm={12}
-                                md={12}
-                                lg={6}
-                                key={field?.name}>
-                                <div
-                                  // style={{ border: '1px solid red' }}
-                                  className="row">
-                                  <div className="col-6 fw-bold">
-                                    {field?.label}:
+                                  </thead>
+
+                                  <tbody>
+                                    {editableItem?.supplierMaps?.length > 0 ? (
+                                      editableItem?.supplierMaps?.map(
+                                        (item, index) => (
+                                          <tr key={index}>
+                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
+                                            <td>{`${item?.reconGlNo}`}</td>
+                                            <td>{`${item?.reconGlName}`}</td>
+                                          </tr>
+                                        )
+                                      )
+                                    ) : (
+                                      <tr>
+                                        <td
+                                          colSpan={3}
+                                          className="text-danger text-center">
+                                          No Information Found!
+                                        </td>{' '}
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              ) : (
+                                <Col
+                                  xs={12}
+                                  sm={12}
+                                  md={12}
+                                  lg={6}
+                                  key={field?.name}>
+                                  <div
+                                    // style={{ border: '1px solid red' }}
+                                    className="row">
+                                    <div className="col-6 fw-bold">
+                                      {field?.label}:
+                                    </div>
+                                    <div className="col-6">
+                                      {getValue(field?.label)}
+                                    </div>
                                   </div>
-                                  <div className="col-6">
-                                    {getValue(field?.label)}
-                                  </div>
-                                </div>
-                              </Col>
-                            )}
-                          </Fragment>
-                        ))}
+                                </Col>
+                              )}
+                            </Fragment>
+                          ))}
                       </Row>
                     </fieldset>
                   ))}
