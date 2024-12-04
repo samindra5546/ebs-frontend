@@ -13,17 +13,7 @@ const ItineraryItem = ({
   itineraryElements,
   index,
   remove
-  // register,
-  // setValue,
-  // watch,
-  // fieldsLength
 }) => {
-  // useEffect(() => {
-  //   if (!itineraryElements?.length) return;
-  //   const defaultData = watch(`itineraries.${index}.itineraryElementId`);
-  //   setValue(`itineraries.${index}.itineraryElementId`, defaultData);
-  // }, [itineraryElements]);
-
   return (
     <section className={`card shadow-sm rounded ${index ? 'my-5' : 'mb-5'}`}>
       <AppCardHeader
@@ -62,20 +52,6 @@ const ItineraryItem = ({
 
         <div className="row mb-3">
           <div className="col-lg-6">
-            {/* <CustomSelect
-              name={`itineraries.${index}.itineraryElementId`}
-              control={control}
-              options={
-                itineraryElements?.length
-                  ? itineraryElements.map((item) => ({
-                      value: item?.id,
-                      label: item?.displayName
-                    }))
-                  : []
-              }
-              label="Element"
-              isRequired
-            /> */}
             <CustomAdvanceSelect
               name={`itineraries.${index}.itineraryElements`}
               control={control}

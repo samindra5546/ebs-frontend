@@ -31,10 +31,7 @@ const StepThree = ({
   const { mutate: updateStep, isLoading } = usePostMutation(
     '/tourPackages/save/stepThree',
     {
-      onSuccess: () => {
-        updateCentralState();
-        nextStep();
-      }
+      onSuccess: () => stepForward()
     }
   );
 
@@ -86,6 +83,16 @@ const StepThree = ({
     setFormData((prev) => ({ ...prev, stepThree: getValues() }));
   }
 
+  function stepForward() {
+    updateCentralState();
+    nextStep();
+  }
+
+  function stepBackward() {
+    updateCentralState();
+    prevStep();
+  }
+
   return (
     <>
       {render
@@ -121,28 +128,6 @@ const StepThree = ({
             <div className="card-body">
               {Array.isArray(itineraryInputArray) &&
                 itineraryInputArray.map((item, index) => (
-                  // <Fragment key={item.id}>
-                  //   <ItineraryItem
-                  //     key={item.id}
-                  //     control={control}
-                  //     totalDays={totalDays}
-                  //     itineraryElements={itineraryElements}
-                  //     index={index}
-                  //     remove={remove}
-                  //     // register={register}
-                  //     // setValue={setValue}
-                  //     // watch={watch}
-                  //     // fieldsLength={fields?.length}
-                  //   />
-                  //   {errors && (
-                  //     <p className="text-danger m-0">
-                  //       {
-                  //         errors.itineraries?.[index]?.itineraryContents
-                  //           ?.message
-                  //       }
-                  //     </p>
-                  //   )}
-                  // </Fragment>
                   <ItineraryItem
                     key={item.id}
                     control={control}
@@ -173,10 +158,7 @@ const StepThree = ({
         <div className="d-flex gap-3 float-end">
           <Button
             type="button"
-            onClick={() => {
-              updateCentralState();
-              prevStep();
-            }}
+            onClick={() => stepBackward()}
             variant="outline-secondary"
             className="d-flex justify-content-between align-items-center gap-3 px-4">
             <i className="fa-solid fa-angle-left" /> Previous
@@ -192,10 +174,7 @@ const StepThree = ({
 
           <Button
             type="button"
-            onClick={() => {
-              updateCentralState();
-              nextStep();
-            }}
+            onClick={() => stepForward()}
             variant="outline-secondary"
             className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue <i className="fa-solid fa-angle-right" />

@@ -116,14 +116,18 @@ const StepOne = ({
     setFormData((prev) => ({ ...prev, stepOne: getValues() }));
   }
 
+  function stepForward() {
+    updateCentralState();
+    nextStep();
+  }
+
   const { mutate: saveStep, isLoading: isSaveLoading } = usePostMutation(
     '/tourPackages/save/stepOne',
     {
       onSuccess: ({ data: saveResponse }) => {
         setPackageId(saveResponse?.data?.packageId);
         setValue('packageCode', saveResponse?.data?.packageCode);
-        updateCentralState();
-        nextStep();
+        stepForward();
       }
     }
   );
@@ -133,8 +137,7 @@ const StepOne = ({
     {
       onSuccess: ({ data: updateResponse }) => {
         setValue('packageCode', updateResponse?.data?.packageCode);
-        updateCentralState();
-        nextStep();
+        stepForward();
       }
     }
   );
@@ -721,10 +724,7 @@ const StepOne = ({
 
             <Button
               type="button"
-              onClick={() => {
-                updateCentralState();
-                nextStep();
-              }}
+              onClick={() => stepForward()}
               disabled={!packageId}
               variant="outline-secondary"
               className="d-flex justify-content-between align-items-center gap-3 px-4">

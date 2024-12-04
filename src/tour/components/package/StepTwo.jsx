@@ -17,30 +17,18 @@ const StepTwo = ({
   prevStep,
   formData,
   setFormData,
-  // runtimeBackup,
-  // setRuntimeBackup,
   packageId,
-  handleFormSubmission,
   render,
   isDetailsLoading
 }) => {
-  // const { isLoading, updateStateAndSubmit } = useTourPackage({
-  //   packageId,
-  //   handleFormSubmission
-  // });
-
-  // const [isUpdateCall, setIsUpdateCall] = useState(false);
-
   const {
     handleSubmit,
     getValues,
     formState: { errors, isValid, dirtyFields },
-    trigger,
     control
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepTwoSchema),
-    // defaultValues: runtimeBackup.stepTwo ? runtimeBackup.stepTwo : formData
     defaultValues: formData
   });
 
@@ -48,43 +36,28 @@ const StepTwo = ({
   const { mutate: updateStep, isLoading } = usePostMutation(
     '/tourPackages/save/stepTwo',
     {
-      onSuccess: () => {
-        updateCentralState();
-        nextStep();
-      }
+      onSuccess: () => stepForward()
     }
   );
 
   const onSubmit = (data) => {
     const payload = { packageId, ...data };
     updateStep(payload);
-
-    // setFormData((prev) => {
-    //   const updatedData = { ...prev, stepTwo: data };
-    //   if (isUpdateCall) {
-    //     updateStateAndSubmit({ data: updatedData });
-    //   }
-    //   return updatedData;
-    // });
-    // setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: null }));
-    // if (!isUpdateCall) {
-    //   nextStep();
-    // }
   };
 
   function updateCentralState() {
     setFormData((prev) => ({ ...prev, stepTwo: getValues() }));
   }
 
-  // const handlePrevious = () => {
-  //   // const isValid = await trigger();
-  //   // if (!isValid) {
-  //   //   toast.warn('Please fix error to move to previous step');
-  //   //   return;
-  //   // }
-  //   // setRuntimeBackup((prevState) => ({ ...prevState, stepTwo: getValues() }));
-  //   // prevStep(step);
-  // };
+  function stepForward() {
+    updateCentralState();
+    nextStep();
+  }
+
+  function stepBackward() {
+    updateCentralState();
+    prevStep();
+  }
 
   return (
     <>
@@ -97,7 +70,6 @@ const StepTwo = ({
                 updateCentralState();
               }
             }
-            // handlePrevious
           })
         : null}
 
@@ -336,10 +308,7 @@ const StepTwo = ({
           <div className="d-flex gap-3 float-end">
             <Button
               type="button"
-              onClick={() => {
-                updateCentralState();
-                prevStep();
-              }}
+              onClick={() => stepBackward()}
               variant="outline-secondary"
               className="d-flex justify-content-between align-items-center gap-3 px-4">
               <i className="fa-solid fa-angle-left" /> Previous
@@ -355,10 +324,7 @@ const StepTwo = ({
 
             <Button
               type="button"
-              onClick={() => {
-                updateCentralState();
-                nextStep();
-              }}
+              onClick={() => stepForward()}
               variant="outline-secondary"
               className="d-flex justify-content-between align-items-center gap-3 px-4">
               Continue <i className="fa-solid fa-angle-right" />
