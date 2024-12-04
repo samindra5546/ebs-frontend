@@ -51,7 +51,12 @@ const SupplierReconGLconfig = () => {
     { label: 'Supplier Name', className: '', key: 'supplierName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'Indicator', className: '', key: 'indicatorName' }
+    {
+      label: 'Indicator',
+      className: '',
+      key: 'indicatorName',
+      render: (val, row) => <span>{`${val} (${row?.indicator})`}</span>
+    }
   ];
 
   const handleAddBtn = () => {
@@ -113,6 +118,7 @@ const SupplierReconGLconfig = () => {
     ) {
       notifyWarning('No changes to submit!');
     } else mutate(formData);
+    console.log(formData);
   };
 
   const handleRadioChange = (val, option) => {
@@ -322,7 +328,7 @@ const SupplierReconGLconfig = () => {
       dataValue: 'accountNo',
       required: true,
       onPasteAutoFill: true,
-      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`
     },
     {
       label: 'Recon-GL Name',
@@ -412,7 +418,6 @@ const SupplierReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
-                                     
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
@@ -511,7 +516,7 @@ const SupplierReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
-                customQuery='&isReconGL=true&reconGLFor=vendor'
+                customQuery="&isReconGL=true&reconGLFor=vendor"
               />
             )}
 
@@ -519,12 +524,7 @@ const SupplierReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={data?.data?.data?.map((item) => {
-                    return {
-                      ...item,
-                      indicatorName: `${item?.indicatorName} - (${item?.indicator || ''})`
-                    };
-                  })}
+                  data={data?.data}
                   isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}
@@ -545,3 +545,4 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+

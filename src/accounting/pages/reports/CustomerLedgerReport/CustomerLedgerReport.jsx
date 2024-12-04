@@ -11,6 +11,7 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import GeneralFilters from '../FilterComponents/GeneralFilters';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
+import { GlTypeOptions } from '../../../utils/constants';
 
 const {
   report: { CUST_LEDGER_TXT, CUST_LEDGER_FILTER_TXT, CUST_LEDGER_PREVIEW_TXT },
@@ -71,11 +72,20 @@ const CustomerLedgerReport = () => {
           isClearable: true
         },
         {
-          type: 'checkbox',
+          label: 'GL Type',
           name: 'isSPGL',
-          text: 'With SPGL',
-          noBottomMargin: true
+          type: 'dropdown',
+          placeholder: 'All',
+          options: GlTypeOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
         }
+        // {
+        //   type: 'checkbox',
+        //   name: 'isSPGL',
+        //   text: 'With SPGL',
+        //   noBottomMargin: true
+        // }
       ]
     },
     {
