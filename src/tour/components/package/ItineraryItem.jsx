@@ -40,7 +40,7 @@ const ItineraryItem = ({
             <CustomSelect
               control={control}
               name={`itineraries.${index}.itineraryDay`}
-              options={Array.from({ length: totalDays ?? 1 }, (_, i) => ({
+              options={Array.from({ length: totalDays() ?? 1 }, (_, i) => ({
                 value: i + 1,
                 label: i + 1
               }))}

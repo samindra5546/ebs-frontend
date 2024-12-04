@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import moment from 'moment';
+import React, { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
@@ -37,13 +38,6 @@ const StepThree = ({
     }
   );
 
-  const totalDays = useMemo(
-    () => getFormStateValue({ step: 'stepOne', key: 'noOfDays' }),
-    []
-  );
-  console.log('🚀 ~ totalDays:', totalDays);
-  console.log('totalDays = ', formData.stepOne);
-
   const {
     handleSubmit,
     formState: { isValid, dirtyFields },
@@ -76,6 +70,8 @@ const StepThree = ({
         const { itineraryElements, ...rest } = eachItinerary;
         return {
           ...rest,
+          startTime: moment(rest.startTime, 'HH:mm').format('h:mm A'),
+          endTime: moment(rest.endTime, 'HH:mm').format('h:mm A'),
           itineraryElementIds: itineraryElements?.map(
             (eachElement) => eachElement?.value
           )
@@ -150,7 +146,12 @@ const StepThree = ({
                   <ItineraryItem
                     key={item.id}
                     control={control}
-                    totalDays={totalDays}
+                    totalDays={() =>
+                      getFormStateValue({
+                        step: 'stepOne',
+                        key: 'noOfDays'
+                      })
+                    }
                     itineraryElements={itineraryElements}
                     index={index}
                     remove={remove}
