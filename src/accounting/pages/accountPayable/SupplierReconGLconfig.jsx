@@ -525,10 +525,11 @@ const SupplierReconGLconfig = () => {
                           Supplier GL
                         </legend>
                         <MultiSelect
+                          // isOpen={true}
                           options={
                             supplierGLlist?.length > 0 ? supplierGLlist : []
                           }
-                          className="mb-3"
+                          className={`mb-3 ${styles.rmsc}`}
                           value={selected}
                           onChange={handleSelection}
                           // isCreatable={true}

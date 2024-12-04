@@ -530,7 +530,8 @@ const CustomerReconGLconfig = () => {
                           options={
                             customerGLlist?.length > 0 ? customerGLlist : []
                           }
-                          className="mb-3"
+                          // isOpen={true}
+                          className={`mb-3 ${styles.rmsc}`}
                           value={selected}
                           onChange={handleSelection}
                           // isCreatable={true}
