@@ -1,6 +1,5 @@
 import moment from 'moment';
 import React, { useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
@@ -8,6 +7,7 @@ import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import ItineraryItem from './ItineraryItem';
 import { stepThreeSchema } from './packageSchema';
+import StepButtons from './StepButtons';
 
 const StepThree = ({
   nextStep,
@@ -155,7 +155,14 @@ const StepThree = ({
           ) : null}
         </div>
 
-        <div className="d-flex gap-3 float-end">
+        <StepButtons
+          handleStepBackward={stepBackward}
+          handleStepForward={stepForward}
+          mutationType="update"
+          isMutationLoading={isLoading}
+        />
+
+        {/* <div className="d-flex gap-3 float-end">
           <Button
             type="button"
             onClick={() => stepBackward()}
@@ -179,7 +186,7 @@ const StepThree = ({
             className="d-flex justify-content-between align-items-center gap-3 px-4">
             Continue <i className="fa-solid fa-angle-right" />
           </Button>
-        </div>
+        </div> */}
       </form>
     </>
   );

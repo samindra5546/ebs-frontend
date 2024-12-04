@@ -76,11 +76,7 @@ const CreateOrEditPackage = () => {
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
-  // const [runtimeBackup, setRuntimeBackup] = useState({
-  //   stepTwo: null,
-  //   stepThree: null,
-  //   stepFour: null
-  // });
+  console.log('🚀 ~ CreateOrEditPackage ~ formData:', formData);
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
     useGetQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
@@ -369,7 +365,7 @@ const CreateOrEditPackage = () => {
       key={3}
       nextStep={nextStep}
       prevStep={prevStep}
-      formData={formData}
+      formData={formData.stepFour}
       setFormData={setFormData}
       // handleFormSubmission={handleFormSubmission}
       packageId={packageId}

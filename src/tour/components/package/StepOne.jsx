@@ -19,6 +19,7 @@ import {
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { stepOneSchema } from './packageSchema';
+import StepButtons from './StepButtons';
 
 const StepOne = ({
   nextStep,
@@ -712,7 +713,15 @@ const StepOne = ({
             </div>
           </div>
 
-          <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
+          <StepButtons
+            handleStepForward={stepForward}
+            isMutationLoading={isSaveLoading || isUpdateLoading}
+            mutationType={packageId ? 'update' : 'save'}
+            mutationButtonOnClick={() => packageId && setIsUpdateMode(true)}
+            isStepForwardButtonDisabled={!packageId}
+          />
+
+          {/* <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
             <Button
               type="submit"
               onClick={() => packageId && setIsUpdateMode(true)}
@@ -730,7 +739,7 @@ const StepOne = ({
               className="d-flex justify-content-between align-items-center gap-3 px-4">
               Continue <i className="fa-solid fa-angle-right" />
             </Button>
-          </div>
+          </div> */}
         </form>
       )}
     </div>

@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import FormLabel from '../../../shared/components/FormLabel';
-import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 import {
   CustomAmountInput,
   CustomEditor,
@@ -12,24 +10,19 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components/index';
 import useHookForm from '../../../shared/hooks/useHookForm';
-import useTourPackage from '../../hooks/useTourPackage';
 import { calculateTourPackage, stepFourSchema } from './packageSchema';
+import StepButtons from './StepButtons';
 
 const StepFour = ({
   prevStep,
+  nextStep,
   formData,
   setFormData,
   handleFormSubmission,
   packageId,
-  runtimeBackup,
-  setRuntimeBackup,
   childPolicyData,
   render
 }) => {
-  const { updateStateAndSubmit, isLoading } = useTourPackage({
-    handleFormSubmission,
-    packageId
-  });
   const { data: dataRefundPolicyList } = useGetQuery(
     ['refund_policies'],
     `/refundPolicies/dropdown`
@@ -45,8 +38,7 @@ const StepFour = ({
     }
   );
 
-  const { stepFour: stepFourDefaultData } = formData;
-  const [calcValue, setCalValue] = useState({
+  const [calcValue, setCalcValue] = useState({
     netPrice: 0,
     salePrice: undefined,
     discountPrice: undefined
@@ -65,19 +57,16 @@ const StepFour = ({
       isDefaultMarkupInPercentage:
         dataGeneralPolicy?.isDefaultMarkupInPercentage
     }),
-    defaultValues: runtimeBackup.stepFour
-      ? runtimeBackup.stepFour
-      : stepFourDefaultData
+    defaultValues: formData
   });
 
-  const onSubmit = async (data) => {
-    setFormData((prev) => {
-      const updatedData = { ...prev, stepFour: data };
-      updateStateAndSubmit({ data: updatedData });
-      return updatedData;
-    });
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
-  };
+  // This post/save is internally an update operation in the backend
+  const { mutate: updateStep, isLoading } = usePostMutation(
+    '/tourPackages/save/stepFour',
+    {
+      onSuccess: () => stepForward()
+    }
+  );
 
   const [
     netVal,
@@ -96,6 +85,26 @@ const StepFour = ({
     ]
   });
 
+  function stepForward() {
+    updateCentralState();
+    nextStep();
+  }
+
+  function stepBackward() {
+    updateCentralState();
+    prevStep();
+  }
+
+  const onSubmit = (data) => {
+    console.log('🚀 ~ onSubmit ~ data:', data);
+    // setFormData((prev) => {
+    //   const updatedData = { ...prev, stepFour: data };
+    //   updateStateAndSubmit({ data: updatedData });
+    //   return updatedData;
+    // });
+    // setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
+  };
+
   // const handlePrevious = async (step) => {
   //   const isValid = await trigger();
 
@@ -110,28 +119,28 @@ const StepFour = ({
   // };
 
   const checkRefundPolicy = () => {
-    if (!stepFourDefaultData?.refundPolicyId) return;
+    if (!formData?.refundPolicyId) return;
 
     const idx = dataRefundPolicyList?.findIndex(
-      (i) => i?.id === stepFourDefaultData?.refundPolicyId
+      (i) => i?.id === formData?.refundPolicyId
     );
 
     if (idx != -1) {
-      setValue('refundPolicyId', stepFourDefaultData?.refundPolicyId);
+      setValue('refundPolicyId', formData?.refundPolicyId);
     } else {
       setValue('refundPolicyId', '');
     }
   };
 
   const checkChildPolicy = () => {
-    if (!stepFourDefaultData?.childPolicyIds) return;
+    if (!formData?.childPolicyIds) return;
 
     const idx = childPolicyData?.findIndex(
-      (i) => i?.value === stepFourDefaultData?.childPolicyIds
+      (i) => i?.value === formData?.childPolicyIds
     );
 
     if (idx != -1) {
-      setValue('childPolicyIds', stepFourDefaultData?.childPolicyIds);
+      setValue('childPolicyIds', formData?.childPolicyIds);
     } else {
       setValue('childPolicyIds', '');
     }
@@ -142,7 +151,7 @@ const StepFour = ({
   }
 
   useEffect(() => {
-    setCalValue(
+    setCalcValue(
       calculateTourPackage({
         netVal,
         currentMarkUp,
@@ -168,11 +177,11 @@ const StepFour = ({
 
   useEffect(() => {
     checkRefundPolicy();
-  }, [dataRefundPolicyList, stepFourDefaultData?.refundPolicyId]);
+  }, [dataRefundPolicyList, formData?.refundPolicyId]);
 
   useEffect(() => {
     checkChildPolicy();
-  }, [childPolicyData, stepFourDefaultData?.childPolicyIds]);
+  }, [childPolicyData, formData?.childPolicyIds]);
 
   return (
     <>
@@ -451,7 +460,14 @@ const StepFour = ({
           </div>
         </div>
 
-        <div className="d-flex justify-content-end align-items-center gap-2">
+        <StepButtons
+          handleStepBackward={stepBackward}
+          handleStepForward={stepForward}
+          mutationType="update"
+          isMutationLoading={isLoading}
+        />
+
+        {/* <div className="d-flex justify-content-end align-items-center gap-2">
           <Button
             type="button"
             variant="outline-secondary"
@@ -467,7 +483,7 @@ const StepFour = ({
             isSubmitOnly
             submitClassName="px-5"
           />
-        </div>
+        </div> */}
       </form>
     </>
   );
