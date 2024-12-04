@@ -97,7 +97,35 @@ const StepFour = ({
   }
 
   const onSubmit = (data) => {
-    console.log('🚀 ~ onSubmit ~ data:', data);
+    const {
+      refundPolicyId,
+      childPolicyIds,
+      otherPolicy,
+      cancellationText,
+      netPrice,
+      currentMarkUp,
+      isCurrentMarkupInPercentage,
+      discount,
+      isDiscountInPercentage
+    } = data ?? {};
+
+    const payload = {
+      packageId,
+      refundPolicyId,
+      otherPolicy,
+      cancellationText,
+      currentMarkUp,
+      isDiscountInPercentage,
+      childPolicyId: childPolicyIds,
+      packageCostPricePerPerson: netPrice,
+      isCurrentMarkUpInPercentage: isCurrentMarkupInPercentage,
+      isGeneralDiscountApplicable: !!discount,
+      generalDiscount: discount
+    };
+
+    // console.log('🚀 ~ onSubmit ~ payload:', payload);
+    updateStep(payload);
+
     // setFormData((prev) => {
     //   const updatedData = { ...prev, stepFour: data };
     //   updateStateAndSubmit({ data: updatedData });
@@ -257,14 +285,6 @@ const StepFour = ({
             </div>
           </div>
 
-          {/* <div className="card">
-          <div className="card-body">
-            <h4 className="mt-3 fw-bold fs-3">Package Sales Price</h4>
-            <hr />
-
-            <div>
-              <div className="row justify-content-end">
-                <div className="offset-lg-5 col-lg-5 card border p-3"> */}
           <div className="card">
             <AppCardHeader title="Payment Details" />
 
@@ -274,7 +294,6 @@ const StepFour = ({
                 style={{ marginLeft: 'auto' }}>
                 <CustomAmountInput
                   control={control}
-                  // defaultValue={stepFourDefaultData?.netPrice}
                   label="Package Cost Price :"
                   placeholder="__"
                   isRequired
@@ -310,7 +329,6 @@ const StepFour = ({
                 />
                 <CustomAmountInput
                   control={control}
-                  // defaultValue={stepFourDefaultData?.currentMarkUp}
                   label="Current Markup :"
                   name="currentMarkUp"
                   placeholder="__"
@@ -324,9 +342,6 @@ const StepFour = ({
                   <Controller
                     name="isCurrentMarkupInPercentage"
                     control={control}
-                    // defaultValue={
-                    //   stepFourDefaultData?.isCurrentMarkupInPercentage
-                    // }
                     render={({ field: { value, onChange } }) => (
                       <div>
                         <div className="form-check form-check-inline cursor-pointer">
@@ -381,7 +396,6 @@ const StepFour = ({
                 />
                 <CustomAmountInput
                   control={control}
-                  // defaultValue={stepFourDefaultData?.discount}
                   label="Discount in Web :"
                   name="discount"
                   placeholder="__"
@@ -395,7 +409,6 @@ const StepFour = ({
                   <Controller
                     name="isDiscountInPercentage"
                     control={control}
-                    // defaultValue={stepFourDefaultData?.isDiscountInPercentage}
                     render={({ field: { value, onChange } }) => (
                       <div>
                         <div className="form-check form-check-inline cursor-pointer">
@@ -460,24 +473,6 @@ const StepFour = ({
             mutationType="update"
             isMutationLoading={isLoading}
           />
-
-          {/* <div className="d-flex justify-content-end align-items-center gap-2">
-          <Button
-            type="button"
-            variant="outline-secondary"
-            // onClick={handlePrevious}
-            className="d-flex justify-content-between align-items-center gap-3 px-4">
-            <i className="fa-solid fa-angle-left"></i>
-            Previous
-          </Button>
-
-          <CustomSubmit
-            isUpdateMood={packageId}
-            isLoading={isLoading}
-            isSubmitOnly
-            submitClassName="px-5"
-          />
-        </div> */}
         </form>
       )}
     </>

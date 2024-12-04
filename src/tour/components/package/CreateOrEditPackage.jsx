@@ -148,7 +148,7 @@ const CreateOrEditPackage = () => {
   const handleFormDataSet = async (_data) => {
     setFormData((prevState) => ({
       ...prevState,
-      isEditMode: true,
+      // isEditMode: true,
       stepOne: {
         ...prevState.stepOne,
         packageCode: _data?.packageCode ?? '',
@@ -238,7 +238,7 @@ const CreateOrEditPackage = () => {
       stepFour: {
         ...prevState.stepFour,
         refundPolicyId: _data?.refundPolicy?.id,
-        childPolicyIds: _data?.childPolicyIds,
+        childPolicyIds: _data?.childPolicyId,
         otherPolicy: _data?.otherPolicy,
         cancellationText: _data?.cancellationText ?? '',
         netPrice: _data?.packageCostPricePerPerson,
