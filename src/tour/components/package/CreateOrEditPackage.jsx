@@ -72,7 +72,7 @@ const stepData = [
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId); // works as a non-boolean flag for the edit mode
-  const [selectedPackage, setSelectedPackage] = useState(null);
+  const [selectedPackage, setSelectedPackage] = useState(null); // holds the selected object from the package list dropdown
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
@@ -392,6 +392,7 @@ const CreateOrEditPackage = () => {
     setPackageId(newValue !== null ? newValue.value : newValue);
     setSelectedPackage(newValue);
     newValue === null && setFormData(DEFAULT_FORM_DATA);
+    newValue === null && setStep(0);
   }
 
   useEffect(() => {

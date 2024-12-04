@@ -2,6 +2,7 @@ import moment from 'moment';
 import React, { useState } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import useHookForm from '../../../shared/hooks/useHookForm';
@@ -16,7 +17,8 @@ const StepThree = ({
   setFormData,
   getFormStateValue,
   packageId,
-  render
+  render,
+  isDetailsLoading
 }) => {
   const [isItineraryShown, setIsItineraryShown] = useState(
     formData?.isItineraryShown
@@ -107,62 +109,69 @@ const StepThree = ({
           })
         : null}
 
-      <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
-        <div className="card">
-          <AppCardHeader
-            className={!isItineraryShown ? 'border-bottom-0' : ''}
-            title="Itinerary">
-            <div className="form-check form-switch">
-              <input
-                style={{ marginLeft: '-20px' }}
-                className="form-check-input"
-                type="checkbox"
-                role="switch"
-                checked={isItineraryShown}
-                onChange={checkboxHandler}
-              />
-            </div>
-          </AppCardHeader>
-
-          {isItineraryShown ? (
-            <div className="card-body">
-              {Array.isArray(itineraryInputArray) &&
-                itineraryInputArray.map((item, index) => (
-                  <ItineraryItem
-                    key={item.id}
-                    control={control}
-                    totalDays={() =>
-                      getFormStateValue({
-                        step: 'stepOne',
-                        key: 'noOfDays'
-                      })
-                    }
-                    itineraryElements={itineraryElements}
-                    index={index}
-                    remove={remove}
-                  />
-                ))}
-
-              <div className="d-flex justify-content-end">
-                <button
-                  className="btn btn-primary"
-                  type="button"
-                  onClick={() => append({}, { shouldFocus: false })}>
-                  Add Itinerary
-                </button>
-              </div>
-            </div>
-          ) : null}
+      {isDetailsLoading ? (
+        <div
+          className="w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{ minHeight: '40vh' }}>
+          <Loader />
         </div>
+      ) : (
+        <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
+          <div className="card">
+            <AppCardHeader
+              className={!isItineraryShown ? 'border-bottom-0' : ''}
+              title="Itinerary">
+              <div className="form-check form-switch">
+                <input
+                  style={{ marginLeft: '-20px' }}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  checked={isItineraryShown}
+                  onChange={checkboxHandler}
+                />
+              </div>
+            </AppCardHeader>
 
-        <StepButtons
-          handleStepBackward={stepBackward}
-          handleStepForward={stepForward}
-          mutationType="update"
-          isMutationLoading={isLoading}
-        />
+            {isItineraryShown ? (
+              <div className="card-body">
+                {Array.isArray(itineraryInputArray) &&
+                  itineraryInputArray.map((item, index) => (
+                    <ItineraryItem
+                      key={item.id}
+                      control={control}
+                      totalDays={() =>
+                        getFormStateValue({
+                          step: 'stepOne',
+                          key: 'noOfDays'
+                        })
+                      }
+                      itineraryElements={itineraryElements}
+                      index={index}
+                      remove={remove}
+                    />
+                  ))}
 
-        {/* <div className="d-flex gap-3 float-end">
+                <div className="d-flex justify-content-end">
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={() => append({}, { shouldFocus: false })}>
+                    Add Itinerary
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <StepButtons
+            handleStepBackward={stepBackward}
+            handleStepForward={stepForward}
+            mutationType="update"
+            isMutationLoading={isLoading}
+          />
+
+          {/* <div className="d-flex gap-3 float-end">
           <Button
             type="button"
             onClick={() => stepBackward()}
@@ -187,7 +196,8 @@ const StepThree = ({
             Continue <i className="fa-solid fa-angle-right" />
           </Button>
         </div> */}
-      </form>
+        </form>
+      )}
     </>
   );
 };
