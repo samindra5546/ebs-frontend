@@ -39,7 +39,9 @@ const AccReactSelectInputController = ({
           } else {
             return {
               [valueKey]: value,
-              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[labelKey]
+              [labelKey]: options?.find((o) => o?.[valueKey] === value)?.[
+                labelKey
+              ]
             };
           }
         }, [isMulti, value, options, labelKey, valueKey]);
@@ -71,12 +73,26 @@ const AccReactSelectInputController = ({
               menuPortalTarget={document?.body}
               isClearable={isClearable}
               formatOptionLabel={(option) => (
-                <span
+                // <span
+                //   style={{
+                //     color: '#000000'
+                //   }}>
+                //   {option[labelKey]}
+                // </span>
+
+                <div
                   style={{
-                    color: '#000000'
-                  }}>
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '200px', // Set a fixed width for truncation
+                    position: 'relative',
+                    cursor: 'pointer'
+                  }}
+                  title={option[labelKey]} // Add a title attribute to show a tooltip on hover
+                >
                   {option[labelKey]}
-                </span>
+                </div>
               )}
             />
 

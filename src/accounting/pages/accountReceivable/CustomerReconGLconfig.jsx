@@ -53,7 +53,12 @@ const CustomerReconGLconfig = () => {
     { label: 'Customer Name', className: '', key: 'customerName' },
     { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
     { label: 'Recon GL Name', className: '', key: 'reconGlName' },
-    { label: 'Indicator', className: '', key: 'glIndicatorName'}
+    {
+      label: 'Indicator',
+      className: '',
+      key: 'glIndicatorName',
+      render: (val, row) => <span>{`${val} (${row?.indicator})`}</span>
+    }
   ];
 
   const handleAddBtn = () => {
@@ -552,12 +557,7 @@ const CustomerReconGLconfig = () => {
               {hasViewPermission ? (
                 <CommonTable
                   headings={headings}
-                  data={data?.data?.data?.map((item) => {
-                    return {
-                      ...item,
-                      glIndicatorName: `${item?.glIndicatorName} - (${item?.indicator || ''})`
-                    };
-                  })}
+                  data={data?.data}
                   isLoading={isLoading}
                   // actionIcons={actionIcons}
                   page={page}

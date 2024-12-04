@@ -9,6 +9,7 @@ import TableNoDataFound from '../../../components/common/TableNoDataFound';
 import useGET from '../../../hooks/use-get.hook';
 import amountFormatter from '../../../utils/other-text';
 import { vfs_fonts } from '../vfs_fonts';
+import { postingKeyTypesMap } from '../../../utils/constants';
 
 // eslint-disable-next-line no-import-assign
 pdfMake.vfs = vfs_fonts;
@@ -29,10 +30,10 @@ function transactionDetailsPDF({
   // genParticular,
   // genAdditionalInfo,
   // postingStatus,
-  // entryBy,
-  // postingBy,
-  // entryDate,
-  // postedDate,
+  entryBy,
+  postingBy,
+  entryDate,
+  postedDate,
 
   documentNumber,
   clearingDate,
@@ -41,48 +42,97 @@ function transactionDetailsPDF({
   genParticular,
   moduleWiseTransactionDetails,
   total,
-  isPrint = false,
-  status
+  isPrint = false
+  // status
 }) {
   const tableColumns = [
-    { text: 'Posting Key', style: 'header' },
-    { text: 'Account Number', style: 'header' },
-    { text: 'Account Name', style: 'header' },
-    { text: 'SPGL', style: 'header' },
-    { text: 'Dr. Amount (Tk)', style: 'header' },
-    { text: 'Cr. Amount (Tk)', style: 'header' },
-    { text: 'Remarks/Note', style: 'header' }
+    {
+      text: 'Posting Key',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account Number',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account Name',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'SPGL',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Dr. Amount (Tk)',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cr. Amount (Tk)',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Remarks/Note',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
   ];
 
   const transformedData = moduleWiseTransactionDetails?.map((item) => ({
-    postingKey: { text: item?.postingKeyName ?? 'N/A', style: 'tableData' },
+    postingKey: { text: item?.postingKeyName ?? '', style: 'tableData' },
     accNo: {
       text:
-        status === 'Bank'
+        postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
           ? item?.bankAccountNo
-          : status === 'Customer'
+          : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
             ? item?.customerCode
-            : status === 'Supplier'
+            : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierCode
-              : 'N/A',
+              : '',
       style: 'tableData'
     },
     accName: {
       text:
-        status === 'Bank'
+        postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
           ? item?.bankAccountName
-          : status === 'Customer'
+          : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
             ? item?.customerName
-            : status === 'Supplier'
+            : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierName
-              : 'N/A',
+              : '',
       style: 'tableData'
     },
     spgl: {
       text:
         item?.spGlName && item?.spGl
           ? `${item?.spGlName}(${item?.spGl})  `
-          : 'N/A',
+          : '',
       style: 'tableData'
     },
     drAmount: {
@@ -93,7 +143,7 @@ function transactionDetailsPDF({
       text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
       style: 'number'
     },
-    accountParticular: item?.accountParticular ?? 'N/A'
+    accountParticular: item?.accountParticular ?? ''
   }));
 
   const tableBody = transformedData.map((obj) => Object.values(obj));
@@ -108,8 +158,8 @@ function transactionDetailsPDF({
       creator: 'TechnoNext',
       producer: 'TechnoNext'
     },
+    pageOrientation: 'landscape',
     defaultStyle: {
-      fontSize: 10,
       font: 'poppins'
     },
     styles: {
@@ -122,11 +172,6 @@ function transactionDetailsPDF({
       tableData: {
         bold: false
       },
-      header: {
-        fontSize: 11,
-        bold: true,
-        alignment: 'center'
-      },
       number: {
         alignment: 'right'
       }
@@ -134,49 +179,128 @@ function transactionDetailsPDF({
     content: [
       {
         margin: [0, 20],
+        fontSize: 8,
         table: {
-          widths: ['47%', '53%'],
+          widths: ['*', '*', '*', '*', '*', '*', '*'],
           body: [
-            [{ text: 'Transaction Details', style: 'title', colSpan: 2 }, {}],
-            // [`Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [
-              `Transaction No: ${documentNumber}`,
-              `Txn Date: ${dateFormatterUTC(clearingDate)} | Posting Status: ${
-                prePostingTrnsactionId > 0
-                  ? ' Un Posted'
-                  : transactionMasterId > 0
-                    ? ' Posted'
-                    : ' N/A'
-              }`
+              { text: 'Transaction Details', style: 'title', colSpan: 7 },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Transaction No: ${documentNumber || ''} `,
+                alignment: 'left',
+                colSpan: 2
+              },
+              {},
+              {
+                text: `Txn Date: ${dateFormatterUTC(clearingDate) || ''} `,
+                alignment: 'center',
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Posting Status: ${
+                  prePostingTrnsactionId > 0
+                    ? ' Un Posted'
+                    : transactionMasterId > 0
+                      ? ' Posted'
+                      : ''
+                }`,
+                alignment: 'right',
+                colSpan: 2
+              },
+              {}
             ]
           ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
         }
       },
       {
+        fontSize: 8,
         table: {
           widths: ['*', '*', '*', '*', '*', '*', '*'],
           headerRows: 1,
-          body: [
-            tableColumns,
-            ...tableBody
-            // [
-            //   { text: 'Total Amount: ', style: 'number', colSpan: 4 },
-            //   {},
-            //   { text: total ?? '', style: 'number' },
-            //   { text: total ?? '', style: 'number' },
-            //   ''
-            // ]
-          ]
+          body: [tableColumns, ...tableBody]
+        },
+        layout: {
+          // hLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 2 : 1;
+          // },
+          // vLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
+          // },
+          // hLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          // },
+          // vLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          // },
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // paddingLeft: function(i, node) { return 4; },
+          // paddingRight: function(i, node) { return 4; },
+          // paddingTop: function(i, node) { return 2; },
+          // paddingBottom: function(i, node) { return 2; },
+          // fillColor: function (rowIndex, node, columnIndex) { return null; }
         }
       },
       {
         margin: [0, 20, 0, 0],
+        fontSize: 8,
         table: {
-          widths: ['*', '*', '*'],
+          widths: ['*', '*', '*', '*', '*', '*'],
           body: [
             [
               {
-                text: `Narration: ${genParticular ?? 'N/A'}`,
+                text: `Narration: ${genParticular ?? ''}`,
+                colSpan: 6
+              },
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Entry User: ${entryBy ?? ''}`,
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Posting User: ${postingBy ?? ''}`,
+                colSpan: 3
+              },
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`,
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Posting Date: ${postedDate ? dateFormatterUTC(postedDate) : ''}`,
                 colSpan: 3
               },
               {},
@@ -185,7 +309,7 @@ function transactionDetailsPDF({
             // [
             //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
             //   `Entry User: ${entryBy}`,
-            //   `Posting User: ${postingBy ?? 'N/A'}`
+            //   `Posting User: ${postingBy ?? ''}`
             // ],
             // [
             //   `Print Date: ${dateFormatterUTC(new Date())}`,
@@ -193,6 +317,10 @@ function transactionDetailsPDF({
             //   `Posting Date : ${dateFormatterUTC(postedDate)}`
             // ]
           ]
+        },
+        layout: {
+          hLineColor: 'gray',
+          vLineColor: 'gray'
         }
       }
     ]
@@ -211,7 +339,7 @@ function transactionDetailsPDF({
   }
 }
 
-const General = ({ show, handleClose, id, status }) => {
+const General = ({ show, handleClose, id, status, isTotal = false }) => {
   const reportRef = useRef();
 
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
@@ -232,10 +360,10 @@ const General = ({ show, handleClose, id, status }) => {
     // transactionDetails,
     // genAdditionalInfo,
     // postingStatus,
-    // entryBy,
-    // postingBy,
-    // entryDate,
-    // postedDate,
+    entryBy,
+    postingBy,
+    entryDate,
+    postedDate,
 
     total
   } = transactionReportDetailsData ?? {};
@@ -280,10 +408,10 @@ const General = ({ show, handleClose, id, status }) => {
                     // genParticular,
                     // genAdditionalInfo,
                     // postingStatus,
-                    // entryBy,
-                    // postingBy,
-                    // entryDate,
-                    // postedDate,
+                    entryBy,
+                    postingBy,
+                    entryDate,
+                    postedDate,
                     documentNumber,
                     clearingDate,
                     transactionMasterId,
@@ -291,8 +419,8 @@ const General = ({ show, handleClose, id, status }) => {
                     genParticular,
                     moduleWiseTransactionDetails,
                     total,
-                    isPrint: true,
-                    status
+                    isPrint: true
+                    // status
                   })
                 }
                 className={`btn btn-primary shadow sharp me-1`}
@@ -315,10 +443,10 @@ const General = ({ show, handleClose, id, status }) => {
                     // genParticular,
                     // genAdditionalInfo,
                     // postingStatus,
-                    // entryBy,
-                    // postingBy,
-                    // entryDate,
-                    // postedDate,
+                    entryBy,
+                    postingBy,
+                    entryDate,
+                    postedDate,
                     documentNumber,
                     clearingDate,
                     transactionMasterId,
@@ -326,8 +454,8 @@ const General = ({ show, handleClose, id, status }) => {
                     genParticular,
                     moduleWiseTransactionDetails,
                     total,
-                    isPrint: false,
-                    status
+                    isPrint: false
+                    // status
                   })
                 }
                 className={`btn btn-success shadow sharp me-1`}
@@ -367,7 +495,7 @@ const General = ({ show, handleClose, id, status }) => {
                       ? ' Un Posted'
                       : transactionMasterId > 0
                         ? ' Posted'
-                        : ' N/A'}
+                        : ''}
                   </td>
                 </tr>
               </thead>
@@ -407,29 +535,39 @@ const General = ({ show, handleClose, id, status }) => {
                     return (
                       <Fragment key={index}>
                         <tr key={item.id}>
-                          <td className="">{item?.postingKeyName ?? 'N/A'}</td>
+                          <td className="">{item?.postingKeyName ?? ''}</td>
                           <td className="">
-                            {status === 'Bank'
+                            {postingKeyTypesMap?.get(item?.postingKeyType) ===
+                            'Bank'
                               ? item?.bankAccountNo
-                              : status === 'Customer'
+                              : postingKeyTypesMap?.get(
+                                    item?.postingKeyType
+                                  ) === 'Customer'
                                 ? item?.customerCode
-                                : status === 'Supplier'
+                                : postingKeyTypesMap?.get(
+                                      item?.postingKeyType
+                                    ) === 'Vendor'
                                   ? item?.supplierCode
-                                  : 'N/A'}
+                                  : ''}
                           </td>
                           <td className="">
-                            {status === 'Bank'
+                            {postingKeyTypesMap?.get(item?.postingKeyType) ===
+                            'Bank'
                               ? item?.bankAccountName
-                              : status === 'Customer'
+                              : postingKeyTypesMap?.get(
+                                    item?.postingKeyType
+                                  ) === 'Customer'
                                 ? item?.customerName
-                                : status === 'Supplier'
+                                : postingKeyTypesMap?.get(
+                                      item?.postingKeyType
+                                    ) === 'Vendor'
                                   ? item?.supplierName
-                                  : 'N/A'}
+                                  : ''}
                           </td>
                           <td className="">
                             {item?.spGlName && item?.spGl
                               ? `${item?.spGlName}(${item?.spGl})  `
-                              : 'N/A'}
+                              : ''}
                           </td>
                           <td className="text-end">
                             {item?.drCrAmount > 0
@@ -441,15 +579,14 @@ const General = ({ show, handleClose, id, status }) => {
                               ? amountFormatter(-item?.drCrAmount)
                               : 0}
                           </td>
-                          <td className="">
-                            {item?.accountParticular ?? 'N/A'}
-                          </td>
+                          <td className="">{item?.accountParticular ?? ''}</td>
                         </tr>
                       </Fragment>
                     );
                   })
                 )}
-                {moduleWiseTransactionDetails?.length > 0 && (
+
+                {/* {moduleWiseTransactionDetails?.length > 0 && isTotal && (
                   <tr>
                     <td colSpan="3"></td>
                     <td className="text-end">
@@ -458,13 +595,13 @@ const General = ({ show, handleClose, id, status }) => {
                     </td>
                     <td className="text-end">
                       {' '}
-                      <strong>{total ?? 'N/A'}</strong>
+                      <strong>{total ?? ''}</strong>
                     </td>
                     <td className="text-end">
-                      <strong> {total ?? 'N/A'}</strong>
+                      <strong> {total ?? ''}</strong>
                     </td>
                   </tr>
-                )}
+                )} */}
               </tbody>
             </Table>
 
@@ -473,8 +610,25 @@ const General = ({ show, handleClose, id, status }) => {
               <thead className="thead-white "></thead>
               <thead>
                 <tr>
-                  <td className="p-2" colSpan={3}>
-                    Narration : {genParticular ?? 'N/A'}
+                  <td className="p-2" colSpan={4}>
+                    Narration : {genParticular ?? ''}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-2" colSpan={2}>
+                    Entry User : {entryBy ?? ''}
+                  </td>
+                  <td className="p-2" colSpan={2}>
+                    Posting User : {postingBy ?? ''}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-2" colSpan={2}>
+                    Entry Date : {entryDate ? dateFormatterUTC(entryDate) : ''}
+                  </td>
+                  <td className="p-2" colSpan={2}>
+                    Posting Date :{' '}
+                    {postedDate ? dateFormatterUTC(postedDate) : ''}
                   </td>
                 </tr>
 
@@ -484,7 +638,7 @@ const General = ({ show, handleClose, id, status }) => {
                   </td>
                   <td className="p-2 text-center">Entry User: {entryBy}</td>
                   <td className="p-2 text-end">
-                    Posting User: {postingBy ?? 'N/A'}
+                    Posting User: {postingBy ?? ''}
                   </td>
                 </tr>
                 <tr>
@@ -506,3 +660,4 @@ const General = ({ show, handleClose, id, status }) => {
 };
 
 export default General;
+
