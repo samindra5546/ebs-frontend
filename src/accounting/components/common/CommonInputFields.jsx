@@ -442,6 +442,7 @@ const CheckBoxGroup = ({
                                 id={`val-${option.uniqueKey}`}
                                 className="form-check-input"
                                 checked={Boolean(value?.value)}
+                                disabled={option.disabled}
                                 onChange={(e) => {
                                   onChange({
                                     id: option.id,
