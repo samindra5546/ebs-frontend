@@ -134,7 +134,10 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
         // calculate table content body
         const transformedData =
           master?.moduleWiseTransactionResponseDetailsDto?.map((item) => ({
-            postingKey: { text: item?.postingKeyName ?? '', style: 'tableData' },
+            postingKey: {
+              text: item?.postingKeyName ?? '',
+              style: 'tableData'
+            },
             accNo: {
               text:
                 postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
@@ -143,7 +146,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     ? item?.customerCode
                     : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
                       ? item?.supplierCode
-                      : '',
+                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                        ? item?.chartOfAccountNo
+                        : '',
               style: 'tableData'
             },
             accName: {
@@ -154,7 +159,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     ? item?.customerName
                     : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
                       ? item?.supplierName
-                      : '',
+                      : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                        ? item?.chartofAccountName
+                        : '',
               style: 'tableData'
             },
             spgl: {
@@ -255,10 +262,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
             lineHeight: 0.2
           },
           layout: {
-           
             hLineColor: 'gray',
             vLineColor: 'gray'
-          
           }
         };
 

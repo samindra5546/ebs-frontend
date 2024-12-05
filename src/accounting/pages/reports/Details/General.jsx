@@ -114,7 +114,9 @@ function transactionDetailsPDF({
             ? item?.customerCode
             : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierCode
-              : '',
+              : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                ? item?.chartOfAccountNo
+                : '',
       style: 'tableData'
     },
     accName: {
@@ -125,7 +127,9 @@ function transactionDetailsPDF({
             ? item?.customerName
             : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierName
-              : '',
+              : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                ? item?.chartofAccountName
+                : '',
       style: 'tableData'
     },
     spgl: {
@@ -548,7 +552,11 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                       item?.postingKeyType
                                     ) === 'Vendor'
                                   ? item?.supplierCode
-                                  : ''}
+                                  : postingKeyTypesMap?.get(
+                                        item?.postingKeyType
+                                      ) === 'GL'
+                                    ? item?.chartOfAccountNo
+                                    : ''}
                           </td>
                           <td className="">
                             {postingKeyTypesMap?.get(item?.postingKeyType) ===
@@ -562,7 +570,11 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                       item?.postingKeyType
                                     ) === 'Vendor'
                                   ? item?.supplierName
-                                  : ''}
+                                  : postingKeyTypesMap?.get(
+                                        item?.postingKeyType
+                                      ) === 'GL'
+                                    ? item?.chartofAccountName
+                                    : ''}
                           </td>
                           <td className="">
                             {item?.spGlName && item?.spGl
