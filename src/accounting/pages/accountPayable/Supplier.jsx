@@ -202,13 +202,13 @@ const Supplier = () => {
       designation: data?.designation ?? '',
       department: data?.department ?? '',
       agencyCode: data?.agencyCode || '',
-      status: Boolean(data?.status)
+      status: Boolean(data?.status),
+      isReverseEntry: Boolean(data?.isReverseEntry)
     };
 
     if (isUpdating) {
       SupplierUpdate({ id: editableItem?.id, ...formData });
-    } else
-      mutate({ ...formData, isReverseEntry: Boolean(data?.isReverseEntry) });
+    } else mutate({ ...formData });
   };
 
   const getSelectedValue = (data) => {
@@ -569,7 +569,7 @@ const Supplier = () => {
           name: 'status',
           type: 'status'
         },
-        isUpdating
+        isUpdating && editableItem?.hasReverseEntry === true
           ? {}
           : {
               label: 'Create Customer',
