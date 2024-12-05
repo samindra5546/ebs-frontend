@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 
 import { useForm } from 'react-hook-form';
 
-import { transactionFilterData } from '../staticData';
+// import { transactionFilterData } from '../staticData';
 
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
@@ -127,8 +127,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
     {
       type: 'text',
       name: 'TransactionNo',
-      label: 'Transaction No.',
-      placeholder: 'Enter Transaction No.'
+      label: 'Document No.',
+      placeholder: 'Enter Document No.'
       // dataLabel: 'name',
       // dataValue: 'id',
       // options: []

@@ -44,7 +44,7 @@ const TransactionReportsTable = ({
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Transaction Date',
+        header: 'Document Date',
         accessorKey: 'transDate',
         cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
         enableSorting: true

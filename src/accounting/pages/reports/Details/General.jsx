@@ -204,7 +204,7 @@ function transactionDetailsPDF({
               },
               {},
               {
-                text: `Document Date: ${dateFormatterUTC(clearingDate) || ''} `,
+                text: `DOC Date: ${dateFormatterUTC(clearingDate) || ''} `,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -492,7 +492,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     {documentNumber}
                   </td>
                   <td className="p-2  text-end">
-                    <span className="fw-bolder">TXN Date:</span>
+                    <span className="fw-bolder">DOC Date:</span>
                     {' ' + dateFormatterUTC(clearingDate)} &emsp;
                     <span className="fw-bolder">Posting Status:</span>
                     {prePostingTrnsactionId > 0
