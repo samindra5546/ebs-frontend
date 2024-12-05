@@ -24,6 +24,7 @@ import {
 
 import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from './vfs_fonts';
+import { postingKeyTypesMap } from '../../utils/constants';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -45,13 +46,14 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
       creator: 'TechnoNext',
       producer: 'TechnoNext'
     },
+    // pageOrientation: 'landscape',
     defaultStyle: {
-      fontSize: 9,
-      font: 'poppins'
+      font: 'poppins',
+      fontSize: 8
     },
     styles: {
       title: {
-        fontSize: 13,
+        fontSize: 14,
         bold: true,
         alignment: 'center',
         margin: [2, 8]
@@ -59,11 +61,11 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
       tableData: {
         bold: false
       },
-      header: {
-        fontSize: 9,
-        bold: true,
-        alignment: 'center'
-      },
+      // header: {
+      //   fontSize: 9,
+      //   bold: true,
+      //   alignment: 'center'
+      // },
       number: {
         alignment: 'right'
       }
@@ -71,97 +73,254 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
     content: [
       data?.map((master) => {
         const titleContent = {
-          margin: [0, 20, 0, 10],
+          margin: [0, 20],
           table: {
-            widths: ['47%', '53%'],
+            widths: ['*', '*', '*', '*', '*', '*', '*'],
             body: [
               [
                 {
                   text: 'Transaction Master Details Report',
                   style: 'title',
+                  colSpan: 7
+                },
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              [
+                {
+                  text: `Document No: ${master?.documentNumber || ''} `,
+                  alignment: 'left',
+                  colSpan: 2
+                },
+                {},
+                {
+                  text: `Document Date: ${dateFormatterUTC(master?.clearingDate) || ''} `,
+                  alignment: 'center',
+                  colSpan: 3
+                },
+                {},
+                {},
+                {
+                  text: `Posting Status: ${
+                    master?.prePostingTrnsactionId > 0
+                      ? ' Un Posted'
+                      : master?.transactionMasterId > 0
+                        ? ' Posted'
+                        : ''
+                  }`,
+                  alignment: 'right',
                   colSpan: 2
                 },
                 {}
-              ],
-              // [
-              //   `Branch Code: ${master?.branchCode}`,
-              //   `Branch Name: ${master?.branchName}`
-              // ],
-              [
-                `Transaction No: ${master?.transactionNo}`,
-                `Txn Date: ${dateFormatterUTC(master?.transDate)} | Clearing Date: ${dateFormatterUTC(master?.clearingDate)}`
               ]
             ]
+          },
+          layout: {
+            hLineColor: function (i, node) {
+              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+            },
+            vLineColor: function (i, node) {
+              return i === 0 || i === node.table.widths.length
+                ? 'black'
+                : 'gray';
+            }
           }
         };
 
         // calculate table content body
-        const transformedData = master?.transactionDetails?.map((item) => ({
-          accNo: { text: item?.accountNo, style: 'tableData' },
-          accName: { text: item?.chartofAccountAccName, style: 'tableData' },
-          drAmount: {
-            text: item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
-            style: 'number'
-          },
-          crAmount: {
-            text: item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
-            style: 'number'
-          },
-          accountParticular: item?.accountParticular
-        }));
+        const transformedData =
+          master?.moduleWiseTransactionResponseDetailsDto?.map((item) => ({
+            postingKey: { text: item?.postingKeyName ?? '', style: 'tableData' },
+            accNo: {
+              text:
+                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                  ? item?.bankAccountNo
+                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
+                    ? item?.customerCode
+                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
+                      ? item?.supplierCode
+                      : '',
+              style: 'tableData'
+            },
+            accName: {
+              text:
+                postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank'
+                  ? item?.bankAccountName
+                  : postingKeyTypesMap?.get(item?.postingKeyType) === 'Customer'
+                    ? item?.customerName
+                    : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
+                      ? item?.supplierName
+                      : '',
+              style: 'tableData'
+            },
+            spgl: {
+              text:
+                item?.spGlName && item?.spGl
+                  ? `${item?.spGlName}(${item?.spGl})  `
+                  : '',
+              style: 'tableData'
+            },
+            drAmount: {
+              text:
+                item?.drCrAmount > 0 ? amountFormatter(item?.drCrAmount) : 0,
+              style: 'number'
+            },
+            crAmount: {
+              text:
+                item?.drCrAmount < 0 ? amountFormatter(-item?.drCrAmount) : 0,
+              style: 'number'
+            },
+            accountParticular: item?.accountParticular
+          }));
 
         const tableBody = transformedData?.map((obj) => Object.values(obj));
 
         const mainContent = {
           table: {
-            widths: ['*', '*', 60, 60, '*'],
+            widths: ['*', '*', '*', '*', '*', '*', '*'],
             headerRows: 1,
             body: [
               [
-                { text: 'Account No', style: 'header' },
-                { text: 'Account Name', style: 'header' },
-                { text: 'Dr. Amount(Tk)', style: 'header' },
-                { text: 'Cr. Amount(Tk)', style: 'header' },
-                { text: 'Remarks/Note', style: 'header' }
+                {
+                  text: 'Posting Key',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                },
+                {
+                  text: 'Account Number',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                },
+                {
+                  text: 'Account Name',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                },
+                {
+                  text: 'SPGL',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                },
+                {
+                  text: 'Dr. Amount (Tk)',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                },
+                {
+                  text: 'Cr. Amount (Tk)',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                },
+                {
+                  text: 'Remarks/Note',
+                  bold: true,
+                  alignment: 'center',
+                  color: '#fff',
+                  fillColor: '#9568ff',
+                  border: [false, false, false, false]
+                }
               ],
-              ...tableBody,
-              [
-                { text: 'Total Amount: ', style: 'number', colSpan: 2 },
-                {},
-                { text: amountFormatter(master?.total) ?? '', style: 'number' },
-                { text: amountFormatter(master?.total) ?? '', style: 'number' },
-                ''
-              ]
+              ...tableBody
+              // [
+              //   { text: 'Total Amount: ', style: 'number', colSpan: 2 },
+              //   {},
+              //   { text: amountFormatter(master?.total) ?? '', style: 'number' },
+              //   { text: amountFormatter(master?.total) ?? '', style: 'number' },
+              //   ''
+              // ]
             ],
             lineWidth: 0.2,
             lineHeight: 0.2
+          },
+          layout: {
+           
+            hLineColor: 'gray',
+            vLineColor: 'gray'
+          
           }
         };
 
         const footerContent = {
-          margin: [0, 10, 0, 0],
+          margin: [0, 20, 0, 0],
           table: {
-            widths: ['*', '*', '*'],
+            widths: ['*', '*', '*', '*', '*', '*'],
             body: [
               [
                 {
-                  text: `Narration: ${master?.genParticular ?? 'N/A'}`,
+                  text: `Narration: ${master?.genParticular ?? ''}`,
+                  colSpan: 6
+                },
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              [
+                {
+                  text: `Entry User: ${master?.entryBy ?? ''}`,
+                  colSpan: 3
+                },
+                {},
+                {},
+                {
+                  text: `Posting User: ${master?.postingBy ?? ''}`,
                   colSpan: 3
                 },
                 {},
                 {}
               ],
               [
-                `Posting Status: ${master?.postingStatus ? 'Posted' : 'Unposted'}`,
-                `Entry User: ${master?.entryBy}`,
-                `Posting User: ${master?.postingBy ?? 'N/A'}`
-              ],
-              [
-                `Print Date: ${dateFormatterUTC(new Date())}`,
-                `Entry Date : ${dateFormatterUTC(master?.entryDate)}`,
-                `Posting Date : ${dateFormatterUTC(master?.postedDate)}`
+                {
+                  text: `Entry Date: ${master?.entryDate ? dateFormatterUTC(master?.entryDate) : ''}`,
+                  colSpan: 3
+                },
+                {},
+                {},
+                {
+                  text: `Posting Date: ${master?.postedDate ? dateFormatterUTC(master?.postedDate) : ''}`,
+                  colSpan: 3
+                },
+                {},
+                {}
               ]
+              // [
+              //   `Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`,
+              //   `Entry User: ${entryBy}`,
+              //   `Posting User: ${postingBy ?? ''}`
+              // ],
+              // [
+              //   `Print Date: ${dateFormatterUTC(new Date())}`,
+              //   `Entry Date : ${dateFormatterUTC(entryDate)}`,
+              //   `Posting Date : ${dateFormatterUTC(postedDate)}`
+              // ]
             ]
+          },
+          layout: {
+            hLineColor: 'gray',
+            vLineColor: 'gray'
           },
           pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid'
         };
@@ -221,7 +380,8 @@ const TransactionReports = () => {
     isLoading: transactionReportsLoading,
     isSuccess
   } = useGET(
-    `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`
+    `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}`
+    // `/api/Report/TransactionSummary?PageNumber=${page}&PageSize=${size}&${query}`
   );
 
   useEffect(() => {

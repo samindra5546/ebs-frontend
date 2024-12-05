@@ -194,13 +194,13 @@ function transactionDetailsPDF({
             ],
             [
               {
-                text: `Transaction No: ${documentNumber || ''} `,
+                text: `Document No: ${documentNumber || ''} `,
                 alignment: 'left',
                 colSpan: 2
               },
               {},
               {
-                text: `Txn Date: ${dateFormatterUTC(clearingDate) || ''} `,
+                text: `Document Date: ${dateFormatterUTC(clearingDate) || ''} `,
                 alignment: 'center',
                 colSpan: 3
               },
