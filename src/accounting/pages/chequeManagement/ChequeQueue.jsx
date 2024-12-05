@@ -21,12 +21,12 @@ import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 
+import { BsEye } from 'react-icons/bs';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import formatDate from '../../utils/formatDate';
 import ChequeQueueUpdate from './ChequeQueueUpdate';
-import { BsEye } from 'react-icons/bs';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -160,7 +160,7 @@ const ChequeQueue = () => {
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'bankBranchName' },
     { label: 'Bank Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Transaction Number', className: '', key: 'transactionNo' },
+    { label: 'Document Number', className: '', key: 'transactionNo' },
     { label: 'Cheque Number', className: '', key: 'chequeNo' },
     // { label: 'Cheque Type', className: '', key: 'chequeType' },
     { label: 'Amount', className: '', key: 'chequeAmount' },
@@ -484,7 +484,7 @@ const ChequeQueue = () => {
                     <p className="fs-4">
                       (
                       {editableItem?.transactionNo
-                        ? `Transaction: ${editableItem.transactionNo}`
+                        ? `Document Number: ${editableItem.transactionNo}`
                         : ''}
                       )
                     </p>
@@ -580,7 +580,7 @@ const ChequeQueue = () => {
                     <p className="fs-4">
                       (
                       {editableItem?.transactionNo
-                        ? `Transaction: ${editableItem.transactionNo}`
+                        ? `Document Number: ${editableItem.transactionNo}`
                         : ''}
                       )
                     </p>

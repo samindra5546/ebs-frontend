@@ -213,7 +213,7 @@ const Journals = ({
                 item?.bankAccountName,
               type: item?.postingKeyType,
               isSPGL: false,
-              spgl: item?.spGl,
+              spgl: item?.glIndicatorId,
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
               )?.isDebit,
@@ -485,7 +485,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -502,7 +502,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -519,7 +519,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
       } else
@@ -527,7 +527,7 @@ const Journals = ({
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          spgl: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.spgl),
           postingKeyTypeId: row?.type
         };
     });
@@ -758,8 +758,8 @@ const Journals = ({
               checkVal: postingKeyCategoryTypes?.Bank,
               actualId: details?.chartofAccountId
             }),
-            reconGlId: null,
-            spGl: parseInt(details?.spgl),
+            // reconGlId: null,
+            glIndicatorId: parseInt(details?.spgl),
             cpc: details?.cpc,
             drCrAmount: checkCrDrAmount({
               drAmount: details?.drAmount,
@@ -1381,7 +1381,7 @@ const Journals = ({
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spgl',
+        'glIndicatorId',
         'SPGL cannot be empty',
         true
       )
@@ -1891,7 +1891,7 @@ const Journals = ({
                                   )
                               )}
                               dataLabel="indicator"
-                              dataValue="reconGlId"
+                              dataValue="id"
                               customMinWidth="5rem"
                               disabled={
                                 !watch(
@@ -1941,7 +1941,7 @@ const Journals = ({
                                   `transactionDetailsGlobals.${index}.isDebit`
                                 )
                               }
-                              placeholder={'Max 13 digit'}
+                              // placeholder={'Dr. amount'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {
@@ -1997,7 +1997,7 @@ const Journals = ({
                               disabled={watch(
                                 `transactionDetailsGlobals.${index}.isDebit`
                               )}
-                              placeholder={'Max 13 digit'}
+                              // placeholder={'Cr. amount'}
                               control={control}
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={(e) => {

@@ -101,13 +101,12 @@ export default function InvoiceList() {
   ]);
 
   const postingKeyWiseExcelFileNameMap = new Map([
-    [postingKeyTypes?.GL, "Journal Invoice List"],
-    [postingKeyTypes?.Vendor, "Supplier Invoice List"],
-    [postingKeyTypes?.Customer, "Customer Invoice List"],
-    [postingKeyTypes?.Bank, "Bank Invoice List"],
-  ])
+    [postingKeyTypes?.GL, 'Journal Invoice List'],
+    [postingKeyTypes?.Vendor, 'Supplier Invoice List'],
+    [postingKeyTypes?.Customer, 'Customer Invoice List'],
+    [postingKeyTypes?.Bank, 'Bank Invoice List']
+  ]);
 
-  
   const location = useLocation();
   const { pathname } = location || {};
 
@@ -156,6 +155,7 @@ export default function InvoiceList() {
       key: 'total',
       render: (value) => amountFormatter(value)
     },
+    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
     {
       label: (
         <Form.Check
@@ -211,6 +211,7 @@ export default function InvoiceList() {
   ];
 
   const reviewHeadings = [
+    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
     { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
@@ -229,7 +230,8 @@ export default function InvoiceList() {
       className: 'w-25',
       key: 'total',
       render: (value) => amountFormatter(value)
-    }
+    },
+    { label: 'Entry User', className: 'w-25', key: 'entryBy' }
   ];
 
   const [key, setKey] = useState(unPostedTab);
@@ -334,16 +336,20 @@ export default function InvoiceList() {
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
-const fileName = () => {
-  const baseFileNameArray = postingKeyWiseExcelFileNameMap
-    ?.get(currentPostingKeyCategoryId)
-    ?.split(' ');
+  const fileName = () => {
+    const baseFileNameArray = postingKeyWiseExcelFileNameMap
+      ?.get(currentPostingKeyCategoryId)
+      ?.split(' ');
 
-  baseFileNameArray?.splice(1, 0, key === unPostedTab ? 'Unposted' : 'Posted');
+    baseFileNameArray?.splice(
+      1,
+      0,
+      key === unPostedTab ? 'Unposted' : 'Posted'
+    );
 
-  const finalName = baseFileNameArray?.join(' ');
-  return finalName;
-};
+    const finalName = baseFileNameArray?.join(' ');
+    return finalName;
+  };
 
   const handleExport = () => {
     const apiEndpoint =
@@ -387,6 +393,7 @@ const fileName = () => {
       );
 
       setVoucherInfo({
+        entryUser: response?.data?.data?.entryUser,
         voucherType: response?.data?.data?.voucherCategory,
         transNo: response?.data?.data?.documentNumber,
         transDate: response?.data?.data?.transDate,
@@ -516,8 +523,7 @@ const fileName = () => {
   };
 
   const downloadPermissionResolver = () => {
-    if (key === unPostedTab && hasAllExportPermission)
-      setIsDownloadable(true);
+    if (key === unPostedTab && hasAllExportPermission) setIsDownloadable(true);
     else if (key !== unPostedTab && hasPostedExportPermission)
       setIsDownloadable(true);
     else setIsDownloadable(false);

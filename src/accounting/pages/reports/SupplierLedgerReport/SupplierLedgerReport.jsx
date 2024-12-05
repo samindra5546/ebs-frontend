@@ -11,6 +11,7 @@ import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
+import { GlTypeOptions } from '../../../utils/constants';
 
 const {
   report: { SUP_LEDGER_TXT, SUP_LEDGER_FILTER_TXT, SUP_LEDGER_PREVIEW_TXT },
@@ -70,11 +71,20 @@ const SupplierLedgerReport = () => {
           noBottomMargin: true,
           isClearable: true
         },
+        // {
+        //   type: 'checkbox',
+        //   name: 'isSPGL',
+        //   text: 'With SPGL',
+        //   noBottomMargin: true
+        // }
         {
-          type: 'checkbox',
+          label: 'GL Type',
           name: 'isSPGL',
-          text: 'With SPGL',
-          noBottomMargin: true
+          type: 'dropdown',
+          placeholder: 'All',
+          options: GlTypeOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
         }
       ]
     },

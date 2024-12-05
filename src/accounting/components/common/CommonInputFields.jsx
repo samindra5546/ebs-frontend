@@ -242,6 +242,7 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
         <Form.Check
           className="fw-none fs-5"
           label={text}
+          id={name}
           checked={value || false}
           style={{ fontWeight: 'normal', marginBottom: 0 }}
           {...props}
@@ -337,6 +338,7 @@ const CheckBoxGroup = ({
         ...option,
         label: option[dataLabel] ?? '',
         value: option[dataValue] ?? false,
+        title: option['title'] || '',
         uniqueKey: `${option[dataValue] ?? false}-${index}`
       })),
     [options, dataLabel, dataValue]
@@ -440,6 +442,7 @@ const CheckBoxGroup = ({
                                 id={`val-${option.uniqueKey}`}
                                 className="form-check-input"
                                 checked={Boolean(value?.value)}
+                                disabled={option.disabled}
                                 onChange={(e) => {
                                   onChange({
                                     id: option.id,
@@ -452,7 +455,7 @@ const CheckBoxGroup = ({
                               />
                             )}
                           />
-                          <span> {option.label}</span>
+                          <span title={option?.title}> {option.label}</span>
                         </label>
                       </Col>
                     );
@@ -1004,4 +1007,3 @@ export const Label = ({ label, required, className, style }) =>
     <></>
   );
 export default CommonInputFields;
-

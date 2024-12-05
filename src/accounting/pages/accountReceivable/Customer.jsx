@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -28,7 +28,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyPhoneNumber } from '../../utils/commonFunc';
-import { booleanOptions } from '../../utils/constants';
+import { booleanOptions, postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -180,6 +180,9 @@ const Customer = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
+    defaultValues: {
+      isReverseEntry: false
+    },
     values: {
       paymentTermId: editableItem?.paymentTermId ?? '',
       currencyInformationId: editableItem?.currencyInformationId,
@@ -226,6 +229,9 @@ const Customer = () => {
 
   const onSubmit = (data) => {
     const formData = {
+      indicatorIds: Object.values(data?.indicatorIds)
+        ?.map((item) => (item?.value === true ? item?.id : null))
+        ?.filter((id) => id !== null),
       customerName: data?.customerName ?? '',
       reconGlId:
         parseInt(data?.chartOfParentAccountId) > 0
@@ -246,16 +252,18 @@ const Customer = () => {
       zoneCode: data?.zoneCode ?? '',
       zoneName: data?.zoneName ?? '',
       mobileNumber: data?.mobileNumber ?? '',
-      emailAddress: data?.emailAddress ?? '',
+      emailAddress: data?.emailAddress || null,
       address: data?.address ?? '',
       city: data?.city ?? '',
       accountManager: data?.accountManager ?? '',
       status: Boolean(data?.status),
       agencyCode: data?.agencyCode ?? ''
     };
+
     if (isUpdating) {
       CustomerUpdate({ id: editableItem?.id, ...formData });
-    } else mutate(formData);
+    } else
+      mutate({ isReverseEntry: Boolean(data?.isReverseEntry), ...formData });
   };
 
   const getSelectedValue = (data) => {
@@ -311,6 +319,33 @@ const Customer = () => {
           id: cur.id
         }))
       : [];
+
+  const { data: SPGLdata } = useGET(
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Customer,
+      withRegular: isAdd || searchLayout ? true : false
+    },
+    isAdd || searchLayout ? true : false
+  );
+
+  const SPGLdataList = SPGLdata?.data?.map((item) => {
+    const customerMapItem = editableItem?.customerMaps?.find(
+      (mapItem) => mapItem.indicatorId === item?.id
+    );
+
+    let option = {
+      value: Boolean(customerMapItem !== undefined),
+      label: `${item?.name} (${item?.indicator})`,
+      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
+      id: item?.id,
+      disabled: Boolean(
+        customerMapItem !== undefined && customerMapItem.isEditable === false
+      )
+    };
+
+    return option;
+  });
 
   const getSelectedValueFromDropDown = (data, field) => {
     if (field === 'bankAccountId')
@@ -390,27 +425,43 @@ const Customer = () => {
           name: 'status',
           type: 'status',
           required: false
-        }
+        },
+        {},
+        isUpdating
+          ? {}
+          : {
+              label: 'Create Supplier',
+              name: 'isReverseEntry',
+              type: 'checkbox',
+              text: 'Yes'
+            }
       ]
     },
     {
       id: 2,
       name: 'glInfo',
-      title: 'GL Information',
+      title: 'Recon GL Map',
       fields: [
         {
-          label: 'Recon GL Code',
-          type: 'autocomplete',
-          name: 'accountNo'
-          // isParentGl: true
-        },
-        {
-          label: 'GL Name',
-          name: 'accName',
-          type: 'text',
-          placeholder: 'GL Name',
-          disabled: true
+          type: 'checkboxGroup',
+          name: 'indicatorIds',
+          dataLabel: 'label',
+          dataValue: 'value',
+          options: SPGLdataList
         }
+        // {
+        //   label: 'Recon GL Code',
+        //   type: 'autocomplete',
+        //   name: 'accountNo'
+        //   // isParentGl: true
+        // },
+        // {
+        //   label: 'GL Name',
+        //   name: 'accName',
+        //   type: 'text',
+        //   placeholder: 'GL Name',
+        //   disabled: true
+        // }
       ]
     },
     {
@@ -435,7 +486,7 @@ const Customer = () => {
           name: 'mobileNumber',
           type: 'number',
           placeholder: 'Enter Mobile Number',
-          isPhone: true,
+          isPhone: true
         },
         {
           label: 'Zone Code',
@@ -457,7 +508,6 @@ const Customer = () => {
         }
       ]
     },
-
     {
       id: 4,
       name: 'paymentInfo',
@@ -581,7 +631,7 @@ const Customer = () => {
                       >
                         {sections?.map((item, index) => (
                           <fieldset
-                            key={item?.id}
+                            key={item?.id + index}
                             className="border rounded"
                             style={{
                               marginBottom: '2%',
@@ -593,13 +643,13 @@ const Customer = () => {
                             </legend>
 
                             <Row>
-                              {item?.fields?.map((field, filedIndex) => (
+                              {item?.fields?.map((field, fieldIndex) => (
                                 <Col
                                   xs={12}
                                   sm={12}
                                   md={12}
-                                  lg={6}
-                                  key={field?.name}>
+                                  lg={field?.type === 'checkboxGroup' ? 12 : 6}
+                                  key={fieldIndex}>
                                   <div
                                     //   style={{ border: '1px solid red' }}
                                     className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
@@ -612,6 +662,21 @@ const Customer = () => {
                                       required={field?.required}
                                       errors={errors}
                                       control={control}
+                                      {...(field?.type === 'checkboxGroup' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                        height: 70
+                                        // setValue: setValue,
+                                        // getValue: getValues,
+                                        // isReset: isReset,
+                                        // showSearch: true,
+                                        // isLoading:
+                                        //   customerGlLoading &&
+                                        //   !!watch('chartOfParentAccountId')
+                                        //     ? true
+                                        //     : false
+                                      })}
                                       {...(field?.type === 'dropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
@@ -622,7 +687,8 @@ const Customer = () => {
                                             field?.name
                                           )
                                       })}
-                                      {...(field?.type === 'number' && field?.isPhone && {
+                                      {...(field?.type === 'number' &&
+                                        field?.isPhone && {
                                           onKeyPress: (e) =>
                                             allowOnlyPhoneNumber(e)
                                         })}
@@ -640,6 +706,9 @@ const Customer = () => {
                                         dataValue: 'accountNo',
                                         onPasteAutoFill: true,
                                         inputDisable: false
+                                      })}
+                                      {...(field?.type === 'checkbox' && {
+                                        text: field?.text
                                       })}
                                       //   {...field}
                                     />
@@ -729,20 +798,75 @@ const Customer = () => {
                       </legend>
 
                       <Row>
-                        {item?.fields?.map((field, filedIndex) => (
-                          <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
-                            <div
-                              // style={{ border: '1px solid red' }}
-                              className="row">
-                              <div className="col-6 fw-bold">
-                                {field?.label}:
-                              </div>
-                              <div className="col-6">
-                                {getValue(field?.label)}
-                              </div>
-                            </div>
-                          </Col>
-                        ))}
+                        {item?.fields
+                          ?.filter(
+                            (f) =>
+                              f?.name !== 'isReverseEntry' &&
+                              Object.keys(f || {}).length > 0
+                          )
+                          ?.map((field, ind) => (
+                            <Fragment key={ind}>
+                              {field?.type === 'checkboxGroup' ? (
+                                <table
+                                  className="table table-responsive table-hover"
+                                  style={{ marginBottom: '-2px' }}>
+                                  <thead className="text-center thead-primary">
+                                    <tr>
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Indicator
+                                      </th>
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Recon GL No
+                                      </th>
+                                      <th className="p-2 text-white w-50">
+                                        Recon GL Name
+                                      </th>
+                                    </tr>
+                                  </thead>
+
+                                  <tbody>
+                                    {editableItem?.customerMaps?.length > 0 ? (
+                                      editableItem?.customerMaps?.map(
+                                        (item, index) => (
+                                          <tr key={index}>
+                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
+                                            <td>{`${item?.reconGlNo}`}</td>
+                                            <td>{`${item?.reconGlName}`}</td>
+                                          </tr>
+                                        )
+                                      )
+                                    ) : (
+                                      <tr>
+                                        <td
+                                          colSpan={3}
+                                          className="text-danger text-center">
+                                          No Information Found!
+                                        </td>{' '}
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              ) : (
+                                <Col
+                                  xs={12}
+                                  sm={12}
+                                  md={12}
+                                  lg={6}
+                                  key={field?.name}>
+                                  <div
+                                    // style={{ border: '1px solid red' }}
+                                    className="row">
+                                    <div className="col-6 fw-bold">
+                                      {field?.label}:
+                                    </div>
+                                    <div className="col-6">
+                                      {getValue(field?.label)}
+                                    </div>
+                                  </div>
+                                </Col>
+                              )}
+                            </Fragment>
+                          ))}
                       </Row>
                     </fieldset>
                   ))}
@@ -785,3 +909,4 @@ const Customer = () => {
 };
 
 export default Customer;
+
