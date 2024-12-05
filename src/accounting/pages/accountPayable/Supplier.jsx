@@ -347,15 +347,35 @@ const Supplier = () => {
     isAdd || searchLayout ? true : false
   );
 
+  // const SPGLdataList = SPGLdata?.data?.map((item) => {
+  //   console.log(item)
+  //   let option = {
+  //     value:
+  //       editableItem?.supplierMaps
+  //         ?.map((item) => item.indicatorId)
+  //         ?.includes(item?.id) || false,
+  //     label: `${item?.name} (${item?.indicator})`,
+  //     title: `${item?.reconGlNo} - ${item?.reconGlName}`,
+  //     id: item?.id,
+  //     disabled: item?.isEditable === false
+  //   };
+
+  //   return option;
+  // });
+
   const SPGLdataList = SPGLdata?.data?.map((item) => {
+    const supplierMapItem = editableItem?.supplierMaps?.find(
+      (mapItem) => mapItem.indicatorId === item?.id
+    );
+
     let option = {
-      value:
-        editableItem?.supplierMaps
-          ?.map((item) => item.indicatorId)
-          ?.includes(item?.id) || false,
+      value: Boolean(supplierMapItem !== undefined),
       label: `${item?.name} (${item?.indicator})`,
       title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id
+      id: item?.id,
+      disabled: Boolean(
+        supplierMapItem !== undefined && supplierMapItem.isEditable === false
+      )
     };
 
     return option;
@@ -830,7 +850,7 @@ const Supplier = () => {
                       >
                         {sections?.map((item, index) => (
                           <fieldset
-                            key={item?.id}
+                            key={item?.id + index}
                             className="border rounded"
                             style={{
                               marginBottom: '2%',
@@ -847,7 +867,7 @@ const Supplier = () => {
                                   const selectedGroupId = parseInt(
                                     watch('groupId')
                                   );
-                                  
+
                                   if (selectedGroupId === 3) {
                                     return (
                                       field?.name === 'department' ||
@@ -876,7 +896,7 @@ const Supplier = () => {
                                     lg={
                                       field?.type === 'checkboxGroup' ? 12 : 6
                                     }
-                                    key={field?.name}>
+                                    key={field?.name + filedIndex}>
                                     <div
                                       //   style={{ border: '1px solid red' }}
                                       className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
@@ -1018,7 +1038,7 @@ const Supplier = () => {
                 >
                   {sections?.map((item, index) => (
                     <fieldset
-                      key={item?.id}
+                      key={item?.id + index}
                       className="border rounded"
                       style={{
                         marginBottom: '2%',
@@ -1136,3 +1156,4 @@ const Supplier = () => {
 };
 
 export default Supplier;
+

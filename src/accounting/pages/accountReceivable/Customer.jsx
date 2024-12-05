@@ -329,47 +329,23 @@ const Customer = () => {
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) =>
-    //   ({
-    //   ...data,
-    //   name: `${data?.name} (${data?.indicator})`,
-    //   code: data?.id
-    // })
+  const SPGLdataList = SPGLdata?.data?.map((item) => {
+    const customerMapItem = editableItem?.customerMaps?.find(
+      (mapItem) => mapItem.indicatorId === item?.id
+    );
 
-    {
-      let option = {
-        value:
-          editableItem?.customerMaps
-            ?.map((item) => item.indicatorId)
-            ?.includes(item?.id) || false,
-        label: `${item?.name} (${item?.indicator})`,
-        title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-        id: item?.id
-        // mapInfo: {}
-      };
+    let option = {
+      value: Boolean(customerMapItem !== undefined),
+      label: `${item?.name} (${item?.indicator})`,
+      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
+      id: item?.id,
+      disabled: Boolean(
+        customerMapItem !== undefined && customerMapItem.isEditable === false
+      )
+    };
 
-      // if (item?.customerReconGlMap?.id) {
-      //   option = {
-      //     ...option,
-      //     value: true,
-      //     label: item?.name,
-      //     id: item?.id,
-      //     mapInfo: item?.customerReconGlMap
-      //   };
-      // } else {
-      //   option = {
-      //     ...option,
-      //     value: false,
-      //     label: item?.name,
-      //     id: item?.id,
-      //     mapInfo: {}
-      //   };
-      // }
-      return option;
-    }
-  );
-
-  // console.log(SPGLdataList);
+    return option;
+  });
 
   const getSelectedValueFromDropDown = (data, field) => {
     if (field === 'bankAccountId')
@@ -655,7 +631,7 @@ const Customer = () => {
                       >
                         {sections?.map((item, index) => (
                           <fieldset
-                            key={item?.id}
+                            key={item?.id + index}
                             className="border rounded"
                             style={{
                               marginBottom: '2%',
@@ -667,13 +643,13 @@ const Customer = () => {
                             </legend>
 
                             <Row>
-                              {item?.fields?.map((field, filedIndex) => (
+                              {item?.fields?.map((field, fieldIndex) => (
                                 <Col
                                   xs={12}
                                   sm={12}
                                   md={12}
                                   lg={field?.type === 'checkboxGroup' ? 12 : 6}
-                                  key={field?.name}>
+                                  key={fieldIndex}>
                                   <div
                                     //   style={{ border: '1px solid red' }}
                                     className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
@@ -933,3 +909,4 @@ const Customer = () => {
 };
 
 export default Customer;
+
