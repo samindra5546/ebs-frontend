@@ -181,7 +181,7 @@ const Customer = () => {
   } = useForm({
     resolver: yupResolver(CustomerValidationSchema),
     defaultValues: {
-      isReverseEntry: false,
+      isReverseEntry: false
     },
     values: {
       paymentTermId: editableItem?.paymentTermId ?? '',
@@ -329,47 +329,23 @@ const Customer = () => {
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) =>
-    //   ({
-    //   ...data,
-    //   name: `${data?.name} (${data?.indicator})`,
-    //   code: data?.id
-    // })
+  const SPGLdataList = SPGLdata?.data?.map((item) => {
+    const customerMapItem = editableItem?.customerMaps?.find(
+      (mapItem) => mapItem.indicatorId === item?.id
+    );
 
-    {
-      let option = {
-        value:
-          editableItem?.customerMaps
-            ?.map((item) => item.indicatorId)
-            ?.includes(item?.id) || false,
-        label: `${item?.name} (${item?.indicator})`,
-        title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-        id: item?.id
-        // mapInfo: {}
-      };
+    let option = {
+      value: Boolean(customerMapItem !== undefined),
+      label: `${item?.name} (${item?.indicator})`,
+      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
+      id: item?.id,
+      disabled: Boolean(
+        customerMapItem !== undefined && customerMapItem.isEditable === false
+      )
+    };
 
-      // if (item?.customerReconGlMap?.id) {
-      //   option = {
-      //     ...option,
-      //     value: true,
-      //     label: item?.name,
-      //     id: item?.id,
-      //     mapInfo: item?.customerReconGlMap
-      //   };
-      // } else {
-      //   option = {
-      //     ...option,
-      //     value: false,
-      //     label: item?.name,
-      //     id: item?.id,
-      //     mapInfo: {}
-      //   };
-      // }
-      return option;
-    }
-  );
-
-  // console.log(SPGLdataList);
+    return option;
+  });
 
   const getSelectedValueFromDropDown = (data, field) => {
     if (field === 'bankAccountId')
@@ -454,7 +430,7 @@ const Customer = () => {
         isUpdating
           ? {}
           : {
-              label: 'Create Customer',
+              label: 'Create Supplier',
               name: 'isReverseEntry',
               type: 'checkbox',
               text: 'Yes'
@@ -655,7 +631,7 @@ const Customer = () => {
                       >
                         {sections?.map((item, index) => (
                           <fieldset
-                            key={item?.id}
+                            key={item?.id + index}
                             className="border rounded"
                             style={{
                               marginBottom: '2%',
@@ -667,13 +643,13 @@ const Customer = () => {
                             </legend>
 
                             <Row>
-                              {item?.fields?.map((field, filedIndex) => (
+                              {item?.fields?.map((field, fieldIndex) => (
                                 <Col
                                   xs={12}
                                   sm={12}
                                   md={12}
                                   lg={field?.type === 'checkboxGroup' ? 12 : 6}
-                                  key={field?.name}>
+                                  key={fieldIndex}>
                                   <div
                                     //   style={{ border: '1px solid red' }}
                                     className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
@@ -822,69 +798,75 @@ const Customer = () => {
                       </legend>
 
                       <Row>
-                        {item?.fields?.map((field, ind) => (
-                          <Fragment key={ind}>
-                            {field?.type === 'checkboxGroup' ? (
-                              <table
-                                className="table table-responsive table-hover"
-                                style={{ marginBottom: '-2px' }}>
-                                <thead className="text-center thead-primary">
-                                  <tr>
-                                    <th className="p-2 text-white text-wrap w-25">
-                                      Indicator
-                                    </th>
-                                    <th className="p-2 text-white text-wrap w-25">
-                                      Recon GL No
-                                    </th>
-                                    <th className="p-2 text-white w-50">
-                                      Recon GL Name
-                                    </th>
-                                  </tr>
-                                </thead>
-
-                                <tbody>
-                                  {editableItem?.customerMaps?.length > 0 ? (
-                                    editableItem?.customerMaps?.map(
-                                      (item, index) => (
-                                        <tr key={index}>
-                                          <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
-                                          <td>{`${item?.reconGlNo}`}</td>
-                                          <td>{`${item?.reconGlName}`}</td>
-                                        </tr>
-                                      )
-                                    )
-                                  ) : (
+                        {item?.fields
+                          ?.filter(
+                            (f) =>
+                              f?.name !== 'isReverseEntry' &&
+                              Object.keys(f || {}).length > 0
+                          )
+                          ?.map((field, ind) => (
+                            <Fragment key={ind}>
+                              {field?.type === 'checkboxGroup' ? (
+                                <table
+                                  className="table table-responsive table-hover"
+                                  style={{ marginBottom: '-2px' }}>
+                                  <thead className="text-center thead-primary">
                                     <tr>
-                                      <td
-                                        colSpan={3}
-                                        className="text-danger text-center">
-                                        No Information Found!
-                                      </td>{' '}
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Indicator
+                                      </th>
+                                      <th className="p-2 text-white text-wrap w-25">
+                                        Recon GL No
+                                      </th>
+                                      <th className="p-2 text-white w-50">
+                                        Recon GL Name
+                                      </th>
                                     </tr>
-                                  )}
-                                </tbody>
-                              </table>
-                            ) : (
-                              <Col
-                                xs={12}
-                                sm={12}
-                                md={12}
-                                lg={6}
-                                key={field?.name}>
-                                <div
-                                  // style={{ border: '1px solid red' }}
-                                  className="row">
-                                  <div className="col-6 fw-bold">
-                                    {field?.label}:
+                                  </thead>
+
+                                  <tbody>
+                                    {editableItem?.customerMaps?.length > 0 ? (
+                                      editableItem?.customerMaps?.map(
+                                        (item, index) => (
+                                          <tr key={index}>
+                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
+                                            <td>{`${item?.reconGlNo}`}</td>
+                                            <td>{`${item?.reconGlName}`}</td>
+                                          </tr>
+                                        )
+                                      )
+                                    ) : (
+                                      <tr>
+                                        <td
+                                          colSpan={3}
+                                          className="text-danger text-center">
+                                          No Information Found!
+                                        </td>{' '}
+                                      </tr>
+                                    )}
+                                  </tbody>
+                                </table>
+                              ) : (
+                                <Col
+                                  xs={12}
+                                  sm={12}
+                                  md={12}
+                                  lg={6}
+                                  key={field?.name}>
+                                  <div
+                                    // style={{ border: '1px solid red' }}
+                                    className="row">
+                                    <div className="col-6 fw-bold">
+                                      {field?.label}:
+                                    </div>
+                                    <div className="col-6">
+                                      {getValue(field?.label)}
+                                    </div>
                                   </div>
-                                  <div className="col-6">
-                                    {getValue(field?.label)}
-                                  </div>
-                                </div>
-                              </Col>
-                            )}
-                          </Fragment>
-                        ))}
+                                </Col>
+                              )}
+                            </Fragment>
+                          ))}
                       </Row>
                     </fieldset>
                   ))}
@@ -927,3 +909,4 @@ const Customer = () => {
 };
 
 export default Customer;
+
