@@ -79,7 +79,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     { label: 'Posting Key', className: 'w-25', key: 'postingKeyName' },
     { label: 'Account No', className: 'w-25', key: 'accNo' },
     { label: 'Account Name', className: 'w-25', key: 'accName' },
-    { label: 'SPGL', className: '', key: 'spGlName' },
+    { label: 'SPGL', className: '', key: 'indicator' },
     {
       label: 'Dr. Amount',
       className: 'w-25 text-end',
@@ -216,13 +216,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
       crAmount,
       drAmount,
       postingKeyName,
-      spGlName
+      indicator
     }) => {
       return {
         postingKeyName: postingKeyName || '',
         accNo: accNo || '',
         accName: accName || '',
-        spGlName: spGlName || '',
+        indicator: indicator || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
         crAmount: amountFormatter(Math.abs(crAmount) || 0)
@@ -250,7 +250,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         alignment: ''
       },
       {
-        text: item['spGlName'],
+        text: item['indicator'],
         alignment: ''
       },
       {

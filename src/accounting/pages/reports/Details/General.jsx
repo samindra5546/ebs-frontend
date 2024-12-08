@@ -133,10 +133,7 @@ function transactionDetailsPDF({
       style: 'tableData'
     },
     spgl: {
-      text:
-        item?.spGlName && item?.spGl
-          ? `${item?.spGlName}(${item?.spGl})  `
-          : '',
+      text: item?.indicator ? `${item?.indicator}` : '',
       style: 'tableData'
     },
     drAmount: {
@@ -577,9 +574,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                     : ''}
                           </td>
                           <td className="">
-                            {item?.spGlName && item?.spGl
-                              ? `${item?.spGlName}(${item?.spGl})  `
-                              : ''}
+                            {item?.indicator ? `${item?.indicator}` : ''}
                           </td>
                           <td className="text-end">
                             {item?.drCrAmount > 0

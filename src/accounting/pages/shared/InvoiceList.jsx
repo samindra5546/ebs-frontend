@@ -212,7 +212,6 @@ export default function InvoiceList() {
   ];
 
   const reviewHeadings = [
-    // { label: 'Entry User', className: 'w-25', key: 'entryBy' },
     { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
