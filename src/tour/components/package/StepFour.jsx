@@ -41,8 +41,8 @@ const StepFour = ({
 
   const [calcValue, setCalcValue] = useState({
     netPrice: 0,
-    salePrice: '',
-    discountPrice: ''
+    salePrice: 0,
+    discountPrice: 0
   });
 
   const {

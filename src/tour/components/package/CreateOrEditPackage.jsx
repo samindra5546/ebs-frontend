@@ -71,7 +71,6 @@ const CreateOrEditPackage = () => {
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
-  console.log('🚀 ~ CreateOrEditPackage ~ formData:', formData);
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
     useGetQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
@@ -200,32 +199,34 @@ const CreateOrEditPackage = () => {
       stepThree: {
         ...prevState.stepThree,
         isItineraryShown: Boolean(_data?.tourPackageItinerary?.length),
-        itineraries: Array.isArray(_data?.tourPackageItinerary)
-          ? _data?.tourPackageItinerary?.map((item) => ({
-              ...item,
-              startTime: item?.startTime
-                ? moment(item?.startTime, 'h:mm A').format('HH:mm')
-                : '',
-              endTime: item?.endTime
-                ? moment(item?.endTime, 'h:mm A').format('HH:mm')
-                : '',
-              itineraryElements: item?.itineraryElements?.map(
-                (eachElement) => ({
-                  label: eachElement?.iconName,
-                  value: eachElement?.id
-                })
-              )
-              // itineraryContents: item?.itineraryContents?.map((item) => ({
-              //   ...item,
-              //   isActive: true,
-              //   file: item?.path
-              // }))
-            }))
-          : [
-              {
-                // itineraryContents: [{}]
-              }
-            ]
+        itineraries:
+          Array.isArray(_data?.tourPackageItinerary) &&
+          _data.tourPackageItinerary.length > 0
+            ? _data?.tourPackageItinerary?.map((item) => ({
+                ...item,
+                startTime: item?.startTime
+                  ? moment(item?.startTime, 'h:mm A').format('HH:mm')
+                  : '',
+                endTime: item?.endTime
+                  ? moment(item?.endTime, 'h:mm A').format('HH:mm')
+                  : '',
+                itineraryElements: item?.itineraryElements?.map(
+                  (eachElement) => ({
+                    label: eachElement?.iconName,
+                    value: eachElement?.id
+                  })
+                )
+                // itineraryContents: item?.itineraryContents?.map((item) => ({
+                //   ...item,
+                //   isActive: true,
+                //   file: item?.path
+                // }))
+              }))
+            : [
+                {
+                  // itineraryContents: [{}]
+                }
+              ]
       },
       stepFour: {
         ...prevState.stepFour,
