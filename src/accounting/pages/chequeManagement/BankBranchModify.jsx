@@ -155,8 +155,8 @@ const BankBranchModify = () => {
     },
     {
       name: 'landPhoneNo',
-      label: 'Land Phone',
-      placeholder: 'Land Phone Number',
+      label: 'Land Phone Number',
+      placeholder: 'Enter Land Phone Number',
       required: false,
       type: 'text'
     },
