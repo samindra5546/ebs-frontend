@@ -1,16 +1,16 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { Button } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import CommonInputFields from '../../components/common/CommonInputFields';
 import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAccountAddSchema';
-import { allowOnlyNumber } from '../../utils/commonFunc';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import SearchModal from '../../components/common/SearchModal';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { allowOnlyNumber } from '../../utils/commonFunc';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -18,6 +18,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import detectFormChange from '../../utils/detectFormChange';
+import { FORM_TEXTS } from '../../utils/formText';
 
 const BankAccountModify = () => {
   const [showModal, setShowModal] = useState(false);
@@ -196,7 +197,7 @@ const BankAccountModify = () => {
       required: true
     },
     {
-      label: 'Subsidiary Ledger No.',
+      label: 'Recon GL Code',
       name: 'accountNo',
       type: 'autocomplete',
       inputDisable: true,
@@ -206,7 +207,7 @@ const BankAccountModify = () => {
       required: true
     },
     {
-      label: 'Subsidiary Ledger Name',
+      label: 'GL Name',
       name: 'chartofAccountName',
       type: 'text',
       placeholder: 'Auto filled',
@@ -218,7 +219,7 @@ const BankAccountModify = () => {
       label: 'Account Type',
       name: 'bankAccountTypeId',
       type: 'dropdown',
-      placeholder: 'Select One',
+      placeholder: 'Please Select Account Type',
       required: true,
       options: AccountDropDown?.data,
       dataLabel: 'name',
@@ -359,7 +360,7 @@ const BankAccountModify = () => {
                               addAccountInProgress ||
                               updateAccountInProgress
                             }>
-                            {MODE === 'create' ? 'Save' : 'Update'}
+                            {MODE === 'create' ? FORM_TEXTS?.SUBMIT : FORM_TEXTS?.UPDATE}
                           </button>
                         </div>
                       </div>
@@ -376,4 +377,3 @@ const BankAccountModify = () => {
 };
 
 export default BankAccountModify;
-
