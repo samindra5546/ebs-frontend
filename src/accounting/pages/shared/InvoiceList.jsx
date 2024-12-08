@@ -393,7 +393,7 @@ export default function InvoiceList() {
       );
 
       setVoucherInfo({
-        entryUser: response?.data?.data?.entryUser,
+        entryUser: response?.data?.data?.entryBy,
         voucherType: response?.data?.data?.voucherCategory,
         transNo: response?.data?.data?.documentNumber,
         transDate: response?.data?.data?.transDate,
