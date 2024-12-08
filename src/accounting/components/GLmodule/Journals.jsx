@@ -130,18 +130,20 @@ const Journals = ({
         .object({
           transDate: yup
             .date()
-            .nullable()
+            // .nullable()
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
-          // currencyInformationId: yup.string().required('Currency is required'),
-          valueDate: yup
-            .date()
-            .nullable()
-            .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Clearing Date is required'),
           genParticular: yup.string().required('Narration is required'),
           periodId: yup.string().required('Period Id is required.'),
+
+          // currencyInformationId: yup.string().required('Currency is required'),
+          // valueDate: yup
+          //   .date()
+          //   .nullable()
+          //   .transform((value) => (isNaN(value) ? undefined : value))
+          //   .required('Clearing Date is required'),
+
           // purchaseOrderNumber: yup.string().when('voucherCategoryId', {
           //   is: (val) =>
           //     Boolean(val) &&
@@ -864,22 +866,22 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'TNX Date',
+          label: 'Document Date',
           name: 'transDate',
           type: 'datePicker',
-          disabled: true,
+          disabled: false,
           required: true,
           floatingLabel: true
         },
-        {
-          label: 'Document Date',
-          name: 'valueDate',
-          type: 'datePicker',
-          // disabled: true,
-          required: true,
-          floatingLabel: true,
-          noBottomMargin: true
-        },
+        // {
+        //   label: 'Document Date',
+        //   name: 'valueDate',
+        //   type: 'datePicker',
+        //   // disabled: true,
+        //   required: true,
+        //   floatingLabel: true,
+        //   noBottomMargin: true
+        // },
         {
           label: 'Period',
           name: 'periodId',
@@ -889,7 +891,8 @@ const Journals = ({
           dataLabel: 'name',
           dataValue: 'id',
           required: true,
-          floatingLabel: true
+          floatingLabel: true,
+          disabled: true,
         },
         {
           label: 'PO Number',
