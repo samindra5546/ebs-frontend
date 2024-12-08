@@ -99,7 +99,7 @@ const StepThree = ({
     <>
       {render
         ? render({
-            isValid,
+            // isValid,
             handleNext: () => {
               if (Object.keys(dirtyFields).length) {
                 // Form is modified

@@ -37,7 +37,7 @@ export const StepCountComponent = ({
               style={{
                 width: '35px',
                 height: '35px',
-                aspectRatio: 1,
+                // aspectRatio: 1,
                 backgroundColor:
                   (item.id <= currentStep && isUnlocked) ||
                   item.id === currentStep

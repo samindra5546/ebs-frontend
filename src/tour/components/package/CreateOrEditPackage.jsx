@@ -11,6 +11,7 @@ import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
 import { StepCountComponent } from './StepCountComponent';
+import StepFive from './StepFive';
 
 const DEFAULT_FORM_DATA = {
   stepOne: {
@@ -61,7 +62,8 @@ const stepData = [
   { id: 0, name: 'Step One', Description: 'Basic Info' },
   { id: 1, name: 'Step Two', Description: 'Additional Info' },
   { id: 2, name: 'Step Three', Description: 'Itinerary' },
-  { id: 3, name: 'Step Four', Description: 'Payment & Travelers Info' }
+  { id: 3, name: 'Step Four', Description: 'Payment & Travelers Info' },
+  { id: 4, name: 'Step Five', Description: 'Images & Files' }
 ];
 
 const CreateOrEditPackage = () => {
@@ -297,45 +299,27 @@ const CreateOrEditPackage = () => {
   const stepForms = (props = {}) => [
     <StepOne
       key={0}
-      nextStep={nextStep}
       formData={formData.stepOne}
-      setFormData={setFormData}
       categories={dataPackageCategoryList}
       tags={dataPackageTagList}
       days={dataTourDayList}
-      packageId={packageId}
       setPackageId={setPackageId}
       {...props}
     />,
-    <StepTwo
-      key={1}
-      nextStep={nextStep}
-      prevStep={prevStep}
-      formData={formData.stepTwo}
-      setFormData={setFormData}
-      packageId={packageId}
-      {...props}
-    />,
+    <StepTwo key={1} formData={formData.stepTwo} {...props} />,
     <StepThree
       key={2}
-      nextStep={nextStep}
-      prevStep={prevStep}
       formData={formData.stepThree}
-      setFormData={setFormData}
       getFormStateValue={getFormStateValue}
-      packageId={packageId}
       {...props}
     />,
     <StepFour
       key={3}
-      nextStep={nextStep}
-      prevStep={prevStep}
       formData={formData.stepFour}
-      setFormData={setFormData}
-      packageId={packageId}
       childPolicyData={dataChildPolicy}
       {...props}
-    />
+    />,
+    <StepFive key={4} formData={formData.stepFive} {...props} />
   ];
 
   const StepFormComponent = (props) => {
@@ -396,6 +380,10 @@ const CreateOrEditPackage = () => {
       <div ref={inputFormRef} />
 
       <StepFormComponent
+        nextStep={nextStep}
+        prevStep={prevStep}
+        setFormData={setFormData}
+        packageId={packageId}
         isDetailsLoading={isLoading && fetchStatus !== 'idle'}
         render={({ handleNext, handlePrevious }) => (
           <>
@@ -405,7 +393,7 @@ const CreateOrEditPackage = () => {
                 step={step}
                 setStep={setStep}
                 isUnlocked={!!packageId}
-                handlePrevious={handlePrevious}
+                // handlePrevious={handlePrevious}
                 handleNext={handleNext}
               />
             </div>
