@@ -138,6 +138,7 @@ export const API = {
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   GetModuleWiseTransaction: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
   ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
+  ModuleWiseTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransaction`,
   // All Export API - POST
 
   //-------------------------------- All Export API - POST --------------------------------
@@ -172,7 +173,8 @@ export const API = {
   GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
-  GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
+  // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
+  GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
 
   // ledger report
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
