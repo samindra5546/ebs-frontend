@@ -114,7 +114,9 @@ function transactionDetailsPDF({
             ? item?.customerCode
             : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierCode
-              : '',
+              : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                ? item?.chartOfAccountNo
+                : '',
       style: 'tableData'
     },
     accName: {
@@ -125,7 +127,9 @@ function transactionDetailsPDF({
             ? item?.customerName
             : postingKeyTypesMap?.get(item?.postingKeyType) === 'Vendor'
               ? item?.supplierName
-              : '',
+              : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
+                ? item?.chartofAccountName
+                : '',
       style: 'tableData'
     },
     spgl: {
@@ -194,13 +198,13 @@ function transactionDetailsPDF({
             ],
             [
               {
-                text: `Transaction No: ${documentNumber || ''} `,
+                text: `Document No: ${documentNumber || ''} `,
                 alignment: 'left',
                 colSpan: 2
               },
               {},
               {
-                text: `Txn Date: ${dateFormatterUTC(clearingDate) || ''} `,
+                text: `DOC Date: ${dateFormatterUTC(clearingDate) || ''} `,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -488,7 +492,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     {documentNumber}
                   </td>
                   <td className="p-2  text-end">
-                    <span className="fw-bolder">TXN Date:</span>
+                    <span className="fw-bolder">DOC Date:</span>
                     {' ' + dateFormatterUTC(clearingDate)} &emsp;
                     <span className="fw-bolder">Posting Status:</span>
                     {prePostingTrnsactionId > 0
@@ -548,7 +552,11 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                       item?.postingKeyType
                                     ) === 'Vendor'
                                   ? item?.supplierCode
-                                  : ''}
+                                  : postingKeyTypesMap?.get(
+                                        item?.postingKeyType
+                                      ) === 'GL'
+                                    ? item?.chartOfAccountNo
+                                    : ''}
                           </td>
                           <td className="">
                             {postingKeyTypesMap?.get(item?.postingKeyType) ===
@@ -562,7 +570,11 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                       item?.postingKeyType
                                     ) === 'Vendor'
                                   ? item?.supplierName
-                                  : ''}
+                                  : postingKeyTypesMap?.get(
+                                        item?.postingKeyType
+                                      ) === 'GL'
+                                    ? item?.chartofAccountName
+                                    : ''}
                           </td>
                           <td className="">
                             {item?.spGlName && item?.spGl
