@@ -43,6 +43,7 @@ import { postingKeyTypes } from '../../utils/constants';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
+import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -211,7 +212,7 @@ export default function InvoiceList() {
   ];
 
   const reviewHeadings = [
-    { label: 'Entry User', className: 'w-25', key: 'entryBy' },
+    // { label: 'Entry User', className: 'w-25', key: 'entryBy' },
     { label: 'Document Number', className: 'w-25', key: 'documentNumber' },
     {
       label: 'Document Date',
@@ -258,17 +259,15 @@ export default function InvoiceList() {
   // const handleShow = () => setShow(true);
 
   // get all voucher-ids keys
-  const { data: voucherIdsData } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+  const { data: voucherIdsData } = useGET(API.DOCUMENT_TYPES_DD, {
+    typeId: currentPostingKeyCategoryId
+  });
 
   const voucherIdList = voucherIdsData?.data?.map((item) => item?.id);
 
-  const { data: PostedUnPostedData } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+  const { data: PostedUnPostedData } = useGET(API.DOCUMENT_TYPES_DD, {
+    typeId: currentPostingKeyCategoryId
+  });
 
   const voucherIdListParams = () => {
     if (!voucherIdList?.length > 0) return null;
@@ -277,7 +276,8 @@ export default function InvoiceList() {
       ?.map((id) => `voucherCategoryIds=${id}`)
       ?.join('&');
 
-    return `?${paramText}`;
+    if (Object.values(searchValues)?.length > 0) return null;
+    else return `?${paramText}`;
   };
 
   const formatObjectParams = (obj) => {
@@ -288,47 +288,53 @@ export default function InvoiceList() {
     return Object.keys(filteredObj).length > 0 ? filteredObj : null;
   };
 
+  //search and get all URL
+  const url =
+    Object.values(searchValues)?.length > 0
+      ? `${API.ModuleWiseTransactionReport}`
+      : `${API.ModuleWiseTransactionReport}${voucherIdListParams()}`;
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    `api/Transaction/GetModuleWiseTransaction${voucherIdListParams()}`,
+    url,
     {
       ...formatObjectParams(searchValues),
       pageNumber: page,
       pageSize: size,
       isPosted
     },
-    !!voucherIdListParams()
+    !!voucherIdListParams() || Object.values(searchValues)?.length > 0
   );
 
   const { data: { data: usersData = [] } = {} } = useQuery([
     '/api/User/DropdownForUsers'
   ]);
 
-  const searchFields = [
-    {
-      label: 'Document Number',
-      name: 'TransactionNo',
-      type: 'text',
-      placeholder: 'Enter Document Number'
-    },
-    {
-      label: 'Document Date',
-      name: 'TransactionDate',
-      type: 'date',
-      placeholder: 'Enter Document Date'
-    },
-    {
-      label: 'Transaction Date',
-      name: 'ClearingDate',
-      type: 'date',
-      placeholder: 'Enter Transaction Date'
-    },
-    {
-      label: 'Entry User',
-      name: 'UserId',
-      type: 'reactInputDropDown',
-      options: usersData
-    }
-  ];
+  // const searchFields = [
+  //   {
+  //     label: 'Document Number',
+  //     name: 'TransactionNo',
+  //     type: 'text',
+  //     placeholder: 'Enter Document Number'
+  //   },
+  //   {
+  //     label: 'Document Date',
+  //     name: 'TransactionDate',
+  //     type: 'date',
+  //     placeholder: 'Enter Document Date'
+  //   },
+  //   {
+  //     label: 'Transaction Date',
+  //     name: 'ClearingDate',
+  //     type: 'date',
+  //     placeholder: 'Enter Transaction Date'
+  //   },
+  //   {
+  //     label: 'Entry User',
+  //     name: 'UserId',
+  //     type: 'reactInputDropDown',
+  //     options: usersData
+  //   }
+  // ];
 
   const allTransaction = API.AllTransactionExport;
   const allReview = API.AllReviewExport;
@@ -512,14 +518,29 @@ export default function InvoiceList() {
     invoicePostMutate(postData);
   };
 
-  const getSearchValues = (data) => {
-    const searchQuery = {
-      ...data,
-      TransactionDate: formatDate(data?.TransactionDate),
-      ClearingDate: formatDate(data?.ClearingDate)
-    };
+  function parseQueryString(queryString) {
+    if (!queryString) return;
+    console.log('queryString', queryString);
+    const params = queryString.split('&');
+    const result = {};
 
-    setSearchValues(searchQuery);
+    params.forEach((param) => {
+      const [key, value] = param.split('=');
+      result[key] = value;
+    });
+    console.log('result', result);
+    return result;
+  }
+
+  const getSearchValues = (data) => {
+    console.log(parseQueryString(data));
+    // const searchQuery = {
+    //   ...data,
+    //   TransactionDate: formatDate(data?.TransactionDate),
+    //   ClearingDate: formatDate(data?.ClearingDate)
+    // };
+
+    setSearchValues(parseQueryString(data) ?? {});
   };
 
   const downloadPermissionResolver = () => {
@@ -553,11 +574,14 @@ export default function InvoiceList() {
             />
 
             {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={getSearchValues}
-                refetch={refetch}
-              />
+              // <CommonFilterFields
+              //   fields={searchFields}
+              //   getSearchFieldsValue={getSearchValues}
+              //   refetch={refetch}
+              // />
+              <div className="card-body">
+                <TransactionReportFilter setQuery={getSearchValues} />
+              </div>
             )}
 
             {/* posted-unposted-review--list */}
@@ -681,3 +705,4 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
+

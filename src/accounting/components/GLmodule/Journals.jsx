@@ -111,10 +111,9 @@ const Journals = ({
   const { data: yearInfo } = useGET(API.FinancialDateTransection);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   const { data: SPGLlist } = useGET(API.SP_CODE_DD);
-  const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+  const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
+    typeId: currentPostingKeyCategoryId
+  });
 
   const {
     handleSubmit,
@@ -262,7 +261,8 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ?? {};
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ??
+    {};
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
