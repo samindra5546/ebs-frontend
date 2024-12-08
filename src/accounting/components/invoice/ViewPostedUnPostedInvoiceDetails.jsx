@@ -473,21 +473,31 @@ export default function ViewPostedUnPostedInvoiceDetails({
               Viewed Info
             </legend>
             <div className="d-flex gap-3 flex-wrap m-3 fs-3">
-              <Badge bg="info" className="flex-grow-1">
-                Entry User - {voucherInfo?.entryUser}
-              </Badge>
-              <Badge bg="info" className="flex-grow-1">
-                Document No - {voucherInfo?.transNo}
-              </Badge>
-              <Badge bg="success" className="flex-grow-1">
-                Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
-              </Badge>
-              <Badge bg="primary" className="flex-grow-1">
-                TXN Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
-              </Badge>
-              <Badge bg="secondary" className="flex-grow-1">
-                Document Type - {voucherInfo?.voucherCategory}
-              </Badge>
+              {voucherInfo?.entryUser && (
+                <Badge bg="info" className="flex-grow-1">
+                  Entry User - {voucherInfo?.entryUser}
+                </Badge>
+              )}
+              {voucherInfo?.transNo && (
+                <Badge bg="info" className="flex-grow-1">
+                  Document No - {voucherInfo?.transNo}
+                </Badge>
+              )}
+              {voucherInfo?.transDate && (
+                <Badge bg="success" className="flex-grow-1">
+                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                </Badge>
+              )}
+              {voucherInfo?.clearingDate && (
+                <Badge bg="primary" className="flex-grow-1">
+                  TXN Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                </Badge>
+              )}
+              {voucherInfo?.voucherCategory && (
+                <Badge bg="secondary" className="flex-grow-1">
+                  Document Type - {voucherInfo?.voucherCategory}
+                </Badge>
+              )}
             </div>
           </fieldset>
         )}
