@@ -19,7 +19,7 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
+// import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
@@ -337,8 +337,8 @@ export default function InvoiceList() {
   // ];
 
   const allTransaction = API.AllTransactionExport;
-  const allReview = API.AllReviewExport;
-  const postedExport = API.PostedVoucherExport;
+  // const allReview = API.AllReviewExport;
+  // const postedExport = API.PostedVoucherExport;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -357,20 +357,31 @@ export default function InvoiceList() {
     return finalName;
   };
 
+  function ensureArrayForKey(body, key) {
+    if (body[key]) {
+      body[key] = Array.isArray(body[key]) ? body[key] : [body[key]];
+    }
+    return body;
+  }
+
   const handleExport = () => {
-    const apiEndpoint =
-      key === unPostedTab
-        ? allTransaction
-        : key === postedTab
-          ? postedExport
-          : allReview;
+    const netValues =
+      Object.values(searchValues)?.length > 0
+        ? searchValues
+        : { voucherCategoryIds: voucherIdList };
 
     const searchValue = {
-      ...searchValues,
-      IsBranchWise: true,
-      IsUserWise: false
+      ...netValues,
+      isBranchWise: true,
+      isUserWise: false,
+      isPosted
     };
-    downloadExcel(apiEndpoint, searchValue, fileName());
+
+    downloadExcel(
+      allTransaction,
+      ensureArrayForKey(searchValue, 'voucherCategoryIds'),
+      fileName()
+    );
   };
 
   function handleAddBtn() {
@@ -520,7 +531,6 @@ export default function InvoiceList() {
 
   function parseQueryString(queryString) {
     if (!queryString) return;
-    console.log('queryString', queryString);
     const params = queryString.split('&');
     const result = {};
 
@@ -528,12 +538,10 @@ export default function InvoiceList() {
       const [key, value] = param.split('=');
       result[key] = value;
     });
-    console.log('result', result);
     return result;
   }
 
   const getSearchValues = (data) => {
-    console.log(parseQueryString(data));
     // const searchQuery = {
     //   ...data,
     //   TransactionDate: formatDate(data?.TransactionDate),
