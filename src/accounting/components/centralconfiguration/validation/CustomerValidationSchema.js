@@ -8,6 +8,7 @@ const CustomerValidationSchema = yup
       .required('This field is mandatory'),
     address: yup.string().trim().max(500, 'Maximum 500 characters allowed'),
     customerGroupId: yup.string().trim().required('This field is mandatory'),
+    agencyCode: yup.string().required("Agency Code is mandatory"),
     emailAddress: yup
       .string()
       .nullable()

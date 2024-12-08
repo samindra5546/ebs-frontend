@@ -418,7 +418,7 @@ const Customer = () => {
           name: 'agencyCode',
           type: 'text',
           placeholder: 'Enter Code',
-          required: false
+          required: true
         },
         {
           label: 'Status',
