@@ -144,12 +144,12 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    // {
+    //   label: 'TXN Date',
+    //   className: 'w-25',
+    //   key: 'clearingDate',
+    //   render: (value) => formatDatewithMonth(value)
+    // },
     {
       label: 'Amount',
       className: 'w-25',
@@ -220,12 +220,12 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    {
-      label: 'Transaction Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    // {
+    //   label: 'Transaction Date',
+    //   className: 'w-25',
+    //   key: 'clearingDate',
+    //   render: (value) => formatDatewithMonth(value)
+    // },
     {
       label: 'Amount',
       className: 'w-25',
