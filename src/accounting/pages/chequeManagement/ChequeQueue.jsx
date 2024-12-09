@@ -222,16 +222,22 @@ const ChequeQueue = () => {
       options: bankBranchDropdown?.data,
       isSearchable: true
     },
+    // {
+    //   label: 'Account Name',
+    //   placeholder: 'Choose an Account',
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   name: 'BanKAccountId',
+    //   type: 'dropdown',
+    //   // asyncOptionsUrl: API.DROPDOWN_ACCOUNT,
+    //   options: bankAccDropdown?.data,
+    //   isSearchable: true
+    // },
     {
-      label: 'Account Name',
-      placeholder: 'Choose an Account',
-      dataLabel: 'name',
-      dataValue: 'id',
-      name: 'BanKAccountId',
-      type: 'dropdown',
-      // asyncOptionsUrl: API.DROPDOWN_ACCOUNT,
-      options: bankAccDropdown?.data,
-      isSearchable: true
+      label: 'Account Number',
+      name: 'BanKAccountNo',
+      type: 'text',
+      placeholder: 'Enter Account Number'
     },
     {
       label: 'Document No.',
@@ -571,6 +577,7 @@ const ChequeQueue = () => {
                 </form>
               </div>
             </CommonModal>
+
             {/*...................... Modal Form For Update ......................*/}
             <CommonModal show={isUpdate} size={'lg'}>
               <div>

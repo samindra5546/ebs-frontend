@@ -96,8 +96,13 @@ const BankAccountModify = () => {
   };
 
   const watchedValues = watch();
-  const { id, bankAccountTypeName, bankName, bankBranchName, ...rest } =
-    ACCOUNT_INFO;
+  const {
+    id = '',
+    bankAccountTypeName = '',
+    bankName = '',
+    bankBranchName = '',
+    ...rest
+  } = ACCOUNT_INFO || {};
   const [isFormChanged, setIsFormChanged] = useState(false);
 
   useEffect(() => {
