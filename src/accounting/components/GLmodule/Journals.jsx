@@ -135,7 +135,7 @@ const Journals = ({
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
           genParticular: yup.string().required('Narration is required'),
-          periodId: yup.string().required('Period Id is required.'),
+          periodId: yup.string().required('Period is required.'),
 
           // currencyInformationId: yup.string().required('Currency is required'),
           // valueDate: yup
@@ -236,7 +236,7 @@ const Journals = ({
           requisitionId: invoiceEditData?.requisitionNo,
           bankId: invoiceEditData?.bankCheque?.bankId,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
-          banKAccountId: invoiceEditData?.bankCheque?.banKAccountId,
+          banKAccountNo: invoiceEditData?.bankCheque?.banKAccountNo,
           party: invoiceEditData?.bankCheque?.party,
           chequeNo: invoiceEditData?.bankCheque?.chequeNo,
           chequeType: invoiceEditData?.bankCheque?.chequeType,
@@ -551,17 +551,18 @@ const Journals = ({
   const value = watch([
     'bankId',
     'bankBranchId',
-    'banKAccountId',
+    'banKAccountNo',
     'party',
     'chequeNo',
     'chequeType',
     'passDate',
     'expireDate'
   ]);
+
   const keys = [
     'bankId',
     'bankBranchId',
-    'banKAccountId',
+    'banKAccountNo',
     'party',
     'chequeNo',
     'chequeType',
@@ -784,17 +785,19 @@ const Journals = ({
       if (hasInvoiceId) return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
     }
-
+    // ------------------
     if (
       isBankPath &&
-      !(bankInfoPayload?.bankId &&
+      !(
+        bankInfoPayload?.bankId &&
         bankInfoPayload?.bankBranchId &&
-        bankInfoPayload?.banKAccountId &&
+        bankInfoPayload?.banKAccountNo &&
         bankInfoPayload?.party &&
         bankInfoPayload?.chequeNo &&
         bankInfoPayload?.passDate &&
-        bankInfoPayload?.expireDate,
-      bankInfoPayload?.chequeType)
+        bankInfoPayload?.expireDate &&
+        bankInfoPayload?.chequeType
+      )
     )
       return notifyError(
         "Please provide all Cheque Information, some information's are missing!"
@@ -952,7 +955,9 @@ const Journals = ({
           options: bankDropOptions?.data,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: true
+          floatingLabel: true,
+          required: true,
+          isClearable: true
           // noBottomMargin: true
         },
         {
@@ -962,17 +967,21 @@ const Journals = ({
           options: branchDropOptions?.data,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: true
+          floatingLabel: true,
+          required: true,
+          isClearable: true
           // noBottomMargin: true
         },
         {
-          label: 'Select Account',
-          name: 'banKAccountId',
-          type: 'searchableDropdown',
-          options: accountDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true
+          label: 'Account Number',
+          name: 'banKAccountNo',
+          type: 'text',
+          placeholder: 'Enter Account Number',
+          // options: accountDropOptions?.data,
+          // dataLabel: 'name',
+          // dataValue: 'id',
+          floatingLabel: true,
+          required: true
           // noBottomMargin: true
         },
         {
@@ -1216,7 +1225,7 @@ const Journals = ({
       //chequeInfo
       setValue('bankId', null);
       setValue('bankBranchId', null);
-      setValue('banKAccountId', null);
+      setValue('banKAccountNo', null);
       setValue('party', null);
       setValue('chequeNo', null);
       setValue('chequeType', null);
@@ -1928,7 +1937,10 @@ const Journals = ({
                                 )
                               }
                               noBottomMargin
-                              getSelectedValue={(data) => console.log(data)}
+                              getSelectedValue={(data) => {
+                                // console.log(data);
+                                return;
+                              }}
                             />
                             {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
@@ -2374,13 +2386,20 @@ const Journals = ({
                                 dataLabel: field?.dataLabel,
                                 dataValue: field?.dataValue,
                                 options: field?.options,
-                                getSelectedValue: (data) => console.log(data)
+                                getSelectedValue: (data) => {
+                                  // console.log(data);
+                                  return;
+                                }
                               })}
                               {...(field?.type === 'searchableDropdown' && {
                                 labelKey: field?.dataLabel,
                                 valueKey: field?.dataValue,
                                 options: field?.options,
-                                onChangeHandler: (data) => console.log(data)
+                                isClearable: field?.isClearable,
+                                onChangeHandler: (data) => {
+                                  // console.log(data);
+                                  return;
+                                }
                               })}
                             />
                           </Col>

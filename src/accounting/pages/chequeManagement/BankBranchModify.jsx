@@ -189,7 +189,7 @@ const BankBranchModify = () => {
   // };
 
   const watchedValues = watch();
-  const { bankName, id, ...rest } = BRANCH_INFO;
+  const { bankName = '', id = '', ...rest } = BRANCH_INFO || {};
   const [isFormChanged, setIsFormChanged] = useState(false);
 
   useEffect(() => {
@@ -298,6 +298,4 @@ const BankBranchModify = () => {
 };
 
 export default BankBranchModify;
-
-
 
