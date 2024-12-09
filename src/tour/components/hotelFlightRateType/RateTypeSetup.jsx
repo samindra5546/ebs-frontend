@@ -1,0 +1,187 @@
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
+import useHookForm from '../../../shared/hooks/useHookForm';
+
+const RateTypeSetup = () => {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const [rateTypeId, setRateTypeId] = useState('');
+  const [currentValue, setCurrentValue] = useState(
+    state
+      ? state
+      : {
+          code: '',
+          description: ''
+        }
+  );
+
+  const inputFormRef = useRef(null);
+
+  const rateTypeSchema = yup
+    .object({
+      code: yup
+        .string()
+        .trim()
+        .required('Visa type code is required')
+        .max(100, "Visa type code shouldn't be larger than 100 characters"),
+      description: yup
+        .string()
+        .trim()
+        .nullable()
+        .max(200, "Description shouldn't be larger than 200 characters")
+    })
+    .required();
+
+  // hook form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    reset,
+    formState: { errors }
+  } = useHookForm({
+    schema: rateTypeSchema,
+    defaultValues: currentValue
+  });
+
+  // visa type create mutation
+  const { mutate: createMutate, isLoading: rateTypeLoading } = usePostMutation(
+    `/propertyRateType`,
+    {
+      onSuccess: (response) => {
+        setRateTypeId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
+        setCurrentValue(response?.data?.data);
+      }
+    }
+  );
+
+  // visa type update mutation
+  const { mutate: visaTypeUpdateMutate, isLoading: rateTypeUpdateLoading } =
+    usePutMutation(`/propertyRateType`, {
+      onSuccess: (response) => {
+        setRateTypeId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
+        setCurrentValue(response?.data?.data);
+      }
+    });
+
+  const handleFormSubmit = (data) => {
+    if (rateTypeId) {
+      visaTypeUpdateMutate({
+        id: rateTypeId,
+        ...data
+      });
+    } else {
+      createMutate(data);
+    }
+  };
+
+  useEffect(() => {
+    if (state) {
+      rateTypeUpdateHandler(state);
+    }
+  }, [state]);
+
+  // visa type update handler
+  const rateTypeUpdateHandler = (data) => {
+    setRateTypeId(data?.id);
+    setFormValues(data);
+  };
+
+  const setFormValues = (data) => {
+    setValue('code', data?.code);
+    setValue('description', data?.description);
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
+    });
+  };
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={'Rate Type List / Rate Type Setup'}
+        motherMenu="Hotel & Flight Configurations"
+        pageContent={'Rate'}
+      />
+      <div className="d-flex justify-content-end mb-4">
+        <CreateOrBackToList path={'/hf-rate-type'} type={'list'} />
+      </div>
+
+      <div>
+        <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
+          <div className="card">
+            <AppCardHeader
+              title={`${rateTypeId ? 'Update' : 'Create'} Visa Type`}
+            />
+
+            <div className="card-body">
+              <div className="row">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="name">
+                    Rate Type Code
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                </div>
+
+                <div className="col-md-9">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Rate Type Code"
+                    {...register('code')}
+                    id="code"
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">{errors.code?.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="row mt-3">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="description">
+                    Description
+                    <span className="text-danger">&nbsp;</span>
+                  </label>
+                </div>
+
+                <div className="col-md-9">
+                  <textarea
+                    type="text"
+                    className="form-control"
+                    placeholder="Rate Type Description"
+                    {...register('description')}
+                    id="description"
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.description?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <CustomSubmit
+            isUpdateMood={rateTypeId}
+            isLoading={rateTypeLoading || rateTypeUpdateLoading}
+            onUpdate={() => navigate('/hf-rate-type')}
+            onReset={() => reset(currentValue)}
+          />
+        </form>
+      </div>
+    </Fragment>
+  );
+};
+
+export default RateTypeSetup;
