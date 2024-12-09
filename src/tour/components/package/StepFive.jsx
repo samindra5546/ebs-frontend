@@ -17,7 +17,7 @@ const StepFive = ({
   render,
   isDetailsLoading
 }) => {
-  const [itineraryImageList, setItineraryImageList] = useState([]);
+  const [itineraryImageCollection, setItineraryImageCollection] = useState({});
 
   const {
     handleSubmit,
@@ -32,7 +32,7 @@ const StepFive = ({
     defaultValues: formData
   });
 
-  const { packageWiseItinerary } = watch();
+  const { packageWiseItinerary, itineraryImages } = watch();
 
   const { data: dataPackageWiseItineraryDropdown } = useGetQuery(
     ['package_wise_itinerary_dropdown'],
@@ -45,14 +45,9 @@ const StepFive = ({
   const { mutate: updateStep, isLoading } = usePostMutation(
     '/tourPackages/save/stepFive',
     {
-      onSuccess: () => stepForward()
+      onSuccess: () => updateCentralState()
     }
   );
-
-  function stepForward() {
-    updateCentralState();
-    nextStep();
-  }
 
   function stepBackward() {
     updateCentralState();
@@ -61,6 +56,65 @@ const StepFive = ({
 
   function updateCentralState() {
     // setFormData((prev) => ({ ...prev, stepFour: getValues() }));
+  }
+
+  // This function maps the currently uploaded images to the previously selected itinerary id
+  // After that it sets the newly selected itinerary id to the input
+  function processItineraryImages(event, hookFormChange) {
+    // Map the currently uploaded images to the previously selected itinerary id
+    if (packageWiseItinerary && itineraryImages) {
+      setItineraryImageCollection((prev) => ({
+        ...prev,
+        [packageWiseItinerary]: itineraryImages
+      }));
+    }
+
+    // Rendering the images of the newly selected itinerary
+    const newSelectedItineraryId = event.target.value;
+    setValue(
+      'itineraryImages',
+      itineraryImageCollection?.[newSelectedItineraryId]
+    );
+
+    // Set the newly selected itinerary to the input
+    hookFormChange?.(event);
+  }
+
+  function onSubmit(formData) {
+    const { packageImages } = formData;
+
+    const updatedItineraryImages = { ...itineraryImageCollection };
+
+    if (packageWiseItinerary && itineraryImages) {
+      updatedItineraryImages[packageWiseItinerary] = itineraryImages;
+      setItineraryImageCollection(updatedItineraryImages); // update the itinerary-images state on submit
+    }
+
+    const payload = new FormData();
+    payload.append('packageId', packageId);
+
+    packageImages?.forEach((eachImage) => {
+      payload.append('packageImages', eachImage);
+    });
+
+    const itineraryContentList = [];
+
+    Object.keys(updatedItineraryImages).forEach((eachKey) => {
+      const itineraryContent = {};
+      itineraryContent.packageItineraryId = eachKey;
+      itineraryContent.itineraryPaths = [];
+
+      const tempImages = updatedItineraryImages[eachKey];
+      tempImages?.forEach((eachImage) => {
+        payload.append('itineraryImages', eachImage);
+        itineraryContent.itineraryPaths.push(eachImage?.name);
+      });
+
+      itineraryContentList.push(itineraryContent);
+    });
+
+    payload.append('itineraryContents', JSON.stringify(itineraryContentList));
+    updateStep(payload);
   }
 
   return (
@@ -86,7 +140,7 @@ const StepFive = ({
       ) : (
         <form
           className="form-valide"
-          // onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit(onSubmit)}
           noValidate>
           <div className="card">
             <AppCardHeader title="Package Images" />
@@ -108,6 +162,7 @@ const StepFive = ({
                     name="packageWiseItinerary"
                     options={dataPackageWiseItineraryDropdown}
                     label="Select Itinerary"
+                    handleChange={processItineraryImages}
                   />
                 </div>
               </div>
