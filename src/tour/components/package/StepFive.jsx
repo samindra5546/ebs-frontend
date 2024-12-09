@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
@@ -116,6 +116,23 @@ const StepFive = ({
     payload.append('itineraryContents', JSON.stringify(itineraryContentList));
     updateStep(payload);
   }
+
+  useEffect(() => {
+    if (formData) {
+      const { itineraryContents, tourPackageContents } = formData;
+      const temp = {};
+      itineraryContents?.forEach((eachContent) => {
+        const id = eachContent?.packageItineraryId;
+        if (id in temp) {
+          temp[id]?.push(eachContent?.path);
+        } else {
+          temp[id] = [eachContent?.path];
+        }
+      });
+
+      console.log('🚀 ~ useEffect ~ temp:', temp);
+    }
+  }, [formData]);
 
   return (
     <>

@@ -245,6 +245,11 @@ const CreateOrEditPackage = () => {
             : '',
         isDiscountInPercentage: !!_data?.isDiscountInPercentage,
         isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
+      },
+      stepFive: {
+        ...prevState.stepFive,
+        itineraryContents: _data?.itineraryContents,
+        tourPackageContents: _data?.tourPackageContents
       }
     }));
   };
