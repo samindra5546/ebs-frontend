@@ -111,6 +111,7 @@ export const API = {
   GetMappedCOA_CFS: `${ApiPrefix}/CaptionAndChartOfAccountMap/GetCashFlowCaptionsMappedData`,
 
   // Transaction
+  GetPeriodID: `${ApiPrefix}/Period/periodByTransDate`,
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
   create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
   update_voucher_attachment__url: `${ApiPrefix}/Transaction/UpdateVoucherAttachments`,

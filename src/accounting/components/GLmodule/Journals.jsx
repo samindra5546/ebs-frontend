@@ -153,6 +153,7 @@ const Journals = ({
           //     schema.required('Purchase order number is required.'),
           //   otherwise: (schema) => schema.notRequired()
           // }),
+
           transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
               postingKeyId: yup.string().required('Required Field'),
@@ -196,6 +197,7 @@ const Journals = ({
       transDate:
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
+      // periodId: periodData?.data?.id
     },
     values: hasInvoiceId
       ? {
@@ -230,7 +232,7 @@ const Journals = ({
                   : 0,
               accParticular: item?.accountParticular
             })),
-          valueDate: invoiceEditData?.clearingDate,
+          // valueDate: invoiceEditData?.clearingDate,
           requisitionId: invoiceEditData?.requisitionNo,
           bankId: invoiceEditData?.bankCheque?.bankId,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
@@ -727,7 +729,7 @@ const Journals = ({
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
-        clearingDate: formatDate(data?.valueDate),
+        // clearingDate: formatDate(data?.valueDate),
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
@@ -886,13 +888,13 @@ const Journals = ({
           label: 'Period',
           name: 'periodId',
           type: 'dropdown',
-          placeholder: 'Select Period',
+          placeholder: 'Auto Select',
           options: periodsList?.data,
           dataLabel: 'name',
           dataValue: 'id',
           required: true,
           floatingLabel: true,
-          disabled: true,
+          disabled: true
         },
         {
           label: 'PO Number',
@@ -1084,6 +1086,17 @@ const Journals = ({
       setReqID(ReqID);
     }
   }, [watch('requisitionId')]);
+
+  const { data: periodData, isSuccess: successToGetPeriodId } = useGET(
+    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
+    null,
+    !!formatDate(watch('transDate'))
+  );
+
+  useEffect(() => {
+    if (!!periodData?.data?.id) setValue('periodId', periodData?.data?.id);
+    else setValue('periodId', '');
+  }, [periodData?.data]);
 
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
@@ -1620,8 +1633,10 @@ const Journals = ({
                                 {...(field?.type === 'datePicker' && {
                                   readOnly: field?.disabled,
                                   canEdit: true
+                                  // onDateSelect: (data) =>
+                                  //   console.log(formatDate(data))
                                 })}
-                                {...(field?.name === 'valueDate' && {
+                                {...(field?.name === 'transDate' && {
                                   weekEnds: !yearInfo?.data?.weekendTransAllowed
                                     ? yearInfo?.data?.weekends
                                     : '',
@@ -1632,6 +1647,17 @@ const Journals = ({
                                   min: () => fnMinValueDate(yearInfo?.data),
                                   max: () => fnMaxValueDate()
                                 })}
+                                // {...(field?.name === 'valueDate' && {
+                                //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                                //     ? yearInfo?.data?.weekends
+                                //     : '',
+
+                                //   holidays: !yearInfo?.data?.holidayTransAllowed
+                                //     ? yearInfo?.data?.holidays
+                                //     : '',
+                                //   min: () => fnMinValueDate(yearInfo?.data),
+                                //   max: () => fnMaxValueDate()
+                                // })}
                                 required={field?.required}
                                 floatingLabel={field?.floatingLabel}
                                 noBottomMargin={field?.noBottomMargin}
