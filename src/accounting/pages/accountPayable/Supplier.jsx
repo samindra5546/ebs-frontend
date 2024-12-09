@@ -774,13 +774,14 @@ const Supplier = () => {
       type: 'reactInputDropDown',
       dataLabel: 'name',
       dataCode: 'id',
+      placeholder: "Select Group",
       options: groupDropDown?.data || []
     },
     {
       label: 'Supplier Number',
       name: 'supplierNumber',
       type: 'text',
-      placeholder: 'Enter Number'
+      placeholder: 'Enter Supplier Number'
     },
     {
       label: 'Supplier Name',
@@ -798,7 +799,7 @@ const Supplier = () => {
       label: 'Cheque Name',
       name: 'chequeName',
       type: 'text',
-      placeholder: 'Enter Name'
+      placeholder: 'Enter Cheque Name'
     },
     {
       label: 'Status',
