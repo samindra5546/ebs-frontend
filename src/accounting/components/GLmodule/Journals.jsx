@@ -77,7 +77,7 @@ const Journals = ({
 
   const journalDetailSingleRow = {
     postingKeyId: null,
-    spgl: null,
+    glIndicatorId: null,
     // cpc: null,
     drAmount: null,
     crAmount: null,
@@ -167,7 +167,7 @@ const Journals = ({
                 then: (schema) => schema.required('Required Field'),
                 otherwise: (schema) => schema.notRequired()
               }),
-              spgl: yup.string().when('isSPGL', {
+              glIndicatorId: yup.string().when('isSPGL', {
                 is: (val) => Boolean(val),
                 then: (schema) => schema.required('Required field'),
                 otherwise: (schema) => schema.notRequired()
@@ -216,7 +216,7 @@ const Journals = ({
                 item?.bankAccountName,
               type: item?.postingKeyType,
               isSPGL: false,
-              spgl: item?.glIndicatorId,
+              glIndicatorId: item?.glIndicatorId,
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
               )?.isDebit,
@@ -489,7 +489,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -506,7 +506,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -523,7 +523,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else
@@ -531,7 +531,7 @@ const Journals = ({
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
     });
@@ -764,7 +764,7 @@ const Journals = ({
               actualId: details?.chartofAccountId
             }),
             // reconGlId: null,
-            glIndicatorId: parseInt(details?.spgl),
+            glIndicatorId: parseInt(details?.glIndicatorId),
             cpc: details?.cpc,
             drCrAmount: checkCrDrAmount({
               drAmount: details?.drAmount,
@@ -1208,7 +1208,7 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.bankName`, null);
     setValue(`transactionDetailsGlobals.${index}.bankId`, null);
 
-    setValue(`transactionDetailsGlobals.${index}.spgl`, null);
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
     setValue(`transactionDetailsGlobals.${index}.cpc`, null);
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
@@ -1300,7 +1300,7 @@ const Journals = ({
             chartofAccountId,
 
             postingKeyId: item?.postingKeyId,
-            spgl: item?.spgl,
+            glIndicatorId: item?.glIndicatorId,
             cpc: item?.cpc,
             accParticular: item?.accParticular,
             currentAccTypeId: item?.currentAccTypeId,
@@ -1336,11 +1336,14 @@ const Journals = ({
   ) => {
     const hasInvalidField = templateDetails.some((item) => {
       if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure spgl field is not null
+        // If isSPGL is true, ensure glIndicatorId field is not null
         return (
-          item?.spgl === '' || item?.spgl === null || item?.spgl === undefined
+          item?.glIndicatorId === '' ||
+          item?.glIndicatorId === null ||
+          item?.glIndicatorId === undefined
         );
       }
+
       return (
         item[field] === '' ||
         item[field] === null ||
@@ -1426,7 +1429,7 @@ const Journals = ({
       ({
         chartofAccountId,
         postingKeyId,
-        spgl,
+        glIndicatorId,
         customerId,
         supplierId,
         bankAccountId,
@@ -1438,7 +1441,7 @@ const Journals = ({
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spgl: spgl ? parseInt(spgl) : null,
+        glIndicatorId: glIndicatorId ? parseInt(glIndicatorId) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -1498,7 +1501,7 @@ const Journals = ({
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spgl',
+        'glIndicatorId',
         'SPGL cannot be empty',
         true
       )
@@ -1518,7 +1521,7 @@ const Journals = ({
       ({
         chartofAccountId,
         postingKeyId,
-        spgl,
+        glIndicatorId,
         customerId,
         supplierId,
         bankAccountId,
@@ -1530,7 +1533,7 @@ const Journals = ({
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spgl: spgl ? parseInt(spgl) : null,
+        glIndicatorId: glIndicatorId ? parseInt(glIndicatorId) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -1918,7 +1921,7 @@ const Journals = ({
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.spgl`}
+                              name={`transactionDetailsGlobals.${index}.glIndicatorId`}
                               errors={errors}
                               placeholder={'Any'}
                               options={SPGLlist?.data?.filter(
@@ -1946,7 +1949,7 @@ const Journals = ({
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
-                                    ?.spgl?.message
+                                    ?.glIndicatorId?.message
                                 }
                               </div>
                             )}
