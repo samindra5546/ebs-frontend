@@ -912,7 +912,7 @@ const Journals = ({
           label: 'Reference Number',
           name: 'referenceNumber',
           type: 'text',
-          placeholder: 'Enter Payment Reference',
+          placeholder: 'Enter Payment Ref.',
           // required: true,
           disabled: false,
           floatingLabel: true
@@ -2539,4 +2539,3 @@ const postingKeyCategoryTypes = {
   Bank: 3,
   GL: 4
 };
-
