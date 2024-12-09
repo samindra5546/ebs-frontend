@@ -132,7 +132,7 @@ const Supplier = () => {
       department: editableItem?.department ?? '',
       designation: editableItem?.designation ?? '',
       paymentTerms: editableItem?.paymentTerms ?? '',
-      agencyCode: editableItem?.agencyCode || '',
+      supplierCode: editableItem?.supplierCode || '',
       status: !!editableItem?.status
     }
   });
@@ -201,7 +201,7 @@ const Supplier = () => {
       binNumber: data?.binNumber ?? '',
       designation: data?.designation ?? '',
       department: data?.department ?? '',
-      agencyCode: data?.agencyCode || '',
+      supplierCode: data?.supplierCode || '',
       status: Boolean(data?.status),
       isReverseEntry: Boolean(data?.isReverseEntry)
     };
@@ -405,7 +405,6 @@ const Supplier = () => {
   };
 
   const handleView = (data) => {
-    // console.log(data);
     setIsAdd(false);
     setIsUpdating(false);
     setEditableItem(data);
@@ -451,7 +450,8 @@ const Supplier = () => {
     ['Payment Terms', 'paymentTermsName'],
     ['Withholding Tax Code', 'withHoldingTaxCodeName'],
     ['BIN Number', 'binNumber'],
-    ['Currency', 'currencyCode']
+    ['Currency', 'currencyCode'],
+    ['Supplier Code', 'supplierCode'],
   ]);
 
   const handleEdit = (data) => {
@@ -558,11 +558,11 @@ const Supplier = () => {
           required: false
         },
         {
-          label: 'Agency Code',
-          name: 'agencyCode',
+          label: 'Supplier Code',
+          name: 'supplierCode',
           type: 'text',
-          placeholder: 'Enter Code',
-          required: false
+          placeholder: 'Enter Supplier Code',
+          required: true
         },
         {
           label: 'Status',
@@ -774,13 +774,14 @@ const Supplier = () => {
       type: 'reactInputDropDown',
       dataLabel: 'name',
       dataCode: 'id',
+      placeholder: "Select Group",
       options: groupDropDown?.data || []
     },
     {
       label: 'Supplier Number',
       name: 'supplierNumber',
       type: 'text',
-      placeholder: 'Enter Number'
+      placeholder: 'Enter Supplier Number'
     },
     {
       label: 'Supplier Name',
@@ -798,7 +799,7 @@ const Supplier = () => {
       label: 'Cheque Name',
       name: 'chequeName',
       type: 'text',
-      placeholder: 'Enter Name'
+      placeholder: 'Enter Cheque Name'
     },
     {
       label: 'Status',
@@ -1156,4 +1157,3 @@ const Supplier = () => {
 };
 
 export default Supplier;
-
