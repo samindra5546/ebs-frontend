@@ -418,7 +418,7 @@ const Customer = () => {
           name: 'agencyCode',
           type: 'text',
           placeholder: 'Enter Code',
-          required: false
+          required: true
         },
         {
           label: 'Status',
@@ -427,7 +427,7 @@ const Customer = () => {
           required: false
         },
         {},
-        isUpdating
+        isUpdating && editableItem?.hasReverseEntry === true
           ? {}
           : {
               label: 'Create Supplier',
@@ -909,4 +909,3 @@ const Customer = () => {
 };
 
 export default Customer;
-

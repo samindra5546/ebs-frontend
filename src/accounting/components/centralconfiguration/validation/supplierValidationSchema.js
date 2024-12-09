@@ -31,7 +31,8 @@ const SupplierValidationSchema = yup
       .string()
       .trim()
       .max(100, 'Maximum 100 characters allowed')
-      .required('This field is mandatory')
+      .required('This field is mandatory'),
+    supplierCode: yup.string().required('Supplier Code is mandatory')
   })
   .required();
 

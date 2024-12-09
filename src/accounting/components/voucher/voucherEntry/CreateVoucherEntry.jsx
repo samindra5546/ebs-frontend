@@ -811,7 +811,7 @@ function CreateVoucherEntry({
   } = useGET(API.FinancialDateTransection);
 
   const { data: voucherTypeDropdown } = useGET(
-    API.get_dropdown_for_voucher_category
+    API.DOCUMENT_TYPES_DD
   );
 
   const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({

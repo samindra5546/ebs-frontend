@@ -155,8 +155,8 @@ const BankBranchModify = () => {
     },
     {
       name: 'landPhoneNo',
-      label: 'Land Phone',
-      placeholder: 'Land Phone Number',
+      label: 'Land Phone Number',
+      placeholder: 'Enter Land Phone Number',
       required: false,
       type: 'text'
     },
@@ -189,7 +189,7 @@ const BankBranchModify = () => {
   // };
 
   const watchedValues = watch();
-  const { bankName, id, ...rest } = BRANCH_INFO;
+  const { bankName = '', id = '', ...rest } = BRANCH_INFO || {};
   const [isFormChanged, setIsFormChanged] = useState(false);
 
   useEffect(() => {
@@ -298,6 +298,4 @@ const BankBranchModify = () => {
 };
 
 export default BankBranchModify;
-
-
 

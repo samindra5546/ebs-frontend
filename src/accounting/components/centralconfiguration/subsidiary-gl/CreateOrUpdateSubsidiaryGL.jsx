@@ -83,6 +83,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchema),
     defaultValues: {
+      accNo: '',
       branchConsolidation: 'consolidate',
       statementType: null,
       accStatus: true,

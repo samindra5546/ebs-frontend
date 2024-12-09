@@ -133,10 +133,7 @@ function transactionDetailsPDF({
       style: 'tableData'
     },
     spgl: {
-      text:
-        item?.spGlName && item?.spGl
-          ? `${item?.spGlName}(${item?.spGl})  `
-          : '',
+      text: item?.indicator ? `${item?.indicator}` : '',
       style: 'tableData'
     },
     drAmount: {
@@ -204,7 +201,7 @@ function transactionDetailsPDF({
               },
               {},
               {
-                text: `DOC Date: ${dateFormatterUTC(clearingDate) || ''} `,
+                text: `Document Date: ${clearingDate ? dateFormatterUTC(clearingDate) : ''} `,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -492,8 +489,8 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                     {documentNumber}
                   </td>
                   <td className="p-2  text-end">
-                    <span className="fw-bolder">DOC Date:</span>
-                    {' ' + dateFormatterUTC(clearingDate)} &emsp;
+                    <span className="fw-bolder">Document Date:</span>
+                    {clearingDate ? dateFormatterUTC(clearingDate) : ''} &emsp;
                     <span className="fw-bolder">Posting Status:</span>
                     {prePostingTrnsactionId > 0
                       ? ' Un Posted'
@@ -577,9 +574,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
                                     : ''}
                           </td>
                           <td className="">
-                            {item?.spGlName && item?.spGl
-                              ? `${item?.spGlName}(${item?.spGl})  `
-                              : ''}
+                            {item?.indicator ? `${item?.indicator}` : ''}
                           </td>
                           <td className="text-end">
                             {item?.drCrAmount > 0

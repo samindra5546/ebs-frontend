@@ -165,10 +165,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               style: 'tableData'
             },
             spgl: {
-              text:
-                item?.spGlName && item?.spGl
-                  ? `${item?.spGlName}(${item?.spGl})  `
-                  : '',
+              text: item?.indicator ? `${item?.indicator}` : '',
               style: 'tableData'
             },
             drAmount: {
