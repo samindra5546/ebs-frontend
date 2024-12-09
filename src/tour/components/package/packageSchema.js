@@ -528,5 +528,13 @@ const stepFourSchema = ({ defaultMarkup, isDefaultMarkupInPercentage }) =>
     })
     .required();
 
-export { stepFourSchema, stepOneSchema, stepThreeSchema, stepTwoSchema };
+const stepFiveSchema = yup.object({});
+
+export {
+  stepFiveSchema,
+  stepFourSchema,
+  stepOneSchema,
+  stepThreeSchema,
+  stepTwoSchema
+};
 

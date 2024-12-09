@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { usePostMutation } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
+import CustomImageUploader from '../../../shared/components/custom-uploader/custom-image-uploader/CustomImageUploader';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import StepButtons from './StepButtons';
+import { stepFiveSchema } from './packageSchema';
 
 const StepFive = ({
   prevStep,
@@ -13,6 +17,30 @@ const StepFive = ({
   render,
   isDetailsLoading
 }) => {
+  const [itineraryImageList, setItineraryImageList] = useState([]);
+
+  const {
+    handleSubmit,
+    setValue,
+    getValues,
+    control,
+    watch,
+    trigger,
+    formState: { errors, isValid, dirtyFields }
+  } = useHookForm({
+    schema: stepFiveSchema,
+    defaultValues: formData
+  });
+
+  const { packageWiseItinerary } = watch();
+
+  const { data: dataPackageWiseItineraryDropdown } = useGetQuery(
+    ['package_wise_itinerary_dropdown'],
+    '/tourPackages/tourPackageItinerary',
+    { enabled: !!packageId },
+    { tourPackageId: packageId }
+  );
+
   // This post/save is internally an update operation in the backend
   const { mutate: updateStep, isLoading } = usePostMutation(
     '/tourPackages/save/stepFive',
@@ -62,17 +90,34 @@ const StepFive = ({
           noValidate>
           <div className="card">
             <AppCardHeader title="Package Images" />
-            <div className="card-body"></div>
-          </div>
-
-          <div className="card">
-            <AppCardHeader title="Itinerary Contents" />
-            <div className="card-body"></div>
+            <div className="card-body">
+              <CustomImageUploader.Multiple
+                control={control}
+                name="packageImages"
+              />
+            </div>
           </div>
 
           <div className="card">
             <AppCardHeader title="Itinerary Images" />
-            <div className="card-body"></div>
+            <div className="card-body">
+              <div className="row mb-5">
+                <div className="col-lg-6">
+                  <CustomSelect
+                    control={control}
+                    name="packageWiseItinerary"
+                    options={dataPackageWiseItineraryDropdown}
+                    label="Select Itinerary"
+                  />
+                </div>
+              </div>
+
+              <CustomImageUploader.Multiple
+                control={control}
+                name="itineraryImages"
+                isDisabled={!packageWiseItinerary}
+              />
+            </div>
           </div>
 
           <StepButtons
