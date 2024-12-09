@@ -19,7 +19,7 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
+// import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
@@ -43,6 +43,7 @@ import { postingKeyTypes } from '../../utils/constants';
 import formatDate from '../../utils/formatDate';
 import amountFormatter from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
+import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -143,12 +144,12 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    {
-      label: 'TXN Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    // {
+    //   label: 'TXN Date',
+    //   className: 'w-25',
+    //   key: 'clearingDate',
+    //   render: (value) => formatDatewithMonth(value)
+    // },
     {
       label: 'Amount',
       className: 'w-25',
@@ -218,12 +219,12 @@ export default function InvoiceList() {
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
     },
-    {
-      label: 'Transaction Date',
-      className: 'w-25',
-      key: 'clearingDate',
-      render: (value) => formatDatewithMonth(value)
-    },
+    // {
+    //   label: 'Transaction Date',
+    //   className: 'w-25',
+    //   key: 'clearingDate',
+    //   render: (value) => formatDatewithMonth(value)
+    // },
     {
       label: 'Amount',
       className: 'w-25',
@@ -257,17 +258,15 @@ export default function InvoiceList() {
   // const handleShow = () => setShow(true);
 
   // get all voucher-ids keys
-  const { data: voucherIdsData } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+  const { data: voucherIdsData } = useGET(API.DOCUMENT_TYPES_DD, {
+    typeId: currentPostingKeyCategoryId
+  });
 
   const voucherIdList = voucherIdsData?.data?.map((item) => item?.id);
 
-  const { data: PostedUnPostedData } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+  const { data: PostedUnPostedData } = useGET(API.DOCUMENT_TYPES_DD, {
+    typeId: currentPostingKeyCategoryId
+  });
 
   const voucherIdListParams = () => {
     if (!voucherIdList?.length > 0) return null;
@@ -276,7 +275,8 @@ export default function InvoiceList() {
       ?.map((id) => `voucherCategoryIds=${id}`)
       ?.join('&');
 
-    return `?${paramText}`;
+    if (Object.values(searchValues)?.length > 0) return null;
+    else return `?${paramText}`;
   };
 
   const formatObjectParams = (obj) => {
@@ -287,51 +287,57 @@ export default function InvoiceList() {
     return Object.keys(filteredObj).length > 0 ? filteredObj : null;
   };
 
+  //search and get all URL
+  const url =
+    Object.values(searchValues)?.length > 0
+      ? `${API.ModuleWiseTransactionReport}`
+      : `${API.ModuleWiseTransactionReport}${voucherIdListParams()}`;
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    `api/Transaction/GetModuleWiseTransaction${voucherIdListParams()}`,
+    url,
     {
       ...formatObjectParams(searchValues),
       pageNumber: page,
       pageSize: size,
       isPosted
     },
-    !!voucherIdListParams()
+    !!voucherIdListParams() || Object.values(searchValues)?.length > 0
   );
 
   const { data: { data: usersData = [] } = {} } = useQuery([
     '/api/User/DropdownForUsers'
   ]);
 
-  const searchFields = [
-    {
-      label: 'Document Number',
-      name: 'TransactionNo',
-      type: 'text',
-      placeholder: 'Enter Document Number'
-    },
-    {
-      label: 'Document Date',
-      name: 'TransactionDate',
-      type: 'date',
-      placeholder: 'Enter Document Date'
-    },
-    {
-      label: 'Transaction Date',
-      name: 'ClearingDate',
-      type: 'date',
-      placeholder: 'Enter Transaction Date'
-    },
-    {
-      label: 'Entry User',
-      name: 'UserId',
-      type: 'reactInputDropDown',
-      options: usersData
-    }
-  ];
+  // const searchFields = [
+  //   {
+  //     label: 'Document Number',
+  //     name: 'TransactionNo',
+  //     type: 'text',
+  //     placeholder: 'Enter Document Number'
+  //   },
+  //   {
+  //     label: 'Document Date',
+  //     name: 'TransactionDate',
+  //     type: 'date',
+  //     placeholder: 'Enter Document Date'
+  //   },
+  //   {
+  //     label: 'Transaction Date',
+  //     name: 'ClearingDate',
+  //     type: 'date',
+  //     placeholder: 'Enter Transaction Date'
+  //   },
+  //   {
+  //     label: 'Entry User',
+  //     name: 'UserId',
+  //     type: 'reactInputDropDown',
+  //     options: usersData
+  //   }
+  // ];
 
   const allTransaction = API.AllTransactionExport;
-  const allReview = API.AllReviewExport;
-  const postedExport = API.PostedVoucherExport;
+  // const allReview = API.AllReviewExport;
+  // const postedExport = API.PostedVoucherExport;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -350,20 +356,31 @@ export default function InvoiceList() {
     return finalName;
   };
 
+  function ensureArrayForKey(body, key) {
+    if (body[key]) {
+      body[key] = Array.isArray(body[key]) ? body[key] : [body[key]];
+    }
+    return body;
+  }
+
   const handleExport = () => {
-    const apiEndpoint =
-      key === unPostedTab
-        ? allTransaction
-        : key === postedTab
-          ? postedExport
-          : allReview;
+    const netValues =
+      Object.values(searchValues)?.length > 0
+        ? searchValues
+        : { voucherCategoryIds: voucherIdList };
 
     const searchValue = {
-      ...searchValues,
-      IsBranchWise: true,
-      IsUserWise: false
+      ...netValues,
+      isBranchWise: true,
+      isUserWise: false,
+      isPosted
     };
-    downloadExcel(apiEndpoint, searchValue, fileName());
+
+    downloadExcel(
+      allTransaction,
+      ensureArrayForKey(searchValue, 'voucherCategoryIds'),
+      fileName()
+    );
   };
 
   function handleAddBtn() {
@@ -511,14 +528,26 @@ export default function InvoiceList() {
     invoicePostMutate(postData);
   };
 
-  const getSearchValues = (data) => {
-    const searchQuery = {
-      ...data,
-      TransactionDate: formatDate(data?.TransactionDate),
-      ClearingDate: formatDate(data?.ClearingDate)
-    };
+  function parseQueryString(queryString) {
+    if (!queryString) return;
+    const params = queryString.split('&');
+    const result = {};
 
-    setSearchValues(searchQuery);
+    params.forEach((param) => {
+      const [key, value] = param.split('=');
+      result[key] = value;
+    });
+    return result;
+  }
+
+  const getSearchValues = (data) => {
+    // const searchQuery = {
+    //   ...data,
+    //   TransactionDate: formatDate(data?.TransactionDate),
+    //   ClearingDate: formatDate(data?.ClearingDate)
+    // };
+
+    setSearchValues(parseQueryString(data) ?? {});
   };
 
   const downloadPermissionResolver = () => {
@@ -552,11 +581,14 @@ export default function InvoiceList() {
             />
 
             {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={getSearchValues}
-                refetch={refetch}
-              />
+              // <CommonFilterFields
+              //   fields={searchFields}
+              //   getSearchFieldsValue={getSearchValues}
+              //   refetch={refetch}
+              // />
+              <div className="card-body">
+                <TransactionReportFilter setQuery={getSearchValues} />
+              </div>
             )}
 
             {/* posted-unposted-review--list */}
@@ -680,3 +712,4 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
+

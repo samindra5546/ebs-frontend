@@ -11,9 +11,20 @@ import formatDate from '../../../utils/formatDate';
 import useGET from '../../../hooks/use-get.hook';
 import { Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
+import { API } from '../../../api/endpoints';
+import { useLocation } from 'react-router-dom';
 
-const TransactionReportFilter = ({ setQuery, isEnabled }) => {
+const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
+  const location = useLocation();
+  const { pathname } = location || {};
+
+  const postingKeyCategoryTypesMap = new Map([
+    ['/supplier-invoice-list', 1],
+    ['/customer-invoice-list', 2],
+    ['/bank-payment-list', 3],
+    ['/jv-invoice-list', 4]
+  ]);
 
   //.........getting users data.........//
   const { data: { data: usersData = [] } = {} } = useGET(
@@ -26,9 +37,11 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   }));
 
   //.........getting voucher categories.........//
-  const { data: { data: voucherTypesData = [] } = {} } = useGET(
-    '/api/Transaction/DropdownForVoucherCategories'
-  );
+  const typeId = postingKeyCategoryTypesMap.get(pathname);
+  const url = typeId
+    ? `${API.DOCUMENT_TYPES_DD}?typeId=${typeId}`
+    : `${API.DOCUMENT_TYPES_DD}`;
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(url);
 
   const voucherTypeDropDown = voucherTypesData?.map((item) => ({
     name: `${item?.name}`,
@@ -68,8 +81,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
     defaultValues: {
-      FromDate: getCurrentDate(),
-      ToDate: getCurrentDate()
+      fromDate: typeId ? null : getCurrentDate(),
+      toDate: typeId ? null : getCurrentDate()
     }
   });
 
@@ -77,8 +90,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const onSubmit = (data) => {
     const searchData = {
       ...data,
-      FromDate: formatDate(data.FromDate),
-      ToDate: formatDate(data.ToDate)
+      fromDate: formatDate(data.fromDate),
+      toDate: formatDate(data.toDate)
     };
 
     const { postingStatus, ...rest } = searchData;
@@ -90,7 +103,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
       .join('&');
 
     setQuery(searchQuery);
-    setPage('1');
+    typeId ? null : setPage('1');
   };
 
   const handleReset = () => {
@@ -98,17 +111,17 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
     reset();
 
     setQuery(
-      `FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}`
-      // `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+      typeId ? '' : `fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`
+      // `PostingStatus=both&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
     );
-    setPage('1');
+    typeId ? null : setPage('1');
   };
 
   useEffect(() => {
-    if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {
-      setValue('ToDate', watch('FromDate'));
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+      setValue('toDate', watch('fromDate'));
     }
-  }, [watch('FromDate')]);
+  }, [watch('fromDate')]);
 
   const isPostedOptions = [
     {
@@ -126,7 +139,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
   const fields = [
     {
       type: 'text',
-      name: 'TransactionNo',
+      name: 'transactionNo',
       label: 'Document No.',
       placeholder: 'Enter Document No.'
       // dataLabel: 'name',
@@ -135,23 +148,27 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
     },
     {
       type: 'searchableDropdown',
-      name: 'voucherType', //VoucherCategoryIds
+      name: 'voucherCategoryIds', //VoucherCategoryIds
       label: 'Document Type',
       dataLabel: 'name',
       dataValue: 'id',
       options: voucherTypeDropDown
     },
+    ...(typeId
+      ? []
+      : [
+          {
+            type: 'searchableDropdown',
+            name: 'postingStatus',
+            label: 'Posting Status',
+            dataLabel: 'name',
+            dataValue: 'id',
+            options: isPostedOptions
+          }
+        ]),
     {
       type: 'searchableDropdown',
-      name: 'postingStatus',
-      label: 'Posting Status',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: isPostedOptions
-    },
-    {
-      type: 'searchableDropdown',
-      name: 'UserId',
+      name: 'userId',
       label: 'User',
       dataLabel: 'name',
       dataValue: 'id',
@@ -159,12 +176,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
     },
     {
       label: 'From Date',
-      name: 'FromDate',
+      name: 'fromDate',
       type: 'datePicker'
     },
     {
       label: 'To Date',
-      name: 'ToDate',
+      name: 'toDate',
       type: 'datePicker'
     }
   ];
@@ -180,12 +197,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
     if (field?.name === 'postingStatus') handleIsPostedChange(data?.id);
   };
 
-  const fromDate = watch('FromDate');
-  const toDate = watch('ToDate');
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
 
   const handleDateChange = useCallback(() => {
     if (new Date(fromDate) > new Date(toDate)) {
-      setValue('ToDate', fromDate);
+      setValue('toDate', fromDate);
       // clearErrors('toDate');
     }
   }, [fromDate, toDate, setValue]);
@@ -199,7 +216,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Row>
           {fields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={3}>
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
@@ -221,7 +238,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
                 })}
                 {...(field?.type === 'datePicker' && {
                   canEdit: true,
-                  min: field?.name === 'ToDate' ? new Date(fromDate) : ''
+                  min: field?.name === 'toDate' ? new Date(fromDate) : ''
                 })}
               />
             </Col>
@@ -230,7 +247,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
 
         {/* action button  */}
         <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center  flex-wrap gap-2 ">
+          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
             <button
               type="button"
               className="btn btn-danger px-3"
