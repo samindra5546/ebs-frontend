@@ -68,7 +68,7 @@ const TransactionReportPreview = () => {
       true
     );
   };
-  
+
   const headingsVoucherDetails = [
     { label: 'Account No', className: 'w-25', key: 'accountNo' },
     { label: 'Account Name', className: 'w-25', key: 'chartofAccountAccName' },
@@ -213,8 +213,9 @@ const TransactionReportPreview = () => {
                             Transaction No. : {voucher?.transactionNo}
                           </td>
                           <td className="p-2  text-end">
-                            TXN Date : {' ' + dateFormatter(voucher?.transDate)}{' '}
-                            &emsp; Clearing Date :
+                            Document Date :{' '}
+                            {' ' + dateFormatter(voucher?.transDate)} &emsp;
+                            Clearing Date :
                             {' ' + dateFormatter(voucher?.clearingDate)}
                           </td>
                         </tr>

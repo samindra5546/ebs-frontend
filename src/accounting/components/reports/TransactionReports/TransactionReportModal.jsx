@@ -186,11 +186,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
   //   );
 
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useGET(
-      `${API.GetModuleWiseTransaction}/${id}`,
-      null,
-      !!id
-    );
+    useGET(`${API.GetModuleWiseTransaction}/${id}`, null, !!id);
 
   let {
     transactionNo,
@@ -313,7 +309,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     {transactionNo}
                   </td>
                   <td className="p-2  text-end">
-                    <span className="fw-bolder">TXN Date :</span>
+                    <span className="fw-bolder">Document Date :</span>
                     {' ' + dateFormatterUTC(transDate)} &emsp;
                     <span className="fw-bolder">Clearing Date :</span>
                     {' ' + dateFormatterUTC(clearingDate)}

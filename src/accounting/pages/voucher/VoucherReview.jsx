@@ -110,11 +110,11 @@ function VoucherReview() {
     downloadExcel(apiEndpoint, searchValue, fileName);
   };
 
-  //table heading 
+  //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
@@ -179,9 +179,9 @@ function VoucherReview() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
@@ -382,3 +382,4 @@ function VoucherReview() {
 }
 
 export default VoucherReview;
+

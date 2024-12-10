@@ -52,9 +52,9 @@ export default function VoucherEntryList() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
@@ -125,9 +125,9 @@ export default function VoucherEntryList() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
