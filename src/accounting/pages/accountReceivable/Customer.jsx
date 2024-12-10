@@ -545,6 +545,12 @@ const Customer = () => {
       options: customerGroupOptions?.data || []
     },
     {
+      label: 'Customer Number',
+      name: 'customerNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
+    },
+    {
       label: 'Customer Name',
       name: 'name',
       type: 'text',
@@ -909,3 +915,4 @@ const Customer = () => {
 };
 
 export default Customer;
+

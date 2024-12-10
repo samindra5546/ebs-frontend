@@ -340,7 +340,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
                 alignment: 'left'
               },
               {
-                text: `TXN Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
+                text: `Document Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
                 alignment: 'right'
               }
             ]
@@ -490,7 +490,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
               )}
               {voucherInfo?.clearingDate && (
                 <Badge bg="primary" className="flex-grow-1">
-                  TXN Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                  Document Date -{' '}
+                  {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
               )}
               {voucherInfo?.voucherCategory && (
@@ -585,3 +586,4 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
+

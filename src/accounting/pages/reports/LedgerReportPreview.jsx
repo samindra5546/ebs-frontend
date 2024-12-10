@@ -131,7 +131,7 @@ const LedgerReportPreview = ({ params }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-auto',
       key: 'transactionDate',
       render: (value) => dateFormatter(value)
@@ -143,7 +143,7 @@ const LedgerReportPreview = ({ params }) => {
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'TXN No',
+      label: 'Document No',
       className: 'w-auto',
       key: 'transNo'
     },
@@ -199,13 +199,13 @@ const LedgerReportPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate)
+        'Document Date': dateFormatter(obj?.transactionDate)
           ? dateFormatter(obj?.transactionDate)
           : '',
         'Clearing Date': dateFormatter(obj?.valueDate)
           ? dateFormatter(obj?.valueDate)
           : '',
-        'TXN No.': obj?.transNo,
+        'Document No.': obj?.transNo,
         'Account No.': obj?.accountNo,
         'Account Name': obj?.accName,
         'Dr. Amount':
@@ -225,9 +225,9 @@ const LedgerReportPreview = ({ params }) => {
     };
 
     const grandTotal = {
-      'TXN Date': '',
+      'Document Date': '',
       'Clearing Date': '',
-      'TXN No.': '',
+      'Document No.': '',
       'Account No.': '',
       'Account Name': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
@@ -246,7 +246,7 @@ const LedgerReportPreview = ({ params }) => {
 
   const tableColumns = [
     {
-      text: 'TNX Date',
+      text: 'Document Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -262,7 +262,7 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'TNX No',
+      text: 'Document No',
       bold: true,
       alignment: 'center',
       color: '#fff',

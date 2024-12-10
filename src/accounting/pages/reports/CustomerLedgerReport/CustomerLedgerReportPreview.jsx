@@ -77,7 +77,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'TXN. Date',
+      label: 'Document Date',
       className: 'w-auto',
       key: 'valueDate',
       render: (value) => dateFormatter(value)
@@ -143,7 +143,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
       );
 
       return {
-        'TXN. Date': dateFormatter(obj?.valueDate) ?? '',
+        'Document Date': dateFormatter(obj?.valueDate) ?? '',
         'Document No': obj?.documentNumber ?? '',
         SPGL: obj?.spgl ?? '',
         'Document Type': obj?.docTypeName ?? '',
@@ -165,7 +165,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
     };
 
     const grandTotal = {
-      'TXN. Date': '',
+      'Document Date': '',
       'Document No': '',
       SPGL: '',
       'Document Type': 'Total',
@@ -185,7 +185,7 @@ const CustomerLedgerReportPreview = ({ params }) => {
 
   const tableColumns = [
     {
-      text: 'TXN. Date',
+      text: 'Document Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -628,3 +628,4 @@ const CustomerLedgerReportPreview = ({ params }) => {
 };
 
 export default CustomerLedgerReportPreview;
+
