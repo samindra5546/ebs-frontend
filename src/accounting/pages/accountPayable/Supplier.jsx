@@ -804,7 +804,7 @@ const Supplier = () => {
       label: 'Status',
       name: 'status',
       type: 'status',
-      required: false
+      placeholder: 'Select status'
     }
   ];
 
