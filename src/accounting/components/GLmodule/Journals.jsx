@@ -77,7 +77,7 @@ const Journals = ({
 
   const journalDetailSingleRow = {
     postingKeyId: null,
-    spgl: null,
+    glIndicatorId: null,
     // cpc: null,
     drAmount: null,
     crAmount: null,
@@ -111,10 +111,9 @@ const Journals = ({
   const { data: yearInfo } = useGET(API.FinancialDateTransection);
   const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
   const { data: SPGLlist } = useGET(API.SP_CODE_DD);
-  const { data: documentTypeList } = useGET(
-    API.get_dropdown_for_voucher_category,
-    { typeId: currentPostingKeyCategoryId }
-  );
+  const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
+    typeId: currentPostingKeyCategoryId
+  });
 
   const {
     handleSubmit,
@@ -131,18 +130,20 @@ const Journals = ({
         .object({
           transDate: yup
             .date()
-            .nullable()
+            // .nullable()
             .transform((value) => (isNaN(value) ? undefined : value))
             .required('Document Date is required'),
           voucherCategoryId: yup.string().required('Document type is required'),
-          // currencyInformationId: yup.string().required('Currency is required'),
-          valueDate: yup
-            .date()
-            .nullable()
-            .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Clearing Date is required'),
           genParticular: yup.string().required('Narration is required'),
-          periodId: yup.string().required('Period Id is required.'),
+          periodId: yup.string().required('Period is required.'),
+
+          // currencyInformationId: yup.string().required('Currency is required'),
+          // valueDate: yup
+          //   .date()
+          //   .nullable()
+          //   .transform((value) => (isNaN(value) ? undefined : value))
+          //   .required('Clearing Date is required'),
+
           // purchaseOrderNumber: yup.string().when('voucherCategoryId', {
           //   is: (val) =>
           //     Boolean(val) &&
@@ -152,6 +153,7 @@ const Journals = ({
           //     schema.required('Purchase order number is required.'),
           //   otherwise: (schema) => schema.notRequired()
           // }),
+
           transactionDetailsGlobals: yup.array().of(
             yup.object().shape({
               postingKeyId: yup.string().required('Required Field'),
@@ -165,7 +167,7 @@ const Journals = ({
                 then: (schema) => schema.required('Required Field'),
                 otherwise: (schema) => schema.notRequired()
               }),
-              spgl: yup.string().when('isSPGL', {
+              glIndicatorId: yup.string().when('isSPGL', {
                 is: (val) => Boolean(val),
                 then: (schema) => schema.required('Required field'),
                 otherwise: (schema) => schema.notRequired()
@@ -195,6 +197,7 @@ const Journals = ({
       transDate:
         !!transDate?.data?.lastOpenDate &&
         new Date(transDate?.data?.lastOpenDate)
+      // periodId: periodData?.data?.id
     },
     values: hasInvoiceId
       ? {
@@ -213,7 +216,7 @@ const Journals = ({
                 item?.bankAccountName,
               type: item?.postingKeyType,
               isSPGL: false,
-              spgl: item?.glIndicatorId,
+              glIndicatorId: item?.glIndicatorId,
               isDebit: postingKeyList?.data?.find(
                 (p) => p?.id === parseInt(item?.postingKeyId)
               )?.isDebit,
@@ -229,11 +232,11 @@ const Journals = ({
                   : 0,
               accParticular: item?.accountParticular
             })),
-          valueDate: invoiceEditData?.clearingDate,
+          // valueDate: invoiceEditData?.clearingDate,
           requisitionId: invoiceEditData?.requisitionNo,
           bankId: invoiceEditData?.bankCheque?.bankId,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId,
-          banKAccountId: invoiceEditData?.bankCheque?.banKAccountId,
+          banKAccountNo: invoiceEditData?.bankCheque?.banKAccountNo,
           party: invoiceEditData?.bankCheque?.party,
           chequeNo: invoiceEditData?.bankCheque?.chequeNo,
           chequeType: invoiceEditData?.bankCheque?.chequeType,
@@ -262,7 +265,8 @@ const Journals = ({
 
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ?? {};
+    useGET(`${API.GlCode}?allowedTransaction=M&getAll=true&isActive=true`) ??
+    {};
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
@@ -485,7 +489,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -502,7 +506,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -519,7 +523,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else
@@ -527,7 +531,7 @@ const Journals = ({
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          glIndicatorId: parseInt(row?.spgl),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
     });
@@ -547,17 +551,18 @@ const Journals = ({
   const value = watch([
     'bankId',
     'bankBranchId',
-    'banKAccountId',
+    'banKAccountNo',
     'party',
     'chequeNo',
     'chequeType',
     'passDate',
     'expireDate'
   ]);
+
   const keys = [
     'bankId',
     'bankBranchId',
-    'banKAccountId',
+    'banKAccountNo',
     'party',
     'chequeNo',
     'chequeType',
@@ -611,7 +616,7 @@ const Journals = ({
 
         Swal.fire({
           title: msg,
-          text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+          text: `Document No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
           if (res?.documentNumber) {
@@ -646,7 +651,7 @@ const Journals = ({
         invoiceDataRefetch();
         Swal.fire({
           title: msg,
-          text: `Transaction No: ${res?.documentNumber ?? '-0-'}`,
+          text: `Document No: ${res?.documentNumber ?? '-0-'}`,
           icon: 'success'
         }).then(() => {
           if (
@@ -725,7 +730,7 @@ const Journals = ({
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
-        clearingDate: formatDate(data?.valueDate),
+        // clearingDate: formatDate(data?.valueDate),
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: parseInt(data?.voucherCategoryId),
@@ -759,7 +764,7 @@ const Journals = ({
               actualId: details?.chartofAccountId
             }),
             // reconGlId: null,
-            glIndicatorId: parseInt(details?.spgl),
+            glIndicatorId: parseInt(details?.glIndicatorId),
             cpc: details?.cpc,
             drCrAmount: checkCrDrAmount({
               drAmount: details?.drAmount,
@@ -780,17 +785,19 @@ const Journals = ({
       if (hasInvoiceId) return journalUpdateMutation(payload);
       else return journalSubmitMutation(payload);
     }
-
+    // ------------------
     if (
       isBankPath &&
-      !(bankInfoPayload?.bankId &&
+      !(
+        bankInfoPayload?.bankId &&
         bankInfoPayload?.bankBranchId &&
-        bankInfoPayload?.banKAccountId &&
+        bankInfoPayload?.banKAccountNo &&
         bankInfoPayload?.party &&
         bankInfoPayload?.chequeNo &&
         bankInfoPayload?.passDate &&
-        bankInfoPayload?.expireDate,
-      bankInfoPayload?.chequeType)
+        bankInfoPayload?.expireDate &&
+        bankInfoPayload?.chequeType
+      )
     )
       return notifyError(
         "Please provide all Cheque Information, some information's are missing!"
@@ -864,32 +871,33 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'TNX Date',
+          label: 'Document Date',
           name: 'transDate',
           type: 'datePicker',
-          disabled: true,
+          disabled: false,
           required: true,
           floatingLabel: true
         },
-        {
-          label: 'Document Date',
-          name: 'valueDate',
-          type: 'datePicker',
-          // disabled: true,
-          required: true,
-          floatingLabel: true,
-          noBottomMargin: true
-        },
+        // {
+        //   label: 'Document Date',
+        //   name: 'valueDate',
+        //   type: 'datePicker',
+        //   // disabled: true,
+        //   required: true,
+        //   floatingLabel: true,
+        //   noBottomMargin: true
+        // },
         {
           label: 'Period',
           name: 'periodId',
           type: 'dropdown',
-          placeholder: 'Select Period',
+          placeholder: 'Auto Select',
           options: periodsList?.data,
           dataLabel: 'name',
           dataValue: 'id',
           required: true,
-          floatingLabel: true
+          floatingLabel: true,
+          disabled: true
         },
         {
           label: 'PO Number',
@@ -904,7 +912,7 @@ const Journals = ({
           label: 'Reference Number',
           name: 'referenceNumber',
           type: 'text',
-          placeholder: 'Enter Payment Reference',
+          placeholder: 'Enter Payment Ref.',
           // required: true,
           disabled: false,
           floatingLabel: true
@@ -947,7 +955,9 @@ const Journals = ({
           options: bankDropOptions?.data,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: true
+          floatingLabel: true,
+          required: true,
+          isClearable: true
           // noBottomMargin: true
         },
         {
@@ -957,17 +967,21 @@ const Journals = ({
           options: branchDropOptions?.data,
           dataLabel: 'name',
           dataValue: 'id',
-          floatingLabel: true
+          floatingLabel: true,
+          required: true,
+          isClearable: true
           // noBottomMargin: true
         },
         {
-          label: 'Select Account',
-          name: 'banKAccountId',
-          type: 'searchableDropdown',
-          options: accountDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true
+          label: 'Account Number',
+          name: 'banKAccountNo',
+          type: 'text',
+          placeholder: 'Enter Account Number',
+          // options: accountDropOptions?.data,
+          // dataLabel: 'name',
+          // dataValue: 'id',
+          floatingLabel: true,
+          required: true
           // noBottomMargin: true
         },
         {
@@ -1082,6 +1096,17 @@ const Journals = ({
     }
   }, [watch('requisitionId')]);
 
+  const { data: periodData, isSuccess: successToGetPeriodId } = useGET(
+    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
+    null,
+    !!formatDate(watch('transDate'))
+  );
+
+  useEffect(() => {
+    if (!!periodData?.data?.id) setValue('periodId', periodData?.data?.id);
+    else setValue('periodId', '');
+  }, [periodData?.data]);
+
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
 
@@ -1183,7 +1208,7 @@ const Journals = ({
     setValue(`transactionDetailsGlobals.${index}.bankName`, null);
     setValue(`transactionDetailsGlobals.${index}.bankId`, null);
 
-    setValue(`transactionDetailsGlobals.${index}.spgl`, null);
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, null);
     setValue(`transactionDetailsGlobals.${index}.cpc`, null);
     setValue(`transactionDetailsGlobals.${index}.drAmount`, null);
     setValue(`transactionDetailsGlobals.${index}.crAmount`, null);
@@ -1200,7 +1225,7 @@ const Journals = ({
       //chequeInfo
       setValue('bankId', null);
       setValue('bankBranchId', null);
-      setValue('banKAccountId', null);
+      setValue('banKAccountNo', null);
       setValue('party', null);
       setValue('chequeNo', null);
       setValue('chequeType', null);
@@ -1275,7 +1300,7 @@ const Journals = ({
             chartofAccountId,
 
             postingKeyId: item?.postingKeyId,
-            spgl: item?.spgl,
+            glIndicatorId: item?.glIndicatorId,
             cpc: item?.cpc,
             accParticular: item?.accParticular,
             currentAccTypeId: item?.currentAccTypeId,
@@ -1311,11 +1336,14 @@ const Journals = ({
   ) => {
     const hasInvalidField = templateDetails.some((item) => {
       if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure spgl field is not null
+        // If isSPGL is true, ensure glIndicatorId field is not null
         return (
-          item?.spgl === '' || item?.spgl === null || item?.spgl === undefined
+          item?.glIndicatorId === '' ||
+          item?.glIndicatorId === null ||
+          item?.glIndicatorId === undefined
         );
       }
+
       return (
         item[field] === '' ||
         item[field] === null ||
@@ -1401,7 +1429,7 @@ const Journals = ({
       ({
         chartofAccountId,
         postingKeyId,
-        spgl,
+        glIndicatorId,
         customerId,
         supplierId,
         bankAccountId,
@@ -1413,7 +1441,7 @@ const Journals = ({
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spgl: spgl ? parseInt(spgl) : null,
+        glIndicatorId: glIndicatorId ? parseInt(glIndicatorId) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -1473,7 +1501,7 @@ const Journals = ({
     if (
       !validateField(
         toSubmit?.accountingTemplateDetails,
-        'spgl',
+        'glIndicatorId',
         'SPGL cannot be empty',
         true
       )
@@ -1493,7 +1521,7 @@ const Journals = ({
       ({
         chartofAccountId,
         postingKeyId,
-        spgl,
+        glIndicatorId,
         customerId,
         supplierId,
         bankAccountId,
@@ -1505,7 +1533,7 @@ const Journals = ({
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        spgl: spgl ? parseInt(spgl) : null,
+        glIndicatorId: glIndicatorId ? parseInt(glIndicatorId) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -1617,8 +1645,10 @@ const Journals = ({
                                 {...(field?.type === 'datePicker' && {
                                   readOnly: field?.disabled,
                                   canEdit: true
+                                  // onDateSelect: (data) =>
+                                  //   console.log(formatDate(data))
                                 })}
-                                {...(field?.name === 'valueDate' && {
+                                {...(field?.name === 'transDate' && {
                                   weekEnds: !yearInfo?.data?.weekendTransAllowed
                                     ? yearInfo?.data?.weekends
                                     : '',
@@ -1629,6 +1659,17 @@ const Journals = ({
                                   min: () => fnMinValueDate(yearInfo?.data),
                                   max: () => fnMaxValueDate()
                                 })}
+                                // {...(field?.name === 'valueDate' && {
+                                //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                                //     ? yearInfo?.data?.weekends
+                                //     : '',
+
+                                //   holidays: !yearInfo?.data?.holidayTransAllowed
+                                //     ? yearInfo?.data?.holidays
+                                //     : '',
+                                //   min: () => fnMinValueDate(yearInfo?.data),
+                                //   max: () => fnMaxValueDate()
+                                // })}
                                 required={field?.required}
                                 floatingLabel={field?.floatingLabel}
                                 noBottomMargin={field?.noBottomMargin}
@@ -1880,7 +1921,7 @@ const Journals = ({
                             <CommonInputFields
                               control={control}
                               type={'dropdown'}
-                              name={`transactionDetailsGlobals.${index}.spgl`}
+                              name={`transactionDetailsGlobals.${index}.glIndicatorId`}
                               errors={errors}
                               placeholder={'Any'}
                               options={SPGLlist?.data?.filter(
@@ -1899,13 +1940,16 @@ const Journals = ({
                                 )
                               }
                               noBottomMargin
-                              getSelectedValue={(data) => console.log(data)}
+                              getSelectedValue={(data) => {
+                                // console.log(data);
+                                return;
+                              }}
                             />
                             {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
-                                    ?.spgl?.message
+                                    ?.glIndicatorId?.message
                                 }
                               </div>
                             )}
@@ -2345,13 +2389,20 @@ const Journals = ({
                                 dataLabel: field?.dataLabel,
                                 dataValue: field?.dataValue,
                                 options: field?.options,
-                                getSelectedValue: (data) => console.log(data)
+                                getSelectedValue: (data) => {
+                                  // console.log(data);
+                                  return;
+                                }
                               })}
                               {...(field?.type === 'searchableDropdown' && {
                                 labelKey: field?.dataLabel,
                                 valueKey: field?.dataValue,
                                 options: field?.options,
-                                onChangeHandler: (data) => console.log(data)
+                                isClearable: field?.isClearable,
+                                onChangeHandler: (data) => {
+                                  // console.log(data);
+                                  return;
+                                }
                               })}
                             />
                           </Col>

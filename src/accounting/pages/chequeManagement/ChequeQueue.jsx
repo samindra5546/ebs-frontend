@@ -156,7 +156,6 @@ const ChequeQueue = () => {
   };
 
   const headings = [
-    
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'bankBranchName' },
     { label: 'Bank Account Number', className: '', key: 'bankAccountNo' },
@@ -174,7 +173,7 @@ const ChequeQueue = () => {
           return formatDatewithMonth(value);
         }
       }
-    },
+    }
     // {
     //   label: 'Pass Date',
     //   className: '',
@@ -222,16 +221,22 @@ const ChequeQueue = () => {
       options: bankBranchDropdown?.data,
       isSearchable: true
     },
+    // {
+    //   label: 'Account Name',
+    //   placeholder: 'Choose an Account',
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   name: 'BanKAccountId',
+    //   type: 'dropdown',
+    //   // asyncOptionsUrl: API.DROPDOWN_ACCOUNT,
+    //   options: bankAccDropdown?.data,
+    //   isSearchable: true
+    // },
     {
-      label: 'Account Name',
-      placeholder: 'Choose an Account',
-      dataLabel: 'name',
-      dataValue: 'id',
-      name: 'BanKAccountId',
-      type: 'dropdown',
-      // asyncOptionsUrl: API.DROPDOWN_ACCOUNT,
-      options: bankAccDropdown?.data,
-      isSearchable: true
+      label: 'Account Number',
+      name: 'BanKAccountNo',
+      type: 'text',
+      placeholder: 'Enter Account Number'
     },
     {
       label: 'Document No.',
@@ -249,19 +254,19 @@ const ChequeQueue = () => {
       label: 'Pass Date',
       name: 'PassDate',
       type: 'date',
-      placeholder: 'Enter Transaction Date'
+      placeholder: 'Enter Pass Date'
     },
     {
       label: 'Expiry Date',
       name: 'ExpireDate',
       type: 'date',
-      placeholder: 'Enter Transaction Date'
+      placeholder: 'Enter Expiry Date'
     },
     {
       label: 'Action Date',
       name: 'ActionDate',
       type: 'date',
-      placeholder: 'Enter Transaction Date'
+      placeholder: 'Enter Action Date'
     },
     {
       label: 'Party Name',
@@ -571,6 +576,7 @@ const ChequeQueue = () => {
                 </form>
               </div>
             </CommonModal>
+
             {/*...................... Modal Form For Update ......................*/}
             <CommonModal show={isUpdate} size={'lg'}>
               <div>

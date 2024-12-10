@@ -79,7 +79,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     { label: 'Posting Key', className: 'w-25', key: 'postingKeyName' },
     { label: 'Account No', className: 'w-25', key: 'accNo' },
     { label: 'Account Name', className: 'w-25', key: 'accName' },
-    { label: 'SPGL', className: '', key: 'spGlName' },
+    { label: 'SPGL', className: '', key: 'indicator' },
     {
       label: 'Dr. Amount',
       className: 'w-25 text-end',
@@ -216,13 +216,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
       crAmount,
       drAmount,
       postingKeyName,
-      spGlName
+      indicator
     }) => {
       return {
         postingKeyName: postingKeyName || '',
         accNo: accNo || '',
         accName: accName || '',
-        spGlName: spGlName || '',
+        indicator: indicator || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
         crAmount: amountFormatter(Math.abs(crAmount) || 0)
@@ -250,7 +250,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
         alignment: ''
       },
       {
-        text: item['spGlName'],
+        text: item['indicator'],
         alignment: ''
       },
       {
@@ -340,7 +340,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
                 alignment: 'left'
               },
               {
-                text: `TXN Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
+                text: `Document Date: ${formatDatewithMonth(voucherInfo?.clearingDate) ?? ''}`,
                 alignment: 'right'
               }
             ]
@@ -473,21 +473,32 @@ export default function ViewPostedUnPostedInvoiceDetails({
               Viewed Info
             </legend>
             <div className="d-flex gap-3 flex-wrap m-3 fs-3">
-              <Badge bg="info" className="flex-grow-1">
-                Entry User - {voucherInfo?.entryUser}
-              </Badge>
-              <Badge bg="info" className="flex-grow-1">
-                Document No - {voucherInfo?.transNo}
-              </Badge>
-              <Badge bg="success" className="flex-grow-1">
-                Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
-              </Badge>
-              <Badge bg="primary" className="flex-grow-1">
-                TXN Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
-              </Badge>
-              <Badge bg="secondary" className="flex-grow-1">
-                Document Type - {voucherInfo?.voucherCategory}
-              </Badge>
+              {voucherInfo?.entryUser && (
+                <Badge bg="info" className="flex-grow-1">
+                  Entry User - {voucherInfo?.entryUser}
+                </Badge>
+              )}
+              {voucherInfo?.transNo && (
+                <Badge bg="info" className="flex-grow-1">
+                  Document No - {voucherInfo?.transNo}
+                </Badge>
+              )}
+              {voucherInfo?.transDate && (
+                <Badge bg="success" className="flex-grow-1">
+                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                </Badge>
+              )}
+              {voucherInfo?.clearingDate && (
+                <Badge bg="primary" className="flex-grow-1">
+                  Document Date -{' '}
+                  {formatDatewithMonth(voucherInfo?.clearingDate)}
+                </Badge>
+              )}
+              {voucherInfo?.voucherCategory && (
+                <Badge bg="secondary" className="flex-grow-1">
+                  Document Type - {voucherInfo?.voucherCategory}
+                </Badge>
+              )}
             </div>
           </fieldset>
         )}
@@ -575,3 +586,4 @@ export default function ViewPostedUnPostedInvoiceDetails({
     </div>
   );
 }
+

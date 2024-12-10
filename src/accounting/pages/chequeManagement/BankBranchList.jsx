@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { FaList } from 'react-icons/fa';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import {
+  MdDelete,
+  MdModeEditOutline,
+  MdOutlineRemoveRedEye
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -15,9 +19,12 @@ import {
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
+import { Col, Modal, Row } from 'react-bootstrap';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { API } from '../../api/endpoints';
+import CommonModal from '../../components/common/CommonModal';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
@@ -41,10 +48,14 @@ const BankBranchList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [bankBranchId, setBankBranchId] = useState(null);
+  const [showViewModal, setShowViewModal] = useState(false);
 
   const navigate = useNavigate();
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  const handleClose = () => setShowViewModal(false);
 
   const handleAddBtn = () => {
     setIsAdd(true);
@@ -65,8 +76,21 @@ const BankBranchList = () => {
     });
   };
 
+  const {
+    data: { data: bankBranchInfo } = {},
+    isLoading: isBankBranchInfoLoading,
+    refetch: isBankBranchInfoRefech
+  } = useGET(`${API.BANK_BRANCH_ID}/${bankBranchId}`, {}, !!bankBranchId);
+
   const handleCloseBtn = () => {
     setIsAdd(false);
+  };
+
+  const handleView = ({ id } = {}) => {
+    if (!id) return;
+
+    setBankBranchId(id);
+    setShowViewModal(true);
   };
 
   const handleEdit = (data) => {
@@ -130,6 +154,13 @@ const BankBranchList = () => {
 
   const actionIcons = [
     {
+      icon: <MdOutlineRemoveRedEye color="white" size={16} />, // Edit icon
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View
+    },
+    {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
@@ -181,7 +212,7 @@ const BankBranchList = () => {
       name: 'routingNumber',
       type: 'text',
       placeholder: 'Enter Bank Routing Number',
-      onKeyPress: allowOnlyIntegerNumber,
+      onKeyPress: allowOnlyIntegerNumber
     }
   ];
 
@@ -235,6 +266,31 @@ const BankBranchList = () => {
                 <UnauthorizedError />
               )}
             </div>
+
+            <CommonModal onClose={handleClose} size={'xl'} show={showViewModal}>
+              <Modal.Header closeButton>
+                <Modal.Title>Bank Branch Details</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <Row>
+                  {Object.entries(bankBranchInfo || {})
+                    ?.filter(([key]) => key !== 'id' && key !== 'bankId')
+                    ?.map(([key, value]) => (
+                      <Col
+                        key={key}
+                        lg={6}
+                        className="border rounded py-2 px-3">
+                        <p className="fs-5 mb-0 text-dark">
+                          <span className="font-w600">
+                            {convertToTitleCase(key)}:{' '}
+                          </span>
+                          <span>{value || ''}</span>
+                        </p>
+                      </Col>
+                    ))}
+                </Row>
+              </Modal.Body>
+            </CommonModal>
           </div>
         </div>
       </div>
@@ -243,4 +299,3 @@ const BankBranchList = () => {
 };
 
 export default BankBranchList;
-

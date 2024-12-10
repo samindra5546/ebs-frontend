@@ -155,6 +155,7 @@ function FilterCommonInput({
   dataValue = '',
   field,
   errors,
+  placeholder,
   getSelectedValueParentGlName = () => {},
   setShowModal = () => {}
 }) {
@@ -215,7 +216,9 @@ function FilterCommonInput({
               control={control}
               options={options}
               name={name}
+              placeholder={placeholder}
               isClearable
+              {...field}
             />
           </div>
         </div>
@@ -291,4 +294,3 @@ function FilterCommonInput({
 }
 
 export default CommonFilterFields;
-

@@ -418,7 +418,7 @@ const Customer = () => {
           name: 'agencyCode',
           type: 'text',
           placeholder: 'Enter Code',
-          required: false
+          required: true
         },
         {
           label: 'Status',
@@ -427,7 +427,7 @@ const Customer = () => {
           required: false
         },
         {},
-        isUpdating
+        isUpdating && editableItem?.hasReverseEntry === true
           ? {}
           : {
               label: 'Create Supplier',
@@ -543,6 +543,12 @@ const Customer = () => {
       dataLabel: 'name',
       dataCode: 'id',
       options: customerGroupOptions?.data || []
+    },
+    {
+      label: 'Customer Number',
+      name: 'customerNumber',
+      type: 'text',
+      placeholder: 'Enter Number'
     },
     {
       label: 'Customer Name',

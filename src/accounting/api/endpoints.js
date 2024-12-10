@@ -111,6 +111,7 @@ export const API = {
   GetMappedCOA_CFS: `${ApiPrefix}/CaptionAndChartOfAccountMap/GetCashFlowCaptionsMappedData`,
 
   // Transaction
+  GetPeriodID: `${ApiPrefix}/Period/periodByTransDate`,
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
   create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
   update_voucher_attachment__url: `${ApiPrefix}/Transaction/UpdateVoucherAttachments`,
@@ -121,7 +122,7 @@ export const API = {
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
-  get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
+  // get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
   // pre-posting
   GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
@@ -138,6 +139,7 @@ export const API = {
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   GetModuleWiseTransaction: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
   ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
+  ModuleWiseTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransaction`,
   // All Export API - POST
 
   //-------------------------------- All Export API - POST --------------------------------
@@ -172,7 +174,8 @@ export const API = {
   GetTrailBalanceDetails: `${ApiPrefix}/Report/TrialBalanceDetails`,
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
-  GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
+  // GetTransactionReport: `${ApiPrefix}/Report/Transaction`,
+  GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
 
   // ledger report
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,

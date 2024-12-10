@@ -15,6 +15,7 @@ const AccReactSelectInputController = ({
   labelKey = 'name',
   valueKey = 'id',
   isClearable = false,
+  placeholder = '',
   onInputChange = () => {},
   onChangeHandler = () => {}
 }) => {
@@ -67,7 +68,13 @@ const AccReactSelectInputController = ({
               // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
               classNamePrefix="select"
-              placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
+              placeholder={
+                placeholder
+                  ? placeholder
+                  : isMulti
+                    ? 'Select one or more'
+                    : '--- Select ---'
+              }
               onChange={handleSelectChange}
               value={!value ? value : selectedOption}
               menuPortalTarget={document?.body}
@@ -133,4 +140,3 @@ export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
 };
 
 export default AccReactSelectInputController;
-

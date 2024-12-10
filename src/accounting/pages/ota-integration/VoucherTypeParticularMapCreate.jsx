@@ -245,7 +245,7 @@ const VoucherTypeParticularMapCreate = () => {
                     <tr className="row bg-primary">
                       <th className="col-md-1">SL</th>
                       <th className="col-md-5">Particular </th>
-                      <th className="col-md-5">Transaction Type</th>
+                      <th className="col-md-5">Document Type</th>
                       <th className="col-md-1"></th>
                     </tr>
                   </thead>
