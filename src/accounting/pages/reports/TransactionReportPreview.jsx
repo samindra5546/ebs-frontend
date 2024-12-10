@@ -55,8 +55,8 @@ const TransactionReportPreview = () => {
         'Account Particular': obj?.accountParticular,
         'Branch Name': obj?.branchName,
         'Branch Code': obj?.branchCode,
-        'Transaction No.': obj?.transactionNo,
-        'Transaction Date': dateFormatter(obj?.transDate),
+        'Document No.': obj?.transactionNo,
+        'Document Date': dateFormatter(obj?.transDate),
         'Clearing Date': dateFormatter(obj?.clearingDate)
       };
     };
@@ -210,7 +210,7 @@ const TransactionReportPreview = () => {
                         </tr>
                         <tr>
                           <td className="p-2">
-                            Transaction No. : {voucher?.transactionNo}
+                            Document No. : {voucher?.transactionNo}
                           </td>
                           <td className="p-2  text-end">
                             Document Date :{' '}

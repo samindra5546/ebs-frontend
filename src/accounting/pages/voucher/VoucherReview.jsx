@@ -22,16 +22,16 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const searchFields = [
   {
-    label: 'Transaction Number',
+    label: 'Document Number',
     name: 'TransNo',
     type: 'text',
-    placeholder: 'Enter Transaction Number'
+    placeholder: 'Enter Document Number'
   },
   {
-    label: 'Transaction Date',
+    label: 'Document Date',
     name: 'TransDate',
     type: 'date',
-    placeholder: 'Enter Transaction Date'
+    placeholder: 'Enter Document Date'
   },
   {
     label: 'Clearing  Date',
@@ -253,7 +253,7 @@ function VoucherReview() {
 
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
-      notifyError('Must be select one transaction');
+      notifyError('At least one Transaction must be selected');
       return;
     }
     try {

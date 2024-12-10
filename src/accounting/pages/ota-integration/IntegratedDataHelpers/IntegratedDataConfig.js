@@ -22,7 +22,7 @@ export const VoucherTypeAndParticularMapsColumns = [
   { name: 'Map ID', accessor: 'id' },
   { name: 'Voucher Type ID', accessor: 'voucherTypeId' },
   { name: 'Voucher Particular ID', accessor: 'voucherParticularId' },
-  { name: 'Transaction Type', accessor: 'transactionType' },
+  { name: 'Document Type', accessor: 'transactionType' },
 
   {
     name: 'Voucher Particular Name',

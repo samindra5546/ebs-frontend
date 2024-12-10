@@ -122,7 +122,7 @@ const fields = [
       },
       {
         value: 'td',
-        label: 'Transaction Date'
+        label: 'Document Date'
       }
     ]
   },

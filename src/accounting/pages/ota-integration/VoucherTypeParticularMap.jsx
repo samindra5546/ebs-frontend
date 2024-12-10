@@ -54,7 +54,7 @@ const VoucherTypeParticularMap = () => {
       operationId: yup.string().trim().required('Select an operation'),
       voucherTypeId: yup.string().trim().required('Select a voucher type'),
       voucherParticularId: yup.string().trim().required('Select a particular'),
-      transactionType: yup.string().trim().required('Select transaction type')
+      transactionType: yup.string().trim().required('Select Document Type')
     })
     .required();
 
@@ -68,7 +68,7 @@ const VoucherTypeParticularMap = () => {
       key: 'voucherParticularName'
     },
     { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
-    { label: 'Transaction Type', className: '', key: 'transactionTypeName' },
+    { label: 'Document Type', className: '', key: 'transactionTypeName' },
 
     { label: 'Operation', className: '', key: 'operationName' },
     { label: 'Service Name', className: '', key: 'serviceName' }
@@ -525,7 +525,7 @@ const VoucherTypeParticularMap = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-transactionType">
-                          Select Transaction Type
+                          Select Document Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -548,7 +548,7 @@ const VoucherTypeParticularMap = () => {
                                   onChange={(e) => onChange(e.id)}
                                   value={selectedOpn ?? null}
                                   classNamePrefix="select"
-                                  placeholder="Select transaction type"
+                                  placeholder="Select Document Type"
                                   style={{
                                     lineHeight: '35px',
                                     color: '#7e7e7e',

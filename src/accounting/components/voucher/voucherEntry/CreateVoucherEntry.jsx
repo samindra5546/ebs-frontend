@@ -366,7 +366,7 @@ function CreateVoucherEntry({
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
-          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+          text: `Document No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
         }).then(() => navigate(voucher_list_route__path));
       }
@@ -408,7 +408,7 @@ function CreateVoucherEntry({
 
             Swal.fire({
               title: voucherEntryResponse?.data?.message,
-              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+              text: `Document No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
             }).then(() => navigate(voucher_list_route__path));
             // .then((res) => {
