@@ -484,7 +484,7 @@ const Customer = () => {
         {
           label: 'Mobile Number',
           name: 'mobileNumber',
-          type: 'number',
+          type: 'text',
           placeholder: 'Enter Mobile Number',
           isPhone: true
         },
@@ -542,7 +542,8 @@ const Customer = () => {
       type: 'reactInputDropDown',
       dataLabel: 'name',
       dataCode: 'id',
-      options: customerGroupOptions?.data || []
+      options: customerGroupOptions?.data || [],
+      placeholder: "Select Group"
     },
     {
       label: 'Customer Number',
@@ -693,7 +694,7 @@ const Customer = () => {
                                             field?.name
                                           )
                                       })}
-                                      {...(field?.type === 'number' &&
+                                      {...(field?.type === 'text' &&
                                         field?.isPhone && {
                                           onKeyPress: (e) =>
                                             allowOnlyPhoneNumber(e)
@@ -915,4 +916,3 @@ const Customer = () => {
 };
 
 export default Customer;
-
